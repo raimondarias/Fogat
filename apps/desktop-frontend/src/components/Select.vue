@@ -228,7 +228,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside));
         :aria-label="t('common.scrollUp')"
         @click.stop="scrollByAmount(-1)"
       >
-        <svg class="size-[9px]" viewBox="0 0 9 6" aria-hidden="true">
+        <svg class="size-[11px]" viewBox="0 0 9 6" aria-hidden="true">
           <path d="M0 6l4.5-6L9 6z" fill="currentColor" />
         </svg>
       </button>
@@ -240,7 +240,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside));
         :aria-label="t('common.scrollDown')"
         @click.stop="scrollByAmount(1)"
       >
-        <svg class="size-[9px]" viewBox="0 0 9 6" aria-hidden="true">
+        <svg class="size-[11px]" viewBox="0 0 9 6" aria-hidden="true">
           <path d="M0 0l4.5 6L9 0z" fill="currentColor" />
         </svg>
       </button>
@@ -281,7 +281,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside));
 .gutter-arrow {
   position: absolute;
   right: 1px;
-  top: 1px;
+  top: 5px;
   z-index: 10;
   display: flex;
   align-items: center;
@@ -291,12 +291,12 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside));
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--color-text-tertiary);
+  color: color-mix(in srgb, var(--color-text-primary) 55%, transparent);
   cursor: pointer;
 }
 .gutter-arrow-bottom {
   top: auto;
-  bottom: 1px;
+  bottom: 5px;
 }
 .gutter-arrow:hover {
   color: var(--color-text-primary);
