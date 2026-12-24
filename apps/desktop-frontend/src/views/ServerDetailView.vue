@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
-import { ChevronDownIcon, FolderOpenIcon } from '@orbiont/assets';
+import { FolderOpenIcon } from '@orbiont/assets';
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 
@@ -26,7 +26,9 @@ import {
   type ServerRecord,
   type ServerState,
 } from '../api';
+import Select from '../components/Select.vue';
 import { t } from '../i18n';
+import { softwareIcon } from '../softwareIcons';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
@@ -73,6 +75,13 @@ const selectOptions: Record<string, string[]> = {
   pvp: ['true', 'false'],
   'enable-whitelist': ['true', 'false'],
 };
+
+function propertyOptions(key: string) {
+  return [
+    { value: '', label: '—' },
+    ...(selectOptions[key] ?? []).map((v) => ({ value: v, label: v })),
+  ];
+}
 
 // Players
 const lists = ref<Record<PlayerList, PlayerEntry[]>>({
@@ -356,7 +365,16 @@ onUnmounted(() => {
         </span>
       </div>
       <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-secondary">
-        <span>{{ record.kind }}</span>
+        <span class="inline-flex items-center gap-1.5">
+          <img
+            v-if="softwareIcon(record.kind)"
+            :src="softwareIcon(record.kind)"
+            alt=""
+            class="size-4 rounded-[3px] object-contain"
+            aria-hidden="true"
+          />
+          {{ record.kind }}
+        </span>
         <span>{{ t('servers.version', { value: record.version }) }}</span>
         <span>{{ t('servers.ram', { value: record.ramMb }) }}</span>
         <span v-if="record.javaMajor">{{ t('detail.javaLabel', { value: record.javaMajor }) }}</span>
@@ -566,18 +584,7 @@ onUnmounted(() => {
         </div>
         <div v-for="key in SELECT_FIELDS" :key="key" class="min-w-0">
           <label :for="`prop-${key}`" class="mb-2 block font-semibold text-contrast">{{ key }}</label>
-          <div class="relative">
-            <select :id="`prop-${key}`" v-model="fields[key]" class="field-select">
-              <option value="">{{ '—' }}</option>
-              <option v-for="opcion in selectOptions[key]" :key="opcion" :value="opcion">
-                {{ opcion }}
-              </option>
-            </select>
-            <ChevronDownIcon
-              class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-secondary"
-              aria-hidden="true"
-            />
-          </div>
+          <Select :id="`prop-${key}`" v-model="fields[key]" :options="propertyOptions(key)" />
         </div>
         <p
           v-if="propertiesError"

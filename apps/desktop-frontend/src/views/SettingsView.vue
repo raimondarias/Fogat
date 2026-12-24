@@ -3,13 +3,12 @@ import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { open } from '@tauri-apps/plugin-dialog';
 import {
   CheckIcon,
-  ChevronDownIcon,
   DownloadIcon,
   FolderOpenIcon,
   SearchIcon,
   XIcon,
 } from '@orbiont/assets';
-import { onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import { applySettings } from '../applySettings';
 import {
@@ -22,10 +21,19 @@ import {
   setJavaPath,
   type JavaInfo,
 } from '../api';
+import Select from '../components/Select.vue';
 import { t } from '../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
+const languageOptions = [
+  { value: 'en', label: 'English' },
+  { value: 'es', label: 'Español' },
+];
+const themeOptions = computed(() => [
+  { value: 'dark', label: t('settings.themeDark') },
+  { value: 'light', label: t('settings.themeLight') },
+]);
 const language = ref<'es' | 'en'>('en');
 const theme = ref<'dark' | 'light'>('dark');
 const serversDir = ref('');
@@ -164,32 +172,14 @@ onUnmounted(() => unlistenJava?.());
         <label for="field-language" class="mb-2 block font-semibold text-contrast">
           {{ t('settings.language') }}
         </label>
-        <div class="relative">
-          <select id="field-language" v-model="language" class="field-select">
-            <option value="en">English</option>
-            <option value="es">Español</option>
-          </select>
-          <ChevronDownIcon
-            class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-secondary"
-            aria-hidden="true"
-          />
-        </div>
+        <Select id="field-language" v-model="language" :options="languageOptions" />
       </div>
 
       <div>
         <label for="field-theme" class="mb-2 block font-semibold text-contrast">
           {{ t('settings.theme') }}
         </label>
-        <div class="relative">
-          <select id="field-theme" v-model="theme" class="field-select">
-            <option value="dark">{{ t('settings.themeDark') }}</option>
-            <option value="light">{{ t('settings.themeLight') }}</option>
-          </select>
-          <ChevronDownIcon
-            class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-secondary"
-            aria-hidden="true"
-          />
-        </div>
+        <Select id="field-theme" v-model="theme" :options="themeOptions" />
       </div>
 
       <div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDownIcon, ServerIcon } from '@orbiont/assets';
+import { ServerIcon } from '@orbiont/assets';
 import { onMounted, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 
@@ -10,7 +10,9 @@ import {
   SERVER_KINDS,
   type ServerRecord,
 } from '../api';
+import Select from '../components/Select.vue';
 import { locale, t } from '../i18n';
+import { softwareIcon } from '../softwareIcons';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
@@ -18,6 +20,8 @@ const router = useRouter();
 const servers = ref<ServerRecord[]>([]);
 const loading = ref(true);
 const error = ref('');
+
+const kindOptions = SERVER_KINDS.map((k) => ({ value: k, label: k, icon: softwareIcon(k) }));
 
 // Import an existing server (copies the folder, original untouched).
 const sourcePath = ref('');
@@ -123,7 +127,14 @@ onMounted(load);
           </RouterLink>
         </h2>
         <p class="mt-3 flex flex-wrap gap-2">
-          <span class="rounded-lg bg-surface-4 px-2 py-1 text-sm font-semibold">
+          <span class="inline-flex items-center gap-1.5 rounded-lg bg-surface-4 px-2 py-1 text-sm font-semibold">
+            <img
+              v-if="softwareIcon(server.kind)"
+              :src="softwareIcon(server.kind)"
+              alt=""
+              class="size-4 rounded-[3px] object-contain"
+              aria-hidden="true"
+            />
             {{ server.kind }}
           </span>
           <span class="rounded-lg bg-surface-4 px-2 py-1 text-sm font-semibold">
@@ -181,15 +192,7 @@ onMounted(load);
             <label for="import-kind" class="mb-2 block font-semibold text-contrast">
               {{ t('create.type') }}
             </label>
-            <div class="relative">
-              <select id="import-kind" v-model="importKind" class="field-select">
-                <option v-for="kind in SERVER_KINDS" :key="kind" :value="kind">{{ kind }}</option>
-              </select>
-              <ChevronDownIcon
-                class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-secondary"
-                aria-hidden="true"
-              />
-            </div>
+            <Select id="import-kind" v-model="importKind" :options="kindOptions" />
           </div>
           <div>
             <label for="import-version" class="mb-2 block font-semibold text-contrast">

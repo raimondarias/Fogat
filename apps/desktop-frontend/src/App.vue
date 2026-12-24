@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { PlusIcon, ServerIcon, SettingsIcon } from '@orbiont/assets';
+import { PlusIcon, ServerStackIcon, SettingsIcon } from '@orbiont/assets';
 import { onMounted, ref } from 'vue';
 import { RouterLink, RouterView } from 'vue-router';
 
 import { applySettings } from './applySettings';
 import { getSettings, errorMessage } from './api';
-import logoUrl from './assets/logo.svg?url';
-import { APP_NAME } from './config';
+import logoDarkUrl from './assets/fogat-logo-fondo-oscuro.svg?url';
+import logoLightUrl from './assets/fogat-logo-fondo-claro.svg?url';
 import { t } from './i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
@@ -31,25 +31,34 @@ onMounted(loadSettings);
 <template>
   <div class="flex min-h-screen bg-surface-1 text-primary">
     <aside class="flex w-64 shrink-0 flex-col gap-6 border-r border-surface-5 bg-surface-2 p-5">
-      <div class="flex items-center gap-3">
-        <img :src="logoUrl" alt="" width="32" height="32" class="logo-pixel" />
-        <div class="min-w-0">
-          <p class="m-0 text-lg font-bold leading-tight text-contrast">{{ APP_NAME }}</p>
-          <p class="m-0 text-sm leading-tight text-secondary">{{ t('app.tagline') }}</p>
-        </div>
+      <div class="px-1 pb-1">
+        <img
+          :src="logoDarkUrl"
+          alt="Fogat"
+          width="140"
+          height="60"
+          class="logo-full logo-dark"
+        />
+        <img
+          :src="logoLightUrl"
+          alt="Fogat"
+          width="140"
+          height="60"
+          class="logo-full logo-light"
+        />
       </div>
 
       <nav class="flex flex-col gap-1.5" aria-label="Fogat">
         <RouterLink to="/" class="nav-link">
-          <ServerIcon class="size-5 shrink-0" aria-hidden="true" />
+          <ServerStackIcon class="size-6 shrink-0" aria-hidden="true" />
           <span>{{ t('nav.servers') }}</span>
         </RouterLink>
         <RouterLink to="/create" class="nav-link">
-          <PlusIcon class="size-5 shrink-0" aria-hidden="true" />
+          <PlusIcon class="size-6 shrink-0" aria-hidden="true" />
           <span>{{ t('nav.create') }}</span>
         </RouterLink>
         <RouterLink to="/settings" class="nav-link">
-          <SettingsIcon class="size-5 shrink-0" aria-hidden="true" />
+          <SettingsIcon class="size-6 shrink-0" aria-hidden="true" />
           <span>{{ t('nav.settings') }}</span>
         </RouterLink>
       </nav>
@@ -73,6 +82,17 @@ onMounted(loadSettings);
 </template>
 
 <style scoped>
+/* Full wordmark logo (35x15 artwork shown at exact 4x = 140x60, pixelated). */
+.logo-full {
+  display: block;
+  image-rendering: pixelated;
+}
+html[data-theme='dark'] .logo-light {
+  display: none;
+}
+html[data-theme='light'] .logo-dark {
+  display: none;
+}
 .nav-link {
   display: flex;
   align-items: center;

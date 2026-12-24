@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { ChevronDownIcon } from '@orbiont/assets';
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import {
@@ -10,9 +9,13 @@ import {
   ramSuggestion,
   SERVER_KINDS,
 } from '../api';
+import Select from '../components/Select.vue';
 import { t } from '../i18n';
+import { softwareIcon } from '../softwareIcons';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
+
+const kindOptions = SERVER_KINDS.map((k) => ({ value: k, label: k, icon: softwareIcon(k) }));
 
 const router = useRouter();
 const name = ref('');
@@ -24,6 +27,7 @@ const formError = ref('');
 const fieldErrors = ref<{ name?: string; version?: string; ram?: string }>({});
 
 const versions = ref<string[]>([]);
+const versionOptions = computed(() => versions.value.map((v) => ({ value: v, label: v })));
 const loadingVersions = ref(false);
 const versionsError = ref('');
 const suggestedRam = ref<number | null>(null);
@@ -115,35 +119,19 @@ async function save() {
           <label for="field-kind" class="mb-2 block font-semibold text-contrast">
             {{ t('create.type') }}
           </label>
-          <div class="relative">
-            <select id="field-kind" v-model="kind" class="field-select">
-              <option v-for="kind in SERVER_KINDS" :key="kind" :value="kind">{{ kind }}</option>
-            </select>
-            <ChevronDownIcon
-              class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-secondary"
-              aria-hidden="true"
-            />
-          </div>
+          <Select id="field-kind" v-model="kind" :options="kindOptions" />
         </div>
 
         <div>
           <label for="field-version" class="mb-2 block font-semibold text-contrast">
             {{ t('create.version') }}
           </label>
-          <div class="relative">
-            <select
-              id="field-version"
-              v-model="version"
-              class="field-select"
-              :disabled="loadingVersions || versions.length === 0"
-            >
-              <option v-for="v in versions" :key="v" :value="v">{{ v }}</option>
-            </select>
-            <ChevronDownIcon
-              class="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-secondary"
-              aria-hidden="true"
-            />
-          </div>
+          <Select
+            id="field-version"
+            v-model="version"
+            :options="versionOptions"
+            :disabled="loadingVersions || versions.length === 0"
+          />
           <p v-if="loadingVersions" class="m-0 mt-2 text-sm text-secondary" aria-live="polite">
             {{ t('create.versionsLoading') }}
           </p>
