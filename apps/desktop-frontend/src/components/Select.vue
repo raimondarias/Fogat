@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { ChevronDownIcon } from '@orbiont/assets';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-
-import { t } from '../i18n';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 export interface SelectOption {
   value: string;
@@ -28,12 +26,6 @@ const highlighted = ref(0);
 const root = ref<HTMLElement | null>(null);
 const button = ref<HTMLElement | null>(null);
 const scrollBox = ref<HTMLElement | null>(null);
-const needsScroll = ref(false);
-const thumbTop = ref(0);
-const thumbHeight = ref(100);
-let draggingThumb = false;
-let dragStartY = 0;
-let dragStartScrollTop = 0;
 
 const selected = computed(
   () => props.options.find((o) => o.value === props.modelValue) ?? props.options[0],
@@ -48,51 +40,11 @@ function openMenu() {
   if (props.disabled) return;
   highlighted.value = indexOfSelected();
   open.value = true;
-  void nextTick(updateThumb);
-}
-
-function updateThumb() {
-  const el = scrollBox.value;
-  if (!el) return;
-  const maxScroll = el.scrollHeight - el.clientHeight;
-  needsScroll.value = maxScroll > 1;
-  if (!needsScroll.value) {
-    thumbTop.value = 0;
-    thumbHeight.value = 100;
-    return;
-  }
-  thumbHeight.value = Math.max(12, (el.clientHeight / el.scrollHeight) * 100);
-  thumbTop.value = (el.scrollTop / maxScroll) * (100 - thumbHeight.value);
-}
-
-function scrollByAmount(direction: 1 | -1) {
-  scrollBox.value?.scrollBy({ top: direction * 120, behavior: 'smooth' });
 }
 
 function scrollHighlightedIntoView() {
   const el = scrollBox.value?.querySelector(`[data-index="${highlighted.value}"]`);
   el?.scrollIntoView({ block: 'nearest' });
-}
-
-function onThumbDown(event: PointerEvent) {
-  const el = scrollBox.value;
-  if (!el) return;
-  draggingThumb = true;
-  dragStartY = event.clientY;
-  dragStartScrollTop = el.scrollTop;
-  (event.target as HTMLElement).setPointerCapture(event.pointerId);
-}
-
-function onThumbMove(event: PointerEvent) {
-  const el = scrollBox.value;
-  if (!draggingThumb || !el) return;
-  const maxScroll = el.scrollHeight - el.clientHeight;
-  if (maxScroll <= 0 || el.clientHeight <= 0) return;
-  el.scrollTop = dragStartScrollTop + ((event.clientY - dragStartY) / el.clientHeight) * maxScroll;
-}
-
-function onThumbUp() {
-  draggingThumb = false;
 }
 
 function closeMenu() {
@@ -170,21 +122,8 @@ watch(
   },
 );
 
-watch(
-  () => props.options,
-  () => {
-    if (open.value) void nextTick(updateThumb);
-  },
-);
-
-onMounted(() => {
-  document.addEventListener('pointerdown', onOutside);
-  window.addEventListener('resize', updateThumb);
-});
-onBeforeUnmount(() => {
-  document.removeEventListener('pointerdown', onOutside);
-  window.removeEventListener('resize', updateThumb);
-});
+onMounted(() => document.addEventListener('pointerdown', onOutside));
+onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside));
 </script>
 
 <template>
@@ -216,16 +155,12 @@ onBeforeUnmount(() => {
     </button>
     <div
       v-if="open"
-      class="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-surface-5 bg-surface-3 shadow-2xl"
+      ref="scrollBox"
+      class="thin-scroll absolute left-0 right-0 top-full z-30 mt-2 max-h-64 overflow-y-auto rounded-xl border border-surface-5 bg-surface-3 p-1 shadow-2xl"
       role="listbox"
       :aria-label="ariaLabel"
     >
-      <div
-        ref="scrollBox"
-        class="dropdown-scroll max-h-64 overflow-y-auto p-1 pr-5"
-        @scroll="updateThumb"
-      >
-        <button
+      <button
           v-for="(option, index) in options"
           :key="option.value"
           type="button"
@@ -262,61 +197,7 @@ onBeforeUnmount(() => {
         >
           <path d="M4 12.5l5 5L20 6.5" />
         </svg>
-        </button>
-      </div>
-      <div
-        v-if="needsScroll"
-        class="pointer-events-none absolute bottom-1 right-1 top-1 flex w-3 flex-col items-center"
-      >
-        <button
-          type="button"
-          class="scroll-arrow"
-          :aria-label="t('common.scrollUp')"
-          @click.stop="scrollByAmount(-1)"
-        >
-          <svg
-            class="size-[11px]"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M6 14l6-6 6 6" />
-          </svg>
-        </button>
-        <div class="relative w-full flex-1">
-          <div
-            class="scroll-thumb"
-            :style="{ top: `${thumbTop}%`, height: `${thumbHeight}%` }"
-            @pointerdown.stop="onThumbDown"
-            @pointermove="onThumbMove"
-            @pointerup="onThumbUp"
-            @pointercancel="onThumbUp"
-          ></div>
-        </div>
-        <button
-          type="button"
-          class="scroll-arrow"
-          :aria-label="t('common.scrollDown')"
-          @click.stop="scrollByAmount(1)"
-        >
-          <svg
-            class="size-[11px]"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M6 10l6 6 6-6" />
-          </svg>
-        </button>
-      </div>
+      </button>
     </div>
   </div>
 </template>
@@ -348,44 +229,5 @@ onBeforeUnmount(() => {
 .field-button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
-}
-/* Native scrollbar hidden: the overlay bar (arrows + thin thumb) replaces it. */
-.dropdown-scroll {
-  scrollbar-width: none;
-}
-.dropdown-scroll::-webkit-scrollbar {
-  display: none;
-}
-.scroll-arrow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 12px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-tertiary);
-  cursor: pointer;
-  pointer-events: auto;
-  flex-shrink: 0;
-}
-.scroll-arrow:hover {
-  color: var(--color-text-primary);
-}
-.scroll-thumb {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 3px;
-  min-height: 24px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-text-primary) 22%, transparent);
-  cursor: pointer;
-  pointer-events: auto;
-  touch-action: none;
-}
-.scroll-thumb:hover {
-  background: color-mix(in srgb, var(--color-text-primary) 38%, transparent);
 }
 </style>

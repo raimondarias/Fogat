@@ -4,8 +4,6 @@
   "common.loading": "Loading…",
   "common.clearInput": "Clear text",
   "common.retry": "Retry",
-  "common.scrollUp": "Scroll up",
-  "common.scrollDown": "Scroll down",
   "nav.servers": "My servers",
   "nav.create": "Create server",
   "nav.settings": "Settings",

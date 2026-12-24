@@ -4,8 +4,6 @@
   "common.loading": "Cargando…",
   "common.clearInput": "Borrar texto",
   "common.retry": "Reintentar",
-  "common.scrollUp": "Desplazar arriba",
-  "common.scrollDown": "Desplazar abajo",
   "nav.servers": "Mis servidores",
   "nav.create": "Crear servidor",
   "nav.settings": "Ajustes",
