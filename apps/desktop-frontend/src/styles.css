@@ -2,9 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tokens semánticos al estilo de Orbiont; Fogat fija su marca en --color-brand. */
+/* Semantic tokens in Orbiont style; Fogat fixes its brand in --color-brand. */
 :root,
 :root[data-theme='dark'] {
+  color-scheme: dark;
   --surface-1: #15171b;
   --surface-2: #191c21;
   --surface-3: #1e2229;
@@ -28,6 +29,7 @@
 }
 
 :root[data-theme='light'] {
+  color-scheme: light;
   --surface-1: #f4f4f6;
   --surface-2: #ffffff;
   --surface-3: #ffffff;
@@ -76,6 +78,9 @@ a:focus-visible {
   width: 10px;
 }
 .thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scroll::-webkit-scrollbar-corner {
   background: transparent;
 }
 .thin-scroll::-webkit-scrollbar-thumb {
