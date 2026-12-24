@@ -416,6 +416,43 @@ fn send_console_command(
 }
 
 #[tauri::command]
+fn update_server_ram(
+    state: State<'_, AppState>,
+    server_id: i64,
+    ram_mb: i64,
+) -> Result<ServerRecord, String> {
+    if state.processes.is_running(server_id) {
+        return Err("Stop the server before changing its RAM.".to_string());
+    }
+    with_db(&state, |db| db.update_server_ram(server_id, ram_mb))
+}
+
+#[tauri::command]
+fn open_server_dir(state: State<'_, AppState>, server_id: i64) -> Result<(), String> {
+    let record = record_of(&state, server_id)?;
+    let settings = with_db(&state, |db| db.get_settings())?;
+    let dir = dir_of(&record, &settings);
+    if !dir.is_dir() {
+        return Err(format!(
+            "The server folder does not exist yet: {}",
+            dir.display()
+        ));
+    }
+    let opener = if cfg!(target_os = "macos") {
+        "open"
+    } else if cfg!(windows) {
+        "explorer"
+    } else {
+        "xdg-open"
+    };
+    std::process::Command::new(opener)
+        .arg(&dir)
+        .spawn()
+        .map_err(|err| format!("Could not open the folder: {err}"))?;
+    Ok(())
+}
+
+#[tauri::command]
 fn accept_eula(state: State<'_, AppState>, server_id: i64) -> Result<(), String> {
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
@@ -545,6 +582,8 @@ fn main() {
             stop_server,
             restart_server,
             send_console_command,
+            update_server_ram,
+            open_server_dir,
             accept_eula,
             get_properties,
             save_properties,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
-import { ChevronDownIcon } from '@orbiont/assets';
+import { ChevronDownIcon, FolderOpenIcon } from '@orbiont/assets';
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 
@@ -13,12 +13,14 @@ import {
   listPlayers,
   listServers,
   errorMessage,
+  openServerFolder,
   removePlayer,
   restartServer,
   saveProperties,
   sendConsoleCommand,
   startServer,
   stopServer,
+  updateServerRam,
   type PlayerEntry,
   type PlayerList,
   type ServerRecord,
@@ -43,6 +45,9 @@ const consoleLines = ref<string[]>([]);
 const installLines = ref<string[]>([]);
 const consoleCommand = ref('');
 const consoleBox = ref<HTMLElement | null>(null);
+const autoScroll = ref(true);
+const ramDraft = ref<number | undefined>(undefined);
+const ramSaved = ref(false);
 const tab = ref<'properties' | 'players'>('properties');
 
 // Properties
@@ -107,7 +112,7 @@ async function refreshState() {
   try {
     state.value = await getServerState(serverId);
   } catch {
-    // El polling no debe tumbar la pantalla; el error visible va en la carga inicial.
+    // Polling must not break the screen; the visible error is on initial load.
   }
 }
 
@@ -115,16 +120,17 @@ async function loadAll() {
   loading.value = true;
   loadError.value = '';
   try {
-    const todos = await listServers();
-    record.value = todos.find((s) => s.id === serverId) ?? null;
+    const all = await listServers();
+    record.value = all.find((s) => s.id === serverId) ?? null;
     if (!record.value) throw new Error('not-found');
+    ramDraft.value = record.value.ramMb;
     state.value = await getServerState(serverId);
     await loadProperties();
     await loadPlayers();
   } catch (e) {
     loadError.value =
       errorMessage(e) === 'not-found'
-        ? t('detail.loadError', { error: 'server no encontrado' })
+        ? t('detail.loadError', { error: 'server not found' })
         : t('detail.loadError', { error: errorMessage(e) });
   } finally {
     loading.value = false;
@@ -258,7 +264,40 @@ async function removePlayerEntry(list: PlayerList, name: string) {
   }
 }
 
+function lineClass(line: string): string {
+  if (line.includes('ERROR')) return 'text-red';
+  if (line.includes('WARN')) return 'text-orange';
+  return '';
+}
+
+function clearConsole() {
+  consoleLines.value = [];
+}
+
+async function openFolder() {
+  actionError.value = '';
+  try {
+    await openServerFolder(serverId);
+  } catch (e) {
+    actionError.value = t('detail.actionError', { error: errorMessage(e) });
+  }
+}
+
+async function saveRam() {
+  ramSaved.value = false;
+  actionError.value = '';
+  if (!ramDraft.value || !Number.isInteger(ramDraft.value) || ramDraft.value <= 0) {
+    actionError.value = t('detail.ramError', { error: t('create.errorRam') });
+    return;
+  }
+  await withBusy('ram', async () => {
+    record.value = await updateServerRam(serverId, ramDraft.value as number);
+    ramSaved.value = true;
+  });
+}
+
 watch(consoleLines, async () => {
+  if (!autoScroll.value) return;
   await nextTick();
   if (consoleBox.value) consoleBox.value.scrollTop = consoleBox.value.scrollHeight;
 });
@@ -316,13 +355,49 @@ onUnmounted(() => {
           {{ stateText() }}
         </span>
       </div>
-      <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-secondary">
+      <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-secondary">
         <span>{{ record.kind }}</span>
         <span>{{ t('servers.version', { value: record.version }) }}</span>
         <span>{{ t('servers.ram', { value: record.ramMb }) }}</span>
         <span v-if="record.javaMajor">{{ t('detail.javaLabel', { value: record.javaMajor }) }}</span>
         <span class="break-all">{{ state.dirPath }}</span>
+        <Button size="sm" @click="openFolder">
+          <FolderOpenIcon aria-hidden="true" />
+          {{ t('detail.openFolder') }}
+        </Button>
       </p>
+
+      <form class="mt-4 flex flex-wrap items-end gap-3" novalidate @submit.prevent="saveRam">
+        <div>
+          <label for="field-ram-server" class="mb-2 block font-semibold text-contrast">
+            {{ t('create.ram') }}
+          </label>
+          <div class="w-44">
+            <Input
+              id="field-ram-server"
+              v-model="ramDraft"
+              wrapper-class="w-full"
+              type="number"
+              inputmode="numeric"
+              :min="1"
+              :disabled="state.running"
+              required
+            />
+          </div>
+        </div>
+        <Button
+          type="submit"
+          native-type="submit"
+          size="sm"
+          :loading="busyWith === 'ram'"
+          :disabled="state.running || busyWith !== null"
+        >
+          {{ t('detail.ramSave') }}
+        </Button>
+        <p v-if="ramSaved" aria-live="polite" class="m-0 pb-2 text-sm text-green">
+          {{ t('detail.ramSaved') }}
+        </p>
+      </form>
 
       <p
         v-if="actionError"
@@ -407,19 +482,33 @@ onUnmounted(() => {
       >
         <h2 class="m-0 mb-2 text-sm font-bold text-contrast">{{ t('detail.installProgress') }}</h2>
         <ul class="m-0 max-h-32 list-none overflow-y-auto p-0 text-sm text-secondary">
-          <li v-for="(linea, i) in installLines" :key="i">{{ linea }}</li>
+          <li v-for="(line, i) in installLines" :key="i">{{ line }}</li>
         </ul>
       </div>
 
       <!-- Live console -->
-      <h2 class="mt-8 text-lg font-bold text-contrast">{{ t('detail.console') }}</h2>
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <h2 class="m-0 text-lg font-bold text-contrast">{{ t('detail.console') }}</h2>
+        <label class="flex items-center gap-2 text-sm text-secondary">
+          <input v-model="autoScroll" type="checkbox" class="size-4" />
+          <span>{{ t('detail.autoScroll') }}</span>
+        </label>
+        <Button size="sm" :disabled="consoleLines.length === 0" @click="clearConsole">
+          {{ t('detail.clearConsole') }}
+        </Button>
+      </div>
       <div
         ref="consoleBox"
-        class="h-80 overflow-y-auto rounded-2xl border border-surface-5 bg-surface-2 p-4 font-mono text-sm leading-relaxed"
+        class="mt-3 h-80 overflow-y-auto rounded-2xl border border-surface-5 bg-surface-2 p-4 font-mono text-sm leading-relaxed"
         aria-live="polite"
       >
-        <p v-for="(linea, i) in consoleLines" :key="i" class="m-0 whitespace-pre-wrap break-all">
-          {{ linea }}
+        <p
+          v-for="(line, i) in consoleLines"
+          :key="i"
+          class="m-0 whitespace-pre-wrap break-words"
+          :class="lineClass(line)"
+        >
+          {{ line }}
         </p>
       </div>
       <form class="mt-3 flex gap-3" @submit.prevent="sendCommand">
@@ -437,7 +526,7 @@ onUnmounted(() => {
         </Button>
       </form>
 
-      <!-- Pestañas -->
+      <!-- Tabs -->
       <div class="mt-8 flex gap-2" role="group" :aria-label="record.name">
         <Button
           :type="tab === 'properties' ? 'colored' : 'base'"

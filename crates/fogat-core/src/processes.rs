@@ -194,8 +194,49 @@ fn read_lines(reader_source: impl std::io::Read + Send + 'static, id: i64, sink:
     let reader = BufReader::new(reader_source);
     for line in reader.lines() {
         match line {
-            Ok(text) => sink(id, text.trim_end_matches(['\r', '\n']).to_string()),
+            Ok(text) => sink(id, strip_ansi(text.trim_end_matches(['\r', '\n']))),
             Err(_) => break,
         }
+    }
+}
+
+/// Removes ANSI escape sequences (colors from the server console) so the
+/// UI never shows raw `[33m`-style codes.
+pub fn strip_ansi(input: &str) -> String {
+    let mut output = String::with_capacity(input.len());
+    let mut chars = input.chars();
+    while let Some(c) = chars.next() {
+        if c == '\u{1b}' {
+            // CSI sequence: ESC [ params... final byte (@..~)
+            if chars.next() == Some('[') {
+                for next in chars.by_ref() {
+                    if ('@'..='~').contains(&next) {
+                        break;
+                    }
+                }
+            }
+            // Any other ESC sequence: drop the ESC and one following char.
+            continue;
+        }
+        output.push(c);
+    }
+    output
+}
+
+#[cfg(test)]
+mod tests {
+    use super::strip_ansi;
+
+    #[test]
+    fn strips_color_codes() {
+        assert_eq!(
+            strip_ansi("\u{1b}[33m/title: \u{1b}[97mA Mojang command.\u{1b}[0m"),
+            "/title: A Mojang command."
+        );
+        assert_eq!(strip_ansi("plain text"), "plain text");
+        assert_eq!(
+            strip_ansi("\u{1b}[1;31mERROR\u{1b}[0m: boom"),
+            "ERROR: boom"
+        );
     }
 }

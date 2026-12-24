@@ -114,5 +114,11 @@
   "java.detect": "Detect",
   "java.browse": "Browse",
   "java.detectError": "Java {major} could not be detected: {error}",
-  "java.pathError": "The Java {major} path could not be saved: {error}"
+  "java.pathError": "The Java {major} path could not be saved: {error}",
+  "detail.openFolder": "Open folder",
+  "detail.ramSave": "Save RAM",
+  "detail.ramSaved": "RAM updated. It applies at the next start.",
+  "detail.ramError": "RAM could not be changed: {error}",
+  "detail.clearConsole": "Clear",
+  "detail.autoScroll": "Auto-scroll"
 }

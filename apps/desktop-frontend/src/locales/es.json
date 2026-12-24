@@ -114,5 +114,11 @@
   "java.detect": "Detectar",
   "java.browse": "Buscar",
   "java.detectError": "No se pudo detectar Java {major}: {error}",
-  "java.pathError": "No se pudo guardar la ruta de Java {major}: {error}"
+  "java.pathError": "No se pudo guardar la ruta de Java {major}: {error}",
+  "detail.openFolder": "Abrir carpeta",
+  "detail.ramSave": "Guardar RAM",
+  "detail.ramSaved": "RAM actualizada. Se aplica en el próximo arranque.",
+  "detail.ramError": "No se pudo cambiar la RAM: {error}",
+  "detail.clearConsole": "Limpiar",
+  "detail.autoScroll": "Desplazamiento automático"
 }

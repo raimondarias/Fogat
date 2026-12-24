@@ -221,6 +221,21 @@ impl Database {
             .ok_or_else(|| message_text("The server to mark as installed was not found."))
     }
 
+    pub fn update_server_ram(&self, id: i64, ram_mb: i64) -> Result<ServerRecord, CoreError> {
+        if !(1..=1_048_576).contains(&ram_mb) {
+            return Err(message_text("RAM must be between 1 and 1048576 MB."));
+        }
+        let changed = self.connection.execute(
+            "UPDATE servers SET ram_mb = ?1 WHERE id = ?2",
+            params![ram_mb, id],
+        )?;
+        if changed == 0 {
+            return Err(message_text("That server was not found."));
+        }
+        self.get_server(id)?
+            .ok_or_else(|| message_text("The server was saved but could not be read back."))
+    }
+
     pub fn server_by_id(&self, id: i64) -> Result<Option<ServerRecord>, CoreError> {
         self.get_server(id)
     }

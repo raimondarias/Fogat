@@ -128,6 +128,14 @@ export function sendConsoleCommand(serverId: number, command: string): Promise<v
   return invoke('send_console_command', { serverId, command });
 }
 
+export function updateServerRam(serverId: number, ramMb: number): Promise<ServerRecord> {
+  return invoke<ServerRecord>('update_server_ram', { serverId, ramMb });
+}
+
+export function openServerFolder(serverId: number): Promise<void> {
+  return invoke('open_server_dir', { serverId });
+}
+
 export function acceptEula(serverId: number): Promise<void> {
   return invoke('accept_eula', { serverId });
 }
