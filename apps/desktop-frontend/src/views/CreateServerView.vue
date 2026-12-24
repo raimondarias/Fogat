@@ -9,6 +9,7 @@ import {
   ramSuggestion,
   SERVER_KINDS,
 } from '../api';
+import RamSelect from '../components/RamSelect.vue';
 import Select from '../components/Select.vue';
 import { t } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
@@ -30,7 +31,6 @@ const versions = ref<string[]>([]);
 const versionOptions = computed(() => versions.value.map((v) => ({ value: v, label: v })));
 const loadingVersions = ref(false);
 const versionsError = ref('');
-const suggestedRam = ref<number | null>(null);
 
 async function loadVersions() {
   loadingVersions.value = true;
@@ -53,9 +53,10 @@ watch(kind, loadVersions);
 onMounted(async () => {
   await loadVersions();
   try {
-    suggestedRam.value = await ramSuggestion();
+    const suggested = await ramSuggestion();
+    if (suggested) ramMb.value = suggested;
   } catch {
-    suggestedRam.value = null;
+    // No suggestion available: the RAM dropdown starts on Custom.
   }
 });
 
@@ -206,25 +207,9 @@ async function save() {
         <label for="field-ram" class="mb-2 block font-semibold text-contrast">
           {{ t('create.ram') }}
         </label>
-        <Input
-          id="field-ram"
-          v-model="ramMb"
-          wrapper-class="w-full"
-          type="number"
-          inputmode="numeric"
-          :min="1"
-          :placeholder="t('create.ramPlaceholder')"
-          :error="Boolean(fieldErrors.ram)"
-          required
-        />
+        <RamSelect id="field-ram" v-model="ramMb" :disabled="saving" />
         <p v-if="fieldErrors.ram" class="m-0 mt-2 text-sm text-red" role="alert">
           {{ fieldErrors.ram }}
-        </p>
-        <p v-else-if="suggestedRam" class="m-0 mt-2 flex flex-wrap items-center gap-2 text-sm text-secondary">
-          <span>{{ t('create.ramSuggestion', { value: suggestedRam }) }}</span>
-          <Button size="sm" @click="ramMb = suggestedRam">
-            {{ t('create.useSuggestion') }}
-          </Button>
         </p>
       </div>
 

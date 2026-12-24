@@ -26,6 +26,7 @@ import {
   type ServerRecord,
   type ServerState,
 } from '../api';
+import RamSelect from '../components/RamSelect.vue';
 import Select from '../components/Select.vue';
 import { t } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
@@ -390,16 +391,11 @@ onUnmounted(() => {
           <label for="field-ram-server" class="mb-2 block font-semibold text-contrast">
             {{ t('create.ram') }}
           </label>
-          <div class="w-44">
-            <Input
+          <div class="w-52">
+            <RamSelect
               id="field-ram-server"
               v-model="ramDraft"
-              wrapper-class="w-full"
-              type="number"
-              inputmode="numeric"
-              :min="1"
               :disabled="state.running"
-              required
             />
           </div>
         </div>

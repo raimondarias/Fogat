@@ -10,6 +10,7 @@ import {
   SERVER_KINDS,
   type ServerRecord,
 } from '../api';
+import RamSelect from '../components/RamSelect.vue';
 import Select from '../components/Select.vue';
 import { locale, t } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
@@ -210,15 +211,7 @@ onMounted(load);
           <label for="import-ram" class="mb-2 block font-semibold text-contrast">
             {{ t('create.ram') }}
           </label>
-          <Input
-            id="import-ram"
-            v-model="importRam"
-            wrapper-class="w-full"
-            type="number"
-            inputmode="numeric"
-            :min="1"
-            :placeholder="t('create.ramPlaceholder')"
-          />
+          <RamSelect id="import-ram" v-model="importRam" />
         </div>
         <p
           v-if="importError"
