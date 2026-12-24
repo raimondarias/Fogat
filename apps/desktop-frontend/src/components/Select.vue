@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { ChevronDownIcon } from '@orbiont/assets';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-
-import { t } from '../i18n';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 export interface SelectOption {
   value: string;
@@ -28,7 +26,6 @@ const highlighted = ref(0);
 const root = ref<HTMLElement | null>(null);
 const button = ref<HTMLElement | null>(null);
 const scrollBox = ref<HTMLElement | null>(null);
-const needsScroll = ref(false);
 
 const selected = computed(
   () => props.options.find((o) => o.value === props.modelValue) ?? props.options[0],
@@ -43,16 +40,6 @@ function openMenu() {
   if (props.disabled) return;
   highlighted.value = indexOfSelected();
   open.value = true;
-  void nextTick(measureScroll);
-}
-
-function measureScroll() {
-  const el = scrollBox.value;
-  needsScroll.value = !!el && el.scrollHeight > el.clientHeight + 1;
-}
-
-function scrollByAmount(direction: 1 | -1) {
-  scrollBox.value?.scrollBy({ top: direction * 120, behavior: 'smooth' });
 }
 
 function scrollHighlightedIntoView() {
@@ -135,13 +122,6 @@ watch(
   },
 );
 
-watch(
-  () => props.options,
-  () => {
-    if (open.value) void nextTick(measureScroll);
-  },
-);
-
 onMounted(() => document.addEventListener('pointerdown', onOutside));
 onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside));
 </script>
@@ -173,15 +153,14 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside));
         aria-hidden="true"
       />
     </button>
-    <div v-if="open" class="absolute left-0 right-0 top-full z-30 mt-2">
-      <div
-        ref="scrollBox"
-        class="thin-scroll max-h-64 overflow-y-auto rounded-xl border border-surface-5 bg-surface-3 p-1 shadow-2xl"
-        role="listbox"
-        :aria-label="ariaLabel"
-        @scroll="measureScroll"
-      >
-        <button
+    <div
+      v-if="open"
+      ref="scrollBox"
+      class="thin-scroll absolute left-0 right-0 top-full z-30 mt-2 max-h-64 overflow-y-auto rounded-xl border border-surface-5 bg-surface-3 p-1 shadow-2xl"
+      role="listbox"
+      :aria-label="ariaLabel"
+    >
+      <button
           v-for="(option, index) in options"
           :key="option.value"
           type="button"
@@ -218,31 +197,6 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside));
         >
           <path d="M4 12.5l5 5L20 6.5" />
         </svg>
-        </button>
-      </div>
-      <button
-        v-if="needsScroll"
-        type="button"
-        tabindex="-1"
-        class="gutter-arrow"
-        :aria-label="t('common.scrollUp')"
-        @click.stop="scrollByAmount(-1)"
-      >
-        <svg class="size-[11px]" viewBox="0 0 9 6" aria-hidden="true">
-          <path d="M0 6l4.5-6L9 6z" fill="currentColor" />
-        </svg>
-      </button>
-      <button
-        v-if="needsScroll"
-        type="button"
-        tabindex="-1"
-        class="gutter-arrow gutter-arrow-bottom"
-        :aria-label="t('common.scrollDown')"
-        @click.stop="scrollByAmount(1)"
-      >
-        <svg class="size-[11px]" viewBox="0 0 9 6" aria-hidden="true">
-          <path d="M0 0l4.5 6L9 0z" fill="currentColor" />
-        </svg>
       </button>
     </div>
   </div>
@@ -275,30 +229,5 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside));
 .field-button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
-}
-/* Arrow buttons overlaid on the native scrollbar gutter ends (this webview
-   uses macOS overlay scrollbars, which never render native buttons). */
-.gutter-arrow {
-  position: absolute;
-  right: 1px;
-  top: 5px;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 10px;
-  height: 16px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: color-mix(in srgb, var(--color-text-primary) 55%, transparent);
-  cursor: pointer;
-}
-.gutter-arrow-bottom {
-  top: auto;
-  bottom: 5px;
-}
-.gutter-arrow:hover {
-  color: var(--color-text-primary);
 }
 </style>

@@ -66,9 +66,7 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-/* Native scrollbar styled like a clean bordered gutter: transparent track,
-   pill thumb and native arrow buttons at both ends (no :single-button,
-   which WebKit does not support). */
+/* Clean thin scrollbar: fully transparent track, pill thumb only, no arrows. */
 .thin-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgb(255 255 255 / 0.22) transparent;
@@ -81,8 +79,7 @@ a:focus-visible {
 }
 .thin-scroll::-webkit-scrollbar-track {
   background: transparent;
-  border: 1px solid var(--surface-5);
-  border-radius: 999px;
+  border: none;
 }
 .thin-scroll::-webkit-scrollbar-track-piece {
   background: transparent;
@@ -100,21 +97,7 @@ a:focus-visible {
   background: color-mix(in srgb, var(--color-text-primary) 42%, transparent);
   background-clip: padding-box;
 }
-.thin-scroll::-webkit-scrollbar-button {
-  display: block;
-  height: 16px;
-  background-color: transparent;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 9px 6px;
-  border: none;
-}
-.thin-scroll::-webkit-scrollbar-button:vertical:decrement {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 9 6'%3E%3Cpath d='M0 6l4.5-6L9 6z' fill='%238f96a3'/%3E%3C/svg%3E");
-}
-.thin-scroll::-webkit-scrollbar-button:vertical:increment {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 9 6'%3E%3Cpath d='M0 0l4.5 6L9 0z' fill='%238f96a3'/%3E%3C/svg%3E");
-}
+
 
 @media (prefers-reduced-motion: reduce) {
   *,
