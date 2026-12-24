@@ -1,0 +1,6 @@
+escritorio/  Iconos para Tauri (Windows .ico, macOS .icns y PNG). Copiar a src-tauri/icons o equivalente.
+bandeja/     Icono de bandeja. En macOS usar "macos-template" como imagen de plantilla.
+linux/       Carpeta hicolor lista para /usr/share/icons.
+android/     Copiar "res" dentro de app/src/main.
+web-pwa/     Favicon, icono de iPhone e iconos del manifest (los "maskable" con purpose: maskable).
+logo/        Logo 2B y simbolo en SVG.

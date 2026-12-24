@@ -1,0 +1,10 @@
+# Plantilla Fase 0-A — servidor oficial de Bedrock con NetherNet
+# Copiar a server.properties junto al servidor ANTES de sustituir los valores.
+# El resto de opciones quedan con los valores por defecto del servidor oficial.
+#
+# SUSTITUIR por la dirección pública que asigna playit.gg al túnel UDP:
+server-udp-ports=IP_PUBLICA_UDP:PUERTO_PUBLICO:19140
+
+# Puerto de entrada TCP (empezar la conexión) y transporte:
+server-port=19132
+transport=nethernet

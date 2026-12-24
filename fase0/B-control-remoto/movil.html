@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- Cliente movil DESECHABLE de Fase 0-B (spike): lo sirve el relay y habla solo
+     con el relay. Misma logica criptografica probada en prueba-web.mjs:
+     ECDH P-256 + HKDF-SHA256 + AES-256-GCM. No es diseno de la app movil. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fogat — prueba Fase 0 (móvil)</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #15171b; color: #f2f2f2; padding: 1.5rem; }
+  output { display: block; white-space: pre-wrap; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<h1>Fase 0 · prueba desde el móvil</h1>
+<p>Estado: <span id="estado">iniciando…</span></p>
+<output id="salida"></output>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const SALA = params.get('sala') ?? 'fase0-lan';
+const estado = document.getElementById('estado');
+const salida = document.getElementById('salida');
+const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
+const desdeB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const FIXO = new TextEncoder().encode('fogat-fase0-spike-v1');
+
+async function publicar(ruta, cuerpo) {
+  const r = await fetch(ruta, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) });
+  if (!r.ok) throw new Error(`relay: HTTP ${r.status}`);
+  return r.json();
+}
+async function esperar(fn, que) {
+  const limite = Date.now() + 60000;
+  while (Date.now() < limite) {
+    const v = await fn().catch(() => null);
+    if (v) return v;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`tiempo agotado esperando ${que}`);
+}
+
+try {
+  estado.textContent = 'generando claves…';
+  const par = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
+  const publica = new Uint8Array(await crypto.subtle.exportKey('spki', par.publicKey));
+  await publicar(`/salas/${SALA}/claves`, { quien: 'movil', clavePublica: b64(publica) });
+
+  estado.textContent = 'esperando a la PC…';
+  const claves = await esperar(async () => {
+    const r = await fetch(`/salas/${SALA}/claves`);
+    const c = await r.json();
+    return c.pc ? c : null;
+  }, 'la clave de la PC');
+  const publicaPc = await crypto.subtle.importKey('spki', desdeB64(claves.pc), { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const secreto = await crypto.subtle.deriveBits({ name: 'ECDH', public: publicaPc }, par.privateKey, 256);
+  const material = await crypto.subtle.importKey('raw', secreto, 'HKDF', false, ['deriveKey']);
+  const clave = await crypto.subtle.deriveKey(
+    { name: 'HKDF', hash: 'SHA-256', salt: new TextEncoder().encode(SALA), info: FIXO },
+    material, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'],
+  );
+
+  estado.textContent = 'esperando el mensaje de la PC…';
+  const blob = await esperar(async () => {
+    const r = await fetch(`/salas/${SALA}/mensajes`);
+    const ms = await r.json();
+    return ms.find((m) => m.de === 'pc')?.blob ?? null;
+  }, 'el mensaje de la PC');
+
+  // Formato Node: iv(12) || tag(16) || ciphertext, con AAD = sala.
+  // WebCrypto quiere ciphertext || tag y el mismo AAD en additionalData.
+  const aad = new TextEncoder().encode(SALA);
+  const datos = desdeB64(blob);
+  const claro = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: datos.subarray(0, 12), additionalData: aad }, clave,
+    new Uint8Array([...datos.subarray(28), ...datos.subarray(12, 28)]),
+  );
+  const texto = new TextDecoder().decode(claro);
+  salida.textContent = `Mensaje descifrado de la PC:\n${texto}`;
+
+  const respuesta = `fase0-movil: recibido "${texto}"`;
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cifrado = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, clave, new TextEncoder().encode(respuesta)));
+  const blobRespuesta = b64(new Uint8Array([...iv, ...cifrado.subarray(cifrado.length - 16), ...cifrado.subarray(0, cifrado.length - 16)]));
+  await publicar(`/salas/${SALA}/mensajes`, { de: 'movil', blob: blobRespuesta });
+  estado.textContent = 'respuesta cifrada enviada a la PC ✓';
+} catch (e) {
+  estado.textContent = `ERROR: ${e.message}`;
+}
+</script>
+</body>
+</html>

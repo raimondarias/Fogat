@@ -1,0 +1,258 @@
+//! HTTPS downloads with verification (size and, when the official URL
+//! includes it, the hash) and execution of the mcjars.app installation steps.
+//! Every important file is written to a temporary file and renamed at the end.
+
+use crate::mcjars::{InstallationStep, ProgressCallback};
+use crate::CoreError;
+use sha1::Digest as _;
+use std::io::{Read, Write};
+use std::path::{Component, Path, PathBuf};
+
+pub fn http_client() -> Result<reqwest::blocking::Client, CoreError> {
+    reqwest::blocking::Client::builder()
+        .user_agent("Fogat/0.1 (+https://github.com/raimondarias/Fogat)")
+        .timeout(std::time::Duration::from_secs(600))
+        .build()
+        .map_err(|err| CoreError::message(format!("Failed to prepare the connection: {err}")))
+}
+
+/// Joins a relative path to a base, rejecting paths that escape the destination folder.
+pub fn safe_path(base: &Path, relative: &str) -> Result<PathBuf, CoreError> {
+    let rel = Path::new(relative);
+    if rel.is_absolute() {
+        return Err(CoreError::message(format!(
+            "Invalid path in the installation: {relative}"
+        )));
+    }
+    for component in rel.components() {
+        if matches!(
+            component,
+            Component::ParentDir | Component::RootDir | Component::Prefix(_)
+        ) {
+            return Err(CoreError::message(format!(
+                "Invalid path in the installation: {relative}"
+            )));
+        }
+    }
+    Ok(base.join(rel))
+}
+
+fn hash_in_url(url: &str) -> Option<(bool, String)> {
+    // Official object URLs: .../objects/<sha1-or-sha256>/<name>
+    let pos = url.find("/objects/")? + "/objects/".len();
+    let rest = &url[pos..];
+    let hex: String = rest.chars().take_while(|c| c.is_ascii_hexdigit()).collect();
+    match hex.len() {
+        40 => Some((false, hex)),
+        64 => Some((true, hex)),
+        _ => None,
+    }
+}
+
+/// Downloads `url` to `dest` (temporary + rename), verifying the declared
+/// size and the expected hash or the one embedded in the official URL.
+pub fn download_file(
+    url: &str,
+    dest: &Path,
+    expected_size: u64,
+    expected_sha256: Option<&str>,
+    progress: ProgressCallback<'_>,
+) -> Result<(), CoreError> {
+    if let Some(parent) = dest.parent() {
+        std::fs::create_dir_all(parent).map_err(|err| {
+            CoreError::message(format!("Failed to create the destination folder: {err}"))
+        })?;
+    }
+    let temp_path = dest.with_extension("part");
+    let result = download_to_temp(url, &temp_path, expected_size, expected_sha256, progress);
+    match result {
+        Ok(()) => {
+            std::fs::rename(&temp_path, dest).map_err(|err| {
+                let _ = std::fs::remove_file(&temp_path);
+                CoreError::message(format!("Failed to save the downloaded file: {err}"))
+            })?;
+            Ok(())
+        }
+        Err(err) => {
+            let _ = std::fs::remove_file(&temp_path);
+            Err(err)
+        }
+    }
+}
+
+fn download_to_temp(
+    url: &str,
+    temp_path: &Path,
+    expected_size: u64,
+    expected_sha256: Option<&str>,
+    progress: ProgressCallback<'_>,
+) -> Result<(), CoreError> {
+    let mut resp = http_client()?
+        .get(url)
+        .send()
+        .map_err(|err| CoreError::message(format!("Failed to download {url}: {err}")))?;
+    if !resp.status().is_success() {
+        return Err(CoreError::message(format!(
+            "The download of {url} failed (HTTP {}).",
+            resp.status()
+        )));
+    }
+    let total = resp.content_length().unwrap_or(expected_size);
+    let mut file = std::fs::File::create(temp_path)
+        .map_err(|err| CoreError::message(format!("Failed to write the temporary file: {err}")))?;
+    let mut sha256 = sha2::Sha256::new();
+    let mut sha1 = sha1::Sha1::new();
+    let mut buffer = [0u8; 64 * 1024];
+    let mut read_bytes: u64 = 0;
+    let mut last_percentage = 0u64;
+    loop {
+        let n = resp.read(&mut buffer).map_err(|err| {
+            CoreError::message(format!("The download of {url} was interrupted: {err}"))
+        })?;
+        if n == 0 {
+            break;
+        }
+        let chunk = &buffer[..n];
+        file.write_all(chunk)
+            .map_err(|err| CoreError::message(format!("Failed to write the download: {err}")))?;
+        sha256.update(chunk);
+        sha1.update(chunk);
+        read_bytes += n as u64;
+        if let Some(percentage) = read_bytes
+            .checked_mul(100)
+            .and_then(|scaled| scaled.checked_div(total))
+        {
+            if percentage >= last_percentage + 10 || percentage == 100 {
+                last_percentage = percentage;
+                progress(format!("Downloading… {percentage}%"));
+            }
+        }
+    }
+    file.flush().map_err(|err| {
+        CoreError::message(format!("Failed to finish writing the download: {err}"))
+    })?;
+
+    if expected_size > 0 && read_bytes != expected_size {
+        return Err(CoreError::message(format!(
+            "The download of {url} is incomplete ({read_bytes} of {expected_size} bytes)."
+        )));
+    }
+    let sha256_hex = format!("{:x}", sha256.finalize());
+    if let Some(expected) = expected_sha256 {
+        if sha256_hex != expected {
+            return Err(CoreError::message(
+                "The download does not match the published SHA-256 checksum; it has been discarded."
+                    .to_string(),
+            ));
+        }
+    } else if let Some((is_sha256, expected)) = hash_in_url(url) {
+        let computed = if is_sha256 {
+            sha256_hex
+        } else {
+            format!("{:x}", sha1.finalize())
+        };
+        if computed != expected {
+            return Err(CoreError::message(
+                "The download does not match the hash in the official URL; it has been discarded."
+                    .to_string(),
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Runs the mcjars.app step groups in order, inside `dir`.
+pub fn ejecutar_pasos(
+    installation: &[Vec<InstallationStep>],
+    dir: &Path,
+    mut progress: ProgressCallback<'_>,
+) -> Result<(), CoreError> {
+    std::fs::create_dir_all(dir)
+        .map_err(|err| CoreError::message(format!("Failed to create the server folder: {err}")))?;
+    for group in installation {
+        for step in group {
+            match step {
+                InstallationStep::Download { url, file, size } => {
+                    let dest = safe_path(dir, file)?;
+                    progress(format!("Downloading {file}…"));
+                    download_file(url, &dest, *size, None, &mut progress)?;
+                }
+                InstallationStep::Unzip { file, location } => {
+                    let zip_path = safe_path(dir, file)?;
+                    let destination = safe_path(dir, location)?;
+                    progress(format!("Unzipping {file}…"));
+                    decompress(&zip_path, &destination)?;
+                }
+                InstallationStep::Remove { location } => {
+                    let destination = safe_path(dir, location)?;
+                    if destination.is_dir() {
+                        std::fs::remove_dir_all(&destination).map_err(|err| {
+                            CoreError::message(format!(
+                                "Failed to delete {}: {err}",
+                                destination.display()
+                            ))
+                        })?;
+                    } else if destination.exists() {
+                        std::fs::remove_file(&destination).map_err(|err| {
+                            CoreError::message(format!(
+                                "Failed to delete {}: {err}",
+                                destination.display()
+                            ))
+                        })?;
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn decompress(zip_path: &Path, destination: &Path) -> Result<(), CoreError> {
+    let file = std::fs::File::open(zip_path)
+        .map_err(|err| CoreError::message(format!("Failed to open the downloaded zip: {err}")))?;
+    let mut zip = zip::ZipArchive::new(file).map_err(|err| {
+        CoreError::message(format!("The downloaded file is not a valid zip: {err}"))
+    })?;
+    std::fs::create_dir_all(destination).map_err(|err| {
+        CoreError::message(format!("Failed to create the destination folder: {err}"))
+    })?;
+    for i in 0..zip.len() {
+        let mut entry = zip
+            .by_index(i)
+            .map_err(|err| CoreError::message(format!("Unreadable zip entry: {err}")))?;
+        // enclosed_name rejects paths that escape the destination folder.
+        let Some(rel) = entry.enclosed_name().map(|p| p.to_path_buf()) else {
+            return Err(CoreError::message(format!(
+                "The zip contains a path outside the server folder: {}",
+                entry.name()
+            )));
+        };
+        let output_path = destination.join(rel);
+        if entry.is_dir() {
+            std::fs::create_dir_all(&output_path).map_err(|err| {
+                CoreError::message(format!("Failed to create a folder from the zip: {err}"))
+            })?;
+            continue;
+        }
+        if let Some(parent) = output_path.parent() {
+            std::fs::create_dir_all(parent).map_err(|err| {
+                CoreError::message(format!("Failed to create a folder from the zip: {err}"))
+            })?;
+        }
+        let mut file_destination = std::fs::File::create(&output_path).map_err(|err| {
+            CoreError::message(format!("Failed to write a file from the zip: {err}"))
+        })?;
+        std::io::copy(&mut entry, &mut file_destination).map_err(|err| {
+            CoreError::message(format!("Failed to unzip a file from the zip: {err}"))
+        })?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            if let Some(mode) = entry.unix_mode() {
+                let _ =
+                    std::fs::set_permissions(&output_path, std::fs::Permissions::from_mode(mode));
+            }
+        }
+    }
+    Ok(())
+}

@@ -1,0 +1,11 @@
+{
+  "name": "fogat",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["apps/desktop", "apps/desktop-frontend"],
+  "scripts": {
+    "dev": "npm --prefix apps/desktop run dev",
+    "build:frontend": "npm --prefix apps/desktop-frontend run build",
+    "test:core": "cargo test -p fogat-core"
+  }
+}

@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tokens semánticos al estilo de Orbiont; Fogat fija su marca en --color-brand. */
+:root,
+:root[data-theme='dark'] {
+  --surface-1: #15171b;
+  --surface-2: #191c21;
+  --surface-3: #1e2229;
+  --surface-4: #242933;
+  --surface-5: #343b47;
+  --color-text-default: #d6d9df;
+  --color-text-primary: #ffffff;
+  --color-text-tertiary: #8f96a3;
+  --color-brand: #ff6b1a;
+  --color-accent-contrast: #15171b;
+  --brand-shadow: rgb(255 107 26 / 0.35);
+  --color-red: #f2566a;
+  --color-highlight-red: rgb(242 86 106 / 0.14);
+  --color-orange: #ffb020;
+  --color-green: #3ecf6e;
+  --color-blue: #5ea8ff;
+  --color-purple: #b18cff;
+  --color-gray: #9aa1ad;
+  --button-bg: #1e2229;
+  --hover-brightness: 1.12;
+}
+
+:root[data-theme='light'] {
+  --surface-1: #f4f4f6;
+  --surface-2: #ffffff;
+  --surface-3: #ffffff;
+  --surface-4: #ececf1;
+  --surface-5: #d5d8e0;
+  --color-text-default: #23252b;
+  --color-text-primary: #000000;
+  --color-text-tertiary: #5f6470;
+  --brand-shadow: rgb(255 107 26 / 0.4);
+  --color-red: #d92d43;
+  --color-highlight-red: rgb(217 45 67 / 0.1);
+  --color-green: #178a45;
+  --color-blue: #2563eb;
+  --color-purple: #7c3aed;
+  --color-gray: #6b7280;
+  --button-bg: #ffffff;
+  --hover-brightness: 1.03;
+}
+
+body {
+  margin: 0;
+  background: var(--surface-1);
+  color: var(--color-text-default);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* The symbol is pixel art: scale only by multiples of 16 px, no smoothing (CLAUDE.md). */
+.logo-pixel {
+  image-rendering: pixelated;
+}
+
+a:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--brand-shadow);
+  outline-offset: 2px;
+}
+
+/* Native select styled like the copied Orbiont Inputs. */
+.field-select {
+  appearance: none;
+  width: 100%;
+  height: 2.5rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--surface-5);
+  background: var(--surface-4);
+  color: var(--color-text-default);
+  font: inherit;
+  font-weight: 500;
+  padding: 0 2.25rem 0 1rem;
+}
+.field-select:focus {
+  color: var(--color-text-primary);
+  outline: 3px solid var(--brand-shadow);
+  outline-offset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
