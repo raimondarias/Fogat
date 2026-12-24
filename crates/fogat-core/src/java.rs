@@ -66,7 +66,7 @@ pub fn ruta_es_valida(dir: &Path, major: i64) -> bool {
 
 /// Validates a user-configured Java directory for a major version and
 /// returns it. Used when a path is saved from Settings.
-pub fn validar_ruta_java(dir: &Path, major: i64) -> Result<PathBuf, CoreError> {
+pub fn validate_java_path(dir: &Path, major: i64) -> Result<PathBuf, CoreError> {
     let bin = java_binary(dir);
     if !bin.is_file() {
         return Err(CoreError::message(format!(
@@ -279,10 +279,12 @@ pub fn ensure_java(
         &archive_file,
         download_data.size,
         checksum,
+        None,
+        None,
         &mut progress,
     )?;
 
-    let temporal = managed_base.join(format!(".extraer-{major}"));
+    let temporal = managed_base.join(format!(".extract-{major}"));
     let _ = std::fs::remove_dir_all(&temporal);
     std::fs::create_dir_all(&temporal).map_err(|err| {
         CoreError::message(format!("Could not create the temporary Java folder: {err}"))

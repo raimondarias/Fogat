@@ -24,7 +24,7 @@ fn paper_starts_until_the_eula_notice() {
 
     let java_bin = java::ensure_java(major, &managed, None, &mut |m| println!("[java] {m}"))
         .expect("Java 21 available");
-    downloads::ejecutar_pasos(&build.installation, &server_dir, &mut |m| {
+    downloads::execute_steps(&build.installation, &server_dir, &mut |m| {
         println!("[install] {m}")
     })
     .expect("Paper installation");

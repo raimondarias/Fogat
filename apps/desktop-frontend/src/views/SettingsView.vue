@@ -37,6 +37,8 @@ const themeOptions = computed(() => [
 const language = ref<'es' | 'en'>('en');
 const theme = ref<'dark' | 'light'>('dark');
 const serversDir = ref('');
+const backupsInterval = ref<number | undefined>(undefined);
+const backupsLimit = ref<number | undefined>(undefined);
 const loading = ref(true);
 const saving = ref(false);
 const error = ref('');
@@ -50,6 +52,8 @@ async function loadSettings() {
     language.value = settings.language === 'es' ? 'es' : 'en';
     theme.value = settings.theme === 'light' ? 'light' : 'dark';
     serversDir.value = settings.serversDir;
+    backupsInterval.value = settings.backupsIntervalHours;
+    backupsLimit.value = settings.backupsLimitMb;
   } catch (e) {
     error.value = t('app.settingsError', { error: errorMessage(e) });
   } finally {
@@ -66,6 +70,8 @@ async function save() {
       language: language.value,
       theme: theme.value,
       serversDir: serversDir.value,
+      backupsIntervalHours: backupsInterval.value ?? 0,
+      backupsLimitMb: backupsLimit.value ?? 2048,
     });
     applySettings(settings);
     savedOk.value = true;
@@ -195,6 +201,36 @@ onUnmounted(() => unlistenJava?.());
           required
         />
         <p class="m-0 mt-2 text-sm text-secondary">{{ t('settings.serversDirHint') }}</p>
+      </div>
+
+      <h2 class="m-0 text-base font-bold text-contrast">{{ t('settings.backupsTitle') }}</h2>
+
+      <div>
+        <label for="field-backups-interval" class="mb-2 block font-semibold text-contrast">
+          {{ t('settings.backupsInterval') }}
+        </label>
+        <Input
+          id="field-backups-interval"
+          v-model="backupsInterval"
+          wrapper-class="w-full"
+          type="number"
+          inputmode="numeric"
+          :min="0"
+        />
+      </div>
+
+      <div>
+        <label for="field-backups-limit" class="mb-2 block font-semibold text-contrast">
+          {{ t('settings.backupsLimit') }}
+        </label>
+        <Input
+          id="field-backups-limit"
+          v-model="backupsLimit"
+          wrapper-class="w-full"
+          type="number"
+          inputmode="numeric"
+          :min="0"
+        />
       </div>
 
       <p v-if="error" role="alert" class="m-0 rounded-xl border border-red bg-highlight-red px-4 py-3">

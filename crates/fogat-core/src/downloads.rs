@@ -56,6 +56,8 @@ pub fn download_file(
     dest: &Path,
     expected_size: u64,
     expected_sha256: Option<&str>,
+    expected_sha1: Option<&str>,
+    expected_sha512: Option<&str>,
     progress: ProgressCallback<'_>,
 ) -> Result<(), CoreError> {
     if let Some(parent) = dest.parent() {
@@ -64,7 +66,15 @@ pub fn download_file(
         })?;
     }
     let temp_path = dest.with_extension("part");
-    let result = download_to_temp(url, &temp_path, expected_size, expected_sha256, progress);
+    let result = download_to_temp(
+        url,
+        &temp_path,
+        expected_size,
+        expected_sha256,
+        expected_sha1,
+        expected_sha512,
+        progress,
+    );
     match result {
         Ok(()) => {
             std::fs::rename(&temp_path, dest).map_err(|err| {
@@ -85,6 +95,8 @@ fn download_to_temp(
     temp_path: &Path,
     expected_size: u64,
     expected_sha256: Option<&str>,
+    expected_sha1: Option<&str>,
+    expected_sha512: Option<&str>,
     progress: ProgressCallback<'_>,
 ) -> Result<(), CoreError> {
     let mut resp = http_client()?
@@ -101,6 +113,7 @@ fn download_to_temp(
     let mut file = std::fs::File::create(temp_path)
         .map_err(|err| CoreError::message(format!("Failed to write the temporary file: {err}")))?;
     let mut sha256 = sha2::Sha256::new();
+    let mut sha512 = sha2::Sha512::new();
     let mut sha1 = sha1::Sha1::new();
     let mut buffer = [0u8; 64 * 1024];
     let mut read_bytes: u64 = 0;
@@ -116,6 +129,7 @@ fn download_to_temp(
         file.write_all(chunk)
             .map_err(|err| CoreError::message(format!("Failed to write the download: {err}")))?;
         sha256.update(chunk);
+        sha512.update(chunk);
         sha1.update(chunk);
         read_bytes += n as u64;
         if let Some(percentage) = read_bytes
@@ -138,31 +152,49 @@ fn download_to_temp(
         )));
     }
     let sha256_hex = format!("{:x}", sha256.finalize());
+    let sha1_hex = format!("{:x}", sha1.finalize());
+    let sha512_hex = format!("{:x}", sha512.finalize());
+    let mut mismatch: Option<&str> = None;
     if let Some(expected) = expected_sha256 {
         if sha256_hex != expected {
-            return Err(CoreError::message(
-                "The download does not match the published SHA-256 checksum; it has been discarded."
-                    .to_string(),
-            ));
+            mismatch = Some("SHA-256");
         }
-    } else if let Some((is_sha256, expected)) = hash_in_url(url) {
-        let computed = if is_sha256 {
-            sha256_hex
-        } else {
-            format!("{:x}", sha1.finalize())
-        };
-        if computed != expected {
-            return Err(CoreError::message(
-                "The download does not match the hash in the official URL; it has been discarded."
-                    .to_string(),
-            ));
+    }
+    if mismatch.is_none() {
+        if let Some(expected) = expected_sha1 {
+            if sha1_hex != expected {
+                mismatch = Some("SHA-1");
+            }
+        }
+    }
+    if mismatch.is_none() {
+        if let Some(expected) = expected_sha512 {
+            if sha512_hex != expected {
+                mismatch = Some("SHA-512");
+            }
+        }
+    }
+    if let Some(algorithm) = mismatch {
+        return Err(CoreError::message(format!(
+            "The download does not match the published {algorithm} checksum; it has been discarded."
+        )));
+    }
+    if expected_sha256.is_none() && expected_sha1.is_none() && expected_sha512.is_none() {
+        if let Some((is_sha256, expected)) = hash_in_url(url) {
+            let computed = if is_sha256 { sha256_hex } else { sha1_hex };
+            if computed != expected {
+                return Err(CoreError::message(
+                    "The download does not match the hash in the official URL; it has been discarded."
+                        .to_string(),
+                ));
+            }
         }
     }
     Ok(())
 }
 
 /// Runs the mcjars.app step groups in order, inside `dir`.
-pub fn ejecutar_pasos(
+pub fn execute_steps(
     installation: &[Vec<InstallationStep>],
     dir: &Path,
     mut progress: ProgressCallback<'_>,
@@ -175,13 +207,13 @@ pub fn ejecutar_pasos(
                 InstallationStep::Download { url, file, size } => {
                     let dest = safe_path(dir, file)?;
                     progress(format!("Downloading {file}…"));
-                    download_file(url, &dest, *size, None, &mut progress)?;
+                    download_file(url, &dest, *size, None, None, None, &mut progress)?;
                 }
                 InstallationStep::Unzip { file, location } => {
                     let zip_path = safe_path(dir, file)?;
                     let destination = safe_path(dir, location)?;
                     progress(format!("Unzipping {file}…"));
-                    decompress(&zip_path, &destination)?;
+                    unzip_to(&zip_path, &destination)?;
                 }
                 InstallationStep::Remove { location } => {
                     let destination = safe_path(dir, location)?;
@@ -207,7 +239,7 @@ pub fn ejecutar_pasos(
     Ok(())
 }
 
-fn decompress(zip_path: &Path, destination: &Path) -> Result<(), CoreError> {
+pub fn unzip_to(zip_path: &Path, destination: &Path) -> Result<(), CoreError> {
     let file = std::fs::File::open(zip_path)
         .map_err(|err| CoreError::message(format!("Failed to open the downloaded zip: {err}")))?;
     let mut zip = zip::ZipArchive::new(file).map_err(|err| {

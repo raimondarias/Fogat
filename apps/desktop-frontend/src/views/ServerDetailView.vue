@@ -7,28 +7,43 @@ import { RouterLink, useRoute } from 'vue-router';
 import {
   acceptEula,
   addPlayer,
+  createBackup,
+  deleteBackup,
   getProperties,
   getServerState,
+  importMrpack,
+  installMod,
   installServer,
+  listBackups,
+  listInstalledMods,
+  listModVersions,
   listPlayers,
   listServers,
   errorMessage,
   openServerFolder,
+  removeMod,
   removePlayer,
   restartServer,
+  restoreBackup,
   saveProperties,
+  searchMods,
   sendConsoleCommand,
   startServer,
   stopServer,
+  updateMod,
   updateServerRam,
+  type BackupInfo,
+  type InstalledModView,
+  type ModVersionSummary,
   type PlayerEntry,
   type PlayerList,
+  type ProjectSummary,
   type ServerRecord,
   type ServerState,
 } from '../api';
 import RamSelect from '../components/RamSelect.vue';
 import Select from '../components/Select.vue';
-import { t } from '../i18n';
+import { locale, t } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
@@ -51,7 +66,7 @@ const consoleBox = ref<HTMLElement | null>(null);
 const autoScroll = ref(true);
 const ramDraft = ref<number | undefined>(undefined);
 const ramSaved = ref(false);
-const tab = ref<'properties' | 'players'>('properties');
+const tab = ref<'properties' | 'players' | 'backups' | 'browse'>('properties');
 
 // Properties
 const fullMap = ref<Record<string, string>>({});
@@ -137,6 +152,7 @@ async function loadAll() {
     state.value = await getServerState(serverId);
     await loadProperties();
     await loadPlayers();
+    await loadBackups();
   } catch (e) {
     loadError.value =
       errorMessage(e) === 'not-found'
@@ -305,6 +321,217 @@ async function saveRam() {
     ramSaved.value = true;
   });
 }
+
+// Backups tab
+const backups = ref<BackupInfo[]>([]);
+const backupsError = ref('');
+const creatingBackup = ref(false);
+const backupCreated = ref(false);
+const armedRestore = ref<string | null>(null);
+const busyBackup = ref<string | null>(null);
+
+function readableDate(iso: string): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(locale.value === 'en' ? 'en-US' : 'es-ES', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(date);
+}
+
+function fmtMb(bytes: number): string {
+  return `${(bytes / 1048576).toFixed(1)} MB`;
+}
+
+function backupKindLabel(kind: string): string {
+  if (kind === 'auto') return t('detail.backupKindAuto');
+  if (kind === 'scheduled') return t('detail.backupKindScheduled');
+  return t('detail.backupKindManual');
+}
+
+async function loadBackups() {
+  try {
+    backups.value = await listBackups(serverId);
+  } catch (e) {
+    backupsError.value = t('detail.backupsLoadError', { error: errorMessage(e) });
+  }
+}
+
+async function createBackupNow() {
+  creatingBackup.value = true;
+  backupCreated.value = false;
+  backupsError.value = '';
+  try {
+    await createBackup(serverId);
+    backupCreated.value = true;
+    await loadBackups();
+  } catch (e) {
+    backupsError.value = t('detail.actionError', { error: errorMessage(e) });
+  } finally {
+    creatingBackup.value = false;
+  }
+}
+
+async function restoreBackupNow(fileName: string) {
+  if (armedRestore.value !== fileName) {
+    armedRestore.value = fileName;
+    return;
+  }
+  armedRestore.value = null;
+  busyBackup.value = fileName;
+  backupsError.value = '';
+  try {
+    await restoreBackup(serverId, fileName);
+    await loadBackups();
+    await loadAll();
+  } catch (e) {
+    backupsError.value = t('detail.actionError', { error: errorMessage(e) });
+  } finally {
+    busyBackup.value = null;
+  }
+}
+
+async function deleteBackupNow(fileName: string) {
+  busyBackup.value = fileName;
+  backupsError.value = '';
+  try {
+    await deleteBackup(serverId, fileName);
+    await loadBackups();
+  } catch (e) {
+    backupsError.value = t('detail.actionError', { error: errorMessage(e) });
+  } finally {
+    busyBackup.value = null;
+  }
+}
+
+// Browse tab (Modrinth)
+const searchQuery = ref('');
+const searching = ref(false);
+const searchError = ref('');
+const results = ref<ProjectSummary[]>([]);
+const versionsByProject = ref<Record<string, ModVersionSummary[]>>({});
+const loadingVersionsFor = ref<string | null>(null);
+const versionsErrorByProject = ref<Record<string, string>>({});
+const installingVersionId = ref<string | null>(null);
+const installed = ref<InstalledModView[]>([]);
+const installedLoaded = ref(false);
+const contentError = ref('');
+const busyContent = ref<string | null>(null);
+const mrpackPath = ref('');
+const importingMrpack = ref(false);
+const mrpackDone = ref('');
+
+async function loadInstalled() {
+  contentError.value = '';
+  try {
+    installed.value = await listInstalledMods(serverId);
+    installedLoaded.value = true;
+  } catch (e) {
+    contentError.value = t('detail.browseLoadError', { error: errorMessage(e) });
+  }
+}
+
+async function doSearch() {
+  const query = searchQuery.value.trim();
+  if (!query) return;
+  searching.value = true;
+  searchError.value = '';
+  try {
+    results.value = await searchMods(query);
+  } catch (e) {
+    searchError.value = t('detail.browseLoadError', { error: errorMessage(e) });
+  } finally {
+    searching.value = false;
+  }
+}
+
+async function toggleVersions(projectId: string) {
+  if (versionsByProject.value[projectId]) {
+    delete versionsByProject.value[projectId];
+    return;
+  }
+  loadingVersionsFor.value = projectId;
+  delete versionsErrorByProject.value[projectId];
+  try {
+    versionsByProject.value[projectId] = await listModVersions(serverId, projectId);
+  } catch (e) {
+    versionsErrorByProject.value[projectId] = t('detail.browseLoadError', {
+      error: errorMessage(e),
+    });
+  } finally {
+    loadingVersionsFor.value = null;
+  }
+}
+
+async function installFromModrinth(projectId: string, versionId: string) {
+  installingVersionId.value = versionId;
+  contentError.value = '';
+  try {
+    await installMod(serverId, projectId, versionId);
+    await loadInstalled();
+    await loadBackups();
+    delete versionsByProject.value[projectId];
+  } catch (e) {
+    contentError.value = t('detail.actionError', { error: errorMessage(e) });
+  } finally {
+    installingVersionId.value = null;
+  }
+}
+
+async function updateInstalled(fileName: string) {
+  busyContent.value = fileName;
+  contentError.value = '';
+  try {
+    await updateMod(serverId, fileName);
+    await loadInstalled();
+    await loadBackups();
+  } catch (e) {
+    contentError.value = t('detail.actionError', { error: errorMessage(e) });
+  } finally {
+    busyContent.value = null;
+  }
+}
+
+async function removeInstalled(fileName: string) {
+  busyContent.value = fileName;
+  contentError.value = '';
+  try {
+    await removeMod(serverId, fileName);
+    await loadInstalled();
+    await loadBackups();
+  } catch (e) {
+    contentError.value = t('detail.actionError', { error: errorMessage(e) });
+  } finally {
+    busyContent.value = null;
+  }
+}
+
+async function doImportMrpack() {
+  const path = mrpackPath.value.trim();
+  if (!path) return;
+  importingMrpack.value = true;
+  mrpackDone.value = '';
+  contentError.value = '';
+  try {
+    const outcome = await importMrpack(serverId, path);
+    mrpackDone.value = t('detail.mrpackDone', {
+      downloaded: outcome.downloaded,
+      skipped: outcome.skipped,
+    });
+    mrpackPath.value = '';
+    await loadInstalled();
+    await loadBackups();
+  } catch (e) {
+    contentError.value = t('detail.actionError', { error: errorMessage(e) });
+  } finally {
+    importingMrpack.value = false;
+  }
+}
+
+watch(tab, (value) => {
+  if (value === 'browse' && !installedLoaded.value) void loadInstalled();
+});
 
 watch(consoleLines, async () => {
   if (!autoScroll.value) return;
@@ -558,6 +785,22 @@ onUnmounted(() => {
         >
           {{ t('detail.tabPlayers') }}
         </Button>
+        <Button
+          :type="tab === 'backups' ? 'colored' : 'base'"
+          :color="tab === 'backups' ? 'brand' : undefined"
+          :aria-pressed="tab === 'backups'"
+          @click="tab = 'backups'"
+        >
+          {{ t('detail.tabBackups') }}
+        </Button>
+        <Button
+          :type="tab === 'browse' ? 'colored' : 'base'"
+          :color="tab === 'browse' ? 'brand' : undefined"
+          :aria-pressed="tab === 'browse'"
+          @click="tab = 'browse'"
+        >
+          {{ t('detail.tabBrowse') }}
+        </Button>
       </div>
 
       <!-- Properties -->
@@ -600,7 +843,7 @@ onUnmounted(() => {
       </form>
 
       <!-- Players -->
-      <div v-else class="mt-5 flex max-w-3xl flex-col gap-8">
+      <div v-else-if="tab === 'players'" class="mt-5 flex max-w-3xl flex-col gap-8">
         <p
           v-if="playersError"
           role="alert"
@@ -644,7 +887,7 @@ onUnmounted(() => {
             </div>
             <div v-if="section.list === 'bannedPlayers' || section.list === 'bannedIps'" class="min-w-52 flex-1">
               <Input
-                :id="`motivo-${section.list}`"
+                :id="`reason-${section.list}`"
                 v-model="reasons[section.list]"
                 wrapper-class="w-full"
                 :placeholder="t('detail.banReasonPlaceholder')"
@@ -658,6 +901,275 @@ onUnmounted(() => {
               {{ t('detail.addPlayer') }}
             </Button>
           </form>
+        </section>
+      </div>
+
+      <!-- Backups -->
+      <div v-else-if="tab === 'backups'" class="mt-5 max-w-3xl">
+        <div class="flex flex-wrap items-center gap-3">
+          <Button
+            type="colored"
+            color="brand"
+            :loading="creatingBackup"
+            :disabled="creatingBackup"
+            @click="createBackupNow"
+          >
+            {{ creatingBackup ? t('detail.busy') : t('detail.createBackup') }}
+          </Button>
+          <p v-if="backupCreated" aria-live="polite" class="m-0 text-green">
+            {{ t('detail.backupCreated') }}
+          </p>
+        </div>
+        <p class="text-secondary">{{ t('detail.backupAutoNote') }}</p>
+        <p
+          v-if="backupsError"
+          role="alert"
+          class="rounded-xl border border-red bg-highlight-red px-4 py-3"
+        >
+          {{ backupsError }}
+        </p>
+        <p v-else-if="backups.length === 0" class="text-secondary">
+          {{ t('detail.backupsEmpty') }}
+        </p>
+        <ul v-else class="m-0 mt-4 flex list-none flex-col gap-2 p-0">
+          <li
+            v-for="backup in backups"
+            :key="backup.fileName"
+            class="flex flex-wrap items-center gap-3 rounded-xl border border-surface-5 bg-surface-2 px-4 py-3"
+          >
+            <span class="min-w-0 flex-1">
+              <span class="block break-all font-mono text-sm">{{ backup.fileName }}</span>
+              <span class="text-sm text-secondary">
+                {{ backupKindLabel(backup.kind) }} · {{ readableDate(backup.createdAt) }} ·
+                {{ fmtMb(backup.sizeBytes) }}
+              </span>
+            </span>
+            <Button
+              size="sm"
+              type="outlined"
+              color="red"
+              :loading="busyBackup === backup.fileName"
+              :disabled="state.running || busyBackup !== null"
+              @click="restoreBackupNow(backup.fileName)"
+            >
+              {{
+                armedRestore === backup.fileName
+                  ? t('detail.backupRestoreConfirm')
+                  : t('detail.backupRestore')
+              }}
+            </Button>
+            <Button
+              size="sm"
+              :loading="busyBackup === backup.fileName"
+              :disabled="busyBackup !== null"
+              @click="deleteBackupNow(backup.fileName)"
+            >
+              {{ t('detail.backupDelete') }}
+            </Button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Browse mods & plugins -->
+      <div v-else class="mt-5 flex max-w-3xl flex-col gap-8">
+        <p v-if="state.running" class="m-0 text-secondary">
+          {{ t('detail.contentStoppedHint') }}
+        </p>
+        <p
+          v-if="contentError"
+          role="alert"
+          class="m-0 rounded-xl border border-red bg-highlight-red px-4 py-3"
+        >
+          {{ contentError }}
+        </p>
+
+        <section>
+          <h3 class="m-0 text-base font-bold text-contrast">{{ t('detail.installedTitle') }}</h3>
+          <p v-if="!installedLoaded" class="text-secondary">{{ t('common.loading') }}</p>
+          <p v-else-if="installed.length === 0" class="text-secondary">
+            {{ t('detail.installedEmpty') }}
+          </p>
+          <ul v-else class="m-0 mt-3 flex list-none flex-col gap-2 p-0">
+            <li
+              v-for="item in installed"
+              :key="item.fileName"
+              class="flex flex-wrap items-center gap-3 rounded-xl border border-surface-5 bg-surface-2 px-4 py-3"
+            >
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-semibold">{{ item.title || item.fileName }}</span>
+                <span class="block break-all font-mono text-xs text-secondary">
+                  {{ item.fileName }} · {{ fmtMb(item.sizeBytes) }}
+                </span>
+                <span v-if="item.updateAvailable" class="block text-sm text-orange">
+                  {{ t('detail.updateAvailable', { value: item.latestVersionNumber ?? '' }) }}
+                </span>
+              </span>
+              <Button
+                v-if="item.updateAvailable"
+                size="sm"
+                type="colored"
+                color="brand"
+                :loading="busyContent === item.fileName"
+                :disabled="state.running || busyContent !== null"
+                @click="updateInstalled(item.fileName)"
+              >
+                {{ busyContent === item.fileName ? t('detail.updating') : t('detail.update') }}
+              </Button>
+              <Button
+                size="sm"
+                type="outlined"
+                color="red"
+                :loading="busyContent === item.fileName"
+                :disabled="state.running || busyContent !== null"
+                @click="removeInstalled(item.fileName)"
+              >
+                {{ t('detail.remove') }}
+              </Button>
+            </li>
+          </ul>
+        </section>
+
+        <section class="rounded-2xl border border-surface-5 bg-surface-2 p-5">
+          <h3 class="m-0 text-base font-bold text-contrast">{{ t('detail.mrpackTitle') }}</h3>
+          <form class="mt-3 flex flex-col gap-3" novalidate @submit.prevent="doImportMrpack">
+            <div>
+              <label for="field-mrpack" class="mb-2 block font-semibold text-contrast">
+                {{ t('detail.mrpackPath') }}
+              </label>
+              <Input
+                id="field-mrpack"
+                v-model="mrpackPath"
+                wrapper-class="w-full"
+                :placeholder="t('detail.mrpackPathPlaceholder')"
+                :disabled="state.running"
+                required
+              />
+            </div>
+            <p v-if="mrpackDone" aria-live="polite" class="m-0 text-green">{{ mrpackDone }}</p>
+            <div>
+              <Button
+                type="colored"
+                color="brand"
+                native-type="submit"
+                :loading="importingMrpack"
+                :disabled="importingMrpack || state.running || !mrpackPath.trim()"
+              >
+                {{ importingMrpack ? t('detail.mrpackImporting') : t('detail.mrpackImport') }}
+              </Button>
+            </div>
+          </form>
+        </section>
+
+        <section>
+          <form class="flex gap-3" novalidate @submit.prevent="doSearch">
+            <div class="min-w-0 flex-1">
+              <Input
+                id="field-search-mods"
+                v-model="searchQuery"
+                wrapper-class="w-full"
+                :placeholder="t('detail.browseSearchPlaceholder')"
+                :aria-label="t('detail.browseSearch')"
+              />
+            </div>
+            <Button
+              type="colored"
+              color="brand"
+              native-type="submit"
+              :loading="searching"
+              :disabled="searching || !searchQuery.trim()"
+            >
+              {{ t('detail.browseSearch') }}
+            </Button>
+          </form>
+          <p
+            v-if="searchError"
+            role="alert"
+            class="mt-3 rounded-xl border border-red bg-highlight-red px-4 py-3"
+          >
+            {{ searchError }}
+          </p>
+          <p v-else-if="results.length === 0" class="mt-3 text-secondary">
+            {{ t('detail.browseEmpty') }}
+          </p>
+          <ul v-else class="m-0 mt-4 flex list-none flex-col gap-3 p-0">
+            <li
+              v-for="result in results"
+              :key="result.projectId"
+              class="rounded-2xl border border-surface-5 bg-surface-2 p-4"
+            >
+              <div class="flex items-start gap-4">
+                <img
+                  v-if="result.iconUrl"
+                  :src="result.iconUrl"
+                  alt=""
+                  class="size-12 shrink-0 rounded-xl object-contain"
+                  aria-hidden="true"
+                />
+                <div class="min-w-0 flex-1">
+                  <h4 class="m-0 font-bold text-contrast">{{ result.title }}</h4>
+                  <p class="m-0 text-sm text-secondary">{{ result.description }}</p>
+                  <p class="m-0 mt-1 text-sm text-secondary">
+                    {{ result.projectType }} · {{ result.downloads.toLocaleString() }}
+                  </p>
+                </div>
+                <Button size="sm" @click="toggleVersions(result.projectId)">
+                  {{ t('detail.browseVersions') }}
+                </Button>
+              </div>
+              <p
+                v-if="loadingVersionsFor === result.projectId"
+                class="m-0 mt-3 text-secondary"
+                aria-live="polite"
+              >
+                {{ t('common.loading') }}
+              </p>
+              <p
+                v-else-if="versionsErrorByProject[result.projectId]"
+                role="alert"
+                class="m-0 mt-3 text-sm text-red"
+              >
+                {{ versionsErrorByProject[result.projectId] }}
+              </p>
+              <div
+                v-else-if="versionsByProject[result.projectId]"
+                class="mt-3 flex flex-col gap-2"
+              >
+                <p
+                  v-if="versionsByProject[result.projectId].length === 0"
+                  class="m-0 text-secondary"
+                >
+                  {{ t('detail.browseNoVersions') }}
+                </p>
+                <div
+                  v-for="version in versionsByProject[result.projectId]"
+                  :key="version.id"
+                  class="flex items-center gap-3 rounded-xl bg-surface-3 px-3 py-2"
+                >
+                  <span class="min-w-0 flex-1">
+                    <span class="font-semibold">{{ version.versionNumber }}</span>
+                    <span class="block truncate text-sm text-secondary">
+                      {{ readableDate(version.datePublished ?? '') }} ·
+                      {{ fmtMb(version.size) }} · {{ version.fileName }}
+                    </span>
+                  </span>
+                  <Button
+                    size="sm"
+                    type="colored"
+                    color="brand"
+                    :loading="installingVersionId === version.id"
+                    :disabled="state.running || installingVersionId !== null"
+                    @click="installFromModrinth(result.projectId, version.id)"
+                  >
+                    {{
+                      installingVersionId === version.id
+                        ? t('detail.browseInstalling')
+                        : t('detail.browseInstall')
+                    }}
+                  </Button>
+                </div>
+              </div>
+            </li>
+          </ul>
         </section>
       </div>
     </template>

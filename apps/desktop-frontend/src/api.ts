@@ -24,6 +24,50 @@ export interface Settings {
   language: string;
   theme: string;
   serversDir: string;
+  backupsIntervalHours: number;
+  backupsLimitMb: number;
+}
+
+export interface BackupInfo {
+  fileName: string;
+  kind: string;
+  sizeBytes: number;
+  createdAt: string;
+}
+
+export interface ProjectSummary {
+  projectId: string;
+  slug: string;
+  title: string;
+  description: string;
+  iconUrl: string | null;
+  downloads: number;
+  projectType: string;
+}
+
+export interface ModVersionSummary {
+  id: string;
+  versionNumber: string;
+  datePublished: string | null;
+  downloads: number;
+  fileName: string;
+  size: number;
+}
+
+export interface InstalledModView {
+  fileName: string;
+  title: string | null;
+  projectId: string | null;
+  versionId: string | null;
+  sizeBytes: number;
+  updateAvailable: boolean;
+  latestVersionId: string | null;
+  latestVersionNumber: string | null;
+}
+
+export interface MrpackOutcome {
+  downloaded: number;
+  skipped: number;
 }
 
 export interface ServerState {
@@ -182,6 +226,60 @@ export function importServer(
   sourcePath: string,
 ): Promise<ServerRecord> {
   return invoke<ServerRecord>('import_server', { input, sourcePath });
+}
+
+export function listBackups(serverId: number): Promise<BackupInfo[]> {
+  return invoke<BackupInfo[]>('list_backups', { serverId });
+}
+
+export function createBackup(serverId: number): Promise<BackupInfo> {
+  return invoke<BackupInfo>('create_backup', { serverId });
+}
+
+export function restoreBackup(serverId: number, fileName: string): Promise<void> {
+  return invoke('restore_backup', { serverId, fileName });
+}
+
+export function deleteBackup(serverId: number, fileName: string): Promise<void> {
+  return invoke('delete_backup', { serverId, fileName });
+}
+
+export function searchMods(query: string): Promise<ProjectSummary[]> {
+  return invoke<ProjectSummary[]>('search_mods', { query });
+}
+
+export function listModVersions(
+  serverId: number,
+  projectId: string,
+): Promise<ModVersionSummary[]> {
+  return invoke<ModVersionSummary[]>('list_mod_versions', { serverId, projectId });
+}
+
+export function installMod(
+  serverId: number,
+  projectId: string,
+  versionId: string,
+): Promise<string[]> {
+  return invoke<string[]>('install_mod', { serverId, projectId, versionId });
+}
+
+export function listInstalledMods(serverId: number): Promise<InstalledModView[]> {
+  return invoke<InstalledModView[]>('list_installed_mods', { serverId });
+}
+
+export function updateMod(serverId: number, fileName: string): Promise<void> {
+  return invoke('update_mod', { serverId, fileName });
+}
+
+export function removeMod(serverId: number, fileName: string): Promise<void> {
+  return invoke('remove_mod', { serverId, fileName });
+}
+
+export function importMrpack(
+  serverId: number,
+  mrpackPath: string,
+): Promise<MrpackOutcome> {
+  return invoke<MrpackOutcome>('import_mrpack', { serverId, mrpackPath });
 }
 
 /** Turns any invoke rejection into a readable message for the UI. */

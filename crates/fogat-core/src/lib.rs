@@ -2,10 +2,13 @@
 //! installation (mcjars.app), Java, processes and player lists.
 //! It does not depend on Tauri: it can be tested and used without a window.
 
+pub mod backups;
+pub mod content;
 pub mod downloads;
 pub mod import;
 pub mod java;
 pub mod mcjars;
+pub mod modrinth;
 pub mod players;
 pub mod processes;
 pub mod properties;
@@ -107,6 +110,17 @@ pub struct Settings {
     pub language: String,
     pub theme: String,
     pub servers_dir: String,
+    pub backups_interval_hours: i64,
+    pub backups_limit_mb: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InstalledModRecord {
+    pub file_name: String,
+    pub project_id: Option<String>,
+    pub version_id: Option<String>,
+    pub title: Option<String>,
 }
 
 pub struct Database {
@@ -141,6 +155,14 @@ impl Database {
             CREATE TABLE IF NOT EXISTS settings (
                 key TEXT PRIMARY KEY,
                 value TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS installed_mods (
+                server_id INTEGER NOT NULL,
+                file_name TEXT NOT NULL,
+                project_id TEXT,
+                version_id TEXT,
+                title TEXT,
+                PRIMARY KEY (server_id, file_name)
             );",
         )?;
         migrate_columns(&connection)?;
@@ -272,10 +294,22 @@ impl Database {
             .get("servers_dir")
             .cloned()
             .unwrap_or_else(|| self.default_servers_dir.clone());
+        let backups_interval_hours = map
+            .get("backups_interval_hours")
+            .and_then(|v| v.parse::<i64>().ok())
+            .filter(|v| *v >= 0)
+            .unwrap_or(0);
+        let backups_limit_mb = map
+            .get("backups_limit_mb")
+            .and_then(|v| v.parse::<i64>().ok())
+            .filter(|v| *v >= 0)
+            .unwrap_or(2048);
         Ok(Settings {
             language,
             theme,
             servers_dir,
+            backups_interval_hours,
+            backups_limit_mb,
         })
     }
 
@@ -290,10 +324,17 @@ impl Database {
         if servers_dir.is_empty() {
             return Err(message_text("The servers folder cannot be empty."));
         }
+        if settings.backups_interval_hours < 0 || settings.backups_limit_mb < 0 {
+            return Err(message_text("Backup values cannot be negative."));
+        }
+        let interval = settings.backups_interval_hours.to_string();
+        let limit = settings.backups_limit_mb.to_string();
         for (key, value) in [
             ("language", settings.language.as_str()),
             ("theme", settings.theme.as_str()),
             ("servers_dir", servers_dir),
+            ("backups_interval_hours", interval.as_str()),
+            ("backups_limit_mb", limit.as_str()),
         ] {
             self.connection.execute(
                 "INSERT INTO settings (key, value) VALUES (?1, ?2)
@@ -334,7 +375,7 @@ impl Database {
                 Ok(None)
             }
             Some(path) => {
-                let validated = crate::java::validar_ruta_java(path, major)?;
+                let validated = crate::java::validate_java_path(path, major)?;
                 self.connection.execute(
                     "INSERT INTO settings (key, value) VALUES (?1, ?2)
                      ON CONFLICT(key) DO UPDATE SET value = excluded.value",
@@ -343,6 +384,78 @@ impl Database {
                 Ok(Some(validated))
             }
         }
+    }
+
+    pub fn get_meta(&self, key: &str) -> Result<Option<String>, CoreError> {
+        let mut stmt = self
+            .connection
+            .prepare("SELECT value FROM settings WHERE key = ?1")?;
+        let value = stmt
+            .query_row(params![key], |row| row.get::<_, String>(0))
+            .optional()?;
+        Ok(value)
+    }
+
+    pub fn set_meta(&self, key: &str, value: &str) -> Result<(), CoreError> {
+        self.connection.execute(
+            "INSERT INTO settings (key, value) VALUES (?1, ?2)
+             ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            params![key, value],
+        )?;
+        Ok(())
+    }
+
+    pub fn add_installed_mod(
+        &self,
+        server_id: i64,
+        record: &InstalledModRecord,
+    ) -> Result<(), CoreError> {
+        self.connection.execute(
+            "INSERT INTO installed_mods (server_id, file_name, project_id, version_id, title)
+             VALUES (?1, ?2, ?3, ?4, ?5)
+             ON CONFLICT(server_id, file_name) DO UPDATE SET
+                project_id = excluded.project_id,
+                version_id = excluded.version_id,
+                title = excluded.title",
+            params![
+                server_id,
+                record.file_name,
+                record.project_id,
+                record.version_id,
+                record.title
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn list_installed_mods(
+        &self,
+        server_id: i64,
+    ) -> Result<Vec<InstalledModRecord>, CoreError> {
+        let mut stmt = self.connection.prepare(
+            "SELECT file_name, project_id, version_id, title FROM installed_mods WHERE server_id = ?1 ORDER BY file_name ASC",
+        )?;
+        let rows = stmt.query_map(params![server_id], |row| {
+            Ok(InstalledModRecord {
+                file_name: row.get(0)?,
+                project_id: row.get(1)?,
+                version_id: row.get(2)?,
+                title: row.get(3)?,
+            })
+        })?;
+        let mut mods = Vec::new();
+        for row in rows {
+            mods.push(row?);
+        }
+        Ok(mods)
+    }
+
+    pub fn delete_installed_mod(&self, server_id: i64, file_name: &str) -> Result<(), CoreError> {
+        self.connection.execute(
+            "DELETE FROM installed_mods WHERE server_id = ?1 AND file_name = ?2",
+            params![server_id, file_name],
+        )?;
+        Ok(())
     }
 }
 
@@ -447,11 +560,15 @@ mod tests {
         assert_eq!(initial.language, "en");
         assert_eq!(initial.theme, "dark");
         assert_eq!(initial.servers_dir, "/tmp/fogat-servers");
+        assert_eq!(initial.backups_interval_hours, 0);
+        assert_eq!(initial.backups_limit_mb, 2048);
         let saved = db
             .save_settings(&Settings {
                 language: "es".to_string(),
                 theme: "light".to_string(),
                 servers_dir: "/data/servers".to_string(),
+                backups_interval_hours: 24,
+                backups_limit_mb: 1024,
             })
             .unwrap();
         assert_eq!(saved.language, "es");
@@ -460,6 +577,8 @@ mod tests {
             language: "xx".to_string(),
             theme: "dark".to_string(),
             servers_dir: "/data".to_string(),
+            backups_interval_hours: 0,
+            backups_limit_mb: 2048,
         };
         assert!(db.save_settings(&invalid).is_err());
     }
