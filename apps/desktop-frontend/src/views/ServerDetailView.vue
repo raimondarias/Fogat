@@ -499,7 +499,7 @@ onUnmounted(() => {
         :aria-label="t('detail.installProgress')"
       >
         <h2 class="m-0 mb-2 text-sm font-bold text-contrast">{{ t('detail.installProgress') }}</h2>
-        <ul class="m-0 max-h-32 list-none overflow-y-auto p-0 text-sm text-secondary">
+        <ul class="thin-scroll m-0 max-h-32 list-none overflow-y-auto p-0 text-sm text-secondary">
           <li v-for="(line, i) in installLines" :key="i">{{ line }}</li>
         </ul>
       </div>
@@ -517,7 +517,7 @@ onUnmounted(() => {
       </div>
       <div
         ref="consoleBox"
-        class="mt-3 h-80 overflow-y-auto rounded-2xl border border-surface-5 bg-surface-2 p-4 font-mono text-sm leading-relaxed"
+        class="thin-scroll mt-3 h-80 overflow-y-auto rounded-2xl border border-surface-5 bg-surface-2 p-4 font-mono text-sm leading-relaxed"
         aria-live="polite"
       >
         <p

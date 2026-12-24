@@ -64,6 +64,49 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+/* Thin, transparent scrollbar with arrow buttons (top and bottom). */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+}
+:root[data-theme='light'] .thin-scroll {
+  scrollbar-color: rgb(0 0 0 / 0.25) transparent;
+}
+.thin-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.18);
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 0.32);
+  background-clip: padding-box;
+}
+:root[data-theme='light'] .thin-scroll::-webkit-scrollbar-thumb {
+  background: rgb(0 0 0 / 0.22);
+  background-clip: padding-box;
+}
+.thin-scroll::-webkit-scrollbar-button:single-button {
+  display: block;
+  height: 14px;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 8px 5px;
+}
+.thin-scroll::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M0 5l4-5 4 5z' fill='%238f96a3'/%3E%3C/svg%3E");
+}
+.thin-scroll::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%238f96a3'/%3E%3C/svg%3E");
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
