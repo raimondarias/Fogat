@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ServerIcon } from '@orbiont/assets';
+import { DownloadIcon, ServerIcon } from '@orbiont/assets';
 import { onMounted, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 
@@ -235,7 +235,7 @@ onMounted(load);
               importRam <= 0
             "
           >
-            {{ importing ? t('import.importing') : t('import.importButton') }}
+            <DownloadIcon aria-hidden="true" /> {{ importing ? t('import.importing') : t('import.importButton') }}
           </Button>
         </div>
       </form>

@@ -206,10 +206,11 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside));
 .field-button {
   display: flex;
   width: 100%;
-  height: 2.5rem;
+  height: 2.25rem;
   align-items: center;
   gap: 0.5rem;
-  border-radius: 0.875rem;
+  border-radius: 0.75rem;
+  font-size: 1rem;
   border: 1px solid var(--surface-5);
   background: var(--surface-4);
   color: var(--color-text-default);

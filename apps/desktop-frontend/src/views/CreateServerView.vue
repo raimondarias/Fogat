@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SaveIcon } from '@orbiont/assets';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
@@ -229,7 +230,7 @@ async function save() {
           :loading="saving"
           :disabled="saving || loadingVersions"
         >
-          {{ saving ? t('create.saving') : t('create.submit') }}
+          <SaveIcon aria-hidden="true" /> {{ saving ? t('create.saving') : t('create.submit') }}
         </Button>
       </div>
     </form>
@@ -258,6 +259,11 @@ async function save() {
 .platform-tab-disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+.platform-tab:focus-visible {
+  outline: 3px solid var(--brand-shadow);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
 }
 .type-card {
   position: relative;

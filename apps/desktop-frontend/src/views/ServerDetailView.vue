@@ -1,6 +1,19 @@
 <script setup lang="ts">
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
-import { FolderOpenIcon } from '@orbiont/assets';
+import {
+  ArchiveIcon,
+  CheckIcon,
+  DownloadIcon,
+  FolderOpenIcon,
+  HistoryIcon,
+  PlayIcon,
+  PlusIcon,
+  RefreshCwIcon,
+  SaveIcon,
+  SearchIcon,
+  StopCircleIcon,
+  TrashIcon,
+} from '@orbiont/assets';
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 
@@ -633,7 +646,7 @@ onUnmounted(() => {
           :loading="busyWith === 'ram'"
           :disabled="state.running || busyWith !== null"
         >
-          {{ t('detail.ramSave') }}
+          <SaveIcon aria-hidden="true" /> {{ t('detail.ramSave') }}
         </Button>
         <p v-if="ramSaved" aria-live="polite" class="m-0 pb-2 text-sm text-green">
           {{ t('detail.ramSaved') }}
@@ -667,7 +680,7 @@ onUnmounted(() => {
             :loading="busyWith === 'eula'"
             @click="saveEulaAcceptance"
           >
-            {{ t('detail.eulaButton') }}
+            <CheckIcon aria-hidden="true" /> {{ t('detail.eulaButton') }}
           </Button>
         </div>
         <p class="m-0 mt-3 text-sm text-secondary">{{ t('detail.eulaNotAccepted') }}</p>
@@ -694,15 +707,15 @@ onUnmounted(() => {
             :disabled="busyWith !== null"
             @click="startNow"
           >
-            {{ t('detail.start') }}
+            <PlayIcon aria-hidden="true" /> {{ t('detail.start') }}
           </Button>
         </template>
         <template v-else>
           <Button :loading="busyWith === 'stop'" :disabled="busyWith !== null" @click="stopNow(false)">
-            {{ t('detail.stop') }}
+            <StopCircleIcon aria-hidden="true" /> {{ t('detail.stop') }}
           </Button>
           <Button :loading="busyWith === 'restart'" :disabled="busyWith !== null" @click="restartNow">
-            {{ t('detail.restart') }}
+            <RefreshCwIcon aria-hidden="true" /> {{ t('detail.restart') }}
           </Button>
           <Button
             type="outlined"
@@ -837,7 +850,7 @@ onUnmounted(() => {
         </p>
         <div class="col-span-2">
           <Button type="colored" color="brand" native-type="submit">
-            {{ t('detail.propsSave') }}
+            <SaveIcon aria-hidden="true" /> {{ t('detail.propsSave') }}
           </Button>
         </div>
       </form>
@@ -898,7 +911,7 @@ onUnmounted(() => {
               native-type="submit"
               :disabled="!newNames[section.list].trim()"
             >
-              {{ t('detail.addPlayer') }}
+              <PlusIcon aria-hidden="true" /> {{ t('detail.addPlayer') }}
             </Button>
           </form>
         </section>
@@ -914,7 +927,7 @@ onUnmounted(() => {
             :disabled="creatingBackup"
             @click="createBackupNow"
           >
-            {{ creatingBackup ? t('detail.busy') : t('detail.createBackup') }}
+            <ArchiveIcon aria-hidden="true" /> {{ creatingBackup ? t('detail.busy') : t('detail.createBackup') }}
           </Button>
           <p v-if="backupCreated" aria-live="polite" class="m-0 text-green">
             {{ t('detail.backupCreated') }}
@@ -952,7 +965,7 @@ onUnmounted(() => {
               :disabled="state.running || busyBackup !== null"
               @click="restoreBackupNow(backup.fileName)"
             >
-              {{
+              <HistoryIcon aria-hidden="true" /> {{
                 armedRestore === backup.fileName
                   ? t('detail.backupRestoreConfirm')
                   : t('detail.backupRestore')
@@ -964,7 +977,7 @@ onUnmounted(() => {
               :disabled="busyBackup !== null"
               @click="deleteBackupNow(backup.fileName)"
             >
-              {{ t('detail.backupDelete') }}
+              <TrashIcon aria-hidden="true" /> {{ t('detail.backupDelete') }}
             </Button>
           </li>
         </ul>
@@ -1013,7 +1026,7 @@ onUnmounted(() => {
                 :disabled="state.running || busyContent !== null"
                 @click="updateInstalled(item.fileName)"
               >
-                {{ busyContent === item.fileName ? t('detail.updating') : t('detail.update') }}
+                <RefreshCwIcon aria-hidden="true" /> {{ busyContent === item.fileName ? t('detail.updating') : t('detail.update') }}
               </Button>
               <Button
                 size="sm"
@@ -1023,7 +1036,7 @@ onUnmounted(() => {
                 :disabled="state.running || busyContent !== null"
                 @click="removeInstalled(item.fileName)"
               >
-                {{ t('detail.remove') }}
+                <TrashIcon aria-hidden="true" /> {{ t('detail.remove') }}
               </Button>
             </li>
           </ul>
@@ -1054,7 +1067,7 @@ onUnmounted(() => {
                 :loading="importingMrpack"
                 :disabled="importingMrpack || state.running || !mrpackPath.trim()"
               >
-                {{ importingMrpack ? t('detail.mrpackImporting') : t('detail.mrpackImport') }}
+                <DownloadIcon aria-hidden="true" /> {{ importingMrpack ? t('detail.mrpackImporting') : t('detail.mrpackImport') }}
               </Button>
             </div>
           </form>
@@ -1078,7 +1091,7 @@ onUnmounted(() => {
               :loading="searching"
               :disabled="searching || !searchQuery.trim()"
             >
-              {{ t('detail.browseSearch') }}
+              <SearchIcon aria-hidden="true" /> {{ t('detail.browseSearch') }}
             </Button>
           </form>
           <p
@@ -1160,7 +1173,7 @@ onUnmounted(() => {
                     :disabled="state.running || installingVersionId !== null"
                     @click="installFromModrinth(result.projectId, version.id)"
                   >
-                    {{
+                    <DownloadIcon aria-hidden="true" /> {{
                       installingVersionId === version.id
                         ? t('detail.browseInstalling')
                         : t('detail.browseInstall')

@@ -30,6 +30,7 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
+  --color-accent-contrast: #15171b;
   --surface-1: #f4f4f6;
   --surface-2: #ffffff;
   --surface-3: #ffffff;
@@ -64,6 +65,17 @@ body {
 a:focus-visible {
   outline: 3px solid var(--brand-shadow);
   outline-offset: 2px;
+}
+
+/* Cleaner numeric fields: no native spinner arrows. */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
 }
 
 /* Clean thin scrollbar: fully transparent track, pill thumb only, no arrows. */

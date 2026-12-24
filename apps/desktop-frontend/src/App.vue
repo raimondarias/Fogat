@@ -93,6 +93,9 @@ html[data-theme='dark'] .logo-light {
 html[data-theme='light'] .logo-dark {
   display: none;
 }
+.nav-link svg {
+  stroke-width: 2;
+}
 .nav-link {
   display: flex;
   align-items: center;

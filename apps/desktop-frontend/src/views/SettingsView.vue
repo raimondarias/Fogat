@@ -5,6 +5,7 @@ import {
   CheckIcon,
   DownloadIcon,
   FolderOpenIcon,
+  SaveIcon,
   SearchIcon,
   XIcon,
 } from '@orbiont/assets';
@@ -242,7 +243,7 @@ onUnmounted(() => unlistenJava?.());
 
       <div>
         <Button type="colored" color="brand" native-type="submit" :loading="saving" :disabled="saving">
-          {{ saving ? t('settings.saving') : t('settings.save') }}
+          <SaveIcon aria-hidden="true" /> {{ saving ? t('settings.saving') : t('settings.save') }}
         </Button>
       </div>
     </form>
