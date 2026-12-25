@@ -14,7 +14,7 @@ import { confirm } from '../../composables/feedback';
 import { refreshStates, run, useServer } from '../../composables/servers';
 import { isBedrock } from '../../composables/serverTabs';
 import { projectIcons } from '../../composables/projectIcons';
-import { runTask, withBackup } from '../../composables/tasks';
+import { runTask } from '../../composables/tasks';
 import { formatDate, formatSize, t, tn } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
@@ -97,7 +97,7 @@ async function addWorld(directory: boolean) {
   const name = path.split(/[\\/]/).pop() ?? path;
   const { confirmed, option } = await confirm({
     title: t('worlds.installTitle', { name }),
-    text: withBackup(t('worlds.installText')),
+    text: t('worlds.installText'),
     option: t('worlds.installUse'),
     optionOn: true,
     confirmLabel: t('content.install'),
@@ -116,7 +116,7 @@ const activate = (item: WorldInfo) =>
 async function removeWorld(item: WorldInfo) {
   const { confirmed } = await confirm({
     title: t('worlds.deleteTitle', { name: item.name }),
-    text: withBackup(item.active ? t('worlds.deleteActive') : t('worlds.deleteText')),
+    text: item.active ? t('worlds.deleteActive') : t('worlds.deleteText'),
     confirmLabel: t('worlds.delete'),
     danger: true,
   });
@@ -155,7 +155,7 @@ async function addPacks() {
 async function removePack(pack: DatapackView) {
   const { confirmed } = await confirm({
     title: t('content.removeTitle', { name: nameOf(pack) }),
-    text: withBackup(t('worlds.removePackText')),
+    text: t('worlds.removePackText'),
     confirmLabel: t('content.remove'),
     danger: true,
   });

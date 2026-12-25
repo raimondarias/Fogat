@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 
 import * as api from '../api';
 import { run, useServer } from '../composables/servers';
-import { runTask, useProgress, withBackup } from '../composables/tasks';
+import { runTask, useProgress } from '../composables/tasks';
 import { t, tBackend } from '../i18n';
 import CopyField from './CopyField.vue';
 import Notice from './Notice.vue';
@@ -61,7 +61,7 @@ watch(() => props.serverId, load);
       </p>
       <Notice v-else-if="state?.running" class="mt-4">{{ t('bedrock.stopFirst') }}</Notice>
       <p v-else-if="!status.enabled" class="m-0 mt-3 text-sm leading-relaxed text-secondary">
-        {{ withBackup(t('bedrock.installs')) }}
+        {{ t('bedrock.installs') }}
       </p>
       <template v-if="status.enabled">
         <template v-if="lanIp && status.port">

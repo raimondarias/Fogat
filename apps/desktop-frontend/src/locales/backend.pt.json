@@ -102,7 +102,7 @@
   "Invalid language.": "Idioma inválido.",
   "Invalid theme.": "Tema inválido.",
   "The servers folder cannot be empty.": "A pasta dos servidores não pode ficar vazia.",
-  "Backup values cannot be negative.": "Os valores das cópias não podem ser negativos.",
+  "Those backup settings are not valid.": "Essas configurações de cópias não são válidas.",
   "Failed to contact mcjars.app: {}": "Falha ao contatar mcjars.app: {}",
   "mcjars.app has no {} build for Minecraft {} (HTTP {}).": "mcjars.app não tem uma compilação de {} para Minecraft {} (HTTP {}).",
   "Invalid response from mcjars.app: {}": "Resposta inválida de mcjars.app: {}",

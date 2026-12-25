@@ -48,7 +48,6 @@ pub async fn bedrock_enable(
     if let Some(problem) = geyser::problem(&record.kind, &record.version) {
         return Err(problem);
     }
-    backup_before(&app, &state, server_id, &dir, "content").await?;
     let mut progress = progress_for(app.clone(), server_id);
     blocking(app, move |state| {
         let servers = with_db(state, |db| db.list_servers())?;

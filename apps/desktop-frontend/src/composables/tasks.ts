@@ -4,11 +4,6 @@ import * as api from '../api';
 import { t, tBackend } from '../i18n';
 import { progress } from './servers';
 
-/** Whether Fogat backs up by itself before a change. Follows the settings. */
-export const autoBackups = ref(false);
-/** Adds to a warning that a backup comes first, only when it is true. */
-export const withBackup = (text: string) => (autoBackups.value ? `${t('backups.first')} ${text}` : text);
-
 /** Something that takes a while, shown in a corner until it ends. */
 export interface Task {
   id: number;

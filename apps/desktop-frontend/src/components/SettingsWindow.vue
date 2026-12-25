@@ -27,6 +27,7 @@ import PhoneIcon from '../assets/phone.svg';
 import AccountSettings from './AccountSettings.vue';
 import AppearanceSettings from './AppearanceSettings.vue';
 import ModalWindow from './ModalWindow.vue';
+import NumberChoice from './NumberChoice.vue';
 import PhoneSettings from './PhoneSettings.vue';
 import SaveBar from './SaveBar.vue';
 import Select from './Select.vue';
@@ -47,7 +48,8 @@ const version = ref('');
 const language = ref('en');
 const look = ref<Look>({ ...ORIGINAL_LOOK });
 const serversDir = ref('');
-const interval = ref('0');
+const interval = ref<number | undefined>(6);
+const kept = ref<number | undefined>(3);
 const limit = ref('2048');
 const trashDays = ref('3');
 const loading = ref(true);
@@ -59,12 +61,16 @@ function choices(presets: number[], current: string, label: (value: number) => s
   return [...values].sort((a, b) => (a === 0 && presets[0] === 0 ? -1 : b === 0 && presets[0] === 0 ? 1 : a - b)).map((v) => ({ value: String(v), label: label(v) }));
 }
 const intervalOptions = computed(() =>
-  choices([0, -1, 1, 6, 12, 24], interval.value, (hours) => {
-    if (hours === 0) return t('settings.intervalOff');
-    if (hours < 0) return t('settings.intervalChanges');
-    return hours === 1 ? t('settings.intervalHour') : t('settings.intervalHours', { hours });
-  }),
+  [0, 6, 12, 24].map((hours) => ({
+    value: hours,
+    label: hours ? t('settings.intervalHours', { hours }) : t('settings.intervalOff'),
+  })),
 );
+const intervalUnits = computed(() => [
+  { value: 'h', label: t('unit.h'), name: t('unit.hours'), size: 1 },
+  { value: 'd', label: t('unit.d'), name: t('unit.days'), size: 24 },
+]);
+const keptOptions = computed(() => [3, 5, 7].map((count) => ({ value: count, label: tn('backups.total', count) })));
 const limitOptions = computed(() =>
   choices([1024, 2048, 5120, 10240, 0], limit.value, (mb) =>
     mb === 0 ? t('settings.limitNone') : mb % 1024 ? `${mb} MB` : `${mb / 1024} GB`,
@@ -82,7 +88,9 @@ const draft = computed<Settings>(() => ({
   language: language.value,
   ...look.value,
   serversDir: serversDir.value,
-  backupsIntervalHours: Number(interval.value),
+  // Not saved while what is written is not valid.
+  backupsIntervalHours: interval.value ?? -1,
+  backupsKept: kept.value ?? -1,
   backupsLimitMb: Number(limit.value),
   trashDays: Number(trashDays.value),
 }));
@@ -91,6 +99,7 @@ const dirty = computed(
     saved.value !== null &&
     (Object.keys(draft.value) as (keyof Settings)[]).some((key) => draft.value[key] !== saved.value?.[key]),
 );
+const invalid = computed(() => interval.value === undefined || kept.value === undefined);
 const { canLeave } = guardUnsaved(() => dirty.value);
 async function close() {
   if (await canLeave()) settingsSection.value = null;
@@ -102,7 +111,8 @@ function show(settings: Settings) {
   const { theme, accent, density, interfaceSize, reduceMotion } = settings;
   look.value = { theme, accent, density, interfaceSize, reduceMotion };
   serversDir.value = settings.serversDir;
-  interval.value = String(settings.backupsIntervalHours);
+  interval.value = settings.backupsIntervalHours;
+  kept.value = settings.backupsKept;
   limit.value = String(settings.backupsLimitMb);
   trashDays.value = String(settings.trashDays);
 }
@@ -171,15 +181,16 @@ onUnmounted(() => unlisten?.());
 <template>
   <ModalWindow :title="t('settings.title')" large @close="close">
     <div class="flex min-h-0 flex-1">
-      <div class="flex w-64 shrink-0 flex-col border-0 border-r border-solid border-surface-5 bg-surface-3 p-4">
+      <!-- The same measures as the sidebar of the window behind. -->
+      <div class="settings-nav flex shrink-0 flex-col border-0 border-r border-solid border-surface-5 bg-surface-3 p-2 pt-0">
         <nav class="min-h-0 flex-1 overflow-y-auto" :aria-label="t('settings.title')">
-          <section v-for="group in SETTINGS_GROUPS" :key="group.title" class="mb-4" :aria-labelledby="group.title">
-            <h3 :id="group.title" class="m-0 truncate pb-1.5 text-sm font-extrabold uppercase leading-5 text-secondary">{{ t(group.title) }}</h3>
+          <section v-for="group in SETTINGS_GROUPS" :key="group.title" class="flex flex-col gap-0.5" :aria-labelledby="group.title">
+            <h3 :id="group.title" class="nav-heading truncate">{{ t(group.title) }}</h3>
             <button
               v-for="section in group.sections"
               :key="section"
               type="button"
-              class="nav-link mb-1 !h-11"
+              class="nav-link"
               :class="section === settingsSection ? 'nav-current' : ''"
               :aria-current="section === settingsSection ? 'page' : undefined"
               @click="settingsSection = section"
@@ -189,7 +200,7 @@ onUnmounted(() => unlisten?.());
             </button>
           </section>
         </nav>
-        <p class="m-0 text-sm font-medium leading-5 text-secondary">Fogat {{ version }}<br />{{ system }}</p>
+        <p class="m-0 px-3 pb-1 pt-2 text-[0.8125rem] font-medium leading-5 text-secondary">Fogat {{ version }}<br />{{ system }}</p>
       </div>
 
       <div class="flex min-w-0 flex-1 flex-col overflow-y-auto bg-surface-2 p-6">
@@ -206,10 +217,30 @@ onUnmounted(() => unlisten?.());
         <section v-else-if="settingsSection === 'backups'" class="flex max-w-md flex-col gap-5">
           <div>
             <label for="field-interval" class="field-label">{{ t('settings.backupsInterval') }}</label>
-            <Select id="field-interval" v-model="interval" :options="intervalOptions" />
-            <p class="field-hint">
-              {{ interval === '0' ? t('settings.backupsOffText') : interval === '-1' ? t('settings.backupsChangesText') : t('settings.backupsText') }}
-            </p>
+            <NumberChoice
+              id="field-interval"
+              v-model="interval"
+              :options="intervalOptions"
+              :units="intervalUnits"
+              :min="1"
+              :max="8760"
+              :label="t('settings.intervalCustom')"
+              :invalid="t('settings.intervalInvalid')"
+            />
+            <p class="field-hint">{{ interval === 0 ? t('settings.backupsOffText') : t('settings.backupsText') }}</p>
+          </div>
+          <div>
+            <label for="field-kept" class="field-label">{{ t('settings.backupsKept') }}</label>
+            <NumberChoice
+              id="field-kept"
+              v-model="kept"
+              :options="keptOptions"
+              :min="1"
+              :max="100"
+              :label="t('settings.keptCustom')"
+              :invalid="t('settings.keptInvalid')"
+            />
+            <p class="field-hint">{{ t('settings.backupsKeptHint') }}</p>
           </div>
           <div>
             <label for="field-limit" class="field-label">{{ t('settings.backupsLimit') }}</label>
@@ -273,8 +304,14 @@ onUnmounted(() => unlisten?.());
             <FolderOpenIcon aria-hidden="true" /> {{ t('settings.logsOpen') }}
           </Button>
         </section>
-        <SaveBar :shown="dirty" :saving="saving" @save="save" @reset="reset" />
+        <SaveBar :shown="dirty" :saving="saving" :disabled="invalid" @save="save" @reset="reset" />
       </div>
     </div>
   </ModalWindow>
 </template>
+
+<style scoped>
+.settings-nav {
+  width: var(--sidebar);
+}
+</style>

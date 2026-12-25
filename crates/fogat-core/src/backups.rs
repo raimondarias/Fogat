@@ -1,4 +1,5 @@
-//! Server backups: made by the person, scheduled, or before a risky change.
+//! Server backups: made by the person, scheduled, or before changing the version
+//! or the software.
 //! Each backup is a zip of the server folder in `backups/`, named
 //! `backup-YYYYMMDD-HHMMSS-<kind>.zip`; see [`KINDS`].
 //! Restoring returns the folder that was there, so it can itself be undone.
@@ -10,11 +11,11 @@ use serde::Serialize;
 use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const BACKUPS_DIR: &str = "backups";
-/// Why a backup was made. All but the first two come before a change; `auto`
-/// is what older versions of Fogat wrote for any of them.
+/// Why a backup was made. `content`, `world`, `files`, `restore` and `auto` are
+/// no longer made, but older versions of Fogat left some.
 const KINDS: &[&str] = &[
     "manual",
     "scheduled",
@@ -29,10 +30,6 @@ const KINDS: &[&str] = &[
 const EXCLUDED_DIRS: &[&str] = &["backups", "logs", "cache"];
 /// Next to a backup, says that it must not be deleted.
 const LOCK: &str = ".locked";
-/// How many of the ones made before a change are kept.
-const KEPT_BEFORE_CHANGES: usize = 3;
-/// Changes in a row share the backup made before the first one.
-const SHARED_FOR: Duration = Duration::from_secs(600);
 /// Already compressed: doing it again takes long and saves next to nothing.
 const COMPRESSED: &[&str] = &[
     "jar", "zip", "gz", "mca", "mcr", "mcc", "linear", "png", "jpg", "jpeg", "webp", "ogg", "mp3",
@@ -151,27 +148,6 @@ fn collect_files(dir: &Path, base: &Path, out: &mut Vec<PathBuf>) -> Result<(), 
         }
     }
     Ok(())
-}
-
-/// Whether the newest backup still covers the server: it is recent and the
-/// server has not run since. Otherwise a new one is needed before a change.
-pub fn is_covered(server_dir: &Path) -> bool {
-    let modified = |path: PathBuf| std::fs::metadata(path).and_then(|m| m.modified()).ok();
-    let Some(made) = list_backups(server_dir)
-        .ok()
-        .and_then(|list| list.into_iter().next())
-        .and_then(|newest| modified(backups_dir(server_dir).join(newest.file_name)))
-    else {
-        return false;
-    };
-    let recent = made.elapsed().is_ok_and(|age| age < SHARED_FOR);
-    let ran = if crate::bds::is_bedrock(server_dir) {
-        let world = crate::properties::level_name(server_dir);
-        server_dir.join("worlds").join(world).join("level.dat")
-    } else {
-        server_dir.join("logs/latest.log")
-    };
-    recent && modified(ran).is_none_or(|ran| ran < made)
 }
 
 pub fn create_backup(
@@ -350,34 +326,34 @@ pub fn list_backups(server_dir: &Path) -> Result<Vec<BackupInfo>, CoreError> {
     Ok(backups)
 }
 
-/// Deletes the oldest backups Fogat made by itself until the total size fits
-/// the limit, and those made before a change beyond the last few. The person's
-/// own and the locked ones are never deleted, nor is the newest one. A limit of 0 (or negative)
-/// disables pruning.
-pub fn prune_backups(server_dir: &Path, limit_mb: i64) -> Result<(), CoreError> {
-    if limit_mb <= 0 {
-        return Ok(());
-    }
-    let limite = (limit_mb as u64).saturating_mul(1024 * 1024);
+/// What a server may keep. 0 means no limit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Limits {
+    /// How many backups, whoever made them.
+    pub count: usize,
+    /// Megabytes, which only the ones Fogat made by itself give way to.
+    pub size_mb: u64,
+}
+
+/// Deletes the oldest backups until the limits are met. The newest and the
+/// locked ones are never deleted, though they count.
+pub fn prune_backups(server_dir: &Path, limits: Limits) -> Result<(), CoreError> {
+    let most_bytes = limits.size_mb.saturating_mul(1024 * 1024);
     let mut backups = list_backups(server_dir)?;
-    let mut total: u64 = backups.iter().map(|b| b.size_bytes).sum();
-    let before_a_change = |b: &BackupInfo| !b.locked && b.kind != "manual" && b.kind != "scheduled";
     loop {
-        let index = if total > limite {
-            backups
-                .iter()
-                .skip(1)
-                .rposition(|b| !b.locked && b.kind != "manual")
-        } else if backups.iter().filter(|b| before_a_change(b)).count() > KEPT_BEFORE_CHANGES {
-            backups.iter().skip(1).rposition(before_a_change)
-        } else {
-            None
-        };
-        let Some(index) = index else { break };
-        let viejo = backups.remove(index + 1);
-        std::fs::remove_file(backups_dir(server_dir).join(&viejo.file_name))
+        let total: u64 = backups.iter().map(|b| b.size_bytes).sum();
+        let older = || backups.iter().skip(1);
+        let mut oldest = None;
+        if limits.count > 0 && backups.len() > limits.count {
+            oldest = older().rposition(|b| !b.locked);
+        }
+        if oldest.is_none() && most_bytes > 0 && total > most_bytes {
+            oldest = older().rposition(|b| !b.locked && b.kind != "manual");
+        }
+        let Some(index) = oldest else { break };
+        let old = backups.remove(index + 1);
+        std::fs::remove_file(backups_dir(server_dir).join(&old.file_name))
             .map_err(|err| CoreError::message(format!("Could not delete an old backup: {err}")))?;
-        total = total.saturating_sub(viejo.size_bytes);
     }
     Ok(())
 }
@@ -633,7 +609,7 @@ mod tests {
         ] {
             std::fs::write(carpeta.join(name), vec![7u8; 500_000]).unwrap();
         }
-        prune_backups(&dir, 1).unwrap();
+        prune_backups(&dir, limits(0, 1)).unwrap();
         let left: Vec<String> = list_backups(&dir)
             .unwrap()
             .into_iter()
@@ -664,7 +640,7 @@ mod tests {
             f.write_all(&vec![7u8; bytes]).unwrap();
         }
         // Over a 1 MB limit even without the scheduled one, which is the only one to go.
-        prune_backups(&dir, 1).unwrap();
+        prune_backups(&dir, limits(0, 1)).unwrap();
         let kinds: Vec<String> = list_backups(&dir)
             .unwrap()
             .into_iter()
@@ -674,38 +650,39 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    #[test]
-    fn changes_in_a_row_share_one_backup() {
-        let dir = server_temporal("shared");
-        assert!(!is_covered(&dir));
-        create_backup(&dir, "content", &mut |_| {}).unwrap();
-        assert!(is_covered(&dir));
-        // The server ran afterwards: its world is no longer the one saved.
-        let log = std::fs::File::create(dir.join("logs/latest.log")).unwrap();
-        log.set_modified(SystemTime::now() + Duration::from_secs(5))
-            .unwrap();
-        assert!(!is_covered(&dir));
-        let _ = std::fs::remove_dir_all(&dir);
+    fn limits(count: usize, size_mb: u64) -> Limits {
+        Limits { count, size_mb }
     }
 
     #[test]
-    fn only_a_few_made_before_changes_are_kept() {
+    fn the_oldest_gives_way_whoever_made_it() {
         let dir = server_temporal("prune-count");
         let folder = backups_dir(&dir);
         std::fs::create_dir_all(&folder).unwrap();
-        for day in 1..=5 {
-            std::fs::write(
-                folder.join(format!("backup-2026010{day}-000000-content.zip")),
-                "x",
-            )
-            .unwrap();
+        for (day, kind) in [
+            (1, "manual"),
+            (2, "scheduled"),
+            (3, "manual"),
+            (4, "version"),
+        ] {
+            let name = format!("backup-2026010{day}-000000-{kind}.zip");
+            std::fs::write(folder.join(name), "x").unwrap();
         }
-        std::fs::write(folder.join("backup-20260101-000001-manual.zip"), "x").unwrap();
-        std::fs::write(folder.join("backup-20260101-000002-scheduled.zip"), "x").unwrap();
-        prune_backups(&dir, 1024).unwrap();
-        let left = list_backups(&dir).unwrap();
-        assert_eq!(left.iter().filter(|b| b.kind == "content").count(), 3);
-        assert_eq!(left.len(), 5);
+        let days = || -> Vec<String> {
+            let left = list_backups(&dir).unwrap();
+            left.iter().map(|b| b.created_at[8..10].into()).collect()
+        };
+        prune_backups(&dir, limits(0, 0)).unwrap();
+        assert_eq!(days().len(), 4);
+        prune_backups(&dir, limits(3, 0)).unwrap();
+        assert_eq!(days(), ["04", "03", "02"]);
+        // A locked one stays and takes a place.
+        lock_backup(&dir, "backup-20260102-000000-scheduled.zip", true).unwrap();
+        prune_backups(&dir, limits(2, 0)).unwrap();
+        assert_eq!(days(), ["04", "02"]);
+        // The newest is kept even if the locked ones already fill the limit.
+        prune_backups(&dir, limits(1, 0)).unwrap();
+        assert_eq!(days(), ["04", "02"]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

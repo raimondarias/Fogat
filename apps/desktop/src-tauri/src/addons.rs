@@ -36,7 +36,6 @@ pub async fn add_addons(
     require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let (dir, world) = place_of(&state, server_id)?;
-    backup_before(&app, &state, server_id, &dir, "content").await?;
     blocking(app, move |_| {
         let mut added = 0;
         for path in paths {
@@ -60,7 +59,6 @@ pub async fn set_addon_active(
     require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let (dir, world) = place_of(&state, server_id)?;
-    backup_before(&app, &state, server_id, &dir, "content").await?;
     blocking(app, move |_| {
         addons::set_active(&dir, &world, &id, active).map_err(report)
     })
@@ -77,7 +75,6 @@ pub async fn remove_addon(
     require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let (dir, world) = place_of(&state, server_id)?;
-    backup_before(&app, &state, server_id, &dir, "content").await?;
     blocking(app, move |_| {
         let folder = addons::forget(&dir, &world, &id).map_err(report)?;
         move_to_trash(&folder)

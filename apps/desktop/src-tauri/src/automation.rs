@@ -245,7 +245,7 @@ fn act(app: &AppHandle, state: &AppState, schedule: &Schedule) -> Result<(), Str
                 &manifest,
                 &dir,
                 "scheduled",
-                settings.backups_limit_mb,
+                Some(settings.backup_limits()),
                 &mut |_| {},
             )
             .map(|_| ())

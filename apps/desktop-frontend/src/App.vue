@@ -191,15 +191,7 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.frame {
-  --sidebar: 16rem;
-}
-@media (max-width: 1080px) {
-  .frame {
-    --sidebar: 15.25rem;
-  }
-}
-.frame.frame-narrow {
+.frame-narrow {
   --sidebar: 4rem;
 }
 .sidebar {

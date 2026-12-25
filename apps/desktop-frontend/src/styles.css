@@ -190,6 +190,16 @@
 
 /* Orbiont's surfaces: 1 the page, 2 its cards, 3 the frame, 4 controls, 5 borders.
     Fogat fixes its brand in --color-brand. */
+/* The menu of the window and the one of the settings are as wide. */
+:root {
+  --sidebar: 16rem;
+}
+@media (max-width: 1080px) {
+  :root {
+    --sidebar: 15.25rem;
+  }
+}
+
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;

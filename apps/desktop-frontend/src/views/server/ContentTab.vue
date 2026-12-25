@@ -14,7 +14,7 @@ import TabBar from '../../components/TabBar.vue';
 import { confirm } from '../../composables/feedback';
 import { installModpack, refreshStates, run, useServer } from '../../composables/servers';
 import { projectIcons } from '../../composables/projectIcons';
-import { runTask, withBackup } from '../../composables/tasks';
+import { runTask } from '../../composables/tasks';
 import { formatSize, t, tn } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
@@ -77,7 +77,7 @@ async function remove(item: InstalledModView) {
   const name = nameOf(item);
   const { confirmed } = await confirm({
     title: t('content.removeTitle', { name }),
-    text: withBackup(t('content.removeText')),
+    text: t('content.removeText'),
     confirmLabel: t('content.remove'),
     danger: true,
   });

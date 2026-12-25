@@ -16,6 +16,7 @@ const props = defineProps<{ serverId: number }>();
 const { state } = useServer(() => props.serverId);
 const backups = ref<BackupInfo[]>([]);
 const interval = ref(0);
+const kept = ref(0);
 const loading = ref(true);
 const working = ref<string | null>(null);
 const locked = computed(() => working.value !== null || Boolean(state.value?.busy));
@@ -108,25 +109,28 @@ watch(
     if (!busy && !working.value) void load();
   },
 );
-async function loadInterval() {
+async function loadLimits() {
   try {
-    interval.value = (await api.getSettings()).backupsIntervalHours;
+    const settings = await api.getSettings();
+    interval.value = settings.backupsIntervalHours;
+    kept.value = settings.backupsKept;
   } catch {
     // Only informative.
   }
 }
 // The schedule is changed in a window over this page.
-watch(settingsSection, (section) => section || void loadInterval());
+watch(settingsSection, (section) => section || void loadLimits());
 onMounted(() => {
   void load();
-  void loadInterval();
+  void loadLimits();
 });
 </script>
 
 <template>
   <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
     <p class="m-0 min-w-64 flex-1 leading-relaxed text-secondary">
-      {{ interval > 0 ? t('backups.scheduleOn', { hours: interval }) : interval < 0 ? t('backups.scheduleChanges') : t('backups.scheduleOff') }}
+      {{ interval > 0 ? t('backups.scheduleOn', { hours: interval }) : t('backups.scheduleOff') }}
+      <template v-if="kept">{{ tn('backups.kept', kept) }}</template>
       <button type="button" class="link-button" @click="openSettings('backups')">{{ t('backups.changeSchedule') }}</button>
     </p>
     <Button

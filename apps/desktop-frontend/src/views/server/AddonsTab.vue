@@ -9,7 +9,7 @@ import StopFirst from '../../components/StopFirst.vue';
 import Toggle from '../../components/Toggle.vue';
 import { confirm } from '../../composables/feedback';
 import { refreshStates, run, useServer } from '../../composables/servers';
-import { runTask, withBackup } from '../../composables/tasks';
+import { runTask } from '../../composables/tasks';
 import { t, tn } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
@@ -63,7 +63,7 @@ async function toggle(addon: Addon, on: boolean) {
 async function remove(addon: Addon) {
   const { confirmed } = await confirm({
     title: t('content.removeTitle', { name: addon.name }),
-    text: withBackup(t('addons.removeText')),
+    text: t('addons.removeText'),
     confirmLabel: t('content.remove'),
     danger: true,
   });

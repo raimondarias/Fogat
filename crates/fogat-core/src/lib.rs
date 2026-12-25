@@ -128,8 +128,10 @@ pub struct NewServer {
     pub ram_mb: i64,
 }
 
-/// Value of `backups_interval_hours` that only backs up before a risky change.
-pub const BACKUPS_BEFORE_CHANGES: i64 = -1;
+const DEFAULT_BACKUP_HOURS: i64 = 6;
+const MAX_BACKUP_HOURS: i64 = 365 * 24;
+const DEFAULT_BACKUPS_KEPT: i64 = 3;
+const MAX_BACKUPS_KEPT: i64 = 100;
 const MAX_TRASH_DAYS: i64 = 365;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -142,12 +144,22 @@ pub struct Settings {
     pub interface_size: String,
     pub reduce_motion: bool,
     pub servers_dir: String,
-    /// Hours between scheduled backups, [`BACKUPS_BEFORE_CHANGES`] for only the
-    /// ones before a change, or 0 for no automatic backup at all.
+    /// Hours between scheduled backups, or 0 for none.
     pub backups_interval_hours: i64,
+    /// How many backups a server keeps, scheduled or not.
+    pub backups_kept: i64,
     pub backups_limit_mb: i64,
     /// Days that deleted files stay in the trash; 0 for until it is emptied.
     pub trash_days: i64,
+}
+
+impl Settings {
+    pub fn backup_limits(&self) -> backups::Limits {
+        backups::Limits {
+            count: usize::try_from(self.backups_kept).unwrap_or(0),
+            size_mb: u64::try_from(self.backups_limit_mb).unwrap_or(0),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -568,8 +580,13 @@ impl Database {
         let backups_interval_hours = map
             .get("backups_interval_hours")
             .and_then(|v| v.parse::<i64>().ok())
-            .filter(|v| *v >= BACKUPS_BEFORE_CHANGES)
-            .unwrap_or(BACKUPS_BEFORE_CHANGES);
+            .filter(|v| (0..=MAX_BACKUP_HOURS).contains(v))
+            .unwrap_or(DEFAULT_BACKUP_HOURS);
+        let backups_kept = map
+            .get("backups_kept")
+            .and_then(|v| v.parse::<i64>().ok())
+            .filter(|v| (1..=MAX_BACKUPS_KEPT).contains(v))
+            .unwrap_or(DEFAULT_BACKUPS_KEPT);
         let backups_limit_mb = map
             .get("backups_limit_mb")
             .and_then(|v| v.parse::<i64>().ok())
@@ -589,6 +606,7 @@ impl Database {
             reduce_motion,
             servers_dir,
             backups_interval_hours,
+            backups_kept,
             backups_limit_mb,
             trash_days,
         })
@@ -611,15 +629,18 @@ impl Database {
         if servers_dir.is_empty() {
             return Err(message_text("The servers folder cannot be empty."));
         }
-        if settings.backups_interval_hours < BACKUPS_BEFORE_CHANGES || settings.backups_limit_mb < 0
+        if !(0..=MAX_BACKUP_HOURS).contains(&settings.backups_interval_hours)
+            || !(1..=MAX_BACKUPS_KEPT).contains(&settings.backups_kept)
+            || settings.backups_limit_mb < 0
         {
-            return Err(message_text("Backup values cannot be negative."));
+            return Err(message_text("Those backup settings are not valid."));
         }
         if !(0..=MAX_TRASH_DAYS).contains(&settings.trash_days) {
             return Err(message_text("Those days for the trash are not valid."));
         }
         let trash_days = settings.trash_days.to_string();
         let interval = settings.backups_interval_hours.to_string();
+        let kept = settings.backups_kept.to_string();
         let limit = settings.backups_limit_mb.to_string();
         for (key, value) in [
             ("language", settings.language.as_str()),
@@ -637,6 +658,7 @@ impl Database {
             ),
             ("servers_dir", servers_dir),
             ("backups_interval_hours", interval.as_str()),
+            ("backups_kept", kept.as_str()),
             ("backups_limit_mb", limit.as_str()),
             ("trash_days", trash_days.as_str()),
         ] {
@@ -921,7 +943,8 @@ mod tests {
         assert_eq!(initial.accent, "fogat");
         assert_eq!(initial.density, "comfortable");
         assert_eq!(initial.servers_dir, "/tmp/fogat-servers");
-        assert_eq!(initial.backups_interval_hours, BACKUPS_BEFORE_CHANGES);
+        assert_eq!(initial.backups_interval_hours, 6);
+        assert_eq!(initial.backups_kept, 3);
         assert_eq!(initial.backups_limit_mb, 2048);
         assert_eq!(initial.trash_days, 3);
         let saved = db
@@ -934,6 +957,7 @@ mod tests {
                 reduce_motion: true,
                 servers_dir: "/data/servers".to_string(),
                 backups_interval_hours: 24,
+                backups_kept: 5,
                 backups_limit_mb: 1024,
                 trash_days: 0,
             })

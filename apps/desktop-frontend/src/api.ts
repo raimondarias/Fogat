@@ -31,8 +31,10 @@ export interface Settings {
   interfaceSize: string;
   reduceMotion: boolean;
   serversDir: string;
-  /** 0 for no automatic backups, -1 for only the ones before a change. */
+  /** 0 for no automatic backups. */
   backupsIntervalHours: number;
+  /** How many backups a server keeps, automatic or not. */
+  backupsKept: number;
   backupsLimitMb: number;
   /** Days a deleted file stays in the trash; 0 until it is emptied by hand. */
   trashDays: number;

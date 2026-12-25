@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue';
 import { loadMemory, memory } from '../composables/memory';
 import { formatRam, locale, t } from '../i18n';
 import Select from './Select.vue';
+import UnitSwitch from './UnitSwitch.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
 const SIZES_MB = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64].map((gb) => gb * 1024);
@@ -36,7 +37,7 @@ const tooMuch = computed(
 );
 
 type Unit = 'GB' | 'MB';
-const UNITS: Unit[] = ['GB', 'MB'];
+const UNITS: { value: Unit; label: string }[] = [{ value: 'GB', label: 'GB' }, { value: 'MB', label: 'MB' }];
 const toMb = (amount: number, from: Unit) => Math.round(from === 'GB' ? amount * 1024 : amount);
 /** Two decimals are enough for any size a person would write. */
 const inGb = (mb: number) => Math.round((mb / 1024) * 100) / 100;
@@ -101,20 +102,7 @@ function choose(value: string) {
     >
       <template #trailing>
         <span v-if="unit === 'GB' && modelValue" class="whitespace-nowrap text-sm text-secondary">{{ modelValue }} MB</span>
-        <span class="flex gap-0.5 rounded-lg bg-surface-2 p-0.5" role="group" :aria-label="t('ram.unit')">
-          <button
-            v-for="option in UNITS"
-            :key="option"
-            type="button"
-            class="unit"
-            :class="option === unit ? 'unit-current' : ''"
-            :aria-pressed="option === unit"
-            :disabled="disabled"
-            @click="changeUnit(option)"
-          >
-            {{ option }}
-          </button>
-        </span>
+        <UnitSwitch :model-value="unit" :units="UNITS" :label="t('ram.unit')" :disabled="disabled" @update:model-value="changeUnit" />
       </template>
     </Input>
     <p v-if="tooSmall" class="field-error" role="alert">{{ t('ram.min') }}</p>
@@ -123,25 +111,3 @@ function choose(value: string) {
     </p>
   </div>
 </template>
-
-<style scoped>
-.unit {
-  cursor: pointer;
-  border: 0;
-  border-radius: 0.375rem;
-  background: transparent;
-  padding: 0.125rem 0.5rem;
-  color: var(--color-text-default);
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 590;
-}
-.unit:hover {
-  color: var(--color-text-primary);
-}
-.unit-current,
-.unit-current:hover {
-  background: var(--selected-bg);
-  color: var(--color-text-primary);
-}
-</style>

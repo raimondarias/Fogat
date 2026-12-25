@@ -305,16 +305,6 @@ pub fn upload(server_dir: &Path, folder: &str, sources: &[PathBuf]) -> Result<us
     Ok(copies.len())
 }
 
-/// Whether changing this item touches worlds, mods or plugins, which always
-/// get a backup first.
-pub fn needs_backup(server_dir: &Path, relative: &str) -> bool {
-    let Some(first) = relative.split('/').next() else {
-        return false;
-    };
-    ["mods", "plugins"].contains(&first.to_ascii_lowercase().as_str())
-        || server_dir.join(first).join("level.dat").exists()
-}
-
 /// Settings files of the server software (not of each mod or plugin) that
 /// exist in this server, whatever its type.
 pub fn config_files(server_dir: &Path) -> Vec<String> {
@@ -437,17 +427,6 @@ mod tests {
         assert_eq!(names, ["docs", "plugins", "Notes.txt"]);
         std::fs::remove_dir_all(&dir).unwrap();
         std::fs::remove_dir_all(&source).unwrap();
-    }
-
-    #[test]
-    fn worlds_and_content_get_a_backup() {
-        let dir = server("needs");
-        std::fs::create_dir_all(dir.join("world/region")).unwrap();
-        std::fs::write(dir.join("world/level.dat"), "").unwrap();
-        assert!(needs_backup(&dir, "world/region/r.0.0.mca"));
-        assert!(needs_backup(&dir, "plugins/Essentials"));
-        assert!(!needs_backup(&dir, "logs/latest.log"));
-        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

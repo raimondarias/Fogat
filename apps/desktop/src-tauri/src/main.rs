@@ -237,18 +237,21 @@ fn save_settings(
         });
     }
     if saved.backups_limit_mb != before.backups_limit_mb {
-        // A lower limit applies now, not after the next backup.
-        let limit = saved.backups_limit_mb;
+        // Less space applies now; a lower count, when the next backup is made.
+        let limits = backups::Limits {
+            count: 0,
+            ..saved.backup_limits()
+        };
         std::thread::spawn(move || {
             if let Some(state) = app.try_state::<AppState>() {
-                prune_every_server(&state, limit);
+                prune_every_server(&state, limits);
             }
         });
     }
     Ok(saved)
 }
 
-fn prune_every_server(state: &AppState, limit_mb: i64) {
+fn prune_every_server(state: &AppState, limits: backups::Limits) {
     let Ok(settings) = with_db(state, |db| db.get_settings()) else {
         return;
     };
@@ -256,9 +259,7 @@ fn prune_every_server(state: &AppState, limit_mb: i64) {
         let Ok(_guard) = reserve(state, record.id) else {
             continue;
         };
-        if let Err(err) = backups::prune_backups(&dir_of(&record, &settings), limit_mb) {
-            logs::error(&err.to_string());
-        }
+        prune(&dir_of(&record, &settings), limits);
     }
 }
 
@@ -686,16 +687,16 @@ async fn change_version(
         server_id,
         &dir,
         "version",
-        settings.backups_limit_mb,
+        None,
         progress_for(app.clone(), server_id),
     )
     .await?;
     match install_files(&app, &state, server_id, &record.kind, &version, &dir).await {
         Ok(done) => {
-            if !keep_backup {
-                if let Err(err) = backups::delete_backup(&dir, &backup.file_name) {
-                    logs::error(&err.to_string());
-                }
+            if keep_backup {
+                prune(&dir, settings.backup_limits());
+            } else if let Err(err) = backups::delete_backup(&dir, &backup.file_name) {
+                logs::error(&err.to_string());
             }
             with_db(&state, |db| {
                 db.set_server_version(server_id, &done.version, Some(&done.program), done.java)
@@ -802,8 +803,7 @@ async fn change_software(
         None
     } else {
         let progress = progress_for(app.clone(), server_id);
-        let limit = settings.backups_limit_mb;
-        Some(backup_now(&state, server_id, &dir, "software", limit, progress).await?)
+        Some(backup_now(&state, server_id, &dir, "software", None, progress).await?)
     };
     if files == OldFiles::Keep {
         let done = match install_files(&app, &state, server_id, &kind, &version, &dir).await {
@@ -815,6 +815,7 @@ async fn change_software(
                 return Err(not_changed(&err));
             }
         };
+        prune(&dir, settings.backup_limits());
         return with_db(&state, |db| {
             let Installed {
                 version,
@@ -858,6 +859,7 @@ async fn change_software(
     // It is the only way back: the automatic cleaning must not take it.
     if let Some(backup) = &backup {
         backups::lock_backup(&dir, &backup.file_name, true).map_err(report)?;
+        prune(&dir, settings.backup_limits());
     }
     let erase = files == OldFiles::Erase;
     tauri::async_runtime::spawn_blocking(move || {
@@ -882,12 +884,13 @@ fn not_changed(err: &str) -> String {
 }
 
 /// Backup with the server on or off, including what Fogat knows about it.
+/// Without limits it takes no other's place: it may only be there to undo.
 async fn backup_now(
     state: &AppState,
     server_id: i64,
     dir: &Path,
     kind: &'static str,
-    limit_mb: i64,
+    limits: Option<backups::Limits>,
     mut progress: impl FnMut(String) + Send + 'static,
 ) -> Result<BackupInfo, String> {
     let manifest = with_db(state, |db| db.manifest(server_id))?;
@@ -900,7 +903,7 @@ async fn backup_now(
             &manifest,
             &dir,
             kind,
-            limit_mb,
+            limits,
             &mut progress,
         )
         .map_err(report)
@@ -909,30 +912,12 @@ async fn backup_now(
     .map_err(report)?
 }
 
-/// Backup before a risky change, unless the person turned automatic backups
-/// off or the last one still covers the server.
-async fn backup_before(
-    app: &AppHandle,
-    state: &AppState,
-    server_id: i64,
-    dir: &Path,
-    kind: &'static str,
-) -> Result<(), String> {
-    let settings = with_db(state, |db| db.get_settings())?;
-    if settings.backups_interval_hours == 0 || backups::is_covered(dir) {
-        return Ok(());
+/// Makes room for a backup that stays. The backup is already safe: failing to
+/// tidy up must not hide that.
+fn prune(dir: &Path, limits: backups::Limits) {
+    if let Err(err) = backups::prune_backups(dir, limits) {
+        logs::error(&err.to_string());
     }
-    let progress = progress_for(app.clone(), server_id);
-    backup_now(
-        state,
-        server_id,
-        dir,
-        kind,
-        settings.backups_limit_mb,
-        progress,
-    )
-    .await
-    .map(|_| ())
 }
 
 fn make_backup(
@@ -941,7 +926,7 @@ fn make_backup(
     manifest: &fogat_core::ServerManifest,
     dir: &Path,
     kind: &str,
-    limit_mb: i64,
+    limits: Option<backups::Limits>,
     progress: mcjars::ProgressCallback<'_>,
 ) -> Result<BackupInfo, fogat_core::CoreError> {
     if dir.is_dir() {
@@ -959,9 +944,8 @@ fn make_backup(
             backups::create_backup(dir, kind, progress)
         })?
     };
-    // The backup is already safe: failing to tidy up must not hide that.
-    if let Err(err) = backups::prune_backups(dir, limit_mb) {
-        logs::error(&err.to_string());
+    if let Some(limits) = limits {
+        prune(dir, limits);
     }
     Ok(info)
 }
@@ -1607,7 +1591,7 @@ async fn create_backup(
         server_id,
         &dir,
         "manual",
-        settings.backups_limit_mb,
+        Some(settings.backup_limits()),
         progress_for(app, server_id),
     )
     .await
@@ -1770,17 +1754,16 @@ async fn install_mod(
 ) -> Result<Vec<String>, String> {
     require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
-    install_content(&app, &state, server_id, &project_id, version_id, true).await
+    install_content(&app, &state, server_id, &project_id, version_id).await
 }
 
-/// Installs a version (the newest compatible one by default) after a backup.
+/// Installs a version (the newest compatible one by default).
 async fn install_content(
     app: &AppHandle,
     state: &AppState,
     server_id: i64,
     project_id: &str,
     version_id: Option<String>,
-    backup: bool,
 ) -> Result<Vec<String>, String> {
     let record = record_of(state, server_id)?;
     let settings = with_db(state, |db| db.get_settings())?;
@@ -1807,9 +1790,6 @@ async fn install_content(
     .map_err(report)?
     .map_err(report)?;
     let mut progress = progress_for(app.clone(), server_id);
-    if backup {
-        backup_before(app, state, server_id, &dir, "content").await?;
-    }
     let outcome = tauri::async_runtime::spawn_blocking(move || {
         content::install_version(
             &dir,
@@ -1988,14 +1968,13 @@ async fn update_mod(
             "This file has no known Modrinth project, so updates cannot be checked. Remove it and install it again."
                 .to_string()
         })?;
-    install_content(&app, &state, server_id, &project_id, None, true)
+    install_content(&app, &state, server_id, &project_id, None)
         .await
         .map(|_| ())
 }
 
 #[tauri::command]
 async fn remove_mod(
-    app: AppHandle,
     state: State<'_, AppState>,
     server_id: i64,
     file_name: String,
@@ -2006,7 +1985,6 @@ async fn remove_mod(
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
     let path = installed_file_path(&dir, &file_name)?;
-    backup_before(&app, &state, server_id, &dir, "content").await?;
     tauri::async_runtime::spawn_blocking(move || move_to_trash(&path))
         .await
         .map_err(report)??;
@@ -2032,7 +2010,6 @@ async fn import_mrpack(
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
-    backup_before(&app, &state, server_id, &dir, "content").await?;
     let mut progress = progress_for(app, server_id);
     let path = PathBuf::from(mrpack_path);
     let downloaded_by_fogat = path.starts_with(modpacks_dir(&state)).then(|| path.clone());
@@ -2064,8 +2041,6 @@ async fn update_all_mods(
 ) -> Result<usize, String> {
     require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
-    let dir = server_dir(&state, server_id)?;
-    backup_before(&app, &state, server_id, &dir, "content").await?;
     let mut done = 0;
     for name in &file_names {
         // Read each time: updating one may already have updated another.
@@ -2074,7 +2049,7 @@ async fn update_all_mods(
             .find(|row| &row.file_name == name)
             .and_then(|row| row.project_id);
         let Some(project) = project else { continue };
-        install_content(&app, &state, server_id, &project, None, false)
+        install_content(&app, &state, server_id, &project, None)
             .await
             .map_err(|err| format!("{done} updated, but {name} could not be updated: {err}"))?;
         done += 1;
@@ -2108,7 +2083,6 @@ fn set_mod_enabled(
 
 #[tauri::command]
 async fn add_local_mods(
-    app: AppHandle,
     state: State<'_, AppState>,
     server_id: i64,
     paths: Vec<String>,
@@ -2118,7 +2092,6 @@ async fn add_local_mods(
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
-    backup_before(&app, &state, server_id, &dir, "content").await?;
     let files = tauri::async_runtime::spawn_blocking(move || {
         let sources: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
         content::add_local(&dir, &record.kind, &sources).map_err(report)
@@ -2286,23 +2259,8 @@ fn create_file(
     files::create(&server_dir(&state, server_id)?, &folder, &name, is_dir).map_err(report)
 }
 
-/// Backup before touching a world, a mod or a plugin from the file manager.
-async fn backup_if_needed(
-    app: &AppHandle,
-    state: &AppState,
-    server_id: i64,
-    dir: &Path,
-    relative: &str,
-) -> Result<(), String> {
-    if files::needs_backup(dir, relative) {
-        backup_before(app, state, server_id, dir, "files").await?;
-    }
-    Ok(())
-}
-
 #[tauri::command]
 async fn rename_file(
-    app: AppHandle,
     state: State<'_, AppState>,
     server_id: i64,
     path: String,
@@ -2311,13 +2269,11 @@ async fn rename_file(
     require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let dir = server_dir(&state, server_id)?;
-    backup_if_needed(&app, &state, server_id, &dir, &path).await?;
     files::rename(&dir, &path, &name).map_err(report)
 }
 
 #[tauri::command]
 async fn delete_file(
-    app: AppHandle,
     state: State<'_, AppState>,
     server_id: i64,
     path: String,
@@ -2326,7 +2282,6 @@ async fn delete_file(
     let _guard = reserve(&state, server_id)?;
     let dir = server_dir(&state, server_id)?;
     files::resolve_item(&dir, &path).map_err(report)?;
-    backup_if_needed(&app, &state, server_id, &dir, &path).await?;
     tauri::async_runtime::spawn_blocking(move || bin::put(&dir, &path).map_err(report))
         .await
         .map_err(report)?
@@ -2377,7 +2332,6 @@ fn read_clipboard() -> Result<String, String> {
 
 #[tauri::command]
 async fn upload_files(
-    app: AppHandle,
     state: State<'_, AppState>,
     server_id: i64,
     folder: String,
@@ -2386,7 +2340,6 @@ async fn upload_files(
     require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let dir = server_dir(&state, server_id)?;
-    backup_if_needed(&app, &state, server_id, &dir, &folder).await?;
     tauri::async_runtime::spawn_blocking(move || {
         let sources: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
         files::upload(&dir, &folder, &sources).map_err(report)
@@ -2403,7 +2356,7 @@ async fn list_worlds(app: AppHandle, server_id: i64) -> Result<Vec<worlds::World
     .await
 }
 
-/// Adds a world from the PC, after a backup. Returns its name in the server.
+/// Adds a world from the PC. Returns its name in the server.
 #[tauri::command]
 async fn install_world(
     app: AppHandle,
@@ -2417,7 +2370,6 @@ async fn install_world(
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
-    backup_before(&app, &state, server_id, &dir, "world").await?;
     let mut progress = progress_for(app, server_id);
     tauri::async_runtime::spawn_blocking(move || {
         let source = Path::new(&path);
@@ -2442,7 +2394,6 @@ fn activate_world(state: State<'_, AppState>, server_id: i64, name: String) -> R
 
 #[tauri::command]
 async fn delete_world(
-    app: AppHandle,
     state: State<'_, AppState>,
     server_id: i64,
     name: String,
@@ -2451,7 +2402,6 @@ async fn delete_world(
     let _guard = reserve(&state, server_id)?;
     let dir = server_dir(&state, server_id)?;
     let folders = worlds::world_folders(&dir, &name).map_err(report)?;
-    backup_before(&app, &state, server_id, &dir, "world").await?;
     tauri::async_runtime::spawn_blocking(move || {
         folders.iter().try_for_each(|folder| move_to_trash(folder))
     })
@@ -2541,7 +2491,6 @@ async fn install_datapack(
     let dir = dir_of(&record, &settings);
     let installed = known_datapacks(&state, server_id, &world)?;
     let dest = worlds::datapacks_dir(&dir, &world).map_err(report)?;
-    backup_before(&app, &state, server_id, &dir, "world").await?;
     let mut progress = progress_for(app, server_id);
     let outcome = tauri::async_runtime::spawn_blocking(move || {
         let version = modrinth::version_by_id(&version_id)?;
@@ -2569,7 +2518,6 @@ async fn install_datapack(
 
 #[tauri::command]
 async fn add_datapacks(
-    app: AppHandle,
     state: State<'_, AppState>,
     server_id: i64,
     world: String,
@@ -2578,7 +2526,6 @@ async fn add_datapacks(
     require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let dir = server_dir(&state, server_id)?;
-    backup_before(&app, &state, server_id, &dir, "world").await?;
     let sources: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
     // One with the same name is replaced, and it is no longer the one of Modrinth.
     let rows: Vec<InstalledModRecord> = sources
@@ -2602,7 +2549,6 @@ async fn add_datapacks(
 
 #[tauri::command]
 async fn remove_datapack(
-    app: AppHandle,
     state: State<'_, AppState>,
     server_id: i64,
     world: String,
@@ -2612,7 +2558,6 @@ async fn remove_datapack(
     let _guard = reserve(&state, server_id)?;
     let dir = server_dir(&state, server_id)?;
     let path = worlds::datapack_path(&dir, &world, &file_name).map_err(report)?;
-    backup_before(&app, &state, server_id, &dir, "world").await?;
     tauri::async_runtime::spawn_blocking(move || move_to_trash(&path))
         .await
         .map_err(report)??;
@@ -2794,7 +2739,7 @@ fn run_scheduled_backups(state: &AppState) {
                 &manifest,
                 &dir,
                 "scheduled",
-                settings.backups_limit_mb,
+                Some(settings.backup_limits()),
                 &mut |_| {},
             )
             .map_err(report)
