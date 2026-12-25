@@ -1,0 +1,94 @@
+<script setup lang="ts">
+import { ChevronRight, Globe, LoaderCircle } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
+
+import { confirm, run } from '../../feedback';
+import { formatDate, formatSize, s } from '../../i18n';
+import { ask, link, type Server, type World } from '../../link';
+import { useAnswer } from './load';
+import StopFirst from './StopFirst.vue';
+import Waiting from './Waiting.vue';
+import WorldSheet from './WorldSheet.vue';
+
+const props = defineProps<{ server: Server }>();
+const { data, failed, load } = useAnswer<World[]>(() => ({ do: 'worlds', server: props.server.id }));
+// The server creates its world on its first start, and the PC may change them.
+watch([() => props.server.running, () => props.server.busy], () => void load());
+
+const bedrock = computed(() => props.server.kind === 'Bedrock');
+const stopText = computed(() => s(bedrock.value ? 'worlds.stopBedrock' : 'worlds.stopFirst'));
+const working = ref<string | null>(null);
+const locked = computed(() => props.server.running || props.server.busy || working.value !== null || link.phase !== 'online');
+const chosen = ref('');
+const world = computed(() => data.value?.find((one) => one.name === chosen.value));
+const details = (one: World) =>
+  [formatSize(one.sizeBytes), one.modified && formatDate(one.modified), one.version && `Minecraft ${one.version}`].filter(Boolean).join(' · ');
+
+async function act(name: string, work: () => Promise<unknown>, done: string) {
+  working.value = name;
+  await run(work, done);
+  await load();
+  working.value = null;
+}
+async function use({ name }: World) {
+  chosen.value = '';
+  const yes = await confirm({ title: name, text: s('worlds.activated', { name }), yes: s('worlds.use') });
+  if (yes) await act(name, () => ask({ do: 'useWorld', server: props.server.id, world: name }), s('worlds.activated', { name }));
+}
+async function remove({ name }: World) {
+  chosen.value = '';
+  const yes = await confirm({ title: s('worlds.deleteTitle', { name }), text: s('worlds.deleteText'), yes: s('worlds.delete'), danger: true });
+  if (yes) await act(name, () => ask({ do: 'deleteWorld', server: props.server.id, world: name }), s('worlds.deleted', { name }));
+}
+</script>
+
+<template>
+  <Waiting v-if="!data" :failed="failed" @retry="load" />
+  <div v-else class="stack">
+    <StopFirst :server="server" :text="stopText" />
+    <section v-if="!data.length" class="stack">
+      <h2>{{ s('worlds.emptyTitle') }}</h2>
+      <p class="soft">{{ s('worlds.emptyText') }}</p>
+    </section>
+    <ul v-else class="stack">
+      <li v-for="one in data" :key="one.name">
+        <button type="button" class="card row world" @click="chosen = one.name">
+          <LoaderCircle v-if="working === one.name" :size="20" class="spin brand" aria-hidden="true" />
+          <Globe v-else :size="20" class="brand" aria-hidden="true" />
+          <span class="grow">
+            <span class="name">{{ one.name }}</span>
+            <span v-if="one.active" class="tag used">{{ s('worlds.inUse') }}</span>
+            <span class="soft small line">{{ details(one) }}</span>
+          </span>
+          <ChevronRight :size="18" class="soft" aria-hidden="true" />
+        </button>
+      </li>
+    </ul>
+    <Transition name="sheet" appear>
+      <WorldSheet v-if="world" :server="server.id" :world="world" :datapacks="!bedrock" :locked="locked" :stop-text="stopText" :running="server.running" @use="use(world)" @remove="remove(world)" @close="chosen = ''" />
+    </Transition>
+  </div>
+</template>
+
+<style scoped>
+.world {
+  width: 100%;
+  text-align: left;
+}
+.brand {
+  color: var(--brand);
+}
+.name {
+  display: block;
+  color: var(--strong);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.line {
+  display: block;
+}
+.used {
+  display: inline-block;
+  color: var(--good);
+}
+</style>

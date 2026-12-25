@@ -11,7 +11,7 @@ import { closePage, leaveServer, openTab, route, unsaved, type Tab } from '../ro
 import { statusOf } from '../status';
 import BackupsTab from './BackupsTab.vue';
 import ConsoleTab from './ConsoleTab.vue';
-import { pageTitle } from './manage/titles';
+import { pagesOf, pageTitle } from './manage/titles';
 import ManageTab from './ManageTab.vue';
 import PlayersTab from './PlayersTab.vue';
 import StatusTab from './StatusTab.vue';
@@ -33,7 +33,7 @@ const tabs = computed<Tab[]>(() => [
 ]);
 const tab = computed<Tab>(() => (tabs.value.includes(route.tab) ? route.tab : 'status'));
 /** One of the pages of the last tab. */
-const page = computed(() => (tab.value === 'manage' && link.features ? route.page : null));
+const page = computed(() => (tab.value === 'manage' && link.features && route.page && pagesOf(props.server).includes(route.page) ? route.page : null));
 const status = computed(() => statusOf(props.server));
 const items = computed(() =>
   tabs.value.map((id) => ({ id, icon: LOOKS[id].icon, label: t(`tab.${id}`), count: id === 'players' ? props.server.players.length : undefined })),
@@ -77,7 +77,7 @@ const slide = sideways({
       <div class="who">
         <button type="button" class="icon back" :aria-label="t('common.back')" @click="page ? closePage() : leaveServer()"><ArrowLeft :size="22" aria-hidden="true" /></button>
         <div class="grow">
-          <h1 class="name cut">{{ (page && pageTitle(page)) || server.name }}</h1>
+          <h1 class="name cut">{{ (page && pageTitle(page, server)) || server.name }}</h1>
           <p class="row small soft state" aria-live="polite"><span class="dot" :class="status.look" /> <span class="cut">{{ page ? server.name : t(status.text) }}</span></p>
         </div>
       </div>

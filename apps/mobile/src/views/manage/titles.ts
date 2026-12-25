@@ -1,5 +1,16 @@
 import { s } from '../../i18n';
-import type { Page } from '../../route';
+import { link, type Server } from '../../link';
+import { PAGES, type Page } from '../../route';
 
-const KEYS: Record<Page, string> = { properties: 'tabs.properties', gamerules: 'tabs.gamerules', startup: 'tabs.startup', tasks: 'tabs.schedules' };
-export const pageTitle = (page: Page): string => s(KEYS[page]);
+const usesPlugins = (kind: string) => kind === 'Paper' || kind === 'Purpur';
+
+const KEYS: Record<Exclude<Page, 'content'>, string> = { properties: 'tabs.properties', gamerules: 'tabs.gamerules', startup: 'tabs.startup', tasks: 'tabs.schedules', worlds: 'tabs.worlds' };
+export const pageTitle = (page: Page, server: Server): string =>
+  s(page === 'content' ? (usesPlugins(server.kind) ? 'tabs.plugins' : 'tabs.mods') : KEYS[page]);
+
+/** What that server has, as far as that Fogat lets a phone go. */
+export const pagesOf = (server: Server): Page[] =>
+  PAGES.filter((page) => {
+    if (page !== 'content' && page !== 'worlds') return true;
+    return link.features >= 2 && (page === 'worlds' || (server.kind !== 'Vanilla' && server.kind !== 'Bedrock'));
+  });

@@ -4,7 +4,7 @@ import { onMounted, ref } from 'vue';
 import { calm } from '../motion';
 
 /** A panel from the bottom, within reach of the thumb. It closes by pulling it down. */
-defineProps<{ title: string }>();
+defineProps<{ title: string; tall?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 const dialog = ref<HTMLDialogElement>();
 onMounted(() => dialog.value?.showModal());
@@ -33,7 +33,7 @@ function drop(event: PointerEvent) {
   <dialog
     ref="dialog"
     :aria-label="title"
-    :class="{ held }"
+    :class="{ held, tall }"
     :style="pulled ? { translate: `0 ${pulled}px` } : undefined"
     @cancel.prevent="emit('close')"
     @click.self="emit('close')"
@@ -60,6 +60,11 @@ dialog {
   box-shadow: var(--shade);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+/* Almost the whole screen, and it does not jump as its content changes. */
+dialog.tall {
+  height: 94dvh;
+  max-height: 94dvh;
 }
 dialog:not(.held) {
   transition: translate 0.4s var(--spring), transform 0.42s var(--ease);
@@ -94,6 +99,7 @@ dialog::backdrop {
   flex-direction: column;
   gap: 1rem;
   padding: 0.25rem 1.25rem 1.25rem;
+  overflow-wrap: anywhere;
 }
 .title {
   overflow-wrap: anywhere;

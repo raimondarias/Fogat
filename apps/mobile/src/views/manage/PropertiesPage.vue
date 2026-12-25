@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { LoaderCircle } from 'lucide-vue-next';
-import { computed, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 
 import { groupProperties, propertyOf } from '../../../../desktop-frontend/src/properties';
 import SettingsList, { type Group, type Row } from '../../components/SettingsList.vue';
-import { confirm, run } from '../../feedback';
+import { run } from '../../feedback';
 import { s, sOptional, t } from '../../i18n';
-import { ask, link, type Server } from '../../link';
+import { ask, type Server } from '../../link';
 import { useAnswer } from './load';
+import StopFirst from './StopFirst.vue';
 import Waiting from './Waiting.vue';
 
 const props = defineProps<{ server: Server }>();
@@ -37,15 +37,6 @@ async function save(changes: Record<string, string>) {
   return good;
 }
 
-const stopping = ref(false);
-async function stop() {
-  const who = props.server.players.length;
-  const yes = await confirm({ title: t('power.stopTitle'), text: who ? t('power.playing', { count: who }) : t('power.saved'), yes: t('power.stop') });
-  if (!yes) return;
-  stopping.value = true;
-  await run(() => ask({ do: 'power', server: props.server.id, action: 'stop' }));
-  stopping.value = false;
-}
 // The server rewrites its settings when it stops.
 watch(() => props.server.running, () => void load());
 </script>
@@ -53,12 +44,7 @@ watch(() => props.server.running, () => void load());
 <template>
   <Waiting v-if="!data" :failed="failed" @retry="load" />
   <div v-else class="stack">
-    <section v-if="server.running" class="card stack">
-      <p>{{ s('props.stopFirst') }}</p>
-      <button type="button" class="button" :disabled="stopping || server.busy || link.phase !== 'online'" @click="stop">
-        <LoaderCircle v-if="stopping" class="spin" :size="20" aria-hidden="true" />{{ stopping ? t('power.stopping') : t('power.stop') }}
-      </button>
-    </section>
+    <StopFirst :server="server" :text="s('props.stopFirst')" />
     <SettingsList :groups="groups" :saved="saved" :disabled="server.running || server.busy" :search="s('props.search')" :none="s('props.noResults')" :save="save" />
   </div>
 </template>

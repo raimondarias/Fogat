@@ -3,7 +3,7 @@
 //! On its input: `invite`, `accept view|moderate|admin`, `refuse`, `remove`,
 //! `role <role>`, `notice`, `quit`.
 
-use fogat_remote::messages::{Down, Notice, NoticeKind, Power, Request, Role};
+use fogat_remote::messages::{Down, Kind, Notice, NoticeKind, Power, Request, Role};
 use fogat_remote::pc::{Asking, Device, Doing, Host, Keys, Remote};
 use serde_json::{json, Value};
 use std::io::BufRead;
@@ -20,13 +20,91 @@ struct Pc {
     kept: Mutex<Option<Kept>>,
 }
 
-/// What the settings pages change.
+/// What the pages of the last tab change.
 #[derive(Clone)]
 struct Kept {
     properties: Value,
     rules: Value,
     startup: Value,
     tasks: Vec<Value>,
+    content: Vec<Value>,
+    worlds: Vec<Value>,
+    /// Each one with the world it is in.
+    packs: Vec<(String, Value)>,
+}
+
+const NO_VERSION: &str = "No compatible version was found on Modrinth.";
+const GAME: &str = "26.4.1";
+
+fn installed(file: &str, project: Option<&str>, title: Option<&str>, size: u64) -> Value {
+    json!({ "fileName": file, "projectId": project, "versionId": project.map(|_| "v1"),
+        "title": title, "sizeBytes": size, "enabled": true })
+}
+
+/// 45 results, to try the pages. The first one fails to install and the
+/// second one has no version for this server.
+fn found(kind: Kind, query: &str, offset: u32) -> Value {
+    let what = if kind == Kind::Datapack {
+        "Datapack"
+    } else {
+        "Plugin"
+    };
+    let query = query.to_lowercase();
+    let all: Vec<Value> = (1..=45)
+        .map(|i| {
+            let (id, title) = match i {
+                1 => ("mal".to_string(), format!("Broken {what} (fails)")),
+                2 => ("old".to_string(), format!("Old {what} without a version")),
+                3 => (format!("{what}-3"), format!("{what}WithAVeryLongNameAndNoSpacesAtAllToSeeThatNothingOverflows")),
+                _ => (format!("{what}-{i}"), format!("{what} number {i}")),
+            };
+            json!({ "projectId": id, "slug": id, "title": title,
+                "description": "Does something useful on the server, with a description long enough to need more than two lines on a narrow phone screen, and then a little more.",
+                "iconUrl": (i % 3 == 0).then_some("/icon-192.png"), "downloads": 9_000_000 / i,
+                "follows": 10, "author": "someone", "updated": null, "categories": [] })
+        })
+        .filter(|hit| hit["title"].as_str().is_some_and(|title| title.to_lowercase().contains(&query)))
+        .collect();
+    let page: Vec<&Value> = all.iter().skip(offset as usize).take(20).collect();
+    json!({ "hits": page, "total": all.len() })
+}
+
+fn versions(project: &str) -> Value {
+    let one = |id: &str, number: &str, kind: &str, games: &[&str]| {
+        json!({ "id": id, "versionNumber": number, "versionType": kind, "gameVersions": games,
+            "loaders": ["paper"], "datePublished": "2026-11-02T10:00:00Z", "downloads": 1200, "size": 900000 })
+    };
+    let older = one(
+        "v1",
+        "1.0.0",
+        "release",
+        &["1.20.1", "1.20.2", "1.20.4", "1.21"],
+    );
+    let all = if project == "old" {
+        vec![older]
+    } else {
+        vec![
+            one("v3", "3.0.0-beta.1", "beta", &["26.5"]),
+            one("v2", "2.0.0", "release", &[GAME]),
+            older,
+        ]
+    };
+    json!({ "game": GAME, "versions": all })
+}
+
+/// Changes that the real PC only accepts with the server stopped.
+fn needs_stop(request: &Request) -> bool {
+    matches!(
+        request,
+        Request::Install { server: 1, .. }
+            | Request::UpdateContent { server: 1, .. }
+            | Request::EnableContent { server: 1, .. }
+            | Request::RemoveContent { server: 1, .. }
+            | Request::UseWorld { server: 1, .. }
+            | Request::DeleteWorld { server: 1, .. }
+            | Request::InstallDatapack { server: 1, .. }
+            | Request::RemoveDatapack { server: 1, .. }
+    )
 }
 
 impl Kept {
@@ -40,6 +118,21 @@ impl Kept {
                 "autoStart": false, "restartOnCrash": true, "sleepAfter": 0, "hasCustom": false,
                 "totalMb": 16384, "cores": 8 }),
             tasks: vec![],
+            content: vec![
+                installed("EssentialsX-2.21.jar", Some("Plugin-4"), Some("EssentialsX"), 3_400_000),
+                installed("Geyser-Spigot.jar", Some("Plugin-3"), Some("Geyser"), 21_000_000),
+                installed("LuckPerms-Bukkit-5.4.jar", Some("Plugin-6"), Some("LuckPerms"), 1_500_000),
+                installed("A-plugin-added-by-hand-with-a-name-that-is-far-too-long-for-any-phone-screen-1.0.0-SNAPSHOT-all.jar", None, None, 800_000),
+            ],
+            worlds: vec![
+                json!({ "name": "world", "active": true, "sizeBytes": 734_003_200u64, "modified": 1_798_000_000_000u64, "version": GAME }),
+                json!({ "name": "creative", "active": false, "sizeBytes": 52_000_000, "modified": 1_790_000_000_000u64, "version": "1.21.4" }),
+                json!({ "name": "An_imported_adventure_map_with_an_extremely_long_folder_name_and_no_spaces", "active": false, "sizeBytes": 9_000_000, "modified": null, "version": null }),
+            ],
+            packs: vec![
+                ("world".to_string(), json!({ "fileName": "terralith.zip", "sizeBytes": 2_100_000, "valid": true, "title": "Terralith", "projectId": "Datapack-4" })),
+                ("world".to_string(), json!({ "fileName": "broken-pack.zip", "sizeBytes": 12_000, "valid": false, "title": null, "projectId": null })),
+            ],
         }
     }
     fn rules(&self) -> Value {
@@ -48,6 +141,105 @@ impl Kept {
             .map(|(id, value)| json!({ "id": id, "value": value }))
             .collect();
         json!({ "world": "world", "created": true, "rules": rules })
+    }
+    fn content(&mut self, request: &Request) -> Option<Result<Value, String>> {
+        let file = |one: &Value| one["fileName"].as_str().unwrap_or_default().to_string();
+        Some(Ok(match request {
+            Request::Content { .. } => {
+                json!({ "installed": self.content, "icons": {
+                    "Plugin-3": "/icon-192.png",
+                    "Plugin-4": "https://cdn.modrinth.com/data/none/icon.png"
+                } })
+            }
+            Request::ContentUpdates { .. } => self
+                .content
+                .iter()
+                .filter(|one| one["versionId"] == "v1")
+                .take(2)
+                .map(|one| json!({ "fileName": one["fileName"], "versionNumber": "2.0.0" }))
+                .collect(),
+            Request::Search {
+                kind,
+                query,
+                offset,
+                ..
+            } => found(*kind, query, *offset),
+            Request::Versions { project, .. } => versions(project),
+            Request::Install {
+                project, version, ..
+            } => {
+                if project == "mal" {
+                    return Some(Err(NO_VERSION.into()));
+                }
+                let name = format!("{project}.jar");
+                self.content.retain(|one| one["projectId"] != **project);
+                let mut one = installed(&name, Some(project), Some(project), 1_000_000);
+                one["versionId"] = json!(version.as_deref().unwrap_or("v2"));
+                self.content.push(one);
+                json!([name])
+            }
+            Request::UpdateContent { files, .. } => {
+                for one in &mut self.content {
+                    if files.contains(&file(one)) {
+                        one["versionId"] = json!("v2");
+                    }
+                }
+                json!(files.len())
+            }
+            Request::EnableContent { file: name, on, .. } => {
+                if let Some(one) = self.content.iter_mut().find(|one| file(one) == *name) {
+                    let base = name.trim_end_matches(".disabled");
+                    one["fileName"] = json!(if *on {
+                        base.to_string()
+                    } else {
+                        format!("{base}.disabled")
+                    });
+                    one["enabled"] = json!(on);
+                }
+                json!(true)
+            }
+            Request::RemoveContent { file: name, .. } => {
+                self.content.retain(|one| file(one) != *name);
+                json!(true)
+            }
+            Request::Worlds { .. } => json!(self.worlds),
+            Request::UseWorld { world, .. } => {
+                for one in &mut self.worlds {
+                    one["active"] = json!(one["name"] == **world);
+                }
+                json!(true)
+            }
+            Request::DeleteWorld { world, .. } => {
+                self.worlds.retain(|one| one["name"] != **world);
+                self.packs.retain(|(of, _)| of != world);
+                json!(true)
+            }
+            Request::Datapacks { world, .. } => self
+                .packs
+                .iter()
+                .filter(|(of, _)| of == world)
+                .map(|(_, pack)| pack.clone())
+                .collect(),
+            Request::InstallDatapack { world, project, .. } => {
+                if project == "mal" {
+                    return Some(Err(NO_VERSION.into()));
+                }
+                let pack = json!({ "fileName": format!("{project}.zip"), "sizeBytes": 500_000,
+                    "valid": true, "title": project, "projectId": project });
+                self.packs
+                    .retain(|(of, one)| of != world || one["projectId"] != **project);
+                self.packs.push((world.clone(), pack));
+                json!(true)
+            }
+            Request::RemoveDatapack {
+                world, file: name, ..
+            } => {
+                self.packs
+                    .retain(|(of, one)| of != world || file(one) != *name);
+                json!(true)
+            }
+            _ => return None,
+        }))
     }
     fn act(&mut self, request: &Request) -> Option<Value> {
         let put = |into: &mut Value, changes: Value| {
@@ -127,8 +319,26 @@ impl Host for Shared {
     fn run(&self, _: Device, request: Request) -> Doing<Result<Value, String>> {
         println!("ran {}", serde_json::to_string(&request).unwrap());
         let pc = self.0.clone();
+        if needs_stop(&request) && !pc.off.load(SeqCst) {
+            return Box::pin(async { Err("Stop the server before making this change.".into()) });
+        }
         let mut kept = pc.kept.lock().unwrap();
-        if let Some(done) = kept.get_or_insert_with(Kept::new).act(&request) {
+        let state = kept.get_or_insert_with(Kept::new);
+        if let Some(done) = state.content(&request) {
+            // Modrinth takes a while: long enough to see it waiting.
+            let wait = match request {
+                Request::ContentUpdates { .. }
+                | Request::Install { .. }
+                | Request::UpdateContent { .. }
+                | Request::InstallDatapack { .. } => 1500,
+                _ => 250,
+            };
+            return Box::pin(async move {
+                tokio::time::sleep(Duration::from_millis(wait)).await;
+                done
+            });
+        }
+        if let Some(done) = state.act(&request) {
             return Box::pin(async move { Ok(done) });
         }
         drop(kept);

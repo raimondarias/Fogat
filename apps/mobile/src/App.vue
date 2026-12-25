@@ -40,6 +40,15 @@ function add() {
 }
 const server = computed(() => link.servers?.find((s) => s.id === route.server));
 const trouble = computed(() => (link.phase === 'online' ? null : link.phase === 'pcOff' ? 'pcOff' : link.phase === 'noNetwork' ? 'noNetwork' : 'connecting'));
+const notes = ref<{ $el: HTMLElement }>();
+// Above the open panels too: what is shown last goes on top.
+watch(
+  () => toasts.value.at(-1)?.id,
+  () => {
+    notes.value?.$el.togglePopover?.(false);
+    notes.value?.$el.togglePopover?.(true);
+  },
+);
 const marks = { good: CircleCheck, bad: CircleAlert, plain: Info };
 const icons = { pcOff: MonitorOff, noNetwork: CloudOff, connecting: LoaderCircle };
 
@@ -80,7 +89,7 @@ watch(() => link.removed, (pc) => pc && link.pcs.length > 1 && toast('bad', t('p
     </div>
   </Sheet>
   </Transition>
-  <TransitionGroup tag="div" name="toast" class="toasts" aria-live="polite">
+  <TransitionGroup ref="notes" popover="manual" tag="div" name="toast" class="toasts" aria-live="polite">
     <p v-for="one in toasts" :key="one.id" class="toast" :class="one.kind"><component :is="marks[one.kind]" :size="20" class="mark" aria-hidden="true" /><span>{{ one.text }}</span></p>
   </TransitionGroup>
 </template>
@@ -128,6 +137,15 @@ main .trouble {
   position: fixed;
   z-index: 10;
   inset: calc(0.75rem + env(safe-area-inset-top)) 1rem auto;
+  /* Nothing of the look a popover brings. */
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   align-items: center;

@@ -164,5 +164,9 @@
   "backups.unlock": "Sblocca",
   "backups.locked": "Bloccata",
   "players.whitelist": "Possono entrare solo i giocatori consentiti",
-  "backups.options": "Opzioni"
+  "backups.options": "Opzioni",
+  "manage.content": "Aggiungere, aggiornare e rimuovere",
+  "manage.worlds": "Scegliere, eliminare e personalizzare i mondi",
+  "browse.more": "Carica altri",
+  "browse.release": "Stabile"
 }

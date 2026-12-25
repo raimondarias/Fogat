@@ -164,5 +164,9 @@
   "backups.unlock": "Entsperren",
   "backups.locked": "Gesperrt",
   "players.whitelist": "Nur erlaubte Spieler können beitreten",
-  "backups.options": "Optionen"
+  "backups.options": "Optionen",
+  "manage.content": "Hinzufügen, aktualisieren und entfernen",
+  "manage.worlds": "Welten auswählen, löschen und anpassen",
+  "browse.more": "Mehr laden",
+  "browse.release": "Stabil"
 }

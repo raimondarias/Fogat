@@ -97,6 +97,61 @@ export interface Task {
   lastRun: number | null;
   lastError: string | null;
 }
+export interface Installed {
+  fileName: string;
+  projectId: string | null;
+  versionId: string | null;
+  title: string | null;
+  sizeBytes: number;
+  enabled: boolean;
+}
+export interface Content {
+  installed: Installed[];
+  icons: Record<string, string>;
+}
+export interface ContentUpdate {
+  fileName: string;
+  versionNumber: string;
+}
+export type ContentKind = 'mod' | 'datapack';
+export interface Project {
+  projectId: string;
+  title: string;
+  description: string;
+  iconUrl: string | null;
+  downloads: number;
+  author: string;
+}
+export interface SearchPage {
+  hits: Project[];
+  total: number;
+}
+export interface Version {
+  id: string;
+  versionNumber: string;
+  versionType: string;
+  gameVersions: string[];
+  datePublished: string | null;
+}
+export interface Versions {
+  /** The server's Minecraft version. */
+  game: string;
+  versions: Version[];
+}
+export interface World {
+  name: string;
+  active: boolean;
+  sizeBytes: number;
+  modified: number | null;
+  version: string | null;
+}
+export interface Datapack {
+  fileName: string;
+  sizeBytes: number;
+  valid: boolean;
+  title: string | null;
+  projectId: string | null;
+}
 export type Deed = 'message' | 'kick' | 'ban' | 'pardon' | 'allow' | 'disallow' | 'op' | 'deop';
 export type Request =
   | { do: 'servers' | 'leaveConsole' }
@@ -112,6 +167,16 @@ export type Request =
   | { do: 'saveStartup'; server: number; startup: Startup & { sleepTexts: [string, string, string] | null } }
   | { do: 'saveTask'; server: number; id: number | null; plan: Plan }
   | { do: 'deleteTask' | 'runTask'; server: number; id: number }
+  | { do: 'content' | 'contentUpdates' | 'worlds'; server: number }
+  | { do: 'search'; server: number; kind: ContentKind; query: string; offset: number }
+  | { do: 'versions'; server: number; kind: ContentKind; project: string }
+  | { do: 'install'; server: number; project: string; version: string | null }
+  | { do: 'updateContent'; server: number; files: string[] }
+  | { do: 'enableContent'; server: number; file: string; on: boolean }
+  | { do: 'removeContent'; server: number; file: string }
+  | { do: 'useWorld' | 'deleteWorld' | 'datapacks'; server: number; world: string }
+  | { do: 'installDatapack'; server: number; world: string; project: string; version: string }
+  | { do: 'removeDatapack'; server: number; world: string; file: string }
   | { do: 'notices'; to: { endpoint: string; p256dh: string; auth: string } | null };
 
 type Down =

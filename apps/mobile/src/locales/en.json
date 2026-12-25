@@ -164,5 +164,9 @@
   "backups.unlock": "Unlock",
   "backups.locked": "Locked",
   "players.whitelist": "Only allowed players can join",
-  "backups.options": "Options"
+  "backups.options": "Options",
+  "manage.content": "Add, update and remove",
+  "manage.worlds": "Choose, delete and customize the worlds",
+  "browse.more": "Load more",
+  "browse.release": "Release"
 }

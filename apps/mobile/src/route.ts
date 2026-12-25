@@ -6,7 +6,7 @@ import { morph } from './motion';
 
 export const TABS = ['status', 'console', 'players', 'backups', 'manage'] as const;
 export type Tab = (typeof TABS)[number];
-export const PAGES = ['properties', 'gamerules', 'startup', 'tasks'] as const;
+export const PAGES = ['properties', 'gamerules', 'startup', 'tasks', 'content', 'worlds'] as const;
 /** Inside the last tab. */
 export type Page = (typeof PAGES)[number];
 interface Place {
