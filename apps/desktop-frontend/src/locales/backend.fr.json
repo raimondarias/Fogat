@@ -318,5 +318,12 @@
   "The software was changed, but some old files stayed in {}: {}": "Le logiciel a été changé, mais d’anciens fichiers sont restés dans {} : {}",
   "The software was not changed and the server is as it was: {}": "Le logiciel n’a pas été changé et le serveur est resté tel quel : {}",
   "Could not read what was copied.": "Impossible de lire ce qui a été copié.",
-  "The server needs at least 512 MB of memory.": "Le serveur a besoin d’au moins 512 Mo de mémoire."
+  "The server needs at least 512 MB of memory.": "Le serveur a besoin d’au moins 512 Mo de mémoire.",
+  "Could not save the game rules: {}": "Impossible d’enregistrer les règles du jeu : {}",
+  "The server did not answer in time. Try again, or stop it to change the game rules.": "Le serveur n’a pas répondu à temps. Réessayez ou arrêtez-le pour changer les règles.",
+  "The server did not accept the value of {}.": "Le serveur n’a pas accepté la valeur de {}.",
+  "This world does not have the rule {}.": "Ce monde n’a pas la règle {}.",
+  "That value is not valid for {}.": "Cette valeur n’est pas valable pour {}.",
+  "Could not read the world: {}": "Impossible de lire le monde : {}",
+  "The game rules of this world could not be read.": "Impossible de lire les règles de ce monde."
 }

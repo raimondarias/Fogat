@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "net.xerohost.fogat",
+      "sha256_cert_fingerprints": [
+        "CE:F0:59:9C:F2:61:FC:CD:67:B7:42:36:F9:D3:38:A7:BF:BB:D7:42:B6:84:9B:79:3C:52:89:8A:3F:5A:CB:7D"
+      ]
+    }
+  }
+]

@@ -4,9 +4,9 @@
 use crate::content::{move_into, Staging};
 use crate::downloads::unzip_to;
 use crate::files::{check_new_name, copy_all};
+use crate::nbt::Nbt;
 use crate::{bds, properties, CoreError};
 use serde::Serialize;
-use std::collections::HashMap;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
@@ -407,96 +407,11 @@ fn saved_version(level_dat: &Path) -> Option<String> {
         .take(16 * 1024 * 1024)
         .read_to_end(&mut data)
         .ok()?;
-    let mut nbt = Nbt { data: &data };
-    let root = nbt.u8()?;
-    nbt.text()?;
-    let mut texts = HashMap::new();
-    nbt.skip(root, &mut Vec::new(), &mut texts, 0)?;
-    texts
-        .remove("Data/Version/Name")
+    let nbt = Nbt::new(&data, false);
+    let version = nbt.entries(&["Data", "Version"])?;
+    let name = version.iter().find(|entry| entry.name == "Name")?;
+    nbt.text_at(name)
         .filter(|name| !name.is_empty() && name.len() <= 40)
-}
-
-/// Just enough of Minecraft's binary format to walk it and pick its texts.
-struct Nbt<'a> {
-    data: &'a [u8],
-}
-
-impl<'a> Nbt<'a> {
-    fn take(&mut self, count: usize) -> Option<&'a [u8]> {
-        let (taken, rest) = self.data.split_at_checked(count)?;
-        self.data = rest;
-        Some(taken)
-    }
-
-    fn u8(&mut self) -> Option<u8> {
-        self.take(1).map(|b| b[0])
-    }
-
-    fn length(&mut self) -> Option<usize> {
-        let bytes: [u8; 4] = self.take(4)?.try_into().ok()?;
-        usize::try_from(i32::from_be_bytes(bytes)).ok()
-    }
-
-    fn text(&mut self) -> Option<String> {
-        let bytes: [u8; 2] = self.take(2)?.try_into().ok()?;
-        let text = self.take(usize::from(u16::from_be_bytes(bytes)))?;
-        Some(String::from_utf8_lossy(text).into_owned())
-    }
-
-    fn skip(
-        &mut self,
-        kind: u8,
-        path: &mut Vec<String>,
-        texts: &mut HashMap<String, String>,
-        depth: usize,
-    ) -> Option<()> {
-        // Minecraft's own limit; a file made to break us could go deeper.
-        if depth > 512 {
-            return None;
-        }
-        match kind {
-            1 => self.take(1).map(drop),
-            2 => self.take(2).map(drop),
-            3 | 5 => self.take(4).map(drop),
-            4 | 6 => self.take(8).map(drop),
-            7 | 11 | 12 => {
-                let each = [1, 4, 8][usize::from(kind.saturating_sub(10))];
-                let count = self.length()?;
-                self.take(count.checked_mul(each)?).map(drop)
-            }
-            8 => {
-                let text = self.text()?;
-                if depth == 3 {
-                    texts.insert(path.join("/"), text);
-                }
-                Some(())
-            }
-            9 => {
-                let inner = self.u8()?;
-                let count = self.length()?;
-                if inner == 0 {
-                    return Some(());
-                }
-                path.push(String::new());
-                for _ in 0..count {
-                    self.skip(inner, path, texts, depth + 1)?;
-                }
-                path.pop();
-                Some(())
-            }
-            10 => loop {
-                let inner = self.u8()?;
-                if inner == 0 {
-                    return Some(());
-                }
-                path.push(self.text()?);
-                self.skip(inner, path, texts, depth + 1)?;
-                path.pop();
-            },
-            _ => None,
-        }
-    }
 }
 
 #[cfg(test)]

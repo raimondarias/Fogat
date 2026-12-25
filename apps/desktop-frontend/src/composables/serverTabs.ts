@@ -3,10 +3,12 @@ import {
   CalendarIcon,
   FileCogIcon,
   FolderIcon,
+  GlobeIcon,
   HeartHandshakeIcon,
   PackageClosedIcon,
   RocketIcon,
   SettingsIcon,
+  SlidersHorizontalIcon,
   TerminalSquareIcon,
   UsersIcon,
   WorldIcon,
@@ -15,15 +17,20 @@ import type { Component } from 'vue';
 
 import type { TextKey } from '../i18n';
 
-/** Sections of a server, by what they are for. */
+/** Sections of a server, by what they are for. The first group has no heading. */
 export const TAB_GROUPS = [
-  { title: 'nav.group.main', tabs: ['console', 'players', 'friends'] },
-  { title: 'nav.group.content', tabs: ['content', 'worlds', 'files'] },
-  { title: 'nav.group.care', tabs: ['backups', 'schedules'] },
-  { title: 'nav.group.setup', tabs: ['properties', 'startup', 'settings'] },
+  { id: 'nav-main', label: 'nav.group.main', title: null, tabs: ['console', 'players', 'friends'] },
+  { id: 'nav-content', label: 'nav.group.content', title: 'nav.group.content', tabs: ['files', 'content', 'worlds'] },
+  { id: 'nav-care', label: 'nav.group.care', title: 'nav.group.care', tabs: ['backups', 'schedules', 'settings'] },
 ] as const;
-export const SERVER_TABS = TAB_GROUPS.flatMap((group) => [...group.tabs]);
+/** Pages behind the one "Configuration" entry of the menu, which links to the first. */
+export const CONFIG_TABS = ['settings', 'startup', 'properties', 'gamerules'] as const;
+export const SERVER_TABS = [...new Set([...TAB_GROUPS.flatMap((group) => [...group.tabs]), ...CONFIG_TABS])];
 export type ServerTab = (typeof SERVER_TABS)[number];
+
+export const isConfigTab = (tab: ServerTab) => (CONFIG_TABS as readonly ServerTab[]).includes(tab);
+/** Menu entry under which a tab is. */
+export const menuOf = (tab: ServerTab): ServerTab => (isConfigTab(tab) ? 'settings' : tab);
 
 export const usesPlugins = (kind: string) => kind === 'Paper' || kind === 'Purpur';
 
@@ -46,6 +53,7 @@ const looks: Record<ServerTab, { label: TextKey; icon: Component }> = {
   backups: { label: 'tabs.backups', icon: ArchiveIcon },
   friends: { label: 'tabs.friends', icon: HeartHandshakeIcon },
   settings: { label: 'tabs.settings', icon: SettingsIcon },
+  gamerules: { label: 'tabs.gamerules', icon: GlobeIcon },
 };
 
 export function tabLook(tab: ServerTab, kind: string): { label: TextKey; icon: Component } {
@@ -53,4 +61,9 @@ export function tabLook(tab: ServerTab, kind: string): { label: TextKey; icon: C
   return tab === 'content' && usesPlugins(kind)
     ? { ...looks.content, label: 'tabs.plugins' }
     : looks[tab];
+}
+
+/** How the menu, the heading and the top bar name where one is. */
+export function menuLook(tab: ServerTab, kind: string): { label: TextKey; icon: Component } {
+  return isConfigTab(tab) ? { label: 'tabs.configuration', icon: SlidersHorizontalIcon } : tabLook(tab, kind);
 }

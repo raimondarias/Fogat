@@ -17,7 +17,7 @@ import TopBar from './components/TopBar.vue';
 import { confirm } from './composables/feedback';
 import { modalOpen } from './composables/modal';
 import { openSettings, settingsSection } from './composables/settingsWindow';
-import { TAB_GROUPS, tabLook, tabOf } from './composables/serverTabs';
+import { TAB_GROUPS, menuLook, menuOf, tabOf } from './composables/serverTabs';
 import { servers, startServerUpdates, states, statusOf } from './composables/servers';
 import { collapsed, watchWindowButtons } from './composables/shell';
 import { t } from './i18n';
@@ -31,7 +31,7 @@ const openServer = computed(() =>
     ? servers.value.find((server) => server.id === Number(route.params.id))
     : undefined,
 );
-const openTab = computed(() => tabOf(route.query.tab));
+const openTab = computed(() => menuOf(tabOf(route.query.tab)));
 
 const mainLinks = [
   { to: '/', label: 'nav.servers', icon: ServerStackIcon },
@@ -84,8 +84,13 @@ onMounted(async () => {
           <nav v-if="openServer" key="server" class="flex min-h-0 flex-1 flex-col" :aria-label="openServer.name">
             <ServerSwitcher :server="openServer" :compact="collapsed" class="mb-1 mt-2 short:mt-0" />
             <div v-if="states[openServer.id]?.installed" class="min-h-0 flex-1 overflow-y-auto">
-              <section v-for="group in TAB_GROUPS" :key="group.title" :aria-labelledby="group.title">
-                <h2 :id="group.title" class="nav-heading">{{ t(group.title) }}</h2>
+              <section
+                v-for="group in TAB_GROUPS"
+                :key="group.id"
+                :aria-labelledby="group.title ? group.id : undefined"
+                :aria-label="group.title ? undefined : t(group.label)"
+              >
+                <h2 v-if="group.title" :id="group.id" class="nav-heading">{{ t(group.title) }}</h2>
                 <ul class="m-0 flex list-none flex-col gap-0.5 p-0">
                   <li v-for="tab in group.tabs" :key="tab">
                     <RouterLink
@@ -93,10 +98,10 @@ onMounted(async () => {
                       class="nav-link"
                       :class="tab === openTab ? 'nav-current' : ''"
                       :aria-current="tab === openTab ? 'page' : undefined"
-                      :title="collapsed ? t(tabLook(tab, openServer.kind).label) : undefined"
+                      :title="collapsed ? t(menuLook(tab, openServer.kind).label) : undefined"
                     >
-                      <component :is="tabLook(tab, openServer.kind).icon" class="size-icon shrink-0" aria-hidden="true" />
-                      <span :class="collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'">{{ t(tabLook(tab, openServer.kind).label) }}</span>
+                      <component :is="menuLook(tab, openServer.kind).icon" class="size-icon shrink-0" aria-hidden="true" />
+                      <span :class="collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'">{{ t(menuLook(tab, openServer.kind).label) }}</span>
                       <span v-if="!collapsed && tab === 'players' && states[openServer.id]?.players.length" class="count">
                         {{ states[openServer.id]?.players.length }}
                       </span>
@@ -134,7 +139,7 @@ onMounted(async () => {
             </template>
           </nav>
         </Transition>
-        <div class="mt-auto pt-2">
+        <div class="mt-auto border-0 border-t border-solid border-surface-5 pt-2">
           <button type="button" class="nav-link" aria-haspopup="dialog" :title="collapsed ? t('nav.settings') : undefined" @click="openSettings()">
             <SettingsIcon class="size-icon shrink-0" aria-hidden="true" />
             <span :class="collapsed ? 'sr-only' : ''">{{ t('nav.settings') }}</span>

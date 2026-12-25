@@ -3,6 +3,7 @@ use fogat_core::bds;
 use fogat_core::content;
 use fogat_core::downloads;
 use fogat_core::files;
+use fogat_core::gamerules::{self, GameRules};
 use fogat_core::geyser;
 use fogat_core::import as importer;
 use fogat_core::java;
@@ -1576,6 +1577,45 @@ fn list_backups(state: State<'_, AppState>, server_id: i64) -> Result<Vec<Backup
     backups::list_backups(&dir).map_err(report)
 }
 
+/// The rules of the world in use. With the server on it saves them first.
+#[tauri::command]
+async fn read_gamerules(app: AppHandle, server_id: i64) -> Result<GameRules, String> {
+    with_gamerules(app, server_id, None).await
+}
+
+/// Changes only those given; right away if the server is on.
+#[tauri::command]
+async fn save_gamerules(
+    app: AppHandle,
+    server_id: i64,
+    changes: BTreeMap<String, gamerules::RuleValue>,
+) -> Result<GameRules, String> {
+    with_gamerules(app, server_id, Some(changes)).await
+}
+
+async fn with_gamerules(
+    app: AppHandle,
+    server_id: i64,
+    changes: Option<BTreeMap<String, gamerules::RuleValue>>,
+) -> Result<GameRules, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        // Neither starts nor is copied meanwhile.
+        let _guard = reserve(&state, server_id)?;
+        let dir = server_dir(&state, server_id)?;
+        let processes = &state.processes;
+        match (processes.is_running(server_id), changes) {
+            (true, None) => gamerules::read_live(processes, server_id, &dir),
+            (true, Some(changes)) => gamerules::save_live(processes, server_id, &dir, &changes),
+            (false, None) => gamerules::read(&dir),
+            (false, Some(changes)) => gamerules::save(&dir, &changes),
+        }
+        .map_err(report)
+    })
+    .await
+    .map_err(report)?
+}
+
 #[tauri::command]
 async fn create_backup(
     app: AppHandle,
@@ -2869,6 +2909,8 @@ fn main() {
             import_server,
             list_backups,
             create_backup,
+            read_gamerules,
+            save_gamerules,
             restore_backup,
             delete_backup,
             lock_backup,

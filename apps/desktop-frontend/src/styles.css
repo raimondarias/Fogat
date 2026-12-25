@@ -15,8 +15,8 @@
   /* Side menus. The current one has a soft background of the chosen color. */
   .nav-link {
     @apply relative flex w-full cursor-pointer items-center isolate gap-3 rounded-xl border-0 bg-transparent px-3 text-left text-base font-semibold leading-5 text-contrast no-underline transition-colors duration-100 hover:bg-surface-4 hover:text-contrast;
-    /* As tall as Orbiont's; less only when the 11 of a server would not fit. */
-    height: clamp(2.125rem, calc((100vh - 20rem) / 11), 2.75rem);
+    /* As tall as Orbiont's; less only when the 10 of a server would not fit. */
+    height: clamp(2.125rem, calc((100vh - 14rem) / 10), 2.75rem);
     font-family: inherit;
   }
   .nav-narrow .nav-link {
@@ -44,7 +44,7 @@
     scale: 1;
   }
   .nav-heading {
-    @apply m-0 px-3 pb-1 pt-3 text-[0.8125rem] font-semibold leading-4 text-secondary short:pb-0.5 short:pt-1.5;
+    @apply m-0 px-3 pb-1 pt-4 text-xs font-semibold leading-4 text-secondary short:pb-0.5 short:pt-2.5;
   }
   .page-title {
     @apply m-0 text-2xl font-bold text-contrast focus:outline-none;

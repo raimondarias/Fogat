@@ -31,6 +31,16 @@ onMounted(async () => {
 });
 onBeforeUnmount(() => observer.disconnect());
 watch(() => [props.modelValue, props.tabs], place, { flush: 'post' });
+// The value may change later than the key press, as when it follows the address.
+watch(
+  () => props.modelValue,
+  () => {
+    if (list.value?.contains(document.activeElement)) {
+      list.value.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+    }
+  },
+  { flush: 'post' },
+);
 
 async function onKeydown(event: KeyboardEvent) {
   const index = props.tabs.findIndex((tab) => tab.value === props.modelValue);

@@ -17,6 +17,8 @@ const props = defineProps<{
   options?: { value: string; label: string }[];
   min?: number;
   max?: number;
+  /** Numbers without decimals. */
+  integer?: boolean;
   changed?: boolean;
   disabled?: boolean;
 }>();
@@ -28,7 +30,9 @@ const error = computed(() => {
   if (props.type !== 'number') return '';
   const number = Number(value.value);
   const inRange = number >= (props.min ?? -Infinity) && number <= (props.max ?? Infinity);
-  if (/^-?\d+(\.\d+)?$/.test(value.value.trim()) && inRange) return '';
+  const shape = props.integer ? /^-?\d+$/ : /^-?\d+(\.\d+)?$/;
+  if (shape.test(value.value.trim()) && inRange) return '';
+  if (props.integer) return t('gamerules.integer', { min: props.min ?? '', max: props.max ?? '' });
   return props.min === undefined
     ? t('props.number')
     : t('props.range', { min: props.min, max: props.max ?? '' });

@@ -508,6 +508,23 @@ export function saveProperties(
   return invoke('save_properties', { serverId, propertiesMap });
 }
 
+export type RuleValue = boolean | number;
+export interface GameRules {
+  world: string;
+  /** False until the server has been started once. */
+  created: boolean;
+  rules: { id: string; value: RuleValue }[];
+}
+
+export function readGamerules(serverId: number): Promise<GameRules> {
+  return invoke<GameRules>('read_gamerules', { serverId });
+}
+
+/** Only the changed rules; answers with the new state. */
+export function saveGamerules(serverId: number, changes: Record<string, RuleValue>): Promise<GameRules> {
+  return invoke<GameRules>('save_gamerules', { serverId, changes });
+}
+
 export function listPlayers(serverId: number, list: PlayerList): Promise<PlayerEntry[]> {
   return invoke<PlayerEntry[]>('list_players', { serverId, list });
 }

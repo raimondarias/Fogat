@@ -14,8 +14,9 @@ import InstallScreen from '../components/InstallScreen.vue';
 import PixelBanner from '../components/PixelBanner.vue';
 import EulaCheckbox from '../components/EulaCheckbox.vue';
 import Notice from '../components/Notice.vue';
+import TabBar from '../components/TabBar.vue';
 import StatusBadge from '../components/StatusBadge.vue';
-import { isBedrock, tabLook, tabOf } from '../composables/serverTabs';
+import { CONFIG_TABS, isBedrock, isConfigTab, menuLook, tabLook, tabOf, type ServerTab } from '../composables/serverTabs';
 import { confirm } from '../composables/feedback';
 import {
   forceStop,
@@ -39,6 +40,7 @@ import ContentTab from './server/ContentTab.vue';
 import FriendsTab from './server/FriendsTab.vue';
 import WorldsTab from './server/WorldsTab.vue';
 import FilesTab from './server/FilesTab.vue';
+import GamerulesTab from './server/GamerulesTab.vue';
 import PropertiesTab from './server/PropertiesTab.vue';
 import PlayersTab from './server/PlayersTab.vue';
 import SchedulesTab from './server/SchedulesTab.vue';
@@ -72,8 +74,15 @@ const component = computed(
       backups: BackupsTab,
       friends: FriendsTab,
       settings: SettingsTab,
+      gamerules: GamerulesTab,
     })[tab.value],
 );
+
+const configTabs = computed(() =>
+  CONFIG_TABS.map((value) => ({ value, label: t(tabLook(value, record.value?.kind ?? '').label) })),
+);
+/** A push that the unsaved-changes question cancels leaves the tab as it was. */
+const openConfig = (value: ServerTab) => router.push({ query: { tab: value } });
 
 watch(id, () => {
   acceptsEula.value = false;
@@ -202,10 +211,23 @@ async function onInstall() {
 
       <section class="mt-6 flex min-h-0 flex-1 flex-col short:mt-4" :aria-labelledby="`section-${id}`">
         <h2 :id="`section-${id}`" :class="tab === 'console' ? 'sr-only' : 'm-0 mb-4 text-lg font-bold text-contrast'">
-          {{ t(tabLook(tab, record.kind).label) }}
+          {{ t(menuLook(tab, record.kind).label) }}
         </h2>
+        <TabBar
+          v-if="isConfigTab(tab)"
+          :model-value="tab"
+          :tabs="configTabs"
+          :label="t('tabs.configuration')"
+          class="mb-4"
+          @update:model-value="openConfig"
+        />
         <Transition name="page" mode="out-in">
-          <div :key="`${id}-${tab}`" class="flex min-h-0 flex-1 flex-col">
+          <div
+            :key="`${id}-${tab}`"
+            class="flex min-h-0 flex-1 flex-col"
+            :role="isConfigTab(tab) ? 'tabpanel' : undefined"
+            :aria-label="isConfigTab(tab) ? t(tabLook(tab, record.kind).label) : undefined"
+          >
             <component :is="component" :server-id="id" />
           </div>
         </Transition>

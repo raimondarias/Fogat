@@ -5,7 +5,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router';
 
 import type { ServerRecord } from '../api';
 import { servers, states } from '../composables/servers';
-import { tabLook, tabOf } from '../composables/serverTabs';
+import { menuLook, tabOf } from '../composables/serverTabs';
 import { collapsed, windowButtons } from '../composables/shell';
 import { t, tn } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
@@ -37,7 +37,7 @@ const crumbs = computed<Crumb[]>(() => {
   if (route.name === 'create') list.push({ label: t('nav.create'), icon: PlusIcon });
   if (route.name === 'import') list.push({ label: t('nav.import'), icon: BoxImportIcon });
   if (props.server) {
-    const look = tabLook(tabOf(route.query.tab), props.server.kind);
+    const look = menuLook(tabOf(route.query.tab), props.server.kind);
     list.push({ label: props.server.name, to: `/server/${props.server.id}`, image: softwareIcon(props.server.kind) });
     if (states.value[props.server.id]?.installed) list.push({ label: t(look.label), icon: look.icon });
   }
