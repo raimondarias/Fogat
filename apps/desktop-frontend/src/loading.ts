@@ -14,7 +14,7 @@ let shown = 0;
 let goal = 12;
 /** What is being done from each percentage on. */
 const steps: [number, string][] = [];
-let still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let still = matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('fogat-calm') === 'true';
 let began = 0;
 let timer: ReturnType<typeof setInterval> | undefined;
 

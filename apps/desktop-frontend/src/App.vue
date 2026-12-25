@@ -5,7 +5,7 @@ import { computed, onMounted, ref } from 'vue';
 import { RouterLink, RouterView, useRoute } from 'vue-router';
 
 import { errorMessage, forceExit, getSettings } from './api';
-import { applySettings } from './applySettings';
+import { applySettings, rememberedLocale } from './applySettings';
 import ConfirmDialog from './components/ConfirmDialog.vue';
 import Notice from './components/Notice.vue';
 import PhoneAsking from './components/PhoneAsking.vue';
@@ -22,7 +22,7 @@ import { openSettings, settingsSection } from './composables/settingsWindow';
 import { TAB_GROUPS, menuLook, menuOf, tabOf } from './composables/serverTabs';
 import { refreshServers, servers, startServerUpdates, states, statusOf } from './composables/servers';
 import { collapsed, watchWindowButtons } from './composables/shell';
-import { t } from './i18n';
+import { setLocale, t } from './i18n';
 import { finishLoading, loadingAt } from './loading';
 import { softwareIcon } from './softwareIcons';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
@@ -68,6 +68,7 @@ async function onForceExit() {
 }
 
 onMounted(async () => {
+  setLocale(rememberedLocale());
   loadingAt(50, t('loading.settings'));
   await loadSettings();
   loadingAt(75, t('loading.servers'), calm.value);
