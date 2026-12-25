@@ -4,6 +4,7 @@
 //! There is no account: the PC makes a key the first time, keeps it in the
 //! system's secure storage and signs with it. The key is never sent or logged.
 
+use crate::browser::{Door, Page};
 use crate::{fail, KeyStore, SystemKeyStore, TunnelError};
 use bytes::Bytes;
 use fogat_protocol::frames::{self, Joiner};
@@ -18,7 +19,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpStream, UdpSocket};
-use tokio::sync::watch;
+use tokio::sync::{watch, Notify};
 
 const BASE: &str = "https://auth.xero.lol";
 const KEY_NAME: &str = "xero-device";
@@ -26,6 +27,8 @@ const KEY_NAME: &str = "xero-device";
 const EARLY: u64 = 15 * 60;
 const FLOW_IDLE: Duration = Duration::from_secs(60);
 const FLOWS: usize = 2000;
+/// Time to say yes in the browser.
+const BROWSER: Duration = Duration::from_secs(5 * 60);
 
 type Failure = Box<dyn std::error::Error + Send + Sync>;
 
@@ -50,8 +53,18 @@ pub struct Account {
     pub devices: Vec<Device>,
     /// Recovery codes not used yet.
     pub codes: u32,
+    /// The name of the Discord it is linked to.
+    #[serde(default)]
+    pub discord: Option<String>,
+    /// An account made with Discord may have none.
+    #[serde(default = "yes", rename(serialize = "hasPassword"))]
+    pub has_password: bool,
     /// Other devices asking to come in.
     pub waiting: Vec<Waiting>,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -105,6 +118,9 @@ pub enum AccountRequest {
     Delete {
         password: String,
     },
+    DiscordUnlink {
+        password: String,
+    },
     Decide {
         id: String,
         approve: bool,
@@ -114,12 +130,39 @@ pub enum AccountRequest {
     },
 }
 
+/// What is done after confirming with Discord, in place of the password.
+/// It has no `Debug` either.
+#[derive(Deserialize)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+pub enum DiscordRequest {
+    Enter,
+    /// After `Enter` with a Discord that has no account yet.
+    Register {
+        username: String,
+    },
+    Link {
+        password: String,
+    },
+    Unlink,
+    Password {
+        new_password: String,
+    },
+    Codes,
+    Delete,
+}
+
 #[derive(Clone, Default, Serialize)]
 pub struct AccountReply {
     /// Recovery codes, which are only shown this once.
     pub codes: Vec<String>,
     /// To compare with the device that approves.
     pub number: Option<String>,
+    /// A username for whoever has no account with that Discord.
+    pub suggestion: Option<String>,
     pub overview: Overview,
 }
 
@@ -130,6 +173,8 @@ struct Known {
     names: Vec<Name>,
     regions: Vec<Region>,
     account: Option<Account>,
+    #[serde(default)]
+    discord: bool,
 }
 
 /// What this PC has, for the interface.
@@ -140,6 +185,8 @@ pub struct Overview {
     pub regions: Vec<Region>,
     pub limit: usize,
     pub account: Option<Account>,
+    /// Whether the service can sign in with Discord.
+    pub discord: bool,
     /// This PC in `account.devices`.
     pub device: String,
 }
@@ -168,6 +215,9 @@ struct Inner {
     online: Mutex<HashSet<String>>,
     running: Mutex<HashSet<String>>,
     last_error: Mutex<Option<String>>,
+    /// Of a Discord that still has to choose a username.
+    ticket: Mutex<Option<String>>,
+    cancel: Notify,
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -205,6 +255,8 @@ impl XeroTunnel {
                 online: Default::default(),
                 running: Default::default(),
                 last_error: Default::default(),
+                ticket: Default::default(),
+                cancel: Default::default(),
             }),
         }
     }
@@ -248,11 +300,7 @@ impl XeroTunnel {
     pub async fn account(&self, request: AccountRequest) -> Result<AccountReply, TunnelError> {
         use serde_json::json;
         use AccountRequest as R;
-        let label = match std::env::consts::OS {
-            "macos" => "macOS",
-            "windows" => "Windows",
-            _ => "Linux",
-        };
+        let label = label();
         let (what, body) = match request {
             R::Register { username, password } => (
                 "register",
@@ -283,9 +331,103 @@ impl XeroTunnel {
             ),
             R::Codes { password } => ("codes", json!({ "password": password })),
             R::Delete { password } => ("delete", json!({ "password": password })),
+            R::DiscordUnlink { password } => ("discord-unlink", json!({ "password": password })),
             R::Decide { id, approve } => ("decide", json!({ "id": id, "approve": approve })),
             R::Unlink { device } => ("unlink", json!({ "device": device })),
         };
+        self.act(what, body).await
+    }
+
+    /// Signs in with Discord, or uses it instead of the password. `open` shows
+    /// the person an address in their browser. `None` when it was cancelled.
+    pub async fn discord(
+        &self,
+        request: DiscordRequest,
+        page: Page,
+        open: impl FnOnce(&str) -> Result<(), TunnelError>,
+    ) -> Result<Option<AccountReply>, TunnelError> {
+        use serde_json::json;
+        use DiscordRequest as R;
+        let label = label();
+        if let R::Register { username } = request {
+            let ticket = lock(&self.inner.ticket).clone().unwrap_or_default();
+            let body = json!({ "ticket": ticket, "username": username, "label": label });
+            let reply = self.act("discord-enter", body).await?;
+            *lock(&self.inner.ticket) = None;
+            return Ok(Some(reply));
+        }
+        let Some(ticket) = self.confirm(page, open).await? else {
+            return Ok(None);
+        };
+        let reply = match request {
+            R::Enter | R::Register { .. } => {
+                let body = json!({ "ticket": ticket, "label": label });
+                let reply = self.act("discord-enter", body).await?;
+                // The same one makes the account once there is a username
+                *lock(&self.inner.ticket) = reply.suggestion.is_some().then_some(ticket);
+                reply
+            }
+            R::Link { password } => {
+                self.act(
+                    "discord-link",
+                    json!({ "ticket": ticket, "password": password }),
+                )
+                .await?
+            }
+            R::Unlink => {
+                self.act("discord-unlink", json!({ "ticket": ticket }))
+                    .await?
+            }
+            R::Password { new_password } => {
+                self.act(
+                    "password",
+                    json!({ "ticket": ticket, "new_password": new_password }),
+                )
+                .await?
+            }
+            R::Codes => self.act("codes", json!({ "ticket": ticket })).await?,
+            R::Delete => self.act("delete", json!({ "ticket": ticket })).await?,
+        };
+        Ok(Some(reply))
+    }
+
+    /// Goes to the browser and comes back with a ticket for this PC.
+    async fn confirm(
+        &self,
+        page: Page,
+        open: impl FnOnce(&str) -> Result<(), TunnelError>,
+    ) -> Result<Option<String>, TunnelError> {
+        // Only one at a time: the previous one gives up
+        self.cancel_discord();
+        let cancelled = self.inner.cancel.notified();
+        let door = Door::open().await?;
+        let body = serde_json::json!({ "port": door.port, "path": door.path });
+        let answer = self
+            .inner
+            .ask(reqwest::Method::POST, "/v1/account/discord", Some(body))
+            .await?;
+        let url = answer["url"].as_str().unwrap_or_default();
+        // A test server is the only one without https
+        let real = self.inner.base.starts_with("https://");
+        if real && !url.starts_with("https://discord.com/oauth2/authorize?") {
+            return Err(fail(UNREACHABLE));
+        }
+        open(url)?;
+        tokio::select! {
+            () = cancelled => Ok(None),
+            () = tokio::time::sleep(BROWSER) => Err(fail("Discord was not confirmed in time. Try again.")),
+            ticket = door.wait(page) => match ticket {
+                Some(ticket) => Ok(Some(ticket)),
+                None => Err(fail("Discord did not confirm it. Try again.")),
+            },
+        }
+    }
+
+    pub fn cancel_discord(&self) {
+        self.inner.cancel.notify_waiters();
+    }
+
+    async fn act(&self, what: &str, body: serde_json::Value) -> Result<AccountReply, TunnelError> {
         let answer = self
             .inner
             .ask(
@@ -299,6 +441,7 @@ impl XeroTunnel {
         Ok(AccountReply {
             codes: serde_json::from_value(answer["codes"].clone()).unwrap_or_default(),
             number: answer["number"].as_str().map(str::to_string),
+            suggestion: answer["suggestion"].as_str().map(str::to_string),
             overview: self.overview_now().await?,
         })
     }
@@ -370,6 +513,15 @@ impl XeroTunnel {
         let mut all: Vec<_> = tasks.join_all().await.into_iter().flatten().collect();
         all.sort_by_key(|r| r.1);
         all
+    }
+}
+
+/// How this PC is called among the account's devices.
+fn label() -> &'static str {
+    match std::env::consts::OS {
+        "macos" => "macOS",
+        "windows" => "Windows",
+        _ => "Linux",
     }
 }
 
@@ -449,6 +601,11 @@ impl Inner {
             "linked" => "This PC is already in an account. Sign out first.",
             "merge" => "Together with this PC's addresses the account would have more than 3. Remove some first.",
             "devices" => "The account already has 10 devices. Remove one first.",
+            "ticket" => "The Discord confirmation is no longer valid. Try again.",
+            "discord-off" => "Discord is not available right now. Try again later.",
+            "discord-taken" => "That Discord is linked to another account, or this account already has a different one.",
+            "discord-only" => "Create a password before unlinking Discord: it is how you sign in.",
+            "discord-other" => "That is not the Discord linked to this account.",
             "missing" => "This address no longer belongs to this PC. Choose another one.",
             "slow" => "Too many attempts. Wait a while and try again.",
             "clock" => "The clock of this PC is wrong. Set the right time and try again.",
@@ -476,6 +633,7 @@ impl Inner {
                 regions: a.regions.clone(),
                 limit: names::PER_DEVICE,
                 account: a.account.clone(),
+                discord: a.discord,
                 device,
             })
     }

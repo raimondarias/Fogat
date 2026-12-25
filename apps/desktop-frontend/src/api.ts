@@ -933,6 +933,8 @@ export interface PublicOverview {
   regions: PublicRegion[];
   limit: number;
   account: PublicAccount | null;
+  /** Whether signing in with Discord is possible. */
+  discord: boolean;
   /** This PC in `account.devices`. */
   device: string;
 }
@@ -942,6 +944,10 @@ export interface PublicAccount {
   devices: { id: string; label: string; added: number }[];
   /** Recovery codes not used yet. */
   codes: number;
+  /** The name of the Discord it is linked to. */
+  discord: string | null;
+  /** An account made with Discord may have none. */
+  hasPassword: boolean;
   /** Other devices asking to come in. */
   waiting: { id: string; label: string; number: string }[];
 }
@@ -1087,13 +1093,15 @@ export type AccountRequest =
   | { kind: 'register' | 'login' | 'ask'; username: string; password: string }
   | { kind: 'recover'; username: string; password: string; code: string }
   | { kind: 'password'; password: string; newPassword: string }
-  | { kind: 'codes' | 'delete'; password: string }
+  | { kind: 'codes' | 'delete' | 'discordUnlink'; password: string }
   | { kind: 'decide'; id: string; approve: boolean }
   | { kind: 'unlink'; device: string };
 
 export interface AccountReply {
   codes: string[];
   number: string | null;
+  /** A username for whoever has no account with that Discord. */
+  suggestion: string | null;
   overview: PublicOverview;
 }
 
@@ -1120,6 +1128,25 @@ export function publicRelease(serverId: number): Promise<void> {
 
 export function publicAccount(request: AccountRequest): Promise<AccountReply> {
   return invoke('public_account', { request });
+}
+
+/** What is done after confirming with Discord, in place of the password. */
+export type DiscordRequest =
+  | { kind: 'enter' | 'unlink' | 'codes' | 'delete' }
+  | { kind: 'register'; username: string }
+  | { kind: 'link'; password: string }
+  | { kind: 'password'; newPassword: string };
+
+/** `page` is what the browser shows at the end. Gives `null` if it was cancelled. */
+export function publicDiscord(
+  request: DiscordRequest,
+  page: { done: string; refused: string; back: string },
+): Promise<AccountReply | null> {
+  return invoke('public_discord', { request, page });
+}
+
+export function publicDiscordCancel(): Promise<void> {
+  return invoke('public_discord_cancel');
 }
 
 export type PhoneRole = 'view' | 'moderate' | 'admin';

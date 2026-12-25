@@ -5,6 +5,7 @@
 //! The agent key lives only in the system's secure storage. It is never
 //! logged, returned to the interface or written to Fogat's database.
 
+pub mod browser;
 pub mod xero;
 
 use playit_agent_core::network::origin_lookup::OriginLookup;
@@ -41,6 +42,12 @@ impl std::fmt::Display for TunnelError {
 }
 
 impl std::error::Error for TunnelError {}
+
+impl TunnelError {
+    pub fn message(text: String) -> Self {
+        Self(text)
+    }
+}
 
 fn fail(text: impl Into<String>) -> TunnelError {
     TunnelError(text.into())

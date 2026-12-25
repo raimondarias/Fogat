@@ -374,5 +374,13 @@
   "Only Java servers can be moved to XeroHost for now.": "Por ahora solo se pueden pasar a XeroHost servidores de Java.",
   "Connect your XeroHost account first.": "Conecta primero tu cuenta de XeroHost.",
   "Saving the world…": "Guardando el mundo…",
-  "{} Some files were already replaced: upload it again to finish. If it had a world with the same name, it is in its folder {}.": "{} Algunos archivos ya se reemplazaron: vuelve a subirlo para terminar. Si tenía un mundo con el mismo nombre, está en su carpeta {}."
+  "{} Some files were already replaced: upload it again to finish. If it had a world with the same name, it is in its folder {}.": "{} Algunos archivos ya se reemplazaron: vuelve a subirlo para terminar. Si tenía un mundo con el mismo nombre, está en su carpeta {}.",
+  "This PC could not wait for the browser: {}": "Esta PC no pudo esperar al navegador: {}",
+  "Discord was not confirmed in time. Try again.": "Discord no se confirmó a tiempo. Repite.",
+  "Discord did not confirm it. Try again.": "Discord no lo confirmó. Repite.",
+  "The Discord confirmation is no longer valid. Try again.": "La confirmación de Discord ya no es válida. Repite.",
+  "Discord is not available right now. Try again later.": "Discord no está disponible ahora. Prueba más tarde.",
+  "That Discord is linked to another account, or this account already has a different one.": "Ese Discord está vinculado a otra cuenta, o esta cuenta ya tiene otro.",
+  "Create a password before unlinking Discord: it is how you sign in.": "Crea una contraseña antes de desvincular Discord: es con lo que inicias sesión.",
+  "That is not the Discord linked to this account.": "Ese no es el Discord vinculado a esta cuenta."
 }

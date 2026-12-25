@@ -6,6 +6,7 @@ import * as api from '../api';
 import { confirm, toast } from '../composables/feedback';
 import { copyText, run } from '../composables/servers';
 import { locale, t } from '../i18n';
+import DiscordButton from './DiscordButton.vue';
 import Notice from './Notice.vue';
 import TabBar from './TabBar.vue';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
@@ -13,7 +14,7 @@ import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
 /** The optional account that keeps the addresses when a PC is lost. No email. */
 type Way = 'register' | 'login' | 'recover' | 'ask';
-type Change = 'password' | 'codes' | 'delete';
+type Change = 'password' | 'codes' | 'delete' | 'link' | 'unlink';
 
 const overview = ref<api.PublicOverview | null>(null);
 const error = ref('');
@@ -30,6 +31,10 @@ const number = ref<string | null>(null);
 const codes = ref<string[]>([]);
 const change = ref<Change | null>(null);
 const current = ref('');
+/** Waiting for the person to say yes in the browser. */
+const away = ref(false);
+/** Choosing the username of an account that is made with Discord. */
+const naming = ref(false);
 let gone = false;
 
 const account = computed(() => overview.value?.account ?? null);
@@ -91,6 +96,34 @@ async function send(request: api.AccountRequest, success?: string) {
   return done;
 }
 
+/** Goes to the browser to confirm with Discord and then does it. */
+async function withDiscord(request: api.DiscordRequest, success?: string) {
+  working.value = true;
+  away.value = request.kind !== 'register';
+  const page = { done: t('discord.pageDone'), refused: t('discord.pageRefused'), back: t('discord.pageBack') };
+  let went = false;
+  await run(async () => {
+    const reply = await api.publicDiscord(request, page);
+    if (!reply) return;
+    went = true;
+    overview.value = reply.overview;
+    if (reply.codes.length) codes.value = reply.codes;
+    naming.value = reply.suggestion !== null;
+    if (reply.suggestion !== null) username.value = reply.suggestion;
+  });
+  working.value = false;
+  away.value = false;
+  if (!went) return;
+  forget();
+  change.value = null;
+  if (success && !naming.value) toast('success', success);
+}
+
+function leaveNaming() {
+  naming.value = false;
+  username.value = '';
+}
+
 async function enter() {
   if (!ready.value) return;
   const who = { username: username.value, password: password.value };
@@ -98,13 +131,37 @@ async function enter() {
   else await send({ kind: way.value, ...who }, way.value === 'login' ? t('account.signedIn') : undefined);
 }
 
+/** Confirm with Discord instead of the current password. */
+const useDiscord = ref(false);
+const byDiscord = computed(
+  () => Boolean(account.value?.discord) && change.value !== 'link' && (!account.value?.hasPassword || useDiscord.value),
+);
+watch(change, () => {
+  useDiscord.value = false;
+});
+
 async function apply() {
-  if (!change.value || !current.value) return;
-  if (change.value === 'password') {
-    if (password.value !== repeat.value) return;
+  if (!change.value) return;
+  const kind = change.value;
+  if (kind === 'password' && (!password.value || password.value !== repeat.value)) return;
+  if (kind === 'link') {
+    if (current.value || !account.value?.hasPassword) {
+      await withDiscord({ kind, password: current.value }, t('discord.linkedDone'));
+    }
+    return;
+  }
+  if (byDiscord.value) {
+    if (kind === 'password') await withDiscord({ kind, newPassword: password.value }, t('account.passwordChanged'));
+    else await withDiscord({ kind }, kind === 'unlink' ? t('discord.unlinkedDone') : undefined);
+    return;
+  }
+  if (!current.value) return;
+  if (kind === 'password') {
     await send({ kind: 'password', password: current.value, newPassword: password.value }, t('account.passwordChanged'));
+  } else if (kind === 'unlink') {
+    await send({ kind: 'discordUnlink', password: current.value }, t('discord.unlinkedDone'));
   } else {
-    await send({ kind: change.value, password: current.value });
+    await send({ kind, password: current.value });
   }
 }
 
@@ -132,6 +189,7 @@ const helps = computed(() => [
 onMounted(load);
 onUnmounted(() => {
   gone = true;
+  if (away.value) void api.publicDiscordCancel();
   clearInterval(poll);
 });
 </script>
@@ -162,8 +220,34 @@ onUnmounted(() => {
     <Button @click="number = null">{{ t('common.cancel') }}</Button>
   </section>
 
+  <section v-else-if="away" class="max-w-xl" aria-live="polite">
+    <h3 class="panel-title">{{ t('discord.awayTitle') }}</h3>
+    <p class="m-0 mb-5 mt-1 leading-relaxed text-secondary">{{ t('discord.awayText') }}</p>
+    <Button @click="api.publicDiscordCancel()">{{ t('common.cancel') }}</Button>
+  </section>
+
+  <form v-else-if="naming && !account" class="flex max-w-xl flex-col gap-5" novalidate @submit.prevent="withDiscord({ kind: 'register', username })">
+    <div>
+      <h3 class="panel-title">{{ t('discord.nameTitle') }}</h3>
+      <p class="m-0 mt-1 leading-relaxed text-secondary">{{ t('discord.nameText') }}</p>
+    </div>
+    <div>
+      <label for="discord-user" class="field-label">{{ t('account.username') }}</label>
+      <Input id="discord-user" v-model="username" wrapper-class="w-full" autocomplete="username" autocapitalize="none" :spellcheck="false" :maxlength="24" />
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <Button type="colored" native-type="submit" :loading="working" :disabled="!username.trim()">{{ t('account.create') }}</Button>
+      <Button @click="leaveNaming">{{ t('common.cancel') }}</Button>
+    </div>
+  </form>
+
   <section v-else-if="!account" class="max-w-xl">
     <p class="m-0 mb-5 leading-relaxed text-secondary">{{ t('account.text') }}</p>
+    <template v-if="overview.discord">
+      <DiscordButton class="w-full" :disabled="working" @click="withDiscord({ kind: 'enter' }, t('account.signedIn'))">{{ t('discord.continue') }}</DiscordButton>
+      <p class="m-0 mt-2 text-sm leading-relaxed text-secondary">{{ t('discord.continueText') }}</p>
+      <p class="or"><span>{{ t('discord.or') }}</span></p>
+    </template>
     <TabBar v-model="tab" :tabs="tabs" :label="t('settings.section.account')" />
     <form class="mt-5 flex flex-col gap-5" novalidate @submit.prevent="enter">
       <TabBar v-if="tab === 'recover'" v-model="help" :tabs="helps" :label="t('account.recover')" />
@@ -234,18 +318,30 @@ onUnmounted(() => {
     <section>
       <h3 class="panel-title">{{ t('account.security') }}</h3>
       <p class="m-0 mt-1 text-secondary">{{ t('account.codesLeft', { count: account.codes }) }}</p>
+      <div v-if="(overview.discord || account.discord) && !change" class="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-solid border-surface-5 bg-surface-2 p-4">
+        <div class="min-w-48 flex-1">
+          <p class="m-0 break-words font-semibold text-contrast">Discord<template v-if="account.discord"> · {{ account.discord }}</template></p>
+          <p class="m-0 mt-0.5 text-sm text-secondary">{{ t(account.discord ? 'discord.linkedText' : 'discord.linkText') }}</p>
+        </div>
+        <Button v-if="account.discord" @click="change = 'unlink'">{{ t('discord.unlink') }}</Button>
+        <DiscordButton v-else @click="change = 'link'">{{ t('discord.link') }}</DiscordButton>
+      </div>
       <div v-if="!change" class="mt-3 flex flex-wrap gap-2">
-        <Button @click="change = 'password'">{{ t('account.changePassword') }}</Button>
+        <Button @click="change = 'password'">{{ t(account.hasPassword ? 'account.changePassword' : 'discord.createPassword') }}</Button>
         <Button @click="change = 'codes'">{{ t('account.newCodes') }}</Button>
         <Button @click="change = 'delete'">{{ t('account.delete') }}</Button>
       </div>
       <form v-else class="mt-4 flex flex-col gap-4" novalidate @submit.prevent="apply">
         <Notice v-if="change === 'delete'" kind="warning">{{ t('account.deleteText') }}</Notice>
         <p v-else-if="change === 'codes'" class="m-0 text-secondary">{{ t('account.newCodesText') }}</p>
-        <div>
+        <p v-else-if="change === 'link'" class="m-0 leading-relaxed text-secondary">{{ t('discord.linkConfirm') }}</p>
+        <p v-else-if="change === 'unlink'" class="m-0 leading-relaxed text-secondary">{{ t(account.hasPassword ? 'discord.unlinkConfirm' : 'discord.onlyWay') }}</p>
+        <div v-if="!byDiscord">
           <label for="account-current" class="field-label">{{ t('account.currentPassword') }}</label>
           <Input id="account-current" v-model="current" type="password" wrapper-class="w-full" autocomplete="current-password" :maxlength="128" />
+          <button v-if="account.discord && change !== 'link'" type="button" class="instead" @click="useDiscord = true">{{ t('discord.instead') }}</button>
         </div>
+        <p v-else-if="account.hasPassword || change !== 'unlink'" class="m-0 text-secondary">{{ t('discord.willConfirm') }}</p>
         <div v-if="change === 'password'">
           <label for="account-new" class="field-label">{{ t('account.newPassword') }}</label>
           <Input id="account-new" v-model="password" type="password" wrapper-class="w-full" autocomplete="new-password" :maxlength="128" />
@@ -257,8 +353,8 @@ onUnmounted(() => {
           <p v-if="mismatch" class="field-error" role="alert">{{ t('account.passwordMismatch') }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <Button type="colored" :color="change === 'delete' ? 'red' : undefined" native-type="submit" :loading="working" :disabled="!current || (change === 'password' && (!password || repeat !== password))">
-            {{ { password: t('account.changePassword'), codes: t('account.newCodes'), delete: t('account.delete') }[change] }}
+          <Button type="colored" :color="change === 'delete' ? 'red' : 'brand'" native-type="submit" :loading="working" :disabled="(!byDiscord && !current) || (change === 'password' && (!password || repeat !== password)) || (change === 'unlink' && !account.hasPassword)">
+            {{ { password: t(account.hasPassword ? 'account.changePassword' : 'discord.createPassword'), codes: t('account.newCodes'), delete: t('account.delete'), link: t('discord.link'), unlink: t('discord.unlink') }[change] }}
           </Button>
           <Button @click="change = null">{{ t('common.cancel') }}</Button>
         </div>
@@ -266,3 +362,31 @@ onUnmounted(() => {
     </section>
   </div>
 </template>
+
+<style scoped>
+.or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+  color: var(--color-secondary);
+  font-size: 0.875rem;
+}
+.or::before,
+.or::after {
+  flex: 1;
+  height: 1px;
+  background: var(--surface-5);
+  content: '';
+}
+.instead {
+  margin-top: 0.5rem;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--color-secondary);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+</style>

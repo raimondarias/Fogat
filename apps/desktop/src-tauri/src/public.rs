@@ -2,7 +2,10 @@
 //! players in only while it is running.
 
 use super::*;
-use fogat_tunnel::xero::{AccountReply, AccountRequest, Overview, Region, Target, XeroTunnel};
+use fogat_tunnel::browser::Page;
+use fogat_tunnel::xero::{
+    AccountReply, AccountRequest, DiscordRequest, Overview, Region, Target, XeroTunnel,
+};
 
 fn key(server_id: i64) -> String {
     format!("public_{server_id}")
@@ -173,4 +176,39 @@ pub async fn public_account(
     request: AccountRequest,
 ) -> Result<AccountReply, String> {
     state.public.account(request).await.map_err(report)
+}
+
+/// The same with Discord, in the person's own browser. Nothing is returned if
+/// it was cancelled.
+#[tauri::command]
+pub async fn public_discord(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    request: DiscordRequest,
+    page: Page,
+) -> Result<Option<AccountReply>, String> {
+    let open = |url: &str| open_url(url).map_err(fogat_tunnel::TunnelError::message);
+    let reply = state.public.discord(request, page, open).await;
+    // Back from the browser.
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.set_focus();
+    }
+    reply.map_err(report)
+}
+
+#[tauri::command]
+pub fn public_discord_cancel(state: State<'_, AppState>) {
+    state.public.cancel_discord();
+}
+
+/// Windows' explorer does not take addresses with parameters well.
+fn open_url(url: &str) -> Result<(), String> {
+    if cfg!(windows) {
+        return std::process::Command::new("rundll32")
+            .args(["url.dll,FileProtocolHandler", url])
+            .spawn()
+            .map(|_| ())
+            .map_err(|err| report(format!("Could not open it: {err}")));
+    }
+    open_in_system(url)
 }

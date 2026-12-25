@@ -2856,6 +2856,8 @@ fn main() {
             public::public_claim,
             public::public_release,
             public::public_account,
+            public::public_discord,
+            public::public_discord_cancel,
             remote::remote_overview,
             remote::remote_invite,
             remote::remote_stop_inviting,

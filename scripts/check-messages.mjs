@@ -11,7 +11,7 @@ const json = (name) => JSON.parse(readFileSync(join(locales, name), 'utf8'));
 
 // Looks like a sentence but is not shown: SQL, HTTP, paths, what Minecraft prints.
 const notShown =
-  /^#|^(GET|POST) \/|^(SELECT|UPDATE|INSERT|CREATE|DELETE|PRAGMA|ALTER) |^C:\\|^(Done \(|Saved the (game|world)|You have( not)?|No reason given|System chat: |Player (dis)?connected: |Data saved\.$|Server started\.$|Bedrock level$|This crash report has|Encountered an unexpected|Failed to start the minecraft|(Salir de|Encerrar|Quitter|Esci da) \{\}$|\{\} beenden$|\{\} \{\} \{\} 1 20 true$|item replace entity |Could not reserve enough|Invalid maximum heap|Suspected Mod$|Fix: add |Asleep\. |The server is waking|You are not allowed on|The server did not say|The server could not be put)/;
+  /^#|^<!doctype |^HTTP\/1\.1 |^(GET|POST) \/|^(SELECT|UPDATE|INSERT|CREATE|DELETE|PRAGMA|ALTER) |^C:\\|^(Done \(|Saved the (game|world)|You have( not)?|No reason given|System chat: |Player (dis)?connected: |Data saved\.$|Server started\.$|Bedrock level$|This crash report has|Encountered an unexpected|Failed to start the minecraft|(Salir de|Encerrar|Quitter|Esci da) \{\}$|\{\} beenden$|\{\} \{\} \{\} 1 20 true$|item replace entity |Could not reserve enough|Invalid maximum heap|Suspected Mod$|Fix: add |Asleep\. |The server is waking|You are not allowed on|The server did not say|The server could not be put)/;
 
 const found = new Set();
 for (const dir of ['crates/fogat-core/src', 'crates/fogat-tunnel/src', 'crates/fogat-remote/src', 'apps/desktop/src-tauri/src']) {
