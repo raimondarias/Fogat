@@ -30,3 +30,4 @@ The following files come from [Lucide](https://lucide.dev), under the ISC licens
 - icons/lock.svg
 - icons/lock-open.svg
 - icons/sliders-horizontal.svg
+- icons/scroll-text.svg

@@ -3,11 +3,11 @@ import {
   CalendarIcon,
   FileCogIcon,
   FolderIcon,
-  GlobeIcon,
   HeartHandshakeIcon,
   PackageClosedIcon,
   RocketIcon,
-  SettingsIcon,
+  ScrollTextIcon,
+  ServerIcon,
   SlidersHorizontalIcon,
   TerminalSquareIcon,
   UsersIcon,
@@ -52,8 +52,8 @@ const looks: Record<ServerTab, { label: TextKey; icon: Component }> = {
   schedules: { label: 'tabs.schedules', icon: CalendarIcon },
   backups: { label: 'tabs.backups', icon: ArchiveIcon },
   friends: { label: 'tabs.friends', icon: HeartHandshakeIcon },
-  settings: { label: 'tabs.settings', icon: SettingsIcon },
-  gamerules: { label: 'tabs.gamerules', icon: GlobeIcon },
+  settings: { label: 'tabs.settings', icon: ServerIcon },
+  gamerules: { label: 'tabs.gamerules', icon: ScrollTextIcon },
 };
 
 export function tabLook(tab: ServerTab, kind: string): { label: TextKey; icon: Component } {

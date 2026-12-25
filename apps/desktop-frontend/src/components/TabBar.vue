@@ -1,10 +1,10 @@
 <script setup lang="ts" generic="T extends string">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue';
 
 /** Look adapted from Orbiont's NavTabs.vue. Accessible: arrow keys, Home and End move between them. */
 const props = defineProps<{
   modelValue: T;
-  tabs: { value: T; label: string; count?: number }[];
+  tabs: { value: T; label: string; count?: number; icon?: Component }[];
   label: string;
 }>();
 const emit = defineEmits<{ 'update:modelValue': [value: T] }>();
@@ -79,14 +79,18 @@ async function onKeydown(event: KeyboardEvent) {
       class="tab"
       @click="emit('update:modelValue', tab.value)"
     >
+      <component :is="tab.icon" v-if="tab.icon" class="size-icon-sm shrink-0" aria-hidden="true" />
       {{ tab.label }}
-      <span v-if="tab.count" class="ml-1 font-medium opacity-70">{{ tab.count }}</span>
+      <span v-if="tab.count" class="-ml-1 font-medium opacity-70">{{ tab.count }}</span>
     </button>
   </div>
 </template>
 
 <style scoped>
 .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   border: 0;
   border-radius: 999px;
   background: transparent;

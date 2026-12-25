@@ -79,7 +79,10 @@ const component = computed(
 );
 
 const configTabs = computed(() =>
-  CONFIG_TABS.map((value) => ({ value, label: t(tabLook(value, record.value?.kind ?? '').label) })),
+  CONFIG_TABS.map((value) => {
+    const { label, icon } = tabLook(value, record.value?.kind ?? '');
+    return { value, label: t(label), icon };
+  }),
 );
 /** A push that the unsaved-changes question cancels leaves the tab as it was. */
 const openConfig = (value: ServerTab) => router.push({ query: { tab: value } });

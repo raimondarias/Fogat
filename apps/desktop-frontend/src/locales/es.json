@@ -614,7 +614,6 @@
   "worlds.noPacksText": "Los que cambian el terreno solo afectan a zonas que nadie ha visitado todavía.",
   "worlds.badPack": "Minecraft lo ignorará: no tiene pack.mcmeta.",
   "worlds.removePackText": "El archivo va a la papelera. Lo que ya generó en el mundo se queda.",
-  "config.server.properties.name": "Propiedades",
   "config.paper-global.yml.name": "Paper",
   "config.paper-world-defaults.yml.name": "Mundos de Paper",
   "config.paper.yml.name": "Paper",

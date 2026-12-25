@@ -270,6 +270,8 @@ fn limits(rule: &str) -> std::ops::RangeInclusive<i32> {
         "fire_spread_radius_around_player" => -1..=i32::MAX,
         "max_snow_accumulation_height" => 0..=8,
         "max_minecart_speed" => 1..=1000,
+        // Bedrock's.
+        "functioncommandlimit" => 0..=10_000,
         "max_command_forks" | "max_block_modifications" => 1..=i32::MAX,
         _ => 0..=i32::MAX,
     }

@@ -6,8 +6,8 @@ import { RouterLink } from 'vue-router';
 import * as api from '../../api';
 import SaveBar from '../../components/SaveBar.vue';
 import SettingRow from '../../components/SettingRow.vue';
+import Select from '../../components/Select.vue';
 import StopFirst from '../../components/StopFirst.vue';
-import TabBar from '../../components/TabBar.vue';
 import { applyConfig, formatOf, parseConfig, type ConfigEntry } from '../../configFormat';
 import { guardUnsaved } from '../../composables/feedback';
 import { refreshServers, run, useServer } from '../../composables/servers';
@@ -22,7 +22,7 @@ const MAIN = 'server.properties';
 const files = ref<string[]>([MAIN]);
 const current = ref(MAIN);
 /** Named after what they set, not after their file. */
-const tabs = computed(() =>
+const options = computed(() =>
   files.value.map((file) => {
     const name = file.split('/').pop() ?? file;
     return { value: file, label: tOptional(`config.${name}.name`) ?? name };
@@ -211,16 +211,6 @@ onMounted(async () => {
 </script>
 
 <template>
-  <TabBar
-    v-if="files.length > 1"
-    :model-value="current"
-    :tabs="tabs"
-    :label="t('props.files')"
-    compact
-    class="mb-4 self-start"
-    @update:model-value="openFile"
-  />
-
   <StopFirst
     v-if="current === MAIN && state?.running"
     :server-id="serverId"
@@ -234,14 +224,24 @@ onMounted(async () => {
     </RouterLink>
   </p>
 
-  <Input
-    v-model="query"
-    type="search" clearable :clear-label="t('common.clear')"
-    :icon="SearchIcon"
-    wrapper-class="w-full"
-    :aria-label="t('props.search')"
-    :placeholder="t('props.search')"
-  />
+  <div class="flex flex-wrap items-center gap-3">
+    <Input
+      v-model="query"
+      type="search" clearable :clear-label="t('common.clear')"
+      :icon="SearchIcon"
+      wrapper-class="min-w-64 flex-1"
+      :aria-label="t('props.search')"
+      :placeholder="t('props.search')"
+    />
+    <Select
+      v-if="files.length > 1"
+      :model-value="current"
+      :options="options"
+      :aria-label="t('props.files')"
+      class="w-64"
+      @update:model-value="openFile"
+    />
+  </div>
   <p v-if="loading && !groups.length" class="text-secondary">{{ t('common.loading') }}</p>
   <p v-else-if="!groups.length" class="text-secondary" aria-live="polite">
     {{ query ? t('props.noResults') : t('props.noSettings') }}

@@ -22,6 +22,7 @@ const LIMITS: Record<string, [number, number]> = {
   fire_spread_radius_around_player: [-1, MAX],
   max_snow_accumulation_height: [0, 8],
   max_minecart_speed: [1, 1000],
+  functioncommandlimit: [0, 10000],
   max_command_forks: [1, MAX],
   max_block_modifications: [1, MAX],
 };
