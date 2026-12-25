@@ -143,7 +143,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <Notice v-if="!state?.ready" class="mb-5">{{ t('friends.notRunning') }}</Notice>
+  <Notice v-if="!state?.ready && !state?.asleep" class="mb-5">{{ t('friends.notRunning') }}</Notice>
 
   <PublicAddress v-model:address="publicAddress" :server-id="serverId" />
 

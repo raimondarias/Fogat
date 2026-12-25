@@ -94,13 +94,13 @@ function playersText(id: number): string {
           </div>
           <div class="relative shrink-0">
             <Button
-              v-if="statusOf(server.id) === 'stopped'"
+              v-if="['stopped', 'asleep'].includes(statusOf(server.id))"
               type="colored"
               :disabled="states[server.id]?.busy"
-              :aria-label="`${t('actions.start')}: ${server.name}`"
+              :aria-label="`${t(statusOf(server.id) === 'asleep' ? 'actions.wake' : 'actions.start')}: ${server.name}`"
               @click="start(server.id)"
             >
-              <PlayIcon aria-hidden="true" /> {{ t('actions.start') }}
+              <PlayIcon aria-hidden="true" /> {{ t(statusOf(server.id) === 'asleep' ? 'actions.wake' : 'actions.start') }}
             </Button>
             <Button
               v-else-if="states[server.id]?.running"

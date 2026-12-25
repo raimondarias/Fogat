@@ -180,6 +180,8 @@ export interface ServerState {
   startedAt: number | null;
   /** When it closed by itself, until it is started again. */
   crashedAt: number | null;
+  /** Off until someone wants to come in. */
+  asleep: boolean;
   /** A backup, installation or similar is using the server's files. */
   busy: boolean;
   dirPath: string;
@@ -401,6 +403,10 @@ export interface Startup {
   javaMajor: number | null;
   autoStart: boolean;
   restartOnCrash: boolean;
+  /** Minutes without players until it goes to sleep; 0 is never. */
+  sleepAfter: number;
+  /** What players read while it sleeps. */
+  sleepTexts: { list: string; waking: string; denied: string };
 }
 
 export interface StartupInfo extends Startup {

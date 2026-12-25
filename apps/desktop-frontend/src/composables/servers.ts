@@ -6,7 +6,7 @@ import type { ServerRecord, ServerState } from '../api';
 import { t, tn, type TextKey } from '../i18n';
 import { toast } from './feedback';
 
-export type Status = 'notInstalled' | 'needsEula' | 'stopped' | 'starting' | 'running' | 'stopping' | 'installing';
+export type Status = 'notInstalled' | 'needsEula' | 'stopped' | 'asleep' | 'starting' | 'running' | 'stopping' | 'installing';
 
 /** What the person asked for and has not finished yet, per server. */
 type Action = 'install' | 'start' | 'stop' | 'restart' | 'version' | 'software' | 'modpack';
@@ -77,6 +77,7 @@ export function statusOf(id: number): Status {
     return state.ready ? 'running' : 'starting';
   }
   if (action === 'start') return 'starting';
+  if (state.asleep) return 'asleep';
   return state.eula === true ? 'stopped' : 'needsEula';
 }
 
@@ -84,6 +85,7 @@ export const statusKey: Record<Status, TextKey> = {
   notInstalled: 'status.notInstalled',
   needsEula: 'status.needsEula',
   stopped: 'status.stopped',
+  asleep: 'status.asleep',
   starting: 'status.starting',
   running: 'status.running',
   stopping: 'status.stopping',

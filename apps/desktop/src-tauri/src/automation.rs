@@ -42,6 +42,10 @@ fn tell(app: &AppHandle, server_id: i64, notice: Notice, error: Option<String>) 
     let _ = app.emit("server-notice", event);
 }
 
+pub fn could_not_start(app: &AppHandle, server_id: i64, error: String) {
+    tell(app, server_id, Notice::AutoStartFailed, Some(error));
+}
+
 /// Each job has its own thread: a long backup must not delay the rest.
 pub fn begin(app: &AppHandle) {
     every(app, Duration::from_secs(2), |app, state| {
@@ -112,7 +116,11 @@ fn each_idle_server(state: &AppState, work: impl Fn(&Path, &Settings) -> Result<
     }
 }
 
-fn every(app: &AppHandle, pause: Duration, work: impl Fn(&AppHandle, &AppState) + Send + 'static) {
+pub fn every(
+    app: &AppHandle,
+    pause: Duration,
+    work: impl Fn(&AppHandle, &AppState) + Send + 'static,
+) {
     let app = app.clone();
     std::thread::spawn(move || loop {
         std::thread::sleep(pause);
@@ -122,7 +130,7 @@ fn every(app: &AppHandle, pause: Duration, work: impl Fn(&AppHandle, &AppState) 
     });
 }
 
-fn launch_now(app: &AppHandle, state: &AppState, server_id: i64) -> Result<(), String> {
+pub fn launch_now(app: &AppHandle, state: &AppState, server_id: i64) -> Result<(), String> {
     let _guard = reserve(state, server_id)?;
     if state.processes.is_running(server_id) {
         return Ok(());
@@ -216,7 +224,11 @@ fn act(app: &AppHandle, state: &AppState, schedule: &Schedule) -> Result<(), Str
     match schedule.plan.action {
         Action::Start => launch_now(app, state, id),
         // Already as wanted.
-        Action::Stop if !status.running => Ok(()),
+        Action::Stop if !status.running => {
+            // Asleep, anyone could turn it on again.
+            state.sleepers.rouse(id);
+            Ok(())
+        }
         Action::Command | Action::Restart if !status.running => {
             Err("The server was off, so there was nothing to do.".to_string())
         }

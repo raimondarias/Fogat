@@ -676,7 +676,7 @@
   "notice.crashed": "{name} si è chiuso da solo.",
   "notice.restarting": "{name} si è chiuso da solo. Fogat lo riavvierà tra 10 secondi.",
   "notice.gaveUp": "{name} si è chiuso e Fogat non l'ha riavviato. Guarda la console per scoprire perché.",
-  "notice.autoStartFailed": "{name} non è riuscito ad avviarsi all'apertura di Fogat.",
+  "notice.autoStartFailed": "{name} non è riuscito ad avviarsi.",
   "crash.text": "Il server si è chiuso da solo alle {time}. Gli ultimi messaggi della console di solito dicono perché.",
   "crash.console": "Vedi console",
   "crash.startup": "Riavvio automatico",
@@ -1318,5 +1318,18 @@
   "bedrock.checking": "Ricerca di una nuova versione…",
   "bedrock.checkFailed": "Impossibile verificare se c'è una nuova versione.",
   "friends.java": "Java",
-  "friends.bedrock": "Bedrock"
+  "friends.bedrock": "Bedrock",
+  "status.asleep": "In pausa",
+  "actions.wake": "Sveglia",
+  "actions.turnOff": "Spegni",
+  "sleep.title": "Sospendi quando non c'è nessuno",
+  "sleep.never": "Mai",
+  "sleep.after.one": "Dopo {count} minuto senza giocatori",
+  "sleep.after.other": "Dopo {count} minuti senza giocatori",
+  "sleep.hint": "Libera memoria e processore. Si avvia quando qualcuno prova a entrare; quella persona deve rientrare dopo un minuto. Fogat deve restare aperto. I giocatori Bedrock non possono svegliarlo.",
+  "sleep.now": "È in pausa perché non c'era nessuno. Si avvierà quando qualcuno proverà a entrare.",
+  "public.asleep": "In pausa: si avvia quando qualcuno prova a entrare.",
+  "sleep.list": "In pausa. Entra per svegliarlo.",
+  "sleep.waking": "Il server si sta svegliando. Rientra tra un minuto.",
+  "sleep.denied": "Non hai il permesso di entrare in questo server."
 }

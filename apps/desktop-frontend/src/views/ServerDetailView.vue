@@ -162,13 +162,16 @@ async function onInstall() {
             {{ status === 'stopping' ? t('status.stopping') : t('actions.stop') }}
           </Button>
         </template>
+        <Button v-if="status === 'asleep'" :disabled="state.busy" @click="stop(id)">
+          <StopCircleIcon aria-hidden="true" /> {{ t('actions.turnOff') }}
+        </Button>
         <Button
-          v-else-if="status === 'stopped' || status === 'starting'"
+          v-if="!state.running && ['stopped', 'asleep', 'starting'].includes(status)"
           type="colored"
           :loading="status === 'starting' || state.busy"
           @click="start(id)"
         >
-          <PlayIcon aria-hidden="true" /> {{ t('actions.start') }}
+          <PlayIcon aria-hidden="true" /> {{ t(status === 'asleep' ? 'actions.wake' : 'actions.start') }}
         </Button>
       </div>
       </div>
@@ -210,6 +213,7 @@ async function onInstall() {
           <Button v-if="tab !== 'startup'" @click="router.push({ query: { tab: 'startup' } })">{{ t('crash.startup') }}</Button>
         </template>
       </Notice>
+      <Notice v-if="status === 'asleep' && (tab === 'console' || tab === 'friends')" class="mt-6">{{ t('sleep.now') }}</Notice>
       <Notice v-if="slowStop" kind="warning" class="mt-6">{{ t('force.hint') }}</Notice>
 
       <section class="mt-6 flex min-h-0 flex-1 flex-col short:mt-4" :aria-labelledby="`section-${id}`">

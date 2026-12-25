@@ -155,6 +155,8 @@ async function save() {
   if (!form.value?.ramMb || !valid.value) return;
   saving.value = true;
   editing.value = false;
+  // Players read them in the language of whoever turned it on.
+  if (form.value.sleepAfter) form.value.sleepTexts = sleepTexts();
   const { ramMb, ...startup } = form.value;
   if (await run(() => api.saveStartup(props.serverId, ramMb, startup), t('settings.saved'))) {
     saved.value = JSON.stringify(form.value);
@@ -162,6 +164,21 @@ async function save() {
   }
   saving.value = false;
 }
+
+// Sleep
+const sleepTexts = () => ({ list: t('sleep.list'), waking: t('sleep.waking'), denied: t('sleep.denied') });
+const sleepOptions = computed(() => [
+  { value: '0', label: t('sleep.never') },
+  ...[...new Set([5, 10, 15, 30, 60, form.value?.sleepAfter || 10])]
+    .sort((a, b) => a - b)
+    .map((minutes) => ({ value: String(minutes), label: tn('sleep.after', minutes) })),
+]);
+const sleepAfter = computed({
+  get: () => String(form.value?.sleepAfter ?? 0),
+  set: (value) => {
+    if (form.value) form.value.sleepAfter = Number(value);
+  },
+});
 
 // Processor
 const cpuOptions = computed(() => {
@@ -313,6 +330,11 @@ onMounted(() => {
       <h3 class="panel-title">{{ t('startup.auto') }}</h3>
       <Switch v-model="form.autoStart" class="mt-4" :label="t('startup.autoStart')" :hint="t('startup.autoStartHint')" />
       <Switch v-model="form.restartOnCrash" class="mt-5" :label="t('startup.restart')" :hint="t('startup.restartHint')" />
+      <div v-if="!bedrock" class="mt-5">
+        <label for="start-sleep" class="field-label">{{ t('sleep.title') }}</label>
+        <Select id="start-sleep" v-model="sleepAfter" :options="sleepOptions" />
+        <p class="field-hint">{{ t('sleep.hint') }}</p>
+      </div>
     </section>
 
     <section v-if="!bedrock" class="panel">

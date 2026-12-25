@@ -676,7 +676,7 @@
   "notice.crashed": "{name} closed by itself.",
   "notice.restarting": "{name} closed by itself. Fogat will start it again in 10 seconds.",
   "notice.gaveUp": "{name} closed and Fogat did not start it again. Check its console to find out why.",
-  "notice.autoStartFailed": "{name} could not start when Fogat opened.",
+  "notice.autoStartFailed": "{name} could not start.",
   "crash.text": "The server closed by itself at {time}. The last console messages usually say why.",
   "crash.console": "View console",
   "crash.startup": "Automatic restart",
@@ -1318,5 +1318,18 @@
   "bedrock.checking": "Looking for a new version…",
   "bedrock.checkFailed": "Could not check for a new version.",
   "friends.java": "Java",
-  "friends.bedrock": "Bedrock"
+  "friends.bedrock": "Bedrock",
+  "status.asleep": "Asleep",
+  "actions.wake": "Wake up",
+  "actions.turnOff": "Turn off",
+  "sleep.title": "Sleep when nobody is on",
+  "sleep.never": "Never",
+  "sleep.after.one": "After {count} minute without players",
+  "sleep.after.other": "After {count} minutes without players",
+  "sleep.hint": "Frees memory and processor. It starts when someone tries to join; they have to join again a minute later. Fogat must stay open. Bedrock players cannot wake it up.",
+  "sleep.now": "It is asleep because nobody was on. It will start when someone tries to join.",
+  "public.asleep": "Asleep: it starts when someone tries to join.",
+  "sleep.list": "Asleep. Join to wake it up.",
+  "sleep.waking": "The server is waking up. Join again in a minute.",
+  "sleep.denied": "You are not allowed on this server."
 }

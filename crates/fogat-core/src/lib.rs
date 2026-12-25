@@ -27,6 +27,7 @@ pub mod properties;
 pub mod remote;
 pub mod schedules;
 pub mod skins;
+pub mod sleep;
 pub mod software;
 pub mod startup;
 pub mod system;

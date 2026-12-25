@@ -9,6 +9,7 @@ const colors: Record<Status, string> = {
   notInstalled: 'bg-gray',
   needsEula: 'bg-orange',
   stopped: 'bg-gray',
+  asleep: 'bg-blue',
   starting: 'bg-orange animate-pulse motion-reduce:animate-none',
   running: 'bg-green',
   stopping: 'bg-orange animate-pulse motion-reduce:animate-none',

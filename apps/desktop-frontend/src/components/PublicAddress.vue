@@ -57,6 +57,7 @@ const regionOptions = computed(() => [
   }),
 ]);
 const live = computed(() => {
+  if (state.value?.asleep) return t('public.asleep');
   if (!state.value?.running) return t('public.sleeping');
   if (status.value?.online) return t('public.online');
   const why = status.value?.error;

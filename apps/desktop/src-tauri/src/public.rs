@@ -46,7 +46,7 @@ pub fn begin(app: &AppHandle) {
                 let servers = with_db(state, |db| db.list_servers())?;
                 Ok(servers
                     .iter()
-                    .filter(|s| state.processes.is_running(s.id))
+                    .filter(|s| state.processes.is_running(s.id) || state.sleepers.is_asleep(s.id))
                     .filter_map(|s| Some((name_of(state, s.id)?, target_of(state, s)?)))
                     .collect::<HashMap<_, _>>())
             })

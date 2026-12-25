@@ -676,7 +676,7 @@
   "notice.crashed": "{name} s'est fermé tout seul.",
   "notice.restarting": "{name} s'est fermé tout seul. Fogat le relancera dans 10 secondes.",
   "notice.gaveUp": "{name} s'est fermé et Fogat ne l'a pas relancé. Regardez sa console pour savoir pourquoi.",
-  "notice.autoStartFailed": "{name} n'a pas pu démarrer à l'ouverture de Fogat.",
+  "notice.autoStartFailed": "{name} n'a pas pu démarrer.",
   "crash.text": "Le serveur s'est fermé tout seul à {time}. Les derniers messages de la console disent souvent pourquoi.",
   "crash.console": "Voir la console",
   "crash.startup": "Redémarrage automatique",
@@ -1318,5 +1318,18 @@
   "bedrock.checking": "Recherche d'une nouvelle version…",
   "bedrock.checkFailed": "Impossible de vérifier s'il existe une nouvelle version.",
   "friends.java": "Java",
-  "friends.bedrock": "Bedrock"
+  "friends.bedrock": "Bedrock",
+  "status.asleep": "En veille",
+  "actions.wake": "Réveiller",
+  "actions.turnOff": "Éteindre",
+  "sleep.title": "Mettre en veille quand il n'y a personne",
+  "sleep.never": "Jamais",
+  "sleep.after.one": "Après {count} minute sans joueurs",
+  "sleep.after.other": "Après {count} minutes sans joueurs",
+  "sleep.hint": "Libère la mémoire et le processeur. Il démarre quand quelqu'un essaie de rejoindre ; cette personne doit réessayer une minute plus tard. Fogat doit rester ouvert. Les joueurs Bedrock ne peuvent pas le réveiller.",
+  "sleep.now": "Il est en veille car il n'y avait personne. Il démarrera quand quelqu'un essaiera de rejoindre.",
+  "public.asleep": "En veille : il démarre quand quelqu'un essaie de rejoindre.",
+  "sleep.list": "En veille. Rejoignez-le pour le réveiller.",
+  "sleep.waking": "Le serveur se réveille. Réessayez dans une minute.",
+  "sleep.denied": "Vous n'êtes pas autorisé à rejoindre ce serveur."
 }

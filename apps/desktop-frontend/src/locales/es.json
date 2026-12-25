@@ -676,7 +676,7 @@
   "notice.crashed": "{name} se cerró solo.",
   "notice.restarting": "{name} se cerró solo. Fogat lo vuelve a arrancar en 10 segundos.",
   "notice.gaveUp": "{name} se ha cerrado y Fogat no lo ha vuelto a arrancar. Mira la consola para saber por qué.",
-  "notice.autoStartFailed": "{name} no pudo arrancar al abrir Fogat.",
+  "notice.autoStartFailed": "{name} no pudo arrancar.",
   "crash.text": "El servidor se cerró solo a las {time}. Los últimos mensajes de la consola suelen decir por qué.",
   "crash.console": "Ver la consola",
   "crash.startup": "Reinicio automático",
@@ -1318,5 +1318,18 @@
   "bedrock.checking": "Buscando una versión nueva…",
   "bedrock.checkFailed": "No se pudo comprobar si hay una versión nueva.",
   "friends.java": "Java",
-  "friends.bedrock": "Bedrock"
+  "friends.bedrock": "Bedrock",
+  "status.asleep": "Durmiendo",
+  "actions.wake": "Despertar",
+  "actions.turnOff": "Apagar del todo",
+  "sleep.title": "Dormir cuando no hay nadie",
+  "sleep.never": "Nunca",
+  "sleep.after.one": "Tras {count} minuto sin jugadores",
+  "sleep.after.other": "Tras {count} minutos sin jugadores",
+  "sleep.hint": "Libera la memoria y el procesador. Arranca cuando alguien intenta entrar; esa persona tiene que volver a entrar al minuto. Fogat debe seguir abierta. Los jugadores de Bedrock no pueden despertarlo.",
+  "sleep.now": "Está durmiendo porque no había nadie. Arrancará cuando alguien intente entrar.",
+  "public.asleep": "Durmiendo: arranca cuando alguien intente entrar.",
+  "sleep.list": "Durmiendo. Entra para despertarlo.",
+  "sleep.waking": "El servidor se está despertando. Vuelve a entrar en un minuto.",
+  "sleep.denied": "No tienes permiso para entrar en este servidor."
 }

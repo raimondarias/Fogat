@@ -14,6 +14,7 @@ use fogat_core::players::{self, PlayerList};
 use fogat_core::processes::{ConsoleLine, LiveStatus, ProcessManager};
 use fogat_core::properties;
 use fogat_core::schedules::{Action, Moment, Plan, Schedule};
+use fogat_core::sleep::Sleepers;
 use fogat_core::software;
 use fogat_core::startup::{self, Startup};
 use fogat_core::system;
@@ -39,6 +40,7 @@ mod closing;
 mod people;
 mod public;
 mod remote;
+mod sleeping;
 
 struct AppState {
     db: Mutex<Database>,
@@ -52,6 +54,7 @@ struct AppState {
     /// When each server was started again after closing by itself.
     recoveries: Mutex<HashMap<i64, Vec<i64>>>,
     closing: AtomicBool,
+    sleepers: Sleepers,
 }
 
 /// Keeps a server reserved while one task works on its files. Released on drop.
@@ -132,6 +135,8 @@ struct ServerState {
     eula: Option<bool>,
     #[serde(flatten)]
     live: LiveStatus,
+    /// Off until someone wants to come in.
+    asleep: bool,
     busy: bool,
     dir_path: String,
     port: u16,
@@ -148,6 +153,7 @@ fn state_of(state: &AppState, record: &ServerRecord, settings: &Settings) -> Ser
         installed: record.installed,
         eula: properties::eula_accepted(&dir),
         live: state.processes.status(record.id),
+        asleep: state.sleepers.is_asleep(record.id),
         busy: state
             .busy
             .lock()
@@ -1025,7 +1031,8 @@ fn check_can_start(state: &AppState, record: &ServerRecord, dir: &Path) -> Resul
     let ports = listens_on(dir);
     let settings = with_db(state, |db| db.get_settings())?;
     for other in with_db(state, |db| db.list_servers())? {
-        if other.id == record.id || !state.processes.is_running(other.id) {
+        let on = state.processes.is_running(other.id) || state.sleepers.is_asleep(other.id);
+        if other.id == record.id || !on {
             continue;
         }
         let used = listens_on(&dir_of(&other, &settings));
@@ -1070,6 +1077,8 @@ async fn start_server(
 
 async fn launch(app: &AppHandle, state: &AppState, record: &ServerRecord) -> Result<(), String> {
     let settings = with_db(state, |db| db.get_settings())?;
+    // Asleep, Fogat has its port.
+    state.sleepers.rouse(record.id);
     check_can_start(state, record, &dir_of(record, &settings))?;
     let start = resolve_start(state, record)?;
     let processes = state.processes.clone();
@@ -1106,6 +1115,9 @@ async fn stop_server(
     } else {
         Some(reserve(&state, server_id)?)
     };
+    if state.sleepers.rouse(server_id) {
+        return Ok(true);
+    }
     let processes = state.processes.clone();
     tauri::async_runtime::spawn_blocking(move || {
         if force {
@@ -2753,6 +2765,7 @@ fn main() {
                 remote::on_line(&handle, server_id, &line);
                 let _ = handle.emit("server-console", ConsoleEvent { server_id, line });
             }));
+            let for_waking = app.app_handle().clone();
             app.manage(AppState {
                 db: Mutex::new(db),
                 processes,
@@ -2763,6 +2776,7 @@ fn main() {
                 usage: UsageMonitor::default(),
                 recoveries: Mutex::default(),
                 closing: AtomicBool::new(false),
+                sleepers: Sleepers::new(Arc::new(move |id| sleeping::wake(&for_waking, id))),
             });
             closing::setup_menu(app.handle())?;
             let state = app.state::<AppState>();
@@ -2771,6 +2785,7 @@ fn main() {
                 connect_tunnel(app.handle().clone());
             }
             automation::begin(app.handle());
+            sleeping::begin(app.handle());
             public::begin(app.handle());
             remote::begin(app.handle());
             Ok(())

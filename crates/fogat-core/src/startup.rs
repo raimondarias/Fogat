@@ -2,6 +2,7 @@
 //! Everything is a list of arguments given straight to Java; there is never a
 //! shell in between, so nothing written here can run another program.
 
+use crate::sleep::SleepTexts;
 use crate::{message_text, CoreError, Database};
 use serde::{Deserialize, Serialize};
 
@@ -38,6 +39,9 @@ pub struct Startup {
     pub java_major: Option<i64>,
     pub auto_start: bool,
     pub restart_on_crash: bool,
+    /// Minutes without players until it goes to sleep; 0 is never.
+    pub sleep_after: u32,
+    pub sleep_texts: SleepTexts,
 }
 
 /// Without `AlwaysPreTouch`: it takes the whole memory at once, which on a

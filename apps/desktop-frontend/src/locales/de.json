@@ -676,7 +676,7 @@
   "notice.crashed": "{name} hat sich von selbst geschlossen.",
   "notice.restarting": "{name} hat sich von selbst geschlossen. Fogat startet ihn in 10 Sekunden neu.",
   "notice.gaveUp": "{name} wurde geschlossen und Fogat hat ihn nicht neu gestartet. Die Konsole zeigt dir den Grund.",
-  "notice.autoStartFailed": "{name} konnte beim Öffnen von Fogat nicht starten.",
+  "notice.autoStartFailed": "{name} konnte nicht starten.",
   "crash.text": "Der Server hat sich um {time} von selbst geschlossen. Die letzten Meldungen der Konsole sagen meist, warum.",
   "crash.console": "Konsole ansehen",
   "crash.startup": "Automatischer Neustart",
@@ -1318,5 +1318,18 @@
   "bedrock.checking": "Suche nach einer neuen Version…",
   "bedrock.checkFailed": "Es konnte nicht geprüft werden, ob es eine neue Version gibt.",
   "friends.java": "Java",
-  "friends.bedrock": "Bedrock"
+  "friends.bedrock": "Bedrock",
+  "status.asleep": "Schläft",
+  "actions.wake": "Aufwecken",
+  "actions.turnOff": "Ausschalten",
+  "sleep.title": "Schlafen, wenn niemand da ist",
+  "sleep.never": "Nie",
+  "sleep.after.one": "Nach {count} Minute ohne Spieler",
+  "sleep.after.other": "Nach {count} Minuten ohne Spieler",
+  "sleep.hint": "Gibt Arbeitsspeicher und Prozessor frei. Er startet, wenn jemand beitreten will; diese Person muss es nach einer Minute erneut versuchen. Fogat muss geöffnet bleiben. Bedrock-Spieler können ihn nicht aufwecken.",
+  "sleep.now": "Er schläft, weil niemand da war. Er startet, wenn jemand beitreten will.",
+  "public.asleep": "Schläft: startet, wenn jemand beitreten will.",
+  "sleep.list": "Schläft. Tritt bei, um ihn aufzuwecken.",
+  "sleep.waking": "Der Server wacht auf. Versuche es in einer Minute erneut.",
+  "sleep.denied": "Du darfst diesem Server nicht beitreten."
 }
