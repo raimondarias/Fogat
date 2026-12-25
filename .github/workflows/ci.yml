@@ -1,35 +1,51 @@
 name: Release build
 
-# Only for releases: day-to-day checks are done locally, to save minutes.
+# Only by hand and only for releases: day-to-day checks are done locally, and
+# no push or tag starts this. From main, so that the next one finds the cache:
+#
+#   gh workflow run ci.yml                                  everything
+#   gh workflow run ci.yml -f only=ios -f checks=false      a single system, no tests
+#
+# scripts/release.mjs joins what the builds of the same commit left.
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      only:
+        description: What to build
+        type: choice
+        options: [all, windows, macos, linux, android, ios]
+        default: all
+      checks:
+        description: Also run the tests (at the same time, the installers do not wait for them)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.only }}
   cancel-in-progress: true
 
 jobs:
   build:
     name: Installers (${{ matrix.name }})
-    runs-on: ${{ matrix.os }}
+    if: contains(fromJSON('["all", "linux", "macos", "windows"]'), inputs.only)
+    # The oldest Linux with what Tauri needs: what is built there also works on newer systems.
+    runs-on: ${{ fromJSON('{"linux":"ubuntu-22.04","macos":"macos-latest","windows":"windows-latest"}')[matrix.name] }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # The oldest one with what Tauri needs: what is built here also works on newer systems.
-          - { name: linux, os: ubuntu-22.04, arguments: '' }
-          - { name: macos, os: macos-latest, arguments: '--target universal-apple-darwin' }
-          - { name: windows, os: windows-latest, arguments: '' }
+        name: ${{ fromJSON(inputs.only == 'all' && '["linux", "macos", "windows"]' || format('["{0}"]', inputs.only)) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          components: rustfmt, clippy
           targets: ${{ runner.os == 'macOS' && 'x86_64-apple-darwin,aarch64-apple-darwin' || '' }}
+
+      - uses: Swatinem/rust-cache@v2
 
       - name: System dependencies (Linux, for Tauri)
         if: runner.os == 'Linux'
@@ -38,7 +54,71 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils file
 
       - name: Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Installers
+        run: npm --prefix apps/desktop run build -- ${{ matrix.name == 'macos' && '--target universal-apple-darwin' || '' }}
+        env:
+          # Without an Apple account: signed by nobody, which Apple silicon still requires.
+          APPLE_SIGNING_IDENTITY: '-'
+          # The machines have no FUSE to open the tool that makes the AppImage.
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+
+      - name: Gather
+        shell: bash
+        run: |
+          mkdir installers
+          for folder in target/release/bundle target/universal-apple-darwin/release/bundle; do
+            [ -d "$folder" ] || continue
+            find "$folder" -maxdepth 2 -type f \( -name '*.dmg' -o -name '*-setup.exe' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) -exec cp {} installers/ \;
+            # What installed copies on macOS download to update themselves.
+            if [ -d "$folder/macos/Fogat.app" ]; then
+              tar -C "$folder/macos" -czf installers/Fogat_universal.app.tar.gz Fogat.app
+            fi
+          done
+          ls -l installers
+
+      # Not signed by us yet: scripts/release.mjs does it, where the keys are.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installers-${{ matrix.name }}
+          path: installers/
+          if-no-files-found: error
+          retention-days: 14
+
+  checks:
+    name: Checks (${{ matrix.name }})
+    if: inputs.checks && contains(fromJSON('["all", "linux", "macos", "windows"]'), inputs.only)
+    # The oldest Linux with what Tauri needs: what is built there also works on newer systems.
+    runs-on: ${{ fromJSON('{"linux":"ubuntu-22.04","macos":"macos-latest","windows":"windows-latest"}')[matrix.name] }}
+    strategy:
+      fail-fast: false
+      matrix:
+        name: ${{ fromJSON(inputs.only == 'all' && '["linux", "macos", "windows"]' || format('["{0}"]', inputs.only)) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: System dependencies (Linux, for Tauri)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils file
+
+      - name: Node
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -64,49 +144,22 @@ jobs:
       - name: Console reader
         run: npm run test:frontend
 
-      - name: Installers
-        run: npm --prefix apps/desktop run build -- ${{ matrix.arguments }}
-        env:
-          # Without an Apple account: signed by nobody, which Apple silicon still requires.
-          APPLE_SIGNING_IDENTITY: '-'
-          # The machines have no FUSE to open the tool that makes the AppImage.
-          APPIMAGE_EXTRACT_AND_RUN: '1'
-
-      - name: Gather
-        shell: bash
-        run: |
-          mkdir installers
-          for folder in target/release/bundle target/universal-apple-darwin/release/bundle; do
-            [ -d "$folder" ] || continue
-            find "$folder" -maxdepth 2 -type f \( -name '*.dmg' -o -name '*-setup.exe' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) -exec cp {} installers/ \;
-            # What installed copies on macOS download to update themselves.
-            if [ -d "$folder/macos/Fogat.app" ]; then
-              tar -C "$folder/macos" -czf installers/Fogat_universal.app.tar.gz Fogat.app
-            fi
-          done
-          ls -l installers
-
-      # Not signed by us yet: scripts/release.mjs does it, where the keys are.
-      - uses: actions/upload-artifact@v4
-        with:
-          name: installers-${{ matrix.name }}
-          path: installers/
-          if-no-files-found: error
-          retention-days: 14
-
   phone:
     name: Phone app
+    if: inputs.checks && inputs.only == 'all'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
 
+      - uses: Swatinem/rust-cache@v2
+
       - name: Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -128,16 +181,17 @@ jobs:
 
   android:
     name: Android APK
+    if: inputs.only == 'all' || inputs.only == 'android'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: 9.9.3
 
@@ -152,7 +206,7 @@ jobs:
           cp apps/android/app/build/outputs/apk/release/app-release-unsigned.apk apk/
           cp "$(ls -d "$ANDROID_HOME"/build-tools/36.*/ | tail -1)lib/apksigner.jar" apk/
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: unsigned-apk
           path: apk/
@@ -160,9 +214,10 @@ jobs:
 
   ios:
     name: iPhone app, unsigned
+    if: inputs.only == 'all' || inputs.only == 'ios'
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Project
         working-directory: apps/ios
@@ -180,7 +235,7 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/Fogat.app build/ipa/Payload/
           cd build/ipa && zip -qry ../Fogat-unsigned.ipa Payload
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: unsigned-ipa
           path: apps/ios/build/Fogat-unsigned.ipa
