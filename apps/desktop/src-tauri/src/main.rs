@@ -37,6 +37,7 @@ mod app_icon;
 mod automation;
 mod bedrock;
 mod closing;
+mod hosting;
 mod people;
 mod public;
 mod remote;
@@ -1335,6 +1336,8 @@ fn open_link(link: String) -> Result<(), String> {
         "privacy" => "https://go.microsoft.com/fwlink/?LinkId=521839",
         "playit" => "https://playit.gg/account",
         "xerohost" => "https://www.xerohost.net",
+        "xerohostPanel" => fogat_core::hosting::PANEL,
+        "xerohostKey" => "https://panel.xerohost.net/account/api",
         _ => return Err("Unknown link.".to_string()),
     };
     open_in_system(url)
@@ -2836,6 +2839,11 @@ fn main() {
             addons::set_addon_active,
             addons::remove_addon,
             bedrock::bedrock_status,
+            hosting::hosting_servers,
+            hosting::hosting_connect,
+            hosting::hosting_disconnect,
+            hosting::hosting_cancel,
+            hosting::hosting_move,
             repairs::find_repairs,
             repairs::apply_repair,
             bedrock::bedrock_has_update,

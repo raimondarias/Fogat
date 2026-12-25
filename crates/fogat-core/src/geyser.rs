@@ -255,6 +255,21 @@ fn configure(config: &str, port: u16) -> String {
     )
 }
 
+/// Whether a file of the server, named with `/`, is Geyser's settings.
+pub(crate) fn is_config(name: &str) -> bool {
+    let parts: Vec<&str> = name.split('/').collect();
+    matches!(parts[..], ["plugins" | "config", folder, "config.yml"] if folder.starts_with("Geyser-"))
+}
+
+/// The settings for another machine, where the proxy of this PC is not used.
+pub(crate) fn with_port(config: &str, port: u16) -> String {
+    let mut text = set(config, &["bedrock", "port"], &port.to_string());
+    if get(&text, &["bedrock", "clone-remote-port"]).is_some() {
+        text = set(&text, &["bedrock", "clone-remote-port"], "false");
+    }
+    text
+}
+
 /// A port that no server of this PC has and nobody is using.
 fn choose_port(current: Option<u16>, taken: &[u16]) -> Result<u16, CoreError> {
     let free = |port: &u16| {

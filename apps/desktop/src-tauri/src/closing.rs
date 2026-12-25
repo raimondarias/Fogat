@@ -26,6 +26,7 @@ fn begin(app: &AppHandle) -> bool {
         return false;
     }
     state.closing.store(true, Ordering::SeqCst);
+    super::hosting::cancel(None);
     let app = app.clone();
     std::thread::spawn(move || {
         let _ = app.emit("app-closing", "stopping");

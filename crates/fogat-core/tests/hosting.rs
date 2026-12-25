@@ -1,0 +1,368 @@
+//! Moving a server to a panel that is only a folder and a few answers.
+
+use fogat_core::hosting::{Move, Panel};
+use serde_json::{json, Value};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+
+const KEY: &str = "ptlc_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
+struct Fake {
+    root: PathBuf,
+    base: String,
+    asked: Mutex<Vec<String>>,
+    on: AtomicBool,
+    fail_unpacking: AtomicBool,
+    disk: u64,
+}
+
+fn fake(disk: u64) -> (tempfile::TempDir, Arc<Fake>) {
+    let dir = tempfile::tempdir().unwrap();
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let fake = Arc::new(Fake {
+        root: dir.path().to_path_buf(),
+        base: format!("http://{}", listener.local_addr().unwrap()),
+        asked: Mutex::default(),
+        on: AtomicBool::new(true),
+        fail_unpacking: AtomicBool::new(false),
+        disk,
+    });
+    let shared = Arc::clone(&fake);
+    std::thread::spawn(move || {
+        for stream in listener.incoming().flatten() {
+            let fake = Arc::clone(&shared);
+            std::thread::spawn(move || serve(&fake, stream));
+        }
+    });
+    (dir, fake)
+}
+
+fn serve(fake: &Fake, mut stream: TcpStream) {
+    let mut reader = BufReader::new(stream.try_clone().unwrap());
+    let mut first = String::new();
+    if reader.read_line(&mut first).unwrap_or(0) == 0 {
+        return;
+    }
+    let (mut length, mut allowed) = (0, false);
+    loop {
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        let line = line.trim();
+        if line.is_empty() {
+            break;
+        }
+        let (name, value) = line.split_once(':').unwrap();
+        match name.to_ascii_lowercase().as_str() {
+            "content-length" => length = value.trim().parse().unwrap(),
+            "authorization" => allowed = value.trim() == format!("Bearer {KEY}"),
+            _ => {}
+        }
+    }
+    let mut body = vec![0; length];
+    reader.read_exact(&mut body).unwrap();
+    let mut parts = first.split(' ');
+    let asked = format!("{} {}", parts.next().unwrap(), parts.next().unwrap());
+    // The node knows its own signed address and must not see the key.
+    let (code, answer) = if asked.starts_with("POST /node") {
+        assert!(!allowed, "the key went to the node");
+        store(fake, &body);
+        (200, Value::Null)
+    } else if !allowed {
+        (401, json!({}))
+    } else {
+        answer(
+            fake,
+            &asked,
+            &serde_json::from_slice(&body).unwrap_or_default(),
+        )
+    };
+    fake.asked.lock().unwrap().push(asked);
+    let text = if answer.is_null() {
+        String::new()
+    } else {
+        answer.to_string()
+    };
+    let _ = write!(
+        stream,
+        "HTTP/1.1 {code} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{text}",
+        text.len()
+    );
+}
+
+fn store(fake: &Fake, body: &[u8]) {
+    let find = |what: &[u8]| body.windows(what.len()).position(|w| w == what).unwrap();
+    let head = String::from_utf8_lossy(&body[..find(b"\r\n\r\n")]).into_owned();
+    let boundary = head.lines().next().unwrap().to_string();
+    let name = head
+        .split("filename=\"")
+        .nth(1)
+        .unwrap()
+        .split('"')
+        .next()
+        .unwrap();
+    let end = body.len() - format!("\r\n{boundary}--\r\n").len();
+    let start = find(b"\r\n\r\n") + 4;
+    std::fs::write(fake.root.join("fogat-upload").join(name), &body[start..end]).unwrap();
+}
+
+fn answer(fake: &Fake, asked: &str, body: &Value) -> (u16, Value) {
+    let rest = asked
+        .replace("/api/client", "")
+        .replace("/servers/abc123", "~");
+    let at = |name: &str| fake.root.join(name.trim_start_matches('/'));
+    let texts = |v: &Value| -> Vec<String> {
+        v.as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_str().unwrap().into())
+            .collect()
+    };
+    let server = json!({ "attributes": {
+        "identifier": "abc123", "name": "Mine", "egg_name": "Paper", "docker_image": "java:17",
+        "limits": { "memory": 4096, "disk": fake.disk },
+        "relationships": { "allocations": { "data": [
+            { "attributes": { "ip": "10.0.0.1", "ip_alias": "play.example.com", "port": 25570, "is_default": true } }
+        ] } }
+    } });
+    let done = (204, Value::Null);
+    match rest.as_str() {
+        "GET ?per_page=50&page=1" | "GET /?per_page=50&page=1" => {
+            (200, json!({ "data": [server] }))
+        }
+        "GET ~" => (200, server),
+        "GET ~/resources" => {
+            let state = if fake.on.load(Ordering::SeqCst) {
+                "running"
+            } else {
+                "offline"
+            };
+            (
+                200,
+                json!({ "attributes": { "current_state": state, "resources": { "disk_bytes": 0 } } }),
+            )
+        }
+        "POST ~/power" => {
+            fake.on.store(body["signal"] == "start", Ordering::SeqCst);
+            done
+        }
+        "GET ~/minecraft-versions/builds?fork=paper&minecraftVersion=1.21.4" => (
+            200,
+            json!({ "builds": [
+            { "id": 9, "experimental": true, "javaVersion": 21 }, { "id": 8, "javaVersion": 21 }
+        ] }),
+        ),
+        "POST ~/minecraft-versions/install" => {
+            assert_eq!(body["accept_eula"], false);
+            assert_eq!(body["delete_files"], false);
+            assert_eq!(body["build"], 8);
+            std::fs::write(at("server.jar"), "new").unwrap();
+            std::fs::write(at("eula.txt"), "eula=false").unwrap();
+            (202, Value::Null)
+        }
+        "GET ~/minecraft-versions/status" => (
+            200,
+            json!({ "detected": { "fork": "PAPER", "buildId": "8" } }),
+        ),
+        "GET ~/startup" => (
+            200,
+            json!({ "meta": { "docker_images": {
+            "Java 21 Graal": "java:21g", "Java 21 Temurin": "java:21", "Java 17": "java:17"
+        } } }),
+        ),
+        "PUT ~/settings/docker-image" => {
+            assert_eq!(body["docker_image"], "java:21");
+            done
+        }
+        "GET ~/files/upload" => (
+            200,
+            json!({ "attributes": { "url": format!("{}/node?token=t", fake.base) } }),
+        ),
+        "POST ~/files/create-folder" => {
+            std::fs::create_dir(at(body["name"].as_str().unwrap())).unwrap();
+            done
+        }
+        "POST ~/files/delete" => {
+            for name in texts(&body["files"]) {
+                let path = at(&name);
+                let _ = std::fs::remove_dir_all(&path);
+                let _ = std::fs::remove_file(&path);
+            }
+            done
+        }
+        "POST ~/files/decompress" => {
+            if fake.fail_unpacking.load(Ordering::SeqCst) {
+                return (500, json!({ "errors": [{ "detail": "disk broke" }] }));
+            }
+            let root = at(body["root"].as_str().unwrap());
+            let file = std::fs::File::open(root.join(body["file"].as_str().unwrap())).unwrap();
+            zip::ZipArchive::new(file).unwrap().extract(root).unwrap();
+            done
+        }
+        "PUT ~/files/rename" => {
+            for one in body["files"].as_array().unwrap() {
+                let (from, to) = (
+                    at(one["from"].as_str().unwrap()),
+                    at(one["to"].as_str().unwrap()),
+                );
+                assert!(!to.exists(), "{to:?} is there");
+                std::fs::rename(from, to).unwrap();
+            }
+            done
+        }
+        list if list.starts_with("GET ~/files/list?directory=") => {
+            let folder = list.split('=').nth(1).unwrap().replace("%2F", "/");
+            let names: Vec<Value> = std::fs::read_dir(at(&folder))
+                .unwrap()
+                .map(|e| json!({ "attributes": { "name": e.unwrap().file_name().to_string_lossy() } }))
+                .collect();
+            (200, json!({ "data": names }))
+        }
+        other => panic!("not expected: {other}"),
+    }
+}
+
+fn put(root: &Path, name: &str, text: &str) {
+    let path = root.join(name);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, text).unwrap();
+}
+
+fn read(root: &Path, name: &str) -> String {
+    std::fs::read_to_string(root.join(name)).unwrap_or_else(|_| panic!("{name} is missing"))
+}
+
+/// A server on this PC and what the hosting had.
+fn both(fake: &Fake) -> tempfile::TempDir {
+    let here = tempfile::tempdir().unwrap();
+    let dir = here.path();
+    put(dir, "world/level.dat", "my world");
+    put(dir, "world/session.lock", "x");
+    put(
+        dir,
+        "plugins/Geyser-Spigot/config.yml",
+        "bedrock:\n  port: 19132\n  clone-remote-port: true\n",
+    );
+    put(
+        dir,
+        "server.properties",
+        "server-port=25565\nserver-ip=192.168.1.2\nmotd=Hello\n",
+    );
+    put(dir, "eula.txt", "eula=true");
+    put(dir, "server.jar", "old jar");
+    put(dir, "backups/a.zip", "backup");
+    put(dir, "logs/latest.log", "log");
+    put(&fake.root, "world/level.dat", "their world");
+    put(&fake.root, "server.jar", "their jar");
+    put(&fake.root, "before-fogat-1/world/level.dat", "older");
+    here
+}
+
+fn send(fake: &Fake, dir: &Path, cancel: bool) -> (Result<String, String>, Vec<String>) {
+    let mut told = Vec::new();
+    let what = Move {
+        dir,
+        kind: "Paper",
+        version: "1.21.4",
+        now: 1_735_000_000,
+    };
+    let result = Panel::at(&fake.base, KEY)
+        .unwrap()
+        .receive(
+            "abc123",
+            &what,
+            &Arc::new(AtomicBool::new(cancel)),
+            &mut |m| told.push(m),
+        )
+        .map(|s| s.address)
+        .map_err(|e| e.to_string());
+    (result, told)
+}
+
+fn untouched(fake: &Fake) {
+    assert_eq!(read(&fake.root, "world/level.dat"), "their world");
+    assert_eq!(read(&fake.root, "server.jar"), "their jar");
+    assert!(!fake.root.join("fogat-upload").exists());
+}
+
+#[test]
+fn the_server_moves_and_nothing_is_lost() {
+    let (_keep, fake) = fake(0);
+    let here = both(&fake);
+    let (address, told) = send(&fake, here.path(), false);
+    assert_eq!(address.unwrap(), "play.example.com:25570");
+    let there = &fake.root;
+    assert_eq!(read(there, "world/level.dat"), "my world");
+    assert_eq!(read(there, "server.jar"), "new");
+    assert_eq!(read(there, "eula.txt"), "eula=true");
+    let settings = read(there, "server.properties");
+    assert!(settings.contains("server-port=25570") && settings.contains("motd=Hello"));
+    assert!(!settings.contains("192.168"));
+    let geyser = read(there, "plugins/Geyser-Spigot/config.yml");
+    assert!(geyser.contains("port: 25570") && geyser.contains("clone-remote-port: false"));
+    for left in ["fogat-upload", "logs", "backups", "world/session.lock"] {
+        assert!(!there.join(left).exists(), "{left}");
+    }
+    let kept = std::fs::read_dir(there)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .find(|n| n.starts_with("before-fogat-") && n != "before-fogat-1")
+        .unwrap();
+    assert_eq!(
+        read(there, &format!("{kept}/world/level.dat")),
+        "their world"
+    );
+    assert_eq!(read(there, "before-fogat-1/world/level.dat"), "older");
+    assert!(fake.on.load(Ordering::SeqCst));
+    assert!(told.iter().any(|m| m.ends_with("100%")));
+    // And the one here is as it was.
+    assert_eq!(read(here.path(), "world/level.dat"), "my world");
+    assert_eq!(read(here.path(), "server.jar"), "old jar");
+    assert!(read(here.path(), "server.properties").contains("server-port=25565"));
+    assert!(!here.path().join(".fogat").exists());
+}
+
+#[test]
+fn a_failure_or_a_cancel_leaves_the_hosting_as_it_was() {
+    let (_keep, fake) = fake(0);
+    let here = both(&fake);
+    fake.fail_unpacking.store(true, Ordering::SeqCst);
+    let (result, _) = send(&fake, here.path(), false);
+    assert!(result.unwrap_err().contains("disk broke"));
+    untouched(&fake);
+    let (result, _) = send(&fake, here.path(), true);
+    assert!(result.unwrap_err().starts_with("Cancelled"));
+    untouched(&fake);
+}
+
+#[test]
+fn without_room_nothing_is_asked_to_change() {
+    let (_keep, fake) = fake(100);
+    let here = both(&fake);
+    let (result, _) = send(&fake, here.path(), false);
+    assert!(result.unwrap_err().contains("does not fit"));
+    assert!(fake
+        .asked
+        .lock()
+        .unwrap()
+        .iter()
+        .all(|a| a.starts_with("GET")));
+    untouched(&fake);
+}
+
+#[test]
+fn keys_and_servers() {
+    let (_keep, fake) = fake(0);
+    let list = Panel::at(&fake.base, KEY).unwrap().servers().unwrap();
+    assert_eq!((list[0].id.as_str(), list[0].memory_mb), ("abc123", 4096));
+    let other = Panel::at(&fake.base, &KEY.replace('a', "b")).unwrap();
+    assert!(other
+        .servers()
+        .unwrap_err()
+        .to_string()
+        .contains("does not accept"));
+    assert!(Panel::new("short").is_err());
+    assert!(Panel::new("ptlc_with a space in the middle").is_err());
+}

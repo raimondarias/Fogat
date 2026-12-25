@@ -61,7 +61,7 @@ pub fn epoch_now() -> i64 {
 }
 
 /// Formats an epoch second as YYYYMMDD-HHMMSS (UTC).
-fn stamp_of(epoch: i64) -> String {
+pub(crate) fn stamp_of(epoch: i64) -> String {
     let (year, month, day, hour, minute, second) = civil(epoch);
     format!("{year:04}{month:02}{day:02}-{hour:02}{minute:02}{second:02}")
 }
@@ -116,7 +116,17 @@ fn civil(epoch: i64) -> (i64, i64, i64, i64, i64, i64) {
     (year, month, day, hour, minute, second)
 }
 
-fn collect_files(dir: &Path, base: &Path, out: &mut Vec<PathBuf>) -> Result<(), CoreError> {
+pub(crate) fn is_packed(path: &Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| COMPRESSED.contains(&e.to_ascii_lowercase().as_str()))
+}
+
+pub(crate) fn collect_files(
+    dir: &Path,
+    base: &Path,
+    out: &mut Vec<PathBuf>,
+) -> Result<(), CoreError> {
     let entries = std::fs::read_dir(dir)
         .map_err(|err| CoreError::message(format!("Could not read a server folder: {err}")))?;
     for entry in entries.flatten() {
@@ -236,10 +246,7 @@ pub fn create_backup_of(
                     )))
                 }
             };
-            let packed = path
-                .extension()
-                .and_then(|e| e.to_str())
-                .is_some_and(|e| COMPRESSED.contains(&e.to_ascii_lowercase().as_str()));
+            let packed = is_packed(path);
             let options = zip::write::SimpleFileOptions::default()
                 .compression_method(if packed {
                     zip::CompressionMethod::Stored

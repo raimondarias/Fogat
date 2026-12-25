@@ -329,7 +329,7 @@ export function openLogsFolder(): Promise<void> {
   return invoke('open_logs_dir');
 }
 
-export function openLink(link: 'eula' | 'privacy' | 'playit' | 'xerohost'): Promise<void> {
+export function openLink(link: 'eula' | 'privacy' | 'playit' | 'xerohost' | 'xerohostPanel' | 'xerohostKey'): Promise<void> {
   return invoke('open_link', { link });
 }
 
@@ -1005,6 +1005,37 @@ export function findRepairs(
   problems: { id: string; subject: string; java: number; text: string }[],
 ): Promise<{ id: string; repair: Repair }[]> {
   return invoke('find_repairs', { serverId, problems });
+}
+
+export interface HostedServer {
+  id: string;
+  name: string;
+  software: string;
+  address: string;
+  /** 0 is without limit. */
+  memoryMb: number;
+  diskMb: number;
+}
+
+/** `null` when no key was given yet. */
+export function hostingServers(): Promise<HostedServer[] | null> {
+  return invoke('hosting_servers');
+}
+
+export function hostingConnect(key: string): Promise<HostedServer[]> {
+  return invoke('hosting_connect', { key });
+}
+
+export function hostingDisconnect(): Promise<void> {
+  return invoke('hosting_disconnect');
+}
+
+export function hostingCancel(serverId: number): Promise<void> {
+  return invoke('hosting_cancel', { serverId });
+}
+
+export function hostingMove(serverId: number, target: string): Promise<HostedServer> {
+  return invoke('hosting_move', { serverId, target });
 }
 
 /** Stops the server if it is on, repairs it and starts it. */

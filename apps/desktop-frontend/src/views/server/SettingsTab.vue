@@ -3,11 +3,13 @@ import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import * as api from '../../api';
+import HostingWindow from '../../components/HostingWindow.vue';
 import SaveBar from '../../components/SaveBar.vue';
 import Select from '../../components/Select.vue';
 import SoftwareWindow from '../../components/SoftwareWindow.vue';
 import StopFirst from '../../components/StopFirst.vue';
 import { confirm, guardUnsaved } from '../../composables/feedback';
+import { moves } from '../../composables/hosting';
 import {
   changeSoftware,
   changeVersion,
@@ -93,6 +95,15 @@ function applySoftware(wanted: api.NewSoftware) {
   void changeSoftware(props.serverId, wanted);
 }
 
+// XeroHost
+const hosting = ref(false);
+const moving = computed(() => moves.value[props.serverId]?.state === 'moving');
+function openHosting() {
+  // The one that ended is only told of once.
+  if (!moving.value) moves.value[props.serverId] = undefined;
+  hosting.value = true;
+}
+
 // Delete
 async function remove() {
   const current = record.value;
@@ -152,11 +163,22 @@ watch(() => `${record.value?.kind} ${record.value?.version}`, () => void loadVer
 
   <section class="panel mt-4 flex flex-wrap items-center gap-4">
     <div class="min-w-64 flex-1">
+      <h2 class="panel-title">{{ t('hosting.title') }}</h2>
+      <p class="m-0 mt-1 text-secondary">{{ t(isBedrock(record?.kind) ? 'hosting.bedrock' : 'hosting.text') }}</p>
+    </div>
+    <Button :disabled="isBedrock(record?.kind) || !state?.installed || (state?.busy && !moving)" @click="openHosting">
+      {{ t(moving ? 'hosting.see' : 'hosting.open') }}
+    </Button>
+  </section>
+
+  <section class="panel mt-4 flex flex-wrap items-center gap-4">
+    <div class="min-w-64 flex-1">
       <h2 class="panel-title">{{ t('delete.section') }}</h2>
       <p class="m-0 mt-1 text-secondary">{{ t('delete.hint') }}</p>
     </div>
     <Button type="outlined" color="red" :disabled="locked" @click="remove">{{ t('delete.button') }}</Button>
   </section>
   <SoftwareWindow v-if="choosingSoftware && record" :server="record" @change="applySoftware" @close="choosingSoftware = false" />
+  <HostingWindow v-if="hosting && record" :server="record" @close="hosting = false" />
   <SaveBar :shown="dirty" :saving="saving" :disabled="!valid" @save="saveGeneral" @reset="reset" />
 </template>

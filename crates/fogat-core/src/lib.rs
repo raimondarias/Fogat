@@ -10,6 +10,7 @@ pub mod downloads;
 pub mod files;
 pub mod gamerules;
 pub mod geyser;
+pub mod hosting;
 pub mod import;
 pub mod items;
 pub mod java;

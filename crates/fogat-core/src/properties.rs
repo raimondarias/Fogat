@@ -172,6 +172,10 @@ pub fn write_properties(dir: &Path, map: &BTreeMap<String, String>) -> Result<()
         let text = write_plain(&String::from_utf8_lossy(&current), map);
         return write_with_backup(dir, "server.properties", &text);
     }
+    write_with_backup(dir, "server.properties", &text_of(map))
+}
+
+pub(crate) fn text_of(map: &BTreeMap<String, String>) -> String {
     let mut lines: Vec<String> = Vec::new();
     for key in PROPERTY_KEYS {
         if let Some(value) = map.get(*key) {
@@ -183,8 +187,7 @@ pub fn write_properties(dir: &Path, map: &BTreeMap<String, String>) -> Result<()
             lines.push(format!("{}={}", escape(key, true), escape(value, false)));
         }
     }
-    let content = format!("{}\n", lines.join("\n"));
-    write_with_backup(dir, "server.properties", &content)
+    format!("{}\n", lines.join("\n"))
 }
 
 pub fn write_with_backup(dir: &Path, name: &str, content: &str) -> Result<(), CoreError> {
