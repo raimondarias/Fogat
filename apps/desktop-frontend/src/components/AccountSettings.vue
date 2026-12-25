@@ -23,6 +23,7 @@ const way = computed<Way>(() => (tab.value === 'recover' ? help.value : tab.valu
 const help = ref<'recover' | 'ask'>('recover');
 const username = ref('');
 const password = ref('');
+const repeat = ref('');
 const code = ref('');
 const number = ref<string | null>(null);
 /** Recovery codes, on screen until the person says they are saved. */
@@ -32,11 +33,18 @@ const current = ref('');
 let gone = false;
 
 const account = computed(() => overview.value?.account ?? null);
-const ready = computed(() => Boolean(username.value.trim() && password.value) && (way.value !== 'recover' || Boolean(code.value.trim())));
+const mismatch = computed(() => Boolean(repeat.value) && repeat.value !== password.value);
+const ready = computed(
+  () =>
+    Boolean(username.value.trim() && password.value) &&
+    (way.value === 'login' || repeat.value === password.value) &&
+    (way.value !== 'recover' || Boolean(code.value.trim())),
+);
 const when = (seconds: number) => new Date(seconds * 1000).toLocaleDateString(locale.value, { dateStyle: 'medium' });
 
 function forget() {
   password.value = '';
+  repeat.value = '';
   current.value = '';
   code.value = '';
 }
@@ -93,6 +101,7 @@ async function enter() {
 async function apply() {
   if (!change.value || !current.value) return;
   if (change.value === 'password') {
+    if (password.value !== repeat.value) return;
     await send({ kind: 'password', password: current.value, newPassword: password.value }, t('account.passwordChanged'));
   } else {
     await send({ kind: change.value, password: current.value });
@@ -173,6 +182,11 @@ onUnmounted(() => {
         <Input id="account-password" v-model="password" type="password" wrapper-class="w-full" :autocomplete="way === 'login' ? 'current-password' : 'new-password'" :maxlength="128" />
         <p v-if="way !== 'login'" class="field-hint">{{ t('account.passwordHint') }}</p>
       </div>
+      <div v-if="way !== 'login'">
+        <label for="account-repeat" class="field-label">{{ t('account.repeatPassword') }}</label>
+        <Input id="account-repeat" v-model="repeat" type="password" wrapper-class="w-full" autocomplete="new-password" :maxlength="128" :error="mismatch" />
+        <p v-if="mismatch" class="field-error" role="alert">{{ t('account.passwordMismatch') }}</p>
+      </div>
       <Notice v-if="way === 'register'" kind="warning">{{ t('account.warning') }}</Notice>
       <div>
         <Button type="colored" native-type="submit" :loading="working" :disabled="!ready">
@@ -237,8 +251,13 @@ onUnmounted(() => {
           <Input id="account-new" v-model="password" type="password" wrapper-class="w-full" autocomplete="new-password" :maxlength="128" />
           <p class="field-hint">{{ t('account.passwordHint') }}</p>
         </div>
+        <div v-if="change === 'password'">
+          <label for="account-new-repeat" class="field-label">{{ t('account.repeatPassword') }}</label>
+          <Input id="account-new-repeat" v-model="repeat" type="password" wrapper-class="w-full" autocomplete="new-password" :maxlength="128" :error="mismatch" />
+          <p v-if="mismatch" class="field-error" role="alert">{{ t('account.passwordMismatch') }}</p>
+        </div>
         <div class="flex flex-wrap gap-2">
-          <Button type="colored" :color="change === 'delete' ? 'red' : undefined" native-type="submit" :loading="working" :disabled="!current || (change === 'password' && !password)">
+          <Button type="colored" :color="change === 'delete' ? 'red' : undefined" native-type="submit" :loading="working" :disabled="!current || (change === 'password' && (!password || repeat !== password))">
             {{ { password: t('account.changePassword'), codes: t('account.newCodes'), delete: t('account.delete') }[change] }}
           </Button>
           <Button @click="change = null">{{ t('common.cancel') }}</Button>

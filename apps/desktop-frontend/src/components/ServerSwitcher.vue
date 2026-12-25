@@ -105,8 +105,4 @@ function go(to: string) {
 .switcher[aria-expanded='true'] {
   background: var(--surface-4);
 }
-.switcher:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px var(--brand-shadow);
-}
 </style>

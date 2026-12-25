@@ -62,6 +62,14 @@ import UploadIcon from './icons/upload.svg?component';
 import UsersIcon from './icons/users.svg?component';
 import WorldIcon from './icons/world.svg?component';
 import XIcon from './icons/x.svg?component';
+// From Lucide, see COPYING.md.
+import Undo2Icon from './icons/undo-2.svg?component';
+import Redo2Icon from './icons/redo-2.svg?component';
+import ScissorsIcon from './icons/scissors.svg?component';
+import ClipboardPasteIcon from './icons/clipboard-paste.svg?component';
+import TextSelectIcon from './icons/text-select.svg?component';
+import LockIcon from './icons/lock.svg?component';
+import LockOpenIcon from './icons/lock-open.svg?component';
 import AdventureCategory from './icons/categories/adventure.svg?component';
 import ChallengingCategory from './icons/categories/challenging.svg?component';
 import CombatCategory from './icons/categories/combat.svg?component';
@@ -150,6 +158,13 @@ export {
   UsersIcon,
   WorldIcon,
   XIcon,
+  Undo2Icon,
+  Redo2Icon,
+  ScissorsIcon,
+  ClipboardPasteIcon,
+  TextSelectIcon,
+  LockIcon,
+  LockOpenIcon,
 };
 
 /** By the name Modrinth gives each category. */

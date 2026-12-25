@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import * as api from '../../api';
 import SaveBar from '../../components/SaveBar.vue';
 import Select from '../../components/Select.vue';
+import SoftwareWindow from '../../components/SoftwareWindow.vue';
 import StopFirst from '../../components/StopFirst.vue';
 import { confirm, guardUnsaved } from '../../composables/feedback';
 import {
+  changeSoftware,
   changeVersion,
   refreshServers,
   run,
@@ -15,6 +17,7 @@ import {
 } from '../../composables/servers';
 import { isBedrock } from '../../composables/serverTabs';
 import { t } from '../../i18n';
+import { softwareIcon } from '../../softwareIcons';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
@@ -83,6 +86,13 @@ async function applyVersion() {
   if (confirmed) await changeVersion(props.serverId, version.value, option);
 }
 
+// Software
+const choosingSoftware = ref(false);
+function applySoftware(wanted: api.NewSoftware) {
+  choosingSoftware.value = false;
+  void changeSoftware(props.serverId, wanted);
+}
+
 // Delete
 async function remove() {
   const current = record.value;
@@ -105,9 +115,8 @@ async function remove() {
   await refreshServers();
 }
 
-onMounted(() => {
-  void loadVersions();
-});
+// Also after changing the software.
+watch(() => `${record.value?.kind} ${record.value?.version}`, () => void loadVersions(), { immediate: true });
 </script>
 
 <template>
@@ -119,7 +128,13 @@ onMounted(() => {
   </form>
 
   <section class="panel mt-4">
-    <h2 class="panel-title">{{ t('version.section') }}</h2>
+    <h2 class="panel-title">{{ t('software.section') }}</h2>
+    <div v-if="record" class="mt-3 flex flex-wrap items-center gap-3">
+      <img :src="softwareIcon(record.kind)" alt="" class="size-10 object-contain" />
+      <p class="m-0 min-w-40 flex-1 font-semibold text-contrast">{{ record.kind }} {{ record.version }}</p>
+      <Button :disabled="locked" @click="choosingSoftware = true">{{ t('software.title') }}</Button>
+    </div>
+    <h3 class="m-0 mt-5 text-base font-semibold text-contrast">{{ t('version.section') }}</h3>
     <p class="m-0 mt-1 leading-relaxed text-secondary">{{ t(isBedrock(record?.kind) ? 'create.versionBedrock' : 'version.text') }}</p>
     <div class="mt-4 flex flex-wrap items-center gap-3">
       <Select
@@ -142,5 +157,6 @@ onMounted(() => {
     </div>
     <Button type="outlined" color="red" :disabled="locked" @click="remove">{{ t('delete.button') }}</Button>
   </section>
+  <SoftwareWindow v-if="choosingSoftware && record" :server="record" @change="applySoftware" @close="choosingSoftware = false" />
   <SaveBar :shown="dirty" :saving="saving" :disabled="!valid" @save="saveGeneral" @reset="reset" />
 </template>

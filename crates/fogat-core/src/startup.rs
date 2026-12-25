@@ -6,6 +6,7 @@ use crate::{message_text, CoreError, Database};
 use serde::{Deserialize, Serialize};
 
 const MAX_TEXT: usize = 4000;
+const MIN_RAM_MB: i64 = 512;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -17,6 +18,8 @@ pub enum Preset {
     G1,
     /// Very short pauses in exchange for more memory and processor.
     Zgc,
+    /// Written by the person, in `custom`.
+    Custom,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -27,6 +30,8 @@ pub struct Startup {
     pub reserve_ram: bool,
     /// Processor cores Java works with; all of them when it is not set.
     pub cpu_cores: Option<u16>,
+    /// Kept while another preset is in use, to be able to come back.
+    pub custom: String,
     pub java_args: String,
     pub server_args: String,
     /// Java chosen by the person; otherwise the one its version needs.
@@ -71,7 +76,8 @@ impl Startup {
     /// Options that go before `-jar`.
     pub fn java_options(&self, ram_mb: i64, java_major: i64) -> Result<Vec<String>, CoreError> {
         let mut options = Vec::new();
-        if self.reserve_ram {
+        let tuning = self.tuning(ram_mb, java_major)?;
+        if self.reserve_ram && !tuning.iter().any(|o| o.starts_with("-Xms")) {
             options.push(format!("-Xms{ram_mb}M"));
         }
         options.push(format!("-Xmx{ram_mb}M"));
@@ -85,6 +91,16 @@ impl Startup {
             // cores; it is not a wall the system enforces.
             options.push(format!("-XX:ActiveProcessorCount={cores}"));
         }
+        options.extend(tuning);
+        let extra = split_arguments(&self.java_args)?;
+        check_java_options(&extra)?;
+        options.extend(extra);
+        Ok(options)
+    }
+
+    /// What the chosen optimization adds.
+    fn tuning(&self, ram_mb: i64, java_major: i64) -> Result<Vec<String>, CoreError> {
+        let mut options = Vec::new();
         let mut add = |list: &[&str]| options.extend(list.iter().map(|o| o.to_string()));
         match self.preset {
             Preset::None => {}
@@ -108,11 +124,122 @@ impl Startup {
                     add(&["-XX:+ZGenerational"]);
                 }
             }
+            Preset::Custom => {
+                options = split_arguments(&self.custom)?;
+                // This one is the person's to choose here.
+                let rest: Vec<String> = options
+                    .iter()
+                    .filter(|o| !o.starts_with("-Xms"))
+                    .cloned()
+                    .collect();
+                check_java_options(&rest)?;
+            }
         }
-        let extra = split_arguments(&self.java_args)?;
-        check_java_options(&extra)?;
-        options.extend(extra);
         Ok(options)
+    }
+
+    /// The options of the optimization and the extra ones, as one text: where
+    /// a custom one starts from.
+    pub fn tuning_text(&self, ram_mb: i64, java_major: i64) -> Result<String, CoreError> {
+        let mut options = self.tuning(ram_mb, java_major)?;
+        options.extend(split_arguments(&self.java_args)?);
+        Ok(join_arguments(&options))
+    }
+
+    /// Reads a whole command written by the person. What has its own option
+    /// goes to it; the rest is a preset as it is, or a custom one.
+    pub fn from_command(
+        &self,
+        text: &str,
+        java_major: i64,
+        jar: &str,
+    ) -> Result<(i64, Self), CoreError> {
+        let mut arguments = split_arguments(text)?;
+        match arguments.first() {
+            Some(first) if first == "java" => {
+                arguments.remove(0);
+            }
+            Some(first) if first.starts_with(['-', '@']) => {}
+            _ => return Err(message_text("The command has to start with java.")),
+        }
+        let at = arguments
+            .iter()
+            .position(|a| a == "-jar")
+            .ok_or_else(|| message_text(&format!("The command needs -jar {jar}.")))?;
+        if arguments.get(at + 1).map(String::as_str) != Some(jar) {
+            return Err(message_text(&format!(
+                "The server file has to be {jar}: Fogat chooses it when installing."
+            )));
+        }
+        let server_args: Vec<String> = arguments
+            .split_off(at)
+            .into_iter()
+            .skip(2)
+            .filter(|a| a != "nogui" && a != "--nogui")
+            .collect();
+
+        let (mut ram, mut start, mut cores) = (None, None, None);
+        let mut rest = Vec::new();
+        for argument in arguments {
+            if let Some(size) = argument.strip_prefix("-Xmx") {
+                ram = Some(megabytes(size)?);
+            } else if let Some(size) = argument.strip_prefix("-Xms") {
+                start = Some((megabytes(size)?, argument.clone()));
+            } else if let Some(count) = argument.strip_prefix("-XX:ActiveProcessorCount=") {
+                cores = Some(
+                    count
+                        .parse::<u16>()
+                        .ok()
+                        .filter(|c| *c > 0)
+                        .ok_or_else(|| {
+                            message_text("The server needs at least one processor core.")
+                        })?,
+                );
+            } else {
+                rest.push(argument);
+            }
+        }
+        let ram = ram.ok_or_else(|| {
+            message_text("The command needs -Xmx, the most memory it can use: -Xmx4G, for example.")
+        })?;
+        if ram < MIN_RAM_MB {
+            return Err(message_text("The server needs at least 512 MB of memory."));
+        }
+        let mut made = Self {
+            reserve_ram: false,
+            cpu_cores: cores,
+            server_args: join_arguments(&server_args),
+            ..self.clone()
+        };
+        match start {
+            Some((start, _)) if start > ram => {
+                return Err(message_text("-Xms cannot be more than -Xmx."));
+            }
+            Some((start, _)) if start == ram => made.reserve_ram = true,
+            Some((_, argument)) => rest.insert(0, argument),
+            None => {}
+        }
+        // Untouched, or exactly what another preset writes.
+        let same = |startup: &Self| {
+            let mut options = startup.tuning(ram, java_major).ok()?;
+            options.extend(split_arguments(&startup.java_args).ok()?);
+            (options == rest).then(|| startup.clone())
+        };
+        let presets = [Preset::None, Preset::G1, Preset::Zgc].map(|preset| Self {
+            preset,
+            java_args: String::new(),
+            ..made.clone()
+        });
+        let made = same(&made)
+            .or_else(|| presets.iter().find_map(same))
+            .unwrap_or_else(|| Self {
+                preset: Preset::Custom,
+                custom: join_arguments(&rest),
+                java_args: String::new(),
+                ..made.clone()
+            });
+        made.arguments(ram, java_major, jar)?;
+        Ok((ram, made))
     }
 
     /// Everything after the `java` program.
@@ -162,6 +289,43 @@ pub fn split_arguments(text: &str) -> Result<Vec<String>, CoreError> {
     }
     arguments.extend(current);
     Ok(arguments)
+}
+
+/// The opposite of [`split_arguments`].
+pub fn join_arguments(arguments: &[String]) -> String {
+    let quoted = arguments.iter().map(|argument| {
+        let plain = |c: char| !c.is_whitespace() && c != '"' && c != '\'';
+        if !argument.is_empty() && argument.chars().all(plain) {
+            return argument.clone();
+        }
+        // There is no escape: a double quote goes between simple ones.
+        let parts: Vec<String> = argument.split('"').map(|p| format!("\"{p}\"")).collect();
+        parts.join("'\"'")
+    });
+    quoted.collect::<Vec<_>>().join(" ")
+}
+
+/// A size as Java writes them: `4G`, `4096M`, `4194304k` or bytes.
+fn megabytes(text: &str) -> Result<i64, CoreError> {
+    let digits = text.trim_end_matches(|c: char| c.is_ascii_alphabetic());
+    let bytes = match text[digits.len()..].to_ascii_lowercase().as_str() {
+        "" => Some(1),
+        "k" => Some(1 << 10),
+        "m" => Some(1 << 20),
+        "g" => Some(1 << 30),
+        "t" => Some(1 << 40),
+        _ => None,
+    };
+    bytes
+        .zip(digits.parse::<i64>().ok())
+        .and_then(|(unit, amount)| amount.checked_mul(unit))
+        .map(|bytes| bytes >> 20)
+        .filter(|mb| *mb > 0)
+        .ok_or_else(|| {
+            message_text(&format!(
+                "\"{text}\" is not an amount of memory: use 4G or 4096M."
+            ))
+        })
 }
 
 /// Clear reasons instead of a server that closes right after starting.
@@ -220,9 +384,13 @@ impl Database {
             .ok_or_else(|| message_text("That server was not found."))?;
         let major = startup.java_major.or(record.java_major).unwrap_or(21);
         startup.arguments(ram_mb, major, "server.jar")?;
+        self.update_server_ram(server_id, ram_mb)?;
+        self.set_startup(server_id, startup)
+    }
+
+    pub(crate) fn set_startup(&self, server_id: i64, startup: &Startup) -> Result<(), CoreError> {
         let text = serde_json::to_string(startup)
             .map_err(|err| message_text(&format!("Could not save the startup options: {err}")))?;
-        self.update_server_ram(server_id, ram_mb)?;
         self.set_meta(&key(server_id), &text)
     }
 }
@@ -294,6 +462,97 @@ mod tests {
         assert!(zgc.java_options(4096, 8).is_err());
         assert_eq!(zgc.java_options(4096, 21).unwrap().len(), 3);
         assert_eq!(zgc.java_options(4096, 25).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn a_written_command_goes_to_its_options() {
+        let g1 = Startup {
+            preset: Preset::G1,
+            java_args: "-Da=b".to_string(),
+            server_args: "--forceUpgrade".to_string(),
+            java_major: Some(21),
+            auto_start: true,
+            ..Startup::default()
+        };
+        let text = |s: &Startup, ram| {
+            format!(
+                "java {}",
+                join_arguments(&s.arguments(ram, 21, "server.jar").unwrap())
+            )
+        };
+        // Written back as it is, nothing changes.
+        assert_eq!(
+            g1.from_command(&text(&g1, 2048), 21, "server.jar").unwrap(),
+            (2048, g1.clone())
+        );
+        // Only what has its own option.
+        let edited =
+            text(&g1, 2048).replace("-Xmx2048M", "-Xms3G -Xmx3g -XX:ActiveProcessorCount=2");
+        let (ram, made) = g1.from_command(&edited, 21, "server.jar").unwrap();
+        assert_eq!(
+            (ram, made.preset, made.reserve_ram, made.cpu_cores),
+            (3072, Preset::G1, true, Some(2))
+        );
+        // A flag of the optimization: it is now the person's.
+        let edited = text(&g1, 2048).replace("MaxGCPauseMillis=200", "MaxGCPauseMillis=50");
+        let (_, made) = g1.from_command(&edited, 21, "server.jar").unwrap();
+        assert_eq!((made.preset, made.java_args.as_str()), (Preset::Custom, ""));
+        assert!(made.auto_start && made.java_major == Some(21));
+        assert_eq!(text(&made, 2048), edited);
+        // Going back by hand to a known one.
+        let known = text(
+            &Startup {
+                preset: Preset::Zgc,
+                ..Startup::default()
+            },
+            2048,
+        );
+        assert_eq!(
+            made.from_command(&known, 21, "server.jar")
+                .unwrap()
+                .1
+                .preset,
+            Preset::Zgc
+        );
+        // A different start of the memory stays as written.
+        let own = "java -Xmx4G -Xms1G -jar server.jar nogui";
+        let (ram, made) = Startup::default()
+            .from_command(own, 21, "server.jar")
+            .unwrap();
+        assert_eq!(
+            (ram, made.preset, made.reserve_ram),
+            (4096, Preset::Custom, false)
+        );
+        assert_eq!(
+            text(&made, ram),
+            "java -Xmx4096M -Xms1G -jar server.jar nogui"
+        );
+        for bad in [
+            "",
+            "rm -rf / -jar server.jar",
+            "java -Xmx4G server.jar",
+            "java -Xmx4G -jar other.jar",
+            "java -jar server.jar",
+            "java -Xmx4X -jar server.jar",
+            "java -Xmx-4G -jar server.jar",
+            "java -Xmx100M -jar server.jar",
+            "java -Xmx1G -Xms2G -jar server.jar",
+            "java -Xmx4G -cp x -jar server.jar",
+            "java -Xmx4G suelto -jar server.jar",
+        ] {
+            assert!(
+                Startup::default()
+                    .from_command(bad, 21, "server.jar")
+                    .is_err(),
+                "{bad}"
+            );
+        }
+    }
+
+    #[test]
+    fn joining_is_the_opposite_of_splitting() {
+        let all = ["-Da=x y", "", "a\"b", "it's", "\"'\" ", "plain"].map(String::from);
+        assert_eq!(split_arguments(&join_arguments(&all)).unwrap(), all);
     }
 
     #[test]

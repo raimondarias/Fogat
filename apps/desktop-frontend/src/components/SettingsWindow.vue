@@ -21,7 +21,7 @@ import { guardUnsaved } from '../composables/feedback';
 import { run } from '../composables/servers';
 import { SETTINGS_GROUPS, settingsSection } from '../composables/settingsWindow';
 import { system } from '../composables/shell';
-import { t, tBackend } from '../i18n';
+import { t, tBackend, tn } from '../i18n';
 import { LANGUAGES } from '../languages';
 import PhoneIcon from '../assets/phone.svg';
 import AccountSettings from './AccountSettings.vue';
@@ -49,6 +49,7 @@ const look = ref<Look>({ ...ORIGINAL_LOOK });
 const serversDir = ref('');
 const interval = ref('0');
 const limit = ref('2048');
+const trashDays = ref('3');
 const loading = ref(true);
 const saving = ref(false);
 
@@ -70,6 +71,12 @@ const limitOptions = computed(() =>
   ),
 );
 
+const trashOptions = computed(() =>
+  choices([0, 1, 3, 7, 14, 30], trashDays.value, (days) =>
+    days === 0 ? t('settings.trashForever') : tn('settings.trashDays', days),
+  ),
+);
+
 const saved = ref<Settings | null>(null);
 const draft = computed<Settings>(() => ({
   language: language.value,
@@ -77,6 +84,7 @@ const draft = computed<Settings>(() => ({
   serversDir: serversDir.value,
   backupsIntervalHours: Number(interval.value),
   backupsLimitMb: Number(limit.value),
+  trashDays: Number(trashDays.value),
 }));
 const dirty = computed(
   () =>
@@ -96,6 +104,7 @@ function show(settings: Settings) {
   serversDir.value = settings.serversDir;
   interval.value = String(settings.backupsIntervalHours);
   limit.value = String(settings.backupsLimitMb);
+  trashDays.value = String(settings.trashDays);
 }
 const reset = () => saved.value && show(saved.value);
 
@@ -217,6 +226,11 @@ onUnmounted(() => unlisten?.());
             <Button @click="browseServersDir">
               <FolderOpenIcon aria-hidden="true" /> {{ t('settings.change') }}
             </Button>
+          </div>
+          <div class="mt-7 max-w-md">
+            <label for="field-trash" class="field-label">{{ t('settings.trash') }}</label>
+            <Select id="field-trash" v-model="trashDays" :options="trashOptions" />
+            <p class="field-hint">{{ t('settings.trashHint') }}</p>
           </div>
         </section>
 

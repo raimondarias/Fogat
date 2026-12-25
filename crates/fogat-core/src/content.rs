@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Mutex;
 
-pub const STAGING_DIR: &str = ".fogat-staging";
+pub const STAGING_DIR: &str = crate::own::STAGING;
 
 /// Result of an installation: new files and old ones they replaced.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -41,6 +41,10 @@ impl Staging {
 impl Drop for Staging {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.path);
+        // Only if there is nothing else of Fogat's in it.
+        if let Some(own) = self.path.parent() {
+            let _ = std::fs::remove_dir(own);
+        }
     }
 }
 

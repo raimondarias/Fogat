@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArchiveIcon, HistoryIcon, TrashIcon } from '@orbiont/assets';
+import { ArchiveIcon, HistoryIcon, LockIcon, LockOpenIcon, TrashIcon } from '@orbiont/assets';
 import { computed, onMounted, ref, watch } from 'vue';
 
 import * as api from '../../api';
@@ -67,15 +67,27 @@ async function remove(backup: BackupInfo) {
   }
 }
 
+async function toggleLock(backup: BackupInfo) {
+  working.value = backup.fileName;
+  await run(() => api.lockBackup(props.serverId, backup.fileName, !backup.locked));
+  await load();
+  working.value = null;
+}
+
 /** The ones Fogat made by itself. */
 const automatic = computed(() => backups.value.filter((backup) => backup.kind !== 'manual'));
+/** Locked ones are never deleted. */
+const clearable = computed(() => automatic.value.filter((backup) => !backup.locked));
 const totalSize = computed(() => backups.value.reduce((sum, backup) => sum + backup.sizeBytes, 0));
 
 async function removeAutomatic() {
-  const names = automatic.value.map((backup) => backup.fileName);
+  const names = clearable.value.map((backup) => backup.fileName);
   const { confirmed } = await confirm({
     title: tn('backups.clearTitle', names.length),
-    text: t('backups.clearText'),
+    text:
+      clearable.value.length < automatic.value.length
+        ? `${t('backups.clearText')} ${t('backups.clearLocked')}`
+        : t('backups.clearText'),
     confirmLabel: t('backups.delete'),
     danger: true,
   });
@@ -141,7 +153,7 @@ onMounted(() => {
   </div>
   <div v-if="backups.length" class="mt-5 flex flex-wrap items-center gap-3 text-sm text-secondary">
     <span class="flex-1">{{ tn('backups.total', backups.length) }} · {{ formatSize(totalSize) }}</span>
-    <button v-if="automatic.length" type="button" class="link-button" :disabled="locked" @click="removeAutomatic">
+    <button v-if="automatic.length" type="button" class="link-button disabled:opacity-50" :disabled="locked || !clearable.length" @click="removeAutomatic">
       {{ t('backups.clear') }}
     </button>
   </div>
@@ -151,6 +163,9 @@ onMounted(() => {
         <span class="block font-semibold text-contrast">{{ formatDate(backup.createdAt, true) }}</span>
         <span class="block text-sm text-secondary">
           {{ kindLabel(backup.kind) }} · {{ formatSize(backup.sizeBytes) }}
+          <template v-if="backup.locked">
+            · <LockIcon class="inline size-3.5 align-[-2px]" aria-hidden="true" /> {{ t('backups.locked') }}
+          </template>
         </span>
       </span>
       <Button
@@ -165,12 +180,24 @@ onMounted(() => {
         type="button"
         class="icon-button disabled:opacity-50"
         :disabled="locked"
+        :aria-pressed="backup.locked"
+        :aria-label="`${t('backups.lock')}: ${formatDate(backup.createdAt, true)}`"
+        :title="t(backup.locked ? 'backups.unlock' : 'backups.lock')"
+        @click="toggleLock(backup)"
+      >
+        <component :is="backup.locked ? LockIcon : LockOpenIcon" class="size-icon-sm" :class="backup.locked ? 'text-orange' : ''" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        class="icon-button disabled:opacity-50"
+        :disabled="locked || backup.locked"
         :aria-label="`${t('backups.delete')}: ${formatDate(backup.createdAt, true)}`"
-        :title="t('backups.delete')"
+        :title="t(backup.locked ? 'backups.unlockFirst' : 'backups.delete')"
         @click="remove(backup)"
       >
         <TrashIcon class="size-icon-sm" aria-hidden="true" />
       </button>
     </li>
   </ul>
+  <p v-if="backups.length" class="field-hint">{{ t('backups.lockHint') }}</p>
 </template>

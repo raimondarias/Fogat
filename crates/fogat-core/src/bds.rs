@@ -5,7 +5,7 @@ use crate::content::{move_into, Staging};
 use crate::downloads::{download_file, http_client_with_timeout, unzip_to};
 use crate::mcjars::ProgressCallback;
 use crate::players::{self, KnownPlayer, PlayerEntry, PlayerList};
-use crate::{properties, CoreError};
+use crate::{own, properties, CoreError};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -29,10 +29,6 @@ const KEPT: &[&str] = &[
 ];
 /// Folders where the game's packs and the person's live together.
 pub(crate) const PACK_FOLDERS: [&str; 2] = ["behavior_packs", "resource_packs"];
-/// Packs that came with the server.
-const OWN_PACKS: &str = ".fogat-game-packs.json";
-/// Who has joined: Bedrock's files only keep numbers.
-const SEEN: &str = ".fogat-players.json";
 
 /// Whether this folder has the official Bedrock server.
 pub fn is_bedrock(server_dir: &Path) -> bool {
@@ -199,6 +195,12 @@ pub fn install(
     Ok((version, program.to_string()))
 }
 
+fn write_own(server_dir: &Path, name: &str, text: &str) -> Result<(), CoreError> {
+    let dir = own::dir(server_dir)
+        .map_err(|err| CoreError::message(format!("Could not create the data folder: {err}")))?;
+    properties::write_atomically(&dir, name, text)
+}
+
 fn names_in(dir: &Path) -> Vec<String> {
     std::fs::read_dir(dir)
         .into_iter()
@@ -247,12 +249,12 @@ fn put_in_place(new: &Path, server_dir: &Path) -> Result<(), CoreError> {
             replace(&new.join(&name), &dest)?;
         }
     }
-    properties::write_atomically(server_dir, OWN_PACKS, &json!(packs).to_string())
+    write_own(server_dir, own::GAME_PACKS, &json!(packs).to_string())
 }
 
 /// The packs that came with the server, by folder.
 pub(crate) fn game_packs(server_dir: &Path) -> BTreeMap<String, Vec<String>> {
-    std::fs::read_to_string(server_dir.join(OWN_PACKS))
+    std::fs::read_to_string(server_dir.join(own::DIR).join(own::GAME_PACKS))
         .ok()
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default()
@@ -281,7 +283,7 @@ struct Seen {
 }
 
 fn seen(server_dir: &Path) -> BTreeMap<String, Seen> {
-    std::fs::read_to_string(server_dir.join(SEEN))
+    std::fs::read_to_string(server_dir.join(own::DIR).join(own::PLAYERS))
         .ok()
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default()
@@ -301,7 +303,7 @@ pub(crate) fn remember(server_dir: &Path, name: &str, xuid: &str) {
             last,
         },
     );
-    let _ = properties::write_atomically(server_dir, SEEN, &json!(all).to_string());
+    let _ = write_own(server_dir, own::PLAYERS, &json!(all).to_string());
 }
 
 /// Name and Xbox number in `Player connected: Name, xuid: 123`.
@@ -444,7 +446,7 @@ pub(crate) fn change_player(
                         last: 0,
                     },
                 );
-                properties::write_atomically(server_dir, SEEN, &json!(names).to_string())?;
+                write_own(server_dir, own::PLAYERS, &json!(names).to_string())?;
             }
         }
         (PlayerList::Ops, false) => {
@@ -580,7 +582,10 @@ mod tests {
         write(dir.join("server.properties"), "mine");
         write(dir.join("behavior_packs/my_pack/a"), "mine");
         write(dir.join("behavior_packs/vanilla_old/a"), "old");
-        write(dir.join(OWN_PACKS), r#"{"behavior_packs":["vanilla_old"]}"#);
+        write(
+            dir.join(own::DIR).join(own::GAME_PACKS),
+            r#"{"behavior_packs":["vanilla_old"]}"#,
+        );
         write(new.join("bedrock_server"), "new");
         write(new.join("server.properties"), "new");
         write(new.join("behavior_packs/vanilla/a"), "new");

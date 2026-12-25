@@ -63,10 +63,6 @@ function toggle(id: T) {
   background: var(--color-brand-highlight);
   color: var(--color-text-primary);
 }
-.pill:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px var(--brand-shadow);
-}
 .pill-count {
   font-size: 0.75rem;
   font-weight: 590;

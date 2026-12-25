@@ -1,7 +1,7 @@
 <template>
 	<div
 		v-bind="$attrs"
-		class="group/input min-w-0 touch-manipulation border border-solid font-medium text-primary shadow-none transition-[background-color,border-color,box-shadow,color] focus-within:border-brand focus-within:text-contrast focus-within:ring-[3px] focus-within:ring-brand-shadow"
+		class="group/input min-w-0 touch-manipulation border border-solid font-medium text-primary shadow-none transition-[background-color,border-color,box-shadow,color] focus-within:!border-brand focus-within:text-contrast"
 		:class="[
 			multiline ? 'flex w-full items-start gap-2 rounded-xl px-3 py-2' : sizeClass,
 			appearanceClass,

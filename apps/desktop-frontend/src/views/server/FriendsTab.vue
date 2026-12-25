@@ -162,7 +162,7 @@ onUnmounted(() => {
   </section>
 
   <details v-if="!bedrock" class="panel mt-4" :open="state?.tunnelEnabled">
-    <summary class="panel-title cursor-pointer rounded focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow">
+    <summary class="panel-title cursor-pointer rounded">
       {{ t('friends.playitTitle') }}
     </summary>
     <p class="m-0 mt-1 max-w-2xl leading-relaxed text-secondary">{{ t('friends.internetText') }}</p>

@@ -20,7 +20,7 @@ defineProps<{ percent: number | null; label: string }>();
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--color-brand), var(--color-spark));
+  background: var(--color-brand);
   transition: width 0.2s ease-out;
 }
 .is-waiting {

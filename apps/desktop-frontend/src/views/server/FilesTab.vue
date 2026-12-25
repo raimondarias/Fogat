@@ -33,9 +33,11 @@ import FloatingBar from '../../components/FloatingBar.vue';
 import MenuButton, { type MenuItem } from '../../components/MenuButton.vue';
 import SaveBar from '../../components/SaveBar.vue';
 import StopFirst from '../../components/StopFirst.vue';
+import TrashWindow from '../../components/TrashWindow.vue';
 import { ask, confirm, guardUnsaved } from '../../composables/feedback';
 import { useWide } from '../../composables/popup';
 import { copyText, run, useServer } from '../../composables/servers';
+import { settingsSection } from '../../composables/settingsWindow';
 import { formatDate, formatSize, t, tn } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
@@ -50,6 +52,23 @@ const entries = ref<FileEntry[]>([]);
 const loading = ref(true);
 const working = ref(false);
 const locked = computed(() => working.value || Boolean(state.value?.busy));
+
+const trash = ref<api.TrashItem[]>([]);
+const showingTrash = ref(false);
+const trashDays = ref(3);
+async function loadTrashDays() {
+  try {
+    trashDays.value = (await api.getSettings()).trashDays;
+  } catch {
+    // Only informative.
+  }
+}
+// The days are changed in a window over this page.
+watch(settingsSection, (section) => section || void loadTrashDays());
+const loadTrash = () =>
+  run(async () => {
+    trash.value = await api.listTrash(props.serverId);
+  });
 
 // Both live in the address, so "back" works and other pages can link here.
 const folder = computed(() => String(route.query.folder ?? ''));
@@ -142,6 +161,7 @@ async function load() {
       if (path === shownPath.value) entries.value = list;
     }
   });
+  if (!filePath.value) await loadTrash();
   loading.value = false;
   // Not a text file, or it is gone: back to where it is.
   if (!done && path) await router.replace({ query: { tab: 'files', folder: path.split('/').slice(0, -1).join('/') || undefined } });
@@ -187,7 +207,7 @@ async function remove(names: string[]) {
   const one = names.length === 1;
   const { confirmed } = await confirm({
     title: one ? t('files.deleteTitle', { name: first }) : t('files.deleteMany', { count: names.length }),
-    text: t('files.deleteText'),
+    text: trashDays.value ? tn('files.deleteTextDays', trashDays.value) : t('files.deleteTextForever'),
     confirmLabel: t('files.delete'),
     danger: true,
   });
@@ -255,6 +275,7 @@ watch(shownPath, () => {
 watch(shownPath, load);
 onMounted(() => {
   void load();
+  void loadTrashDays();
   void run(listenDrops);
 });
 </script>
@@ -285,6 +306,10 @@ onMounted(() => {
       </div>
       <div v-else-if="!filePath" class="flex items-center gap-2">
         <Input v-model="query" type="search" clearable :clear-label="t('common.clear')" :icon="SearchIcon" wrapper-class="w-56" :aria-label="t('files.search')" :placeholder="t('common.search')" />
+        <Button @click="showingTrash = true">
+          <TrashIcon aria-hidden="true" /> {{ t('trash.title') }}
+          <span v-if="trash.length" class="rounded-md bg-surface-5 px-1.5 text-xs font-semibold tabular-nums">{{ trash.length }}</span>
+        </Button>
         <MenuButton :label="t('files.new')" :items="newItems" :disabled="locked">
           <PlusIcon aria-hidden="true" /> {{ t('files.new') }} <ChevronDownIcon aria-hidden="true" />
         </MenuButton>
@@ -371,6 +396,14 @@ onMounted(() => {
         </Button>
       </FloatingBar>
     </template>
+    <TrashWindow
+      v-if="showingTrash"
+      :server-id="serverId"
+      :items="trash"
+      :days="trashDays"
+      @changed="load"
+      @close="showingTrash = false"
+    />
   </div>
 </template>
 
@@ -385,7 +418,7 @@ onMounted(() => {
 }
 .is-dropping {
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 4px var(--brand-shadow);
+  box-shadow: 0 0 0 1px var(--color-brand);
 }
 .table-head,
 .file-row {
@@ -474,12 +507,5 @@ onMounted(() => {
 .crumb:hover,
 .home-button:hover {
   color: var(--color-text-primary);
-}
-.sort:focus-visible,
-.crumb:focus-visible,
-.home-button:focus-visible,
-.file-open:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px var(--brand-shadow);
 }
 </style>

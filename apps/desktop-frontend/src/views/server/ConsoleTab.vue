@@ -199,7 +199,7 @@ onUnmounted(() => {
     <div class="relative flex min-h-56 flex-1 flex-col">
       <div
         ref="box"
-        class="absolute inset-0 overflow-y-auto py-2 font-mono text-[13px] leading-relaxed focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-brand-shadow"
+        class="absolute inset-0 overflow-y-auto py-2 font-mono text-[13px] leading-relaxed focus-visible:-outline-offset-1"
         role="log"
         tabindex="0"
         :aria-label="t('tabs.console')"
@@ -246,5 +246,10 @@ onUnmounted(() => {
 }
 .prompt:focus-within {
   background: var(--surface-3);
+}
+/* The command field has no border of its own. */
+.prompt:has(input:focus-visible) {
+  outline: 1px solid var(--color-brand);
+  outline-offset: -1px;
 }
 </style>

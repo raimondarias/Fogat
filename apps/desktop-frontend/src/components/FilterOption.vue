@@ -39,8 +39,4 @@ defineEmits<{ toggle: [] }>();
   background: var(--selected-bg);
   color: var(--color-text-primary);
 }
-.filter-option:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px var(--brand-shadow);
-}
 </style>

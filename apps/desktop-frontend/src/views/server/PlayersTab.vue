@@ -321,10 +321,6 @@ onMounted(load);
   text-align: left;
   cursor: pointer;
 }
-.player-row:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px var(--brand-shadow);
-}
 .player-actions {
   padding: 0.5rem 0.75rem 1rem 3.75rem;
   animation: appear 0.16s ease-out;

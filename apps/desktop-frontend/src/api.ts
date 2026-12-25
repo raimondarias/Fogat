@@ -34,6 +34,8 @@ export interface Settings {
   /** 0 for no automatic backups, -1 for only the ones before a change. */
   backupsIntervalHours: number;
   backupsLimitMb: number;
+  /** Days a deleted file stays in the trash; 0 until it is emptied by hand. */
+  trashDays: number;
 }
 
 /** Icon of the app in the Dock or taskbar, while it is open. */
@@ -46,6 +48,8 @@ export interface BackupInfo {
   kind: string;
   sizeBytes: number;
   createdAt: string;
+  /** Cannot be deleted, not even by the space limit. */
+  locked: boolean;
 }
 
 export interface ProjectSummary {
@@ -376,7 +380,7 @@ export function sendConsoleCommand(serverId: number, command: string): Promise<v
   return invoke('send_console_command', { serverId, command });
 }
 
-export type StartupPreset = 'none' | 'g1' | 'zgc';
+export type StartupPreset = 'none' | 'g1' | 'zgc' | 'custom';
 
 export interface Startup {
   preset: StartupPreset;
@@ -384,6 +388,8 @@ export interface Startup {
   reserveRam: boolean;
   /** Processor cores it works with; `null` for all of them. */
   cpuCores: number | null;
+  /** Options of the `custom` preset, kept while another one is in use. */
+  custom: string;
   javaArgs: string;
   serverArgs: string;
   /** Chosen by the person; otherwise the one its version needs. */
@@ -401,9 +407,22 @@ export function getStartup(serverId: number): Promise<StartupInfo> {
   return invoke<StartupInfo>('get_startup', { serverId });
 }
 
-/** Everything after `java`, exactly as it will be used. */
-export function previewStartup(serverId: number, ramMb: number, startup: Startup): Promise<string[]> {
-  return invoke<string[]>('preview_startup', { serverId, ramMb, startup });
+export interface StartupPreview {
+  /** Everything after `java`, exactly as it will be used. */
+  arguments: string[];
+  /** The same, as it would be written. */
+  command: string;
+  /** What a custom optimization starts from. */
+  tuning: string;
+}
+
+export function previewStartup(serverId: number, ramMb: number, startup: Startup): Promise<StartupPreview> {
+  return invoke<StartupPreview>('preview_startup', { serverId, ramMb, startup });
+}
+
+/** Turns a command written by the person into the options of the form. */
+export function readStartupCommand(serverId: number, command: string, startup: Startup): Promise<{ ramMb: number; startup: Startup }> {
+  return invoke('read_startup_command', { serverId, command, startup });
 }
 
 export function saveStartup(serverId: number, ramMb: number, startup: Startup): Promise<void> {
@@ -534,6 +553,25 @@ export function restoreBackup(serverId: number, fileName: string): Promise<void>
 
 export function deleteBackup(serverId: number, fileName: string): Promise<void> {
   return invoke('delete_backup', { serverId, fileName });
+}
+
+export function lockBackup(serverId: number, fileName: string, locked: boolean): Promise<void> {
+  return invoke('lock_backup', { serverId, fileName, locked });
+}
+
+/** `keep` needs both to share their files; `erase` leaves no backup behind. */
+export type OldFiles = 'keep' | 'clean' | 'erase';
+
+export interface NewSoftware {
+  kind: string;
+  version: string;
+  files: OldFiles;
+  eraseBackups: boolean;
+  acceptEula: boolean;
+}
+
+export function changeSoftware(serverId: number, wanted: NewSoftware): Promise<ServerRecord> {
+  return invoke<ServerRecord>('change_software', { serverId, wanted });
 }
 
 /** Without a server, everything a new one could use. */
@@ -685,6 +723,30 @@ export function deleteFile(serverId: number, path: string): Promise<void> {
 
 export function uploadFiles(serverId: number, folder: string, paths: string[]): Promise<number> {
   return invoke<number>('upload_files', { serverId, folder, paths });
+}
+
+export interface TrashItem {
+  id: string;
+  /** Where it was, from the server folder. */
+  path: string;
+  isDir: boolean;
+  sizeBytes: number;
+  /** Seconds since 1970. */
+  deletedAt: number;
+}
+
+/** From the newest to the oldest. */
+export function listTrash(serverId: number): Promise<TrashItem[]> {
+  return invoke<TrashItem[]>('list_trash', { serverId });
+}
+
+/** Returns where it ended up: its place may be taken. */
+export function restoreTrash(serverId: number, id: string): Promise<string> {
+  return invoke<string>('restore_trash', { serverId, id });
+}
+
+export function deleteTrash(serverId: number, ids: string[]): Promise<void> {
+  return invoke('delete_trash', { serverId, ids });
 }
 
 export function listConfigFiles(serverId: number): Promise<string[]> {
@@ -874,6 +936,11 @@ export interface RemoteOverview {
   asking: AskingPhone[];
   log: PhoneDeed[];
   error: string | null;
+}
+
+/** The text in the system's clipboard; the web view does not let the page read it. */
+export function readClipboard(): Promise<string> {
+  return invoke('read_clipboard');
 }
 
 export function remoteOverview(): Promise<RemoteOverview> {

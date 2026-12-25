@@ -1,11 +1,27 @@
 <script setup lang="ts">
-import { ChevronDownIcon, ChevronRightIcon, ChevronUpIcon, SpinnerIcon, XIcon } from '@orbiont/assets';
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+  ChevronUpIcon,
+  ClipboardPasteIcon,
+  CopyIcon,
+  Redo2Icon,
+  ScissorsIcon,
+  SearchIcon,
+  SpinnerIcon,
+  TextSelectIcon,
+  Undo2Icon,
+  XIcon,
+} from '@orbiont/assets';
 import type { Ace } from 'ace-builds';
 import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 
-import { errorMessage } from '../api';
+import { errorMessage, readClipboard } from '../api';
 import { toast } from '../composables/feedback';
+import { run } from '../composables/servers';
+import { system } from '../composables/shell';
 import { t } from '../i18n';
+import ContextMenu, { type ContextItem } from './ContextMenu.vue';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
@@ -68,6 +84,99 @@ function closeFind() {
   replacing.value = false;
   needle.value = '';
   editor.value?.focus();
+}
+
+const menuAt = ref<{ x: number; y: number } | null>(null);
+const menuGroups = shallowRef<ContextItem[][]>([]);
+const mac = system === 'macOS';
+const keys = (letter: string) => (mac ? `⌘${letter}` : `Ctrl+${letter}`);
+
+async function copy(cut: boolean) {
+  const current = editor.value;
+  if (!current) return;
+  try {
+    await navigator.clipboard.writeText(current.getCopyText());
+    if (cut) current.execCommand('cut');
+  } catch {
+    toast('error', t('common.copyFailed'));
+  }
+}
+
+const paste = () =>
+  run(async () => {
+    const clipboard = await readClipboard();
+    if (clipboard) editor.value?.execCommand('paste', { text: clipboard });
+  });
+
+function openMenu(x: number, y: number) {
+  const current = editor.value;
+  if (!current) return;
+  const locked = Boolean(props.readonly);
+  const selected = Boolean(current.getCopyText());
+  const history = current.session.getUndoManager();
+  menuGroups.value = [
+    [
+      { label: t('files.undo'), icon: Undo2Icon, shortcut: keys('Z'), disabled: locked || !history.canUndo(), action: () => current.undo() },
+      { label: t('files.redo'), icon: Redo2Icon, shortcut: mac ? '⇧⌘Z' : 'Ctrl+Y', disabled: locked || !history.canRedo(), action: () => current.redo() },
+    ],
+    [
+      { label: t('files.cut'), icon: ScissorsIcon, shortcut: keys('X'), disabled: locked || !selected, action: () => copy(true) },
+      { label: t('common.copy'), icon: CopyIcon, shortcut: keys('C'), disabled: !selected, action: () => copy(false) },
+      { label: t('files.paste'), icon: ClipboardPasteIcon, shortcut: keys('V'), disabled: locked, action: paste },
+      { label: t('files.selectAll'), icon: TextSelectIcon, shortcut: keys('A'), action: () => current.selectAll() },
+    ],
+    [{ label: t('files.search'), icon: SearchIcon, shortcut: keys('F'), action: () => openFind() }],
+  ];
+  menuAt.value = { x, y };
+}
+
+function closeMenu(dismissed: boolean) {
+  menuAt.value = null;
+  if (!dismissed) return editor.value?.focus();
+  // A click outside may be going to another field: only take back a lost focus.
+  setTimeout(() => {
+    if (menuAt.value) return; // Another right click opened it again.
+    const active = document.activeElement;
+    if (!active || active === document.body || active.closest('[role="menu"]')) editor.value?.focus();
+  });
+}
+
+const isMenuClick = (event: MouseEvent) => event.button === 2 || (mac && event.button === 0 && event.ctrlKey);
+
+/** Ace would move the cursor and show the system's menu. */
+function holdMenuClick(event: MouseEvent) {
+  if (!isMenuClick(event)) return;
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+function onContextMenu(event: MouseEvent) {
+  const current = editor.value;
+  if (!current) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const { row, column } = current.renderer.screenToTextCoordinates(event.clientX, event.clientY);
+  const range = current.getSelectionRange();
+  if (range.isEmpty() || !range.contains(row, column)) current.selection.moveToPosition({ row, column });
+  current.focus();
+  openMenu(event.clientX, event.clientY);
+}
+
+/** Shift+F10 and the menu key open it next to the cursor. */
+function onMenuKey(event: KeyboardEvent) {
+  const current = editor.value;
+  if (!current || !(event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))) return;
+  event.preventDefault();
+  event.stopPropagation();
+  current.renderer.scrollCursorIntoView();
+  // Once drawn: a scroll that arrives late would close the menu.
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      const { row, column } = current.getCursorPosition();
+      const { pageX, pageY } = current.renderer.textToScreenCoordinates(row, column);
+      openMenu(pageX, pageY + current.renderer.lineHeight);
+    }),
+  );
 }
 
 watch(needle, search);
@@ -170,6 +279,14 @@ defineExpose({ openFind });
       </div>
     </Transition>
     <SpinnerIcon v-if="!editor" class="absolute inset-0 m-auto size-[36px] animate-spin text-secondary" aria-hidden="true" />
-    <div ref="holder" class="min-h-0 flex-1" />
+    <div
+      ref="holder"
+      class="min-h-0 flex-1"
+      @mousedown.capture="holdMenuClick"
+      @mouseup.capture="holdMenuClick"
+      @contextmenu.capture="onContextMenu"
+      @keydown.capture="onMenuKey"
+    />
+    <ContextMenu :label="t('files.menu')" :at="menuAt" :groups="menuGroups" @close="closeMenu" />
   </div>
 </template>

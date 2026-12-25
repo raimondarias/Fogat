@@ -14,13 +14,16 @@ pub mod java;
 pub mod logs;
 pub mod mcjars;
 pub mod modrinth;
+pub mod own;
 pub mod players;
 pub mod processes;
 pub mod properties;
 pub mod remote;
 pub mod schedules;
+pub mod software;
 pub mod startup;
 pub mod system;
+pub mod trash;
 pub mod usage;
 pub mod worlds;
 
@@ -127,6 +130,7 @@ pub struct NewServer {
 
 /// Value of `backups_interval_hours` that only backs up before a risky change.
 pub const BACKUPS_BEFORE_CHANGES: i64 = -1;
+const MAX_TRASH_DAYS: i64 = 365;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -142,6 +146,8 @@ pub struct Settings {
     /// ones before a change, or 0 for no automatic backup at all.
     pub backups_interval_hours: i64,
     pub backups_limit_mb: i64,
+    /// Days that deleted files stay in the trash; 0 for until it is emptied.
+    pub trash_days: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -153,13 +159,14 @@ pub struct InstalledModRecord {
     pub title: Option<String>,
 }
 
-const MANIFEST_FILE: &str = ".fogat-manifest.json";
-
 /// What Fogat knows about a server, stored inside each backup so that
 /// restoring also brings back the version and the installed content list.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ServerManifest {
+    /// Older versions did not write it: the software could not be changed.
+    #[serde(default)]
+    pub kind: Option<String>,
     pub version: String,
     pub jar_name: Option<String>,
     pub java_major: Option<i64>,
@@ -170,14 +177,19 @@ impl ServerManifest {
     pub fn write(&self, dir: &Path) -> Result<(), CoreError> {
         let text = serde_json::to_string_pretty(self)
             .map_err(|err| message_text(&format!("Could not describe the backup: {err}")))?;
-        let temp = dir.join(format!("{MANIFEST_FILE}.part"));
-        std::fs::write(&temp, text)
-            .and_then(|_| std::fs::rename(&temp, dir.join(MANIFEST_FILE)))
+        own::tidy(dir)
+            .and_then(|()| own::dir(dir))
+            .and_then(|own_dir| {
+                let temp = own_dir.join("manifest.part");
+                std::fs::write(&temp, text)?;
+                std::fs::rename(&temp, own_dir.join(own::MANIFEST))
+            })
             .map_err(|err| message_text(&format!("Could not describe the backup: {err}")))
     }
 
+    /// Backups of older versions have it loose: [`own::tidy`] goes first.
     pub fn read(dir: &Path) -> Option<Self> {
-        let text = std::fs::read_to_string(dir.join(MANIFEST_FILE)).ok()?;
+        let text = std::fs::read_to_string(dir.join(own::DIR).join(own::MANIFEST)).ok()?;
         serde_json::from_str(&text).ok()
     }
 }
@@ -347,7 +359,13 @@ impl Database {
             params![id],
         )?;
         tx.execute("DELETE FROM schedules WHERE server_id = ?1", params![id])?;
-        for key in ["last_scheduled", "startup", "tunnel", "public"] {
+        for key in [
+            "last_scheduled",
+            "startup",
+            "tunnel",
+            "public",
+            "first_kind",
+        ] {
             tx.execute(
                 "DELETE FROM settings WHERE key = ?1",
                 params![format!("{key}_{id}")],
@@ -373,11 +391,60 @@ impl Database {
             .ok_or_else(|| message_text("That server was not found."))
     }
 
+    /// Records that the server is now of another software. `new_files` when
+    /// nothing of what it had is left.
+    pub fn set_software(
+        &self,
+        id: i64,
+        kind: &str,
+        version: &str,
+        program: &str,
+        java_major: Option<i64>,
+        new_files: bool,
+    ) -> Result<ServerRecord, CoreError> {
+        if !SERVER_KINDS.contains(&kind) {
+            return Err(message_text(&format!("Unsupported server type: {kind}")));
+        }
+        let before = self
+            .get_server(id)?
+            .ok_or_else(|| message_text("That server was not found."))?;
+        let tx = self.connection.unchecked_transaction()?;
+        // The only software of the backups that do not say theirs.
+        let first = format!("first_kind_{id}");
+        if self.get_meta(&first)?.is_none() {
+            self.set_meta(&first, &before.kind)?;
+        }
+        self.set_kind(id, kind)?;
+        // A Java chosen for the previous one may not run the new one.
+        let mut startup = self.startup(id)?;
+        if startup.java_major.take().is_some() {
+            self.set_startup(id, &startup)?;
+        }
+        if new_files {
+            tx.execute(
+                "DELETE FROM installed_mods WHERE server_id = ?1",
+                params![id],
+            )?;
+        }
+        let record = self.set_server_version(id, version, Some(program), java_major)?;
+        tx.commit()?;
+        Ok(record)
+    }
+
+    fn set_kind(&self, id: i64, kind: &str) -> Result<(), CoreError> {
+        self.connection.execute(
+            "UPDATE servers SET kind = ?1 WHERE id = ?2",
+            params![kind, id],
+        )?;
+        Ok(())
+    }
+
     pub fn manifest(&self, id: i64) -> Result<ServerManifest, CoreError> {
         let record = self
             .get_server(id)?
             .ok_or_else(|| message_text("That server was not found."))?;
         Ok(ServerManifest {
+            kind: Some(record.kind),
             version: record.version,
             jar_name: record.jar_name,
             java_major: record.java_major,
@@ -387,8 +454,18 @@ impl Database {
 
     /// Brings the database in line with the files of a restored backup.
     pub fn apply_restored(&self, id: i64, dir: &Path) -> Result<(), CoreError> {
+        own::tidy(dir)
+            .map_err(|err| message_text(&format!("Could not read what the backup says: {err}")))?;
         let tx = self.connection.unchecked_transaction()?;
-        match ServerManifest::read(dir) {
+        let manifest = ServerManifest::read(dir);
+        let kind = match manifest.as_ref().and_then(|m| m.kind.clone()) {
+            Some(kind) => Some(kind),
+            None => self.get_meta(&format!("first_kind_{id}"))?,
+        };
+        if let Some(kind) = kind.filter(|kind| SERVER_KINDS.contains(&kind.as_str())) {
+            self.set_kind(id, &kind)?;
+        }
+        match manifest {
             Some(manifest) => {
                 self.set_server_version(
                     id,
@@ -498,6 +575,11 @@ impl Database {
             .and_then(|v| v.parse::<i64>().ok())
             .filter(|v| *v >= 0)
             .unwrap_or(2048);
+        let trash_days = map
+            .get("trash_days")
+            .and_then(|v| v.parse::<i64>().ok())
+            .filter(|v| (0..=MAX_TRASH_DAYS).contains(v))
+            .unwrap_or(3);
         Ok(Settings {
             language,
             theme,
@@ -508,6 +590,7 @@ impl Database {
             servers_dir,
             backups_interval_hours,
             backups_limit_mb,
+            trash_days,
         })
     }
 
@@ -532,6 +615,10 @@ impl Database {
         {
             return Err(message_text("Backup values cannot be negative."));
         }
+        if !(0..=MAX_TRASH_DAYS).contains(&settings.trash_days) {
+            return Err(message_text("Those days for the trash are not valid."));
+        }
+        let trash_days = settings.trash_days.to_string();
         let interval = settings.backups_interval_hours.to_string();
         let limit = settings.backups_limit_mb.to_string();
         for (key, value) in [
@@ -551,6 +638,7 @@ impl Database {
             ("servers_dir", servers_dir),
             ("backups_interval_hours", interval.as_str()),
             ("backups_limit_mb", limit.as_str()),
+            ("trash_days", trash_days.as_str()),
         ] {
             self.connection.execute(
                 "INSERT INTO settings (key, value) VALUES (?1, ?2)
@@ -781,6 +869,26 @@ mod tests {
         assert_eq!(db.list_installed_mods(id).unwrap(), [one]);
         assert_eq!(db.server_by_id(id).unwrap().unwrap().version, "1.21.4");
 
+        // The software comes back too, also from a backup that does not say it.
+        let kind = || db.server_by_id(id).unwrap().unwrap().kind;
+        let first = kind();
+        db.set_software(id, "Fabric", "26.4.1", "server.jar", Some(25), true)
+            .unwrap();
+        assert_eq!(kind(), "Fabric");
+        assert!(db.list_installed_mods(id).unwrap().is_empty());
+        db.apply_restored(id, &dir).unwrap();
+        assert_eq!(kind(), first);
+        db.set_software(id, "Quilt", "26.4.1", "server.jar", Some(25), false)
+            .unwrap();
+        let file = dir.join(".fogat/manifest.json");
+        let mut old: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+        old.as_object_mut().unwrap().remove("kind");
+        std::fs::remove_file(&file).unwrap();
+        std::fs::write(dir.join(".fogat-manifest.json"), old.to_string()).unwrap();
+        db.apply_restored(id, &dir).unwrap();
+        assert_eq!(kind(), first);
+
         db.delete_server(id).unwrap();
         assert!(db.list_servers().unwrap().is_empty());
         assert!(db.list_installed_mods(id).unwrap().is_empty());
@@ -815,6 +923,7 @@ mod tests {
         assert_eq!(initial.servers_dir, "/tmp/fogat-servers");
         assert_eq!(initial.backups_interval_hours, BACKUPS_BEFORE_CHANGES);
         assert_eq!(initial.backups_limit_mb, 2048);
+        assert_eq!(initial.trash_days, 3);
         let saved = db
             .save_settings(&Settings {
                 language: "es".to_string(),
@@ -826,6 +935,7 @@ mod tests {
                 servers_dir: "/data/servers".to_string(),
                 backups_interval_hours: 24,
                 backups_limit_mb: 1024,
+                trash_days: 0,
             })
             .unwrap();
         assert_eq!(saved.language, "es");
@@ -834,6 +944,7 @@ mod tests {
             |s: &mut Settings| s.language = "xx".to_string(),
             |s: &mut Settings| s.accent = "red; x".to_string(),
             |s: &mut Settings| s.density = "tiny".to_string(),
+            |s: &mut Settings| s.trash_days = -1,
         ] {
             let mut invalid = saved.clone();
             change(&mut invalid);

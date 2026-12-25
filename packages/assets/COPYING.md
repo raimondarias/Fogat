@@ -17,3 +17,15 @@ This includes, but may not be limited to, the following files:
 The following files are owned by their respective copyright holders and must be used within each of their Brand Guidelines:
 
 - external/\*
+
+## Lucide icons
+
+The following files come from [Lucide](https://lucide.dev), under the ISC license (Copyright (c) Lucide Icons and Contributors):
+
+- icons/undo-2.svg
+- icons/redo-2.svg
+- icons/scissors.svg
+- icons/clipboard-paste.svg
+- icons/text-select.svg
+- icons/lock.svg
+- icons/lock-open.svg

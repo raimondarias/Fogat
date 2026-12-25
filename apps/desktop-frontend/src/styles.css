@@ -2,10 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Keyboard focus is a thin line everywhere. In the base layer, so that a
+   field can trade it for its own border. */
+@layer base {
+  :focus-visible {
+    outline: 1px solid var(--color-brand);
+    outline-offset: 1px;
+  }
+}
+
 @layer components {
   /* Side menus. The current one has a soft background of the chosen color. */
   .nav-link {
-    @apply relative flex w-full cursor-pointer items-center isolate gap-3 rounded-xl border-0 bg-transparent px-3 text-left text-base font-semibold leading-5 text-contrast no-underline transition-colors duration-100 hover:bg-surface-4 hover:text-contrast focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow;
+    @apply relative flex w-full cursor-pointer items-center isolate gap-3 rounded-xl border-0 bg-transparent px-3 text-left text-base font-semibold leading-5 text-contrast no-underline transition-colors duration-100 hover:bg-surface-4 hover:text-contrast;
     /* As tall as Orbiont's; less only when the 11 of a server would not fit. */
     height: clamp(2.125rem, calc((100vh - 20rem) / 11), 2.75rem);
     font-family: inherit;
@@ -57,10 +66,10 @@
     @apply m-0 mt-1.5 text-sm text-red;
   }
   .link-button {
-    @apply cursor-pointer rounded border-0 bg-transparent p-0 font-medium text-secondary underline underline-offset-2 hover:text-contrast focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow;
+    @apply cursor-pointer rounded border-0 bg-transparent p-0 font-medium text-secondary underline underline-offset-2 hover:text-contrast;
   }
   .icon-button {
-    @apply inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-secondary hover:bg-surface-4 hover:text-contrast focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-secondary hover:bg-surface-4 hover:text-contrast disabled:cursor-not-allowed disabled:opacity-40;
   }
   .row {
     @apply flex flex-wrap items-center gap-x-4 gap-y-2 border-0 border-b border-solid border-surface-5 py-3 last:border-b-0 short:py-2;
@@ -199,7 +208,6 @@
   --color-accent-contrast: #15171b;
   /* Where you are, in menus and tabs: the color toned down, with the normal text on it. */
   --selected-bg: color-mix(in srgb, var(--color-brand) 30%, var(--surface-3));
-  --brand-shadow: color-mix(in srgb, var(--color-brand) 35%, transparent);
   --color-red: #f2566a;
   --color-highlight-red: rgb(242 86 106 / 0.14);
   --color-highlight-orange: rgb(255 176 32 / 0.1);
@@ -241,7 +249,6 @@
   --color-text-default: #2c2e31;
   --color-text-primary: #1a202c;
   --color-text-tertiary: #484d54;
-  --brand-shadow: color-mix(in srgb, var(--color-brand) 40%, transparent);
   --color-red: #c8253a;
   --color-highlight-red: rgb(217 45 67 / 0.1);
   --color-highlight-orange: rgb(255 176 32 / 0.16);
@@ -318,7 +325,8 @@ body {
   background: var(--color-brand-highlight);
 }
 .choice:has(:focus-visible) {
-  box-shadow: 0 0 0 4px var(--brand-shadow);
+  outline: 1px solid var(--color-brand);
+  outline-offset: 1px;
 }
 .choice-mark {
   flex-shrink: 0;
@@ -355,7 +363,8 @@ body {
   background: var(--surface-5);
 }
 .menu-item:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--color-brand);
+  outline: 1px solid var(--color-brand);
+  outline-offset: -1px;
 }
 .menu-item:disabled {
   cursor: not-allowed;
@@ -377,10 +386,6 @@ body {
 .check:hover:not(:checked, :indeterminate, :disabled) {
   border-color: var(--color-text-default);
 }
-.check:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px var(--brand-shadow);
-}
 .check:checked,
 .check:indeterminate {
   border-color: var(--color-brand);
@@ -395,11 +400,6 @@ body {
 .check:disabled {
   cursor: not-allowed;
   opacity: 0.4;
-}
-
-a:focus-visible {
-  outline: 3px solid var(--brand-shadow);
-  outline-offset: 2px;
 }
 
 /* The fields have their own button to clear them. */
@@ -420,8 +420,8 @@ input[type='number'] {
 }
 
 .ace-fogat .ace_scroller:focus-visible {
-  outline: 3px solid var(--brand-shadow);
-  outline-offset: -3px;
+  outline: 1px solid var(--color-brand);
+  outline-offset: -1px;
 }
 
 /* Only the thumb, over whatever is behind. `scrollbar-color` would make WebKit

@@ -38,8 +38,4 @@ const id = useId();
   text-align: left;
   cursor: pointer;
 }
-.group-title:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px var(--brand-shadow);
-}
 </style>

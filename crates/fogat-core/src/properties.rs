@@ -220,7 +220,7 @@ pub fn make_backup(dir: &Path, name: &str) -> Result<(), CoreError> {
     if !source.exists() {
         return Ok(());
     }
-    let folder = dir.join(".fogat-backups");
+    let folder = dir.join(crate::own::EDITS);
     std::fs::create_dir_all(&folder)
         .map_err(|err| CoreError::message(format!("Failed to create the backups folder: {err}")))?;
     let timestamp = std::time::SystemTime::now()

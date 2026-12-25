@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { CopyIcon } from '@orbiont/assets';
-import { computed, onMounted, ref, watch } from 'vue';
+import { CopyIcon, PencilIcon } from '@orbiont/assets';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
 import * as api from '../../api';
 import type { JavaInfo, Startup, StartupPreset } from '../../api';
@@ -44,11 +44,15 @@ async function load() {
   }
 }
 function reset() {
+  editing.value = false;
+  draftError.value = '';
   form.value = JSON.parse(saved.value) as Form;
 }
 
 // The command comes from the same code that starts the server.
 const command = ref<string[]>([]);
+const written = ref('');
+const tuning = ref('');
 const error = ref('');
 let round = 0;
 watch(
@@ -59,13 +63,83 @@ watch(
     const mine = ++round;
     try {
       const result = await api.previewStartup(props.serverId, ramMb, startup);
-      if (mine === round) [command.value, error.value] = [result, ''];
+      if (mine !== round) return;
+      [command.value, written.value, tuning.value, error.value] = [result.arguments, result.command, result.tuning, ''];
+      // Another option of the page changed it: what is being written follows.
+      if (editing.value && JSON.stringify(value) !== fromDraft) [draft.value, draftError.value] = [result.command, ''];
     } catch (reason) {
       if (mine === round) error.value = api.errorMessage(reason);
     }
   },
   { deep: true },
 );
+
+// Writing the command by hand. Each option of the page takes its part.
+const editing = ref(false);
+const draft = ref('');
+const draftError = ref('');
+const box = ref<HTMLTextAreaElement | null>(null);
+let before = '';
+let fromDraft = '';
+let reading = 0;
+let pause: ReturnType<typeof setTimeout> | undefined;
+function fit() {
+  if (!box.value) return;
+  box.value.style.height = 'auto';
+  box.value.style.height = `${box.value.scrollHeight + 2}px`;
+}
+watch(draft, () => void nextTick(fit));
+
+async function edit() {
+  before = JSON.stringify(form.value);
+  // The next preview also fills it: the options may have just changed.
+  fromDraft = '';
+  [draft.value, draftError.value, editing.value] = [written.value, '', true];
+  await nextTick();
+  fit();
+  box.value?.focus();
+}
+function onDraft() {
+  clearTimeout(pause);
+  reading++;
+  pause = setTimeout(() => void readDraft(), 250);
+}
+/** Whether what is written is now in the form. */
+async function readDraft(): Promise<boolean> {
+  clearTimeout(pause);
+  if (!form.value) return false;
+  const mine = ++reading;
+  const { ramMb: _, ...startup } = form.value;
+  try {
+    const made = await api.readStartupCommand(props.serverId, draft.value, startup);
+    if (mine !== reading || !editing.value || !form.value) return false;
+    draftError.value = '';
+    const next: Form = { ...form.value, ...made.startup, ramMb: made.ramMb };
+    fromDraft = JSON.stringify(next);
+    form.value = next;
+    return true;
+  } catch (reason) {
+    if (mine === reading) draftError.value = api.errorMessage(reason);
+    return false;
+  }
+}
+async function finishEditing() {
+  if (await readDraft()) editing.value = false;
+}
+function cancelEditing() {
+  clearTimeout(pause);
+  reading++;
+  [editing.value, draftError.value] = [false, ''];
+  form.value = JSON.parse(before) as Form;
+}
+/** Chosen by hand, it starts from the options in use. */
+function choosePreset(preset: StartupPreset) {
+  if (!form.value) return;
+  if (preset === 'custom' && !form.value.custom) Object.assign(form.value, { custom: tuning.value, javaArgs: '' });
+  form.value.preset = preset;
+  if (preset === 'custom' && !editing.value) void edit();
+}
+
 const pieces = computed(() =>
   ['java', ...command.value].map((text, index, all) => ({
     text: /[\s"']/.test(text) || !text ? `"${text.replaceAll('"', '\\"')}"` : text,
@@ -74,10 +148,13 @@ const pieces = computed(() =>
 );
 
 const saving = ref(false);
-const valid = computed(() => Boolean(form.value?.ramMb && form.value.ramMb >= 512 && !error.value));
+const valid = computed(() => Boolean(form.value?.ramMb && form.value.ramMb >= 512 && !error.value && !draftError.value));
 async function save() {
+  // Saved with the keyboard right after writing.
+  if (editing.value && !(await readDraft())) return;
   if (!form.value?.ramMb || !valid.value) return;
   saving.value = true;
+  editing.value = false;
   const { ramMb, ...startup } = form.value;
   if (await run(() => api.saveStartup(props.serverId, ramMb, startup), t('settings.saved'))) {
     saved.value = JSON.stringify(form.value);
@@ -134,7 +211,7 @@ const oldJava = computed(
 // Java is installed in a window over this page.
 watch(settingsSection, (section) => section || void loadJavas());
 
-const presets: StartupPreset[] = ['none', 'g1', 'zgc'];
+const presets: StartupPreset[] = ['none', 'g1', 'zgc', 'custom'];
 
 onMounted(() => {
   void load();
@@ -159,14 +236,36 @@ onMounted(() => {
           <h3 class="panel-title">{{ t('startup.command') }}</h3>
           <p class="m-0 mt-1 text-secondary">{{ t('startup.commandText') }}</p>
         </div>
-        <Button :disabled="Boolean(error)" @click="copyText(pieces.map((piece) => piece.text).join(' '))">
-          <CopyIcon aria-hidden="true" /> {{ t('common.copy') }}
-        </Button>
+        <template v-if="editing">
+          <Button @click="cancelEditing">{{ t('common.cancel') }}</Button>
+          <Button type="colored" :disabled="Boolean(draftError)" @click="finishEditing">{{ t('startup.commandDone') }}</Button>
+        </template>
+        <template v-else>
+          <Button :disabled="Boolean(error)" @click="copyText(written)"><CopyIcon aria-hidden="true" /> {{ t('common.copy') }}</Button>
+          <Button :disabled="Boolean(error)" @click="edit"><PencilIcon aria-hidden="true" /> {{ t('startup.commandEdit') }}</Button>
+        </template>
       </div>
-      <code class="command mt-4" :class="error ? 'opacity-50' : ''">
+      <textarea
+        v-if="editing"
+        ref="box"
+        v-model="draft"
+        class="command is-editing mt-4 font-mono"
+        :aria-label="t('startup.command')"
+        :aria-invalid="Boolean(draftError)"
+        aria-describedby="start-command-help"
+        rows="4"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        @input="onDraft"
+        @keydown.enter.prevent="finishEditing"
+        @keydown.esc.stop.prevent="cancelEditing"
+      />
+      <code v-else class="command mt-4" :class="error ? 'opacity-50' : ''">
         <template v-for="(piece, index) in pieces" :key="index"><span :class="`is-${piece.kind}`">{{ piece.text }}</span>{{ ' ' }}</template>
       </code>
-      <p v-if="error" class="field-error" role="alert">{{ error }}</p>
+      <p v-if="draftError || error" id="start-command-help" class="field-error" role="alert">{{ draftError || error }}</p>
+      <p v-else-if="editing" id="start-command-help" class="field-hint">{{ t('startup.commandHint') }}</p>
     </section>
 
     <section class="panel">
@@ -198,9 +297,9 @@ onMounted(() => {
     <fieldset class="panel m-0 min-w-0">
       <legend class="panel-title float-left w-full p-0">{{ t('startup.preset') }}</legend>
       <p class="m-0 clear-both pt-1 text-secondary">{{ t('startup.presetText') }}</p>
-      <div class="mt-4 grid grid-cols-3 gap-3">
+      <div class="presets mt-4">
         <label v-for="preset in presets" :key="preset" class="choice">
-          <input v-model="form.preset" type="radio" name="preset" :value="preset" class="sr-only" />
+          <input :checked="form.preset === preset" type="radio" name="preset" :value="preset" class="sr-only" @change="choosePreset(preset)" />
           <span class="flex items-center gap-2 font-semibold text-contrast">
             <span class="choice-mark" aria-hidden="true" /> {{ t(`startup.${preset}`) }}
           </span>
@@ -248,6 +347,24 @@ onMounted(() => {
   line-height: 1.6;
   overflow-wrap: anywhere;
   user-select: text;
+}
+.command.is-editing {
+  width: 100%;
+  resize: none;
+  overflow: hidden;
+  color: var(--color-text-primary);
+}
+.command.is-editing:focus {
+  border-color: var(--color-brand);
+  outline: none;
+}
+.command.is-editing[aria-invalid='true'] {
+  border-color: var(--color-red);
+}
+.presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  gap: 0.75rem;
 }
 .command span {
   /* An argument never breaks at its own hyphens. */

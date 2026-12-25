@@ -184,8 +184,4 @@ async function save() {
   background: var(--color-brand-highlight);
   color: var(--color-text-primary);
 }
-.day:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px var(--brand-shadow);
-}
 </style>

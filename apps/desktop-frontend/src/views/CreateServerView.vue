@@ -7,37 +7,17 @@ import * as api from '../api';
 import EulaCheckbox from '../components/EulaCheckbox.vue';
 import ModpackBrowser from '../components/ModpackBrowser.vue';
 import PixelBanner from '../components/PixelBanner.vue';
-import Notice from '../components/Notice.vue';
 import RamSelect from '../components/RamSelect.vue';
+import SoftwareCards from '../components/SoftwareCards.vue';
+import VersionField from '../components/VersionField.vue';
 import { loadMemory } from '../composables/memory';
-import Select from '../components/Select.vue';
 import { refreshServers, run, setUp } from '../composables/servers';
 import { isBedrock } from '../composables/serverTabs';
-import { t, tBackend, type TextKey } from '../i18n';
+import { useVersions } from '../composables/versions';
+import { t } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
-
-const groups: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
-  {
-    title: 'create.groupPlugins',
-    kinds: [
-      { name: 'Paper', text: 'kind.paper' },
-      { name: 'Purpur', text: 'kind.purpur' },
-    ],
-  },
-  {
-    title: 'create.groupMods',
-    kinds: [
-      { name: 'Fabric', text: 'kind.fabric' },
-      { name: 'NeoForge', text: 'kind.neoforge' },
-      { name: 'Forge', text: 'kind.forge' },
-      { name: 'Quilt', text: 'kind.quilt' },
-    ],
-  },
-  { title: 'create.groupVanilla', kinds: [{ name: 'Vanilla', text: 'kind.vanilla' }] },
-  { title: 'create.groupBedrock', kinds: [{ name: 'Bedrock', text: 'kind.bedrock' }] },
-];
 
 type Step = 'kind' | 'modpack' | 'details';
 
@@ -46,7 +26,13 @@ const pack = ref<{ path: string; info: api.PackInfo } | null>(null);
 const step = ref<Step>('kind');
 const kind = ref('Paper');
 const name = ref('');
-const version = ref('');
+const {
+  versions,
+  version,
+  loading: loadingVersions,
+  error: versionsError,
+  load: loadVersions,
+} = useVersions(kind);
 const ramMb = ref<number | undefined>(undefined);
 const acceptsEula = ref(false);
 /** Why the official Bedrock server cannot run on this PC. */
@@ -56,11 +42,6 @@ const submitted = ref(false);
 const creating = ref(false);
 const heading = ref<HTMLElement | null>(null);
 
-const versions = ref<string[]>([]);
-const versionOptions = computed(() => versions.value.map((v) => ({ value: v, label: v })));
-const loadingVersions = ref(false);
-const versionsError = ref('');
-
 const errors = computed(() => ({
   name: name.value.trim() ? '' : t('create.errorName'),
   version: version.value ? '' : t('create.errorVersion'),
@@ -68,24 +49,6 @@ const errors = computed(() => ({
   // Its licence comes before the download, not before the first start.
   eula: bedrock.value && !acceptsEula.value ? t('create.errorEula') : '',
 }));
-
-async function loadVersions() {
-  const wanted = kind.value;
-  loadingVersions.value = true;
-  versionsError.value = '';
-  versions.value = [];
-  version.value = '';
-  try {
-    const list = await api.listVersions(wanted);
-    if (kind.value !== wanted) return;
-    versions.value = list;
-    version.value = list[0] ?? '';
-  } catch (error) {
-    if (kind.value === wanted) versionsError.value = api.errorMessage(error);
-  } finally {
-    if (kind.value === wanted) loadingVersions.value = false;
-  }
-}
 
 async function go(next: Step) {
   step.value = next;
@@ -151,36 +114,7 @@ onMounted(async () => {
         <span class="mt-0.5 block text-secondary">{{ t('create.modpackText') }}</span>
       </span>
     </button>
-    <section v-for="group in groups" :key="group.title" class="mt-7">
-      <h2 class="m-0 text-base font-bold text-contrast">{{ t(group.title) }}</h2>
-      <div class="stagger mt-3 grid grid-cols-2 gap-4">
-        <button
-          v-for="option in group.kinds"
-          :key="option.name"
-          type="button"
-          class="banner-card kind-card"
-          :disabled="isBedrock(option.name) && bedrockProblem !== null"
-          @click="choose(option.name)"
-        >
-          <span class="banner h-20 w-full"><PixelBanner :scene="option.name" class="absolute inset-0" /></span>
-          <span class="kind-icon">
-            <img :src="softwareIcon(option.name)" alt="" class="size-10 object-contain" />
-          </span>
-          <span class="block px-4 pb-4 pt-1.5">
-            <span class="flex items-center gap-2 font-bold text-contrast">
-              {{ option.name }}
-              <span v-if="option.name === 'Paper'" class="rounded-md bg-surface-5 px-1.5 py-0.5 text-xs font-semibold">
-                {{ t('create.recommended') }}
-              </span>
-            </span>
-            <span class="mt-0.5 block text-sm leading-snug text-secondary">{{ t(option.text) }}</span>
-            <span v-if="isBedrock(option.name) && bedrockProblem" class="mt-2 block text-sm leading-snug text-orange">
-              {{ tBackend(bedrockProblem) }}
-            </span>
-          </span>
-        </button>
-      </div>
-    </section>
+    <SoftwareCards :bedrock-problem="bedrockProblem" @choose="choose" />
   </template>
 
   <template v-else-if="step === 'modpack'">
@@ -220,24 +154,19 @@ onMounted(async () => {
         <component :is="pack ? 'p' : 'label'" :for="pack ? undefined : 'field-version'" class="field-label !mt-0">
           {{ t('create.version') }}
         </component>
-        <Notice v-if="versionsError" kind="error">
-          {{ versionsError }}
-          <template #actions>
-            <Button @click="loadVersions">{{ t('common.retry') }}</Button>
-          </template>
-        </Notice>
-        <p v-else-if="pack" class="m-0">
+        <p v-if="pack && !versionsError" class="m-0">
           {{ t('create.packNeeds', { kind, version }) }}
         </p>
-        <template v-else>
-          <Select
-            id="field-version"
-            v-model="version"
-            :options="loadingVersions ? [{ value: '', label: t('create.versionsLoading') }] : versionOptions"
-            :disabled="loadingVersions"
-          />
-          <p class="field-hint">{{ t(bedrock ? 'create.versionBedrock' : 'create.versionHint') }}</p>
-        </template>
+        <VersionField
+          v-else
+          id="field-version"
+          v-model="version"
+          :kind="kind"
+          :versions="versions"
+          :loading="loadingVersions"
+          :error="versionsError"
+          @retry="loadVersions"
+        />
       </div>
       <div v-if="!bedrock">
         <label for="field-ram" class="field-label">{{ t('create.ram') }}</label>
@@ -260,39 +189,15 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.kind-card,
 .modpack-card {
+  width: 100%;
   padding: 0;
   color: var(--color-text-default);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
-.modpack-card {
-  width: 100%;
-}
-.kind-card:disabled {
-  cursor: default;
-}
-.kind-card:disabled .banner,
-.kind-card:disabled .kind-icon img {
-  opacity: 0.45;
-}
-.kind-card > *,
 .modpack-card > * {
   display: block;
-}
-.kind-card:focus-visible,
-.modpack-card:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px var(--brand-shadow);
-}
-.kind-icon {
-  position: relative;
-  margin: -1.5rem 0 0 1rem;
-  width: max-content;
-  border-radius: 0.875rem;
-  background: var(--surface-2);
-  padding: 0.375rem;
 }
 </style>

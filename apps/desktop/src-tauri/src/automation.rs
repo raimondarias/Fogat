@@ -62,12 +62,51 @@ pub fn begin(app: &AppHandle) {
     every(app, Duration::from_secs(60), |_, state| {
         run_scheduled_backups(state)
     });
+    every(app, Duration::from_secs(1800), |_, state| {
+        empty_old_trash(state)
+    });
     let app = app.clone();
     std::thread::spawn(move || {
         if let Some(state) = app.try_state::<AppState>() {
+            // Before any server starts: its files may have to move.
+            tidy_own_files(&state);
+            empty_old_trash(&state);
             start_with_fogat(&app, &state);
         }
     });
+}
+
+/// Older versions left Fogat's files loose in each server.
+fn tidy_own_files(state: &AppState) {
+    each_idle_server(state, |dir, _| {
+        fogat_core::own::tidy(dir).map_err(|err| err.to_string())
+    });
+}
+
+pub fn empty_old_trash(state: &AppState) {
+    let now = backups::epoch_now();
+    each_idle_server(state, |dir, settings| {
+        bin::delete_old(dir, settings.trash_days, now).map_err(|err| err.to_string())
+    });
+}
+
+/// Skips the ones in the middle of something: there will be another round.
+fn each_idle_server(state: &AppState, work: impl Fn(&Path, &Settings) -> Result<(), String>) {
+    let Ok(settings) = with_db(state, |db| db.get_settings()) else {
+        return;
+    };
+    for record in with_db(state, |db| db.list_servers()).unwrap_or_default() {
+        let Ok(_guard) = reserve(state, record.id) else {
+            continue;
+        };
+        let dir = dir_of(&record, &settings);
+        if !dir.is_dir() {
+            continue;
+        }
+        if let Err(err) = work(&dir, &settings) {
+            logs::error(&err);
+        }
+    }
 }
 
 fn every(app: &AppHandle, pause: Duration, work: impl Fn(&AppHandle, &AppState) + Send + 'static) {

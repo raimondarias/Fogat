@@ -68,10 +68,6 @@ const items = computed<(number | 'gap')[]>(() => {
   background: var(--selected-bg);
   color: var(--color-text-primary);
 }
-.page-button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px var(--brand-shadow);
-}
 .page-button:disabled {
   cursor: not-allowed;
   opacity: 0.4;

@@ -161,8 +161,8 @@ function parts(text: string): { text: string; hit: boolean }[] {
   color: var(--color-text-tertiary);
 }
 .is-marked {
-  outline: 2px solid var(--color-brand);
-  outline-offset: -2px;
+  outline: 1px solid var(--color-brand);
+  outline-offset: -1px;
 }
 .details-button {
   display: inline-flex;
@@ -181,9 +181,6 @@ function parts(text: string): { text: string; hit: boolean }[] {
 }
 .details-button:hover {
   background: var(--surface-5);
-}
-.details-button:focus-visible {
-  outline: 2px solid var(--color-brand);
 }
 .details {
   margin: 0.25rem 0;

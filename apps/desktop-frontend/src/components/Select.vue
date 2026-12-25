@@ -227,19 +227,17 @@ watch(
   padding: 0 0.625rem 0 0.75rem;
   cursor: pointer;
   transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+    border-color 0.15s;
 }
 .field-button:hover:not(:disabled) {
   border-color: var(--color-text-tertiary);
   color: var(--color-text-primary);
 }
-.field-button:focus-visible,
+.field-button:focus-visible:not(:disabled),
 .field-button[aria-expanded='true']:not(:disabled) {
   outline: none;
   border-color: var(--color-brand);
   color: var(--color-text-primary);
-  box-shadow: 0 0 0 3px var(--brand-shadow);
 }
 .field-button:disabled {
   cursor: not-allowed;

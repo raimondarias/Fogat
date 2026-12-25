@@ -141,9 +141,12 @@ const themes = computed(() => [
     0 0 0 5px var(--color-brand);
 }
 .swatch:has(:focus-visible) .dot {
-  box-shadow:
-    0 0 0 3px var(--surface-1),
-    0 0 0 6px var(--brand-shadow);
+  outline: 1px solid var(--color-brand);
+  outline-offset: 1px;
+}
+/* The chosen one already has its own circle: the line goes outside it. */
+.swatch:has(:checked:focus-visible) .dot {
+  outline-offset: 6px;
 }
 .color-input {
   position: absolute;

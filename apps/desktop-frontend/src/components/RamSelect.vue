@@ -139,10 +139,6 @@ function choose(value: string) {
 .unit:hover {
   color: var(--color-text-primary);
 }
-.unit:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--brand-shadow);
-}
 .unit-current,
 .unit-current:hover {
   background: var(--selected-bg);

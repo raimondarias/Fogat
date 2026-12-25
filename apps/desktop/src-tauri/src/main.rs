@@ -13,14 +13,16 @@ use fogat_core::players::{self, PlayerList};
 use fogat_core::processes::{ConsoleLine, LiveStatus, ProcessManager};
 use fogat_core::properties;
 use fogat_core::schedules::{Action, Moment, Plan, Schedule};
-use fogat_core::startup::Startup;
+use fogat_core::software;
+use fogat_core::startup::{self, Startup};
 use fogat_core::system;
+use fogat_core::trash as bin;
 use fogat_core::usage::{UsageMonitor, UsageSample};
 use fogat_core::worlds;
 use fogat_core::{Database, InstalledModRecord, NewServer, ServerRecord, Settings};
 use fogat_tunnel::xero::XeroTunnel;
 use fogat_tunnel::{Claim, ClaimStatus, TunnelInfo, TunnelManager};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -226,6 +228,14 @@ fn save_settings(
 ) -> Result<Settings, String> {
     let before = with_db(&state, |db| db.get_settings())?;
     let saved = with_db(&state, |db| db.save_settings(&settings))?;
+    if saved.trash_days != before.trash_days {
+        let app = app.clone();
+        std::thread::spawn(move || {
+            if let Some(state) = app.try_state::<AppState>() {
+                automation::empty_old_trash(&state);
+            }
+        });
+    }
     if saved.backups_limit_mb != before.backups_limit_mb {
         // A lower limit applies now, not after the next backup.
         let limit = saved.backups_limit_mb;
@@ -455,22 +465,28 @@ fn delete_server(
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
     if delete_files && dir.is_dir() {
-        let holds_servers =
-            Path::new(&settings.servers_dir).starts_with(&dir) || state.app_data.starts_with(&dir);
-        let is_server = ["server.properties", "eula.txt", "backups"]
-            .iter()
-            .any(|name| dir.join(name).exists());
-        if holds_servers || !is_server {
-            return Err(format!(
-                "That folder does not look like a server, so it was not deleted: {}",
-                dir.display()
-            ));
-        }
+        check_is_server(&state, &dir, &settings)?;
         move_to_trash(&dir)?;
     }
     public::forget(&state, server_id);
     bedrock::forget(&state, server_id);
     with_db(&state, |db| db.delete_server(server_id))
+}
+
+/// Before emptying a folder: it could be one the person imported by mistake.
+fn check_is_server(state: &AppState, dir: &Path, settings: &Settings) -> Result<(), String> {
+    let holds_servers =
+        Path::new(&settings.servers_dir).starts_with(dir) || state.app_data.starts_with(dir);
+    let is_server = ["server.properties", "eula.txt", "backups"]
+        .iter()
+        .any(|name| dir.join(name).exists());
+    if holds_servers || !is_server {
+        return Err(format!(
+            "That folder does not look like a server, so it was not deleted: {}",
+            dir.display()
+        ));
+    }
+    Ok(())
 }
 
 fn move_to_trash(dir: &Path) -> Result<(), String> {
@@ -502,24 +518,44 @@ async fn install_server(
     // A download cut short may have left the settings that Bedrock brings.
     let new_bedrock = record.kind == bds::KIND && !record.installed && !dir.join("worlds").exists();
     let done = install_files(&app, &state, server_id, &record.kind, &record.version, &dir).await?;
-    if new_bedrock {
-        let used = ports_of_others(&state, server_id, &settings)?;
-        let port = (bds::DEFAULT_PORT..)
-            .find(|port| !used.contains(port))
-            .unwrap_or(bds::DEFAULT_PORT);
-        bds::first_settings(&dir, &record.name, port).map_err(report)?;
-    } else if new && record.kind != bds::KIND {
-        let used = ports_of_others(&state, server_id, &settings)?;
-        let port = (properties::DEFAULT_PORT..).find(|port| !used.contains(port));
-        if let Some(port) = port.filter(|port| *port != properties::DEFAULT_PORT) {
-            let map = BTreeMap::from([("server-port".to_string(), port.to_string())]);
-            properties::write_properties(&dir, &map).map_err(report)?;
-        }
+    if new_bedrock || new && record.kind != bds::KIND {
+        first_settings(
+            &state,
+            server_id,
+            &record.kind,
+            &record.name,
+            &dir,
+            &settings,
+        )?;
     }
     with_db(&state, |db| {
         db.mark_installed(server_id, &dir.to_string_lossy(), &done.program, done.java)?;
         db.set_server_version(server_id, &done.version, Some(&done.program), done.java)
     })
+}
+
+/// What a server that starts from nothing needs: above all, a free port.
+fn first_settings(
+    state: &AppState,
+    server_id: i64,
+    kind: &str,
+    name: &str,
+    dir: &Path,
+    settings: &Settings,
+) -> Result<(), String> {
+    let used = ports_of_others(state, server_id, settings)?;
+    if kind == bds::KIND {
+        let port = (bds::DEFAULT_PORT..)
+            .find(|port| !used.contains(port))
+            .unwrap_or(bds::DEFAULT_PORT);
+        return bds::first_settings(dir, name, port).map_err(report);
+    }
+    let port = (properties::DEFAULT_PORT..).find(|port| !used.contains(port));
+    if let Some(port) = port.filter(|port| *port != properties::DEFAULT_PORT) {
+        let map = BTreeMap::from([("server-port".to_string(), port.to_string())]);
+        properties::write_properties(dir, &map).map_err(report)?;
+    }
+    Ok(())
 }
 
 /// Every port that the other servers of this PC use for something.
@@ -666,23 +702,183 @@ async fn change_version(
             })
         }
         Err(err) => {
-            let restore_dir = dir.clone();
-            tauri::async_runtime::spawn_blocking(move || {
-                let half_changed = backups::restore_backup(&restore_dir, &backup.file_name)?;
-                let _ = std::fs::remove_dir_all(half_changed);
-                if !keep_backup {
-                    backups::delete_backup(&restore_dir, &backup.file_name)?;
-                }
-                Ok::<(), fogat_core::CoreError>(())
-            })
-            .await
-            .map_err(report)?
-            .map_err(report)?;
+            undo_with(&dir, backup.file_name, !keep_backup).await?;
             Err(format!(
                 "The version was not changed and the server is as it was: {err}"
             ))
         }
     }
+}
+
+/// Puts back what a failed installation left half done.
+async fn undo_with(dir: &Path, backup: String, then_delete: bool) -> Result<(), String> {
+    let dir = dir.to_path_buf();
+    tauri::async_runtime::spawn_blocking(move || {
+        let half_changed = backups::restore_backup(&dir, &backup)?;
+        let _ = std::fs::remove_dir_all(half_changed);
+        if then_delete {
+            backups::delete_backup(&dir, &backup)?;
+        }
+        Ok::<(), fogat_core::CoreError>(())
+    })
+    .await
+    .map_err(report)?
+    .map_err(report)
+}
+
+/// What happens to the files when the software changes.
+#[derive(Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum OldFiles {
+    /// They stay; a backup is made first.
+    Keep,
+    /// The server starts from nothing, and a locked backup keeps what it had.
+    Clean,
+    /// Nothing is left and there is no backup.
+    Erase,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct NewSoftware {
+    kind: String,
+    version: String,
+    files: OldFiles,
+    /// With `Erase`, also the backups that are not locked.
+    erase_backups: bool,
+    /// The person accepted Minecraft's licence in this same change.
+    accept_eula: bool,
+}
+
+/// Turns a server into one of another software. Until the new one is
+/// installed nothing is lost: if it fails, the server goes back to how it was.
+#[tauri::command]
+async fn change_software(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    server_id: i64,
+    wanted: NewSoftware,
+) -> Result<ServerRecord, String> {
+    require_stopped(&state, server_id)?;
+    let _guard = reserve(&state, server_id)?;
+    let record = record_of(&state, server_id)?;
+    let settings = with_db(&state, |db| db.get_settings())?;
+    let dir = dir_of(&record, &settings);
+    if !record.installed || !dir.is_dir() {
+        return Err("Install the server first.".to_string());
+    }
+    let NewSoftware {
+        kind,
+        version,
+        files,
+        ..
+    } = wanted;
+    if files == OldFiles::Keep && !software::can_share_files(&record.kind, &kind) {
+        return Err(
+            "Java and Bedrock servers cannot share their files: choose to start from nothing."
+                .to_string(),
+        );
+    }
+    if kind == bds::KIND {
+        if let Some(problem) = bds::problem() {
+            return Err(problem.to_string());
+        }
+        if files != OldFiles::Keep && !wanted.accept_eula {
+            return Err(
+                "Accept the Minecraft licence before downloading the Bedrock server.".to_string(),
+            );
+        }
+    }
+    let asked = kind.clone();
+    let known = tauri::async_runtime::spawn_blocking(move || versions_of(&asked))
+        .await
+        .map_err(report)?
+        .map_err(report)?;
+    if !known.contains(&version) {
+        return Err(format!("{kind} has no version {version}."));
+    }
+
+    let backup = if files == OldFiles::Erase {
+        None
+    } else {
+        let progress = progress_for(app.clone(), server_id);
+        let limit = settings.backups_limit_mb;
+        Some(backup_now(&state, server_id, &dir, "software", limit, progress).await?)
+    };
+    if files == OldFiles::Keep {
+        let done = match install_files(&app, &state, server_id, &kind, &version, &dir).await {
+            Ok(done) => done,
+            Err(err) => {
+                if let Some(backup) = backup {
+                    undo_with(&dir, backup.file_name, true).await?;
+                }
+                return Err(not_changed(&err));
+            }
+        };
+        return with_db(&state, |db| {
+            let Installed {
+                version,
+                program,
+                java,
+            } = &done;
+            db.set_software(server_id, &kind, version, program, *java, false)
+        });
+    }
+
+    check_is_server(&state, &dir, &settings)?;
+    let aside = software::set_aside(&dir).map_err(report)?;
+    let installed = async {
+        if wanted.accept_eula {
+            properties::write_eula(&dir, true).map_err(report)?;
+        }
+        let done = install_files(&app, &state, server_id, &kind, &version, &dir).await?;
+        first_settings(&state, server_id, &kind, &record.name, &dir, &settings)?;
+        with_db(&state, |db| {
+            let Installed {
+                version,
+                program,
+                java,
+            } = &done;
+            db.set_software(server_id, &kind, version, program, *java, true)
+        })
+    }
+    .await;
+    let saved = match installed {
+        Ok(saved) => saved,
+        Err(err) => {
+            software::put_back(&dir, &aside).map_err(report)?;
+            if let Some(backup) = backup {
+                if let Err(err) = backups::delete_backup(&dir, &backup.file_name) {
+                    logs::error(&err.to_string());
+                }
+            }
+            return Err(not_changed(&err));
+        }
+    };
+    // It is the only way back: the automatic cleaning must not take it.
+    if let Some(backup) = &backup {
+        backups::lock_backup(&dir, &backup.file_name, true).map_err(report)?;
+    }
+    let erase = files == OldFiles::Erase;
+    tauri::async_runtime::spawn_blocking(move || {
+        std::fs::remove_dir_all(&aside).map_err(|err| {
+            report(format!(
+                "The software was changed, but some old files stayed in {}: {err}",
+                aside.display()
+            ))
+        })?;
+        if erase {
+            software::erase_traces(&dir, wanted.erase_backups).map_err(report)?;
+        }
+        Ok::<(), String>(())
+    })
+    .await
+    .map_err(report)??;
+    Ok(saved)
+}
+
+fn not_changed(err: &str) -> String {
+    format!("The software was not changed and the server is as it was: {err}")
 }
 
 /// Backup with the server on or off, including what Fogat knows about it.
@@ -1008,12 +1204,51 @@ fn preview_startup(
     server_id: i64,
     ram_mb: i64,
     startup: Startup,
-) -> Result<Vec<String>, String> {
+) -> Result<StartupPreview, String> {
     let record = record_of(&state, server_id)?;
     let major = startup.java_major.or(record.java_major).unwrap_or(21);
-    startup
-        .arguments(ram_mb, major, jar_of(&record))
-        .map_err(|err| err.to_string())
+    let preview = || {
+        let arguments = startup.arguments(ram_mb, major, jar_of(&record))?;
+        Ok(StartupPreview {
+            command: format!("java {}", startup::join_arguments(&arguments)),
+            tuning: startup.tuning_text(ram_mb, major)?,
+            arguments,
+        })
+    };
+    preview().map_err(|err: fogat_core::CoreError| err.to_string())
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct StartupPreview {
+    arguments: Vec<String>,
+    /// The same, as it would be written.
+    command: String,
+    /// What a custom optimization starts from.
+    tuning: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct WrittenStartup {
+    ram_mb: i64,
+    startup: Startup,
+}
+
+/// Turns the command the person wrote into the options of the form.
+#[tauri::command]
+fn read_startup_command(
+    state: State<'_, AppState>,
+    server_id: i64,
+    command: String,
+    startup: Startup,
+) -> Result<WrittenStartup, String> {
+    let record = record_of(&state, server_id)?;
+    let major = startup.java_major.or(record.java_major).unwrap_or(21);
+    let (ram_mb, startup) = startup
+        .from_command(&command, major, jar_of(&record))
+        .map_err(|err| err.to_string())?;
+    Ok(WrittenStartup { ram_mb, startup })
 }
 
 /// With the server on, it applies the next time it starts.
@@ -1422,6 +1657,17 @@ fn delete_backup(
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
     backups::delete_backup(&dir, &file_name).map_err(report)
+}
+
+#[tauri::command(async)]
+fn lock_backup(
+    state: State<'_, AppState>,
+    server_id: i64,
+    file_name: String,
+    locked: bool,
+) -> Result<(), String> {
+    let _guard = reserve(&state, server_id)?;
+    backups::lock_backup(&server_dir(&state, server_id)?, &file_name, locked).map_err(report)
 }
 
 /// Without a server, everything a new one could use.
@@ -2079,11 +2325,54 @@ async fn delete_file(
     require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let dir = server_dir(&state, server_id)?;
-    let target = files::resolve_item(&dir, &path).map_err(report)?;
+    files::resolve_item(&dir, &path).map_err(report)?;
     backup_if_needed(&app, &state, server_id, &dir, &path).await?;
-    tauri::async_runtime::spawn_blocking(move || move_to_trash(&target))
+    tauri::async_runtime::spawn_blocking(move || bin::put(&dir, &path).map_err(report))
         .await
         .map_err(report)?
+}
+
+#[tauri::command]
+async fn list_trash(app: AppHandle, server_id: i64) -> Result<Vec<bin::TrashItem>, String> {
+    blocking(app, move |state| {
+        Ok(bin::list(&server_dir(state, server_id)?))
+    })
+    .await
+}
+
+/// Returns where it ended up: its place may be taken.
+#[tauri::command]
+async fn restore_trash(app: AppHandle, server_id: i64, id: String) -> Result<String, String> {
+    blocking(app, move |state| {
+        require_stopped(state, server_id)?;
+        let _guard = reserve(state, server_id)?;
+        bin::restore(&server_dir(state, server_id)?, &id).map_err(report)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn delete_trash(app: AppHandle, server_id: i64, ids: Vec<String>) -> Result<(), String> {
+    blocking(app, move |state| {
+        let _guard = reserve(state, server_id)?;
+        let dir = server_dir(state, server_id)?;
+        ids.iter()
+            .try_for_each(|id| bin::delete(&dir, id))
+            .map_err(report)
+    })
+    .await
+}
+
+/// The text the person copied, for the editor's own menu.
+#[tauri::command(async)]
+fn read_clipboard() -> Result<String, String> {
+    match arboard::Clipboard::new().and_then(|mut clipboard| clipboard.get_text()) {
+        Ok(text) => Ok(text),
+        // Empty, or something that is not text.
+        Err(arboard::Error::ContentNotAvailable) => Ok(String::new()),
+        // Its content never goes to the log, nor does this.
+        Err(_) => Err("Could not read what was copied.".to_string()),
+    }
 }
 
 #[tauri::command]
@@ -2564,6 +2853,7 @@ fn main() {
             rename_server,
             delete_server,
             change_version,
+            change_software,
             open_logs_dir,
             open_link,
             set_whitelist,
@@ -2616,6 +2906,7 @@ fn main() {
             send_console_command,
             get_startup,
             preview_startup,
+            read_startup_command,
             save_startup,
             server_usage,
             list_schedules,
@@ -2635,6 +2926,7 @@ fn main() {
             create_backup,
             restore_backup,
             delete_backup,
+            lock_backup,
             search_content,
             list_content_versions,
             list_worlds,
@@ -2662,6 +2954,10 @@ fn main() {
             create_file,
             rename_file,
             delete_file,
+            list_trash,
+            restore_trash,
+            delete_trash,
+            read_clipboard,
             upload_files,
             list_config_files,
             known_players,

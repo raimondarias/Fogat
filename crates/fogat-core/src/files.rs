@@ -1,7 +1,7 @@
 //! The server's own files, for the file manager. Every path is relative to
 //! the server folder and can never leave it, not even through a link.
 
-use crate::{properties, CoreError};
+use crate::{own, properties, CoreError};
 use serde::Serialize;
 use std::path::{Component, Path, PathBuf};
 use std::time::UNIX_EPOCH;
@@ -10,7 +10,7 @@ use std::time::UNIX_EPOCH;
 const MAX_TEXT_BYTES: u64 = 2 * 1024 * 1024;
 
 /// Fogat's own data: shown elsewhere (backups) or of no use to a person.
-const HIDDEN_AT_ROOT: &[&str] = &["backups", ".fogat-backups", crate::content::STAGING_DIR];
+const HIDDEN_AT_ROOT: &[&str] = &["backups", own::DIR, ".fogat-backups", ".fogat-staging"];
 
 /// Files a running server rewrites from memory: editing them would be lost.
 const OWNED_WHILE_RUNNING: &[&str] = &[
@@ -201,7 +201,7 @@ pub fn write_text(
     // The copy goes to the server's own folder: next to a plugin's settings,
     // the plugin could load it as one more file.
     let flat = relative.replace('/', "_");
-    let copies = server_dir.join(".fogat-backups");
+    let copies = server_dir.join(own::EDITS);
     std::fs::create_dir_all(&copies)
         .map_err(|err| fail("Failed to make the backup copy: {}", err))?;
     let stamp = crate::backups::epoch_now();
@@ -368,6 +368,7 @@ mod tests {
             "backups",
             "Backups/a.zip",
             ".fogat-backups/x",
+            ".fogat/manifest.json",
         ] {
             assert!(resolve(&dir, bad).is_err(), "{bad}");
         }
@@ -391,7 +392,7 @@ mod tests {
         let opened = read_text(&dir, path).unwrap();
         let saved = write_text(&dir, path, "a: 2\n", &opened.revision, true).unwrap();
         assert_eq!(read_text(&dir, path).unwrap(), saved);
-        let copies: Vec<_> = std::fs::read_dir(dir.join(".fogat-backups"))
+        let copies: Vec<_> = std::fs::read_dir(dir.join(own::EDITS))
             .unwrap()
             .flatten()
             .collect();

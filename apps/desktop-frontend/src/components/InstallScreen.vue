@@ -19,6 +19,7 @@ useModal(() => emit('leave'));
 const title = computed(() => {
   const action = pending.value[props.server.id];
   if (action === 'version') return t('install.changing', { name: props.server.name });
+  if (action === 'software') return t('install.software', { name: props.server.name });
   if (action === 'modpack') return t('install.modpack', { name: props.server.name });
   return t('install.installing', { name: props.server.name });
 });
@@ -144,10 +145,6 @@ onBeforeUnmount(() => {
 .leave:hover {
   background: #15171b;
 }
-.leave:focus-visible {
-  outline: 3px solid var(--color-brand);
-  outline-offset: 2px;
-}
 .bar {
   height: 0.5rem;
   overflow: hidden;
@@ -158,7 +155,7 @@ onBeforeUnmount(() => {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--color-brand), var(--color-spark));
+  background: var(--color-brand);
   transition: width 0.2s ease-out;
 }
 .bar-waiting {

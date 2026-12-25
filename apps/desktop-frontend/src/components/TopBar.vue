@@ -127,10 +127,6 @@ const running = computed(() => servers.value.filter((server) => states.value[ser
   background: var(--surface-4);
   color: var(--color-text-primary);
 }
-.bar-button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px var(--brand-shadow);
-}
 .bar-button:disabled {
   cursor: default;
   color: color-mix(in srgb, var(--color-text-default) 35%, transparent);

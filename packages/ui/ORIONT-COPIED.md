@@ -13,7 +13,8 @@ Sin modificaciones; los `LICENSE` y `COPYING.md` de cada paquete se conservan.
 - `src/components/base/inputs/types.ts`
 
 En `ButtonFrame.vue`, `Input.vue` e `InputClearButton.vue` cambian el tamaño de
-los iconos y el margen de los botones.
+los iconos y el margen de los botones. En `ButtonFrame.vue` e `InputFrame.vue`
+el foco es una línea fina en lugar de un anillo.
 
 De `packages/assets` solo se copiaron los iconos SVG que usan estos componentes
 y las pantallas (la lista es la carpeta `packages/assets/icons`), exportados

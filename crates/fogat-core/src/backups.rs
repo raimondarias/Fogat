@@ -5,7 +5,7 @@
 
 use crate::downloads;
 use crate::mcjars::ProgressCallback;
-use crate::CoreError;
+use crate::{own, CoreError};
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::io::{Read, Write};
@@ -23,15 +23,12 @@ const KINDS: &[&str] = &[
     "world",
     "files",
     "restore",
+    "software",
     "auto",
 ];
-const EXCLUDED_DIRS: &[&str] = &[
-    "backups",
-    "logs",
-    "cache",
-    ".fogat-backups",
-    crate::content::STAGING_DIR,
-];
+const EXCLUDED_DIRS: &[&str] = &["backups", "logs", "cache"];
+/// Next to a backup, says that it must not be deleted.
+const LOCK: &str = ".locked";
 /// How many of the ones made before a change are kept.
 const KEPT_BEFORE_CHANGES: usize = 3;
 /// Changes in a row share the backup made before the first one.
@@ -42,7 +39,7 @@ const COMPRESSED: &[&str] = &[
     "xz", "zst", "lz4", "7z", "bz2", "mrpack",
 ];
 /// Folders a restore carries over from the current server instead of losing them.
-const KEPT_ON_RESTORE: &[&str] = &[BACKUPS_DIR, ".fogat-backups"];
+const KEPT_ON_RESTORE: &[&str] = &[BACKUPS_DIR, own::EDITS, own::TRASH];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -51,6 +48,8 @@ pub struct BackupInfo {
     pub kind: String,
     pub size_bytes: u64,
     pub created_at: String,
+    /// Neither the person nor the automatic cleaning can delete it.
+    pub locked: bool,
 }
 
 pub fn backups_dir(server_dir: &Path) -> PathBuf {
@@ -127,7 +126,18 @@ fn collect_files(dir: &Path, base: &Path, out: &mut Vec<PathBuf>) -> Result<(), 
         let ruta = entrada.path();
         let es_raiz = dir == base;
         let nombre = entrada.file_name();
-        if es_raiz && EXCLUDED_DIRS.contains(&nombre.to_string_lossy().as_ref()) {
+        if es_raiz
+            && EXCLUDED_DIRS
+                .iter()
+                .chain(own::OLD_FOLDERS)
+                .any(|name| nombre == *name)
+        {
+            continue;
+        }
+        if own::NOT_IN_BACKUPS
+            .iter()
+            .any(|name| ruta == base.join(name))
+        {
             continue;
         }
         // Held open (and locked on Windows) by a running server; never needed.
@@ -311,6 +321,7 @@ pub fn create_backup_of(
         kind: kind_of(&file_name),
         file_name,
         size_bytes,
+        locked: false,
     })
 }
 
@@ -330,6 +341,7 @@ pub fn list_backups(server_dir: &Path) -> Result<Vec<BackupInfo>, CoreError> {
                 size_bytes: entrada.metadata().map(|m| m.len()).unwrap_or(0),
                 kind: kind_of(&nombre),
                 created_at: created_at_of(&nombre),
+                locked: carpeta.join(format!("{nombre}{LOCK}")).exists(),
                 file_name: nombre,
             });
         }
@@ -340,7 +352,7 @@ pub fn list_backups(server_dir: &Path) -> Result<Vec<BackupInfo>, CoreError> {
 
 /// Deletes the oldest backups Fogat made by itself until the total size fits
 /// the limit, and those made before a change beyond the last few. The person's
-/// own are never deleted, nor is the newest one. A limit of 0 (or negative)
+/// own and the locked ones are never deleted, nor is the newest one. A limit of 0 (or negative)
 /// disables pruning.
 pub fn prune_backups(server_dir: &Path, limit_mb: i64) -> Result<(), CoreError> {
     if limit_mb <= 0 {
@@ -349,10 +361,13 @@ pub fn prune_backups(server_dir: &Path, limit_mb: i64) -> Result<(), CoreError> 
     let limite = (limit_mb as u64).saturating_mul(1024 * 1024);
     let mut backups = list_backups(server_dir)?;
     let mut total: u64 = backups.iter().map(|b| b.size_bytes).sum();
-    let before_a_change = |b: &BackupInfo| b.kind != "manual" && b.kind != "scheduled";
+    let before_a_change = |b: &BackupInfo| !b.locked && b.kind != "manual" && b.kind != "scheduled";
     loop {
         let index = if total > limite {
-            backups.iter().skip(1).rposition(|b| b.kind != "manual")
+            backups
+                .iter()
+                .skip(1)
+                .rposition(|b| !b.locked && b.kind != "manual")
         } else if backups.iter().filter(|b| before_a_change(b)).count() > KEPT_BEFORE_CHANGES {
             backups.iter().skip(1).rposition(before_a_change)
         } else {
@@ -388,8 +403,38 @@ pub fn delete_backup(server_dir: &Path, file_name: &str) -> Result<(), CoreError
             "That backup does not exist: {file_name}"
         )));
     }
+    if lock_of(&ruta).exists() {
+        return Err(CoreError::message(
+            "That backup is locked. Unlock it before deleting it.".to_string(),
+        ));
+    }
     std::fs::remove_file(&ruta)
         .map_err(|err| CoreError::message(format!("Could not delete the backup: {err}")))
+}
+
+fn lock_of(backup: &Path) -> PathBuf {
+    let mut name = backup.as_os_str().to_owned();
+    name.push(LOCK);
+    PathBuf::from(name)
+}
+
+/// A locked backup cannot be deleted until it is unlocked.
+pub fn lock_backup(server_dir: &Path, file_name: &str, locked: bool) -> Result<(), CoreError> {
+    let backup = ruta_segura_de_backup(server_dir, file_name)?;
+    if !backup.is_file() {
+        return Err(CoreError::message(format!(
+            "That backup does not exist: {file_name}"
+        )));
+    }
+    let lock = lock_of(&backup);
+    let done = if locked {
+        std::fs::write(lock, "")
+    } else if lock.exists() {
+        std::fs::remove_file(lock)
+    } else {
+        Ok(())
+    };
+    done.map_err(|err| CoreError::message(format!("Could not lock or unlock the backup: {err}")))
 }
 
 /// Puts `extracted` in place of the server (already moved to `old_dir`) and
@@ -403,6 +448,9 @@ fn swap_in(extracted: &Path, old_dir: &Path, server_dir: &Path) -> std::io::Resu
                 let target = extracted.join(name);
                 if target.exists() {
                     std::fs::remove_dir_all(&target)?;
+                }
+                if let Some(parent) = target.parent() {
+                    std::fs::create_dir_all(parent)?;
                 }
                 std::fs::rename(&source, &target)?;
                 moved.push(name);

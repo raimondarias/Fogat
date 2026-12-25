@@ -16,7 +16,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
     @click="emit('update:modelValue', !modelValue)"
   >
     <span
-      class="relative h-6 w-10 shrink-0 rounded-full transition-colors group-focus-visible:ring-4 group-focus-visible:ring-brand-shadow"
+      class="relative h-6 w-10 shrink-0 rounded-full transition-colors group-focus-visible:outline group-focus-visible:outline-1 group-focus-visible:outline-offset-1 group-focus-visible:outline-brand"
       :class="modelValue ? 'bg-brand' : 'bg-surface-4 shadow-[inset_0_0_0_1px_var(--surface-5)]'"
       aria-hidden="true"
     >

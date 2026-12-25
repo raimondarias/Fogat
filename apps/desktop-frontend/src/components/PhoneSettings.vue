@@ -94,7 +94,7 @@ onUnmounted(() => {
     </Notice>
 
     <section v-if="adding" class="flex flex-wrap items-start gap-6">
-      <div class="w-56 shrink-0">
+      <div class="w-72 shrink-0">
         <QrCode v-if="link && left" :text="link" :label="t('phones.qr')" />
         <div v-else class="flex aspect-square items-center justify-center rounded-2xl bg-surface-3">
           <Button v-if="link" @click="renew">{{ t('phones.renew') }}</Button>

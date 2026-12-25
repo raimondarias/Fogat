@@ -20,7 +20,7 @@ const baseClasses = [
 	// Hovering
 	'[&:not(:disabled):not([aria-disabled=true]):hover]:brightness-[--hover-brightness]',
 	// Accessibility
-	'[&:not(:disabled):not([aria-disabled=true]):focus-visible]:brightness-[--hover-brightness] focus-visible:outline-none [&:not(:disabled):not([aria-disabled=true]):focus-visible]:ring-4 [&:not(:disabled):not([aria-disabled=true]):focus-visible]:ring-brand-shadow',
+	'[&:not(:disabled):not([aria-disabled=true]):focus-visible]:brightness-[--hover-brightness] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-brand',
 	'disabled:cursor-not-allowed disabled:opacity-50',
 	'[&[aria-disabled=true]]:cursor-not-allowed [&[aria-disabled=true]]:opacity-50',
 ].join(' ')

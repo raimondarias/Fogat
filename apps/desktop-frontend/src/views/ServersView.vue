@@ -150,6 +150,7 @@ function playersText(id: number): string {
   outline: none;
 }
 .row-link:focus-visible::after {
-  box-shadow: inset 0 0 0 4px var(--brand-shadow);
+  outline: 1px solid var(--color-brand);
+  outline-offset: -1px;
 }
 </style>

@@ -9,7 +9,7 @@ import { toast } from './feedback';
 export type Status = 'notInstalled' | 'needsEula' | 'stopped' | 'starting' | 'running' | 'stopping' | 'installing';
 
 /** What the person asked for and has not finished yet, per server. */
-type Action = 'install' | 'start' | 'stop' | 'restart' | 'version' | 'modpack';
+type Action = 'install' | 'start' | 'stop' | 'restart' | 'version' | 'software' | 'modpack';
 
 export const servers = ref<ServerRecord[]>([]);
 export const states = ref<Record<number, ServerState>>({});
@@ -70,7 +70,7 @@ export function useServer(id: () => number) {
 export function statusOf(id: number): Status {
   const state = states.value[id];
   const action = pending.value[id];
-  if (action === 'install' || action === 'version' || action === 'modpack') return 'installing';
+  if (action === 'install' || action === 'version' || action === 'software' || action === 'modpack') return 'installing';
   if (!state?.installed) return state?.busy ? 'installing' : 'notInstalled';
   if (state.running) {
     if (action === 'stop' || action === 'restart') return 'stopping';
@@ -154,6 +154,10 @@ export const forceStop = (id: number) => track(id, 'stop', () => api.stopServer(
 export const restart = (id: number) => track(id, 'restart', () => api.restartServer(id));
 export const changeVersion = (id: number, version: string, keepBackup: boolean) =>
   track(id, 'version', () => api.changeVersion(id, version, keepBackup));
+
+export const changeSoftware = async (id: number, wanted: api.NewSoftware) => {
+  if (await track(id, 'software', () => api.changeSoftware(id, wanted))) toast('success', t('software.done'));
+};
 
 export async function copyText(text: string): Promise<void> {
   try {

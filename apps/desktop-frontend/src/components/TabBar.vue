@@ -114,8 +114,4 @@ async function onKeydown(event: KeyboardEvent) {
     transform 0.2s ease-in-out,
     width 0.2s ease-in-out;
 }
-.tab:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px var(--brand-shadow);
-}
 </style>

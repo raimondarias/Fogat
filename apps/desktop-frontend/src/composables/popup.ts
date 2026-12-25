@@ -3,14 +3,24 @@ import { onBeforeUnmount, ref, watch, type Ref } from 'vue';
 const GAP = 8;
 const MARGIN = 8;
 
+/** What the panel opens from: an element, or just a place in the window. */
+export type PopupAnchor = Pick<HTMLElement, 'getBoundingClientRect' | 'contains'>;
+
 /**
  * Places a panel next to its button, above everything else and inside the
  * window: it opens upwards when there is no room below.
  */
 export function usePopup(
-  anchor: Ref<HTMLElement | null>,
+  anchor: Ref<PopupAnchor | null>,
   panel: Ref<HTMLElement | null>,
-  options: { matchWidth?: boolean; alignEnd?: boolean; maxHeight?: number } = {},
+  options: {
+    matchWidth?: boolean;
+    alignEnd?: boolean;
+    maxHeight?: number;
+    gap?: number;
+    /** It closed by itself: a click outside, a scroll or a resize. */
+    onDismiss?: () => void;
+  } = {},
 ) {
   const open = ref(false);
   const style = ref<Record<string, string>>({});
@@ -19,15 +29,16 @@ export function usePopup(
     const from = anchor.value?.getBoundingClientRect();
     if (!from || !panel.value) return;
     const limit = options.maxHeight ?? 300;
+    const gap = options.gap ?? GAP;
     const height = Math.min(panel.value.scrollHeight + 2, limit);
-    const below = window.innerHeight - from.bottom - GAP - MARGIN;
-    const above = from.top - GAP - MARGIN;
+    const below = window.innerHeight - from.bottom - gap - MARGIN;
+    const above = from.top - gap - MARGIN;
     const up = below < height && above > below;
     const width = options.matchWidth ? from.width : panel.value.offsetWidth;
     const left = options.alignEnd ? from.right - width : from.left;
     style.value = {
       left: `${Math.max(MARGIN, Math.min(left, window.innerWidth - width - MARGIN))}px`,
-      ...(up ? { bottom: `${window.innerHeight - from.top + GAP}px` } : { top: `${from.bottom + GAP}px` }),
+      ...(up ? { bottom: `${window.innerHeight - from.top + gap}px` } : { top: `${from.bottom + gap}px` }),
       ...(options.matchWidth ? { width: `${width}px` } : {}),
       maxHeight: `${Math.min(limit, up ? above : below)}px`,
       transformOrigin: `${options.alignEnd ? 'right' : 'center'} ${up ? 'bottom' : 'top'}`,
@@ -36,14 +47,18 @@ export function usePopup(
 
   const inside = (target: EventTarget | null) =>
     target instanceof Node && (anchor.value?.contains(target) || panel.value?.contains(target));
+  function dismiss() {
+    open.value = false;
+    options.onDismiss?.();
+  }
   const onPointer = (event: Event) => {
-    if (!inside(event.target)) open.value = false;
+    if (!inside(event.target)) dismiss();
   };
   // The page moved under it: following the button would look worse than closing.
   const onScroll = (event: Event) => {
-    if (!(event.target instanceof Node && panel.value?.contains(event.target))) open.value = false;
+    if (!(event.target instanceof Node && panel.value?.contains(event.target))) dismiss();
   };
-  const onResize = () => (open.value = false);
+  const onResize = () => dismiss();
 
   function listen(on: boolean) {
     const change = on ? 'addEventListener' : 'removeEventListener';

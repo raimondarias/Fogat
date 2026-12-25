@@ -198,8 +198,4 @@ onUnmounted(() => clearInterval(timer));
   border-color: var(--color-text-tertiary);
   background: var(--surface-4);
 }
-.idea:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 4px var(--brand-shadow);
-}
 </style>

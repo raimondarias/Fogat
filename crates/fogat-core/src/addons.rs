@@ -338,8 +338,9 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("behavior_packs/vanilla")).unwrap();
         std::fs::write(dir.join("bedrock_server"), "").unwrap();
+        std::fs::create_dir_all(dir.join(".fogat")).unwrap();
         std::fs::write(
-            dir.join(".fogat-game-packs.json"),
+            dir.join(".fogat/game-packs.json"),
             r#"{"behavior_packs":["vanilla"],"resource_packs":[]}"#,
         )
         .unwrap();
