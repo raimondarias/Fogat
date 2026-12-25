@@ -1,0 +1,2 @@
+# The same line endings everywhere: scripts and tests read the source code.
+* text=auto eol=lf

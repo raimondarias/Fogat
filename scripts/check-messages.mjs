@@ -17,6 +17,7 @@ const found = new Set();
 for (const dir of ['crates/fogat-core/src', 'crates/fogat-tunnel/src', 'apps/desktop/src-tauri/src']) {
   for (const file of readdirSync(join(root, dir)).filter((name) => name.endsWith('.rs'))) {
     const code = readFileSync(join(root, dir, file), 'utf8')
+      .replaceAll('\r\n', '\n')
       .split('#[cfg(test)]\nmod tests')[0]
       .replace(/^\s*\/\/.*$/gm, '')
       // A quotation mark as a character would open a text that never closes.
