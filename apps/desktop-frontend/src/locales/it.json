@@ -1364,5 +1364,8 @@
   "repair.restartsPlayers": "Il server si riavvia e i giocatori presenti dovranno rientrare.",
   "repair.done": "Riparato. Il server si sta avviando.",
   "repair.update": "Aggiorna {value}",
-  "repair.update.text": "Viene sostituito con la versione adatta al Minecraft di questo server."
+  "repair.update.text": "Viene sostituito con la versione adatta al Minecraft di questo server.",
+  "loading.settings": "Lettura delle impostazioni…",
+  "loading.servers": "Ricerca dei tuoi server…",
+  "loading.ready": "Pronto!"
 }

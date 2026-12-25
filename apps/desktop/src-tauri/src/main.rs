@@ -2781,6 +2781,16 @@ fn main() {
                 sleepers: Sleepers::new(Arc::new(move |id| sleeping::wake(&for_waking, id))),
             });
             closing::setup_menu(app.handle())?;
+            // In case the page never says that it is there.
+            let unseen = app.app_handle().clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_secs(5));
+                if let Some(window) = unseen.get_webview_window("main") {
+                    if !window.is_visible().unwrap_or(false) {
+                        let _ = window.show();
+                    }
+                }
+            });
             let state = app.state::<AppState>();
             let servers = with_db(&state, |db| db.list_servers()).unwrap_or_default();
             if servers.iter().any(|s| tunnel_enabled(&state, s.id)) {
@@ -2791,6 +2801,12 @@ fn main() {
             public::begin(app.handle());
             remote::begin(app.handle());
             Ok(())
+        })
+        // Hidden until there is something to see: it would be a white window.
+        .on_page_load(|webview, payload| {
+            if payload.event() == tauri::webview::PageLoadEvent::Finished {
+                let _ = webview.window().show();
+            }
         })
         .on_window_event(closing::on_window_event)
         .invoke_handler(tauri::generate_handler![

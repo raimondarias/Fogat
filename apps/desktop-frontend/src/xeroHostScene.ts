@@ -32,7 +32,7 @@ const GLYPHS: Record<string, string[]> = {
   t: ['010', '010', '111', '010', '010', '010', '011'],
 };
 
-function write(paint: Paint, text: string, x: number, y: number, color: string): number {
+export function write(paint: Paint, text: string, x: number, y: number, color: string): number {
   for (const letter of text) {
     const rows = GLYPHS[letter] ?? [];
     rows.forEach((row, dy) => [...row].forEach((on, dx) => on === '1' && paint(x + dx, y + dy, 1, 1, color)));
@@ -42,9 +42,9 @@ function write(paint: Paint, text: string, x: number, y: number, color: string):
 }
 
 /** The same number every time for the same place. */
-const chance = (a: number, b: number) => (((a * 73856093) ^ (b * 19349663)) >>> 0) % 100;
+export const chance = (a: number, b: number) => (((a * 73856093) ^ (b * 19349663)) >>> 0) % 100;
 
-function rack(paint: Paint, x: number, frame: number) {
+export function rack(paint: Paint, x: number, frame: number) {
   paint(x, 6, 18, 41, '#0d0f14');
   paint(x + 1, 7, 16, 39, '#1b1e27');
   for (let unit = 0; unit < 7; unit++) {
@@ -61,7 +61,7 @@ function rack(paint: Paint, x: number, frame: number) {
 }
 
 /** Round halo in steps, with a dithered edge like the skies of the others. */
-function glow(paint: Paint, cx: number, cy: number, size: number) {
+export function glow(paint: Paint, cx: number, cy: number, size: number) {
   const rings = [
     [size, '#1d0c12'],
     [size - 5, '#2c0e15'],
@@ -83,7 +83,7 @@ function glow(paint: Paint, cx: number, cy: number, size: number) {
 const ROUND = 96;
 const JOIN = 12;
 
-function mark(paint: Paint, x: number, y: number, step: number) {
+export function mark(paint: Paint, x: number, y: number, step: number) {
   // From far to its place, slower at the end.
   const left = Math.max(0, 1 - step / JOIN);
   const away = Math.round(left * left * 46);

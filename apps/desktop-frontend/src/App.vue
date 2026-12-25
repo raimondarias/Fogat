@@ -15,13 +15,15 @@ import StatusBadge from './components/StatusBadge.vue';
 import Toasts from './components/Toasts.vue';
 import TopBar from './components/TopBar.vue';
 import XeroHostBanner from './components/XeroHostBanner.vue';
+import { calm } from './composables/appearance';
 import { confirm } from './composables/feedback';
 import { modalOpen } from './composables/modal';
 import { openSettings, settingsSection } from './composables/settingsWindow';
 import { TAB_GROUPS, menuLook, menuOf, tabOf } from './composables/serverTabs';
-import { servers, startServerUpdates, states, statusOf } from './composables/servers';
+import { refreshServers, servers, startServerUpdates, states, statusOf } from './composables/servers';
 import { collapsed, watchWindowButtons } from './composables/shell';
 import { t } from './i18n';
+import { finishLoading, loadingAt } from './loading';
 import { softwareIcon } from './softwareIcons';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
@@ -66,7 +68,12 @@ async function onForceExit() {
 }
 
 onMounted(async () => {
+  loadingAt(50, t('loading.settings'));
   await loadSettings();
+  loadingAt(75, t('loading.servers'), calm.value);
+  // The page is shown with its servers in it; a slow disk does not hold it.
+  await Promise.race([refreshServers(), new Promise((resolve) => setTimeout(resolve, 5000))]);
+  void finishLoading(t('loading.ready'), calm.value);
   void startServerUpdates();
   void watchWindowButtons();
   await listen<'stopping' | 'slow'>('app-closing', ({ payload }) => {

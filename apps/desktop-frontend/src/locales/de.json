@@ -1364,5 +1364,8 @@
   "repair.restartsPlayers": "Der Server startet neu und die Spieler müssen erneut beitreten.",
   "repair.done": "Behoben. Der Server startet.",
   "repair.update": "{value} aktualisieren",
-  "repair.update.text": "Wird durch die Version für das Minecraft dieses Servers ersetzt."
+  "repair.update.text": "Wird durch die Version für das Minecraft dieses Servers ersetzt.",
+  "loading.settings": "Einstellungen werden gelesen…",
+  "loading.servers": "Server werden gesucht…",
+  "loading.ready": "Fertig!"
 }

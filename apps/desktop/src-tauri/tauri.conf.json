@@ -20,6 +20,8 @@
         "minWidth": 1000,
         "minHeight": 680,
         "resizable": true,
+        "visible": false,
+        "backgroundColor": "#0b0d18",
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
         "trafficLightPosition": { "x": 18, "y": 24 }

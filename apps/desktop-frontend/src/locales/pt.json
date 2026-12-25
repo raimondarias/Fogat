@@ -1364,5 +1364,8 @@
   "repair.restartsPlayers": "O servidor reinicia e os jogadores que estiverem dentro terão que entrar de novo.",
   "repair.done": "Corrigido. O servidor está iniciando.",
   "repair.update": "Atualizar {value}",
-  "repair.update.text": "É trocado pela versão que serve para o Minecraft deste servidor."
+  "repair.update.text": "É trocado pela versão que serve para o Minecraft deste servidor.",
+  "loading.settings": "Lendo suas configurações…",
+  "loading.servers": "Procurando seus servidores…",
+  "loading.ready": "Pronto!"
 }

@@ -1364,5 +1364,8 @@
   "repair.restartsPlayers": "The server restarts and the players who are in will have to join again.",
   "repair.done": "Fixed. The server is starting.",
   "repair.update": "Update {value}",
-  "repair.update.text": "It is replaced with the version for this server's Minecraft."
+  "repair.update.text": "It is replaced with the version for this server's Minecraft.",
+  "loading.settings": "Reading your settings…",
+  "loading.servers": "Looking for your servers…",
+  "loading.ready": "Ready!"
 }

@@ -1,24 +1,5 @@
-import { createApp } from 'vue';
-import { createRouter, createWebHashHistory } from 'vue-router';
+import { failLoading, loadingAt, startLoading } from './loading';
 
-import App from './App.vue';
-import { watchKeyboard } from './composables/keyboard';
-import CreateServerView from './views/CreateServerView.vue';
-import ImportServerView from './views/ImportServerView.vue';
-import ServerDetailView from './views/ServerDetailView.vue';
-import ServersView from './views/ServersView.vue';
-import './styles.css';
-
-const router = createRouter({
-  history: createWebHashHistory(),
-  routes: [
-    { path: '/', name: 'servers', component: ServersView },
-    { path: '/create', name: 'create', component: CreateServerView },
-    { path: '/import', name: 'import', component: ImportServerView },
-    { path: '/server/:id', name: 'server-detail', component: ServerDetailView },
-    { path: '/:rest(.*)*', redirect: '/' },
-  ],
-});
-
-watchKeyboard();
-createApp(App).use(router).mount('#app');
+startLoading();
+// Apart, so the loading screen moves while the rest is being read.
+import('./app').then(() => loadingAt(45), failLoading);

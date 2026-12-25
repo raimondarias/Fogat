@@ -1364,5 +1364,8 @@
   "repair.restartsPlayers": "Le serveur redémarre et les joueurs présents devront rejoindre à nouveau.",
   "repair.done": "Réparé. Le serveur démarre.",
   "repair.update": "Mettre à jour {value}",
-  "repair.update.text": "Remplacé par la version adaptée au Minecraft de ce serveur."
+  "repair.update.text": "Remplacé par la version adaptée au Minecraft de ce serveur.",
+  "loading.settings": "Lecture de vos réglages…",
+  "loading.servers": "Recherche de vos serveurs…",
+  "loading.ready": "Prêt !"
 }
