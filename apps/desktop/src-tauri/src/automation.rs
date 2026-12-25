@@ -49,11 +49,14 @@ pub fn could_not_start(app: &AppHandle, server_id: i64, error: String) {
 /// Each job has its own thread: a long backup must not delay the rest.
 pub fn begin(app: &AppHandle) {
     every(app, Duration::from_secs(2), |app, state| {
-        let running: Vec<(i64, u32)> = state
+        let running: Vec<(i64, u32, Option<u16>)> = state
             .processes
             .running_ids()
             .into_iter()
-            .filter_map(|id| Some((id, state.processes.process_info(id)?.pid)))
+            .filter_map(|id| {
+                let process = state.processes.process_info(id)?;
+                Some((id, process.pid, process.cores))
+            })
             .collect();
         if let Err(err) = state.usage.sample(&running) {
             logs::error(&err.to_string());

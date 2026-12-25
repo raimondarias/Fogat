@@ -4,7 +4,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import { serverUsage, type ServerUsage, type UsageSample } from '../api';
 import { useServer } from '../composables/servers';
-import { formatSize, formatUptime, locale, t } from '../i18n';
+import { formatSize, formatUptime, locale, t, tn } from '../i18n';
 import Sparkline from './Sparkline.vue';
 
 /** How the running server is doing, at a glance. */
@@ -55,7 +55,7 @@ const charts = computed(() => {
       hint: t('usage.cpuHint'),
       read: (sample: UsageSample) => sample.cpu,
       format: percent,
-      detail: '',
+      detail: usage.value ? tn('usage.cores', usage.value.cores) : '',
       max: 100,
     },
     {
@@ -92,7 +92,7 @@ const charts = computed(() => {
 </script>
 
 <template>
-  <section class="grid grid-cols-[1.45fr_1.75fr_1fr_0.85fr] gap-2.5" :aria-label="t('usage.label')">
+  <section class="grid grid-cols-[1.6fr_1.75fr_1fr_0.8fr] gap-2.5" :aria-label="t('usage.label')">
     <div v-for="chart in charts" :key="chart.id" class="tile" :title="chart.hint">
       <div class="shrink-0">
         <p class="name"><component :is="chart.icon" class="size-icon-sm" aria-hidden="true" /> {{ chart.label }}</p>

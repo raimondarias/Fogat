@@ -2,7 +2,7 @@ import { ref } from 'vue';
 
 export const SETTINGS_GROUPS = [
   { title: 'settings.group.look', sections: ['appearance'] },
-  { title: 'settings.group.servers', sections: ['backups', 'servers', 'java'] },
+  { title: 'settings.group.servers', sections: ['backups', 'servers', 'java', 'addresses'] },
   { title: 'settings.group.account', sections: ['phones', 'account'] },
   { title: 'settings.group.help', sections: ['updates', 'help'] },
 ] as const;

@@ -37,7 +37,7 @@ const GLYPHS: Record<string, string[]> = {
   t: ['010', '010', '111', '010', '010', '010', '011'],
 };
 
-function write(paint: Paint, text: string, x: number, y: number, color: string): number {
+export function write(paint: Paint, text: string, x: number, y: number, color: string): number {
   for (const letter of text) {
     const rows = GLYPHS[letter] ?? [];
     rows.forEach((row, dy) => [...row].forEach((on, dx) => on === '1' && paint(x + dx, y + dy, 1, 1, color)));

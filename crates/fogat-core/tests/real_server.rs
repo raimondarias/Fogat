@@ -109,7 +109,7 @@ fn runs_backs_up_and_restores() {
     let process = pm.process_info(1).expect("running");
     let usage = UsageMonitor::default();
     for _ in 0..3 {
-        usage.sample(&[(1, process.pid)]).expect("sample");
+        usage.sample(&[(1, process.pid, None)]).expect("sample");
         std::thread::sleep(Duration::from_secs(1));
     }
     let samples = usage.history(1, process.pid);

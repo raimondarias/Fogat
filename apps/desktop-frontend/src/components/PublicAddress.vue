@@ -4,9 +4,10 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import * as api from '../api';
 import { confirm } from '../composables/feedback';
+import { DOMAIN, NEAREST, useRegions } from '../composables/publicAddress';
 import { run, useServer } from '../composables/servers';
 import { isBedrock } from '../composables/serverTabs';
-import { openSettings } from '../composables/settingsWindow';
+import { openSettings, settingsSection } from '../composables/settingsWindow';
 import { t, tBackend } from '../i18n';
 import BedrockAddress from './BedrockAddress.vue';
 import CopyField from './CopyField.vue';
@@ -21,10 +22,8 @@ const props = defineProps<{ serverId: number }>();
 const address = defineModel<string | null>('address', { default: null });
 const { record, state } = useServer(() => props.serverId);
 
-const DOMAIN = 'xero.lol';
 /** Where the network waits for Bedrock, whatever port the server has here. */
 const BEDROCK_PORT = 19132;
-const NEAREST = 'nearest';
 
 const status = ref<api.PublicStatus | null>(null);
 const overview = ref<api.PublicOverview | null>(null);
@@ -47,15 +46,7 @@ const free = computed(
       .map((n) => n.name)
       .filter((n) => n !== status.value?.name && !status.value?.used.includes(n)) ?? [],
 );
-const cityOf = (id: string) => overview.value?.regions.find((r) => r.id === id)?.city ?? id;
-const nearest = computed(() => pings.value[0]?.[0] ?? overview.value?.regions[0]?.id ?? '');
-const regionOptions = computed(() => [
-  { value: NEAREST, label: t('public.nearest', { city: cityOf(nearest.value) }) },
-  ...(overview.value?.regions ?? []).map((r) => {
-    const ms = pings.value.find((p) => p[0] === r.id)?.[1];
-    return { value: r.id, label: ms === undefined ? r.city : `${r.city} · ${ms} ms` };
-  }),
-]);
+const { nearest, regionOptions } = useRegions(overview, pings);
 const live = computed(() => {
   if (state.value?.asleep) return t('public.asleep');
   if (!state.value?.running) return t('public.sleeping');
@@ -122,6 +113,8 @@ async function release() {
 
 onMounted(load);
 watch(() => props.serverId, load);
+// What the settings changed is seen on closing them.
+watch(settingsSection, (section) => section === null && load());
 onUnmounted(() => {
   gone = true;
   clearInterval(poll);
@@ -201,5 +194,9 @@ onUnmounted(() => {
         <Button v-if="editing" @click="editing = false">{{ t('common.cancel') }}</Button>
       </div>
     </form>
+
+    <button type="button" class="link-button mt-4" aria-haspopup="dialog" @click="openSettings('addresses')">
+      {{ t('addresses.manage') }}
+    </button>
   </section>
 </template>

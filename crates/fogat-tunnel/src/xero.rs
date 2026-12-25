@@ -297,6 +297,36 @@ impl XeroTunnel {
             .map(|_| ())
     }
 
+    /// Takes a comment about Fogat to who makes it. Without this PC's key: it
+    /// does not say which one it comes from.
+    pub async fn comment(
+        &self,
+        kind: &str,
+        text: &str,
+        version: &str,
+        system: &str,
+        language: &str,
+    ) -> Result<(), TunnelError> {
+        let body = serde_json::json!({
+            "kind": kind, "text": text, "version": version, "system": system, "language": language,
+        });
+        let answer = self
+            .inner
+            .http
+            .post(format!("{}/v1/feedback", self.inner.base))
+            .body(body.to_string())
+            .send()
+            .await
+            .map_err(|_| fail(UNREACHABLE))?;
+        match answer.status().as_u16() {
+            200..=299 => Ok(()),
+            429 => Err(fail("Too many attempts. Wait a while and try again.")),
+            _ => Err(fail(
+                "Fogat's servers could not complete the request. Try again later.",
+            )),
+        }
+    }
+
     pub async fn account(&self, request: AccountRequest) -> Result<AccountReply, TunnelError> {
         use serde_json::json;
         use AccountRequest as R;

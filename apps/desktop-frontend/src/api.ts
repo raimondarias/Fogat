@@ -468,6 +468,8 @@ export interface UsageSample {
 export interface ServerUsage {
   samples: UsageSample[];
   memoryLimitMb: number | null;
+  /** Processors the server may use: 100 % of CPU is all of them. */
+  cores: number;
 }
 
 /** `null` while the server is off. */
@@ -1141,6 +1143,31 @@ export function publicClaim(serverId: number, name: string, region: string): Pro
 
 export function publicRelease(serverId: number): Promise<void> {
   return invoke('public_release', { serverId });
+}
+
+/** The server of this PC that has each name. */
+export function publicNames(): Promise<Record<string, number>> {
+  return invoke('public_names');
+}
+
+export function publicCreate(name: string, region: string): Promise<string> {
+  return invoke('public_create', { name, region });
+}
+
+/** Without a server, the name stays free. */
+export function publicAssign(name: string, serverId: number | null): Promise<void> {
+  return invoke('public_assign', { name, serverId });
+}
+
+export function publicDelete(name: string): Promise<void> {
+  return invoke('public_delete', { name });
+}
+
+export type FeedbackKind = 'bug' | 'idea' | 'other';
+export const FEEDBACK_LEAST = 10;
+export const FEEDBACK_MOST = 1500;
+export function sendFeedback(kind: FeedbackKind, text: string, language: string): Promise<void> {
+  return invoke('send_feedback', { kind, text, language });
 }
 
 export function publicAccount(request: AccountRequest): Promise<AccountReply> {

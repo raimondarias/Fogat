@@ -34,6 +34,7 @@ struct Running {
     /// Someone wants it closed: ending is not a crash.
     asked_to_stop: bool,
     memory_limit_mb: Option<u64>,
+    cores: Option<u16>,
 }
 
 /// How the last start of a server ended.
@@ -49,6 +50,8 @@ pub struct ProcessInfo {
     pub pid: u32,
     pub started_at: i64,
     pub memory_limit_mb: Option<u64>,
+    /// How many cores it was given; none is all of them.
+    pub cores: Option<u16>,
 }
 
 #[derive(Default)]
@@ -164,6 +167,7 @@ impl ProcessManager {
             pid: running.child.id(),
             started_at: running.started_at,
             memory_limit_mb: running.memory_limit_mb,
+            cores: running.cores,
         })
     }
 
@@ -348,6 +352,10 @@ impl ProcessManager {
         let memory_limit_mb = arguments
             .iter()
             .find_map(|a| a.strip_prefix("-Xmx")?.strip_suffix('M')?.parse().ok());
+        let cores = arguments
+            .iter()
+            .rev()
+            .find_map(|a| a.strip_prefix("-XX:ActiveProcessorCount=")?.parse().ok());
         map.insert(
             id,
             Running {
@@ -356,6 +364,7 @@ impl ProcessManager {
                 started_at: crate::backups::epoch_now(),
                 asked_to_stop: false,
                 memory_limit_mb,
+                cores,
             },
         );
         Ok(())

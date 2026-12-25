@@ -170,6 +170,98 @@ pub async fn public_release(state: State<'_, AppState>, server_id: i64) -> Resul
     Ok(())
 }
 
+/// The names that servers of this PC have.
+fn holders(state: &AppState) -> Result<HashMap<String, i64>, String> {
+    let servers = with_db(state, |db| db.list_servers())?;
+    Ok(servers
+        .iter()
+        .filter_map(|s| Some((name_of(state, s.id)?, s.id)))
+        .collect())
+}
+
+/// Which server of this PC has each name.
+#[tauri::command]
+pub async fn public_names(app: AppHandle) -> Result<HashMap<String, i64>, String> {
+    blocking(app, holders).await
+}
+
+/// A new name that no server has yet.
+#[tauri::command]
+pub async fn public_create(
+    state: State<'_, AppState>,
+    name: String,
+    region: String,
+) -> Result<String, String> {
+    state
+        .public
+        .claim(&name, &region, None)
+        .await
+        .map_err(report)
+}
+
+/// Gives a name to another server, or to none. The one that server had is
+/// free, and nothing is lost.
+#[tauri::command]
+pub async fn public_assign(
+    state: State<'_, AppState>,
+    name: String,
+    server_id: Option<i64>,
+) -> Result<(), String> {
+    if let Some(id) = server_id {
+        record_of(&state, id)?;
+        let mine = state.public.overview().await.map_err(report)?.names;
+        if !mine.iter().any(|n| n.name == name) {
+            return Err(
+                "This address no longer belongs to this PC. Choose another one.".to_string(),
+            );
+        }
+    }
+    let before = holders(&state)?.get(&name).copied();
+    if before == server_id {
+        return Ok(());
+    }
+    if let Some(old) = before {
+        forget(&state, old);
+    }
+    // It opens again by itself, now towards the other server.
+    state.public.stop(&name);
+    if let Some(id) = server_id {
+        if let Some(previous) = name_of(&state, id) {
+            state.public.stop(&previous);
+        }
+        with_db(&state, |db| db.set_meta(&key(id), &name))?;
+    }
+    Ok(())
+}
+
+/// Gives the name back: anybody can take it afterwards.
+#[tauri::command]
+pub async fn public_delete(state: State<'_, AppState>, name: String) -> Result<(), String> {
+    state.public.release(&name).await.map_err(report)?;
+    if let Some(id) = holders(&state)?.get(&name) {
+        forget(&state, *id);
+    }
+    Ok(())
+}
+
+/// What somebody says about Fogat. Only this and what is shown next to it.
+#[tauri::command]
+pub async fn send_feedback(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    kind: String,
+    text: String,
+    language: String,
+) -> Result<(), String> {
+    let version = app.package_info().version.to_string();
+    let system = format!("{} {}", std::env::consts::OS, std::env::consts::ARCH);
+    state
+        .public
+        .comment(&kind, &text, &version, &system, &language)
+        .await
+        .map_err(report)
+}
+
 #[tauri::command]
 pub async fn public_account(
     state: State<'_, AppState>,

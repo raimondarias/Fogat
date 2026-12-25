@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArchiveIcon, CoffeeIcon, DownloadIcon, FolderIcon, FolderOpenIcon, InfoIcon, PaletteIcon, UsersIcon } from '@orbiont/assets';
+import { ArchiveIcon, CoffeeIcon, DownloadIcon, FolderIcon, FolderOpenIcon, GlobeIcon, InfoIcon, PaletteIcon, UsersIcon } from '@orbiont/assets';
 import { getVersion } from '@tauri-apps/api/app';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { open } from '@tauri-apps/plugin-dialog';
@@ -25,6 +25,7 @@ import { t, tBackend, tn } from '../i18n';
 import { LANGUAGES } from '../languages';
 import PhoneIcon from '../assets/phone.svg';
 import AccountSettings from './AccountSettings.vue';
+import AddressSettings from './AddressSettings.vue';
 import AppearanceSettings from './AppearanceSettings.vue';
 import ModalWindow from './ModalWindow.vue';
 import NumberChoice from './NumberChoice.vue';
@@ -40,6 +41,7 @@ const icons = {
   backups: ArchiveIcon,
   servers: FolderIcon,
   java: CoffeeIcon,
+  addresses: GlobeIcon,
   phones: PhoneIcon,
   account: UsersIcon,
   updates: DownloadIcon,
@@ -292,6 +294,8 @@ onUnmounted(() => unlisten?.());
             </li>
           </ul>
         </section>
+
+        <AddressSettings v-else-if="settingsSection === 'addresses'" />
 
         <PhoneSettings v-else-if="settingsSection === 'phones'" />
 

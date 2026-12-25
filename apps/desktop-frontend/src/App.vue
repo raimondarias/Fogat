@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { listen } from '@tauri-apps/api/event';
-import { BoxImportIcon, DownloadIcon, PlusIcon, ServerStackIcon, SettingsIcon, SpinnerIcon } from '@orbiont/assets';
+import { BoxImportIcon, DownloadIcon, MessageIcon, PlusIcon, ServerStackIcon, SettingsIcon, SpinnerIcon } from '@orbiont/assets';
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink, RouterView, useRoute } from 'vue-router';
 
 import { errorMessage, forceExit, getSettings } from './api';
 import { applySettings, rememberedLocale } from './applySettings';
+import BuilderScene from './components/BuilderScene.vue';
 import ConfirmDialog from './components/ConfirmDialog.vue';
+import FeedbackWindow from './components/FeedbackWindow.vue';
 import Notice from './components/Notice.vue';
 import PhoneAsking from './components/PhoneAsking.vue';
 import ServerSwitcher from './components/ServerSwitcher.vue';
@@ -44,6 +46,7 @@ const mainLinks = [
 ] as const;
 
 const ready = ref(false);
+const feedbackOpen = ref(false);
 const settingsError = ref('');
 const closing = ref<'stopping' | 'slow' | null>(null);
 
@@ -94,7 +97,7 @@ onMounted(async () => {
         <Transition name="menu" mode="out-in">
           <nav v-if="openServer" key="server" class="flex min-h-0 flex-1 flex-col" :aria-label="openServer.name">
             <ServerSwitcher :server="openServer" :compact="collapsed" class="mb-1 mt-2 short:mt-0" />
-            <div v-if="states[openServer.id]?.installed" class="min-h-0 flex-1 overflow-y-auto">
+            <div v-if="states[openServer.id]?.installed" class="min-h-0 overflow-y-auto">
               <section
                 v-for="group in TAB_GROUPS"
                 :key="group.id"
@@ -121,6 +124,7 @@ onMounted(async () => {
                 </ul>
               </section>
             </div>
+            <BuilderScene v-if="!collapsed" />
           </nav>
           <nav v-else key="main" class="flex min-h-0 flex-1 flex-col pt-2" :aria-label="t('nav.label')">
             <ul class="m-0 flex list-none flex-col gap-1 p-0">
@@ -156,10 +160,19 @@ onMounted(async () => {
             <DownloadIcon class="size-icon shrink-0 text-brand" aria-hidden="true" />
             <span :class="collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'">{{ t('updates.available', { version: newVersion.version }) }}</span>
           </button>
-          <button type="button" class="nav-link" aria-haspopup="dialog" :title="collapsed ? t('nav.settings') : undefined" @click="openSettings()">
-            <SettingsIcon class="size-icon shrink-0" aria-hidden="true" />
-            <span :class="collapsed ? 'sr-only' : ''">{{ t('nav.settings') }}</span>
-          </button>
+          <!-- Folded, the two are one above the other. -->
+          <div class="flex gap-1" :class="collapsed ? 'flex-col' : ''">
+            <button v-if="collapsed" type="button" class="nav-link" aria-haspopup="dialog" :title="t('feedback.title')" :aria-label="t('feedback.title')" @click="feedbackOpen = true">
+              <MessageIcon class="size-icon shrink-0" aria-hidden="true" />
+            </button>
+            <button type="button" class="nav-link min-w-0" :class="collapsed ? '' : 'flex-1'" aria-haspopup="dialog" :title="collapsed ? t('nav.settings') : undefined" @click="openSettings()">
+              <SettingsIcon class="size-icon shrink-0" aria-hidden="true" />
+              <span :class="collapsed ? 'sr-only' : ''">{{ t('nav.settings') }}</span>
+            </button>
+            <button v-if="!collapsed" type="button" class="nav-link !w-auto aspect-square shrink-0 justify-center !px-0" aria-haspopup="dialog" :title="t('feedback.title')" :aria-label="t('feedback.title')" @click="feedbackOpen = true">
+              <MessageIcon class="size-icon shrink-0" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -206,6 +219,7 @@ onMounted(async () => {
   </div>
 
   <SettingsWindow v-if="settingsSection" />
+  <FeedbackWindow v-if="feedbackOpen" @close="feedbackOpen = false" />
   <PhoneAsking />
   <Toasts />
   <ConfirmDialog />

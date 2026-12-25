@@ -14,7 +14,7 @@ const SAMPLES: usize = 120;
 pub struct UsageSample {
     /// Seconds since 1970.
     pub at: i64,
-    /// Share of the whole computer, from 0 to 100.
+    /// Share of the cores the server was given, from 0 to 100.
     pub cpu: f32,
     pub memory_mb: u64,
 }
@@ -44,8 +44,9 @@ impl Default for UsageMonitor {
 }
 
 impl UsageMonitor {
-    /// Measures the servers given as (id, process). Does nothing without any.
-    pub fn sample(&self, servers: &[(i64, u32)]) -> Result<(), CoreError> {
+    /// Measures the servers given as (id, process, cores it may use). Does
+    /// nothing without any.
+    pub fn sample(&self, servers: &[(i64, u32, Option<u16>)]) -> Result<(), CoreError> {
         if servers.is_empty() {
             return Ok(());
         }
@@ -67,7 +68,7 @@ impl UsageMonitor {
             .iter()
             .filter_map(|(pid, p)| p.parent().map(|parent| (pid.as_u32(), parent.as_u32())))
             .collect();
-        for &(id, root) in servers {
+        for &(id, root, given) in servers {
             // Forge and NeoForge run the game in a second Java.
             let family = family_of(root, &parents);
             let (mut cpu, mut memory) = (0.0, 0);
@@ -88,7 +89,7 @@ impl UsageMonitor {
             };
             entry.1.push_back(UsageSample {
                 at: crate::backups::epoch_now(),
-                cpu: (cpu / self.cores).clamp(0.0, 100.0),
+                cpu: share(cpu, given, self.cores),
                 memory_mb: memory / 1024 / 1024,
             });
             if entry.1.len() > SAMPLES {
@@ -112,6 +113,13 @@ impl UsageMonitor {
             })
             .unwrap_or_default()
     }
+}
+
+/// `used` is 100 for each core kept busy. Java treats its cores as a guide, so
+/// it can go over them for a moment.
+fn share(used: f32, given: Option<u16>, all: f32) -> f32 {
+    let cores = given.map_or(all, |cores| f32::from(cores).clamp(1.0, all.max(1.0)));
+    (used / cores).clamp(0.0, 100.0)
 }
 
 fn family_of(root: u32, parents: &[(u32, u32)]) -> HashSet<u32> {
@@ -140,11 +148,20 @@ mod tests {
     }
 
     #[test]
+    fn full_is_the_cores_it_was_given() {
+        assert_eq!(share(200.0, Some(2), 8.0), 100.0);
+        assert_eq!(share(100.0, Some(2), 8.0), 50.0);
+        assert_eq!(share(200.0, None, 8.0), 25.0);
+        assert_eq!(share(230.0, Some(2), 8.0), 100.0, "a little over");
+        assert_eq!(share(400.0, Some(16), 8.0), 50.0, "more than there are");
+    }
+
+    #[test]
     fn measures_a_real_process() {
         let monitor = UsageMonitor::default();
         let me = std::process::id();
         for _ in 0..3 {
-            monitor.sample(&[(1, me)]).unwrap();
+            monitor.sample(&[(1, me, None)]).unwrap();
         }
         let samples = monitor.history(1, me);
         assert_eq!(samples.len(), 2, "the first reading is not one");

@@ -1266,6 +1266,8 @@ fn save_startup(
 struct ServerUsage {
     samples: Vec<UsageSample>,
     memory_limit_mb: Option<u64>,
+    /// The cores that are 100 % of its processor.
+    cores: usize,
 }
 
 #[tauri::command]
@@ -1274,6 +1276,10 @@ fn server_usage(state: State<'_, AppState>, server_id: i64) -> Option<ServerUsag
     Some(ServerUsage {
         samples: state.usage.history(server_id, process.pid),
         memory_limit_mb: process.memory_limit_mb,
+        cores: process.cores.map_or_else(
+            || std::thread::available_parallelism().map_or(1, |n| n.get()),
+            usize::from,
+        ),
     })
 }
 
@@ -2861,6 +2867,11 @@ fn main() {
             public::public_measure,
             public::public_claim,
             public::public_release,
+            public::public_names,
+            public::public_create,
+            public::public_assign,
+            public::public_delete,
+            public::send_feedback,
             public::public_account,
             public::public_discord,
             public::public_discord_cancel,
