@@ -389,5 +389,9 @@
   "A server has a task in progress. Wait for it to finish and update.": "Un server ha un'attività in corso. Attendi che finisca e aggiorna.",
   "A server has not finished stopping. Stop it and update again.": "Un server non ha finito di fermarsi. Fermalo e aggiorna di nuovo.",
   "Could not install the update. Download it from the Fogat page.": "Impossibile installare l'aggiornamento. Scaricalo dalla pagina di Fogat.",
-  "The keys saved in this system could not be read.": "Impossibile leggere le chiavi salvate in questo sistema."
+  "The keys saved in this system could not be read.": "Impossibile leggere le chiavi salvate in questo sistema.",
+  "This file can only be changed on the PC.": "Questo file si può modificare solo sul PC.",
+  "This file can only be opened on the PC.": "Questo file si può aprire solo sul PC.",
+  "Use only letters without accents, numbers and symbols in the name.": "Usa solo lettere senza accenti, numeri e simboli nel nome.",
+  "This server is already installed.": "Questo server è già installato."
 }

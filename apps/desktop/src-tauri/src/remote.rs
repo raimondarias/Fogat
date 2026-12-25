@@ -2,6 +2,7 @@
 //! were already checked, for every message, by `fogat-remote`.
 
 use super::*;
+use fogat_core::reach;
 use fogat_core::remote::Deed;
 use fogat_remote::messages::{
     is_secret, Down, Kind, Notice, NoticeKind, PlayerDeed, Power, Request, Role, Rule, Start,
@@ -23,12 +24,24 @@ const VERSIONS: usize = 40;
 const LOW_ROUNDS: u32 = 3;
 const MEMORY_ROUND: Duration = Duration::from_secs(20);
 const MEMORY_REST: i64 = 3600;
+/// New servers that phones can have installing at once.
+const MOST_NEW: usize = 2;
 
 pub struct Phones {
     remote: Remote,
     /// Console lines not sent yet, by server.
     lines: Mutex<HashMap<i64, Vec<Value>>>,
     error: Mutex<Option<String>>,
+    /// How the installation of each server is going, or why it stopped.
+    steps: Mutex<HashMap<i64, Step>>,
+    /// Servers being installed because a phone asked.
+    creating: Mutex<HashSet<i64>>,
+}
+
+#[derive(Clone)]
+enum Step {
+    Doing(String),
+    Failed(String),
 }
 
 struct PhoneHost(AppHandle);
@@ -87,6 +100,8 @@ pub fn begin(app: &AppHandle) {
         remote: remote.clone(),
         lines: Mutex::default(),
         error: Mutex::default(),
+        steps: Mutex::default(),
+        creating: Mutex::default(),
     });
     let handle = app.clone();
     std::thread::spawn(move || {
@@ -138,7 +153,7 @@ async fn send_changes(app: AppHandle, remote: Remote) {
         if round % 4 != 0 || !remote.is_watched() {
             continue;
         }
-        if let Ok(servers) = blocking(app.clone(), summaries).await {
+        if let Ok(servers) = overview(&app).await {
             if servers != last {
                 last = servers.clone();
                 remote.tell_all(&Down::Servers { servers });
@@ -169,7 +184,43 @@ fn short(line: &ConsoleLine) -> Value {
     json!({ "seq": line.seq, "run": line.run, "text": text })
 }
 
-fn summaries(state: &AppState) -> Result<Value, String> {
+/// What the PC is downloading for a server, for the phones too.
+pub fn on_progress(app: &AppHandle, server_id: i64, message: &str) {
+    set_step(app, server_id, Some(Step::Doing(message.to_string())));
+}
+
+fn set_step(app: &AppHandle, server_id: i64, step: Option<Step>) {
+    let Some(phones) = app.try_state::<Phones>() else {
+        return;
+    };
+    if let Ok(mut steps) = phones.steps.lock() {
+        match step {
+            Some(step) => steps.insert(server_id, step),
+            None => steps.remove(&server_id),
+        };
+    };
+}
+
+async fn overview(app: &AppHandle) -> Result<Value, String> {
+    let steps = app
+        .try_state::<Phones>()
+        .and_then(|phones| Some(phones.steps.lock().ok()?.clone()))
+        .unwrap_or_default();
+    let creating = app
+        .try_state::<Phones>()
+        .and_then(|phones| Some(phones.creating.lock().ok()?.clone()))
+        .unwrap_or_default();
+    blocking(app.clone(), move |state| {
+        summaries(state, &steps, &creating)
+    })
+    .await
+}
+
+fn summaries(
+    state: &AppState,
+    steps: &HashMap<i64, Step>,
+    creating: &HashSet<i64>,
+) -> Result<Value, String> {
     let settings = with_db(state, |db| db.get_settings())?;
     let servers = with_db(state, |db| db.list_servers())?;
     let all: Vec<Value> = servers
@@ -180,6 +231,13 @@ fn summaries(state: &AppState) -> Result<Value, String> {
             let usage = process
                 .as_ref()
                 .and_then(|p| state.usage.history(record.id, p.pid).pop());
+            let busy = s.busy || creating.contains(&record.id);
+            // Old ones stay here until the next installation.
+            let (progress, problem) = match steps.get(&record.id) {
+                Some(Step::Doing(text)) if busy => (Some(text), None),
+                Some(Step::Failed(text)) if !busy && !s.live.running => (None, Some(text)),
+                _ => (None, None),
+            };
             json!({
                 "id": record.id,
                 "name": record.name,
@@ -189,7 +247,9 @@ fn summaries(state: &AppState) -> Result<Value, String> {
                 "eula": s.eula == Some(true),
                 "running": s.live.running,
                 "ready": s.live.ready,
-                "busy": s.busy,
+                "busy": busy,
+                "progress": progress,
+                "problem": problem,
                 "players": s.live.players,
                 "maxPlayers": s.max_players,
                 "startedAt": s.live.started_at,
@@ -307,6 +367,50 @@ fn describe(request: &Request) -> Option<(i64, String, String)> {
             "removeContent".to_string(),
             format!("{world}: {file}"),
         ),
+        Request::WriteFile { server, path, .. } => (server, "writeFile".to_string(), path.clone()),
+        Request::CreateFile {
+            server,
+            folder,
+            name,
+            ..
+        } => (
+            server,
+            "createFile".to_string(),
+            format!("{folder}/{name}")
+                .trim_start_matches('/')
+                .to_string(),
+        ),
+        Request::RenameFile { server, path, name } => {
+            (server, "renameFile".to_string(), format!("{path} → {name}"))
+        }
+        Request::DeleteFile { server, path } => (server, "deleteFile".to_string(), path.clone()),
+        Request::TakeItem {
+            server, name, item, ..
+        } => (server, "takeItem".to_string(), format!("{name}: {item}")),
+        // It has no number yet.
+        Request::CreateServer {
+            name,
+            kind,
+            version,
+            eula,
+            ..
+        } => {
+            let action = if *eula {
+                "createServerEula"
+            } else {
+                "createServer"
+            };
+            (&0, action.to_string(), format!("{name} ({kind} {version})"))
+        }
+        Request::InstallServer { server, eula } => {
+            let action = if *eula {
+                "installServerEula"
+            } else {
+                "installServer"
+            };
+            (server, action.to_string(), String::new())
+        }
+        Request::AcceptEula { server } => (server, "acceptEula".to_string(), String::new()),
         _ => return None,
     };
     let detail = detail
@@ -372,7 +476,7 @@ async fn act(app: &AppHandle, who: Device, request: Request) -> Result<Value, St
     let state = app.state::<AppState>();
     let done = |()| Value::Bool(true);
     match request {
-        Request::Servers => blocking(app.clone(), summaries).await,
+        Request::Servers => overview(app).await,
         Request::Usage { server } => {
             let process = state.processes.process_info(server);
             let samples = process.map(|p| state.usage.history(server, p.pid));
@@ -405,7 +509,10 @@ async fn act(app: &AppHandle, who: Device, request: Request) -> Result<Value, St
         }
         Request::LeaveConsole => Ok(Value::Null),
         Request::Power { server, action } => match action {
-            Power::Start => start_server(app.clone(), state, server).await.map(done),
+            Power::Start => {
+                set_step(app, server, None);
+                start_server(app.clone(), state, server).await.map(done)
+            }
             Power::Restart => restart_server(app.clone(), state, server).await.map(done),
             Power::Stop => Ok(json!(stop_server(state, server, false).await?)),
             Power::Kill => Ok(json!(stop_server(state, server, true).await?)),
@@ -592,11 +699,223 @@ async fn act(app: &AppHandle, who: Device, request: Request) -> Result<Value, St
             world,
             file,
         } => remove_datapack(state, server, world, file).await.map(done),
+        Request::Files { server, folder } => {
+            on_files(app, server, move |_, dir| reach::list(dir, &folder))
+                .await
+                .map(|all| json!(all))
+        }
+        Request::ReadFile { server, path } => {
+            let (file, editable) =
+                on_files(app, server, move |_, dir| reach::read(dir, &path)).await?;
+            Ok(json!({ "text": file.text, "revision": file.revision, "editable": editable }))
+        }
+        Request::WriteFile {
+            server,
+            path,
+            text,
+            revision,
+        } => on_state(app, move |state| {
+            let _guard = reserve(&state, server)?;
+            let running = state.processes.is_running(server);
+            let dir = server_dir(&state, server)?;
+            reach::write(&dir, &path, &text, &revision, running).map_err(report)
+        })
+        .await
+        .map(Value::from),
+        Request::CreateFile {
+            server,
+            folder,
+            name,
+            is_folder,
+        } => on_state(app, move |state| {
+            let _guard = reserve(&state, server)?;
+            let dir = server_dir(&state, server)?;
+            reach::create(&dir, &folder, &name, is_folder).map_err(report)
+        })
+        .await
+        .map(done),
+        Request::RenameFile { server, path, name } => on_state(app, move |state| {
+            require_stopped(&state, server)?;
+            let _guard = reserve(&state, server)?;
+            reach::rename(&server_dir(&state, server)?, &path, &name).map_err(report)
+        })
+        .await
+        .map(done),
+        Request::DeleteFile { server, path } => on_state(app, move |state| {
+            require_stopped(&state, server)?;
+            let _guard = reserve(&state, server)?;
+            reach::remove(&server_dir(&state, server)?, &path).map_err(report)
+        })
+        .await
+        .map(done),
+        Request::Inventory { server, name } => {
+            on_state(app, move |state| {
+                let Some(uuid) = uuid_of(&state, server, &name)? else {
+                    return Ok(Value::Null);
+                };
+                Ok(json!(people::state_of(&state, server, &name, &uuid)?))
+            })
+            .await
+        }
+        Request::Looks {
+            server,
+            items,
+            enchantments,
+        } => Ok(json!(
+            people::item_looks(app.clone(), server, items, enchantments).await?
+        )),
+        Request::TakeItem {
+            server,
+            name,
+            place,
+            slot,
+            item,
+        } => {
+            on_state(app, move |state| {
+                let uuid = uuid_of(&state, server, &name)?
+                    .ok_or_else(|| "That player ID is not valid.".to_string())?;
+                let seen = people::Place {
+                    place: &place,
+                    slot,
+                    item: &item,
+                };
+                let by = Some(who.name.as_str());
+                let after = people::take_item(&state, server, &name, &uuid, &seen, by)?;
+                Ok(json!(after))
+            })
+            .await
+        }
+        Request::Creating => {
+            let pc = memory_info();
+            Ok(json!({
+                "kinds": fogat_core::SERVER_KINDS,
+                "bedrockProblem": bds::problem(),
+                "totalMb": pc.as_ref().map(|pc| pc.total_mb),
+                "suggestedMb": pc.map(|pc| pc.suggested_mb),
+            }))
+        }
+        Request::GameVersions { kind } => Ok(json!(list_versions(state, kind).await?)),
+        Request::CreateServer {
+            name,
+            kind,
+            version,
+            ram_mb,
+            eula,
+        } => {
+            let new = NewServer {
+                name,
+                kind,
+                version,
+                ram_mb,
+            };
+            let id = create_from_phone(app, new, eula).await?;
+            Ok(json!(id))
+        }
+        Request::InstallServer { server, eula } => {
+            let record = record_of(&state, server)?;
+            if record.installed {
+                return Err("This server is already installed.".to_string());
+            }
+            begin_install(app, &record, eula).await.map(done)
+        }
+        Request::AcceptEula { server } => on_state(app, move |state| accept_eula(state, server))
+            .await
+            .map(done),
         Request::Notices { to } => {
             set_notices(app, &state, who.id, to)?;
             Ok(Value::Bool(true))
         }
     }
+}
+
+async fn on_files<T: Send + 'static>(
+    app: &AppHandle,
+    server: i64,
+    work: impl FnOnce(&AppState, &Path) -> Result<T, fogat_core::CoreError> + Send + 'static,
+) -> Result<T, String> {
+    on_state(app, move |state| {
+        let dir = server_dir(&state, server)?;
+        work(&state, &dir).map_err(report)
+    })
+    .await
+}
+
+/// Found here by the name: it ends up in the name of a file.
+fn uuid_of(state: &AppState, server: i64, name: &str) -> Result<Option<String>, String> {
+    let dir = server_dir(state, server)?;
+    if bds::is_bedrock(&dir) {
+        return Err("Bedrock servers do not let anyone read what each player carries.".to_string());
+    }
+    let online = state.processes.status(server).players;
+    Ok(players::known_players(&dir, &online)
+        .into_iter()
+        .find(|player| player.name.eq_ignore_ascii_case(name))
+        .and_then(|player| player.uuid))
+}
+
+async fn create_from_phone(app: &AppHandle, new: NewServer, eula: bool) -> Result<i64, String> {
+    if new.kind == bds::KIND {
+        if let Some(problem) = bds::problem() {
+            return Err(problem.to_string());
+        }
+        if !eula {
+            return Err(
+                "Accept the Minecraft licence before downloading the Bedrock server.".to_string(),
+            );
+        }
+    }
+    has_room(app)?;
+    let record = on_state(app, move |state| create_server(state, new)).await?;
+    begin_install(app, &record, eula).await?;
+    Ok(record.id)
+}
+
+fn has_room(app: &AppHandle) -> Result<(), String> {
+    let phones = app.state::<Phones>();
+    let creating = phones.creating.lock();
+    if creating.is_ok_and(|all| all.len() < MOST_NEW) {
+        Ok(())
+    } else {
+        Err("Wait for the previous actions to finish.".to_string())
+    }
+}
+
+/// Goes on by itself: it takes minutes, and the phone may leave. With the
+/// licence accepted it also starts, like one created on the PC.
+async fn begin_install(app: &AppHandle, record: &ServerRecord, eula: bool) -> Result<(), String> {
+    has_room(app)?;
+    let id = record.id;
+    let new = app
+        .state::<Phones>()
+        .creating
+        .lock()
+        .is_ok_and(|mut all| all.insert(id));
+    if !new {
+        return Err(
+            "Another task is still running on this server. Wait for it to finish.".to_string(),
+        );
+    }
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        set_step(&app, id, None);
+        let result = install_and_start(&app, id, eula).await;
+        set_step(&app, id, result.err().map(Step::Failed));
+        if let Ok(mut all) = app.state::<Phones>().creating.lock() {
+            all.remove(&id);
+        }
+    });
+    Ok(())
+}
+
+async fn install_and_start(app: &AppHandle, id: i64, eula: bool) -> Result<(), String> {
+    if eula {
+        on_state(app, move |state| accept_eula(state, id)).await?;
+    }
+    install_server(app.clone(), app.state(), id).await?;
+    if eula {
+        start_server(app.clone(), app.state(), id).await?;
+    }
+    Ok(())
 }
 
 fn kind_of(kind: Kind) -> ContentKind {

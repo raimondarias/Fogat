@@ -6,8 +6,11 @@ use std::collections::BTreeMap;
 
 /// How much this PC lets a phone do, so that a newer app hides what an older
 /// Fogat does not know: 1 adds properties, game rules, startup and tasks; 2,
-/// plugins, mods, worlds and datapacks.
-pub const FEATURES: u32 = 2;
+/// plugins, mods, worlds and datapacks; 3, files, what players carry and new
+/// servers.
+pub const FEATURES: u32 = 3;
+/// The longest text of a file, in bytes.
+const LONGEST_FILE: usize = 128 * 1024;
 
 /// What a phone may do. Each one includes the ones before.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -95,7 +98,12 @@ pub struct Start {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "do", rename_all = "camelCase", deny_unknown_fields)]
+#[serde(
+    tag = "do",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
 pub enum Request {
     /// Everything about the servers. Later changes arrive on their own.
     Servers,
@@ -251,6 +259,78 @@ pub enum Request {
         world: String,
         file: String,
     },
+    Files {
+        server: i64,
+        /// From the server folder, which is an empty text.
+        folder: String,
+    },
+    ReadFile {
+        server: i64,
+        path: String,
+    },
+    /// Only settings: see `reach` in `fogat-core`.
+    WriteFile {
+        server: i64,
+        path: String,
+        text: String,
+        /// The one it had when it was opened.
+        revision: String,
+    },
+    CreateFile {
+        server: i64,
+        folder: String,
+        name: String,
+        is_folder: bool,
+    },
+    RenameFile {
+        server: i64,
+        path: String,
+        name: String,
+    },
+    DeleteFile {
+        server: i64,
+        path: String,
+    },
+    /// How a player is and what they carry.
+    Inventory {
+        server: i64,
+        name: String,
+    },
+    /// Names and pictures of items. The first time the PC downloads them.
+    Looks {
+        server: i64,
+        items: Vec<String>,
+        enchantments: Vec<String>,
+    },
+    TakeItem {
+        server: i64,
+        name: String,
+        place: String,
+        slot: i64,
+        /// What the person saw there.
+        item: String,
+    },
+    /// What this PC can create.
+    Creating,
+    GameVersions {
+        kind: String,
+    },
+    CreateServer {
+        name: String,
+        kind: String,
+        version: String,
+        ram_mb: i64,
+        /// Whether the person has just accepted Minecraft's licence.
+        eula: bool,
+    },
+    /// Continues with one that could not be installed.
+    InstallServer {
+        server: i64,
+        eula: bool,
+    },
+    AcceptEula {
+        server: i64,
+    },
     /// Notices with the app closed.
     Notices {
         to: Option<Subscription>,
@@ -268,7 +348,10 @@ impl Request {
             | Self::Backups { .. }
             | Self::LeaveConsole
             | Self::Notices { .. } => View,
-            Self::Console { .. } | Self::Whitelist { .. } => Moderate,
+            Self::Console { .. }
+            | Self::Whitelist { .. }
+            | Self::Inventory { .. }
+            | Self::Looks { .. } => Moderate,
             Self::Power { action, .. } => match action {
                 Power::Start | Power::Stop | Power::Restart => Moderate,
                 Power::Kill => Admin,
@@ -305,7 +388,19 @@ impl Request {
             | Self::DeleteWorld { .. }
             | Self::Datapacks { .. }
             | Self::InstallDatapack { .. }
-            | Self::RemoveDatapack { .. } => Admin,
+            | Self::RemoveDatapack { .. }
+            | Self::Files { .. }
+            | Self::ReadFile { .. }
+            | Self::WriteFile { .. }
+            | Self::CreateFile { .. }
+            | Self::RenameFile { .. }
+            | Self::DeleteFile { .. }
+            | Self::TakeItem { .. }
+            | Self::Creating
+            | Self::GameVersions { .. }
+            | Self::CreateServer { .. }
+            | Self::InstallServer { .. }
+            | Self::AcceptEula { .. } => Admin,
         }
     }
 
@@ -367,6 +462,47 @@ impl Request {
             } => is_name(world) && is_id(project) && is_id(version),
             Self::RemoveDatapack { world, file, .. } => is_name(world) && is_name(file),
             Self::SaveTask { plan, .. } => plan.to_string().len() <= 4000,
+            Self::Files { folder, .. } => folder.is_empty() || is_path(folder),
+            Self::ReadFile { path, .. } | Self::DeleteFile { path, .. } => is_path(path),
+            Self::WriteFile {
+                path,
+                text,
+                revision,
+                ..
+            } => is_path(path) && text.len() <= LONGEST_FILE && is_id(revision),
+            Self::CreateFile { folder, name, .. } => {
+                (folder.is_empty() || is_path(folder)) && is_name(name)
+            }
+            Self::RenameFile { path, name, .. } => is_path(path) && is_name(name),
+            Self::Inventory { name, .. } => name.len() <= 64,
+            Self::Looks {
+                items,
+                enchantments,
+                ..
+            } => {
+                items.len() <= 400
+                    && enchantments.len() <= 200
+                    && items.iter().chain(enchantments).all(|id| is_item(id))
+            }
+            Self::TakeItem {
+                name, place, item, ..
+            } => name.len() <= 64 && is_id(place) && is_item(item),
+            Self::GameVersions { kind } => is_id(kind),
+            Self::CreateServer {
+                name,
+                kind,
+                version,
+                ram_mb,
+                ..
+            } => {
+                !name.trim().is_empty()
+                    && name.chars().count() <= 60
+                    && !name.contains(char::is_control)
+                    && is_id(kind)
+                    && is_plain(version)
+                    && !version.contains("..")
+                    && (512..=1_048_576).contains(ram_mb)
+            }
             Self::Notices { to: Some(s) } => {
                 s.endpoint.len() <= 1000 && s.p256dh.len() <= 200 && s.auth.len() <= 100
             }
@@ -398,6 +534,16 @@ fn is_name(text: &str) -> bool {
         && !text.contains("..")
         && text != "."
         && !text.contains(|c: char| c.is_control() || c == '/' || c == '\\')
+}
+
+/// A way from the server folder, always downwards.
+fn is_path(text: &str) -> bool {
+    text.len() <= 1000 && text.split('/').all(is_name)
+}
+
+/// Like `minecraft:oak_log`; those of a mod can have folders.
+fn is_item(id: &str) -> bool {
+    !id.contains("..") && id.split('/').all(is_plain)
 }
 
 /// Settings that neither leave the PC nor are changed from outside.
@@ -619,6 +765,74 @@ mod tests {
         // Not from any address: only from Modrinth.
         let link = r#"{"do":"install","server":1,"project":"a","version":null,"url":"https://x"}"#;
         assert_eq!(read(link), None);
+    }
+
+    #[test]
+    fn files_are_only_reached_downwards() {
+        let open = |path: &str| Request::ReadFile {
+            server: 1,
+            path: path.to_string(),
+        };
+        assert!(open("plugins/Essentials X/config.yml").is_sane());
+        for bad in [
+            "",
+            "/etc/passwd",
+            "../a",
+            "a/../b",
+            "a//b",
+            "a/",
+            "a\\b",
+            "a\nb",
+        ] {
+            assert!(!open(bad).is_sane(), "{bad:?}");
+        }
+        let save = |size: usize| Request::WriteFile {
+            server: 1,
+            path: "a.yml".to_string(),
+            text: "a".repeat(size),
+            revision: "abc".to_string(),
+        };
+        assert!(save(LONGEST_FILE).is_sane() && !save(LONGEST_FILE + 1).is_sane());
+        assert_eq!(save(1).needs(), Role::Admin);
+        let new = r#"{"do":"createFile","server":1,"folder":"","name":"a.yml","isFolder":false}"#;
+        assert!(read(new).is_some_and(|r| r.is_sane()));
+    }
+
+    #[test]
+    fn a_new_server_says_whether_the_licence_was_accepted() {
+        let text = r#"{"do":"createServer","name":"Mine","kind":"Paper","version":"1.21.4","ramMb":2048,"eula":true}"#;
+        let new = read(text).unwrap();
+        assert!(new.is_sane() && new.needs() == Role::Admin);
+        assert_eq!(read(&text.replace(r#","eula":true"#, "")), None);
+        for (good, bad) in [
+            ("1.21.4", "../../x"),
+            ("1.21.4", "1.21?a=b"),
+            ("Mine", " "),
+            ("2048", "1"),
+            ("Paper", "a/b"),
+        ] {
+            let new = read(&text.replace(good, bad)).unwrap();
+            assert!(!new.is_sane(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn items_are_identifiers() {
+        let take = |place: &str, item: &str| Request::TakeItem {
+            server: 1,
+            name: "Alex".to_string(),
+            place: place.to_string(),
+            slot: 0,
+            item: item.to_string(),
+        };
+        assert!(take("inventory", "minecraft:oak_log").is_sane());
+        assert!(take("head", "mod:tools/axe").is_sane());
+        assert!(!take("inventory", "a b").is_sane());
+        assert!(!take("inventory", "../a").is_sane());
+        assert!(!take("a b", "a").is_sane());
+        assert_eq!(take("head", "a").needs(), Role::Admin);
+        let look = r#"{"do":"inventory","server":1,"name":"Alex"}"#;
+        assert_eq!(read(look).map(|r| r.needs()), Some(Role::Moderate));
     }
 
     #[test]

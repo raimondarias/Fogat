@@ -659,6 +659,7 @@ async fn install_files(
 
 fn progress_for(app: AppHandle, server_id: i64) -> impl FnMut(String) + Send {
     move |message: String| {
+        remote::on_progress(&app, server_id, &message);
         let _ = app.emit(
             "server-install-progress",
             InstallEvent { server_id, message },

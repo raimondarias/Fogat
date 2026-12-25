@@ -210,7 +210,7 @@ pub async fn player_skin(
     .await
 }
 
-fn state_of(
+pub fn state_of(
     state: &AppState,
     server_id: i64,
     name: &str,
@@ -251,39 +251,61 @@ pub async fn remove_player_item(
     item: String,
 ) -> Result<Option<PlayerState>, String> {
     blocking(app, move |state| {
-        let status = state.processes.status(server_id);
-        let playing = status.players.iter().any(|p| p.eq_ignore_ascii_case(&name));
-        if !status.ready || !playing {
-            return Err("The player has to be connected to change what they carry.".to_string());
-        }
-        let console_slot = playerdata::slot_name(&place, slot)
-            .ok_or_else(|| "That place of the inventory does not exist.".to_string())?;
-        let version = record_of(state, server_id)?.version;
-        let command =
-            players::empty_slot_command(&name, &console_slot, &version).map_err(report)?;
-        let there = |now: &Option<PlayerState>| {
-            now.as_ref()
-                .and_then(|now| now.item_at(&place, slot))
-                .is_some_and(|found| found.id == item)
+        let place = Place {
+            place: &place,
+            slot,
+            item: &item,
         };
-        if !there(&state_of(state, server_id, &name, &uuid)?) {
-            return Err("The player has moved that item. Look again and retry.".to_string());
-        }
-        state
-            .processes
-            .send_command(server_id, &command)
-            .map_err(report)?;
-        let after = state_of(state, server_id, &name, &uuid)?;
-        if there(&after) {
-            return Err(
-                "Minecraft did not apply the change. Check the console for the reason.".to_string(),
-            );
-        }
-        let dir = server_dir(state, server_id)?;
-        note(&dir, &name, "removeItem", &item, None, None);
-        Ok(after)
+        take_item(state, server_id, &name, &uuid, &place, None)
     })
     .await
+}
+
+/// One place of what a player carries, and what was seen there.
+pub struct Place<'a> {
+    pub place: &'a str,
+    pub slot: i64,
+    pub item: &'a str,
+}
+
+pub fn take_item(
+    state: &AppState,
+    server_id: i64,
+    name: &str,
+    uuid: &str,
+    seen: &Place,
+    by: Option<&str>,
+) -> Result<Option<PlayerState>, String> {
+    let status = state.processes.status(server_id);
+    let playing = status.players.iter().any(|p| p.eq_ignore_ascii_case(name));
+    if !status.ready || !playing {
+        return Err("The player has to be connected to change what they carry.".to_string());
+    }
+    let console_slot = playerdata::slot_name(seen.place, seen.slot)
+        .ok_or_else(|| "That place of the inventory does not exist.".to_string())?;
+    let version = record_of(state, server_id)?.version;
+    let command = players::empty_slot_command(name, &console_slot, &version).map_err(report)?;
+    let there = |now: &Option<PlayerState>| {
+        now.as_ref()
+            .and_then(|now| now.item_at(seen.place, seen.slot))
+            .is_some_and(|found| found.id == seen.item)
+    };
+    if !there(&state_of(state, server_id, name, uuid)?) {
+        return Err("The player has moved that item. Look again and retry.".to_string());
+    }
+    state
+        .processes
+        .send_command(server_id, &command)
+        .map_err(report)?;
+    let after = state_of(state, server_id, name, uuid)?;
+    if there(&after) {
+        return Err(
+            "Minecraft did not apply the change. Check the console for the reason.".to_string(),
+        );
+    }
+    let dir = server_dir(state, server_id)?;
+    note(&dir, name, "removeItem", seen.item, None, by);
+    Ok(after)
 }
 
 #[tauri::command(async)]

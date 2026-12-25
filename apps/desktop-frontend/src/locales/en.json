@@ -1518,5 +1518,15 @@
   "feedback.thanks": "Thank you, we have received your feedback.",
   "feedback.discardTitle": "Discard the message?",
   "feedback.discardText": "What you wrote will be lost.",
-  "feedback.discard": "Discard"
+  "feedback.discard": "Discard",
+  "phones.deed.writeFile": "Edit file",
+  "phones.deed.createFile": "Create file or folder",
+  "phones.deed.renameFile": "Rename file",
+  "phones.deed.deleteFile": "Move to trash",
+  "phones.deed.takeItem": "Remove item",
+  "phones.deed.createServer": "Create server",
+  "phones.deed.createServerEula": "Create server and accept the Minecraft EULA",
+  "phones.deed.installServer": "Install server",
+  "phones.deed.installServerEula": "Install server and accept the Minecraft EULA",
+  "phones.deed.acceptEula": "Accept the Minecraft EULA"
 }

@@ -23,6 +23,9 @@ export async function refreshStates(): Promise<void> {
   try {
     const list = await api.listServerStates();
     states.value = Object.fromEntries(list.map((state) => [state.id, state]));
+    // Created or installed from a phone.
+    const known = new Map(servers.value.map((server) => [server.id, server.installed]));
+    if (loaded.value && list.some((state) => known.get(state.id) !== state.installed)) servers.value = await api.listServers();
   } catch {
     // The next round tries again; visible errors belong to the first load.
   }

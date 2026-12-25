@@ -31,7 +31,8 @@ const APPROVAL: Duration = Duration::from_secs(120);
 const PATIENCE: Duration = Duration::from_secs(15);
 /// The relay and the phones write at least every 20 seconds.
 const SILENCE: Duration = Duration::from_secs(60);
-const FROM_PHONE: usize = 16 * 1024;
+/// The longest file, with what its line breaks and quotes add in JSON.
+const FROM_PHONE: usize = 320 * 1024;
 /// Messages a phone may send in each window.
 const TEMPO: (u32, Duration) = (60, Duration::from_secs(10));
 /// Things one phone can have going on at once.
