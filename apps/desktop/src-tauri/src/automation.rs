@@ -62,6 +62,9 @@ pub fn begin(app: &AppHandle) {
     every(app, Duration::from_secs(60), |_, state| {
         run_scheduled_backups(state)
     });
+    every(app, Duration::from_secs(30), |_, state| {
+        people::lift_ended_bans(state)
+    });
     every(app, Duration::from_secs(1800), |_, state| {
         empty_old_trash(state)
     });

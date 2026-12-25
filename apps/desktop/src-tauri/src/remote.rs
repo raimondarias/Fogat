@@ -329,7 +329,8 @@ async fn act(app: &AppHandle, who: Device, request: Request) -> Result<Value, St
             name,
             text,
         } => blocking(app.clone(), move |state| {
-            on_player(state, server, action, &name, &text)
+            let from = who.name;
+            on_player(state, server, action, &name, &text, &from)
         })
         .await
         .map(done),
@@ -383,20 +384,20 @@ fn on_player(
     action: PlayerDeed,
     name: &str,
     text: &str,
+    from: &str,
 ) -> Result<(), String> {
     let list = |list: &str, adding| {
-        let reason = Some(text.trim()).filter(|t| !t.is_empty());
-        edit_players(state, server, list, name, reason, adding).map(|_| ())
+        let change = people::ListChange {
+            list,
+            name,
+            reason: Some(text.trim()).filter(|t| !t.is_empty()),
+            until: None,
+            adding,
+            by: Some(from),
+        };
+        people::edit_players(state, server, &change).map(|_| ())
     };
-    let now = |action| {
-        let bedrock = bds::is_bedrock(&server_dir(state, server)?);
-        let command = players::action_command(action, name, text, bedrock).map_err(report)?;
-        if !state.processes.status(server).ready {
-            return Err("This server is not running.".to_string());
-        }
-        let sent = state.processes.send_command(server, &command);
-        sent.map_err(report)
-    };
+    let now = |action| people::act_on(state, server, action, name, text, Some(from));
     match action {
         PlayerDeed::Message => now(players::PlayerAction::Message),
         PlayerDeed::Kick => now(players::PlayerAction::Kick),

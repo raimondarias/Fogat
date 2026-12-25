@@ -436,7 +436,28 @@ impl ProcessManager {
         Ok(value)
     }
 
-    /// The same for Bedrock, which says how much of each file is good.
+    /// Has the server write what it has in memory, such as what each player
+    /// carries, without stopping its own saves.
+    pub fn save_now(&self, id: i64, timeout: Duration) -> Result<(), CoreError> {
+        if !self.status(id).ready {
+            return Err(CoreError::message(
+                "The server is still starting. Wait until it is ready and try again.".to_string(),
+            ));
+        }
+        let from = self
+            .consoles()?
+            .get(&id)
+            .map(|c| c.next_seq)
+            .unwrap_or_default();
+        self.send_command(id, "save-all")?;
+        self.wait_until_saved(id, from, timeout).map_err(|_| {
+            CoreError::message(
+                "Minecraft did not save what the player carries. Try again.".to_string(),
+            )
+        })
+    }
+
+    /// Like `with_saving_paused` for Bedrock, which says how much of each file is good.
     pub fn with_bedrock_saving_paused<T>(
         &self,
         id: i64,

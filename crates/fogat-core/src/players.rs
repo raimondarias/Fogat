@@ -45,6 +45,14 @@ struct RawEntry {
     reason: Option<String>,
 }
 
+pub(crate) fn is_uuid(id: &str) -> bool {
+    id.len() == 36
+        && id.bytes().enumerate().all(|(i, b)| match i {
+            8 | 13 | 18 | 23 => b == b'-',
+            _ => b.is_ascii_hexdigit(),
+        })
+}
+
 /// Validates a player name (or IP, for the IP ban list).
 pub fn check_name(list: PlayerList, name: &str) -> Result<&str, CoreError> {
     let name = name.trim();
@@ -115,6 +123,9 @@ pub struct KnownPlayer {
     pub op: bool,
     pub whitelisted: bool,
     pub banned: bool,
+    pub ban_reason: Option<String>,
+    /// Seconds since 1970; nothing if it is for good.
+    pub banned_until: Option<i64>,
     /// Milliseconds since 1970.
     pub last_seen: Option<u64>,
     pub played_minutes: Option<u64>,
@@ -169,8 +180,20 @@ pub fn known_players(dir: &Path, online: &[String]) -> Vec<KnownPlayer> {
             match list {
                 PlayerList::Whitelist => player.whitelisted = true,
                 PlayerList::Ops => player.op = true,
-                _ => player.banned = true,
+                _ => {
+                    player.banned = true;
+                    player.ban_reason = listed.reason;
+                }
             }
+        }
+    }
+
+    for ban in crate::moderation::temporary(dir) {
+        if let Some(player) = all
+            .iter_mut()
+            .find(|p| p.banned && p.name.eq_ignore_ascii_case(&ban.player))
+        {
+            player.banned_until = ban.until;
         }
     }
 
@@ -230,6 +253,37 @@ pub enum PlayerAction {
     Kick,
     Message,
     GameMode,
+    /// Their address too, with everyone who shares it. Not in Bedrock.
+    BanIp,
+    /// To where another player is.
+    Teleport,
+    Heal,
+    Feed,
+    Clear,
+    Kill,
+    /// An item and how many: `minecraft:stone 64`.
+    Give,
+    /// Levels, also fewer.
+    Levels,
+}
+
+impl PlayerAction {
+    /// How it is noted in the history.
+    pub fn name(self) -> &'static str {
+        match self {
+            PlayerAction::Kick => "kick",
+            PlayerAction::Message => "message",
+            PlayerAction::GameMode => "gameMode",
+            PlayerAction::BanIp => "banIp",
+            PlayerAction::Teleport => "teleport",
+            PlayerAction::Heal => "heal",
+            PlayerAction::Feed => "feed",
+            PlayerAction::Clear => "clear",
+            PlayerAction::Kill => "kill",
+            PlayerAction::Give => "give",
+            PlayerAction::Levels => "levels",
+        }
+    }
 }
 
 pub fn action_command(
@@ -238,11 +292,14 @@ pub fn action_command(
     value: &str,
     bedrock: bool,
 ) -> Result<String, CoreError> {
-    let name = if bedrock {
-        format!("\"{}\"", bds::check_name(name)?)
-    } else {
-        check_name(PlayerList::Ops, name)?.to_string()
+    let in_console = |name: &str| -> Result<String, CoreError> {
+        Ok(if bedrock {
+            format!("\"{}\"", bds::check_name(name)?)
+        } else {
+            check_name(PlayerList::Ops, name)?.to_string()
+        })
     };
+    let name = in_console(name)?;
     // One line only: a line break would be a second command.
     let value: String = value
         .chars()
@@ -258,10 +315,57 @@ pub fn action_command(
         {
             Ok(format!("gamemode {value} {name}"))
         }
+        PlayerAction::BanIp if !bedrock => Ok(format!("ban-ip {name} {value}").trim().to_string()),
+        PlayerAction::Teleport => Ok(format!("tp {name} {}", in_console(value)?)),
+        PlayerAction::Heal => Ok(effect(&name, "instant_health", bedrock)),
+        PlayerAction::Feed => Ok(effect(&name, "saturation", bedrock)),
+        PlayerAction::Clear => Ok(format!("clear {name}")),
+        PlayerAction::Kill => Ok(format!("kill {name}")),
+        PlayerAction::Give => {
+            let given = value.split_once(' ').filter(|(item, count)| {
+                let named = !item.is_empty()
+                    && item.bytes().all(|b| {
+                        b.is_ascii_lowercase() || b.is_ascii_digit() || b"_:./-".contains(&b)
+                    });
+                named && count.parse().is_ok_and(|count| (1..=6400).contains(&count))
+            });
+            match given {
+                Some((item, count)) => Ok(format!("give {name} {item} {count}")),
+                None => Err(CoreError::message(
+                    "That item or amount is not valid.".to_string(),
+                )),
+            }
+        }
+        PlayerAction::Levels => match value.parse::<i32>() {
+            Ok(levels) if levels != 0 && levels.abs() <= 10_000 => Ok(if bedrock {
+                format!("xp {levels}L {name}")
+            } else {
+                format!("experience add {name} {levels} levels")
+            }),
+            _ => Err(CoreError::message(
+                "That amount of levels is not valid.".to_string(),
+            )),
+        },
         _ => Err(CoreError::message(
             "That action is not complete.".to_string(),
         )),
     }
+}
+
+/// For an instant, enough to fill it, and without bubbles around.
+fn effect(name: &str, effect: &str, bedrock: bool) -> String {
+    let verb = if bedrock { "effect" } else { "effect give" };
+    format!("{verb} {name} {effect} 1 20 true")
+}
+
+/// Takes away what is in one place. `slot` comes from `playerdata::slot_name`.
+pub fn empty_slot_command(name: &str, slot: &str, version: &str) -> Result<String, CoreError> {
+    let name = check_name(PlayerList::Ops, name)?;
+    Ok(if crate::version_at_least(version, 1, 17) {
+        format!("item replace entity {name} {slot} with air")
+    } else {
+        format!("replaceitem entity {name} {slot} air")
+    })
 }
 
 pub fn contains(entries: &[PlayerEntry], name: &str) -> bool {
@@ -305,6 +409,17 @@ pub fn add(
     name: &str,
     reason: Option<&str>,
 ) -> Result<Vec<PlayerEntry>, CoreError> {
+    add_until(dir, list, name, reason, None)
+}
+
+/// A ban with an end (seconds since 1970) also says it in Minecraft's list.
+pub fn add_until(
+    dir: &Path,
+    list: PlayerList,
+    name: &str,
+    reason: Option<&str>,
+    until: Option<i64>,
+) -> Result<Vec<PlayerEntry>, CoreError> {
     if bds::is_bedrock(dir) {
         return bds::change_player(dir, list, name, true);
     }
@@ -331,7 +446,7 @@ pub fn add(
                 "name": name,
                 "created": current_date(),
                 "source": "Fogat",
-                "expires": "forever",
+                "expires": until.map_or_else(|| "forever".to_string(), format_date_utc),
                 "reason": reason.unwrap_or("No reason given"),
             })
         }
@@ -668,5 +783,18 @@ mod tests {
         );
         assert!(action_command(PlayerAction::Kick, "a\" b", "", true).is_err());
         assert!(action_command(PlayerAction::Kick, "@a", "", true).is_err());
+        let java = |action, value| action_command(action, "Alex", value, false);
+        assert!(java(PlayerAction::Teleport, "@a").is_err());
+        assert!(java(PlayerAction::Give, "stone[a=b] 1").is_err());
+        assert!(java(PlayerAction::Give, "minecraft:stone 0").is_err());
+        assert_eq!(
+            java(PlayerAction::Give, "minecraft:stone 64").unwrap(),
+            "give Alex minecraft:stone 64"
+        );
+        assert_eq!(
+            java(PlayerAction::Levels, "-3").unwrap(),
+            "experience add Alex -3 levels"
+        );
+        assert!(action_command(PlayerAction::BanIp, "Alex", "", true).is_err());
     }
 }

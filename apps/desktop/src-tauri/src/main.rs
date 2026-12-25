@@ -36,6 +36,7 @@ mod app_icon;
 mod automation;
 mod bedrock;
 mod closing;
+mod people;
 mod public;
 mod remote;
 
@@ -1399,73 +1400,20 @@ async fn add_player(
     list: String,
     name: String,
     reason: Option<String>,
+    until: Option<i64>,
 ) -> Result<Vec<players::PlayerEntry>, String> {
     blocking(app, move |state| {
-        edit_players(state, server_id, &list, &name, reason.as_deref(), true)
+        let change = people::ListChange {
+            list: &list,
+            name: &name,
+            reason: reason.as_deref().map(str::trim).filter(|r| !r.is_empty()),
+            until,
+            adding: true,
+            by: None,
+        };
+        people::edit_players(state, server_id, &change)
     })
     .await
-}
-
-/// A running server changes its own lists through the console; the files are
-/// only edited while it is stopped.
-fn edit_players(
-    state: &AppState,
-    server_id: i64,
-    list: &str,
-    name: &str,
-    reason: Option<&str>,
-    adding: bool,
-) -> Result<Vec<players::PlayerEntry>, String> {
-    let record = record_of(state, server_id)?;
-    let settings = with_db(state, |db| db.get_settings())?;
-    let dir = dir_of(&record, &settings);
-    let list = list_of(list)?;
-    let status = state.processes.status(server_id);
-    if !status.running {
-        let _guard = reserve(state, server_id)?;
-        return if adding {
-            players::add(&dir, list, name, reason)
-        } else {
-            players::remove(&dir, list, name)
-        }
-        .map_err(report);
-    }
-    if !status.ready {
-        return Err(
-            "The server is still starting. Wait until it is ready and try again.".to_string(),
-        );
-    }
-    if bds::is_bedrock(&dir) {
-        let entries = if adding {
-            players::add(&dir, list, name, reason)
-        } else {
-            players::remove(&dir, list, name)
-        }
-        .map_err(report)?;
-        if let Some(command) = bds::reload_command(list) {
-            state
-                .processes
-                .send_command(server_id, command)
-                .map_err(report)?;
-        }
-        return Ok(entries);
-    }
-    let name = players::check_name(list, name).map_err(report)?;
-    let command = players::live_command(list, adding, name, reason).map_err(report)?;
-    state
-        .processes
-        .send_command(server_id, &command)
-        .map_err(report)?;
-    for _ in 0..50 {
-        std::thread::sleep(Duration::from_millis(100));
-        // A read halfway through the server's own write fails: just retry.
-        if let Ok(entries) = players::leer(&dir, list) {
-            if players::contains(&entries, name) == adding {
-                return Ok(entries);
-            }
-        }
-    }
-    Err("Minecraft did not apply the change. Check the console for the reason.".to_string())
 }
 
 #[tauri::command(async)]
@@ -1523,7 +1471,15 @@ async fn remove_player(
     name: String,
 ) -> Result<Vec<players::PlayerEntry>, String> {
     blocking(app, move |state| {
-        edit_players(state, server_id, &list, &name, None, false)
+        let change = people::ListChange {
+            list: &list,
+            name: &name,
+            reason: None,
+            until: None,
+            adding: false,
+            by: None,
+        };
+        people::edit_players(state, server_id, &change)
     })
     .await
 }
@@ -2630,15 +2586,7 @@ fn player_action(
     name: String,
     value: String,
 ) -> Result<(), String> {
-    let bedrock = bds::is_bedrock(&server_dir(&state, server_id)?);
-    let command = players::action_command(action, &name, &value, bedrock).map_err(report)?;
-    if !state.processes.status(server_id).ready {
-        return Err("This server is not running.".to_string());
-    }
-    state
-        .processes
-        .send_command(server_id, &command)
-        .map_err(report)
+    people::act_on(&state, server_id, action, &name, &value, None)
 }
 
 #[derive(Clone, Serialize)]
@@ -2948,6 +2896,12 @@ fn main() {
             upload_files,
             list_config_files,
             known_players,
+            people::player_skin,
+            people::player_state,
+            people::remove_player_item,
+            people::player_history,
+            people::item_looks,
+            people::item_list,
             player_action
         ])
         .build(tauri::generate_context!());

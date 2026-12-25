@@ -1,6 +1,7 @@
 //! Minecraft's binary format (NBT), read in place: it says where each value is
 //! so that one can be replaced without touching any other byte of the file.
 
+use serde_json::{json, Map, Value};
 use std::ops::Range;
 
 pub const BYTE: u8 = 1;
@@ -53,6 +54,75 @@ impl<'a> Nbt<'a> {
             found = self.compound()?;
         }
         Some(found)
+    }
+
+    /// Everything in it, to look at: what is not a number, a text, a list nor a
+    /// compound does not exist in this format.
+    pub fn to_json(mut self) -> Option<Value> {
+        self.open()?;
+        self.value(COMPOUND, 0)
+    }
+
+    fn value(&mut self, kind: u8, depth: usize) -> Option<Value> {
+        if depth > MAX_DEPTH {
+            return None;
+        }
+        Some(match kind {
+            BYTE => json!(self.u8()? as i8),
+            2 => json!(self.number(2)? as i16),
+            INT => json!(self.number(4)? as i32),
+            4 => json!(self.number(8)? as i64),
+            5 => json!(f32::from_bits(self.number(4)? as u32)),
+            6 => json!(f64::from_bits(self.number(8)?)),
+            TEXT => json!(self.text()?),
+            7 | 11 | 12 => {
+                let each = match kind {
+                    7 => BYTE,
+                    11 => INT,
+                    _ => 4,
+                };
+                let count = self.length()?;
+                Value::Array(
+                    (0..count)
+                        .map(|_| self.value(each, depth + 1))
+                        .collect::<Option<_>>()?,
+                )
+            }
+            9 => {
+                let inner = self.u8()?;
+                let count = self.length()?;
+                if inner == 0 {
+                    return Some(json!([]));
+                }
+                Value::Array(
+                    (0..count)
+                        .map(|_| self.value(inner, depth + 1))
+                        .collect::<Option<_>>()?,
+                )
+            }
+            COMPOUND => {
+                let mut map = Map::new();
+                loop {
+                    let inner = self.u8()?;
+                    if inner == 0 {
+                        break Value::Object(map);
+                    }
+                    let name = self.text()?;
+                    map.insert(name, self.value(inner, depth + 1)?);
+                }
+            }
+            _ => return None,
+        })
+    }
+
+    fn number(&mut self, bytes: usize) -> Option<u64> {
+        let add = |all: u64, byte: &u8| (all << 8) | u64::from(*byte);
+        let raw = self.take(bytes)?;
+        Some(if self.little {
+            raw.iter().rev().fold(0, add)
+        } else {
+            raw.iter().fold(0, add)
+        })
     }
 
     pub fn text_at(mut self, entry: &Entry) -> Option<String> {

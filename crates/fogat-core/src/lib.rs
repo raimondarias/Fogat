@@ -11,23 +11,30 @@ pub mod files;
 pub mod gamerules;
 pub mod geyser;
 pub mod import;
+pub mod items;
 pub mod java;
 pub mod logs;
 pub mod mcjars;
+pub mod moderation;
 pub mod modrinth;
 mod nbt;
 pub mod own;
+mod picture;
+pub mod playerdata;
 pub mod players;
 pub mod processes;
 pub mod properties;
 pub mod remote;
 pub mod schedules;
+pub mod skins;
 pub mod software;
 pub mod startup;
 pub mod system;
 pub mod trash;
 pub mod usage;
 pub mod worlds;
+
+pub use picture::data_url as image_url;
 
 use rusqlite::{params, Connection, OptionalExtension, Row};
 use serde::{Deserialize, Serialize};
@@ -78,6 +85,18 @@ impl From<rusqlite::Error> for CoreError {
 impl CoreError {
     pub fn message(text: String) -> Self {
         CoreError::Message(text)
+    }
+}
+
+/// Whether a version like `1.21.4` or `26.1` is that one or a later one. A
+/// snapshot, which has no such numbers, is taken as new.
+pub fn version_at_least(version: &str, major: u32, minor: u32) -> bool {
+    let mut parts = version
+        .split(['.', '-'])
+        .map(|part| part.parse::<u32>().ok());
+    match (parts.next().flatten(), parts.next().flatten()) {
+        (Some(a), b) => (a, b.unwrap_or(0)) >= (major, minor),
+        _ => true,
     }
 }
 
@@ -849,6 +868,13 @@ mod tests {
             version: "1.21.4".to_string(),
             ram_mb: 2048,
         }
+    }
+
+    #[test]
+    fn versions_are_compared_by_their_numbers() {
+        assert!(version_at_least("1.17", 1, 17) && version_at_least("26.4.1", 1, 17));
+        assert!(version_at_least("1.21-pre1", 1, 17) && version_at_least("25w14a", 1, 17));
+        assert!(!version_at_least("1.16.5", 1, 17) && !version_at_least("1.9", 1, 17));
     }
 
     #[test]

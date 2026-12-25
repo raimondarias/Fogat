@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 # Licencias comprobadas, compatibles con GPL-3.0: rusqlite, serde y serde_json
 # (MIT/Apache-2.0), reqwest (MIT/Apache-2.0), sha1/sha2/md5 (MIT/Apache-2.0),
-# zip (MIT), tar y flate2 (MIT/Apache-2.0), chrono (MIT/Apache-2.0), sysinfo (MIT).
+# png y base64 (MIT/Apache-2.0), zip (MIT), tar y flate2 (MIT/Apache-2.0), chrono (MIT/Apache-2.0), sysinfo (MIT).
 [dependencies]
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
@@ -13,6 +13,8 @@ reqwest = { version = "0.12", default-features = false, features = ["blocking", 
 sha1 = "0.10"
 sha2 = "0.10"
 md5 = "0.7"
+base64 = "0.22"
+png = "0.18"
 zip = { version = "2", features = ["deflate"] }
 tar = "0.4"
 flate2 = "1"
