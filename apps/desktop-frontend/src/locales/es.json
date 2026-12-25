@@ -192,7 +192,7 @@
   "friends.unlinkTitle": "¿Desvincular playit.gg?",
   "friends.unlinkText": "Las direcciones públicas de todos tus servidores dejarán de funcionar en Fogat.",
   "friends.lanTitle": "En tu red",
-  "friends.lanText": "Para quien esté conectado al mismo Wi-Fi o router.",
+  "friends.lanText": "Para quien esté conectado al mismo Wi-Fi o router. En casa, usa estas direcciones: responden mucho antes que la pública.",
   "friends.noNetwork": "Esta PC no está conectada a una red.",
   "friends.samePc": "Desde esta PC",
   "props.general": "General",
@@ -1472,5 +1472,12 @@
   "phones.deed.saveStartup": "Cambiar el arranque",
   "phones.deed.saveTask": "Guardar tarea",
   "phones.deed.deleteTask": "Eliminar tarea",
-  "phones.deed.runTask": "Ejecutar tarea"
+  "phones.deed.runTask": "Ejecutar tarea",
+  "phones.deed.installContent": "Instalar",
+  "phones.deed.updateContent": "Actualizar plugins o mods",
+  "phones.deed.enableContent": "Activar plugin o mod",
+  "phones.deed.disableContent": "Desactivar plugin o mod",
+  "phones.deed.removeContent": "Quitar",
+  "phones.deed.useWorld": "Usar mundo",
+  "phones.deed.deleteWorld": "Eliminar mundo"
 }

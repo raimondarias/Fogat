@@ -35,6 +35,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 mod addons;
 mod app_icon;
 mod automation;
+mod awake;
 mod bedrock;
 mod closing;
 mod hosting;
@@ -2802,6 +2803,7 @@ fn main() {
                 connect_tunnel(app.handle().clone());
             }
             automation::begin(app.handle());
+            awake::begin(app.handle());
             sleeping::begin(app.handle());
             public::begin(app.handle());
             remote::begin(app.handle());

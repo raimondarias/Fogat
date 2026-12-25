@@ -5,8 +5,9 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 
 /// How much this PC lets a phone do, so that a newer app hides what an older
-/// Fogat does not know: 1 adds properties, game rules, startup and tasks.
-pub const FEATURES: u32 = 1;
+/// Fogat does not know: 1 adds properties, game rules, startup and tasks; 2,
+/// plugins, mods, worlds and datapacks.
+pub const FEATURES: u32 = 2;
 
 /// What a phone may do. Each one includes the ones before.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -66,6 +67,15 @@ pub struct Subscription {
 pub enum Rule {
     Switch(bool),
     Number(i32),
+}
+
+/// What is looked for on Modrinth. Nothing else can be installed from a phone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Kind {
+    /// Mods or plugins, whichever that server uses.
+    Mod,
+    Datapack,
 }
 
 /// How a server starts. Java's own arguments are not here on purpose: they can
@@ -177,6 +187,70 @@ pub enum Request {
         server: i64,
         id: i64,
     },
+    /// Installed plugins or mods.
+    Content {
+        server: i64,
+    },
+    /// Asks Modrinth about each one: it takes a while.
+    ContentUpdates {
+        server: i64,
+    },
+    Search {
+        server: i64,
+        kind: Kind,
+        query: String,
+        offset: u32,
+    },
+    Versions {
+        server: i64,
+        kind: Kind,
+        project: String,
+    },
+    /// Without a version, the newest one that fits.
+    Install {
+        server: i64,
+        project: String,
+        version: Option<String>,
+    },
+    UpdateContent {
+        server: i64,
+        files: Vec<String>,
+    },
+    EnableContent {
+        server: i64,
+        file: String,
+        on: bool,
+    },
+    RemoveContent {
+        server: i64,
+        file: String,
+    },
+    Worlds {
+        server: i64,
+    },
+    UseWorld {
+        server: i64,
+        world: String,
+    },
+    DeleteWorld {
+        server: i64,
+        world: String,
+    },
+    Datapacks {
+        server: i64,
+        world: String,
+    },
+    InstallDatapack {
+        server: i64,
+        world: String,
+        project: String,
+        version: String,
+    },
+    RemoveDatapack {
+        server: i64,
+        world: String,
+        file: String,
+    },
     /// Notices with the app closed.
     Notices {
         to: Option<Subscription>,
@@ -217,7 +291,21 @@ impl Request {
             | Self::Tasks { .. }
             | Self::SaveTask { .. }
             | Self::DeleteTask { .. }
-            | Self::RunTask { .. } => Admin,
+            | Self::RunTask { .. }
+            | Self::Content { .. }
+            | Self::ContentUpdates { .. }
+            | Self::Search { .. }
+            | Self::Versions { .. }
+            | Self::Install { .. }
+            | Self::UpdateContent { .. }
+            | Self::EnableContent { .. }
+            | Self::RemoveContent { .. }
+            | Self::Worlds { .. }
+            | Self::UseWorld { .. }
+            | Self::DeleteWorld { .. }
+            | Self::Datapacks { .. }
+            | Self::InstallDatapack { .. }
+            | Self::RemoveDatapack { .. } => Admin,
         }
     }
 
@@ -259,6 +347,25 @@ impl Request {
                         .flatten()
                         .all(|text| text.chars().count() <= 200 && !text.contains(char::is_control))
             }
+            Self::Search { query, offset, .. } => query.len() <= 200 && *offset <= 10_000,
+            Self::Versions { project, .. } => is_id(project),
+            Self::Install {
+                project, version, ..
+            } => is_id(project) && version.as_deref().is_none_or(is_id),
+            Self::UpdateContent { files, .. } => {
+                files.len() <= 500 && files.iter().all(|file| is_name(file))
+            }
+            Self::EnableContent { file, .. } | Self::RemoveContent { file, .. } => is_name(file),
+            Self::UseWorld { world, .. }
+            | Self::DeleteWorld { world, .. }
+            | Self::Datapacks { world, .. } => is_name(world),
+            Self::InstallDatapack {
+                world,
+                project,
+                version,
+                ..
+            } => is_name(world) && is_id(project) && is_id(version),
+            Self::RemoveDatapack { world, file, .. } => is_name(world) && is_name(file),
             Self::SaveTask { plan, .. } => plan.to_string().len() <= 4000,
             Self::Notices { to: Some(s) } => {
                 s.endpoint.len() <= 1000 && s.p256dh.len() <= 200 && s.auth.len() <= 100
@@ -275,6 +382,22 @@ fn is_plain(key: &str) -> bool {
         && key
             .bytes()
             .all(|c| c.is_ascii_alphanumeric() || b"-_.:".contains(&c))
+}
+
+/// Modrinth's identifiers, which end up in an address.
+fn is_id(text: &str) -> bool {
+    (1..=64).contains(&text.len())
+        && text
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_')
+}
+
+/// The name of a file or folder, never a way to another one.
+fn is_name(text: &str) -> bool {
+    (1..=255).contains(&text.len())
+        && !text.contains("..")
+        && text != "."
+        && !text.contains(|c: char| c.is_control() || c == '/' || c == '\\')
 }
 
 /// Settings that neither leave the PC nor are changed from outside.
@@ -472,6 +595,30 @@ mod tests {
             changes: [("pvp true\nstop".to_string(), Rule::Switch(true))].into(),
         };
         assert!(!rule.is_sane());
+    }
+
+    #[test]
+    fn content_only_has_names_and_identifiers() {
+        let remove = |file: &str| Request::RemoveContent {
+            server: 1,
+            file: file.to_string(),
+        };
+        assert!(remove("Essentials X-2.21 [beta].jar").is_sane());
+        for bad in ["", ".", "..", "../a.jar", "a/b.jar", "a\\b.jar", "a\nb"] {
+            assert!(!remove(bad).is_sane(), "{bad:?}");
+        }
+        let install = |project: &str, version: Option<&str>| Request::Install {
+            server: 1,
+            project: project.to_string(),
+            version: version.map(str::to_string),
+        };
+        assert!(install("AANobbMI", None).is_sane());
+        assert!(!install("a/../b", None).is_sane());
+        assert!(!install("AANobbMI", Some("x?y=1")).is_sane());
+        assert_eq!(install("a", None).needs(), Role::Admin);
+        // Not from any address: only from Modrinth.
+        let link = r#"{"do":"install","server":1,"project":"a","version":null,"url":"https://x"}"#;
+        assert_eq!(read(link), None);
     }
 
     #[test]

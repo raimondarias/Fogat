@@ -192,7 +192,7 @@
   "friends.unlinkTitle": "playit.gg trennen?",
   "friends.unlinkText": "Die öffentlichen Adressen aller deiner Server funktionieren in Fogat dann nicht mehr.",
   "friends.lanTitle": "In deinem Netzwerk",
-  "friends.lanText": "Für alle im selben WLAN oder am selben Router.",
+  "friends.lanText": "Für alle im selben WLAN oder am selben Router. Verwende zu Hause diese Adressen: Sie antworten deutlich schneller als die öffentliche.",
   "friends.noNetwork": "Dieser PC ist mit keinem Netzwerk verbunden.",
   "friends.samePc": "Von diesem PC",
   "props.general": "Allgemein",
@@ -1472,5 +1472,12 @@
   "phones.deed.saveStartup": "Start ändern",
   "phones.deed.saveTask": "Aufgabe speichern",
   "phones.deed.deleteTask": "Aufgabe löschen",
-  "phones.deed.runTask": "Aufgabe ausführen"
+  "phones.deed.runTask": "Aufgabe ausführen",
+  "phones.deed.installContent": "Installieren",
+  "phones.deed.updateContent": "Plugins oder Mods aktualisieren",
+  "phones.deed.enableContent": "Plugin oder Mod einschalten",
+  "phones.deed.disableContent": "Plugin oder Mod ausschalten",
+  "phones.deed.removeContent": "Entfernen",
+  "phones.deed.useWorld": "Welt verwenden",
+  "phones.deed.deleteWorld": "Welt löschen"
 }

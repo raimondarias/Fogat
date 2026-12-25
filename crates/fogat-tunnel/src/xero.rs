@@ -710,7 +710,13 @@ async fn dial(
     ));
     let mut t = quinn::TransportConfig::default();
     t.keep_alive_interval(Some(Duration::from_secs(5)));
-    t.max_idle_timeout(Some(Duration::from_secs(15).try_into()?));
+    // A busy PC can go quiet for a while; leaving sends everyone away.
+    t.max_idle_timeout(Some(Duration::from_secs(30).try_into()?));
+    // Measured with the upload full: the usual control fills the router's queue
+    // and everyone's ping goes up; BBR does not, and copes better with losses.
+    t.congestion_controller_factory(Arc::new(quinn::congestion::BbrConfig::default()));
+    t.stream_receive_window((256u32 * 1024).into());
+    t.send_window(1024 * 1024);
     t.max_concurrent_bidi_streams(500u32.into());
     t.max_concurrent_uni_streams(0u8.into());
     t.datagram_send_buffer_size(512 * 1024);

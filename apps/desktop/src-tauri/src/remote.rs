@@ -4,7 +4,7 @@
 use super::*;
 use fogat_core::remote::Deed;
 use fogat_remote::messages::{
-    is_secret, Down, Notice, NoticeKind, PlayerDeed, Power, Request, Role, Rule, Start,
+    is_secret, Down, Kind, Notice, NoticeKind, PlayerDeed, Power, Request, Role, Rule, Start,
     Subscription,
 };
 use fogat_remote::pc::{Asking, Device, Doing, Host, Keys, Remote, CODE_LIFE, SITE};
@@ -16,6 +16,9 @@ const KEYS: SystemKeyStore = SystemKeyStore("remote-keys");
 /// Console lines sent when a phone opens it, and at most in each round.
 const LINES: usize = 300;
 const LONGEST_LINE: usize = 1000;
+/// Results of a search in each page, and versions of a project at most.
+const PAGE: u32 = 20;
+const VERSIONS: usize = 40;
 /// Little memory for this many rounds of `MEMORY_ROUND` is worth a notice.
 const LOW_ROUNDS: u32 = 3;
 const MEMORY_ROUND: Duration = Duration::from_secs(20);
@@ -264,6 +267,46 @@ fn describe(request: &Request) -> Option<(i64, String, String)> {
         }
         Request::DeleteTask { server, .. } => (server, "deleteTask".to_string(), String::new()),
         Request::RunTask { server, .. } => (server, "runTask".to_string(), String::new()),
+        Request::Install {
+            server, project, ..
+        } => (server, "installContent".to_string(), project.clone()),
+        Request::UpdateContent { server, files } => {
+            (server, "updateContent".to_string(), files.join(", "))
+        }
+        Request::EnableContent { server, file, on } => {
+            let action = if *on {
+                "enableContent"
+            } else {
+                "disableContent"
+            };
+            (server, action.to_string(), file.clone())
+        }
+        Request::RemoveContent { server, file } => {
+            (server, "removeContent".to_string(), file.clone())
+        }
+        Request::UseWorld { server, world } => (server, "useWorld".to_string(), world.clone()),
+        Request::DeleteWorld { server, world } => {
+            (server, "deleteWorld".to_string(), world.clone())
+        }
+        Request::InstallDatapack {
+            server,
+            world,
+            project,
+            ..
+        } => (
+            server,
+            "installContent".to_string(),
+            format!("{world}: {project}"),
+        ),
+        Request::RemoveDatapack {
+            server,
+            world,
+            file,
+        } => (
+            server,
+            "removeContent".to_string(),
+            format!("{world}: {file}"),
+        ),
         _ => return None,
     };
     let detail = detail
@@ -468,11 +511,133 @@ async fn act(app: &AppHandle, who: Device, request: Request) -> Result<Value, St
             on_state(app, move |state| own_task(&state, server, id)).await?;
             run_schedule(app.clone(), id).await.map(done)
         }
+        Request::Content { server } => on_state(app, move |state| content_of(state, server)).await,
+        Request::ContentUpdates { server } => {
+            Ok(json!(check_mod_updates(app.clone(), server).await?))
+        }
+        Request::Search {
+            server,
+            kind,
+            query,
+            offset,
+        } => {
+            let version = record_of(&state, server)?.version;
+            let filters = Filters {
+                query,
+                game_version: Some(version),
+                limit: PAGE,
+                offset,
+                ..Filters::default()
+            };
+            Ok(json!(
+                search_content(app.clone(), Some(server), kind_of(kind), filters).await?
+            ))
+        }
+        Request::Versions {
+            server,
+            kind,
+            project,
+        } => {
+            let mut all =
+                list_content_versions(app.clone(), Some(server), kind_of(kind), project).await?;
+            all.truncate(VERSIONS);
+            Ok(json!({ "game": record_of(&state, server)?.version, "versions": all }))
+        }
+        Request::Install {
+            server,
+            project,
+            version,
+        } => {
+            if let Some(version) = &version {
+                own_version(app, server, Kind::Mod, &project, version).await?;
+            }
+            Ok(json!(
+                install_mod(app.clone(), state, server, project, version).await?
+            ))
+        }
+        Request::UpdateContent { server, files } => Ok(json!(
+            update_all_mods(app.clone(), state, server, files).await?
+        )),
+        Request::EnableContent { server, file, on } => {
+            on_state(app, move |state| set_mod_enabled(state, server, file, on))
+                .await
+                .map(done)
+        }
+        Request::RemoveContent { server, file } => remove_mod(state, server, file).await.map(done),
+        Request::Worlds { server } => Ok(json!(list_worlds(app.clone(), server).await?)),
+        Request::UseWorld { server, world } => {
+            on_state(app, move |state| activate_world(state, server, world))
+                .await
+                .map(done)
+        }
+        Request::DeleteWorld { server, world } => {
+            delete_world(state, server, world).await.map(done)
+        }
+        Request::Datapacks { server, world } => {
+            Ok(json!(list_datapacks(app.clone(), server, world).await?))
+        }
+        Request::InstallDatapack {
+            server,
+            world,
+            project,
+            version,
+        } => {
+            own_version(app, server, Kind::Datapack, &project, &version).await?;
+            install_datapack(app.clone(), state, server, world, version)
+                .await
+                .map(done)
+        }
+        Request::RemoveDatapack {
+            server,
+            world,
+            file,
+        } => remove_datapack(state, server, world, file).await.map(done),
         Request::Notices { to } => {
             set_notices(app, &state, who.id, to)?;
             Ok(Value::Bool(true))
         }
     }
+}
+
+fn kind_of(kind: Kind) -> ContentKind {
+    match kind {
+        Kind::Mod => ContentKind::Mod,
+        Kind::Datapack => ContentKind::Datapack,
+    }
+}
+
+/// Only a version of that project for this type of server.
+async fn own_version(
+    app: &AppHandle,
+    server: i64,
+    kind: Kind,
+    project: &str,
+    version: &str,
+) -> Result<(), String> {
+    let all = list_content_versions(
+        app.clone(),
+        Some(server),
+        kind_of(kind),
+        project.to_string(),
+    );
+    if all.await?.iter().any(|one| one.id == version) {
+        Ok(())
+    } else {
+        Err("No compatible version was found on Modrinth.".to_string())
+    }
+}
+
+/// What is installed, with its icons if Modrinth answers.
+fn content_of(state: State<'_, AppState>, server: i64) -> Result<Value, String> {
+    let all = list_installed_mods(state, server)?;
+    let mut projects: Vec<String> = all
+        .iter()
+        .filter_map(|one| one.record.project_id.clone())
+        .collect();
+    projects.sort();
+    projects.dedup();
+    let icons = modrinth::project_icons(&projects).unwrap_or_default();
+    Ok(json!({ "installed": all, "icons": icons }))
 }
 
 /// Runs a command of the desktop app away from the async runtime.

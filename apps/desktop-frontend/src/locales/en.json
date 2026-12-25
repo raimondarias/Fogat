@@ -192,7 +192,7 @@
   "friends.unlinkTitle": "Unlink playit.gg?",
   "friends.unlinkText": "The public addresses of all your servers will stop working in Fogat.",
   "friends.lanTitle": "On your network",
-  "friends.lanText": "For anyone connected to the same Wi-Fi or router.",
+  "friends.lanText": "For anyone on the same Wi-Fi or router. At home, use these addresses: they respond much faster than the public one.",
   "friends.noNetwork": "This PC is not connected to a network.",
   "friends.samePc": "From this PC",
   "props.general": "General",
@@ -1472,5 +1472,12 @@
   "phones.deed.saveStartup": "Change startup",
   "phones.deed.saveTask": "Save task",
   "phones.deed.deleteTask": "Delete task",
-  "phones.deed.runTask": "Run task"
+  "phones.deed.runTask": "Run task",
+  "phones.deed.installContent": "Install",
+  "phones.deed.updateContent": "Update plugins or mods",
+  "phones.deed.enableContent": "Turn on plugin or mod",
+  "phones.deed.disableContent": "Turn off plugin or mod",
+  "phones.deed.removeContent": "Remove",
+  "phones.deed.useWorld": "Use world",
+  "phones.deed.deleteWorld": "Delete world"
 }
