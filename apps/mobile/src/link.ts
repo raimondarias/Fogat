@@ -1,0 +1,421 @@
+/**
+ * The connection with the PC. Everything goes encrypted end to end, with the
+ * same code the PC runs; the relay in the middle only moves bytes.
+ */
+import { reactive } from 'vue';
+
+import { dropNotices } from './registration';
+import { goHome } from './route';
+import * as store from './store';
+import init, { Channel, new_key, read_invite } from './wasm/fogat';
+
+export type Role = 'view' | 'moderate' | 'admin';
+export interface Server {
+  id: number;
+  name: string;
+  kind: string;
+  version: string;
+  installed: boolean;
+  eula: boolean;
+  running: boolean;
+  ready: boolean;
+  busy: boolean;
+  players: string[];
+  maxPlayers: number | null;
+  startedAt: number | null;
+  crashedAt: number | null;
+  address: string | null;
+  cpu: number | null;
+  memoryMb: number | null;
+  memoryLimitMb: number | null;
+}
+export interface Player {
+  name: string;
+  online: boolean;
+  op: boolean;
+  whitelisted: boolean;
+  banned: boolean;
+  lastSeen: number | null;
+  playedMinutes: number | null;
+}
+export interface Backup {
+  fileName: string;
+  kind: string;
+  sizeBytes: number;
+  createdAt: string;
+}
+export interface Line {
+  seq: number;
+  run: number;
+  text: string;
+}
+export interface Usage {
+  at: number;
+  cpu: number;
+  memoryMb: number;
+}
+export interface NoticeInfo {
+  kind: 'crashed' | 'restarting' | 'gaveUp' | 'lowMemory';
+  server: string;
+}
+export type Deed = 'message' | 'kick' | 'ban' | 'pardon' | 'allow' | 'disallow' | 'op' | 'deop';
+export type Request =
+  | { do: 'servers' | 'leaveConsole' }
+  | { do: 'usage' | 'players' | 'backups' | 'console' | 'createBackup'; server: number }
+  | { do: 'power'; server: number; action: 'start' | 'stop' | 'restart' | 'kill' }
+  | { do: 'player'; server: number; action: Deed; name: string; text?: string }
+  | { do: 'command'; server: number; text: string }
+  | { do: 'restoreBackup'; server: number; file: string }
+  | { do: 'notices'; to: { endpoint: string; p256dh: string; auth: string } | null };
+
+type Down =
+  | { type: 'waiting' | 'refused' | 'removed' | 'pong' }
+  | { type: 'welcome'; role: Role; pc: string; pushKey: string }
+  | { type: 'role'; role: Role }
+  | { type: 'answer'; id: number; ok: boolean; value: unknown }
+  | { type: 'servers'; servers: Server[] }
+  | { type: 'console'; server: number; lines: Line[] }
+  | { type: 'notice'; notice: NoticeInfo };
+
+/** Why pairing did not work. */
+export type PairProblem = 'link' | 'code' | 'refused' | 'pcOff' | 'network';
+export type Phase =
+  | 'starting'
+  | 'unpaired'
+  | 'connecting'
+  /** The relay answers, but the PC is not there. */
+  | 'pcOff'
+  | 'noNetwork'
+  | 'online';
+
+export interface Pc {
+  room: string;
+  name: string;
+}
+
+export const link = reactive({
+  phase: 'starting' as Phase,
+  /** Every PC this phone can control. The rest of this is about the one on screen. */
+  pcs: [] as Pc[],
+  room: '',
+  role: 'view' as Role,
+  pc: '',
+  pushKey: '',
+  servers: null as Server[] | null,
+  /** The PC that took this phone's permission away. */
+  removed: '',
+});
+
+const RANK: Record<Role, number> = { view: 0, moderate: 1, admin: 2 };
+/** Only decides what is shown: the PC checks every request by itself. */
+export const can = (role: Role): boolean => RANK[link.role] >= RANK[role];
+
+export class Refused extends Error {}
+export const LOST = 'lost';
+
+const notices = new Set<(notice: NoticeInfo) => void>();
+const consoles = new Set<(server: number, lines: Line[]) => void>();
+const welcomes = new Set<() => void>();
+const on = <T>(all: Set<T>) => (what: T) => {
+  all.add(what);
+  return () => void all.delete(what);
+};
+export const onNotice = on(notices);
+export const onConsole = on(consoles);
+/** Each time the connection is back, also when it was already on screen. */
+export const onWelcome = on(welcomes);
+
+const SILENCE = 45_000;
+const PING = 15_000;
+
+class Line_ {
+  private channel: Channel;
+  private greeted = false;
+  private heard = Date.now();
+  private timer: ReturnType<typeof setInterval>;
+  number = '';
+
+  constructor(
+    private socket: WebSocket,
+    room: string,
+    keys: { mine: Uint8Array; pc: Uint8Array; code?: Uint8Array; name: string },
+    private events: { number?: (text: string) => void; message: (what: Down) => void; closed: (why: 'pcOff' | 'network' | 'answer' | 'end') => void },
+  ) {
+    this.channel = new Channel(keys.mine, keys.pc, room, keys.code, keys.name);
+    socket.binaryType = 'arraybuffer';
+    socket.onopen = () => socket.send(room);
+    socket.onmessage = ({ data }) => this.receive(data as string | ArrayBuffer);
+    socket.onclose = socket.onerror = () => this.end();
+    this.timer = setInterval(() => {
+      if (Date.now() - this.heard > SILENCE) this.end();
+      else if (this.greeted) this.send({ type: 'ping' });
+    }, PING);
+  }
+
+  private why: 'pcOff' | 'network' | 'answer' | 'end' = 'network';
+  private ended = false;
+
+  end() {
+    if (this.ended) return;
+    this.ended = true;
+    clearInterval(this.timer);
+    this.socket.onclose = this.socket.onerror = this.socket.onmessage = null;
+    this.socket.close();
+    this.channel.free();
+    this.events.closed(this.why);
+  }
+
+  private receive(data: string | ArrayBuffer) {
+    this.heard = Date.now();
+    try {
+      if (typeof data === 'string') {
+        if (data === 'open') {
+          this.why = 'answer';
+          this.socket.send(this.channel.first() as BufferSource);
+        } else {
+          this.why = 'pcOff';
+          this.end();
+        }
+      } else if (!this.greeted) {
+        this.number = this.channel.finish(new Uint8Array(data));
+        this.greeted = true;
+        this.why = 'end';
+        this.events.number?.(this.number);
+        this.send({ type: 'hello' });
+      } else {
+        const text = this.channel.open(new Uint8Array(data));
+        if (text !== undefined) this.events.message(JSON.parse(text) as Down);
+      }
+    } catch {
+      // Something changed on the way: nothing from here is to be trusted.
+      this.end();
+    }
+  }
+
+  send(what: { type: 'hello' | 'ping' } | { type: 'ask'; id: number; request: Request }) {
+    if (this.ended || this.socket.readyState !== WebSocket.OPEN) return false;
+    for (const piece of this.channel.seal(JSON.stringify(what))) {
+      this.socket.send(piece.bytes() as BufferSource);
+      piece.free();
+    }
+    return true;
+  }
+}
+
+const url = () => `${location.protocol === 'http:' ? 'ws' : 'wss'}://${location.host}/relay/phone`;
+
+let saved: store.Link | undefined;
+let line: Line_ | null = null;
+let next = 1;
+let wait = 1000;
+let retry: ReturnType<typeof setTimeout> | undefined;
+const asked = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>();
+
+function dropAsked() {
+  for (const { reject } of asked.values()) reject(new Refused(LOST));
+  asked.clear();
+}
+
+const names = (all: store.Link[]) => (link.pcs = all.map((one) => ({ room: one.room, name: one.pcName })));
+const keep = async (one: store.Link) => names(await store.keepLink(one));
+
+/** Lets go of the PC on screen without a word to whoever was listening to it. */
+function letGo() {
+  clearTimeout(retry);
+  const old = line;
+  line = null;
+  old?.end();
+  dropAsked();
+}
+
+/** Puts a PC on screen. What was there belonged to another one. */
+function show(one: store.Link | undefined) {
+  saved = one;
+  goHome();
+  Object.assign(link, { room: one?.room ?? '', pc: one?.pcName ?? '', servers: null, role: 'view', pushKey: '', phase: one ? 'connecting' : 'unpaired' });
+  if (one) void store.write('current', one.room);
+}
+
+/** Changes to another PC. */
+export async function choose(room: string) {
+  if (saved?.room === room) return;
+  const one = (await store.links()).all.find((l) => l.room === room);
+  if (!one) return;
+  letGo();
+  show(one);
+  reconnect();
+}
+
+/** Whether a PC is there now, without opening a session with it. */
+export function isThere(room: string): Promise<boolean | null> {
+  return new Promise((resolve) => {
+    const socket = new WebSocket(url());
+    const tell = (there: boolean | null) => {
+      clearTimeout(limit);
+      socket.onclose = socket.onerror = socket.onmessage = null;
+      socket.close();
+      resolve(there);
+    };
+    const limit = setTimeout(() => tell(null), 8000);
+    socket.onopen = () => socket.send(room);
+    socket.onmessage = ({ data }) => tell(data === 'open');
+    socket.onclose = socket.onerror = () => tell(null);
+  });
+}
+
+function hear(what: Down) {
+  if (what.type === 'welcome') {
+    wait = 1000;
+    Object.assign(link, { phase: 'online', role: what.role, pc: what.pc, pushKey: what.pushKey });
+    if (saved && saved.pcName !== what.pc) {
+      saved.pcName = what.pc;
+      void keep(saved);
+    }
+    void ask({ do: 'servers' }).then((servers) => (link.servers = servers as Server[]), () => undefined);
+    for (const tell of welcomes) tell();
+  } else if (what.type === 'removed') {
+    link.removed = link.pc;
+    void unpair();
+  } else if (what.type === 'role') link.role = what.role;
+  else if (what.type === 'servers') link.servers = what.servers;
+  else if (what.type === 'console') for (const tell of consoles) tell(what.server, what.lines);
+  else if (what.type === 'notice') for (const tell of notices) tell(what.notice);
+  else if (what.type === 'answer') {
+    const { resolve, reject } = asked.get(what.id) ?? {};
+    asked.delete(what.id);
+    if (what.ok) resolve?.(what.value);
+    else reject?.(new Refused(String(what.value)));
+  }
+}
+
+async function connect() {
+  clearTimeout(retry);
+  if (!saved || line || document.hidden) return;
+  const to = saved;
+  const mine = await store.openKey(to);
+  if (saved !== to || line) return;
+  if (link.phase === 'starting' || link.phase === 'online') link.phase = 'connecting';
+  const talking = new Line_(new WebSocket(url()), to.room, { mine, pc: to.pc, name: '' }, {
+    message: hear,
+    closed: (why) => {
+      if (line !== talking) return;
+      line = null;
+      dropAsked();
+      if (!saved) return;
+      link.phase = document.hidden ? 'connecting' : why === 'pcOff' ? 'pcOff' : why === 'network' ? 'noNetwork' : 'connecting';
+      if (document.hidden) return;
+      retry = setTimeout(() => void connect(), wait);
+      wait = Math.min(wait * 2, 15_000);
+    },
+  });
+  line = talking;
+}
+
+export function reconnect() {
+  wait = 1000;
+  void connect();
+}
+
+/** Asks the PC for something. Rejects with a text to show. */
+export function ask(request: Request): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const id = next++ >>> 0;
+    if (!line || link.phase !== 'online' || !line.send({ type: 'ask', id, request })) {
+      reject(new Refused(LOST));
+      return;
+    }
+    asked.set(id, { resolve, reject });
+  });
+}
+
+export async function start() {
+  await init();
+  const { all, current } = await store.links();
+  names(all);
+  // Opened from a notice: its PC goes first.
+  const asked = roomInAddress();
+  saved = all.find((one) => one.room === asked) ?? all.find((one) => one.room === current) ?? all[0];
+  if (saved) {
+    if (saved.room !== current) show(saved);
+    Object.assign(link, { room: saved.room, pc: saved.pcName, phase: 'connecting' });
+    void connect();
+  } else link.phase = 'unpaired';
+  // A notice touched with the app open.
+  navigator.serviceWorker?.addEventListener('message', ({ data }) => {
+    if (typeof data?.room === 'string') void choose(data.room);
+  });
+  // Out of sight it lets go: the PC then uses notices, and the battery lasts.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) line?.end();
+    else reconnect();
+  });
+  addEventListener('online', reconnect);
+}
+
+function roomInAddress(): string | undefined {
+  const room = /^#pc=([\w-]+)$/.exec(location.hash)?.[1];
+  if (room) history.replaceState(history.state, '', location.pathname);
+  return room;
+}
+
+export function isInvite(text: string): boolean {
+  const invite = read_invite(text);
+  invite?.free();
+  return invite !== undefined;
+}
+
+/** Pairs with the PC of a QR, next to those already there. `number` arrives to compare it with the PC's. */
+export async function pair(text: string, name: string, number: (text: string) => void): Promise<void> {
+  const invite = read_invite(text);
+  if (!invite) throw new Error('link' satisfies PairProblem);
+  const { room, pc, code } = invite;
+  invite.free();
+  // The same PC again: with its same key it does not appear there twice.
+  const known = (await store.links()).all.find((one) => one.room === room);
+  const mine = known ? await store.openKey(known) : new_key();
+  await new Promise<void>((resolve, reject) => {
+    const fail = (why: PairProblem) => reject(new Error(why));
+    let done = false;
+    const talking = new Line_(new WebSocket(url()), room, { mine, pc, code, name }, {
+      number,
+      message: async (what) => {
+        if (what.type === 'refused') {
+          fail('refused');
+          talking.end();
+        } else if (what.type === 'welcome') {
+          done = true;
+          const made = await store.saveLink({ room, pc, pcName: what.pc }, mine);
+          await keep(made);
+          letGo();
+          show(made);
+          link.removed = '';
+          line = talking;
+          hear(what);
+          resolve();
+        } else if (done) hear(what);
+      },
+      closed: (why) => {
+        if (!done) fail(why === 'pcOff' ? 'pcOff' : why === 'network' ? 'network' : why === 'answer' ? 'code' : 'refused');
+        else if (line === talking) {
+          line = null;
+          dropAsked();
+          link.phase = 'connecting';
+          reconnect();
+        }
+      },
+    });
+  });
+}
+
+/** Forgets the PC on screen. The person at the PC can also remove the phone there. */
+export async function unpair() {
+  if (!saved) return;
+  const { room } = saved;
+  saved = undefined;
+  letGo();
+  const rest = await store.forget(room);
+  names(rest);
+  show(rest[0]);
+  if (rest.length) reconnect();
+  await dropNotices(room);
+}

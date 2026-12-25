@@ -34,6 +34,7 @@ mod automation;
 mod bedrock;
 mod closing;
 mod public;
+mod remote;
 
 struct AppState {
     db: Mutex<Database>,
@@ -2530,6 +2531,7 @@ fn main() {
             let _ = std::fs::remove_dir_all(app_dir.join("modpacks"));
             let handle = app.app_handle().clone();
             let processes = ProcessManager::new(Arc::new(move |server_id, line| {
+                remote::on_line(&handle, server_id, &line);
                 let _ = handle.emit("server-console", ConsoleEvent { server_id, line });
             }));
             app.manage(AppState {
@@ -2551,6 +2553,7 @@ fn main() {
             }
             automation::begin(app.handle());
             public::begin(app.handle());
+            remote::begin(app.handle());
             Ok(())
         })
         .on_window_event(closing::on_window_event)
@@ -2588,6 +2591,12 @@ fn main() {
             public::public_claim,
             public::public_release,
             public::public_account,
+            remote::remote_overview,
+            remote::remote_invite,
+            remote::remote_stop_inviting,
+            remote::remote_decide,
+            remote::remote_set_role,
+            remote::remote_remove,
             app_icon::set_app_icon,
             closing::force_exit,
             list_servers,

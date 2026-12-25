@@ -287,5 +287,13 @@
   "There is no Minecraft world in there: no level.dat was found.": "Não há um mundo do Minecraft aí: level.dat não foi encontrado.",
   "This is a Java world. A Bedrock server cannot open it.": "É um mundo do Java. Um servidor Bedrock não consegue abri-lo.",
   "Unzipping the server…": "Descompactando o servidor…",
-  "{} is not a Bedrock add-on: it has no valid manifest.json inside.": "{} não é um complemento do Bedrock: não tem um manifest.json válido dentro."
+  "{} is not a Bedrock add-on: it has no valid manifest.json inside.": "{} não é um complemento do Bedrock: não tem um manifest.json válido dentro.",
+  "That phone is no longer in the list.": "Esse celular não está mais na lista.",
+  "This phone does not have permission for that.": "Este celular não tem permissão para isso.",
+  "That request is not valid.": "Esse pedido não é válido.",
+  "Wait for the previous actions to finish.": "Espere as ações anteriores terminarem.",
+  "The keys for controlling this PC from a phone could not be read.": "Não foi possível ler as chaves para controlar este PC pelo celular.",
+  "That backup no longer exists.": "Esse backup não existe mais.",
+  "This phone's notices are not supported.": "Os avisos deste celular não são compatíveis.",
+  "That phone is no longer waiting.": "Esse celular não está mais esperando."
 }

@@ -2,6 +2,7 @@
 //! start again the ones that crash, and the scheduled tasks and backups.
 
 use super::*;
+use fogat_remote::messages::NoticeKind;
 
 /// More than this many crashes in `RECOVERY_WINDOW` seconds and it stays off:
 /// something is broken and starting it again would not fix it.
@@ -27,6 +28,12 @@ struct NoticeEvent {
 }
 
 fn tell(app: &AppHandle, server_id: i64, notice: Notice, error: Option<String>) {
+    let kind = match notice {
+        Notice::Crashed => NoticeKind::Crashed,
+        Notice::Restarting => NoticeKind::Restarting,
+        Notice::GaveUp | Notice::AutoStartFailed => NoticeKind::GaveUp,
+    };
+    remote::notify(app, Some(server_id), kind);
     let event = NoticeEvent {
         server_id,
         notice,

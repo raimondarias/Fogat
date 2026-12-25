@@ -17,6 +17,7 @@ pub mod modrinth;
 pub mod players;
 pub mod processes;
 pub mod properties;
+pub mod remote;
 pub mod schedules;
 pub mod startup;
 pub mod system;
@@ -231,6 +232,7 @@ impl Database {
                 last_error TEXT
             );",
         )?;
+        connection.execute_batch(remote::TABLES)?;
         migrate_columns(&connection)?;
         Ok(Self {
             connection,

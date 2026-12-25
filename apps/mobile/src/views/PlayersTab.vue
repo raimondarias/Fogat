@@ -1,0 +1,162 @@
+<script setup lang="ts">
+import { ChevronRight, LoaderCircle } from 'lucide-vue-next';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+
+import Sheet from '../components/Sheet.vue';
+import { confirm, run } from '../feedback';
+import { formatDate, formatTime, problem, t, type TextKey } from '../i18n';
+import { ask, can, link, onWelcome, type Deed, type Player, type Server } from '../link';
+
+const props = defineProps<{ server: Server }>();
+const players = ref<Player[] | null>(null);
+const whitelist = ref(false);
+const failed = ref('');
+const chosen = ref<Player | null>(null);
+const writing = ref(false);
+const text = ref('');
+const added = ref('');
+const working = ref(false);
+
+async function load() {
+  failed.value = '';
+  try {
+    const all = (await ask({ do: 'players', server: props.server.id })) as { players: Player[]; whitelist: boolean };
+    players.value = all.players;
+    whitelist.value = all.whitelist;
+    if (chosen.value) chosen.value = all.players.find((p) => p.name === chosen.value?.name) ?? chosen.value;
+  } catch (error) {
+    failed.value = problem(error);
+  }
+}
+onMounted(load);
+onUnmounted(onWelcome(() => void load()));
+watch(() => props.server.players.join(), load);
+
+const online = computed(() => players.value?.filter((p) => p.online) ?? []);
+const rest = computed(() => players.value?.filter((p) => !p.online) ?? []);
+const ready = computed(() => link.phase === 'online' && !working.value);
+
+async function act(action: Deed, name: string, done: TextKey, extra?: string) {
+  working.value = true;
+  const good = await run(() => ask({ do: 'player', server: props.server.id, action, name, text: extra }), t(done, { name }));
+  working.value = false;
+  if (good) await load();
+  return good;
+}
+async function sure(action: 'kick' | 'ban' | 'op', player: Player) {
+  const yes = await confirm({
+    title: t(`player.${action}Title`, { name: player.name }),
+    text: t(`player.${action}Text`),
+    yes: t(`player.${action}`),
+    danger: action !== 'op',
+  });
+  if (yes && (await act(action, player.name, `player.${action}Done`))) chosen.value = null;
+}
+async function sendMessage() {
+  if (!chosen.value || !text.value.trim()) return;
+  if (await act('message', chosen.value.name, 'player.messageDone', text.value.trim())) {
+    writing.value = false;
+    text.value = '';
+  }
+}
+async function allow() {
+  const name = added.value.trim();
+  if (name && (await act('allow', name, 'player.allowDone'))) added.value = '';
+}
+function close() {
+  chosen.value = null;
+  writing.value = false;
+  text.value = '';
+}
+</script>
+
+<template>
+  <div class="page stack">
+    <p v-if="failed" class="card">{{ failed }}</p>
+    <p v-else-if="!players" class="row soft"><LoaderCircle class="spin" :size="20" aria-hidden="true" /> {{ t('common.loading') }}</p>
+    <template v-else>
+      <section v-for="group in [{ title: 'players.online' as const, all: online }, { title: 'players.rest' as const, all: rest }]" :key="group.title" class="stack group">
+        <template v-if="group.all.length || group.title === 'players.online'">
+          <h2>{{ t(group.title) }} <span class="soft">{{ group.all.length }}</span></h2>
+          <p v-if="!group.all.length" class="soft">{{ t('players.nobody') }}</p>
+          <ul v-else class="list">
+            <li v-for="p in group.all" :key="p.name">
+              <component :is="can('moderate') ? 'button' : 'div'" type="button" class="item row" @click="can('moderate') && (chosen = p)">
+                <span class="face" :class="p.online ? 'here' : ''" aria-hidden="true">{{ p.name.replace(/^\./, '').charAt(0).toUpperCase() }}</span>
+                <span class="grow">
+                  <span class="name cut">{{ p.name }}</span>
+                  <span v-if="!p.online && p.lastSeen" class="soft small">{{ formatDate(p.lastSeen) }}</span>
+                  <span v-else-if="p.playedMinutes" class="soft small">{{ formatTime(p.playedMinutes * 60) }}</span>
+                </span>
+                <span v-if="p.banned" class="tag bad">{{ t('player.isBanned') }}</span>
+                <span v-else-if="p.op" class="tag">{{ t('player.isOp') }}</span>
+                <ChevronRight v-if="can('moderate')" :size="18" class="soft" aria-hidden="true" />
+              </component>
+            </li>
+          </ul>
+        </template>
+      </section>
+      <form v-if="can('moderate')" class="stack group" @submit.prevent="allow">
+        <h2><label for="allow">{{ t('players.allowTitle') }}</label></h2>
+        <p class="soft small">{{ whitelist ? t('players.listOn') : t('players.listOff') }}</p>
+        <div class="row">
+          <input id="allow" v-model="added" class="field" type="text" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" :placeholder="t('players.name')" />
+          <button type="submit" class="button" :disabled="!ready || !added.trim()">{{ t('players.add') }}</button>
+        </div>
+      </form>
+    </template>
+
+    <Sheet v-if="chosen" :title="chosen.name" @close="close">
+      <form v-if="writing" class="stack" @submit.prevent="sendMessage">
+        <input v-model="text" class="field" type="text" maxlength="200" enterkeyhint="send" autofocus :aria-label="t('player.message')" :placeholder="t('player.messageHint')" />
+        <button type="submit" class="button main wide" :disabled="!ready || !text.trim()">{{ t('console.send') }}</button>
+      </form>
+      <div v-else class="stack">
+        <template v-if="chosen.online">
+          <button type="button" class="button wide" :disabled="!ready" @click="writing = true">{{ t('player.message') }}</button>
+          <button type="button" class="button wide" :disabled="!ready" @click="sure('kick', chosen)">{{ t('player.kick') }}</button>
+        </template>
+        <button v-if="chosen.whitelisted" type="button" class="button wide" :disabled="!ready" @click="act('disallow', chosen.name, 'player.disallowDone')">{{ t('player.disallow') }}</button>
+        <button v-else type="button" class="button wide" :disabled="!ready" @click="act('allow', chosen.name, 'player.allowDone')">{{ t('player.allow') }}</button>
+        <template v-if="can('admin')">
+          <button v-if="chosen.op" type="button" class="button wide" :disabled="!ready" @click="act('deop', chosen.name, 'player.deopDone')">{{ t('player.deop') }}</button>
+          <button v-else type="button" class="button wide" :disabled="!ready" @click="sure('op', chosen)">{{ t('player.op') }}</button>
+        </template>
+        <button v-if="chosen.banned" type="button" class="button wide" :disabled="!ready" @click="act('pardon', chosen.name, 'player.pardonDone')">{{ t('player.pardon') }}</button>
+        <button v-else type="button" class="button danger wide" :disabled="!ready" @click="sure('ban', chosen)">{{ t('player.ban') }}</button>
+      </div>
+      <button type="button" class="button wide" @click="close">{{ t('common.close') }}</button>
+    </Sheet>
+  </div>
+</template>
+
+<style scoped>
+.group {
+  gap: 0.5rem;
+}
+.group + .group {
+  margin-top: 0.75rem;
+}
+.face {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.625rem;
+  background: var(--raised);
+  color: var(--soft);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.here {
+  color: var(--good);
+}
+.name {
+  display: block;
+  color: var(--strong);
+}
+.tag.bad {
+  background: var(--bad-back);
+  color: var(--bad);
+}
+</style>

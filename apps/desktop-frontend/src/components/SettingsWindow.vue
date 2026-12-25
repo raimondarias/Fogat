@@ -23,9 +23,11 @@ import { SETTINGS_GROUPS, settingsSection } from '../composables/settingsWindow'
 import { system } from '../composables/shell';
 import { t, tBackend } from '../i18n';
 import { LANGUAGES } from '../languages';
+import PhoneIcon from '../assets/phone.svg';
 import AccountSettings from './AccountSettings.vue';
 import AppearanceSettings from './AppearanceSettings.vue';
 import ModalWindow from './ModalWindow.vue';
+import PhoneSettings from './PhoneSettings.vue';
 import SaveBar from './SaveBar.vue';
 import Select from './Select.vue';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
@@ -36,6 +38,7 @@ const icons = {
   backups: ArchiveIcon,
   servers: FolderIcon,
   java: CoffeeIcon,
+  phones: PhoneIcon,
   account: UsersIcon,
   help: InfoIcon,
 };
@@ -242,6 +245,8 @@ onUnmounted(() => unlisten?.());
             </li>
           </ul>
         </section>
+
+        <PhoneSettings v-else-if="settingsSection === 'phones'" />
 
         <AccountSettings v-else-if="settingsSection === 'account'" />
 

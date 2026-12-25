@@ -836,3 +836,67 @@ export function publicRelease(serverId: number): Promise<void> {
 export function publicAccount(request: AccountRequest): Promise<AccountReply> {
   return invoke('public_account', { request });
 }
+
+export type PhoneRole = 'view' | 'moderate' | 'admin';
+
+/** A phone allowed to control this PC. */
+export interface Phone {
+  id: number;
+  name: string;
+  role: PhoneRole;
+  /** Seconds since 1970, like the next one. */
+  created: number;
+  lastSeen: number | null;
+  connected: boolean;
+  notices: boolean;
+}
+
+/** A new phone waiting for an answer. It shows the same number. */
+export interface AskingPhone {
+  id: number;
+  name: string;
+  number: string;
+}
+
+export interface PhoneDeed {
+  at: number;
+  device: string;
+  server: string;
+  action: string;
+  detail: string;
+  ok: boolean;
+}
+
+export interface RemoteOverview {
+  phones: Phone[];
+  online: boolean;
+  inviting: boolean;
+  asking: AskingPhone[];
+  log: PhoneDeed[];
+  error: string | null;
+}
+
+export function remoteOverview(): Promise<RemoteOverview> {
+  return invoke('remote_overview');
+}
+
+/** A link for one phone, good for a short time. The one before stops working. */
+export function remoteInvite(): Promise<{ link: string; seconds: number }> {
+  return invoke('remote_invite');
+}
+
+export function remoteStopInviting(): Promise<void> {
+  return invoke('remote_stop_inviting');
+}
+
+export function remoteDecide(id: number, role: PhoneRole | null): Promise<void> {
+  return invoke('remote_decide', { id, role });
+}
+
+export function remoteSetRole(device: number, role: PhoneRole): Promise<void> {
+  return invoke('remote_set_role', { device, role });
+}
+
+export function remoteRemove(device: number): Promise<void> {
+  return invoke('remote_remove', { device });
+}

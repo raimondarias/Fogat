@@ -14,7 +14,7 @@ const notShown =
   /^#|^(GET|POST) \/|^(SELECT|UPDATE|INSERT|CREATE|DELETE|PRAGMA|ALTER) |^C:\\|^(Done \(|Saved the (game|world)|You have( not)?|No reason given|System chat: |Player (dis)?connected: |Data saved\.$|Server started\.$|Bedrock level$|This crash report has|Encountered an unexpected|Failed to start the minecraft|(Salir de|Encerrar|Quitter|Esci da) \{\}$|\{\} beenden$)/;
 
 const found = new Set();
-for (const dir of ['crates/fogat-core/src', 'crates/fogat-tunnel/src', 'apps/desktop/src-tauri/src']) {
+for (const dir of ['crates/fogat-core/src', 'crates/fogat-tunnel/src', 'crates/fogat-remote/src', 'apps/desktop/src-tauri/src']) {
   for (const file of readdirSync(join(root, dir)).filter((name) => name.endsWith('.rs'))) {
     const code = readFileSync(join(root, dir, file), 'utf8')
       .replaceAll('\r\n', '\n')

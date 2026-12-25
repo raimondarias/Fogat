@@ -42,7 +42,7 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Pruebas del núcleo
-        run: cargo test -p fogat-core -p fogat-tunnel
+        run: cargo test -p fogat-core -p fogat-tunnel -p fogat-remote -p fogat-protocol
 
       - name: Tipos del frontend
         run: npm run typecheck
@@ -55,3 +55,35 @@ jobs:
 
       - name: Compilar frontend y escritorio
         run: npm --prefix apps/desktop run build
+
+  phone:
+    name: App del móvil
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Herramienta para WebAssembly
+        run: cargo install wasm-bindgen-cli --version 0.2.131 --locked
+
+      - name: Cifrado compartido con la PC
+        run: npm --prefix apps/mobile run wasm
+
+      - name: Tipos
+        run: npm --prefix apps/mobile run typecheck
+
+      - name: Compilar
+        run: npm --prefix apps/mobile run build

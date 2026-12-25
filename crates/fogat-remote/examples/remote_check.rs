@@ -16,7 +16,7 @@ use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
 
 struct Pc {
-    asking: mpsc::UnboundedSender<Option<Asking>>,
+    asking: mpsc::UnboundedSender<Vec<Asking>>,
     ran: Mutex<Vec<Request>>,
 }
 
@@ -37,7 +37,7 @@ impl Host for Pc {
             }
         })
     }
-    fn asking(&self, who: Option<Asking>) {
+    fn asking(&self, who: Vec<Asking>) {
         let _ = self.asking.send(who);
     }
     fn add(&self, name: String, key: String, role: Role) -> Result<Device, String> {
@@ -175,7 +175,12 @@ async fn main() -> R<()> {
     );
     let mut phone = dial(&site, &invite, &pair, true).await?;
     check("the phone waits", phone.hear().await? == Down::Waiting);
-    let asked = asking.recv().await.flatten().ok_or("nobody asked")?;
+    let asked = asking
+        .recv()
+        .await
+        .unwrap_or_default()
+        .pop()
+        .ok_or("nobody asked")?;
     check(
         "both show the same number",
         asked.number == phone.session.number(),
@@ -188,7 +193,7 @@ async fn main() -> R<()> {
         "nothing before approval",
         host.ran.lock().unwrap().is_empty(),
     );
-    pc.decide(Some(Role::View));
+    pc.decide(asked.id, Some(Role::View));
     let welcome = phone.hear().await?;
     check(
         "welcome",
@@ -294,10 +299,36 @@ async fn main() -> R<()> {
     until("the PC is back", || pc.is_online()).await;
     let mut phone = dial(&site, &invite, &pair, true).await?;
     phone.hear().await?;
-    pc.decide(None);
+    // Another one with its own QR while the first still waits
+    let invite = Invite::read(&pc.invite().ok_or("invite")?).ok_or("link")?;
+    let mut second = dial(&site, &invite, &stranger, true).await?;
+    second.hear().await?;
+    until("two phones wait at once", || pc.asking().len() == 2).await;
+    let waiting = pc.asking();
+    check(
+        "each with its number",
+        waiting[1].number == second.session.number(),
+    );
+    pc.decide(waiting[1].id, Some(Role::Admin));
+    let welcome = second.hear().await?;
+    check(
+        "the second gets in",
+        matches!(
+            welcome,
+            Down::Welcome {
+                role: Role::Admin,
+                ..
+            }
+        ),
+    );
+    pc.decide(waiting[0].id, None);
     check(
         "a refused phone is told",
         phone.hear().await? == Down::Refused,
+    );
+    check(
+        "and the other goes on",
+        second.ask(Request::Servers).await?.0,
     );
 
     // Too many messages

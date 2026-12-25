@@ -61,6 +61,28 @@ pub fn total_memory_mb() -> Option<u64> {
     }
 }
 
+/// What this PC is called in its own settings.
+pub fn pc_name() -> String {
+    sysinfo::System::host_name()
+        .ok()
+        .map(|name| name.trim_end_matches(".local").trim().to_string())
+        .filter(|name| !name.is_empty())
+        .unwrap_or_else(|| "PC".to_string())
+}
+
+/// Memory that programs can still take, and the total, in MB.
+pub fn free_memory_mb() -> Option<(u64, u64)> {
+    let mut system = sysinfo::System::new().ok()?;
+    system.refresh_memory();
+    let (free, total) = (system.available_memory(), system.total_memory());
+    (total > 0).then_some((free / 1024 / 1024, total / 1024 / 1024))
+}
+
+/// So little that the PC starts to crawl and servers may be closed.
+pub fn is_memory_low(free_mb: u64, total_mb: u64) -> bool {
+    free_mb < (total_mb / 20).clamp(300, 1024)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -71,5 +93,13 @@ mod tests {
         assert_eq!(suggested_ram_mb(8192), 4096);
         assert_eq!(suggested_ram_mb(16384), 8192);
         assert_eq!(suggested_ram_mb(u64::MAX), 8192);
+    }
+
+    #[test]
+    fn memory_is_read_and_judged() {
+        let (free, total) = free_memory_mb().unwrap();
+        assert!(free <= total && total > 100, "{free} {total}");
+        assert!(is_memory_low(200, 4096) && !is_memory_low(2000, 65536));
+        assert!(is_memory_low(1000, 65536) && !is_memory_low(500, 8192));
     }
 }

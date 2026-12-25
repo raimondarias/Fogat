@@ -1,0 +1,51 @@
+<script setup lang="ts">
+import { listen, type UnlistenFn } from '@tauri-apps/api/event';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+
+import { remoteDecide, remoteOverview, type AskingPhone, type PhoneRole } from '../api';
+import { run } from '../composables/servers';
+import { t } from '../i18n';
+import ModalWindow from './ModalWindow.vue';
+import PhoneRoles from './PhoneRoles.vue';
+import Button from '@fogat/ui/components/base/buttons/Button.vue';
+
+/** New phones ask here, over any page, one after another. */
+const all = ref<AskingPhone[]>([]);
+const now = computed(() => all.value[0]);
+/** Chosen on purpose every time: nothing is allowed by default. */
+const role = ref<PhoneRole | ''>('');
+const working = ref(false);
+watch(() => now.value?.id, () => (role.value = ''));
+
+async function decide(answer: PhoneRole | null) {
+  const who = now.value;
+  if (!who) return;
+  working.value = true;
+  await run(() => remoteDecide(who.id, answer), answer ? t('phones.accepted', { name: who.name }) : undefined);
+  working.value = false;
+}
+
+let unlisten: UnlistenFn | undefined;
+onMounted(async () => {
+  unlisten = await listen<AskingPhone[]>('remote-asking', ({ payload }) => (all.value = payload));
+  remoteOverview().then((o) => (all.value = o.asking), () => undefined);
+});
+onUnmounted(() => unlisten?.());
+</script>
+
+<template>
+  <ModalWindow v-if="now" :key="now.id" :title="t('phones.askTitle', { name: now.name })" @close="decide(null)">
+    <div class="flex flex-col gap-5 overflow-y-auto p-6">
+      <div>
+        <p class="m-0 leading-relaxed">{{ t('phones.askText') }}</p>
+        <p class="m-0 mt-3 text-4xl font-bold tabular-nums text-contrast">{{ now.number }}</p>
+      </div>
+      <PhoneRoles v-model="role" />
+      <div class="flex flex-wrap items-center justify-end gap-2">
+        <p v-if="all.length > 1" class="m-0 mr-auto text-sm text-secondary">{{ t('phones.more', { count: all.length - 1 }) }}</p>
+        <Button :disabled="working" @click="decide(null)">{{ t('phones.refuse') }}</Button>
+        <Button type="colored" :disabled="!role || working" @click="role && decide(role)">{{ t('phones.accept') }}</Button>
+      </div>
+    </div>
+  </ModalWindow>
+</template>

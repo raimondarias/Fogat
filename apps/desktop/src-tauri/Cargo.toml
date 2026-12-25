@@ -18,6 +18,8 @@ tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 fogat-core = { path = "../../../crates/fogat-core" }
 fogat-tunnel = { path = "../../../crates/fogat-tunnel" }
+fogat-remote = { path = "../../../crates/fogat-remote" }
+serde_json = "1"
 # Papelera del sistema, para que borrar un servidor se pueda deshacer (MIT).
 trash = "5"
 # Icono de la app en el color elegido (MIT/Apache-2.0).

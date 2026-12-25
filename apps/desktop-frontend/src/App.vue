@@ -8,6 +8,7 @@ import { errorMessage, forceExit, getSettings } from './api';
 import { applySettings } from './applySettings';
 import ConfirmDialog from './components/ConfirmDialog.vue';
 import Notice from './components/Notice.vue';
+import PhoneAsking from './components/PhoneAsking.vue';
 import ServerSwitcher from './components/ServerSwitcher.vue';
 import SettingsWindow from './components/SettingsWindow.vue';
 import StatusBadge from './components/StatusBadge.vue';
@@ -184,6 +185,7 @@ onMounted(async () => {
   </div>
 
   <SettingsWindow v-if="settingsSection" />
+  <PhoneAsking />
   <Toasts />
   <ConfirmDialog />
 </template>

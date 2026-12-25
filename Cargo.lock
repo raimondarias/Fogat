@@ -1599,12 +1599,14 @@ name = "fogat-desktop"
 version = "0.1.0"
 dependencies = [
  "fogat-core",
+ "fogat-remote",
  "fogat-tunnel",
  "objc2",
  "objc2-app-kit",
  "objc2-foundation",
  "png",
  "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",

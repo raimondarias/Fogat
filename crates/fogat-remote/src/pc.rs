@@ -13,7 +13,7 @@ use fogat_protocol::relay::{self, Frame};
 use futures_util::{SinkExt, StreamExt};
 use serde::Serialize;
 use serde_json::Value;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::SeqCst};
@@ -50,6 +50,7 @@ pub struct Device {
 /// A new phone waiting for the person at the PC.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Asking {
+    pub id: u64,
     pub name: String,
     /// The phone shows the same one.
     pub number: String,
@@ -63,8 +64,8 @@ pub trait Host: Send + Sync + 'static {
     fn pc_name(&self) -> String;
     /// Does what an allowed phone asks. The error is a text to show.
     fn run(&self, who: Device, request: Request) -> Doing<Result<Value, String>>;
-    /// Someone wants to pair, or no longer.
-    fn asking(&self, who: Option<Asking>);
+    /// The new phones waiting for an answer, each time that changes.
+    fn asking(&self, who: Vec<Asking>);
     /// Keeps a phone the person accepted.
     fn add(&self, name: String, key: String, role: Role) -> Result<Device, String>;
     fn seen(&self, device: i64);
@@ -119,13 +120,16 @@ struct Live {
     end: Arc<Notify>,
 }
 
+type Waiting = (Asking, oneshot::Sender<Option<Role>>);
+
 struct Inner {
     host: Arc<dyn Host>,
     site: String,
     keys: Mutex<Option<Arc<Keys>>>,
     devices: Mutex<HashMap<String, Device>>,
     code: Mutex<Option<Code>>,
-    decision: Mutex<Option<oneshot::Sender<Option<Role>>>>,
+    /// New phones waiting for the person, in order. Several may ask at once.
+    waiting: Mutex<BTreeMap<u64, Waiting>>,
     live: Mutex<HashMap<u64, Live>>,
     next: AtomicU64,
     online: AtomicBool,
@@ -150,7 +154,7 @@ impl Remote {
             keys: Mutex::default(),
             devices: Mutex::default(),
             code: Mutex::default(),
-            decision: Mutex::default(),
+            waiting: Mutex::default(),
             live: Mutex::default(),
             next: AtomicU64::new(1),
             online: AtomicBool::new(false),
@@ -227,14 +231,17 @@ impl Remote {
 
     pub fn stop_inviting(&self) {
         *lock(&self.0.code) = None;
-        self.decide(None);
         self.0.changed.notify_one();
     }
 
-    /// The person's answer to the phone that is asking. None refuses it.
-    pub fn decide(&self, role: Option<Role>) -> bool {
-        let waiting = lock(&self.0.decision).take();
-        waiting.is_some_and(|w| w.send(role).is_ok())
+    /// The person's answer to one of the phones that ask. None refuses it.
+    pub fn decide(&self, id: u64, role: Option<Role>) -> bool {
+        let waiting = lock(&self.0.waiting).remove(&id);
+        waiting.is_some_and(|(_, w)| w.send(role).is_ok())
+    }
+
+    pub fn asking(&self) -> Vec<Asking> {
+        self.0.asking()
     }
 
     pub fn tell_all(&self, what: &Down) {
@@ -336,12 +343,12 @@ impl Drop for Leaving {
 }
 
 /// Clears the question on the PC's screen however it ends.
-struct Asked(Arc<Inner>);
+struct Asked(Arc<Inner>, u64);
 
 impl Drop for Asked {
     fn drop(&mut self) {
-        *lock(&self.0.decision) = None;
-        self.0.host.asking(None);
+        lock(&self.0.waiting).remove(&self.1);
+        self.0.host.asking(self.0.asking());
     }
 }
 
@@ -373,7 +380,11 @@ impl Inner {
     fn is_needed(&self) -> bool {
         !lock(&self.devices).is_empty()
             || self.current_code().is_some()
-            || lock(&self.decision).is_some()
+            || !lock(&self.waiting).is_empty()
+    }
+
+    fn asking(&self) -> Vec<Asking> {
+        lock(&self.waiting).values().map(|w| w.0.clone()).collect()
     }
 
     fn device(&self, id: i64) -> Option<Device> {
@@ -617,13 +628,15 @@ impl Inner {
         key: String,
     ) -> Result<Device, Failure> {
         let (decide, decided) = oneshot::channel();
-        *lock(&self.decision) = Some(decide);
-        let asked = Asked(self.clone());
-        line.tell(&Down::Waiting).await?;
-        self.host.asking(Some(Asking {
+        let asking = Asking {
+            id: self.next.fetch_add(1, SeqCst),
             name: name.clone(),
             number: line.session.number().to_string(),
-        }));
+        };
+        let asked = Asked(self.clone(), asking.id);
+        lock(&self.waiting).insert(asking.id, (asking, decide));
+        line.tell(&Down::Waiting).await?;
+        self.host.asking(self.asking());
         let leaves = async {
             // Only pings are expected meanwhile.
             while let Some(data) = from.recv().await {

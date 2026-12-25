@@ -1,0 +1,263 @@
+:root {
+  color-scheme: dark;
+  --back: #15171b;
+  --card: #1d2026;
+  --raised: #272b33;
+  --line: #2d323b;
+  --text: #dfe2e8;
+  --strong: #ffffff;
+  --soft: #9aa1ae;
+  --brand: #ff6b1a;
+  --spark: #ffb020;
+  --on-brand: #15171b;
+  --good: #3ecf7a;
+  --warn: #ffb020;
+  --bad: #ff6464;
+  --bad-back: #3a2226;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --back: #f3f4f6;
+    --card: #ffffff;
+    --raised: #e9ebef;
+    --line: #e1e4e9;
+    --text: #2c313a;
+    --strong: #15171b;
+    --soft: #5d6573;
+    --good: #0b7539;
+    --warn: #9a6200;
+    --bad: #c92a2a;
+    --bad-back: #fde8e8;
+  }
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body,
+#app {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--back);
+  color: var(--text);
+  overscroll-behavior: none;
+}
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  color: var(--strong);
+  font-weight: 600;
+  line-height: 1.25;
+}
+h1 {
+  font-size: 1.5rem;
+}
+h2 {
+  font-size: 1.0625rem;
+}
+svg {
+  display: block;
+  flex-shrink: 0;
+}
+.soft {
+  color: var(--soft);
+}
+.small {
+  font-size: 0.875rem;
+}
+.cut {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0.25rem max(1rem, env(safe-area-inset-right)) calc(1.5rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+.list {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.list > li + li {
+  border-top: 1px solid var(--line);
+}
+.item {
+  width: 100%;
+  min-height: 3.75rem;
+  padding: 0.625rem 1rem;
+  color: inherit;
+  text-align: left;
+}
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled {
+  cursor: default;
+}
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+button.item:active,
+button.card:active {
+  background: var(--raised);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.125rem;
+  border-radius: 0.875rem;
+  background: var(--raised);
+  color: var(--strong);
+  font-weight: 500;
+  transition: transform 0.1s, opacity 0.15s;
+}
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.button:disabled {
+  opacity: 0.45;
+}
+.button.main {
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 600;
+}
+.button.danger {
+  background: var(--bad-back);
+  color: var(--bad);
+}
+.button.wide {
+  width: 100%;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.875rem;
+  flex-shrink: 0;
+}
+.icon:active {
+  background: var(--raised);
+}
+.field {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+  background: var(--card);
+  color: var(--strong);
+  /* Smaller, and an iPhone zooms in on touching it. */
+  font: inherit;
+  font-size: 1rem;
+}
+.field::placeholder {
+  color: var(--soft);
+}
+.dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--soft);
+}
+.dot.on {
+  background: var(--good);
+}
+.dot.wait {
+  background: var(--warn);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.dot.bad {
+  background: var(--bad);
+}
+.tag {
+  padding: 0.0625rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--raised);
+  color: var(--text);
+  font-size: 0.8125rem;
+}
+.spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

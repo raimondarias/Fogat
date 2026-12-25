@@ -1,0 +1,220 @@
+//! The phones allowed to control this PC and what they have done.
+
+use crate::{CoreError, Database};
+use rusqlite::{params, Row};
+use serde::Serialize;
+
+/// Actions kept in the list. The oldest ones go away.
+const LOG_ROWS: i64 = 500;
+
+pub(crate) const TABLES: &str = "CREATE TABLE IF NOT EXISTS remote_devices (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        public_key TEXT NOT NULL UNIQUE,
+        role TEXT NOT NULL,
+        created INTEGER NOT NULL,
+        last_seen INTEGER,
+        notices TEXT
+    );
+    CREATE TABLE IF NOT EXISTS remote_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        at INTEGER NOT NULL,
+        device TEXT NOT NULL,
+        server TEXT NOT NULL,
+        action TEXT NOT NULL,
+        detail TEXT NOT NULL,
+        ok INTEGER NOT NULL
+    );";
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Phone {
+    pub id: i64,
+    pub name: String,
+    #[serde(skip)]
+    pub public_key: String,
+    pub role: String,
+    /// Seconds since 1970, like the next one.
+    pub created: i64,
+    pub last_seen: Option<i64>,
+    /// Where its notices go, as the phone gave it.
+    #[serde(skip)]
+    pub notices: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Deed {
+    pub at: i64,
+    pub device: String,
+    pub server: String,
+    pub action: String,
+    pub detail: String,
+    pub ok: bool,
+}
+
+fn phone(row: &Row<'_>) -> rusqlite::Result<Phone> {
+    Ok(Phone {
+        id: row.get(0)?,
+        name: row.get(1)?,
+        public_key: row.get(2)?,
+        role: row.get(3)?,
+        created: row.get(4)?,
+        last_seen: row.get(5)?,
+        notices: row.get(6)?,
+    })
+}
+
+impl Database {
+    pub fn phones(&self) -> Result<Vec<Phone>, CoreError> {
+        let mut stmt = self.connection.prepare(
+            "SELECT id, name, public_key, role, created, last_seen, notices
+             FROM remote_devices ORDER BY id",
+        )?;
+        let rows = stmt.query_map([], phone)?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    /// Accepts a phone. One that comes back with the same key is not repeated.
+    pub fn add_phone(
+        &self,
+        name: &str,
+        public_key: &str,
+        role: &str,
+        now: i64,
+    ) -> Result<Phone, CoreError> {
+        self.connection.execute(
+            "INSERT INTO remote_devices (name, public_key, role, created) VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT(public_key) DO UPDATE SET name = excluded.name, role = excluded.role",
+            params![name, public_key, role, now],
+        )?;
+        self.phones()?
+            .into_iter()
+            .find(|p| p.public_key == public_key)
+            .ok_or_else(|| CoreError::message("That phone is no longer in the list.".to_string()))
+    }
+
+    pub fn remove_phone(&self, id: i64) -> Result<(), CoreError> {
+        self.connection
+            .execute("DELETE FROM remote_devices WHERE id = ?1", params![id])?;
+        Ok(())
+    }
+
+    pub fn set_phone_role(&self, id: i64, role: &str) -> Result<(), CoreError> {
+        let changed = self.connection.execute(
+            "UPDATE remote_devices SET role = ?2 WHERE id = ?1",
+            params![id, role],
+        )?;
+        if changed == 0 {
+            return Err(CoreError::message(
+                "That phone is no longer in the list.".to_string(),
+            ));
+        }
+        Ok(())
+    }
+
+    pub fn set_phone_seen(&self, id: i64, now: i64) -> Result<(), CoreError> {
+        self.connection.execute(
+            "UPDATE remote_devices SET last_seen = ?2 WHERE id = ?1",
+            params![id, now],
+        )?;
+        Ok(())
+    }
+
+    pub fn set_phone_notices(&self, id: i64, to: Option<&str>) -> Result<(), CoreError> {
+        self.connection.execute(
+            "UPDATE remote_devices SET notices = ?2 WHERE id = ?1",
+            params![id, to],
+        )?;
+        Ok(())
+    }
+
+    pub fn log_deed(&self, deed: &Deed) -> Result<(), CoreError> {
+        self.connection.execute(
+            "INSERT INTO remote_log (at, device, server, action, detail, ok)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![
+                deed.at,
+                deed.device,
+                deed.server,
+                deed.action,
+                deed.detail,
+                deed.ok
+            ],
+        )?;
+        self.connection.execute(
+            "DELETE FROM remote_log WHERE id <= (SELECT MAX(id) FROM remote_log) - ?1",
+            params![LOG_ROWS],
+        )?;
+        Ok(())
+    }
+
+    /// The newest first.
+    pub fn deeds(&self, most: u32) -> Result<Vec<Deed>, CoreError> {
+        let mut stmt = self.connection.prepare(
+            "SELECT at, device, server, action, detail, ok
+             FROM remote_log ORDER BY id DESC LIMIT ?1",
+        )?;
+        let rows = stmt.query_map(params![most], |row| {
+            Ok(Deed {
+                at: row.get(0)?,
+                device: row.get(1)?,
+                server: row.get(2)?,
+                action: row.get(3)?,
+                detail: row.get(4)?,
+                ok: row.get(5)?,
+            })
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn phones_and_their_actions_are_kept() {
+        let path = std::env::temp_dir().join(format!("fogat-phones-{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let db = Database::open(&path, "/srv".into()).unwrap();
+        let one = db.add_phone("Uno", "k1", "view", 5).unwrap();
+        let two = db.add_phone("Dos", "k2", "admin", 6).unwrap();
+        // Pairing again does not repeat it.
+        assert_eq!(
+            db.add_phone("Uno bis", "k1", "admin", 9).unwrap().id,
+            one.id
+        );
+        db.set_phone_seen(one.id, 10).unwrap();
+        db.set_phone_notices(one.id, Some("x")).unwrap();
+        db.set_phone_role(one.id, "moderate").unwrap();
+        db.remove_phone(two.id).unwrap();
+        let left = db.phones().unwrap();
+        assert_eq!(left.len(), 1);
+        assert_eq!(
+            (left[0].name.as_str(), left[0].role.as_str()),
+            ("Uno bis", "moderate")
+        );
+        assert_eq!(
+            (left[0].last_seen, left[0].notices.as_deref()),
+            (Some(10), Some("x"))
+        );
+        assert!(db.set_phone_role(two.id, "admin").is_err());
+        for at in 0..LOG_ROWS + 5 {
+            let deed = Deed {
+                at,
+                device: "Uno".into(),
+                server: "S".into(),
+                action: "stop".into(),
+                detail: String::new(),
+                ok: true,
+            };
+            db.log_deed(&deed).unwrap();
+        }
+        let deeds = db.deeds(1000).unwrap();
+        assert_eq!(deeds.len() as i64, LOG_ROWS);
+        assert_eq!(deeds[0].at, LOG_ROWS + 4);
+        drop(db);
+        let _ = std::fs::remove_file(&path);
+    }
+}

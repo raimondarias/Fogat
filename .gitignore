@@ -1,6 +1,8 @@
 /target/
 node_modules/
 apps/desktop-frontend/dist/
+apps/mobile/dist/
+apps/mobile/src/wasm/
 apps/desktop/src-tauri/gen/
 *.log
 .DS_Store
