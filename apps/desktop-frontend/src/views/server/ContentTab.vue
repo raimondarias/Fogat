@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { DownloadIcon, PlusIcon, RefreshCwIcon, SearchIcon, SparklesIcon, TrashIcon } from '@orbiont/assets';
+import {
+  CheckCircleIcon,
+  DownloadIcon,
+  PackageClosedIcon,
+  PlusIcon,
+  RefreshCwIcon,
+  SearchIcon,
+  SparklesIcon,
+  TrashIcon,
+} from '@orbiont/assets';
 import { open } from '@tauri-apps/plugin-dialog';
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -37,9 +46,9 @@ const locked = computed(
   () => Boolean(state.value?.running || state.value?.busy) || working.value !== null,
 );
 const sections = computed(() => [
-  { value: 'installed' as Section, label: t('content.installed'), count: installed.value.length },
-  { value: 'browse' as Section, label: t('content.browse') },
-  ...(plugins.value ? [] : [{ value: 'modpack' as Section, label: t('content.modpack') }]),
+  { value: 'installed' as Section, label: t('content.installed'), count: installed.value.length, icon: CheckCircleIcon },
+  { value: 'browse' as Section, label: t('content.browse'), icon: SearchIcon },
+  ...(plugins.value ? [] : [{ value: 'modpack' as Section, label: t('content.modpack'), icon: PackageClosedIcon }]),
 ]);
 const installedProjects = computed(() => installed.value.flatMap((item) => item.projectId ?? []));
 

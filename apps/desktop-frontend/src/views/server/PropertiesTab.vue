@@ -24,6 +24,7 @@ const current = ref(MAIN);
 /** Named after what they set, not after their file. */
 const options = computed(() =>
   files.value.map((file) => {
+    if (file === MAIN) return { value: file, label: t('tabs.properties') };
     const name = file.split('/').pop() ?? file;
     return { value: file, label: tOptional(`config.${name}.name`) ?? name };
   }),

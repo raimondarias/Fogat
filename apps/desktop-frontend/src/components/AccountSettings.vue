@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CopyIcon } from '@orbiont/assets';
+import { CopyIcon, FileTextIcon, LockOpenIcon, LogInIcon, PlusIcon, ServerIcon } from '@orbiont/assets';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import * as api from '../api';
@@ -120,13 +120,13 @@ async function unlink(device: string) {
 }
 
 const tabs = computed(() => [
-  { value: 'register' as const, label: t('account.create') },
-  { value: 'login' as const, label: t('account.login') },
-  { value: 'recover' as const, label: t('account.recover') },
+  { value: 'register' as const, label: t('account.create'), icon: PlusIcon },
+  { value: 'login' as const, label: t('account.login'), icon: LogInIcon },
+  { value: 'recover' as const, label: t('account.recover'), icon: LockOpenIcon },
 ]);
 const helps = computed(() => [
-  { value: 'recover' as const, label: t('account.byCode') },
-  { value: 'ask' as const, label: t('account.byDevice') },
+  { value: 'recover' as const, label: t('account.byCode'), icon: FileTextIcon },
+  { value: 'ask' as const, label: t('account.byDevice'), icon: ServerIcon },
 ]);
 
 onMounted(load);

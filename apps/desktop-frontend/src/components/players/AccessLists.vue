@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { GlobeIcon, PlusIcon, XIcon } from '@orbiont/assets';
-import { computed, ref, watch } from 'vue';
+import { CheckCircleIcon, CrownIcon, GlobeIcon, LockIcon, PlusIcon, XIcon } from '@orbiont/assets';
+import { type Component, computed, ref, watch } from 'vue';
 
 import * as api from '../../api';
 import type { KnownPlayer, PlayerEntry, PlayerList } from '../../api';
@@ -26,17 +26,17 @@ const { working, blocked, change, setList } = usePlayerActions(
   () => emit('changed'),
 );
 
-const LISTS: Record<PlayerList, { label: TextKey; hint: TextKey; empty: TextKey }> = {
-  whitelist: { label: 'players.whitelist', hint: 'players.whitelistHint', empty: 'players.whitelistEmpty' },
-  ops: { label: 'players.ops', hint: 'players.opsHint', empty: 'players.opsEmpty' },
-  bannedPlayers: { label: 'players.banned', hint: 'players.bannedHint', empty: 'players.bannedEmpty' },
-  bannedIps: { label: 'players.bannedIps', hint: 'players.bannedIpsHint', empty: 'players.bannedEmpty' },
+const LISTS: Record<PlayerList, { label: TextKey; hint: TextKey; empty: TextKey; icon: Component }> = {
+  whitelist: { label: 'players.whitelist', hint: 'players.whitelistHint', empty: 'players.whitelistEmpty', icon: CheckCircleIcon },
+  ops: { label: 'players.ops', hint: 'players.opsHint', empty: 'players.opsEmpty', icon: CrownIcon },
+  bannedPlayers: { label: 'players.banned', hint: 'players.bannedHint', empty: 'players.bannedEmpty', icon: LockIcon },
+  bannedIps: { label: 'players.bannedIps', hint: 'players.bannedIpsHint', empty: 'players.bannedEmpty', icon: GlobeIcon },
 };
 /** Bedrock's server has no bans: whoever must not come in stays off the allowed list. */
 const tabs = computed(() =>
   (Object.keys(LISTS) as PlayerList[])
     .filter((list) => !props.bedrock || list === 'whitelist' || list === 'ops')
-    .map((value) => ({ value, label: t(LISTS[value].label), count: props.entries[value].length })),
+    .map((value) => ({ value, label: t(LISTS[value].label), count: props.entries[value].length, icon: LISTS[value].icon })),
 );
 
 const current = ref<PlayerList>('whitelist');

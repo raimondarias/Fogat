@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { CheckIcon, FolderOpenIcon, PlusIcon, SearchIcon, TrashIcon, UploadIcon } from '@orbiont/assets';
+import {
+  CheckIcon,
+  FolderOpenIcon,
+  PackageClosedIcon,
+  PlusIcon,
+  SearchIcon,
+  TrashIcon,
+  UploadIcon,
+  WorldIcon,
+} from '@orbiont/assets';
 import { open } from '@tauri-apps/plugin-dialog';
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -36,9 +45,9 @@ const locked = computed(
   () => Boolean(state.value?.running || state.value?.busy) || working.value !== null,
 );
 const sections = computed(() => [
-  { value: 'worlds' as Section, label: t('worlds.worlds'), count: worlds.value.length },
-  { value: 'datapacks' as Section, label: t('worlds.datapacks'), count: datapacks.value.length },
-  { value: 'browse' as Section, label: t('worlds.browse') },
+  { value: 'worlds' as Section, label: t('worlds.worlds'), count: worlds.value.length, icon: WorldIcon },
+  { value: 'datapacks' as Section, label: t('worlds.datapacks'), count: datapacks.value.length, icon: PackageClosedIcon },
+  { value: 'browse' as Section, label: t('worlds.browse'), icon: SearchIcon },
 ]);
 const worldOptions = computed(() => {
   // Before its first start the server has a name for its world, but no world.
