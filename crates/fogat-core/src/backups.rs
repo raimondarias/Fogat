@@ -62,8 +62,8 @@ pub fn epoch_now() -> i64 {
 
 /// Formats an epoch second as YYYYMMDD-HHMMSS (UTC).
 fn stamp_of(epoch: i64) -> String {
-    let (anio, mes, dia, hora, minuto, segundo) = civil(epoch);
-    format!("{anio:04}{mes:02}{dia:02}-{hora:02}{minuto:02}{segundo:02}")
+    let (year, month, day, hour, minute, second) = civil(epoch);
+    format!("{year:04}{month:02}{day:02}-{hour:02}{minute:02}{second:02}")
 }
 
 /// Parses a backup file name into an ISO-8601 UTC timestamp.
@@ -100,51 +100,51 @@ pub fn kind_of(file_name: &str) -> String {
 }
 
 fn civil(epoch: i64) -> (i64, i64, i64, i64, i64, i64) {
-    let dias = epoch.div_euclid(86_400);
-    let resto = epoch.rem_euclid(86_400);
-    let (hora, minuto, segundo) = (resto / 3600, (resto % 3600) / 60, resto % 60);
-    let z = dias + 719_468;
+    let days = epoch.div_euclid(86_400);
+    let rest = epoch.rem_euclid(86_400);
+    let (hour, minute, second) = (rest / 3600, (rest % 3600) / 60, rest % 60);
+    let z = days + 719_468;
     let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
     let doe = z - era * 146_097;
     let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
     let y = yoe + era * 400;
     let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
     let mp = (5 * doy + 2) / 153;
-    let dia = doy - (153 * mp + 2) / 5 + 1;
-    let mes = if mp < 10 { mp + 3 } else { mp - 9 };
-    let anio = if mes <= 2 { y + 1 } else { y };
-    (anio, mes, dia, hora, minuto, segundo)
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = if month <= 2 { y + 1 } else { y };
+    (year, month, day, hour, minute, second)
 }
 
 fn collect_files(dir: &Path, base: &Path, out: &mut Vec<PathBuf>) -> Result<(), CoreError> {
-    let entradas = std::fs::read_dir(dir)
+    let entries = std::fs::read_dir(dir)
         .map_err(|err| CoreError::message(format!("Could not read a server folder: {err}")))?;
-    for entrada in entradas.flatten() {
-        let ruta = entrada.path();
-        let es_raiz = dir == base;
-        let nombre = entrada.file_name();
-        if es_raiz
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let is_root = dir == base;
+        let name = entry.file_name();
+        if is_root
             && EXCLUDED_DIRS
                 .iter()
                 .chain(own::OLD_FOLDERS)
-                .any(|name| nombre == *name)
+                .any(|skipped| name == *skipped)
         {
             continue;
         }
         if own::NOT_IN_BACKUPS
             .iter()
-            .any(|name| ruta == base.join(name))
+            .any(|name| path == base.join(name))
         {
             continue;
         }
         // Held open (and locked on Windows) by a running server; never needed.
-        if nombre == "session.lock" {
+        if name == "session.lock" {
             continue;
         }
-        if ruta.is_dir() {
-            collect_files(&ruta, base, out)?;
-        } else if ruta.is_file() {
-            out.push(ruta);
+        if path.is_dir() {
+            collect_files(&path, base, out)?;
+        } else if path.is_file() {
+            out.push(path);
         }
     }
     Ok(())
@@ -185,13 +185,13 @@ pub fn create_backup_of(
             server_dir.display()
         )));
     }
-    let carpeta = backups_dir(server_dir);
-    std::fs::create_dir_all(&carpeta)
+    let folder = backups_dir(server_dir);
+    std::fs::create_dir_all(&folder)
         .map_err(|err| CoreError::message(format!("Could not create the backups folder: {err}")))?;
     // Two backups in the same second must not overwrite each other.
     let mut epoch = epoch_now();
     while KINDS.iter().any(|k| {
-        carpeta
+        folder
             .join(format!("backup-{}-{k}.zip", stamp_of(epoch)))
             .exists()
     }) {
@@ -199,34 +199,34 @@ pub fn create_backup_of(
     }
     let stamp = stamp_of(epoch);
     let file_name = format!("backup-{stamp}-{kind}.zip");
-    let destino = carpeta.join(&file_name);
-    let temporal = carpeta.join(format!("{file_name}.part"));
+    let target = folder.join(&file_name);
+    let temp = folder.join(format!("{file_name}.part"));
 
-    let mut archivos: Vec<PathBuf> = Vec::new();
-    collect_files(server_dir, server_dir, &mut archivos)?;
-    archivos.sort();
+    let mut files: Vec<PathBuf> = Vec::new();
+    collect_files(server_dir, server_dir, &mut files)?;
+    files.sort();
 
-    let resultado = (|| -> Result<(), CoreError> {
-        let fichero = std::fs::File::create(&temporal)
+    let outcome = (|| -> Result<(), CoreError> {
+        let output = std::fs::File::create(&temp)
             .map_err(|err| CoreError::message(format!("Could not write the backup: {err}")))?;
-        let mut zip = zip::ZipWriter::new(std::io::BufWriter::with_capacity(1 << 20, fichero));
-        let total: u64 = archivos
+        let mut zip = zip::ZipWriter::new(std::io::BufWriter::with_capacity(1 << 20, output));
+        let total: u64 = files
             .iter()
-            .filter_map(|archivo| archivo.metadata().ok())
+            .filter_map(|path| path.metadata().ok())
             .map(|m| m.len())
             .sum();
         let (mut copied, mut last) = (0u64, 0u64);
         let mut buffer = vec![0u8; 1 << 18];
         progress("Making a backup…".to_string());
-        for archivo in &archivos {
-            let relativa = archivo.strip_prefix(server_dir).map_err(|_| {
+        for path in &files {
+            let relative = path.strip_prefix(server_dir).map_err(|_| {
                 CoreError::message("A server file is outside its folder.".to_string())
             })?;
-            let nombre_en_zip = relativa.to_string_lossy().replace('\\', "/");
-            let Some(wanted) = wanted_size(&nombre_en_zip, sizes) else {
+            let name_in_zip = relative.to_string_lossy().replace('\\', "/");
+            let Some(wanted) = wanted_size(&name_in_zip, sizes) else {
                 continue;
             };
-            let mut entrada = match std::fs::File::open(archivo) {
+            let mut entry = match std::fs::File::open(path) {
                 Ok(file) => file.take(wanted),
                 // A running server may delete temporary files meanwhile.
                 Err(err) if err.kind() == std::io::ErrorKind::NotFound => continue,
@@ -236,11 +236,11 @@ pub fn create_backup_of(
                     )))
                 }
             };
-            let packed = archivo
+            let packed = path
                 .extension()
                 .and_then(|e| e.to_str())
                 .is_some_and(|e| COMPRESSED.contains(&e.to_ascii_lowercase().as_str()));
-            let opciones = zip::write::SimpleFileOptions::default()
+            let options = zip::write::SimpleFileOptions::default()
                 .compression_method(if packed {
                     zip::CompressionMethod::Stored
                 } else {
@@ -249,18 +249,18 @@ pub fn create_backup_of(
                 .large_file(true);
             // Without this, a program copied and brought back cannot be run.
             #[cfg(unix)]
-            let opciones = {
+            let options = {
                 use std::os::unix::fs::PermissionsExt;
-                match archivo.metadata() {
-                    Ok(meta) => opciones.unix_permissions(meta.permissions().mode() & 0o777),
-                    Err(_) => opciones,
+                match path.metadata() {
+                    Ok(meta) => options.unix_permissions(meta.permissions().mode() & 0o777),
+                    Err(_) => options,
                 }
             };
-            zip.start_file(nombre_en_zip, opciones).map_err(|err| {
+            zip.start_file(name_in_zip, options).map_err(|err| {
                 CoreError::message(format!("Could not write the backup zip: {err}"))
             })?;
             loop {
-                let n = entrada.read(&mut buffer).map_err(|err| {
+                let n = entry.read(&mut buffer).map_err(|err| {
                     CoreError::message(format!("Could not read a server file: {err}"))
                 })?;
                 if n == 0 {
@@ -283,15 +283,15 @@ pub fn create_backup_of(
             .map_err(|err| CoreError::message(format!("Could not write the backup: {err}")))?;
         Ok(())
     })();
-    if let Err(err) = resultado {
-        let _ = std::fs::remove_file(&temporal);
+    if let Err(err) = outcome {
+        let _ = std::fs::remove_file(&temp);
         return Err(err);
     }
-    std::fs::rename(&temporal, &destino).map_err(|err| {
-        let _ = std::fs::remove_file(&temporal);
+    std::fs::rename(&temp, &target).map_err(|err| {
+        let _ = std::fs::remove_file(&temp);
         CoreError::message(format!("Could not save the backup: {err}"))
     })?;
-    let size_bytes = std::fs::metadata(&destino).map(|m| m.len()).unwrap_or(0);
+    let size_bytes = std::fs::metadata(&target).map(|m| m.len()).unwrap_or(0);
     Ok(BackupInfo {
         created_at: created_at_of(&file_name),
         kind: kind_of(&file_name),
@@ -302,23 +302,23 @@ pub fn create_backup_of(
 }
 
 pub fn list_backups(server_dir: &Path) -> Result<Vec<BackupInfo>, CoreError> {
-    let carpeta = backups_dir(server_dir);
-    if !carpeta.is_dir() {
+    let folder = backups_dir(server_dir);
+    if !folder.is_dir() {
         return Ok(Vec::new());
     }
     let mut backups = Vec::new();
-    let entradas = std::fs::read_dir(&carpeta)
+    let entries = std::fs::read_dir(&folder)
         .map_err(|err| CoreError::message(format!("Could not read the backups folder: {err}")))?;
-    for entrada in entradas.flatten() {
-        let ruta = entrada.path();
-        let nombre = entrada.file_name().to_string_lossy().to_string();
-        if ruta.is_file() && nombre.starts_with("backup-") && nombre.ends_with(".zip") {
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().to_string();
+        if path.is_file() && name.starts_with("backup-") && name.ends_with(".zip") {
             backups.push(BackupInfo {
-                size_bytes: entrada.metadata().map(|m| m.len()).unwrap_or(0),
-                kind: kind_of(&nombre),
-                created_at: created_at_of(&nombre),
-                locked: carpeta.join(format!("{nombre}{LOCK}")).exists(),
-                file_name: nombre,
+                size_bytes: entry.metadata().map(|m| m.len()).unwrap_or(0),
+                kind: kind_of(&name),
+                created_at: created_at_of(&name),
+                locked: folder.join(format!("{name}{LOCK}")).exists(),
+                file_name: name,
             });
         }
     }
@@ -358,7 +358,7 @@ pub fn prune_backups(server_dir: &Path, limits: Limits) -> Result<(), CoreError>
     Ok(())
 }
 
-fn ruta_segura_de_backup(server_dir: &Path, file_name: &str) -> Result<PathBuf, CoreError> {
+fn safe_backup_path(server_dir: &Path, file_name: &str) -> Result<PathBuf, CoreError> {
     if file_name.is_empty()
         || file_name.contains('/')
         || file_name.contains('\\')
@@ -373,18 +373,18 @@ fn ruta_segura_de_backup(server_dir: &Path, file_name: &str) -> Result<PathBuf, 
 }
 
 pub fn delete_backup(server_dir: &Path, file_name: &str) -> Result<(), CoreError> {
-    let ruta = ruta_segura_de_backup(server_dir, file_name)?;
-    if !ruta.is_file() {
+    let path = safe_backup_path(server_dir, file_name)?;
+    if !path.is_file() {
         return Err(CoreError::message(format!(
             "That backup does not exist: {file_name}"
         )));
     }
-    if lock_of(&ruta).exists() {
+    if lock_of(&path).exists() {
         return Err(CoreError::message(
             "That backup is locked. Unlock it before deleting it.".to_string(),
         ));
     }
-    std::fs::remove_file(&ruta)
+    std::fs::remove_file(&path)
         .map_err(|err| CoreError::message(format!("Could not delete the backup: {err}")))
 }
 
@@ -396,7 +396,7 @@ fn lock_of(backup: &Path) -> PathBuf {
 
 /// A locked backup cannot be deleted until it is unlocked.
 pub fn lock_backup(server_dir: &Path, file_name: &str, locked: bool) -> Result<(), CoreError> {
-    let backup = ruta_segura_de_backup(server_dir, file_name)?;
+    let backup = safe_backup_path(server_dir, file_name)?;
     if !backup.is_file() {
         return Err(CoreError::message(format!(
             "That backup does not exist: {file_name}"
@@ -447,7 +447,7 @@ fn swap_in(extracted: &Path, old_dir: &Path, server_dir: &Path) -> std::io::Resu
 /// over; if that is not possible, the server goes back to how it was. Returns
 /// the folder with the previous state, for the caller to dispose of.
 pub fn restore_backup(server_dir: &Path, file_name: &str) -> Result<PathBuf, CoreError> {
-    let zip_path = ruta_segura_de_backup(server_dir, file_name)?;
+    let zip_path = safe_backup_path(server_dir, file_name)?;
     if !zip_path.is_file() {
         return Err(CoreError::message(format!(
             "That backup does not exist: {file_name}"
@@ -465,7 +465,7 @@ pub fn restore_backup(server_dir: &Path, file_name: &str) -> Result<PathBuf, Cor
     let tmp_extract = parent.join(format!(".{dir_name}-restore-{stamp}"));
     let old_dir = parent.join(format!(".{dir_name}-old-{stamp}"));
 
-    let resultado = (|| -> Result<(), CoreError> {
+    let outcome = (|| -> Result<(), CoreError> {
         let _ = std::fs::remove_dir_all(&tmp_extract);
         std::fs::create_dir_all(&tmp_extract).map_err(|err| {
             CoreError::message(format!("Could not prepare the restore folder: {err}"))
@@ -480,10 +480,10 @@ pub fn restore_backup(server_dir: &Path, file_name: &str) -> Result<PathBuf, Cor
         }
         Ok(())
     })();
-    if resultado.is_err() {
+    if outcome.is_err() {
         let _ = std::fs::remove_dir_all(&tmp_extract);
     }
-    resultado.map(|()| old_dir)
+    outcome.map(|()| old_dir)
 }
 
 #[cfg(test)]
@@ -493,17 +493,17 @@ mod tests {
     #[test]
     fn a_running_bedrock_world_is_copied_up_to_where_it_is_good() {
         let dir = std::env::temp_dir().join(format!("fogat-sizes-{}", std::process::id()));
-        let db = dir.join("worlds/Mi mundo/db");
+        let db = dir.join("worlds/My world/db");
         std::fs::create_dir_all(&db).unwrap();
         for name in ["CURRENT", "1.log", "2.log"] {
             std::fs::write(db.join(name), "0123456789").unwrap();
         }
-        std::fs::write(dir.join("worlds/Mi mundo/world_behavior_packs.json"), "[]").unwrap();
-        let sizes = crate::bds::sizes_in("Mi mundo/db/CURRENT:10, Mi mundo/db/1.log:4");
+        std::fs::write(dir.join("worlds/My world/world_behavior_packs.json"), "[]").unwrap();
+        let sizes = crate::bds::sizes_in("My world/db/CURRENT:10, My world/db/1.log:4");
         let made = create_backup_of(&dir, "manual", &sizes, &mut |_| {}).unwrap();
         let out = dir.join("out");
         crate::downloads::unzip_to(&backups_dir(&dir).join(made.file_name), &out).unwrap();
-        let world = out.join("worlds/Mi mundo");
+        let world = out.join("worlds/My world");
         assert_eq!(std::fs::read(world.join("db/1.log")).unwrap(), b"0123");
         assert!(!world.join("db/2.log").exists());
         assert!(world.join("world_behavior_packs.json").exists());
@@ -511,7 +511,7 @@ mod tests {
     }
     use std::time::{SystemTime, UNIX_EPOCH};
 
-    fn server_temporal(label: &str) -> PathBuf {
+    fn temp_server(label: &str) -> PathBuf {
         let unique = format!(
             "fogat-backups-test-{}-{}-{}",
             std::process::id(),
@@ -533,7 +533,7 @@ mod tests {
 
     #[test]
     fn create_list_and_restore() {
-        let dir = server_temporal("restore");
+        let dir = temp_server("restore");
         let created = create_backup(&dir, "manual", &mut |_| {}).unwrap();
         assert!(backups_dir(&dir).join(&created.file_name).is_file());
         assert!(created.size_bytes > 0);
@@ -562,7 +562,7 @@ mod tests {
 
     #[test]
     fn restoring_keeps_every_backup() {
-        let dir = server_temporal("history");
+        let dir = temp_server("history");
         let names: Vec<String> = (0..3)
             .map(|_| {
                 create_backup(&dir, "manual", &mut |_| {})
@@ -584,7 +584,7 @@ mod tests {
 
     #[test]
     fn a_damaged_backup_leaves_the_server_untouched() {
-        let dir = server_temporal("damaged");
+        let dir = temp_server("damaged");
         create_backup(&dir, "manual", &mut |_| {}).unwrap();
         let bad = "backup-20260101-000000-manual.zip";
         std::fs::write(backups_dir(&dir).join(bad), "not a zip").unwrap();
@@ -599,15 +599,15 @@ mod tests {
 
     #[test]
     fn prune_drops_automatic_backups_first() {
-        let dir = server_temporal("prune-kind");
-        let carpeta = backups_dir(&dir);
-        std::fs::create_dir_all(&carpeta).unwrap();
+        let dir = temp_server("prune-kind");
+        let folder = backups_dir(&dir);
+        std::fs::create_dir_all(&folder).unwrap();
         for name in [
             "backup-20260101-000000-manual.zip",
             "backup-20260102-000000-auto.zip",
             "backup-20260103-000000-version.zip",
         ] {
-            std::fs::write(carpeta.join(name), vec![7u8; 500_000]).unwrap();
+            std::fs::write(folder.join(name), vec![7u8; 500_000]).unwrap();
         }
         prune_backups(&dir, limits(0, 1)).unwrap();
         let left: Vec<String> = list_backups(&dir)
@@ -627,16 +627,16 @@ mod tests {
 
     #[test]
     fn prune_keeps_the_newest_and_the_persons_own() {
-        let dir = server_temporal("prune");
-        let carpeta = backups_dir(&dir);
-        std::fs::create_dir_all(&carpeta).unwrap();
-        for (nombre, bytes) in [
+        let dir = temp_server("prune");
+        let folder = backups_dir(&dir);
+        std::fs::create_dir_all(&folder).unwrap();
+        for (name, bytes) in [
             ("backup-20260101-000000-manual.zip", 600_000),
             ("backup-20260102-000000-manual.zip", 600_000),
             ("backup-20260103-000000-scheduled.zip", 600_000),
             ("backup-20260104-000000-content.zip", 600_000),
         ] {
-            let mut f = std::fs::File::create(carpeta.join(nombre)).unwrap();
+            let mut f = std::fs::File::create(folder.join(name)).unwrap();
             f.write_all(&vec![7u8; bytes]).unwrap();
         }
         // Over a 1 MB limit even without the scheduled one, which is the only one to go.
@@ -656,7 +656,7 @@ mod tests {
 
     #[test]
     fn the_oldest_gives_way_whoever_made_it() {
-        let dir = server_temporal("prune-count");
+        let dir = temp_server("prune-count");
         let folder = backups_dir(&dir);
         std::fs::create_dir_all(&folder).unwrap();
         for (day, kind) in [
@@ -688,7 +688,7 @@ mod tests {
 
     #[test]
     fn jars_are_stored_and_progress_reaches_the_end() {
-        let dir = server_temporal("stored");
+        let dir = temp_server("stored");
         std::fs::write(dir.join("server.jar"), vec![0u8; 400_000]).unwrap();
         let mut messages = Vec::new();
         let made = create_backup(&dir, "manual", &mut |m| messages.push(m)).unwrap();

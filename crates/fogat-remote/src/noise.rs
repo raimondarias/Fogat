@@ -191,7 +191,7 @@ mod tests {
     fn joined(code: Option<&Key>) -> (Session, Caller, Pair) {
         let (pc, phone) = (new_pair().unwrap(), new_pair().unwrap());
         let (calling, first) =
-            Calling::start(&phone.private, &pc.public, ROOM, code, "Mi móvil").unwrap();
+            Calling::start(&phone.private, &pc.public, ROOM, code, "My phone").unwrap();
         let caller = answer(&pc.private, ROOM, code, &first).unwrap();
         (calling.finish(&caller.answer).unwrap(), caller, phone)
     }
@@ -201,7 +201,7 @@ mod tests {
         for code in [None, Some(&[9; 32])] {
             let (mut phone, mut caller, pair) = joined(code);
             assert_eq!(caller.key, pair.public);
-            assert_eq!(caller.name, "Mi móvil");
+            assert_eq!(caller.name, "My phone");
             assert_eq!(phone.number(), caller.session.number());
             for size in [0, 5, PIECE, PIECE + 1, PIECE * 3] {
                 let text = vec![7; size];

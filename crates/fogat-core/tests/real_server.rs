@@ -87,7 +87,7 @@ fn runs_backs_up_and_restores() {
         let command = players::live_command(list, true, name, None).expect("command");
         pm.send_command(1, &command).expect("send");
         wait("list applied", 20, || {
-            players::leer(&dir, list).is_ok_and(|l| players::contains(&l, name))
+            players::read_list(&dir, list).is_ok_and(|l| players::contains(&l, name))
         });
     }
     pm.send_command(1, "whitelist on").expect("send");

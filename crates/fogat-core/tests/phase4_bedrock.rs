@@ -47,7 +47,7 @@ fn official_bedrock_server() {
     properties::write_eula(&dir, true).unwrap();
     let (version, _) = bds::install(&dir, &mut progress).unwrap();
     step(&version);
-    bds::first_settings(&dir, "Mi servidor; prueba", 19150).unwrap();
+    bds::first_settings(&dir, "My server; test", 19150).unwrap();
 
     let manager = ProcessManager::new(Arc::new(|_, _| {}));
     // An add-on added before the world exists.
@@ -57,7 +57,7 @@ fn official_bedrock_server() {
         .unwrap();
     std::io::Write::write_all(
         &mut zip,
-        br#"{ "format_version": 2, "header": { "name": "Mis reglas", "description": "d", "uuid": "11111111-2222-3333-4444-555555555555", "version": [1,0,0], "min_engine_version": [1,20,0] },
+        br#"{ "format_version": 2, "header": { "name": "My rules", "description": "d", "uuid": "11111111-2222-3333-4444-555555555555", "version": [1,0,0], "min_engine_version": [1,20,0] },
         "modules": [ { "type": "data", "uuid": "11111111-2222-3333-4444-555555555556", "version": [1,0,0] } ] }"#,
     )
     .unwrap();
@@ -68,13 +68,13 @@ fn official_bedrock_server() {
 
     start(&manager, 1, &dir);
     assert!(
-        console(&manager).contains("Mis reglas"),
+        console(&manager).contains("My rules"),
         "{}",
         console(&manager)
     );
     assert!(std::net::TcpStream::connect(("127.0.0.1", 19150)).is_ok());
 
-    players::add(&dir, PlayerList::Whitelist, "Mi Nombre", None).unwrap();
+    players::add(&dir, PlayerList::Whitelist, "My Name", None).unwrap();
     manager
         .send_command(1, bds::reload_command(PlayerList::Whitelist).unwrap())
         .unwrap();
@@ -92,7 +92,7 @@ fn official_bedrock_server() {
     step("copied");
     std::thread::sleep(Duration::from_secs(1));
     let said = console(&manager);
-    assert!(said.contains("\"name\":\"Mi Nombre\""), "{said}");
+    assert!(said.contains("\"name\":\"My Name\""), "{said}");
     assert!(said.contains("Changes to the world are resumed"), "{said}");
     assert!(manager.stop(1, LIMIT).unwrap());
     step("stopped");
@@ -109,7 +109,7 @@ fn official_bedrock_server() {
     start(&manager, 1, &dir);
     let said = console(&manager);
     assert!(!said.to_lowercase().contains("corrupt"), "{said}");
-    assert!(said.contains("Mis reglas"));
+    assert!(said.contains("My rules"));
 
     // Another one at the same time, on the next port.
     let other = dir.with_extension("other");

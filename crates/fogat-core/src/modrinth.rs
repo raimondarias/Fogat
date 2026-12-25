@@ -473,7 +473,7 @@ pub fn loaders_for_kind(kind: &str) -> Result<(&'static str, Vec<&'static str>),
         "Vanilla" => Err(CoreError::message(
             "Vanilla servers cannot load mods or plugins. Create a Paper, Fabric or other loader server first.".to_string(),
         )),
-        otro => Err(CoreError::message(format!("Unknown server type: {otro}"))),
+        other => Err(CoreError::message(format!("Unknown server type: {other}"))),
     }
 }
 

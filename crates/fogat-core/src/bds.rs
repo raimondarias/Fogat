@@ -561,12 +561,12 @@ mod tests {
         assert_eq!(sizes["A, b/db/CURRENT"], 16);
         assert_eq!(sizes["A, b/level.dat"], 3074);
         assert_eq!(
-            player_in("Player connected: Mi Nombre, xuid: 253"),
-            Some(("Mi Nombre", "253", true))
+            player_in("Player connected: My Name, xuid: 253"),
+            Some(("My Name", "253", true))
         );
         assert_eq!(
-            player_in("Player disconnected: Mi Nombre, xuid: 253, pfid: a"),
-            Some(("Mi Nombre", "253", false))
+            player_in("Player disconnected: My Name, xuid: 253, pfid: a"),
+            Some(("My Name", "253", false))
         );
         assert_eq!(player_in("Player connected: a\", xuid: 1"), None);
     }
@@ -603,19 +603,19 @@ mod tests {
     #[test]
     fn lists_use_names_although_bedrock_keeps_numbers() {
         let dir = folder("players");
-        remember(&dir, "Mi Nombre", "253");
-        let ops = change_player(&dir, PlayerList::Ops, "mi nombre", true).unwrap();
-        assert_eq!(ops[0].name, "Mi Nombre");
+        remember(&dir, "My Name", "253");
+        let ops = change_player(&dir, PlayerList::Ops, "my name", true).unwrap();
+        assert_eq!(ops[0].name, "My Name");
         let written = std::fs::read_to_string(dir.join("permissions.json")).unwrap();
         assert!(written.contains("operator") && written.contains("\"253\""));
-        change_player(&dir, PlayerList::Whitelist, "Otra", true).unwrap();
-        assert!(change_player(&dir, PlayerList::Whitelist, "otra", true).is_err());
-        assert!(change_player(&dir, PlayerList::BannedPlayers, "Otra", true).is_err());
-        let known = known_players(&dir, &["Mi Nombre".to_string()]);
+        change_player(&dir, PlayerList::Whitelist, "Someone", true).unwrap();
+        assert!(change_player(&dir, PlayerList::Whitelist, "someone", true).is_err());
+        assert!(change_player(&dir, PlayerList::BannedPlayers, "Someone", true).is_err());
+        let known = known_players(&dir, &["My Name".to_string()]);
         assert_eq!(known.len(), 2);
         assert!(known[0].online && known[0].op && !known[0].whitelisted);
         assert!(known[1].whitelisted);
-        assert!(change_player(&dir, PlayerList::Ops, "Mi Nombre", false)
+        assert!(change_player(&dir, PlayerList::Ops, "My Name", false)
             .unwrap()
             .is_empty());
         std::fs::remove_dir_all(&dir).unwrap();

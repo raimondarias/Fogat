@@ -7,7 +7,7 @@ import svgLoader from 'vite-svg-loader';
 const desdeAqui = (ruta: string) => fileURLToPath(new URL(ruta, import.meta.url));
 
 export default defineConfig({
-  // Sin SVGO: borra el viewBox y los iconos salen recortados al cambiar de tamaño.
+  // Without SVGO: it removes the viewBox and icons are cropped when resized.
   plugins: [vue(), svgLoader({ svgo: false })],
   resolve: {
     alias: {

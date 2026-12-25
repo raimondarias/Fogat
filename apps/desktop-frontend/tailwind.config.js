@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
-// Subconjunto de los tokens semánticos de Orbiont (packages/tooling-config):
-// los colores leen variables CSS según el tema; la marca de Fogat es el naranja.
+// Some of Orbiont's semantic tokens (packages/tooling-config): the colours read
+// CSS variables that depend on the theme; Fogat's own colour is orange.
 
 import plugin from 'tailwindcss/plugin';
 

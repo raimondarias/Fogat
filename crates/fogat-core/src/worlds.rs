@@ -426,9 +426,9 @@ mod tests {
         std::fs::create_dir_all(source.join("db")).unwrap();
         std::fs::write(dir.join("bedrock_server"), "").unwrap();
         std::fs::write(source.join("level.dat"), "").unwrap();
-        std::fs::write(source.join("levelname.txt"), "Mi isla: 2").unwrap();
+        std::fs::write(source.join("levelname.txt"), "My island: 2").unwrap();
         let name = install_world(&dir, "Bedrock", &source, &mut |_| {}).unwrap();
-        assert_eq!(name, "Mi isla_ 2");
+        assert_eq!(name, "My island_ 2");
         set_active(&dir, &name).unwrap();
         let worlds = list_worlds(&dir).unwrap();
         assert!(worlds.len() == 1 && worlds[0].active);

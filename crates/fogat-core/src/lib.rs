@@ -233,7 +233,7 @@ pub struct Database {
 }
 
 impl Database {
-    /// Abre (o crea) la base de datos en `path` y aplica el esquema.
+    /// Opens (or creates) the database at `path` and applies the schema.
     pub fn open(path: &Path, default_servers_dir: String) -> Result<Self, CoreError> {
         if let Some(parent) = path.parent() {
             if !parent.as_os_str().is_empty() {

@@ -11,7 +11,7 @@ const json = (name) => JSON.parse(readFileSync(join(locales, name), 'utf8'));
 
 // Looks like a sentence but is not shown: SQL, HTTP, paths, what Minecraft prints.
 const notShown =
-  /^#|^(GET|POST) \/|^(SELECT|UPDATE|INSERT|CREATE|DELETE|PRAGMA|ALTER) |^C:\\|^(Done \(|Saved the (game|world)|You have( not)?|No reason given|System chat: |Player (dis)?connected: |Data saved\.$|Server started\.$|Bedrock level$|This crash report has|Encountered an unexpected|Failed to start the minecraft|(Salir de|Encerrar|Quitter|Esci da) \{\}$|\{\} beenden$)/;
+  /^#|^(GET|POST) \/|^(SELECT|UPDATE|INSERT|CREATE|DELETE|PRAGMA|ALTER) |^C:\\|^(Done \(|Saved the (game|world)|You have( not)?|No reason given|System chat: |Player (dis)?connected: |Data saved\.$|Server started\.$|Bedrock level$|This crash report has|Encountered an unexpected|Failed to start the minecraft|(Salir de|Encerrar|Quitter|Esci da) \{\}$|\{\} beenden$|\{\} \{\} \{\} 1 20 true$|item replace entity )/;
 
 const found = new Set();
 for (const dir of ['crates/fogat-core/src', 'crates/fogat-tunnel/src', 'crates/fogat-remote/src', 'apps/desktop/src-tauri/src']) {
@@ -51,15 +51,15 @@ const names = (text) => (text.match(/\{\w+\}/g) ?? []).sort().join();
 const en = json('en.json');
 for (const language of languages) {
   const backend = json(`backend.${language}.json`);
-  for (const text of found) if (!(text in backend)) problems.push(`${language}, sin traducir: ${text}`);
+  for (const text of found) if (!(text in backend)) problems.push(`${language}, not translated: ${text}`);
   for (const [text, translated] of Object.entries(backend)) {
-    if (!found.has(text)) problems.push(`${language}, ya no se usa: ${text}`);
-    if (holes(text) !== holes(translated)) problems.push(`${language}, variables distintas: ${text}`);
+    if (!found.has(text)) problems.push(`${language}, no longer used: ${text}`);
+    if (holes(text) !== holes(translated)) problems.push(`${language}, different variables: ${text}`);
   }
   const texts = json(`${language}.json`);
   for (const key of new Set([...Object.keys(en), ...Object.keys(texts)])) {
-    if (!(key in en) || !texts[key]) problems.push(`${language}, falta: ${key}`);
-    else if (names(en[key]) !== names(texts[key])) problems.push(`${language}, variables distintas: ${key}`);
+    if (!(key in en) || !texts[key]) problems.push(`${language}, missing: ${key}`);
+    else if (names(en[key]) !== names(texts[key])) problems.push(`${language}, different variables: ${key}`);
   }
 }
 if (problems.length) {
@@ -67,5 +67,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `Textos completos en ${languages.length + 1} idiomas: ${Object.keys(en).length} de interfaz y ${found.size} del núcleo.`,
+  `Texts complete in ${languages.length + 1} languages: ${Object.keys(en).length} of the interface and ${found.size} of the core.`,
 );

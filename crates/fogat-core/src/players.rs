@@ -175,7 +175,7 @@ pub fn known_players(dir: &Path, online: &[String]) -> Vec<KnownPlayer> {
         PlayerList::Ops,
         PlayerList::BannedPlayers,
     ] {
-        for listed in leer(dir, list).unwrap_or_default() {
+        for listed in read_list(dir, list).unwrap_or_default() {
             let player = entry(&mut all, &listed.name, listed.uuid.as_deref());
             match list {
                 PlayerList::Whitelist => player.whitelisted = true,
@@ -372,7 +372,7 @@ pub fn contains(entries: &[PlayerEntry], name: &str) -> bool {
     entries.iter().any(|e| e.name.eq_ignore_ascii_case(name))
 }
 
-pub fn leer(dir: &Path, list: PlayerList) -> Result<Vec<PlayerEntry>, CoreError> {
+pub fn read_list(dir: &Path, list: PlayerList) -> Result<Vec<PlayerEntry>, CoreError> {
     if bds::is_bedrock(dir) {
         return bds::list_players(dir, list);
     }
@@ -424,7 +424,7 @@ pub fn add_until(
         return bds::change_player(dir, list, name, true);
     }
     let name = check_name(list, name)?;
-    let mut entries = leer(dir, list)?;
+    let mut entries = read_list(dir, list)?;
     if entries.iter().any(|e| e.name.eq_ignore_ascii_case(name)) {
         return Err(CoreError::message(format!(
             "\"{name}\" is already on the list."
@@ -535,7 +535,7 @@ pub fn remove(dir: &Path, list: PlayerList, name: &str) -> Result<Vec<PlayerEntr
     let content = serde_json::to_string_pretty(&document)
         .map_err(|err| CoreError::message(format!("Failed to prepare the list: {err}")))?;
     write_with_backup(dir, list.archive_file(), &content)?;
-    leer(dir, list)
+    read_list(dir, list)
 }
 
 fn resolve_uuid(dir: &Path, name: &str) -> Result<String, CoreError> {
@@ -778,8 +778,8 @@ mod tests {
         assert!(action_command(PlayerAction::GameMode, "Alex", "god", false).is_err());
         assert!(action_command(PlayerAction::Message, "Alex", " ", false).is_err());
         assert_eq!(
-            action_command(PlayerAction::GameMode, "Mi Nombre", "creative", true).unwrap(),
-            "gamemode creative \"Mi Nombre\""
+            action_command(PlayerAction::GameMode, "My Name", "creative", true).unwrap(),
+            "gamemode creative \"My Name\""
         );
         assert!(action_command(PlayerAction::Kick, "a\" b", "", true).is_err());
         assert!(action_command(PlayerAction::Kick, "@a", "", true).is_err());

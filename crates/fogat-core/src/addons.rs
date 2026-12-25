@@ -350,11 +350,11 @@ mod tests {
             let resource = manifest(B, "resources", version);
             let inner = zip(&[
                 ("manifest.json", resource.as_bytes()),
-                ("texts/en_US.lang", "pack.name=§aMis texturas\n".as_bytes()),
+                ("texts/en_US.lang", "pack.name=§aMy textures\n".as_bytes()),
             ]);
             let outer = zip(&[
                 ("BP/manifest.json", behavior.as_bytes()),
-                ("BP/texts/en_US.lang", b"pack.name=Mis reglas"),
+                ("BP/texts/en_US.lang", b"pack.name=My rules"),
                 ("RP.mcpack", &inner),
             ]);
             std::fs::write(&source, outer).unwrap();
@@ -365,8 +365,8 @@ mod tests {
         }
         let packs = list(&dir, "Mundo").unwrap();
         assert_eq!(packs.len(), 2);
-        assert_eq!(packs[0].name, "Mis reglas");
-        assert_eq!(packs[1].name, "Mis texturas");
+        assert_eq!(packs[0].name, "My rules");
+        assert_eq!(packs[1].name, "My textures");
         assert!(packs.iter().all(|p| p.active && p.version == "1.0.2"));
         assert!(list(&dir, "Otro").unwrap().iter().all(|p| !p.active));
 
@@ -378,7 +378,7 @@ mod tests {
 
         std::fs::write(&source, zip(&[("readme.txt", b"no")])).unwrap();
         assert!(add(&dir, "Mundo", &source).is_err());
-        assert!(add(&dir, "../fuera", &source).is_err());
+        assert!(add(&dir, "../outside", &source).is_err());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

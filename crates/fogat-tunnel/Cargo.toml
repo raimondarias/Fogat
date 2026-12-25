@@ -2,10 +2,10 @@
 name = "fogat-tunnel"
 version = "0.1.0"
 edition = "2021"
-# Licencias comprobadas, compatibles con GPL-3.0: playit-agent-core y
-# playit-api-client (BSD-2-Clause, agente oficial de playit.gg, fijado a la
-# versión 2.1.1), keyring (MIT/Apache-2.0), tokio (MIT), rand (MIT/Apache-2.0),
-# quinn, rustls, reqwest y httparse (MIT/Apache-2.0), webpki-roots (CDLA-Permissive-2.0).
+# Licences checked, compatible with GPL-3.0: playit-agent-core and
+# playit-api-client (BSD-2-Clause, playit.gg's official agent, pinned to
+# version 2.1.1), keyring (MIT/Apache-2.0), tokio (MIT), rand (MIT/Apache-2.0),
+# quinn, rustls, reqwest and httparse (MIT/Apache-2.0), webpki-roots (CDLA-Permissive-2.0).
 [dependencies]
 playit-agent-core = { git = "https://github.com/playit-cloud/playit-agent.git", rev = "b898604f6858ac79cb9479e9e966ca6b403f021c" }
 playit-api-client = { git = "https://github.com/playit-cloud/playit-agent.git", rev = "b898604f6858ac79cb9479e9e966ca6b403f021c" }

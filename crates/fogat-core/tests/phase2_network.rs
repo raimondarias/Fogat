@@ -1,9 +1,8 @@
-//! Prueba de red de la Fase 2 (ignorada por defecto): descarga un Paper real
-//! vía mcjars.app, instala el Java que pide esa versión y arranca el servidor
-//! hasta el aviso del EULA. No acepta el EULA: ningún servidor de prueba
-//! queda aceptado por este test.
+//! Network test of phase 2 (ignored by default): downloads a real Paper from
+//! mcjars.app, installs the Java that version asks for and starts the server
+//! as far as the EULA notice. It never accepts the EULA.
 #[test]
-#[ignore = "requiere red y descarga Java + Paper (lento)"]
+#[ignore = "requires network access; downloads Java and Paper (slow)"]
 fn paper_starts_until_the_eula_notice() {
     use fogat_core::downloads;
     use fogat_core::java;
@@ -13,7 +12,7 @@ fn paper_starts_until_the_eula_notice() {
     use std::sync::{Arc, Mutex};
     use std::time::{Duration, Instant};
 
-    let base = std::env::temp_dir().join(format!("fogat-fase2-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("fogat-phase2-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     let server_dir = base.join("server");
     let managed = base.join("jdks");
@@ -31,22 +30,22 @@ fn paper_starts_until_the_eula_notice() {
     let jar = server_dir.join("server.jar");
     assert!(jar.is_file(), "server.jar after installing");
 
-    let lineas: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
-    let lineas_sink = Arc::clone(&lineas);
+    let lines: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+    let lines_sink = Arc::clone(&lines);
     let pm = ProcessManager::new(Arc::new(move |_id, line| {
         println!("[console] {}", line.text);
-        if let Ok(mut todas) = lineas_sink.lock() {
-            todas.push(line.text);
+        if let Ok(mut all) = lines_sink.lock() {
+            all.push(line.text);
         }
     }));
     pm.start(1, &server_dir, &jar, &java_bin, 2048)
         .expect("server start");
 
     let start_idx = Instant::now();
-    let mut proceso_salio = false;
+    let mut process_exited = false;
     while start_idx.elapsed() < Duration::from_secs(120) {
         if !pm.is_running(1) {
-            proceso_salio = true;
+            process_exited = true;
             break;
         }
         std::thread::sleep(Duration::from_millis(500));
@@ -59,10 +58,10 @@ fn paper_starts_until_the_eula_notice() {
     }
     assert!(!pm.is_running(1), "the server stayed stopped");
 
-    let text = lineas.lock().expect("líneas").join("\n");
+    let text = lines.lock().expect("lines").join("\n");
     assert!(
         text.to_lowercase().contains("eula"),
-        "the console should mention the EULA; process_exited={proceso_salio}, output:\n{text}"
+        "the console should mention the EULA; process_exited={process_exited}, output:\n{text}"
     );
     assert_eq!(
         properties::eula_accepted(&server_dir),

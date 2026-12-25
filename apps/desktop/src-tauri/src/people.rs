@@ -132,7 +132,7 @@ fn change_list(
     for _ in 0..50 {
         std::thread::sleep(Duration::from_millis(100));
         // A read halfway through the server's own write fails: just retry.
-        if let Ok(entries) = players::leer(&dir, list) {
+        if let Ok(entries) = players::read_list(&dir, list) {
             if players::contains(&entries, name) == adding {
                 return Ok(entries);
             }

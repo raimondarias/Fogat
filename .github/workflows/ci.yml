@@ -1,12 +1,18 @@
 name: CI
 
+# Only for releases: day-to-day checks are done locally, to save minutes.
 on:
   push:
-  pull_request:
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
-    name: Formato, pruebas y compilación (${{ matrix.os }})
+    name: Format, tests and build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -15,12 +21,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Instalar Rust
+      - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
 
-      - name: Dependencias del sistema (Linux, para Tauri)
+      - name: System dependencies (Linux, for Tauri)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
@@ -32,37 +38,37 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Instalar dependencias del frontend
+      - name: Install frontend dependencies
         run: npm ci
 
-      - name: Formato (Rust)
+      - name: Format (Rust)
         run: cargo fmt --all --check
 
       - name: Lint (Rust)
         run: cargo clippy --workspace --all-targets -- -D warnings
 
-      - name: Pruebas del núcleo
+      - name: Core tests
         run: cargo test -p fogat-core -p fogat-tunnel -p fogat-remote -p fogat-protocol
 
-      - name: Tipos del frontend
+      - name: Frontend types
         run: npm run typecheck
 
-      - name: Traducciones completas
+      - name: Complete translations
         run: npm run check:messages
 
-      - name: Lector de la consola
+      - name: Console reader
         run: npm run test:frontend
 
-      - name: Compilar frontend y escritorio
+      - name: Build frontend and desktop
         run: npm --prefix apps/desktop run build
 
   phone:
-    name: App del móvil
+    name: Phone app
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Instalar Rust
+      - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
@@ -73,23 +79,23 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Instalar dependencias
+      - name: Install dependencies
         run: npm ci
 
-      - name: Herramienta para WebAssembly
+      - name: WebAssembly tool
         run: cargo install wasm-bindgen-cli --version 0.2.131 --locked
 
-      - name: Cifrado compartido con la PC
+      - name: Encryption shared with the PC
         run: npm --prefix apps/mobile run wasm
 
-      - name: Tipos
+      - name: Types
         run: npm --prefix apps/mobile run typecheck
 
-      - name: Compilar
+      - name: Build
         run: npm --prefix apps/mobile run build
 
   android:
-    name: APK de Android
+    name: Android APK
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -103,12 +109,12 @@ jobs:
         with:
           gradle-version: 9.9.3
 
-      - name: Compilar
+      - name: Build
         working-directory: apps/android
         run: gradle :app:lintRelease :app:assembleRelease :app:assembleDebug --no-daemon
 
-      # Sin firmar: la clave no está en GitHub. Se firma con scripts/sign-apk.sh.
-      - name: Preparar para firmar
+      # Unsigned: the key is not on GitHub. scripts/sign-apk.sh signs it.
+      - name: Prepare for signing
         run: |
           mkdir apk
           cp apps/android/app/build/outputs/apk/release/app-release-unsigned.apk apk/
@@ -116,6 +122,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: apk-sin-firmar
+          name: unsigned-apk
           path: apk/
           retention-days: 14

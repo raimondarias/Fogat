@@ -162,9 +162,9 @@ mod tests {
             auth: B64.encode([5; 16]),
         };
         assert!(is_valid(&to));
-        let body = sealed(&to, "hola").unwrap();
+        let body = sealed(&to, "hello").unwrap();
         let got = web_push_native::decrypt(body.clone(), &phone, &[5; 16]).unwrap();
-        assert_eq!(got, b"hola");
+        assert_eq!(got, b"hello");
         assert!(web_push_native::decrypt(body, &SecretKey::generate(), &[5; 16]).is_err());
         assert!(!is_valid(&Subscription {
             auth: "x".into(),

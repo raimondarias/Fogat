@@ -3,7 +3,7 @@ name = "fogat-desktop"
 version = "0.1.0"
 edition = "2021"
 
-# Lo que el sistema enseña como nombre de la app (el Dock, por ejemplo).
+# What the system shows as the name of the app (the Dock, for example).
 [[bin]]
 name = "Fogat"
 path = "src/main.rs"
@@ -20,14 +20,14 @@ fogat-core = { path = "../../../crates/fogat-core" }
 fogat-tunnel = { path = "../../../crates/fogat-tunnel" }
 fogat-remote = { path = "../../../crates/fogat-remote" }
 serde_json = "1"
-# Papelera del sistema, para que borrar un servidor se pueda deshacer (MIT).
+# The system's bin, so that deleting a server can be undone (MIT).
 trash = "5"
-# Pegar en el editor de archivos (MIT/Apache-2.0).
+# Pasting in the file editor (MIT/Apache-2.0).
 arboard = { version = "3", default-features = false, features = ["wayland-data-control"] }
-# Icono de la app en el color elegido (MIT/Apache-2.0).
+# App icon in the chosen colour (MIT/Apache-2.0).
 png = "0.18"
 
-# MIT, y objc2-app-kit también Zlib/Apache-2.0.
+# MIT, and objc2-app-kit also Zlib/Apache-2.0.
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSImage", "NSResponder"] }

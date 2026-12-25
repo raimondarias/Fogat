@@ -745,10 +745,10 @@ mod tests {
         };
         let at = "[2026-12-25 07:37:41:454 INFO] ";
         assert_eq!(event(&format!("{at}Server started.")), "ready");
-        let joined = format!("{at}Player connected: Mi Nombre, xuid: 253");
-        assert_eq!(event(&joined), "+Mi Nombre");
-        let left = format!("{at}Player disconnected: Mi Nombre, xuid: 253, pfid: 1");
-        assert_eq!(event(&left), "-Mi Nombre");
+        let joined = format!("{at}Player connected: My Name, xuid: 253");
+        assert_eq!(event(&joined), "+My Name");
+        let left = format!("{at}Player disconnected: My Name, xuid: 253, pfid: 1");
+        assert_eq!(event(&left), "-My Name");
         assert_eq!(event("[12:00:00 INFO]: [x] Server started."), "");
     }
 

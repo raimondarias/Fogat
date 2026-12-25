@@ -72,6 +72,7 @@ import LockIcon from './icons/lock.svg?component';
 import LockOpenIcon from './icons/lock-open.svg?component';
 import ScrollTextIcon from './icons/scroll-text.svg?component';
 import SlidersHorizontalIcon from './icons/sliders-horizontal.svg?component';
+import LogOutIcon from './icons/log-out.svg?component';
 import AdventureCategory from './icons/categories/adventure.svg?component';
 import ChallengingCategory from './icons/categories/challenging.svg?component';
 import CombatCategory from './icons/categories/combat.svg?component';
@@ -169,6 +170,7 @@ export {
   LockOpenIcon,
   ScrollTextIcon,
   SlidersHorizontalIcon,
+  LogOutIcon,
 };
 
 /** By the name Modrinth gives each category. */

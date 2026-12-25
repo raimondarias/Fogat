@@ -153,6 +153,9 @@ export interface KnownPlayer {
   banned: boolean;
   lastSeen: number | null;
   playedMinutes: number | null;
+  banReason: string | null;
+  /** Seconds since 1970; `null` for a ban without an end. */
+  bannedUntil: number | null;
 }
 
 export interface ModUpdate {
@@ -534,12 +537,15 @@ export function addPlayer(
   list: PlayerList,
   name: string,
   reason?: string,
+  /** Seconds since 1970; only for bans. */
+  until?: number,
 ): Promise<PlayerEntry[]> {
   return invoke<PlayerEntry[]>('add_player', {
     serverId,
     list,
     name,
     reason: reason?.trim() ? reason.trim() : null,
+    until: until ?? null,
   });
 }
 
@@ -776,13 +782,129 @@ export function knownPlayers(serverId: number): Promise<KnownPlayer[]> {
   return invoke<KnownPlayer[]>('known_players', { serverId });
 }
 
+export type PlayerAction =
+  | 'kick'
+  | 'message'
+  | 'gameMode'
+  | 'banIp'
+  | 'teleport'
+  | 'heal'
+  | 'feed'
+  | 'clear'
+  | 'kill'
+  | 'give'
+  | 'levels';
+
 export function playerAction(
   serverId: number,
-  action: 'kick' | 'message' | 'gameMode',
+  action: PlayerAction,
   name: string,
   value: string,
 ): Promise<void> {
   return invoke('player_action', { serverId, action, name, value });
+}
+
+/** Images ready for an `<img>`. */
+export interface Skin {
+  face: string;
+  body: string;
+}
+
+/** `null` when the player has none of their own. */
+export function playerSkin(name: string, uuid: string | null): Promise<Skin | null> {
+  return invoke<Skin | null>('player_skin', { name, uuid });
+}
+
+export type GameMode = 'survival' | 'creative' | 'adventure' | 'spectator';
+
+export interface Item {
+  slot: number;
+  id: string;
+  count: number;
+  name?: string;
+  enchantments?: { id: string; level: number }[];
+  damage?: number;
+  maxDamage?: number;
+  contents?: Item[];
+}
+
+export type EquipmentPlace = 'head' | 'chest' | 'legs' | 'feet' | 'offhand';
+export type ItemPlace = 'inventory' | 'ender' | EquipmentPlace;
+
+export interface PlayerState {
+  /** Milliseconds since 1970, like `firstSeen`. */
+  savedAt: number | null;
+  firstSeen: number | null;
+  health: number;
+  food: number;
+  level: number;
+  levelProgress: number;
+  gameMode: GameMode | null;
+  dimension: string | null;
+  position: [number, number, number] | null;
+  selectedSlot: number;
+  inventory: Item[];
+  equipment: Record<EquipmentPlace, Item | null>;
+  enderChest: Item[];
+  deeds: {
+    playedMinutes: number;
+    deaths: number;
+    playerKills: number;
+    mobKills: number;
+    blocksMined: number;
+    itemsCrafted: number;
+    metres: number;
+    jumps: number;
+    joined: number;
+  } | null;
+}
+
+/** `null` if they have never joined. */
+export function playerState(serverId: number, name: string, uuid: string): Promise<PlayerState | null> {
+  return invoke<PlayerState | null>('player_state', { serverId, name, uuid });
+}
+
+export function removePlayerItem(
+  serverId: number,
+  name: string,
+  uuid: string,
+  place: ItemPlace,
+  slot: number,
+  item: string,
+): Promise<PlayerState | null> {
+  return invoke<PlayerState | null>('remove_player_item', { serverId, name, uuid, place, slot, item });
+}
+
+/** Something done to a player. */
+export interface Deed {
+  /** Seconds since 1970. */
+  at: number;
+  player: string;
+  action: PlayerAction | 'allow' | 'disallow' | 'op' | 'deop' | 'ban' | 'pardon' | 'expired' | 'pardonIp' | 'removeItem';
+  detail?: string;
+  until?: number;
+  /** The phone it was done from. */
+  by?: string;
+}
+
+/** Newest first. */
+export function playerHistory(serverId: number): Promise<Deed[]> {
+  return invoke<Deed[]>('player_history', { serverId });
+}
+
+export interface ItemLooks {
+  names: Record<string, string>;
+  /** Data URLs. */
+  icons: Record<string, string>;
+  enchantments: Record<string, string>;
+}
+
+export function itemLooks(serverId: number, items: string[], enchantments: string[]): Promise<ItemLooks> {
+  return invoke<ItemLooks>('item_looks', { serverId, items, enchantments });
+}
+
+export function itemList(serverId: number): Promise<{ id: string; name: string }[]> {
+  return invoke<{ id: string; name: string }[]>('item_list', { serverId });
 }
 
 /** Turns any invoke rejection into a readable message in the current language. */

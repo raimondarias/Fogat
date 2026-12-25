@@ -26,10 +26,10 @@ fn servers(running: bool) -> Value {
         "installed": true, "eula": true, "running": running, "ready": running, "busy": false,
         "players": on(json!(["Lucía_07", ".Bedrock Marc"]), json!([])), "maxPlayers": 20,
         "startedAt": on(json!(fogat_protocol::keys::now() - 7300), Value::Null), "crashedAt": null,
-        "address": "supervivencia.xero.lol", "cpu": on(json!(12), Value::Null),
+        "address": "survival.xero.lol", "cpu": on(json!(12), Value::Null),
         "memoryMb": on(json!(2310), Value::Null), "memoryLimitMb": on(json!(4096), Value::Null)
     }, {
-        "id": 2, "name": "Un servidor con un nombre bastante largo para la pantalla", "kind": "Bedrock",
+        "id": 2, "name": "A server with a name that is quite long for the screen", "kind": "Bedrock",
         "version": "1.26.71.1", "installed": true, "eula": true, "running": false, "ready": false,
         "busy": false, "players": [], "maxPlayers": 10, "startedAt": null, "crashedAt": 1798000000,
         "address": null, "cpu": null, "memoryMb": null, "memoryLimitMb": null
@@ -75,7 +75,7 @@ impl Host for Shared {
                     "\tat org.bukkit.Something.load(Something.java:12)",
                     "[10:15:06 INFO]: Done (8.123s)! For help, type \"help\"",
                     "[10:16:10 INFO]: Lucia_07 joined the game",
-                    "[10:16:20 INFO]: <Lucia_07> hola a todos",
+                    "[10:16:20 INFO]: <Lucia_07> hi everyone",
                 ]
                 .iter()
                 .map(|t| pc.line(t))

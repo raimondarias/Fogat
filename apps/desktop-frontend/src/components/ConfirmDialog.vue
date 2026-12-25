@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 
 import { confirmRequest } from '../composables/feedback';
 import { t } from '../i18n';
@@ -10,6 +10,11 @@ import Button from '@fogat/ui/components/base/buttons/Button.vue';
 const dialog = ref<HTMLDialogElement | null>(null);
 const option = ref(false);
 const text = ref('');
+/** A text that is asked for has to be written, unless it is optional. */
+const ready = computed(() => {
+  const input = confirmRequest.value?.input;
+  return !input || input.optional || Boolean(text.value.trim());
+});
 
 watch(confirmRequest, async (request) => {
   await nextTick();
@@ -46,7 +51,7 @@ function answer(confirmed: boolean) {
     <template v-if="confirmRequest">
       <h2 id="confirm-title" class="m-0 text-lg font-bold text-contrast">{{ confirmRequest.title }}</h2>
       <p v-if="confirmRequest.text" id="confirm-text" class="m-0 mt-2 leading-relaxed">{{ confirmRequest.text }}</p>
-      <form v-if="confirmRequest.input" class="mt-4" @submit.prevent="text.trim() && answer(true)">
+      <form v-if="confirmRequest.input" class="mt-4" @submit.prevent="ready && answer(true)">
         <label for="confirm-input" class="field-label">{{ confirmRequest.input.label }}</label>
         <Input id="confirm-input" v-model="text" wrapper-class="w-full" autocomplete="off" :spellcheck="false" />
       </form>
@@ -57,7 +62,7 @@ function answer(confirmed: boolean) {
       <div class="mt-6 flex justify-end gap-2">
         <!-- Safe choice first, so Enter never confirms something destructive. -->
         <Button :autofocus="!confirmRequest.input" @click="answer(false)">{{ t('common.cancel') }}</Button>
-        <Button type="colored" :color="confirmRequest.danger ? 'red' : 'brand'" :disabled="Boolean(confirmRequest.input && !text.trim())" @click="answer(true)">
+        <Button type="colored" :color="confirmRequest.danger ? 'red' : 'brand'" :disabled="!ready" @click="answer(true)">
           {{ confirmRequest.confirmLabel }}
         </Button>
       </div>

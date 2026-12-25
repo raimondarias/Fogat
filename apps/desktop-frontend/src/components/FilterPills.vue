@@ -2,7 +2,12 @@
 import { t } from '../i18n';
 
 /** Several can be active; none means everything. Look adapted from Orbiont. */
-defineProps<{ options: { id: T; label: string; count: number }[]; label: string }>();
+defineProps<{
+  options: { id: T; label: string; count: number }[];
+  label: string;
+  /** For the one that means everything. */
+  all?: { label: string; count: number };
+}>();
 const selected = defineModel<T[]>({ required: true });
 
 function toggle(id: T) {
@@ -15,7 +20,8 @@ function toggle(id: T) {
 <template>
   <div class="flex flex-wrap items-center gap-1.5" role="group" :aria-label="label">
     <button type="button" class="pill" :aria-pressed="!selected.length" @click="selected = []">
-      {{ t('common.all') }}
+      {{ all?.label ?? t('common.all') }}
+      <span v-if="all?.count" class="pill-count">{{ all.count }}</span>
     </button>
     <button
       v-for="option in options"

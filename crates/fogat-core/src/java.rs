@@ -60,7 +60,7 @@ fn valid_candidate(bin: &Path, major: i64) -> Option<PathBuf> {
 }
 
 /// True when `dir` contains a `bin/java` of exactly the requested major.
-pub fn ruta_es_valida(dir: &Path, major: i64) -> bool {
+pub fn is_valid_path(dir: &Path, major: i64) -> bool {
     valid_candidate(&java_binary(dir), major).is_some()
 }
 
@@ -239,18 +239,18 @@ fn adoptium_download(major: i64) -> Result<DescargaJdk, CoreError> {
     let download_data: Value = resp
         .json()
         .map_err(|err| CoreError::message(format!("Invalid response from Adoptium: {err}")))?;
-    let paquete = download_data
+    let package = download_data
         .as_array()
-        .and_then(|lista| lista.first())
+        .and_then(|list| list.first())
         .and_then(|release| release.get("binaries"))
         .and_then(|binaries| binaries.as_array())
-        .and_then(|lista| lista.first())
-        .and_then(|binario| binario.get("package"))
+        .and_then(|list| list.first())
+        .and_then(|binary| binary.get("package"))
         .ok_or_else(|| {
             CoreError::message("Adoptium published no Java package for this platform.".to_string())
         })?;
     let text = |key: &str| {
-        paquete
+        package
             .get(key)
             .and_then(|v| v.as_str())
             .map(|s| s.to_string())
@@ -258,7 +258,7 @@ fn adoptium_download(major: i64) -> Result<DescargaJdk, CoreError> {
     let url = text("link")
         .ok_or_else(|| CoreError::message("Adoptium gave no download link.".to_string()))?;
     let checksum = text("checksum").unwrap_or_default();
-    let size = paquete.get("size").and_then(|v| v.as_u64()).unwrap_or(0);
+    let size = package.get("size").and_then(|v| v.as_u64()).unwrap_or(0);
     Ok(DescargaJdk {
         url,
         checksum,
@@ -324,23 +324,23 @@ pub fn ensure_java(
         &mut progress,
     )?;
 
-    let temporal = managed_base.join(format!(".extract-{major}"));
-    let _ = std::fs::remove_dir_all(&temporal);
-    std::fs::create_dir_all(&temporal).map_err(|err| {
+    let temp = managed_base.join(format!(".extract-{major}"));
+    let _ = std::fs::remove_dir_all(&temp);
+    std::fs::create_dir_all(&temp).map_err(|err| {
         CoreError::message(format!("Could not create the temporary Java folder: {err}"))
     })?;
-    let extraccion = if is_zip {
-        extract_zip(&archive_file, &temporal)
+    let extraction = if is_zip {
+        extract_zip(&archive_file, &temp)
     } else {
-        extract_tar_gz(&archive_file, &temporal)
+        extract_tar_gz(&archive_file, &temp)
     };
     let _ = std::fs::remove_file(&archive_file);
-    extraccion?;
-    let bin_encontrado = find_java_binary(&temporal, 4).ok_or_else(|| {
+    extraction?;
+    let found_bin = find_java_binary(&temp, 4).ok_or_else(|| {
         CoreError::message("The downloaded Java does not contain the java executable.".to_string())
     })?;
     // Walk up to the JDK root (the folder containing bin/java).
-    let root = bin_encontrado
+    let root = found_bin
         .parent()
         .and_then(|p| p.parent())
         .map(|p| p.to_path_buf())
@@ -351,7 +351,7 @@ pub fn ensure_java(
     let _ = std::fs::remove_dir_all(&dest);
     std::fs::rename(&root, &dest)
         .map_err(|err| CoreError::message(format!("Could not save the downloaded Java: {err}")))?;
-    let _ = std::fs::remove_dir_all(&temporal);
+    let _ = std::fs::remove_dir_all(&temp);
     let bin = java_binary(&dest);
     if java_major_of(&bin) == Some(major) {
         progress(format!("Java {major} installed."));

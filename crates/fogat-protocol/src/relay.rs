@@ -86,7 +86,7 @@ mod tests {
     fn frames_survive_the_trip_and_bad_ones_do_not() {
         for f in [
             Frame::Opened(7),
-            Frame::Data(u32::MAX, Bytes::from_static(b"hola")),
+            Frame::Data(u32::MAX, Bytes::from_static(b"hello")),
             Frame::Closed(0),
         ] {
             assert_eq!(Frame::open(f.seal()), Some(f));

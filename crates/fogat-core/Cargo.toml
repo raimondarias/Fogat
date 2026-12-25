@@ -2,9 +2,9 @@
 name = "fogat-core"
 version = "0.1.0"
 edition = "2021"
-# Licencias comprobadas, compatibles con GPL-3.0: rusqlite, serde y serde_json
+# Licences checked, compatible with GPL-3.0: rusqlite, serde and serde_json
 # (MIT/Apache-2.0), reqwest (MIT/Apache-2.0), sha1/sha2/md5 (MIT/Apache-2.0),
-# png y base64 (MIT/Apache-2.0), zip (MIT), tar y flate2 (MIT/Apache-2.0), chrono (MIT/Apache-2.0), sysinfo (MIT).
+# png and base64 (MIT/Apache-2.0), zip (MIT), tar and flate2 (MIT/Apache-2.0), chrono (MIT/Apache-2.0), sysinfo (MIT).
 [dependencies]
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }

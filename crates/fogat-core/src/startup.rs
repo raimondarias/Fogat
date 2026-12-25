@@ -538,7 +538,7 @@ mod tests {
             "java -Xmx100M -jar server.jar",
             "java -Xmx1G -Xms2G -jar server.jar",
             "java -Xmx4G -cp x -jar server.jar",
-            "java -Xmx4G suelto -jar server.jar",
+            "java -Xmx4G loose -jar server.jar",
         ] {
             assert!(
                 Startup::default()
@@ -557,7 +557,7 @@ mod tests {
 
     #[test]
     fn rejects_what_would_break_the_start() {
-        for text in ["-Xmx8G", "-jar otro.jar", "nogui", "-Da=b suelto"] {
+        for text in ["-Xmx8G", "-jar other.jar", "nogui", "-Da=b loose"] {
             assert!(
                 with_java(text).arguments(2048, 21, "s.jar").is_err(),
                 "{text}"

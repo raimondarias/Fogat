@@ -1390,7 +1390,7 @@ fn list_players(
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
-    players::leer(&dir, list_of(&list)?).map_err(report)
+    players::read_list(&dir, list_of(&list)?).map_err(report)
 }
 
 #[tauri::command]

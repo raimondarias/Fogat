@@ -33,7 +33,7 @@ export interface ConfirmRequest {
   /** Whether that checkbox starts checked. */
   optionOn?: boolean;
   /** Asks for a text; it comes back in the answer. */
-  input?: { label: string; value: string };
+  input?: { label: string; value: string; optional?: boolean };
 }
 
 export interface ConfirmAnswer {
