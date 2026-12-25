@@ -42,7 +42,16 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Pruebas del núcleo
-        run: cargo test -p fogat-core
+        run: cargo test -p fogat-core -p fogat-tunnel
+
+      - name: Tipos del frontend
+        run: npm run typecheck
+
+      - name: Traducciones completas
+        run: npm run check:messages
+
+      - name: Lector de la consola
+        run: npm run test:frontend
 
       - name: Compilar frontend y escritorio
         run: npm --prefix apps/desktop run build

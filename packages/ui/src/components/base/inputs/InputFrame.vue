@@ -1,11 +1,11 @@
 <template>
 	<div
 		v-bind="$attrs"
-		class="group/input min-w-0 touch-manipulation border border-solid font-medium text-primary shadow-none transition-[background-color,border-color,box-shadow,color] focus-within:text-contrast focus-within:ring-4 focus-within:ring-brand-shadow"
+		class="group/input min-w-0 touch-manipulation border border-solid font-medium text-primary shadow-none transition-[background-color,border-color,box-shadow,color] focus-within:border-brand focus-within:text-contrast focus-within:ring-[3px] focus-within:ring-brand-shadow"
 		:class="[
 			multiline ? 'flex w-full items-start gap-2 rounded-xl px-3 py-2' : sizeClass,
 			appearanceClass,
-			disabled ? 'cursor-not-allowed opacity-50' : '',
+			disabled ? 'cursor-not-allowed opacity-50' : 'hover:border-[--color-text-tertiary]',
 		]"
 		:data-disabled="disabled || undefined"
 		:data-invalid="invalid || undefined"

@@ -1,5 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 
+import { tBackend } from './i18n';
+
 export interface ServerRecord {
   id: number;
   name: string;
@@ -23,9 +25,20 @@ export interface NewServerInput {
 export interface Settings {
   language: string;
   theme: string;
+  /** Name in `ACCENTS`, or `#rrggbb`. */
+  accent: string;
+  density: string;
+  interfaceSize: string;
+  reduceMotion: boolean;
   serversDir: string;
+  /** 0 for no automatic backups, -1 for only the ones before a change. */
   backupsIntervalHours: number;
   backupsLimitMb: number;
+}
+
+/** Icon of the app in the Dock or taskbar, while it is open. */
+export function setAppIcon(color: string): Promise<void> {
+  return invoke<void>('set_app_icon', { color });
 }
 
 export interface BackupInfo {
@@ -39,30 +52,106 @@ export interface ProjectSummary {
   projectId: string;
   slug: string;
   title: string;
+  author: string;
   description: string;
   iconUrl: string | null;
   downloads: number;
-  projectType: string;
+  follows: number;
+  updated: string | null;
+  categories: string[];
 }
 
-export interface ModVersionSummary {
+export type ContentKind = 'mod' | 'modpack' | 'datapack';
+export const SORTS = ['relevance', 'downloads', 'follows', 'newest', 'updated'] as const;
+
+export interface ContentFilters {
+  query: string;
+  categories: string[];
+  loaders: string[];
+  gameVersion: string | null;
+  /** Whether the players need it too. */
+  side: 'serverOnly' | 'both' | null;
+  sort: (typeof SORTS)[number];
+  /** Projects left out of the results. */
+  hide: string[];
+  limit: number;
+  offset: number;
+}
+
+export interface SearchPage {
+  hits: ProjectSummary[];
+  total: number;
+}
+
+export interface ContentVersion {
   id: string;
   versionNumber: string;
+  versionType: string;
+  gameVersions: string[];
+  loaders: string[];
   datePublished: string | null;
   downloads: number;
-  fileName: string;
   size: number;
+}
+
+export interface WorldInfo {
+  name: string;
+  active: boolean;
+  sizeBytes: number;
+  modified: number | null;
+  version: string | null;
+}
+
+export interface DatapackView {
+  fileName: string;
+  sizeBytes: number;
+  valid: boolean;
+  title: string | null;
+  projectId: string | null;
 }
 
 export interface InstalledModView {
   fileName: string;
   title: string | null;
+  /** Missing for files Fogat did not install: they cannot be updated from here. */
   projectId: string | null;
   versionId: string | null;
   sizeBytes: number;
-  updateAvailable: boolean;
-  latestVersionId: string | null;
-  latestVersionNumber: string | null;
+  enabled: boolean;
+}
+
+export interface FileEntry {
+  name: string;
+  isDir: boolean;
+  sizeBytes: number;
+  modified: number | null;
+}
+
+export interface TextFile {
+  text: string;
+  revision: string;
+}
+
+export interface PackInfo {
+  name: string;
+  kind: string;
+  version: string;
+}
+
+export interface KnownPlayer {
+  name: string;
+  uuid: string | null;
+  online: boolean;
+  op: boolean;
+  whitelisted: boolean;
+  banned: boolean;
+  lastSeen: number | null;
+  playedMinutes: number | null;
+}
+
+export interface ModUpdate {
+  fileName: string;
+  versionNumber: string;
 }
 
 export interface MrpackOutcome {
@@ -71,11 +160,45 @@ export interface MrpackOutcome {
 }
 
 export interface ServerState {
+  id: number;
   installed: boolean;
   eula: boolean | null;
   running: boolean;
+  /** The world has loaded and players can join. */
+  ready: boolean;
+  players: string[];
+  /** Seconds since 1970, while it is running. */
+  startedAt: number | null;
+  /** When it closed by itself, until it is started again. */
+  crashedAt: number | null;
+  /** A backup, installation or similar is using the server's files. */
+  busy: boolean;
   dirPath: string;
-  jarName: string | null;
+  port: number;
+  maxPlayers: number | null;
+  whitelist: boolean;
+  tunnelEnabled: boolean;
+}
+
+export interface ConsoleLine {
+  seq: number;
+  /** Which start of the server printed it. */
+  run: number;
+  text: string;
+}
+
+export interface FolderInfo {
+  name: string;
+  looksLikeServer: boolean;
+  kind: string | null;
+  version: string | null;
+}
+
+export interface TunnelInfo {
+  address: string | null;
+  enabled: boolean;
+  /** Why playit.gg keeps it offline, when the connection is not the reason. */
+  problem: 'overLimit' | 'disabled' | null;
 }
 
 export interface PlayerEntry {
@@ -118,8 +241,13 @@ export function listVersions(kind: string): Promise<string[]> {
   return invoke<string[]>('list_versions', { kind });
 }
 
-export function ramSuggestion(): Promise<number | null> {
-  return invoke<number | null>('ram_suggestion');
+export interface MemoryInfo {
+  totalMb: number;
+  suggestedMb: number;
+}
+
+export function memoryInfo(): Promise<MemoryInfo | null> {
+  return invoke<MemoryInfo | null>('memory_info');
 }
 
 export interface JavaInfo {
@@ -152,6 +280,80 @@ export function getServerState(serverId: number): Promise<ServerState> {
   return invoke<ServerState>('get_server_state', { serverId });
 }
 
+export function listServerStates(): Promise<ServerState[]> {
+  return invoke<ServerState[]>('list_server_states');
+}
+
+export function consoleHistory(serverId: number): Promise<ConsoleLine[]> {
+  return invoke<ConsoleLine[]>('console_history', { serverId });
+}
+
+export function localAddress(): Promise<string | null> {
+  return invoke<string | null>('local_address');
+}
+
+export function renameServer(serverId: number, name: string): Promise<ServerRecord> {
+  return invoke<ServerRecord>('rename_server', { serverId, name });
+}
+
+export function deleteServer(serverId: number, deleteFiles: boolean): Promise<void> {
+  return invoke('delete_server', { serverId, deleteFiles });
+}
+
+export function changeVersion(serverId: number, version: string, keepBackup: boolean): Promise<ServerRecord> {
+  return invoke<ServerRecord>('change_version', { serverId, version, keepBackup });
+}
+
+export function setWhitelist(serverId: number, enabled: boolean): Promise<void> {
+  return invoke('set_whitelist', { serverId, enabled });
+}
+
+export function inspectServerFolder(path: string): Promise<FolderInfo> {
+  return invoke<FolderInfo>('inspect_server_folder', { path });
+}
+
+export function openLogsFolder(): Promise<void> {
+  return invoke('open_logs_dir');
+}
+
+export function openLink(link: 'eula' | 'playit'): Promise<void> {
+  return invoke('open_link', { link });
+}
+
+export function forceExit(): Promise<void> {
+  return invoke('force_exit');
+}
+
+export function tunnelStatus(): Promise<{ linked: boolean; connected: boolean }> {
+  return invoke('tunnel_status');
+}
+
+export function tunnelLinkStart(): Promise<{ code: string; url: string }> {
+  return invoke('tunnel_link_start');
+}
+
+export function tunnelLinkCheck(
+  code: string,
+): Promise<'waiting' | 'linked' | 'rejected' | 'expired'> {
+  return invoke('tunnel_link_check', { code });
+}
+
+export function tunnelUnlink(): Promise<void> {
+  return invoke('tunnel_unlink');
+}
+
+export function tunnelInfo(serverId: number): Promise<TunnelInfo | null> {
+  return invoke<TunnelInfo | null>('tunnel_info', { serverId });
+}
+
+export function tunnelEnable(serverId: number): Promise<TunnelInfo> {
+  return invoke<TunnelInfo>('tunnel_enable', { serverId });
+}
+
+export function tunnelDisable(serverId: number): Promise<void> {
+  return invoke('tunnel_disable', { serverId });
+}
+
 export function installServer(serverId: number): Promise<ServerRecord> {
   return invoke<ServerRecord>('install_server', { serverId });
 }
@@ -172,8 +374,94 @@ export function sendConsoleCommand(serverId: number, command: string): Promise<v
   return invoke('send_console_command', { serverId, command });
 }
 
-export function updateServerRam(serverId: number, ramMb: number): Promise<ServerRecord> {
-  return invoke<ServerRecord>('update_server_ram', { serverId, ramMb });
+export type StartupPreset = 'none' | 'g1' | 'zgc';
+
+export interface Startup {
+  preset: StartupPreset;
+  /** Takes all the memory when starting instead of growing little by little. */
+  reserveRam: boolean;
+  javaArgs: string;
+  serverArgs: string;
+  /** Chosen by the person; otherwise the one its version needs. */
+  javaMajor: number | null;
+  autoStart: boolean;
+  restartOnCrash: boolean;
+}
+
+export interface StartupInfo extends Startup {
+  ramMb: number;
+  recommendedJava: number | null;
+}
+
+export function getStartup(serverId: number): Promise<StartupInfo> {
+  return invoke<StartupInfo>('get_startup', { serverId });
+}
+
+/** Everything after `java`, exactly as it will be used. */
+export function previewStartup(serverId: number, ramMb: number, startup: Startup): Promise<string[]> {
+  return invoke<string[]>('preview_startup', { serverId, ramMb, startup });
+}
+
+export function saveStartup(serverId: number, ramMb: number, startup: Startup): Promise<void> {
+  return invoke<void>('save_startup', { serverId, ramMb, startup });
+}
+
+export interface UsageSample {
+  /** Seconds since 1970. */
+  at: number;
+  /** Share of the whole computer, from 0 to 100. */
+  cpu: number;
+  memoryMb: number;
+}
+
+export interface ServerUsage {
+  samples: UsageSample[];
+  memoryLimitMb: number | null;
+}
+
+/** `null` while the server is off. */
+export function serverUsage(serverId: number): Promise<ServerUsage | null> {
+  return invoke<ServerUsage | null>('server_usage', { serverId });
+}
+
+export type ScheduleAction = 'restart' | 'start' | 'stop' | 'backup' | 'command';
+
+export type ScheduleWhen =
+  /** `minute` from midnight; `days` from 0 (Monday) to 6. */
+  { type: 'daily'; minute: number; days: number[] } | { type: 'every'; minutes: number };
+
+export interface SchedulePlan {
+  action: ScheduleAction;
+  when: ScheduleWhen;
+  command: string;
+  /** Said in the chat one minute before stopping or restarting. */
+  warning: string;
+  enabled: boolean;
+}
+
+export interface Schedule {
+  id: number;
+  serverId: number;
+  plan: SchedulePlan;
+  since: number;
+  lastRun: number | null;
+  lastError: string | null;
+}
+
+export function listSchedules(serverId: number): Promise<Schedule[]> {
+  return invoke<Schedule[]>('list_schedules', { serverId });
+}
+
+export function saveSchedule(serverId: number, scheduleId: number | null, plan: SchedulePlan): Promise<void> {
+  return invoke<void>('save_schedule', { serverId, scheduleId, plan });
+}
+
+export function deleteSchedule(scheduleId: number): Promise<void> {
+  return invoke<void>('delete_schedule', { scheduleId });
+}
+
+export function runSchedule(scheduleId: number): Promise<void> {
+  return invoke<void>('run_schedule', { scheduleId });
 }
 
 export function openServerFolder(serverId: number): Promise<void> {
@@ -244,27 +532,74 @@ export function deleteBackup(serverId: number, fileName: string): Promise<void> 
   return invoke('delete_backup', { serverId, fileName });
 }
 
-export function searchMods(query: string): Promise<ProjectSummary[]> {
-  return invoke<ProjectSummary[]>('search_mods', { query });
+/** Without a server, everything a new one could use. */
+export function searchContent(
+  serverId: number | null,
+  kind: ContentKind,
+  filters: ContentFilters,
+): Promise<SearchPage> {
+  return invoke<SearchPage>('search_content', { serverId, kind, filters });
 }
 
-export function listModVersions(
-  serverId: number,
+export function listContentVersions(
+  serverId: number | null,
+  kind: ContentKind,
   projectId: string,
-): Promise<ModVersionSummary[]> {
-  return invoke<ModVersionSummary[]>('list_mod_versions', { serverId, projectId });
+): Promise<ContentVersion[]> {
+  return invoke<ContentVersion[]>('list_content_versions', { serverId, kind, projectId });
+}
+
+export function listWorlds(serverId: number): Promise<WorldInfo[]> {
+  return invoke<WorldInfo[]>('list_worlds', { serverId });
+}
+
+export function installWorld(serverId: number, path: string, activate: boolean): Promise<string> {
+  return invoke<string>('install_world', { serverId, path, activate });
+}
+
+export function activateWorld(serverId: number, name: string): Promise<void> {
+  return invoke('activate_world', { serverId, name });
+}
+
+export function deleteWorld(serverId: number, name: string): Promise<void> {
+  return invoke('delete_world', { serverId, name });
+}
+
+export function listDatapacks(serverId: number, world: string): Promise<DatapackView[]> {
+  return invoke<DatapackView[]>('list_datapacks', { serverId, world });
+}
+
+export function installDatapack(serverId: number, world: string, versionId: string): Promise<void> {
+  return invoke('install_datapack', { serverId, world, versionId });
+}
+
+export function addDatapacks(serverId: number, world: string, paths: string[]): Promise<number> {
+  return invoke<number>('add_datapacks', { serverId, world, paths });
+}
+
+export function removeDatapack(serverId: number, world: string, fileName: string): Promise<void> {
+  return invoke('remove_datapack', { serverId, world, fileName });
 }
 
 export function installMod(
   serverId: number,
   projectId: string,
-  versionId: string,
+  versionId: string | null,
 ): Promise<string[]> {
   return invoke<string[]>('install_mod', { serverId, projectId, versionId });
 }
 
+/** Address of the icon of each Modrinth project that has one. */
+export function contentIcons(projectIds: string[]): Promise<Record<string, string>> {
+  return invoke<Record<string, string>>('content_icons', { projectIds });
+}
+
 export function listInstalledMods(serverId: number): Promise<InstalledModView[]> {
   return invoke<InstalledModView[]>('list_installed_mods', { serverId });
+}
+
+export function checkModUpdates(serverId: number): Promise<ModUpdate[]> {
+  return invoke<ModUpdate[]>('check_mod_updates', { serverId });
 }
 
 export function updateMod(serverId: number, fileName: string): Promise<void> {
@@ -282,9 +617,92 @@ export function importMrpack(
   return invoke<MrpackOutcome>('import_mrpack', { serverId, mrpackPath });
 }
 
-/** Turns any invoke rejection into a readable message for the UI. */
+export function updateAllMods(serverId: number, fileNames: string[]): Promise<number> {
+  return invoke<number>('update_all_mods', { serverId, fileNames });
+}
+
+export function setModEnabled(
+  serverId: number,
+  fileName: string,
+  enabled: boolean,
+): Promise<void> {
+  return invoke('set_mod_enabled', { serverId, fileName, enabled });
+}
+
+export function addLocalMods(serverId: number, paths: string[]): Promise<number> {
+  return invoke<number>('add_local_mods', { serverId, paths });
+}
+
+export function identifyMods(serverId: number): Promise<number> {
+  return invoke<number>('identify_mods', { serverId });
+}
+
+export function downloadModpack(versionId: string): Promise<{ path: string; info: PackInfo }> {
+  return invoke('download_modpack', { versionId });
+}
+
+export function inspectModpack(path: string): Promise<PackInfo> {
+  return invoke<PackInfo>('inspect_modpack', { path });
+}
+
+export function listFiles(serverId: number, folder: string): Promise<FileEntry[]> {
+  return invoke<FileEntry[]>('list_files', { serverId, folder });
+}
+
+export function readFile(serverId: number, path: string): Promise<TextFile> {
+  return invoke<TextFile>('read_file', { serverId, path });
+}
+
+export function writeFile(
+  serverId: number,
+  path: string,
+  text: string,
+  revision: string,
+): Promise<TextFile> {
+  return invoke<TextFile>('write_file', { serverId, path, text, revision });
+}
+
+export function createFile(
+  serverId: number,
+  folder: string,
+  name: string,
+  isDir: boolean,
+): Promise<void> {
+  return invoke('create_file', { serverId, folder, name, isDir });
+}
+
+export function renameFile(serverId: number, path: string, name: string): Promise<void> {
+  return invoke('rename_file', { serverId, path, name });
+}
+
+export function deleteFile(serverId: number, path: string): Promise<void> {
+  return invoke('delete_file', { serverId, path });
+}
+
+export function uploadFiles(serverId: number, folder: string, paths: string[]): Promise<number> {
+  return invoke<number>('upload_files', { serverId, folder, paths });
+}
+
+export function listConfigFiles(serverId: number): Promise<string[]> {
+  return invoke<string[]>('list_config_files', { serverId });
+}
+
+export function knownPlayers(serverId: number): Promise<KnownPlayer[]> {
+  return invoke<KnownPlayer[]>('known_players', { serverId });
+}
+
+export function playerAction(
+  serverId: number,
+  action: 'kick' | 'message' | 'gameMode',
+  name: string,
+  value: string,
+): Promise<void> {
+  return invoke('player_action', { serverId, action, name, value });
+}
+
+/** Turns any invoke rejection into a readable message in the current language. */
 export function errorMessage(error: unknown): string {
-  if (typeof error === 'string' && error.trim()) return error;
-  if (error instanceof Error && error.message) return error.message;
+  if (typeof error === 'string' && error.trim()) return tBackend(error);
+  if (error instanceof Error && error.message) return tBackend(error.message);
   return String(error);
 }

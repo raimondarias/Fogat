@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { ChevronDownIcon } from '@orbiont/assets';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { CheckIcon, ChevronDownIcon } from '@orbiont/assets';
+import { computed, nextTick, ref, useId, watch } from 'vue';
+
+import { usePopup } from '../composables/popup';
 
 export interface SelectOption {
   value: string;
@@ -19,13 +21,14 @@ const props = withDefaults(
   { disabled: false },
 );
 
+// Look adapted from Orbiont's Combobox.vue.
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 
-const open = ref(false);
+const listId = useId();
 const highlighted = ref(0);
-const root = ref<HTMLElement | null>(null);
 const button = ref<HTMLElement | null>(null);
 const scrollBox = ref<HTMLElement | null>(null);
+const { open, style } = usePopup(button, scrollBox, { matchWidth: true });
 
 const selected = computed(
   () => props.options.find((o) => o.value === props.modelValue) ?? props.options[0],
@@ -40,6 +43,8 @@ function openMenu() {
   if (props.disabled) return;
   highlighted.value = indexOfSelected();
   open.value = true;
+  // Once to draw the list and once more to give it its height.
+  void nextTick().then(() => nextTick(scrollHighlightedIntoView));
 }
 
 function scrollHighlightedIntoView() {
@@ -57,6 +62,20 @@ function choose(index: number) {
   emit('update:modelValue', option.value);
   closeMenu();
   button.value?.focus();
+}
+
+/** Typing goes to the option that starts like that: "1.20" in a list of versions. */
+let typed = '';
+let typedAt = 0;
+function search(key: string) {
+  const now = Date.now();
+  typed = (now - typedAt > 800 ? '' : typed) + key.toLowerCase();
+  typedAt = now;
+  const index = props.options.findIndex((o) => o.label.toLowerCase().startsWith(typed));
+  if (index < 0) return;
+  if (!open.value) openMenu();
+  highlighted.value = index;
+  void nextTick(scrollHighlightedIntoView);
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -108,11 +127,9 @@ function onKeydown(event: KeyboardEvent) {
     case 'Tab':
       closeMenu();
       break;
+    default:
+      if (event.key.length === 1 && !event.metaKey && !event.ctrlKey) search(event.key);
   }
-}
-
-function onOutside(event: PointerEvent) {
-  if (root.value && !root.value.contains(event.target as Node)) closeMenu();
 }
 
 watch(
@@ -121,21 +138,21 @@ watch(
     highlighted.value = indexOfSelected();
   },
 );
-
-onMounted(() => document.addEventListener('pointerdown', onOutside));
-onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside));
 </script>
 
 <template>
-  <div ref="root" class="relative" @keydown="onKeydown">
+  <div class="relative" @keydown="onKeydown">
     <button
       :id="id"
       ref="button"
       type="button"
       class="field-button"
       :disabled="disabled"
-      :aria-label="ariaLabel ?? selected?.label"
+      role="combobox"
+      :aria-label="ariaLabel"
       :aria-expanded="open"
+      :aria-controls="open ? listId : undefined"
+      :aria-activedescendant="open ? `${listId}-${highlighted}` : undefined"
       aria-haspopup="listbox"
       @click.stop="open ? closeMenu() : openMenu()"
     >
@@ -144,61 +161,48 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside));
         :src="selected.icon"
         alt=""
         class="size-5 shrink-0 rounded-[4px] object-contain"
-        aria-hidden="true"
       />
       <span class="min-w-0 flex-1 truncate text-left">{{ selected?.label ?? '' }}</span>
       <ChevronDownIcon
-        class="size-5 shrink-0 text-secondary transition-transform"
+        class="size-5 shrink-0 text-secondary transition-transform duration-150"
         :class="open ? 'rotate-180' : ''"
         aria-hidden="true"
       />
     </button>
-    <div
-      v-if="open"
-      ref="scrollBox"
-      class="thin-scroll absolute left-0 right-0 top-full z-30 mt-2 max-h-64 overflow-y-auto rounded-xl border border-surface-5 bg-surface-3 p-1 shadow-2xl"
-      role="listbox"
-      :aria-label="ariaLabel"
-    >
-      <button
-          v-for="(option, index) in options"
-          :key="option.value"
-          type="button"
-          role="option"
-          tabindex="-1"
-          :data-index="index"
-        :aria-selected="option.value === modelValue"
-        class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-medium text-primary hover:bg-surface-4"
-        :class="[
-          index === highlighted ? 'bg-surface-4' : '',
-          option.value === modelValue ? 'font-semibold text-contrast' : '',
-        ]"
-        @click.stop="choose(index)"
-        @mouseenter="highlighted = index"
-      >
-        <img
-          v-if="option.icon"
-          :src="option.icon"
-          alt=""
-          class="size-5 shrink-0 rounded-[4px] object-contain"
-          aria-hidden="true"
-        />
-        <span class="min-w-0 flex-1 truncate">{{ option.label }}</span>
-        <svg
-          v-if="option.value === modelValue"
-          class="size-[18px] shrink-0 text-brand"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="3"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+    <Teleport to="body">
+      <Transition name="unfold">
+        <div
+          v-if="open"
+          :id="listId"
+          ref="scrollBox"
+          class="fixed z-50 overflow-y-auto rounded-[14px] border border-solid border-surface-5 bg-surface-4 text-primary shadow-2xl"
+          :style="style"
+          role="listbox"
+          :aria-label="ariaLabel ?? selected?.label"
+          @mousedown.prevent
         >
-          <path d="M4 12.5l5 5L20 6.5" />
-        </svg>
-      </button>
-    </div>
+          <div
+            v-for="(option, index) in options"
+            :id="`${listId}-${index}`"
+            :key="option.value"
+            role="option"
+            :data-index="index"
+            :aria-selected="option.value === modelValue"
+            class="flex cursor-pointer items-center gap-2.5 px-3 py-2 font-medium leading-tight"
+            :class="[
+              option.value === modelValue ? 'bg-brand-highlight text-contrast' : '',
+              index === highlighted ? 'option-current' : '',
+            ]"
+            @click.stop="choose(index)"
+            @mousemove="highlighted = index"
+          >
+            <img v-if="option.icon" :src="option.icon" alt="" class="size-5 shrink-0 rounded-[4px] object-contain" />
+            <span class="min-w-0 flex-1 truncate">{{ option.label }}</span>
+            <CheckIcon v-if="option.value === modelValue" class="size-4 shrink-0" aria-hidden="true" />
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -216,19 +220,29 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside));
   color: var(--color-text-default);
   font: inherit;
   font-weight: 500;
-  padding: 0 0.75rem 0 1rem;
+  padding: 0 0.625rem 0 0.75rem;
   cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 .field-button:hover:not(:disabled) {
+  border-color: var(--color-text-tertiary);
   color: var(--color-text-primary);
 }
-.field-button:focus-visible {
+.field-button:focus-visible,
+.field-button[aria-expanded='true']:not(:disabled) {
   outline: none;
+  border-color: var(--color-brand);
   color: var(--color-text-primary);
-  box-shadow: 0 0 0 4px var(--brand-shadow);
+  box-shadow: 0 0 0 3px var(--brand-shadow);
 }
 .field-button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
+}
+.option-current:not([aria-selected='true']) {
+  background: var(--surface-5);
+  color: var(--color-text-primary);
 }
 </style>

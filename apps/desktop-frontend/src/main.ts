@@ -3,9 +3,9 @@ import { createRouter, createWebHashHistory } from 'vue-router';
 
 import App from './App.vue';
 import CreateServerView from './views/CreateServerView.vue';
+import ImportServerView from './views/ImportServerView.vue';
 import ServerDetailView from './views/ServerDetailView.vue';
 import ServersView from './views/ServersView.vue';
-import SettingsView from './views/SettingsView.vue';
 import './styles.css';
 
 const router = createRouter({
@@ -13,8 +13,9 @@ const router = createRouter({
   routes: [
     { path: '/', name: 'servers', component: ServersView },
     { path: '/create', name: 'create', component: CreateServerView },
+    { path: '/import', name: 'import', component: ImportServerView },
     { path: '/server/:id', name: 'server-detail', component: ServerDetailView },
-    { path: '/settings', name: 'settings', component: SettingsView },
+    { path: '/:rest(.*)*', redirect: '/' },
   ],
 });
 

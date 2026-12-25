@@ -112,6 +112,8 @@ const style = computed((): CSSProperties | undefined => {
 
 	return {
 		'--button-color': colorVariables[props.color ?? 'brand'],
+		// The brand color can be changed; the text of the others cannot follow it.
+		...(props.color && props.color !== 'brand' ? { '--color-accent-contrast': '#15171b' } : {}),
 	} as CSSProperties
 })
 

@@ -1,0 +1,223 @@
+//! What Fogat does without being asked each time: start servers when it opens,
+//! start again the ones that crash, and the scheduled tasks and backups.
+
+use super::*;
+
+/// More than this many crashes in `RECOVERY_WINDOW` seconds and it stays off:
+/// something is broken and starting it again would not fix it.
+const MAX_RECOVERIES: usize = 3;
+const RECOVERY_WINDOW: i64 = 600;
+const RECOVERY_WAIT: Duration = Duration::from_secs(10);
+
+#[derive(Clone, Copy, Serialize)]
+#[serde(rename_all = "camelCase")]
+enum Notice {
+    Crashed,
+    Restarting,
+    GaveUp,
+    AutoStartFailed,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct NoticeEvent {
+    server_id: i64,
+    notice: Notice,
+    error: Option<String>,
+}
+
+fn tell(app: &AppHandle, server_id: i64, notice: Notice, error: Option<String>) {
+    let event = NoticeEvent {
+        server_id,
+        notice,
+        error,
+    };
+    let _ = app.emit("server-notice", event);
+}
+
+/// Each job has its own thread: a long backup must not delay the rest.
+pub fn begin(app: &AppHandle) {
+    every(app, Duration::from_secs(2), |app, state| {
+        let running: Vec<(i64, u32)> = state
+            .processes
+            .running_ids()
+            .into_iter()
+            .filter_map(|id| Some((id, state.processes.process_info(id)?.pid)))
+            .collect();
+        if let Err(err) = state.usage.sample(&running) {
+            logs::error(&err.to_string());
+        }
+        for id in state.processes.new_crashes() {
+            on_crash(app, state, id);
+        }
+    });
+    every(app, Duration::from_secs(20), run_due_schedules);
+    every(app, Duration::from_secs(60), |_, state| {
+        run_scheduled_backups(state)
+    });
+    let app = app.clone();
+    std::thread::spawn(move || {
+        if let Some(state) = app.try_state::<AppState>() {
+            start_with_fogat(&app, &state);
+        }
+    });
+}
+
+fn every(app: &AppHandle, pause: Duration, work: impl Fn(&AppHandle, &AppState) + Send + 'static) {
+    let app = app.clone();
+    std::thread::spawn(move || loop {
+        std::thread::sleep(pause);
+        if let Some(state) = app.try_state::<AppState>() {
+            work(&app, &state);
+        }
+    });
+}
+
+fn launch_now(app: &AppHandle, state: &AppState, server_id: i64) -> Result<(), String> {
+    let _guard = reserve(state, server_id)?;
+    if state.processes.is_running(server_id) {
+        return Ok(());
+    }
+    let record = record_of(state, server_id)?;
+    tauri::async_runtime::block_on(launch(app, state, &record))
+}
+
+fn start_with_fogat(app: &AppHandle, state: &AppState) {
+    for record in with_db(state, |db| db.list_servers()).unwrap_or_default() {
+        let wanted = with_db(state, |db| db.startup(record.id)).is_ok_and(|s| s.auto_start);
+        if !wanted || !record.installed {
+            continue;
+        }
+        if let Err(err) = launch_now(app, state, record.id) {
+            logs::error(&err);
+            // The interface is still loading: give it time to listen.
+            std::thread::sleep(Duration::from_secs(3));
+            tell(app, record.id, Notice::AutoStartFailed, Some(err));
+        }
+    }
+}
+
+fn on_crash(app: &AppHandle, state: &AppState, server_id: i64) {
+    logs::error("A server closed by itself.");
+    if state.closing.load(Ordering::SeqCst) {
+        return;
+    }
+    if !with_db(state, |db| db.startup(server_id)).is_ok_and(|s| s.restart_on_crash) {
+        return tell(app, server_id, Notice::Crashed, None);
+    }
+    let now = backups::epoch_now();
+    let allowed = state.recoveries.lock().is_ok_and(|mut all| {
+        let times = all.entry(server_id).or_default();
+        times.retain(|at| now - at < RECOVERY_WINDOW);
+        let allowed = times.len() < MAX_RECOVERIES;
+        if allowed {
+            times.push(now);
+        }
+        allowed
+    });
+    if !allowed {
+        return tell(app, server_id, Notice::GaveUp, None);
+    }
+    tell(app, server_id, Notice::Restarting, None);
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(RECOVERY_WAIT);
+        if let Some(state) = app.try_state::<AppState>() {
+            if let Err(err) = launch_now(&app, &state, server_id) {
+                logs::error(&err);
+                tell(&app, server_id, Notice::GaveUp, Some(err));
+            }
+        }
+    });
+}
+
+fn run_due_schedules(app: &AppHandle, state: &AppState) {
+    let now = Moment::now();
+    for schedule in with_db(state, |db| db.schedules(None)).unwrap_or_default() {
+        if !schedule.is_due(now) || state.closing.load(Ordering::SeqCst) {
+            continue;
+        }
+        // Marked before its thread begins: the next round must not repeat it.
+        let _ = with_db(state, |db| db.mark_schedule_run(schedule.id, now.epoch));
+        let app = app.clone();
+        std::thread::spawn(move || {
+            if let Some(state) = app.try_state::<AppState>() {
+                // Its error stays next to the task, in the interface.
+                let _ = run(&app, &state, &schedule);
+            }
+        });
+    }
+}
+
+pub fn run(app: &AppHandle, state: &AppState, schedule: &Schedule) -> Result<(), String> {
+    with_db(state, |db| {
+        db.mark_schedule_run(schedule.id, backups::epoch_now())
+    })?;
+    let result = act(app, state, schedule);
+    if let Err(err) = &result {
+        logs::error(err);
+        let _ = with_db(state, |db| db.set_schedule_error(schedule.id, err));
+    }
+    result
+}
+
+fn act(app: &AppHandle, state: &AppState, schedule: &Schedule) -> Result<(), String> {
+    let id = schedule.server_id;
+    let status = state.processes.status(id);
+    match schedule.plan.action {
+        Action::Start => launch_now(app, state, id),
+        // Already as wanted.
+        Action::Stop if !status.running => Ok(()),
+        Action::Command | Action::Restart if !status.running => {
+            Err("The server was off, so there was nothing to do.".to_string())
+        }
+        Action::Command => state
+            .processes
+            .send_command(id, schedule.plan.command.trim().trim_start_matches('/'))
+            .map_err(report),
+        Action::Stop | Action::Restart => {
+            warn_players(state, id, schedule.plan.warning.trim(), &status);
+            let _guard = reserve(state, id)?;
+            if state.processes.status(id).started_at != status.started_at {
+                return Ok(());
+            }
+            stop_politely(&state.processes, id)?;
+            if schedule.plan.action == Action::Stop {
+                return Ok(());
+            }
+            let record = record_of(state, id)?;
+            tauri::async_runtime::block_on(launch(app, state, &record))
+        }
+        Action::Backup => {
+            let _guard = reserve(state, id)?;
+            let settings = with_db(state, |db| db.get_settings())?;
+            let dir = dir_of(&record_of(state, id)?, &settings);
+            let manifest = with_db(state, |db| db.manifest(id))?;
+            make_backup(
+                &state.processes,
+                id,
+                &manifest,
+                &dir,
+                "scheduled",
+                settings.backups_limit_mb,
+                &mut |_| {},
+            )
+            .map(|_| ())
+            .map_err(report)
+        }
+    }
+}
+
+/// One minute for whoever is playing. Nobody inside, nothing to wait for.
+fn warn_players(state: &AppState, id: i64, warning: &str, status: &LiveStatus) {
+    if warning.is_empty() || status.players.is_empty() {
+        return;
+    }
+    let _ = state.processes.send_command(id, &format!("say {warning}"));
+    for _ in 0..60 {
+        std::thread::sleep(Duration::from_secs(1));
+        if state.processes.status(id).started_at != status.started_at {
+            return;
+        }
+    }
+}

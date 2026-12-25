@@ -1,0 +1,79 @@
+import { onBeforeUnmount, ref, watch, type Ref } from 'vue';
+
+const GAP = 8;
+const MARGIN = 8;
+
+/**
+ * Places a panel next to its button, above everything else and inside the
+ * window: it opens upwards when there is no room below.
+ */
+export function usePopup(
+  anchor: Ref<HTMLElement | null>,
+  panel: Ref<HTMLElement | null>,
+  options: { matchWidth?: boolean; alignEnd?: boolean; maxHeight?: number } = {},
+) {
+  const open = ref(false);
+  const style = ref<Record<string, string>>({});
+
+  function place() {
+    const from = anchor.value?.getBoundingClientRect();
+    if (!from || !panel.value) return;
+    const limit = options.maxHeight ?? 300;
+    const height = Math.min(panel.value.scrollHeight + 2, limit);
+    const below = window.innerHeight - from.bottom - GAP - MARGIN;
+    const above = from.top - GAP - MARGIN;
+    const up = below < height && above > below;
+    const width = options.matchWidth ? from.width : panel.value.offsetWidth;
+    const left = options.alignEnd ? from.right - width : from.left;
+    style.value = {
+      left: `${Math.max(MARGIN, Math.min(left, window.innerWidth - width - MARGIN))}px`,
+      ...(up ? { bottom: `${window.innerHeight - from.top + GAP}px` } : { top: `${from.bottom + GAP}px` }),
+      ...(options.matchWidth ? { width: `${width}px` } : {}),
+      maxHeight: `${Math.min(limit, up ? above : below)}px`,
+      transformOrigin: `${options.alignEnd ? 'right' : 'center'} ${up ? 'bottom' : 'top'}`,
+    };
+  }
+
+  const inside = (target: EventTarget | null) =>
+    target instanceof Node && (anchor.value?.contains(target) || panel.value?.contains(target));
+  const onPointer = (event: Event) => {
+    if (!inside(event.target)) open.value = false;
+  };
+  // The page moved under it: following the button would look worse than closing.
+  const onScroll = (event: Event) => {
+    if (!(event.target instanceof Node && panel.value?.contains(event.target))) open.value = false;
+  };
+  const onResize = () => (open.value = false);
+
+  function listen(on: boolean) {
+    const change = on ? 'addEventListener' : 'removeEventListener';
+    document[change]('pointerdown', onPointer, true);
+    document[change]('scroll', onScroll, true);
+    window[change]('resize', onResize);
+  }
+
+  // After drawing it: its size decides where it goes.
+  watch(
+    open,
+    (isOpen) => {
+      listen(isOpen);
+      if (isOpen) place();
+    },
+    { flush: 'post' },
+  );
+  onBeforeUnmount(() => listen(false));
+
+  return { open, style };
+}
+
+/** A view that can fill the window; Escape goes back. */
+export function useWide() {
+  const wide = ref(false);
+  // On the document: in Safari's engine a clicked button does not take the focus.
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && !event.defaultPrevented) wide.value = false;
+  };
+  watch(wide, (on) => document[on ? 'addEventListener' : 'removeEventListener']('keydown', onKey as EventListener));
+  onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
+  return wide;
+}

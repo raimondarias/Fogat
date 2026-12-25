@@ -2,6 +2,162 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  /* Side menus. The current one is filled with the chosen color. */
+  .nav-link {
+    @apply relative flex w-full cursor-pointer items-center gap-2.5 rounded-xl border-0 bg-transparent px-2.5 py-1.5 text-left text-[0.9375rem] font-semibold leading-5 text-secondary no-underline transition-colors duration-100 hover:bg-surface-4 hover:text-contrast focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow short:py-[0.3125rem];
+    font-family: inherit;
+  }
+  .nav-link.nav-current,
+  .nav-link.nav-current:hover {
+    @apply bg-brand;
+    color: var(--color-accent-contrast);
+  }
+  .nav-heading {
+    @apply m-0 px-2.5 pb-1 pt-3.5 text-xs font-semibold leading-4 text-secondary short:pb-0.5 short:pt-2;
+  }
+  .page-title {
+    @apply m-0 text-2xl font-bold text-contrast focus:outline-none;
+    overflow-wrap: anywhere;
+  }
+  .panel {
+    @apply rounded-2xl border border-solid border-surface-5 bg-surface-2 p-5 short:p-4;
+  }
+  .panel-title {
+    @apply m-0 text-base font-bold text-contrast;
+  }
+  .field-label {
+    @apply mb-1.5 block font-semibold text-contrast;
+  }
+  .field-hint {
+    @apply m-0 mt-1.5 text-sm text-secondary;
+  }
+  .field-error {
+    @apply m-0 mt-1.5 text-sm text-red;
+  }
+  .link-button {
+    @apply cursor-pointer rounded border-0 bg-transparent p-0 font-medium text-secondary underline underline-offset-2 hover:text-contrast focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow;
+  }
+  .icon-button {
+    @apply inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-secondary hover:bg-surface-4 hover:text-contrast focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .row {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-2 border-0 border-b border-solid border-surface-5 py-3 last:border-b-0 short:py-2;
+  }
+}
+
+@layer components {
+  /* Card with a banner: rises a little and its art moves closer. */
+  .banner-card {
+    @apply relative flex flex-col overflow-hidden rounded-2xl border border-solid border-surface-5 bg-surface-2;
+    transition:
+      transform 0.18s ease-out,
+      border-color 0.18s,
+      box-shadow 0.18s;
+  }
+  .banner-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--color-text-tertiary);
+    box-shadow: 0 10px 24px rgb(0 0 0 / 0.22);
+  }
+  .banner {
+    @apply relative overflow-hidden;
+  }
+  .banner canvas {
+    transition: transform 0.35s ease-out;
+  }
+  .banner-card:hover .banner canvas {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+.page-enter-active {
+  transition:
+    opacity 0.16s ease-out,
+    transform 0.2s ease-out;
+}
+.page-leave-active {
+  transition: opacity 0.08s;
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.page-leave-to {
+  opacity: 0;
+}
+.rise-enter-active,
+.rise-leave-active {
+  transition:
+    opacity 0.15s,
+    transform 0.2s ease-out;
+}
+.rise-enter-from,
+.rise-leave-to {
+  opacity: 0;
+  transform: translateY(12px);
+}
+/* Menus unfold from their button and the floating bar springs up, as in Orbiont. */
+.unfold-enter-active,
+.unfold-leave-active {
+  transition:
+    opacity 0.125s cubic-bezier(0.19, 1, 0.22, 1),
+    scale 0.125s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.unfold-enter-from,
+.unfold-leave-to {
+  opacity: 0;
+  scale: 0.95 0.4;
+}
+.bar-enter-active {
+  transition:
+    transform 0.25s cubic-bezier(0.15, 1.4, 0.64, 0.96),
+    opacity 0.25s cubic-bezier(0.15, 1.4, 0.64, 0.96);
+}
+.bar-leave-active {
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+.bar-enter-from {
+  opacity: 0;
+  transform: scale(0.5) translateY(10rem);
+}
+.bar-leave-to {
+  opacity: 0;
+  transform: scale(0.96) translateY(0.25rem);
+}
+/* Items of a list come in one after another. */
+.stagger > * {
+  animation: pop 0.24s ease-out backwards;
+}
+.stagger > :nth-child(2) {
+  animation-delay: 0.03s;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 0.06s;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 0.09s;
+}
+.stagger > :nth-child(5) {
+  animation-delay: 0.12s;
+}
+.stagger > :nth-child(n + 6) {
+  animation-delay: 0.15s;
+}
+
 /* Semantic tokens in Orbiont style; Fogat fixes its brand in --color-brand. */
 :root,
 :root[data-theme='dark'] {
@@ -14,23 +170,44 @@
   --color-text-default: #d6d9df;
   --color-text-primary: #ffffff;
   --color-text-tertiary: #8f96a3;
+  /* `appearance.ts` changes these three when another color is chosen. */
   --color-brand: #ff6b1a;
+  --color-spark: #ffb020;
   --color-accent-contrast: #15171b;
-  --brand-shadow: rgb(255 107 26 / 0.35);
+  --brand-shadow: color-mix(in srgb, var(--color-brand) 35%, transparent);
   --color-red: #f2566a;
   --color-highlight-red: rgb(242 86 106 / 0.14);
+  --color-highlight-orange: rgb(255 176 32 / 0.1);
+  --color-brand-highlight: color-mix(in srgb, var(--color-brand) 18%, transparent);
   --color-orange: #ffb020;
   --color-green: #3ecf6e;
   --color-blue: #5ea8ff;
   --color-purple: #b18cff;
   --color-gray: #9aa1ad;
+  --console-bg: #0f1114;
+  --console-error: #ff9aa6;
+  --console-warn: #ffcf70;
+  --console-teal: #5fd3c6;
+  --console-pink: #f29ac6;
+  --console-sand: #d9b88a;
+  --icon-symbol: #ffffff;
+  --icon-spark: color-mix(in srgb, var(--color-brand) 40%, white);
   --button-bg: #1e2229;
   --hover-brightness: 1.12;
 }
 
+:root[data-theme='dark'][data-black] {
+  --surface-1: #000000;
+  --surface-2: #0b0c0e;
+  --surface-3: #121417;
+  --surface-4: #1a1d22;
+  --surface-5: #2c313a;
+  --console-bg: #000000;
+  --button-bg: #121417;
+}
+
 :root[data-theme='light'] {
   color-scheme: light;
-  --color-accent-contrast: #15171b;
   --surface-1: #f4f4f6;
   --surface-2: #ffffff;
   --surface-3: #ffffff;
@@ -39,17 +216,40 @@
   --color-text-default: #23252b;
   --color-text-primary: #000000;
   --color-text-tertiary: #5f6470;
-  --brand-shadow: rgb(255 107 26 / 0.4);
+  --brand-shadow: color-mix(in srgb, var(--color-brand) 40%, transparent);
   --color-red: #d92d43;
   --color-highlight-red: rgb(217 45 67 / 0.1);
-  --color-green: #178a45;
+  --color-highlight-orange: rgb(255 176 32 / 0.16);
+  --color-brand-highlight: color-mix(in srgb, var(--color-brand) 16%, transparent);
+  --color-orange: #a85b00;
+  --color-green: #127a3b;
   --color-blue: #2563eb;
   --color-purple: #7c3aed;
   --color-gray: #6b7280;
+  --console-bg: #ffffff;
+  --console-error: #b3192e;
+  --console-warn: #8a4b00;
+  --console-teal: #0b6b62;
+  --console-pink: #a72368;
+  --console-sand: #7a5418;
   --button-bg: #ffffff;
   --hover-brightness: 1.03;
 }
 
+/* Everything is measured in rem: text and controls grow together. */
+:root[data-size='small'] {
+  font-size: 93.75%;
+}
+:root[data-size='large'] {
+  font-size: 109.375%;
+}
+
+/* The window never scrolls: each area has its own scrollbar. */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
 body {
   margin: 0;
   background: var(--surface-1);
@@ -57,9 +257,72 @@ body {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* The symbol is pixel art: scale only by multiples of 16 px, no smoothing (CLAUDE.md). */
-.logo-pixel {
-  image-rendering: pixelated;
+/* Cards to choose one of a few options. */
+.choice {
+  border: 1px solid var(--surface-5);
+  border-radius: 0.875rem;
+  padding: 0.875rem;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+.choice:hover {
+  background: var(--surface-3);
+}
+.choice:has(:checked) {
+  border-color: var(--color-brand);
+  background: var(--color-brand-highlight);
+}
+.choice:has(:focus-visible) {
+  box-shadow: 0 0 0 4px var(--brand-shadow);
+}
+.choice-mark {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--color-text-tertiary);
+  border-radius: 999px;
+}
+.choice:has(:checked) .choice-mark {
+  border: 5px solid var(--color-brand);
+  background: var(--color-accent-contrast);
+}
+
+/* Checkbox, the same everywhere. */
+.check {
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  appearance: none;
+  border: 1.5px solid var(--color-text-tertiary);
+  border-radius: 0.35rem;
+  background: center / 0.8rem no-repeat;
+  cursor: pointer;
+}
+.check:hover:not(:checked, :indeterminate, :disabled) {
+  border-color: var(--color-text-default);
+}
+.check:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--brand-shadow);
+}
+.check:checked,
+.check:indeterminate {
+  border-color: var(--color-brand);
+  background-color: var(--color-brand);
+}
+.check:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315171b' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E");
+}
+.check:indeterminate {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%2315171b' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
+.check:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
 }
 
 a:focus-visible {
@@ -78,45 +341,55 @@ input[type='number'] {
   appearance: textfield;
 }
 
-/* Clean thin scrollbar: fully transparent track, pill thumb only, no arrows. */
-.thin-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+.ace-fogat .ace_scroller:focus-visible {
+  outline: 3px solid var(--brand-shadow);
+  outline-offset: -3px;
 }
-:root[data-theme='light'] .thin-scroll {
-  scrollbar-color: rgb(0 0 0 / 0.25) transparent;
-}
-.thin-scroll::-webkit-scrollbar {
+
+/* Only the thumb, over whatever is behind. `scrollbar-color` would make WebKit
+   ignore the rest and paint its own track, so it is just for other engines. */
+::-webkit-scrollbar {
   width: 12px;
-}
-.thin-scroll::-webkit-scrollbar-track {
-  background: transparent;
-  border: none;
-}
-.thin-scroll::-webkit-scrollbar-track-piece {
+  height: 12px;
   background: transparent;
 }
-.thin-scroll::-webkit-scrollbar-corner {
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-track-piece,
+::-webkit-scrollbar-corner {
+  border: 0;
   background: transparent;
 }
-.thin-scroll::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--color-text-primary) 28%, transparent);
+::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
-  background-clip: padding-box;
   border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text-primary) 24%, transparent);
+  background-clip: padding-box;
 }
-.thin-scroll::-webkit-scrollbar-thumb:hover {
+::-webkit-scrollbar-thumb:hover {
   background: color-mix(in srgb, var(--color-text-primary) 42%, transparent);
   background-clip: padding-box;
 }
-
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-text-primary) 28%, transparent) transparent;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+    /* Not a tiny duration: WebKit could leave things invisible or flickering. */
+    transition: none !important;
+    animation: none !important;
     scroll-behavior: auto !important;
   }
+}
+:root[data-motion='reduce'] *,
+:root[data-motion='reduce'] *::before,
+:root[data-motion='reduce'] *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
 }

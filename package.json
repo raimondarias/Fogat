@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "npm --prefix apps/desktop run dev",
     "build:frontend": "npm --prefix apps/desktop-frontend run build",
-    "test:core": "cargo test -p fogat-core"
+    "typecheck": "npm --prefix apps/desktop-frontend run typecheck",
+    "test:frontend": "node --test apps/desktop-frontend/tests/consoleLog.test.ts",
+    "check:messages": "node scripts/check-messages.mjs",
+    "test:core": "cargo test -p fogat-core -p fogat-tunnel"
   }
 }

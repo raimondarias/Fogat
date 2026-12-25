@@ -1,244 +1,155 @@
 <script setup lang="ts">
-import { DownloadIcon, ServerIcon } from '@orbiont/assets';
-import { onMounted, ref } from 'vue';
+import { BoxImportIcon, PlayIcon, PlusIcon, StopCircleIcon } from '@orbiont/assets';
+import { computed } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 
+import PixelBanner from '../components/PixelBanner.vue';
+import Notice from '../components/Notice.vue';
+import StatusBadge from '../components/StatusBadge.vue';
 import {
-  importServer,
-  listServers,
-  errorMessage,
-  SERVER_KINDS,
-  type ServerRecord,
-} from '../api';
-import RamSelect from '../components/RamSelect.vue';
-import Select from '../components/Select.vue';
-import { locale, t } from '../i18n';
+  loaded,
+  loadError,
+  pending,
+  refreshServers,
+  servers,
+  slowStops,
+  start,
+  states,
+  statusOf,
+  stop,
+} from '../composables/servers';
+import { t, tn } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
-import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
 const router = useRouter();
-const servers = ref<ServerRecord[]>([]);
-const loading = ref(true);
-const error = ref('');
 
-const kindOptions = SERVER_KINDS.map((k) => ({ value: k, label: k, icon: softwareIcon(k) }));
-
-// Import an existing server (copies the folder, original untouched).
-const sourcePath = ref('');
-const importName = ref('');
-const importKind = ref<string>('Paper');
-const importVersion = ref('');
-const importRam = ref<number | undefined>(undefined);
-const importing = ref(false);
-const importError = ref('');
-
-function readableDate(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat(locale.value === 'en' ? 'en-US' : 'es-ES', {
-    dateStyle: 'medium',
-  }).format(date);
+/** If it takes too long, its page explains it and offers to force it. */
+async function onStop(id: number) {
+  await stop(id);
+  if (slowStops.value[id] && states.value[id]?.running) void router.push(`/server/${id}`);
 }
 
-async function load() {
-  loading.value = true;
-  error.value = '';
-  try {
-    servers.value = await listServers();
-  } catch (e) {
-    error.value = t('servers.loadError', { error: errorMessage(e) });
-  } finally {
-    loading.value = false;
-  }
-}
+const summary = computed(() => {
+  const all = Object.values(states.value);
+  const running = all.filter((state) => state.running).length;
+  const players = all.reduce((total, state) => total + state.players.length, 0);
+  if (!running) return t('servers.allStopped');
+  return `${tn('servers.running', running)} · ${tn('players.online', players)}`;
+});
 
-async function doImport() {
-  importError.value = '';
-  if (!sourcePath.value.trim() || !importName.value.trim()) return;
-  importing.value = true;
-  try {
-    await importServer(
-      {
-        name: importName.value.trim(),
-        kind: importKind.value,
-        version: importVersion.value.trim(),
-        ramMb: importRam.value as number,
-      },
-      sourcePath.value.trim(),
-    );
-    sourcePath.value = '';
-    importName.value = '';
-    importVersion.value = '';
-    importRam.value = undefined;
-    await load();
-  } catch (e) {
-    importError.value = t('import.error', { error: errorMessage(e) });
-  } finally {
-    importing.value = false;
-  }
+function playersText(id: number): string {
+  const state = states.value[id];
+  if (!state?.ready) return '';
+  return t('players.count', { online: state.players.length, max: state.maxPlayers ?? 20 });
 }
-
-onMounted(load);
 </script>
 
 <template>
-  <section>
-    <h1 class="m-0 text-2xl font-bold text-contrast">{{ t('servers.title') }}</h1>
-
-    <p v-if="loading" class="text-secondary" aria-live="polite">{{ t('servers.loading') }}</p>
-
-    <div
-      v-else-if="error"
-      role="alert"
-      class="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-red bg-highlight-red px-4 py-3"
-    >
-      <span class="min-w-0 flex-1">{{ error }}</span>
-      <Button @click="load">{{ t('common.retry') }}</Button>
+  <section class="banner welcome rounded-2xl">
+    <PixelBanner scene="welcome" animated class="absolute inset-0" />
+    <div class="welcome-text relative flex flex-col items-start justify-center" :class="loaded && !loadError && !servers.length ? 'welcome-large' : ''">
+      <h1 class="page-title !text-white">
+        {{ servers.length ? t('servers.title') : t('servers.emptyTitle') }}
+      </h1>
+      <p class="m-0 mt-1 max-w-sm leading-relaxed text-[#dfe4f5]" aria-live="polite">
+        {{ !loaded ? t('common.loading') : servers.length ? summary : t('servers.emptyHint') }}
+      </p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <Button type="colored" @click="router.push('/create')">
+          <PlusIcon aria-hidden="true" /> {{ t('servers.create') }}
+        </Button>
+        <Button @click="router.push('/import')">
+          <BoxImportIcon aria-hidden="true" /> {{ t('servers.import') }}
+        </Button>
+      </div>
     </div>
+  </section>
 
-    <div
-      v-else-if="servers.length === 0"
-      class="mt-10 flex flex-col items-center gap-3 rounded-2xl border border-surface-5 bg-surface-2 px-6 py-14 text-center"
-    >
-      <ServerIcon class="size-16 text-secondary" aria-hidden="true" />
-      <h2 class="m-0 text-lg font-bold text-contrast">{{ t('servers.emptyTitle') }}</h2>
-      <p class="m-0 max-w-md text-secondary">{{ t('servers.emptyHint') }}</p>
-      <Button type="colored" color="brand" class="mt-2" @click="router.push('/create')">
-        {{ t('servers.createButton') }}
-      </Button>
-    </div>
+  <Notice v-if="loadError" kind="error" class="mt-6">
+    {{ t('servers.loadError', { error: loadError }) }}
+    <template #actions>
+      <Button @click="refreshServers">{{ t('common.retry') }}</Button>
+    </template>
+  </Notice>
 
-    <ul
-      v-else
-      class="m-0 mt-6 grid list-none grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 p-0"
-    >
-      <li
-        v-for="server in servers"
-        :key="server.id"
-        class="rounded-2xl border border-surface-5 bg-surface-2 p-5"
-      >
-        <h2 class="m-0 break-words text-lg font-bold text-contrast">
-          <RouterLink
-            :to="`/server/${server.id}`"
-            :aria-label="`${t('servers.open')}: ${server.name}`"
-            class="text-inherit no-underline hover:underline"
-          >
+  <ul v-else-if="servers.length" class="stagger m-0 mt-5 grid list-none grid-cols-2 gap-4 p-0">
+    <li v-for="server in servers" :key="server.id" class="banner-card">
+      <div class="banner h-24"><PixelBanner :scene="server.kind" /></div>
+      <div class="flex flex-1 flex-col p-4 pt-0">
+        <span class="card-icon">
+          <img :src="softwareIcon(server.kind)" alt="" class="size-10 object-contain" />
+        </span>
+        <h2 class="m-0 mt-2 truncate text-lg font-bold">
+          <!-- The link covers the whole card; the button stays above it. -->
+          <RouterLink :to="`/server/${server.id}`" class="row-link text-contrast no-underline">
             {{ server.name }}
           </RouterLink>
         </h2>
-        <p class="mt-3 flex flex-wrap gap-2">
-          <span class="inline-flex items-center gap-1.5 rounded-lg bg-surface-4 px-2 py-1 text-sm font-semibold">
-            <img
-              v-if="softwareIcon(server.kind)"
-              :src="softwareIcon(server.kind)"
-              alt=""
-              class="size-4 rounded-[3px] object-contain"
-              aria-hidden="true"
-            />
-            {{ server.kind }}
-          </span>
-          <span class="rounded-lg bg-surface-4 px-2 py-1 text-sm font-semibold">
-            {{ t('servers.version', { value: server.version }) }}
-          </span>
-          <span class="rounded-lg bg-surface-4 px-2 py-1 text-sm font-semibold">
-            {{ t('servers.ram', { value: server.ramMb }) }}
-          </span>
-          <span
-            class="rounded-lg px-2 py-1 text-sm font-semibold"
-            :class="server.installed ? 'bg-green text-surface-1' : 'bg-surface-3 text-secondary'"
-          >
-            {{ server.installed ? t('servers.installedBadge') : t('servers.notInstalledBadge') }}
-          </span>
-        </p>
-        <p class="m-0 mt-3 text-sm text-secondary">
-          {{ t('servers.created', { value: readableDate(server.createdAt) }) }}
-        </p>
-      </li>
-    </ul>
-
-    <!-- Import an existing server -->
-    <div class="mt-12 max-w-xl rounded-2xl border border-surface-5 bg-surface-2 p-6">
-      <h2 class="m-0 text-lg font-bold text-contrast">{{ t('import.title') }}</h2>
-      <p class="text-secondary">{{ t('import.hint') }}</p>
-      <form class="mt-4 flex flex-col gap-4" novalidate @submit.prevent="doImport">
-        <div>
-          <label for="import-path" class="mb-2 block font-semibold text-contrast">
-            {{ t('import.path') }}
-          </label>
-          <Input
-            id="import-path"
-            v-model="sourcePath"
-            wrapper-class="w-full"
-            :placeholder="t('import.pathPlaceholder')"
-            :clear-label="t('common.clearInput')"
-            clearable
-            required
-          />
-        </div>
-        <div>
-          <label for="import-name" class="mb-2 block font-semibold text-contrast">
-            {{ t('create.name') }}
-          </label>
-          <Input
-            id="import-name"
-            v-model="importName"
-            wrapper-class="w-full"
-            :placeholder="t('create.namePlaceholder')"
-            required
-          />
-        </div>
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label for="import-kind" class="mb-2 block font-semibold text-contrast">
-              {{ t('create.type') }}
-            </label>
-            <Select id="import-kind" v-model="importKind" :options="kindOptions" />
+        <p class="m-0 text-sm text-secondary">{{ server.kind }} {{ server.version }}</p>
+        <div class="mt-3 flex min-h-9 items-center gap-3">
+          <div class="min-w-0 flex-1">
+            <StatusBadge :status="statusOf(server.id)" />
+            <p v-if="playersText(server.id)" class="m-0 pl-4 text-sm text-secondary">{{ playersText(server.id) }}</p>
           </div>
-          <div>
-            <label for="import-version" class="mb-2 block font-semibold text-contrast">
-              {{ t('create.version') }}
-            </label>
-            <Input
-              id="import-version"
-              v-model="importVersion"
-              wrapper-class="w-full"
-              placeholder="1.21.4"
-            />
+          <div class="relative shrink-0">
+            <Button
+              v-if="statusOf(server.id) === 'stopped'"
+              type="colored"
+              :disabled="states[server.id]?.busy"
+              :aria-label="`${t('actions.start')}: ${server.name}`"
+              @click="start(server.id)"
+            >
+              <PlayIcon aria-hidden="true" /> {{ t('actions.start') }}
+            </Button>
+            <Button
+              v-else-if="states[server.id]?.running"
+              :loading="pending[server.id] !== undefined"
+              :aria-label="`${t('actions.stop')}: ${server.name}`"
+              @click="onStop(server.id)"
+            >
+              <StopCircleIcon aria-hidden="true" /> {{ t('actions.stop') }}
+            </Button>
+            <Button v-else-if="statusOf(server.id) !== 'starting'" @click="router.push(`/server/${server.id}`)">
+              {{ statusOf(server.id) === 'installing' ? t('servers.seeInstall') : t('servers.finishSetup') }}
+            </Button>
           </div>
         </div>
-        <div>
-          <label for="import-ram" class="mb-2 block font-semibold text-contrast">
-            {{ t('create.ram') }}
-          </label>
-          <RamSelect id="import-ram" v-model="importRam" />
-        </div>
-        <p
-          v-if="importError"
-          role="alert"
-          class="m-0 rounded-xl border border-red bg-highlight-red px-4 py-3"
-        >
-          {{ importError }}
-        </p>
-        <div>
-          <Button
-            type="colored"
-            color="brand"
-            native-type="submit"
-            :loading="importing"
-            :disabled="
-              importing ||
-              !sourcePath.trim() ||
-              !importName.trim() ||
-              !importVersion.trim() ||
-              !importRam ||
-              importRam <= 0
-            "
-          >
-            <DownloadIcon aria-hidden="true" /> {{ importing ? t('import.importing') : t('import.importButton') }}
-          </Button>
-        </div>
-      </form>
-    </div>
-  </section>
+      </div>
+    </li>
+  </ul>
 </template>
+
+<style scoped>
+.welcome-text {
+  min-height: 11rem;
+  padding: 1.5rem 1.75rem;
+  /* Keeps the text readable over the art. */
+  background: linear-gradient(90deg, rgb(15 20 36 / 0.88) 30%, rgb(15 20 36 / 0) 72%);
+}
+.welcome-large {
+  min-height: 24rem;
+}
+.card-icon {
+  position: relative;
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: -1.75rem;
+  border-radius: 0.875rem;
+  background: var(--surface-2);
+  padding: 0.375rem;
+}
+.row-link::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 1rem;
+  content: '';
+}
+.row-link:focus-visible {
+  outline: none;
+}
+.row-link:focus-visible::after {
+  box-shadow: inset 0 0 0 4px var(--brand-shadow);
+}
+</style>

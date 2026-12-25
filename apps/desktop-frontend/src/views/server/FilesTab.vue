@@ -1,0 +1,485 @@
+<script setup lang="ts">
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+  ChevronUpIcon,
+  ContractIcon,
+  CopyIcon,
+  ExpandIcon,
+  FileCogIcon,
+  FileIcon,
+  FileTextIcon,
+  FolderIcon,
+  GlobeIcon,
+  HomeIcon,
+  MoreHorizontalIcon,
+  PackageClosedIcon,
+  PencilIcon,
+  PlusIcon,
+  SearchIcon,
+  TrashIcon,
+  UploadIcon,
+} from '@orbiont/assets';
+import type { UnlistenFn } from '@tauri-apps/api/event';
+import { getCurrentWebview } from '@tauri-apps/api/webview';
+import { open } from '@tauri-apps/plugin-dialog';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import * as api from '../../api';
+import type { FileEntry } from '../../api';
+import CodeEditor from '../../components/CodeEditor.vue';
+import FloatingBar from '../../components/FloatingBar.vue';
+import MenuButton, { type MenuItem } from '../../components/MenuButton.vue';
+import SaveBar from '../../components/SaveBar.vue';
+import StopFirst from '../../components/StopFirst.vue';
+import { ask, confirm, guardUnsaved } from '../../composables/feedback';
+import { useWide } from '../../composables/popup';
+import { copyText, run, useServer } from '../../composables/servers';
+import { formatDate, formatSize, t, tn } from '../../i18n';
+import Button from '@fogat/ui/components/base/buttons/Button.vue';
+import Input from '@fogat/ui/components/base/inputs/Input.vue';
+
+const props = defineProps<{ serverId: number }>();
+const route = useRoute();
+const router = useRouter();
+const { state } = useServer(() => props.serverId);
+
+const TEXT = /\.(txt|ya?ml|toml|json5?|properties|conf|cfg|ini|log|md|sk|js|zs|mcmeta|mcfunction|sh|bat|csv|xml|html|css|lang)$/i;
+const entries = ref<FileEntry[]>([]);
+const loading = ref(true);
+const working = ref(false);
+const locked = computed(() => working.value || Boolean(state.value?.busy));
+
+// Both live in the address, so "back" works and other pages can link here.
+const folder = computed(() => String(route.query.folder ?? ''));
+const filePath = computed(() => String(route.query.file ?? ''));
+const shownPath = computed(() => filePath.value || folder.value);
+const crumbs = computed(() => {
+  const parts = shownPath.value.split('/').filter(Boolean);
+  return parts.map((name, i) => ({ name, path: parts.slice(0, i + 1).join('/') }));
+});
+
+const opened = ref<api.TextFile | null>(null);
+const text = ref('');
+const dirty = computed(() => opened.value !== null && text.value !== opened.value.text);
+const { canLeave } = guardUnsaved(() => dirty.value);
+
+const canChange = computed(() => !locked.value && !state.value?.running);
+const editor = ref<InstanceType<typeof CodeEditor> | null>(null);
+const wide = useWide();
+
+// List: search, order and selection
+type Column = 'name' | 'sizeBytes' | 'modified';
+const query = ref('');
+const order = ref<{ by: Column; down: boolean }>({ by: 'name', down: false });
+const selected = ref<string[]>([]);
+const columns = computed(() => [
+  { id: 'name' as const, label: t('files.name'), class: 'min-w-0 flex-1' },
+  { id: 'sizeBytes' as const, label: t('files.size'), class: 'w-24' },
+  { id: 'modified' as const, label: t('files.modified'), class: 'w-36 max-lg:!hidden' },
+]);
+const listed = computed(() => {
+  const { by, down } = order.value;
+  const words = query.value.trim().toLowerCase();
+  return entries.value
+    .filter((entry) => entry.name.toLowerCase().includes(words))
+    .sort((a, b) => {
+      // Folders always go first, whatever the order.
+      if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
+      const names = a.name.localeCompare(b.name, undefined, { numeric: true });
+      const result = by === 'name' ? names : (a[by] ?? 0) - (b[by] ?? 0) || names;
+      return down ? -result : result;
+    });
+});
+const allSelected = computed(
+  () => listed.value.length > 0 && listed.value.every((entry) => selected.value.includes(entry.name)),
+);
+const sortBy = (by: Column) =>
+  (order.value = { by, down: order.value.by === by ? !order.value.down : by !== 'name' });
+const toggleAll = () => (selected.value = allSelected.value ? [] : listed.value.map((entry) => entry.name));
+
+function iconOf(entry: FileEntry) {
+  if (entry.isDir) {
+    if (/^(mods|plugins)$/.test(entry.name)) return PackageClosedIcon;
+    return /^world/.test(entry.name) ? GlobeIcon : FolderIcon;
+  }
+  if (/\.(ya?ml|toml|json5?|properties|conf|cfg|ini)$/i.test(entry.name)) return FileCogIcon;
+  if (/\.jar$/i.test(entry.name)) return PackageClosedIcon;
+  return TEXT.test(entry.name) ? FileTextIcon : FileIcon;
+}
+
+const newItems = computed<MenuItem[]>(() => [
+  { label: t('files.newFile'), icon: FileTextIcon, action: () => create(false) },
+  { label: t('files.newFolder'), icon: FolderIcon, action: () => create(true) },
+  { label: t('files.upload'), icon: UploadIcon, disabled: !canChange.value, action: () => upload(false) },
+  { label: t('files.uploadFolder'), icon: UploadIcon, disabled: !canChange.value, action: () => upload(true) },
+]);
+const entryItems = (entry: FileEntry): MenuItem[] => [
+  { label: t('files.copyPath'), icon: CopyIcon, action: () => copyText(`${state.value?.dirPath}/${child(entry.name)}`) },
+  { label: t('files.rename'), icon: PencilIcon, disabled: !canChange.value, action: () => rename(entry) },
+  { label: t('files.delete'), icon: TrashIcon, danger: true, disabled: !canChange.value, action: () => remove([entry.name]) },
+];
+
+const child = (name: string) => (folder.value ? `${folder.value}/${name}` : name);
+const go = (query: { folder?: string; file?: string }) =>
+  router.push({ query: { tab: 'files', ...query } });
+
+async function load() {
+  if (route.query.tab !== 'files') return;
+  loading.value = true;
+  const path = shownPath.value;
+  selected.value = [];
+  const done = await run(async () => {
+    if (filePath.value) {
+      const file = await api.readFile(props.serverId, filePath.value);
+      if (path !== shownPath.value) return;
+      opened.value = file;
+      text.value = file.text;
+    } else {
+      opened.value = null;
+      const list = await api.listFiles(props.serverId, folder.value);
+      if (path === shownPath.value) entries.value = list;
+    }
+  });
+  loading.value = false;
+  // Not a text file, or it is gone: back to where it is.
+  if (!done && path) await router.replace({ query: { tab: 'files', folder: path.split('/').slice(0, -1).join('/') || undefined } });
+}
+
+async function change(action: () => Promise<unknown>, success?: string) {
+  working.value = true;
+  const done = await run(action, success);
+  working.value = false;
+  if (done) await load();
+}
+
+function openEntry(entry: FileEntry) {
+  if (entry.isDir) void go({ folder: child(entry.name) });
+  else void go({ file: child(entry.name) });
+}
+
+async function create(isDir: boolean) {
+  const name = await ask({
+    title: isDir ? t('files.newFolder') : t('files.newFile'),
+    label: t('files.name'),
+    value: isDir ? '' : '.txt',
+    confirmLabel: t('files.create'),
+  });
+  if (name) await change(() => api.createFile(props.serverId, folder.value, name, isDir));
+}
+
+async function rename(entry: FileEntry) {
+  const name = await ask({
+    title: t('files.renameTitle', { name: entry.name }),
+    label: t('files.name'),
+    value: entry.name,
+    confirmLabel: t('files.rename'),
+  });
+  if (name && name !== entry.name) {
+    await change(() => api.renameFile(props.serverId, child(entry.name), name));
+  }
+}
+
+async function remove(names: string[]) {
+  const [first] = names;
+  if (first === undefined) return;
+  const one = names.length === 1;
+  const { confirmed } = await confirm({
+    title: one ? t('files.deleteTitle', { name: first }) : t('files.deleteMany', { count: names.length }),
+    text: t('files.deleteText'),
+    confirmLabel: t('files.delete'),
+    danger: true,
+  });
+  if (!confirmed) return;
+  working.value = true;
+  await run(async () => {
+    for (const name of names) await api.deleteFile(props.serverId, child(name));
+  }, one ? t('files.deleted', { name: first }) : t('files.deletedMany', { count: names.length }));
+  working.value = false;
+  // Also when one failed: the others are already gone.
+  await load();
+}
+
+async function upload(directory: boolean) {
+  const picked = await open({ multiple: true, directory, title: t('files.upload') });
+  await addPaths(typeof picked === 'string' ? [picked] : (picked ?? []));
+}
+
+async function addPaths(paths: string[]) {
+  if (!paths.length) return;
+  await change(
+    () => api.uploadFiles(props.serverId, folder.value, paths),
+    tn('files.uploaded', paths.length),
+  );
+}
+
+async function save() {
+  const file = opened.value;
+  if (!file || !dirty.value) return;
+  working.value = true;
+  await run(async () => {
+    opened.value = await api.writeFile(props.serverId, filePath.value, text.value, file.revision);
+  }, state.value?.running ? t('props.savedRestart') : t('settings.saved'));
+  working.value = false;
+}
+
+async function closeFile() {
+  if (!(await canLeave())) return;
+  opened.value = null;
+  await go({ folder: filePath.value.split('/').slice(0, -1).join('/') || undefined });
+}
+
+// Files dropped from the desktop
+const dropping = ref(false);
+let unlisten: UnlistenFn | undefined;
+let unmounted = false;
+async function listenDrops() {
+  const stop = await getCurrentWebview().onDragDropEvent(({ payload }) => {
+    const accepts = canChange.value && !filePath.value;
+    dropping.value = accepts && (payload.type === 'enter' || payload.type === 'over');
+    if (accepts && payload.type === 'drop') void addPaths(payload.paths);
+  });
+  if (unmounted) stop();
+  else unlisten = stop;
+}
+onUnmounted(() => {
+  unmounted = true;
+  unlisten?.();
+});
+
+watch(shownPath, () => {
+  query.value = '';
+  wide.value = false;
+});
+watch(shownPath, load);
+onMounted(() => {
+  void load();
+  void run(listenDrops);
+});
+</script>
+
+<template>
+  <div class="flex min-h-0 flex-1 flex-col" :class="wide ? 'fixed inset-0 z-30 bg-surface-1 p-6' : ''">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+      <nav class="flex min-w-48 flex-1 flex-wrap items-center" :aria-label="t('files.path')">
+        <button type="button" class="home-button" :aria-label="t('files.root')" :title="t('files.root')" @click="go({})">
+          <HomeIcon class="size-5" aria-hidden="true" />
+        </button>
+        <template v-for="(crumb, index) in crumbs" :key="crumb.path">
+          <ChevronRightIcon v-if="index" class="size-4 shrink-0 text-secondary" aria-hidden="true" />
+          <span v-if="index === crumbs.length - 1" class="break-all px-2 font-semibold text-contrast" aria-current="page">
+            {{ crumb.name }}
+          </span>
+          <button v-else type="button" class="crumb" @click="go({ folder: crumb.path })">{{ crumb.name }}</button>
+        </template>
+      </nav>
+      <div v-if="opened" class="flex items-center gap-1">
+        <button type="button" class="icon-button !size-9" :aria-label="t('files.find')" :title="t('files.find')" @click="editor?.openFind()">
+          <SearchIcon class="size-5" aria-hidden="true" />
+        </button>
+        <button type="button" class="icon-button !size-9" :aria-label="wide ? t('common.shrink') : t('common.expand')" :title="wide ? t('common.shrink') : t('common.expand')" @click="wide = !wide">
+          <component :is="wide ? ContractIcon : ExpandIcon" class="size-5" aria-hidden="true" />
+        </button>
+        <Button class="ml-1" @click="closeFile">{{ t('common.close') }}</Button>
+      </div>
+      <div v-else-if="!filePath" class="flex items-center gap-2">
+        <Input v-model="query" type="search" :icon="SearchIcon" wrapper-class="w-56" :aria-label="t('files.search')" :placeholder="t('common.search')" />
+        <MenuButton :label="t('files.new')" :items="newItems" :disabled="locked">
+          <PlusIcon aria-hidden="true" /> {{ t('files.new') }} <ChevronDownIcon aria-hidden="true" />
+        </MenuButton>
+      </div>
+    </div>
+
+    <template v-if="opened && filePath">
+      <CodeEditor :key="filePath" ref="editor" v-model="text" :path="filePath" :readonly="working" class="mt-4" @save="save" />
+      <p class="field-hint">{{ t('files.editorHint') }}</p>
+      <SaveBar :shown="dirty" :saving="working" :disabled="locked" @save="save" @reset="text = opened.text" />
+    </template>
+
+    <template v-else>
+      <StopFirst v-if="state?.running" :server-id="serverId" :text="t('files.stopFirst')" class="mt-4" />
+      <p v-if="loading && !entries.length" class="text-secondary">{{ t('common.loading') }}</p>
+      <div v-else class="table mt-4" :class="{ 'is-dropping': dropping }">
+        <div class="table-head">
+          <input
+            type="checkbox"
+            class="check"
+            :checked="allSelected"
+            :indeterminate.prop="selected.length > 0 && !allSelected"
+            :disabled="!canChange || !listed.length"
+            :aria-label="t('files.selectAll')"
+            @change="toggleAll"
+          />
+          <button
+            v-for="column in columns"
+            :key="column.id"
+            type="button"
+            class="sort"
+            :class="[column.class, order.by === column.id ? 'text-contrast' : 'text-secondary']"
+            :aria-label="t('files.sortBy', { column: column.label })"
+            :aria-pressed="order.by === column.id"
+            @click="sortBy(column.id)"
+          >
+            {{ column.label }}
+            <component :is="order.down ? ChevronDownIcon : ChevronUpIcon" v-if="order.by === column.id" class="size-4" aria-hidden="true" />
+          </button>
+          <span class="w-8" />
+        </div>
+        <p v-if="!listed.length" class="m-0 px-4 py-6 text-center text-secondary">
+          {{ dropping ? t('files.drop') : query ? t('files.noFound') : t('files.empty') }}
+        </p>
+        <ul v-else class="m-0 list-none p-0">
+          <li
+            v-for="entry in listed"
+            :key="entry.name"
+            class="file-row"
+            :class="{ 'is-selected': selected.includes(entry.name) }"
+            @click="openEntry(entry)"
+          >
+            <input
+              v-model="selected"
+              type="checkbox"
+              class="check"
+              :value="entry.name"
+              :disabled="!canChange"
+              :aria-label="t('files.select', { name: entry.name })"
+              @click.stop
+            />
+            <button type="button" class="file-open" @click.stop="openEntry(entry)">
+              <component :is="iconOf(entry)" class="size-5 shrink-0" :class="entry.isDir ? 'text-orange' : 'text-secondary'" aria-hidden="true" />
+              <span class="min-w-0 truncate">{{ entry.name }}</span>
+            </button>
+            <span class="w-24 shrink-0 text-sm text-secondary">{{ entry.isDir ? '—' : formatSize(entry.sizeBytes) }}</span>
+            <span class="w-36 shrink-0 text-sm text-secondary max-lg:hidden">
+              {{ entry.modified ? formatDate(new Date(entry.modified).toISOString()) : '—' }}
+            </span>
+            <span @click.stop>
+              <MenuButton quiet :label="t('files.actions', { name: entry.name })" :items="entryItems(entry)">
+                <MoreHorizontalIcon class="size-5" aria-hidden="true" />
+              </MenuButton>
+            </span>
+          </li>
+        </ul>
+      </div>
+      <p v-if="canChange" class="field-hint">{{ t('files.dropHint') }}</p>
+      <FloatingBar :shown="selected.length > 0" :label="tn('files.selected', selected.length)">
+        <p class="m-0 min-w-32 flex-1 font-semibold text-contrast">{{ tn('files.selected', selected.length) }}</p>
+        <Button type="quiet" @click="selected = []">{{ t('files.unselect') }}</Button>
+        <Button type="colored" color="red" :loading="working" :disabled="!canChange" @click="remove(selected)">
+          <TrashIcon aria-hidden="true" /> {{ t('files.delete') }}
+        </Button>
+      </FloatingBar>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+/* Table look adapted from Orbiont's file manager. */
+.table {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--surface-5);
+  border-radius: 20px;
+  transition: border-color 0.12s;
+}
+.is-dropping {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 4px var(--brand-shadow);
+}
+.table-head,
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 0.75rem 0 1rem;
+}
+.table-head {
+  height: 3rem;
+  background: var(--surface-3);
+}
+.file-row {
+  min-height: 3rem;
+  border-top: 1px solid var(--surface-4);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: background-color 0.1s;
+}
+.file-row:nth-child(even) {
+  background: color-mix(in srgb, var(--surface-2) 55%, var(--surface-1));
+}
+.file-row:hover {
+  background: var(--surface-4);
+}
+.file-row.is-selected {
+  background: var(--color-brand-highlight);
+}
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.sort:hover {
+  color: var(--color-text-primary);
+}
+.file-open {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  align-self: stretch;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  padding: 0;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.home-button {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  margin-right: 0.5rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--surface-4);
+  color: var(--color-text-default);
+  cursor: pointer;
+}
+.crumb {
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  padding: 0.25rem 0.5rem;
+  color: var(--color-text-tertiary);
+  font: inherit;
+  font-weight: 600;
+  word-break: break-all;
+  cursor: pointer;
+}
+.crumb:hover,
+.home-button:hover {
+  color: var(--color-text-primary);
+}
+.sort:focus-visible,
+.crumb:focus-visible,
+.home-button:focus-visible,
+.file-open:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--brand-shadow);
+}
+</style>

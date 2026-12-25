@@ -14,13 +14,17 @@
       {
         "label": "main",
         "title": "Fogat",
-        "width": 1100,
-        "height": 750,
-        "minWidth": 800,
-        "minHeight": 600,
+        "width": 1200,
+        "height": 780,
+        "minWidth": 1000,
+        "minHeight": 680,
         "resizable": true
       }
-    ]
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: https://cdn.modrinth.com; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost",
+      "devCsp": "default-src 'self'; img-src 'self' data: https://cdn.modrinth.com; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost ws://localhost:5173; script-src 'self' 'unsafe-inline'"
+    }
   },
   "bundle": {
     "active": true,

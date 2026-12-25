@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { append, filterOf, findProblems, type Entry } from '../src/consoleLog.ts';
+
+const read = (...texts: string[]): Entry[] =>
+  append([], texts.map((text, seq) => ({ seq, run: 1, text })));
+const problems = (...texts: string[]) => findProblems(read(...texts)).map((p) => [p.id, p.subject]);
+
+test('reads the format of every server type', () => {
+  const [paper, fabric, neoforge, mod] = read(
+    '[12:00:01 WARN]: [Essentials] Old version',
+    '[16:18:27] [main/INFO]: (FabricLoader) Loading 90 mods',
+    '[24Dec2026 16:18:27.123] [main/ERROR] [net.neoforged.fml/CORE]: Boom',
+    '[16:18:27] [main/WARN]: [MELODY] Disabling Melody',
+  );
+  assert.deepEqual([paper?.level, paper?.source, paper?.message], ['warn', 'Essentials', 'Old version']);
+  assert.deepEqual([fabric?.level, fabric?.source, fabric?.time], ['info', 'FabricLoader', '16:18:27']);
+  assert.deepEqual([neoforge?.level, neoforge?.message], ['error', 'Boom']);
+  assert.equal(mod?.source, 'MELODY');
+});
+
+test('keeps a stack trace under its error', () => {
+  const entries = read(
+    '[16:18:28] [main/ERROR]: Failed to load properties from file: server.properties',
+    'java.nio.file.NoSuchFileException: server.properties',
+    '\tat java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?]',
+    '[16:18:28] [main/WARN]: Failed to load eula.txt',
+  );
+  assert.equal(entries.length, 2);
+  assert.equal(entries[0]?.details.length, 2);
+  assert.deepEqual(findProblems(entries), []);
+});
+
+test('tells players from the rest', () => {
+  const entries = read(
+    '[12:00:00 INFO]: Alex joined the game',
+    '[12:00:00 INFO]: <Alex> hola [a] todos',
+    '[12:00:00 INFO]: [Not Secure] [Server] hey',
+    '[12:00:00 INFO]: Alex left the game',
+    '[12:00:00 INFO]: Done (12.345s)! For help, type "help"',
+  );
+  assert.deepEqual(entries.map((e) => e.kind), ['join', 'chat', 'chat', 'leave', 'ready']);
+  assert.deepEqual(entries.map(filterOf), ['players', 'players', 'players', 'players', 'info']);
+  assert.deepEqual([entries[1]?.source, entries[1]?.message], ['Alex', 'hola [a] todos']);
+});
+
+test('explains the known problems and who causes them', () => {
+  assert.deepEqual(problems('[12:00:00 WARN]: **** FAILED TO BIND TO PORT!'), [['port', '']]);
+  assert.deepEqual(
+    problems(
+      "[12:00:00 ERROR]: Could not load 'plugins/Foo.jar' in folder 'plugins'",
+      'org.bukkit.plugin.UnknownDependencyException: Unknown/missing dependency plugins: [Vault]. Please download and install these plugins to run Foo.',
+    ),
+    [['missingMod', 'Vault']],
+  );
+  assert.deepEqual(problems('[12:00:00 ERROR]: Error occurred while enabling Foo v1.0 (Is it up to date?)'), [
+    ['pluginFailed', 'Foo'],
+  ]);
+  assert.deepEqual(
+    problems(
+      'Error: LinkageError occurred while loading main class net.minecraft.bundler.Main',
+      'java.lang.UnsupportedClassVersionError: net/minecraft/bundler/Main has been compiled by a more recent version of the Java Runtime',
+    ),
+    [['java', '']],
+  );
+  assert.deepEqual(problems("[12:00:00 WARN]: Can't keep up! Is the server overloaded? Running 5000ms behind"), [
+    ['overloaded', ''],
+  ]);
+});
+
+test('says which Java a plugin needs', () => {
+  const [found] = findProblems(
+    read(
+      "[15:54:11] [Server thread/ERROR]: [ModernPluginLoadingStrategy] Could not load plugin 'worldedit.jar' in folder 'plugins'",
+      'org.bukkit.plugin.InvalidPluginException: java.lang.UnsupportedClassVersionError: com/x/Plugin has been compiled by a more recent version of the Java Runtime (class file version 69.0), this version only recognizes up to 65.0',
+    ),
+  );
+  assert.deepEqual([found?.id, found?.subject, found?.java], ['pluginJava', 'worldedit.jar', 25]);
+});
+
+test('counts repeats, puts errors first and ignores what players write', () => {
+  const found = findProblems(
+    read(
+      '[12:00:00 ERROR]: java.lang.OutOfMemoryError: Java heap space',
+      "[12:00:01 WARN]: Can't keep up! Is the server overloaded?",
+      "[12:00:02 WARN]: Can't keep up! Is the server overloaded?",
+      '[12:00:03 INFO]: <Alex> FAILED TO BIND TO PORT',
+      '[12:00:04 ERROR]: This crash report has been saved to: /x/crash-reports/crash-1.txt',
+    ),
+  );
+  assert.deepEqual(found.map((p) => [p.id, p.count]), [
+    ['memory', 1],
+    ['overloaded', 2],
+  ]);
+});
+
+test('Paper 26 marks what the game itself says', () => {
+  const [joined, saved] = append([], [
+    { seq: 0, run: 0, text: '[12:00:00 INFO]: System chat: Alex joined the game' },
+    { seq: 1, run: 0, text: '[12:00:01 INFO]: System chat: Saved the game' },
+  ]);
+  assert.equal(joined?.kind, 'join');
+  assert.equal(saved?.message, 'Saved the game');
+});

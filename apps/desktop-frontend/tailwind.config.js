@@ -2,6 +2,8 @@
 // Subconjunto de los tokens semánticos de Orbiont (packages/tooling-config):
 // los colores leen variables CSS según el tema; la marca de Fogat es el naranja.
 
+import plugin from 'tailwindcss/plugin';
+
 export default {
   content: [
     './index.html',
@@ -29,6 +31,8 @@ export default {
         blue: { DEFAULT: 'var(--color-blue)' },
         purple: { DEFAULT: 'var(--color-purple)' },
         gray: { DEFAULT: 'var(--color-gray)' },
+        'brand-highlight': 'var(--color-brand-highlight)',
+        'highlight-orange': 'var(--color-highlight-orange)',
         'highlight-red': 'var(--color-highlight-red)',
         'button-bg': 'var(--button-bg)',
       },
@@ -37,5 +41,10 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Less air, same content: near the minimum height or when it is chosen.
+    plugin(({ addVariant }) => {
+      addVariant('short', ['@media (max-height: 720px)', ':root[data-density="compact"] &']);
+    }),
+  ],
 };
