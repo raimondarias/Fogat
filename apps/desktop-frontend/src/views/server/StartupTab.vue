@@ -228,7 +228,13 @@ const oldJava = computed(
 // Java is installed in a window over this page.
 watch(settingsSection, (section) => section || void loadJavas());
 
-const presets: StartupPreset[] = ['none', 'g1', 'zgc', 'custom'];
+const presets: StartupPreset[] = ['none', 'g1', 'players', 'mods', 'modpack', 'zgc', 'memory', 'shared', 'worldgen', 'custom'];
+/** The one that suits its software and memory best. */
+const suggested = computed<StartupPreset>(() => {
+  const ram = form.value?.ramMb ?? 0;
+  if (/^(neo)?forge$|^fabric$|^quilt$/i.test(record.value?.kind ?? '')) return ram >= 6144 ? 'modpack' : 'mods';
+  return ram && ram < 2048 ? 'memory' : 'g1';
+});
 
 onMounted(() => {
   void load();
@@ -315,12 +321,13 @@ onMounted(() => {
       <legend class="panel-title float-left w-full p-0">{{ t('startup.preset') }}</legend>
       <p class="m-0 clear-both pt-1 text-secondary">{{ t('startup.presetText') }}</p>
       <div class="presets mt-4">
-        <label v-for="preset in presets" :key="preset" class="choice">
+        <label v-for="preset in presets" :key="preset" class="choice" :class="preset === 'custom' ? 'col-span-full' : ''">
           <input :checked="form.preset === preset" type="radio" name="preset" :value="preset" class="sr-only" @change="choosePreset(preset)" />
           <span class="flex items-center gap-2 font-semibold text-contrast">
-            <span class="choice-mark" aria-hidden="true" /> {{ t(`startup.${preset}`) }}
+            <span class="choice-mark" aria-hidden="true" /> <span class="min-w-0">{{ t(preset === 'memory' ? 'startup.memoryPreset' : `startup.${preset}`) }}</span>
           </span>
           <span class="mt-1 block text-sm leading-snug text-secondary">{{ t(`startup.${preset}Text`) }}</span>
+          <span v-if="preset === suggested" class="mt-2 inline-block rounded-full bg-button-bg px-2 py-0.5 text-xs font-medium text-primary">{{ t('startup.suggested') }}</span>
         </label>
       </div>
     </fieldset>

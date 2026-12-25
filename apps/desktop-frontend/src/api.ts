@@ -387,7 +387,7 @@ export function sendConsoleCommand(serverId: number, command: string): Promise<v
   return invoke('send_console_command', { serverId, command });
 }
 
-export type StartupPreset = 'none' | 'g1' | 'zgc' | 'custom';
+export type StartupPreset = 'none' | 'g1' | 'zgc' | 'memory' | 'shared' | 'mods' | 'modpack' | 'players' | 'worldgen' | 'custom';
 
 export interface Startup {
   preset: StartupPreset;

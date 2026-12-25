@@ -19,8 +19,35 @@ pub enum Preset {
     G1,
     /// Very short pauses in exchange for more memory and processor.
     Zgc,
+    /// The least memory, for small servers.
+    Memory,
+    /// Leaves the processor to whoever plays on the same PC.
+    Shared,
+    /// A handful of mods.
+    Mods,
+    /// Hundreds of mods.
+    Modpack,
+    /// Many people at once.
+    Players,
+    /// The most work done, with longer pauses: making a world beforehand.
+    Worldgen,
     /// Written by the person, in `custom`.
     Custom,
+}
+
+impl Preset {
+    /// All that Fogat writes by itself.
+    pub const READY: [Self; 9] = [
+        Self::None,
+        Self::G1,
+        Self::Zgc,
+        Self::Memory,
+        Self::Shared,
+        Self::Mods,
+        Self::Modpack,
+        Self::Players,
+        Self::Worldgen,
+    ];
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -76,6 +103,58 @@ const G1_LARGE: &[&str] = &[
 ];
 const LARGE_MB: i64 = 12 * 1024;
 
+/// What the presets for one situation share; each adds its own.
+const G1_BASE: &[&str] = &[
+    "-XX:+UseG1GC",
+    "-XX:+UnlockExperimentalVMOptions",
+    "-XX:+ParallelRefProcEnabled",
+    "-XX:+DisableExplicitGC",
+    "-XX:+PerfDisableSharedMem",
+];
+/// Mods keep a lot in memory for good: cleaning starts early and leaves room.
+const MODS: &[&str] = &[
+    "-XX:MaxGCPauseMillis=130",
+    "-XX:G1NewSizePercent=25",
+    "-XX:G1ReservePercent=20",
+    "-XX:InitiatingHeapOccupancyPercent=20",
+    "-XX:G1HeapRegionSize=8M",
+    "-XX:ReservedCodeCacheSize=384M",
+];
+/// Also room for much more compiled code, larger pieces and repeated texts.
+const MODPACK: &[&str] = &[
+    "-XX:MaxGCPauseMillis=150",
+    "-XX:G1NewSizePercent=20",
+    "-XX:G1ReservePercent=20",
+    "-XX:InitiatingHeapOccupancyPercent=15",
+    "-XX:G1MixedGCCountTarget=4",
+    "-XX:G1HeapRegionSize=16M",
+    "-XX:ReservedCodeCacheSize=512M",
+    "-XX:MaxNodeLimit=240000",
+    "-XX:NodeLimitFudgeFactor=8000",
+    "-XX:+UseStringDeduplication",
+];
+/// Every player leaves a lot of short-lived data: more room for it.
+const PLAYERS: &[&str] = &[
+    "-XX:MaxGCPauseMillis=100",
+    "-XX:G1NewSizePercent=40",
+    "-XX:G1MaxNewSizePercent=60",
+    "-XX:G1ReservePercent=15",
+    "-XX:InitiatingHeapOccupancyPercent=20",
+    "-XX:G1MixedGCCountTarget=4",
+    "-XX:SurvivorRatio=32",
+    "-XX:MaxTenuringThreshold=1",
+];
+const SHARED: &[&str] = &[
+    "-XX:MaxGCPauseMillis=100",
+    "-XX:ParallelGCThreads=2",
+    "-XX:ConcGCThreads=1",
+];
+/// Java closes when it does not know an option, so newer ones are only given
+/// to the versions that have them.
+const PERIODIC_FROM: i64 = 12;
+const SERIAL_DEDUPLICATION_FROM: i64 = 18;
+const COMPACT_HEADERS_FROM: i64 = 25;
+
 impl Startup {
     /// Options that go before `-jar`.
     pub fn java_options(&self, ram_mb: i64, java_major: i64) -> Result<Vec<String>, CoreError> {
@@ -128,6 +207,43 @@ impl Startup {
                     add(&["-XX:+ZGenerational"]);
                 }
             }
+            Preset::Memory => {
+                add(&[
+                    "-XX:+UseSerialGC",
+                    "-XX:MinHeapFreeRatio=10",
+                    "-XX:MaxHeapFreeRatio=25",
+                ]);
+                if java_major >= SERIAL_DEDUPLICATION_FROM {
+                    add(&["-XX:+UseStringDeduplication"]);
+                }
+                if java_major >= COMPACT_HEADERS_FROM {
+                    add(&["-XX:+UseCompactObjectHeaders"]);
+                }
+            }
+            Preset::Shared => {
+                add(G1_BASE);
+                add(SHARED);
+                // Gives back every minute what it no longer uses.
+                if java_major >= PERIODIC_FROM {
+                    add(&["-XX:G1PeriodicGCInterval=60000"]);
+                }
+            }
+            Preset::Mods => {
+                add(G1_BASE);
+                add(MODS);
+            }
+            Preset::Modpack => {
+                add(G1_BASE);
+                add(MODPACK);
+                if java_major >= COMPACT_HEADERS_FROM {
+                    add(&["-XX:+UseCompactObjectHeaders"]);
+                }
+            }
+            Preset::Players => {
+                add(G1_BASE);
+                add(PLAYERS);
+            }
+            Preset::Worldgen => add(&["-XX:+UseParallelGC", "-XX:NewRatio=1"]),
             Preset::Custom => {
                 options = split_arguments(&self.custom)?;
                 // This one is the person's to choose here.
@@ -229,7 +345,7 @@ impl Startup {
             options.extend(split_arguments(&startup.java_args).ok()?);
             (options == rest).then(|| startup.clone())
         };
-        let presets = [Preset::None, Preset::G1, Preset::Zgc].map(|preset| Self {
+        let presets = Preset::READY.map(|preset| Self {
             preset,
             java_args: String::new(),
             ..made.clone()
@@ -466,6 +582,82 @@ mod tests {
         assert!(zgc.java_options(4096, 8).is_err());
         assert_eq!(zgc.java_options(4096, 21).unwrap().len(), 3);
         assert_eq!(zgc.java_options(4096, 25).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn every_preset_is_recognized_when_written() {
+        for major in [8, 17, 21, 25] {
+            for ram in [2048, 16384] {
+                for preset in Preset::READY {
+                    let startup = Startup {
+                        preset,
+                        ..Startup::default()
+                    };
+                    if preset == Preset::Zgc && major < 17 {
+                        continue;
+                    }
+                    let arguments = startup.arguments(ram, major, "server.jar").unwrap();
+                    let text = format!("java {}", join_arguments(&arguments));
+                    let read = Startup::default().from_command(&text, major, "server.jar");
+                    assert_eq!(read.unwrap(), (ram, startup), "Java {major}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn newer_options_are_only_for_newer_java() {
+        let has = |preset, major, option: &str| {
+            let startup = Startup {
+                preset,
+                ..Startup::default()
+            };
+            let options = startup.java_options(4096, major).unwrap();
+            options.iter().any(|o| o.contains(option))
+        };
+        assert!(!has(Preset::Shared, 8, "Periodic") && has(Preset::Shared, 17, "Periodic"));
+        assert!(!has(Preset::Memory, 17, "Dedup") && has(Preset::Memory, 21, "Dedup"));
+        for preset in [Preset::Memory, Preset::Modpack] {
+            assert!(!has(preset, 21, "Compact") && has(preset, 25, "Compact"));
+        }
+    }
+
+    /// `FOGAT_TEST_JAVAS`: the `java` programs, as `8=/path:21=/path`.
+    #[test]
+    #[ignore = "requires Java installed"]
+    fn real_java_accepts_every_preset() {
+        let javas = std::env::var("FOGAT_TEST_JAVAS").expect("FOGAT_TEST_JAVAS");
+        for entry in javas.split(':') {
+            let (major, program) = entry.split_once('=').expect("major=path");
+            let major: i64 = major.parse().expect("a number");
+            for preset in Preset::READY {
+                let startup = Startup {
+                    preset,
+                    ..Startup::default()
+                };
+                for (ram, cores) in [(512, Some(1)), (2048, None), (12288, None)] {
+                    let startup = Startup {
+                        cpu_cores: cores,
+                        ..startup.clone()
+                    };
+                    let Ok(options) = startup.java_options(ram, major) else {
+                        assert!(preset == Preset::Zgc && major < 17);
+                        continue;
+                    };
+                    let run = std::process::Command::new(program)
+                        .args(&options)
+                        .arg("-version")
+                        .output()
+                        .expect("Java runs");
+                    let text = String::from_utf8_lossy(&run.stderr).to_lowercase()
+                        + &String::from_utf8_lossy(&run.stdout).to_lowercase();
+                    assert!(
+                        run.status.success() && !text.contains("warning"),
+                        "{preset:?} on Java {major} with {ram} MB:\n{text}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]

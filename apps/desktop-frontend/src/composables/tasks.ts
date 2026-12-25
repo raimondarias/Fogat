@@ -2,6 +2,7 @@ import { computed, reactive, ref } from 'vue';
 
 import * as api from '../api';
 import { t, tBackend } from '../i18n';
+import { afterReading, errorTime } from './feedback';
 import { progress } from './servers';
 
 /** Something that takes a while, shown in a corner until it ends. */
@@ -56,11 +57,12 @@ export async function runTask(
     await action();
     task.text = options.done();
     task.state = 'done';
-    setTimeout(() => dismissTask(task.id), 5000);
+    afterReading(5000, () => dismissTask(task.id));
     return true;
   } catch (error) {
     task.text = api.errorMessage(error);
     task.state = 'error';
+    afterReading(errorTime(task.text), () => dismissTask(task.id));
     return false;
   } finally {
     delete progress.value[options.serverId];

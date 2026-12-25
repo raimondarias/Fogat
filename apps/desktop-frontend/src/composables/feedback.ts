@@ -16,11 +16,30 @@ export function dismissToast(id: number): void {
   toasts.value = toasts.value.filter((toast) => toast.id !== id);
 }
 
-/** Errors stay until dismissed; confirmations go away by themselves. */
+/** Runs `action` after a while, not counting the time a notice is being read. */
+export function afterReading(ms: number, action: () => void): void {
+  const step = 250;
+  let left = ms;
+  const timer = setInterval(() => {
+    // Under the pointer, reached with the keyboard, or the window is not in sight.
+    if (document.hidden || document.querySelector('.notices:hover, .notices :focus-visible')) return;
+    left -= step;
+    if (left > 0) return;
+    clearInterval(timer);
+    action();
+  }, step);
+}
+
+/** How long an error stays: long ones take longer to read. */
+export const errorTime = (text: string) => Math.min(15000, 5000 + text.length * 50);
+
+/** They all go away by themselves; errors stay a little longer. */
 export function toast(kind: Toast['kind'], text: string): void {
   const id = nextId++;
-  toasts.value = [...toasts.value.slice(-3), { id, kind, text }];
-  if (kind === 'success') setTimeout(() => dismissToast(id), 4000);
+  // The same notice again takes the place of the one before.
+  const others = toasts.value.filter((other) => other.kind !== kind || other.text !== text);
+  toasts.value = [...others.slice(-3), { id, kind, text }];
+  afterReading(kind === 'error' ? errorTime(text) : 4000, () => dismissToast(id));
 }
 
 export interface ConfirmRequest {

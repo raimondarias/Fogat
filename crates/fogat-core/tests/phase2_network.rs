@@ -138,7 +138,11 @@ fn optimizations_start_a_real_server() {
     let build = mcjars::latest_build("Vanilla", "1.21.4").expect("build on mcjars");
     downloads::execute_steps(&build.installation, &dir, &mut |_| {}).expect("installation");
     let jar = dir.join(import::detect_jar(&dir).expect("a server jar"));
-    for (preset, reserve_ram) in [(Preset::G1, true), (Preset::Zgc, false)] {
+    for (preset, reserve_ram) in Preset::READY
+        .into_iter()
+        .filter(|preset| *preset != Preset::None)
+        .map(|preset| (preset, preset == Preset::G1))
+    {
         let startup = Startup {
             preset,
             reserve_ram,
