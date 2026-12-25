@@ -232,7 +232,7 @@ fn a_modpack_server_reaches_the_eula_notice() {
     let java_bin = java::ensure_java(21, &base.join("jdks"), jdk.as_deref(), &mut |_| {})
         .expect("Java 21 available");
     let jar = import::detect_jar(&server_dir).expect("a server jar");
-    let pm = ProcessManager::new(Arc::new(|_, _| {}));
+    let pm = ProcessManager::within(records(), Arc::new(|_, _| {}));
     pm.start(1, &server_dir, &server_dir.join(jar), &java_bin, 2048)
         .expect("server start");
     let started_at = Instant::now();
@@ -245,4 +245,9 @@ fn a_modpack_server_reaches_the_eula_notice() {
     println!("{mods} mods\n{text}");
     assert!(text.to_lowercase().contains("eula"), "{text}");
     let _ = std::fs::remove_dir_all(&base);
+}
+
+/// Where the running servers of this test are noted down.
+fn records() -> std::path::PathBuf {
+    std::env::temp_dir().join(format!("fogat-phase3-network-{}", std::process::id()))
 }

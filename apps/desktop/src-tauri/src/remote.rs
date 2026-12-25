@@ -150,7 +150,7 @@ async fn send_changes(app: AppHandle, remote: Remote) {
         for (server, lines) in lines {
             remote.console(server, &lines[lines.len().saturating_sub(LINES)..]);
         }
-        if round % 4 != 0 || !remote.is_watched() {
+        if !round.is_multiple_of(4) || !remote.is_watched() {
             continue;
         }
         if let Ok(servers) = overview(&app).await {

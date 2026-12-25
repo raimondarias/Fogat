@@ -134,7 +134,6 @@
   "Failed to start the server: {}": "Échec du démarrage du serveur : {}",
   "Enter a single-line command.": "Saisissez une commande d'une seule ligne.",
   "This server is not running.": "Ce serveur n'est pas en marche.",
-  "This server's console is not responding.": "La console de ce serveur ne répond pas.",
   "Failed to send the command: {}": "Échec de l'envoi de la commande : {}",
   "The server is still starting. Wait until it is ready and try again.": "Le serveur démarre encore. Attendez qu'il soit prêt et réessayez.",
   "The server stopped while the backup was being made. Try again.": "Le serveur s'est arrêté pendant la sauvegarde. Réessayez.",
@@ -387,11 +386,12 @@
   "Fogat is already up to date.": "Fogat est déjà à jour.",
   "Could not download the update, or it is not signed by us. Nothing has changed.": "Impossible de télécharger la mise à jour, ou elle ne porte pas notre signature. Rien n'a changé.",
   "A server has a task in progress. Wait for it to finish and update.": "Un serveur a une tâche en cours. Attendez la fin et mettez à jour.",
-  "A server has not finished stopping. Stop it and update again.": "Un serveur n'a pas fini de s'arrêter. Arrêtez-le et relancez la mise à jour.",
   "Could not install the update. Download it from the Fogat page.": "Impossible d'installer la mise à jour. Téléchargez-la depuis la page de Fogat.",
   "The keys saved in this system could not be read.": "Impossible de lire les clés enregistrées sur ce système.",
   "This file can only be changed on the PC.": "Ce fichier ne peut être modifié que sur le PC.",
   "This file can only be opened on the PC.": "Ce fichier ne peut être ouvert que sur le PC.",
   "Use only letters without accents, numbers and symbols in the name.": "Utilisez uniquement des lettres sans accents, des chiffres et des symboles dans le nom.",
-  "This server is already installed.": "Ce serveur est déjà installé."
+  "This server is already installed.": "Ce serveur est déjà installé.",
+  "That way of closing is not valid.": "Cette façon de fermer n’est pas valide.",
+  "The server could not be forced to stop.": "Impossible de forcer l’arrêt du serveur."
 }

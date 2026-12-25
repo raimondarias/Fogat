@@ -20,7 +20,13 @@ zip = { version = "2", features = ["deflate"] }
 tar = "0.4"
 flate2 = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
+getrandom = "0.3" # MIT/Apache-2.0
 sysinfo = { version = "0.40", default-features = false, features = ["system", "network"] }
 
 [dev-dependencies]
 tempfile = "3" # MIT/Apache-2.0
+
+# It starts itself as another program, which the usual harness does not allow.
+[[test]]
+name = "keeper"
+harness = false

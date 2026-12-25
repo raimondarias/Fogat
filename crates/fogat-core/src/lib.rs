@@ -14,6 +14,7 @@ pub mod hosting;
 pub mod import;
 pub mod items;
 pub mod java;
+pub mod keeper;
 pub mod logs;
 pub mod mcjars;
 pub mod moderation;
@@ -53,6 +54,7 @@ pub const LANGUAGES: &[&str] = &["en", "es", "pt", "fr", "de", "it"];
 pub const THEMES: &[&str] = &["dark", "light", "black", "system"];
 pub const DENSITIES: &[&str] = &["comfortable", "compact"];
 pub const INTERFACE_SIZES: &[&str] = &["normal", "small", "large"];
+pub const CLOSE_ACTIONS: &[&str] = &["ask", "background", "stop"];
 const DEFAULT_ACCENT: &str = "fogat";
 
 /// A name of the palette, which belongs to the interface, or `#rrggbb`.
@@ -168,6 +170,8 @@ pub struct Settings {
     pub density: String,
     pub interface_size: String,
     pub reduce_motion: bool,
+    /// What closing the window does with servers on; see [`CLOSE_ACTIONS`].
+    pub close_action: String,
     pub servers_dir: String,
     /// Hours between scheduled backups, or 0 for none.
     pub backups_interval_hours: i64,
@@ -592,6 +596,7 @@ impl Database {
         };
         let density = one_of("density", DENSITIES);
         let interface_size = one_of("interface_size", INTERFACE_SIZES);
+        let close_action = one_of("close_action", CLOSE_ACTIONS);
         let accent = map
             .get("accent")
             .filter(|v| is_accent(v))
@@ -629,6 +634,7 @@ impl Database {
             density,
             interface_size,
             reduce_motion,
+            close_action,
             servers_dir,
             backups_interval_hours,
             backups_kept,
@@ -649,6 +655,9 @@ impl Database {
             || !INTERFACE_SIZES.contains(&settings.interface_size.as_str())
         {
             return Err(message_text("Invalid appearance."));
+        }
+        if !CLOSE_ACTIONS.contains(&settings.close_action.as_str()) {
+            return Err(message_text("That way of closing is not valid."));
         }
         let servers_dir = settings.servers_dir.trim();
         if servers_dir.is_empty() {
@@ -681,6 +690,7 @@ impl Database {
                     "false"
                 },
             ),
+            ("close_action", settings.close_action.as_str()),
             ("servers_dir", servers_dir),
             ("backups_interval_hours", interval.as_str()),
             ("backups_kept", kept.as_str()),
@@ -987,6 +997,7 @@ mod tests {
                 density: "compact".to_string(),
                 interface_size: "large".to_string(),
                 reduce_motion: true,
+                close_action: "background".to_string(),
                 servers_dir: "/data/servers".to_string(),
                 backups_interval_hours: 24,
                 backups_kept: 5,
@@ -1001,6 +1012,7 @@ mod tests {
             |s: &mut Settings| s.accent = "red; x".to_string(),
             |s: &mut Settings| s.density = "tiny".to_string(),
             |s: &mut Settings| s.trash_days = -1,
+            |s: &mut Settings| s.close_action = "kill".to_string(),
         ] {
             let mut invalid = saved.clone();
             change(&mut invalid);

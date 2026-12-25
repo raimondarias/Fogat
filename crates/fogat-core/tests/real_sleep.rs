@@ -49,7 +49,7 @@ fn it_sleeps_and_wakes_up() {
     .unwrap();
     let jar_here = dir.join("server.jar");
     std::fs::copy(&jar, &jar_here).unwrap();
-    let manager = ProcessManager::new(Arc::new(|_, _| {}));
+    let manager = ProcessManager::within(records(), Arc::new(|_, _| {}));
     let arguments = Startup::default()
         .arguments(1536, 21, &jar_here.to_string_lossy())
         .unwrap();
@@ -93,4 +93,9 @@ fn it_sleeps_and_wakes_up() {
     assert_eq!(players_online(dir).unwrap(), 0);
     assert_eq!(manager.status(1).crashed_at, None);
     assert!(manager.stop(1, Duration::from_secs(60)).unwrap());
+}
+
+/// Where the running servers of this test are noted down.
+fn records() -> std::path::PathBuf {
+    std::env::temp_dir().join(format!("fogat-real-sleep-{}", std::process::id()))
 }

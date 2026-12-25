@@ -49,7 +49,7 @@ fn runs_backs_up_and_restores() {
     } else {
         "bin/java"
     });
-    let pm = ProcessManager::new(Arc::new(|_, _| {}));
+    let pm = ProcessManager::within(records(), Arc::new(|_, _| {}));
     let launch = |dir: &Path| {
         let started_at = Instant::now();
         // Optimized, to know that a whole world also loads that way.
@@ -133,4 +133,9 @@ fn runs_backs_up_and_restores() {
     }
     assert!(pm.stop_all(Duration::from_secs(90)));
     std::fs::remove_dir_all(&base).expect("clean up");
+}
+
+/// Where the running servers of this test are noted down.
+fn records() -> std::path::PathBuf {
+    std::env::temp_dir().join(format!("fogat-real-server-{}", std::process::id()))
 }

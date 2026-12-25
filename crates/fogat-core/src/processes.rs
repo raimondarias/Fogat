@@ -1,14 +1,15 @@
 //! Server processes: start the jar with Java, stream the console live and
 //! stop by sending `stop` on standard input. Forcing the close
 //! (`kill`) is only done when whoever requests it confirms it in the interface.
+//! Each one is held by its own [`keeper`], so it outlives Fogat.
 
+use crate::keeper::{self, Order, Record, Said, Snapshot, Visit, Wish};
 use crate::startup::Startup;
 use crate::{bds, CoreError};
-use serde::Serialize;
-use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
-use std::io::{BufRead, BufReader, Write};
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
+use std::net::TcpStream;
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -16,7 +17,7 @@ const HISTORY_LINES: usize = 2000;
 
 /// One console line. `seq` grows by one per line and server, so whoever joins
 /// late can merge the history with the live events without repeating any.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ConsoleLine {
     pub seq: u64,
@@ -26,22 +27,21 @@ pub struct ConsoleLine {
 }
 
 type LineSink = Arc<dyn Fn(i64, ConsoleLine) + Send + Sync>;
+/// Starts the keeper of a server and waits until the server is on.
+type Launcher = Arc<dyn Fn(&Order) -> Result<(), CoreError> + Send + Sync>;
 
 struct Running {
-    child: Child,
-    stdin: Option<ChildStdin>,
-    started_at: i64,
-    /// Someone wants it closed: ending is not a crash.
-    asked_to_stop: bool,
-    memory_limit_mb: Option<u64>,
-    cores: Option<u16>,
+    info: ProcessInfo,
+    keeper: TcpStream,
 }
 
 /// How the last start of a server ended.
-struct End {
-    at: i64,
-    asked: bool,
-    clean: bool,
+#[derive(Clone, Serialize, Deserialize)]
+pub(crate) struct End {
+    pub at: i64,
+    /// Someone wanted it closed: it was not a crash.
+    pub asked: bool,
+    pub clean: bool,
 }
 
 /// Process of a running server, for measuring it.
@@ -54,8 +54,9 @@ pub struct ProcessInfo {
     pub cores: Option<u16>,
 }
 
-#[derive(Default)]
-struct Console {
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub(crate) struct Console {
     next_seq: u64,
     run: u64,
     lines: VecDeque<ConsoleLine>,
@@ -63,18 +64,56 @@ struct Console {
     players: BTreeSet<String>,
     /// It said so itself; many versions still end as if all had gone well.
     broke: bool,
-    end: Option<End>,
+    pub asked: bool,
+    pub end: Option<End>,
+    #[serde(skip)]
     crash_seen: bool,
-    /// Only for Bedrock, whose files do not say who has joined.
-    bedrock_dir: Option<PathBuf>,
 }
 
 impl Console {
+    pub fn beginning(run: u64, next_seq: u64) -> Self {
+        Self {
+            run,
+            next_seq,
+            ..Self::default()
+        }
+    }
+
     fn crashed_at(&self) -> Option<i64> {
         self.end
             .as_ref()
             .filter(|end| !end.asked && (!end.clean || self.broke))
             .map(|end| end.at)
+    }
+
+    /// What the server has just printed.
+    pub fn print(&mut self, text: String) -> ConsoleLine {
+        let line = ConsoleLine {
+            seq: self.next_seq,
+            run: self.run,
+            text,
+        };
+        self.add(line.clone());
+        line
+    }
+
+    fn add(&mut self, line: ConsoleLine) {
+        self.next_seq = line.seq + 1;
+        match server_event(&line.text) {
+            Some(ServerEvent::Ready) => self.ready = true,
+            Some(ServerEvent::Broke) => self.broke = true,
+            Some(ServerEvent::Joined(name)) => {
+                self.players.insert(name.to_string());
+            }
+            Some(ServerEvent::Left(name)) => {
+                self.players.remove(name);
+            }
+            None => {}
+        }
+        self.lines.push_back(line);
+        if self.lines.len() > HISTORY_LINES {
+            self.lines.pop_front();
+        }
     }
 }
 
@@ -95,56 +134,215 @@ pub struct LiveStatus {
 pub struct ProcessManager {
     processes: Arc<Mutex<HashMap<i64, Running>>>,
     consoles: Arc<Mutex<HashMap<i64, Console>>>,
+    starting: Arc<Mutex<HashSet<i64>>>,
     on_line: LineSink,
+    /// Where the keepers leave the way to reach them.
+    records: PathBuf,
+    launcher: Launcher,
+}
+
+/// Two quick starts must never open the same world twice.
+struct Starting<'a>(&'a ProcessManager, i64);
+
+impl Drop for Starting<'_> {
+    fn drop(&mut self) {
+        if let Ok(mut starting) = self.0.starting.lock() {
+            starting.remove(&self.1);
+        }
+    }
+}
+
+fn locked<T>(_: T) -> CoreError {
+    CoreError::message("The process manager is locked.".to_string())
 }
 
 impl ProcessManager {
-    pub fn new(on_line: LineSink) -> Self {
+    pub fn new(records: PathBuf, launcher: Launcher, on_line: LineSink) -> Self {
         Self {
-            processes: Arc::new(Mutex::new(HashMap::new())),
-            consoles: Arc::new(Mutex::new(HashMap::new())),
+            processes: Arc::default(),
+            consoles: Arc::default(),
+            starting: Arc::default(),
             on_line,
+            records,
+            launcher,
         }
+    }
+
+    /// With the keepers inside this process instead of outliving it. For tests.
+    pub fn within(records: PathBuf, on_line: LineSink) -> Self {
+        let launcher = |order: &Order| {
+            let keeper = keeper::Keeper::begin(order.clone())?;
+            std::thread::spawn(move || keeper.tend());
+            Ok(())
+        };
+        Self::new(records, Arc::new(launcher), on_line)
     }
 
     fn lock(&self) -> Result<MutexGuard<'_, HashMap<i64, Running>>, CoreError> {
-        self.processes
-            .lock()
-            .map_err(|_| CoreError::message("The process manager is locked.".to_string()))
+        self.processes.lock().map_err(locked)
     }
 
     fn consoles(&self) -> Result<MutexGuard<'_, HashMap<i64, Console>>, CoreError> {
-        self.consoles
-            .lock()
-            .map_err(|_| CoreError::message("The process manager is locked.".to_string()))
+        self.consoles.lock().map_err(locked)
     }
 
-    /// If the process has already finished, removes it from the map. Returns true if still running.
-    fn is_still_alive(&self, map: &mut HashMap<i64, Running>, id: i64) -> bool {
-        let Some(running) = map.get_mut(&id) else {
-            return false;
+    fn record_path(&self, id: i64) -> PathBuf {
+        self.records.join(format!("{id}.json"))
+    }
+
+    /// Finds the servers that stayed on while Fogat was away, and how the ones
+    /// that did not ended. Returns the ones that are on.
+    pub fn find_running(&self) -> Vec<i64> {
+        let Ok(entries) = std::fs::read_dir(&self.records) else {
+            return Vec::new();
         };
-        let clean = match running.child.try_wait() {
-            Ok(None) => return true,
-            Ok(Some(status)) => status.success(),
-            Err(_) => false,
-        };
-        let asked = running.asked_to_stop;
-        map.remove(&id);
-        if let Ok(mut consoles) = self.consoles() {
-            consoles.entry(id).or_default().end = Some(End {
-                at: crate::backups::epoch_now(),
-                asked,
-                clean,
-            });
+        entries
+            .flatten()
+            .filter_map(|entry| {
+                let path = entry.path();
+                if path.extension()? != "json" {
+                    return None;
+                }
+                let id = path.file_stem()?.to_str()?.parse().ok()?;
+                self.reach(id).then_some(id)
+            })
+            .collect()
+    }
+
+    /// Joins the server if its keeper answers.
+    fn reach(&self, id: i64) -> bool {
+        if self.is_running(id) {
+            return true;
         }
+        let path = self.record_path(id);
+        match keeper::read_record(&path) {
+            Some(Record::On { port, secret }) => {
+                if let Some((visit, now)) = Visit::begin(port, &secret) {
+                    return self.join(id, visit, now).is_ok();
+                }
+                // It may have ended right now.
+                if let Some(Record::Ended(last)) = keeper::read_record(&path) {
+                    self.keep_last(id, *last);
+                }
+            }
+            Some(Record::Ended(last)) => self.keep_last(id, *last),
+            None => {}
+        }
+        // Nobody there: the PC was turned off, for example.
+        let _ = std::fs::remove_file(path);
         false
+    }
+
+    fn keep_last(&self, id: i64, last: Snapshot) {
+        if let Ok(mut consoles) = self.consoles() {
+            consoles.insert(id, last.console);
+        }
+    }
+
+    fn join(&self, id: i64, visit: Visit, now: Snapshot) -> Result<(), CoreError> {
+        let memory_limit_mb = now
+            .arguments
+            .iter()
+            .find_map(|a| a.strip_prefix("-Xmx")?.strip_suffix('M')?.parse().ok());
+        let cores = now
+            .arguments
+            .iter()
+            .rev()
+            .find_map(|a| a.strip_prefix("-XX:ActiveProcessorCount=")?.parse().ok());
+        let keeper = visit
+            .stream
+            .try_clone()
+            .map_err(|err| CoreError::message(format!("Failed to start the server: {err}")))?;
+        let running = Running {
+            info: ProcessInfo {
+                pid: now.pid,
+                started_at: now.started_at,
+                memory_limit_mb,
+                cores,
+            },
+            keeper,
+        };
+        self.catch_up(id, now.console)?;
+        self.lock()?.insert(id, running);
+        let manager = self.clone();
+        std::thread::spawn(move || manager.listen(id, visit));
+        Ok(())
+    }
+
+    /// Takes the console as the keeper has it and tells the lines that were
+    /// missing, unless Fogat has just opened and has told none.
+    fn catch_up(&self, id: i64, console: Console) -> Result<(), CoreError> {
+        let missing: Vec<ConsoleLine> = {
+            let mut consoles = self.consoles()?;
+            let missing = consoles.get(&id).map_or_else(Vec::new, |before| {
+                let new = |line: &&ConsoleLine| line.seq >= before.next_seq;
+                console.lines.iter().filter(new).cloned().collect()
+            });
+            consoles.insert(id, console);
+            missing
+        };
+        for line in missing {
+            (self.on_line)(id, line);
+        }
+        Ok(())
+    }
+
+    /// Hears a server until it ends.
+    fn listen(&self, id: i64, mut visit: Visit) {
+        let end = loop {
+            match visit.next() {
+                Some(Said::Line(line)) => self.record(id, line),
+                Some(Said::Ended(end)) => break Some(end),
+                Some(Said::Now(_)) => {}
+                None => match self.come_back(id) {
+                    Ok(again) => visit = again,
+                    Err(end) => break end,
+                },
+            }
+        };
+        if let Ok(mut consoles) = self.consoles() {
+            // Without news of its end, its keeper was closed by someone else.
+            consoles.entry(id).or_default().end = end.or(Some(End {
+                at: crate::backups::epoch_now(),
+                asked: true,
+                clean: false,
+            }));
+        }
+        let _ = std::fs::remove_file(self.record_path(id));
+        if let Ok(mut map) = self.lock() {
+            map.remove(&id);
+        }
+    }
+
+    /// The connection was cut: the server may well still be there.
+    fn come_back(&self, id: i64) -> Result<Visit, Option<End>> {
+        for _ in 0..5 {
+            match keeper::read_record(&self.record_path(id)) {
+                Some(Record::On { port, secret }) => {
+                    if let Some((visit, now)) = Visit::begin(port, &secret) {
+                        if let (Ok(keeper), Ok(mut map)) = (visit.stream.try_clone(), self.lock()) {
+                            if let Some(running) = map.get_mut(&id) {
+                                running.keeper = keeper;
+                            }
+                        }
+                        let _ = self.catch_up(id, now.console);
+                        return Ok(visit);
+                    }
+                }
+                Some(Record::Ended(last)) => {
+                    let end = last.console.end.clone();
+                    let _ = self.catch_up(id, last.console);
+                    return Err(end);
+                }
+                None => return Err(None),
+            }
+            std::thread::sleep(Duration::from_millis(300));
+        }
+        Err(None)
     }
 
     /// Servers that closed by themselves since the last time this was asked.
     pub fn new_crashes(&self) -> Vec<i64> {
-        // Notices the ones that have just ended.
-        self.running_ids();
         let Ok(mut consoles) = self.consoles() else {
             return Vec::new();
         };
@@ -159,23 +357,11 @@ impl ProcessManager {
     }
 
     pub fn process_info(&self, id: i64) -> Option<ProcessInfo> {
-        let mut map = self.lock().ok()?;
-        if !self.is_still_alive(&mut map, id) {
-            return None;
-        }
-        map.get(&id).map(|running| ProcessInfo {
-            pid: running.child.id(),
-            started_at: running.started_at,
-            memory_limit_mb: running.memory_limit_mb,
-            cores: running.cores,
-        })
+        self.lock().ok()?.get(&id).map(|running| running.info)
     }
 
     pub fn is_running(&self, id: i64) -> bool {
-        match self.lock() {
-            Ok(mut map) => self.is_still_alive(&mut map, id),
-            Err(_) => false,
-        }
+        self.lock().is_ok_and(|map| map.contains_key(&id))
     }
 
     pub fn status(&self, id: i64) -> LiveStatus {
@@ -213,42 +399,10 @@ impl ProcessManager {
             .unwrap_or_default()
     }
 
-    fn record(&self, id: i64, text: String) {
-        let mut seen = None;
-        let line = match self.consoles() {
-            Ok(mut map) => {
-                let console = map.entry(id).or_default();
-                let line = ConsoleLine {
-                    seq: console.next_seq,
-                    run: console.run,
-                    text,
-                };
-                console.next_seq += 1;
-                console.lines.push_back(line.clone());
-                if console.lines.len() > HISTORY_LINES {
-                    console.lines.pop_front();
-                }
-                if let Some(dir) = &console.bedrock_dir {
-                    seen = bds::player_in(message_of(&line.text))
-                        .map(|(name, xuid, _)| (dir.clone(), name.to_string(), xuid.to_string()));
-                }
-                match server_event(&line.text) {
-                    Some(ServerEvent::Ready) => console.ready = true,
-                    Some(ServerEvent::Broke) => console.broke = true,
-                    Some(ServerEvent::Joined(name)) => {
-                        console.players.insert(name.to_string());
-                    }
-                    Some(ServerEvent::Left(name)) => {
-                        console.players.remove(name);
-                    }
-                    None => {}
-                }
-                line
-            }
+    fn record(&self, id: i64, line: ConsoleLine) {
+        match self.consoles() {
+            Ok(mut consoles) => consoles.entry(id).or_default().add(line.clone()),
             Err(_) => return,
-        };
-        if let Some((dir, name, xuid)) = seen {
-            bds::remember(&dir, &name, &xuid);
         }
         (self.on_line)(id, line);
     }
@@ -274,13 +428,14 @@ impl ProcessManager {
         java: &Path,
         arguments: &[String],
     ) -> Result<(), CoreError> {
-        // Held until the process is registered: two quick starts must never
-        // open the same world twice.
-        let mut map = self.lock()?;
-        if self.is_still_alive(&mut map, id) {
-            return Err(CoreError::message(
-                "This server is already running.".to_string(),
-            ));
+        let already = || CoreError::message("This server is already running.".to_string());
+        if !self.starting.lock().map_err(locked)?.insert(id) {
+            return Err(already());
+        }
+        let _starting = Starting(self, id);
+        // Also if it was left on by a Fogat that did not close well.
+        if self.reach(id) {
+            return Err(already());
         }
         if !jar.is_file() {
             return Err(CoreError::message(format!(
@@ -288,102 +443,29 @@ impl ProcessManager {
                 jar.display()
             )));
         }
-        let mut command = Command::new(java);
-        command
-            .args(arguments)
-            .current_dir(dir)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped());
-        // Forge and NeoForge start a second Java by themselves: it has to be
-        // this same one, not whatever the PC has (or does not have) installed.
-        if let Some(bin) = java.parent() {
-            if let Some(home) = bin.parent() {
-                command.env("JAVA_HOME", home);
-            }
-            let mut paths = vec![bin.to_path_buf()];
-            if let Some(current) = std::env::var_os("PATH") {
-                paths.extend(std::env::split_paths(&current));
-            }
-            if let Ok(joined) = std::env::join_paths(paths) {
-                command.env("PATH", joined);
-            }
-        }
-        if bds::is_bedrock(dir) {
-            // Mojang's own instructions for Linux: its libraries are here.
-            command.env("LD_LIBRARY_PATH", dir);
-        }
-        #[cfg(windows)]
-        {
-            use std::os::windows::process::CommandExt;
-            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-            command.creation_flags(CREATE_NO_WINDOW);
-        }
-        #[cfg(unix)]
-        {
-            // Its own group: a Ctrl+C or signal meant for Fogat must not reach
-            // the server, which is always stopped with `stop`.
-            use std::os::unix::process::CommandExt;
-            command.process_group(0);
-        }
-        let mut child = command
-            .spawn()
-            .map_err(|err| CoreError::message(format!("Failed to start the server: {err}")))?;
-        if let Ok(mut consoles) = self.consoles() {
+        let (run, next_seq) = {
+            let mut consoles = self.consoles()?;
             let console = consoles.entry(id).or_default();
-            console.lines.clear();
-            console.run += 1;
-            console.ready = false;
-            console.players.clear();
-            console.broke = false;
-            console.end = None;
-            console.crash_seen = false;
-            console.bedrock_dir = bds::is_bedrock(dir).then(|| dir.to_path_buf());
-        }
-        let stdin = child.stdin.take();
-        if let Some(stdout) = child.stdout.take() {
-            let manager = self.clone();
-            std::thread::spawn(move || manager.read_lines(stdout, id));
-        }
-        if let Some(stderr) = child.stderr.take() {
-            let manager = self.clone();
-            std::thread::spawn(move || manager.read_lines(stderr, id));
-        }
-        let memory_limit_mb = arguments
-            .iter()
-            .find_map(|a| a.strip_prefix("-Xmx")?.strip_suffix('M')?.parse().ok());
-        let cores = arguments
-            .iter()
-            .rev()
-            .find_map(|a| a.strip_prefix("-XX:ActiveProcessorCount=")?.parse().ok());
-        map.insert(
-            id,
-            Running {
-                child,
-                stdin,
-                started_at: crate::backups::epoch_now(),
-                asked_to_stop: false,
-                memory_limit_mb,
-                cores,
+            (console.run + 1, console.next_seq)
+        };
+        let record = self.record_path(id);
+        (self.launcher)(&Order {
+            dir: dir.to_path_buf(),
+            java: java.to_path_buf(),
+            arguments: arguments.to_vec(),
+            record,
+            run,
+            next_seq,
+        })?;
+        // One that ends at once has its end written, and is told as such.
+        match keeper::read_record(&self.record_path(id)) {
+            Some(Record::On { port, secret }) => match Visit::begin(port, &secret) {
+                Some((visit, now)) => return self.join(id, visit, now),
+                None => self.reach(id),
             },
-        );
+            _ => self.reach(id),
+        };
         Ok(())
-    }
-
-    fn read_lines(&self, source: impl std::io::Read, id: i64) {
-        let mut reader = BufReader::new(source);
-        let mut raw = Vec::new();
-        loop {
-            raw.clear();
-            // Bytes, not `lines()`: one invalid character must not end the console.
-            match reader.read_until(b'\n', &mut raw) {
-                Ok(0) | Err(_) => break,
-                Ok(_) => {
-                    let text = String::from_utf8_lossy(&raw);
-                    self.record(id, strip_ansi(text.trim_end_matches(['\r', '\n'])));
-                }
-            }
-        }
     }
 
     pub fn send_command(&self, id: i64, command: &str) -> Result<(), CoreError> {
@@ -393,25 +475,16 @@ impl ProcessManager {
                 "Enter a single-line command.".to_string(),
             ));
         }
+        self.wish(id, &Wish::Command(command.to_string()))
+    }
+
+    fn wish(&self, id: i64, wish: &Wish) -> Result<(), CoreError> {
         let mut map = self.lock()?;
-        if !self.is_still_alive(&mut map, id) {
-            return Err(CoreError::message(
-                "This server is not running.".to_string(),
-            ));
-        }
         let running = map
             .get_mut(&id)
             .ok_or_else(|| CoreError::message("This server is not running.".to_string()))?;
-        let stdin = running.stdin.as_mut().ok_or_else(|| {
-            CoreError::message("This server's console is not responding.".to_string())
-        })?;
-        writeln!(stdin, "{command}")
-            .and_then(|_| stdin.flush())
-            .map_err(|err| CoreError::message(format!("Failed to send the command: {err}")))?;
-        if matches!(command.trim_start_matches('/'), "stop" | "restart") {
-            running.asked_to_stop = true;
-        }
-        Ok(())
+        keeper::say(&mut running.keeper, wish)
+            .map_err(|err| CoreError::message(format!("Failed to send the command: {err}")))
     }
 
     /// Runs `action` with the world saved to disk and saving paused, so the
@@ -552,15 +625,7 @@ impl ProcessManager {
     }
 
     fn ask_to_stop(&self, id: i64) {
-        if let Ok(mut map) = self.lock() {
-            if let Some(running) = map.get_mut(&id) {
-                running.asked_to_stop = true;
-                if let Some(stdin) = running.stdin.as_mut() {
-                    let _ = writeln!(stdin, "stop");
-                    let _ = stdin.flush();
-                }
-            }
-        }
+        let _ = self.send_command(id, "stop");
     }
 
     /// Polite stop: sends `stop` and waits up to `timeout` without blocking the
@@ -587,28 +652,22 @@ impl ProcessManager {
 
     /// Forced close. Should only be called after warning the user.
     pub fn kill(&self, id: i64) -> Result<bool, CoreError> {
-        let mut map = self.lock()?;
-        if !self.is_still_alive(&mut map, id) {
+        if !self.is_running(id) {
             return Ok(false);
         }
-        if let Some(mut running) = map.remove(&id) {
-            kill_tree(running.child.id());
-            let _ = running.child.kill();
-            let _ = running.child.wait();
+        self.wish(id, &Wish::Kill)?;
+        if !self.wait_until_stopped(&[id], Duration::from_secs(15)) {
+            return Err(CoreError::message(
+                "The server could not be forced to stop.".to_string(),
+            ));
         }
         Ok(true)
     }
 
     pub fn running_ids(&self) -> Vec<i64> {
-        match self.lock() {
-            Ok(mut map) => {
-                let ids: Vec<i64> = map.keys().copied().collect();
-                ids.into_iter()
-                    .filter(|id| self.is_still_alive(&mut map, *id))
-                    .collect()
-            }
-            Err(_) => Vec::new(),
-        }
+        self.lock()
+            .map(|map| map.keys().copied().collect())
+            .unwrap_or_default()
     }
 
     /// Asks every server to stop at once and waits. Never kills: returns
@@ -620,25 +679,6 @@ impl ProcessManager {
         }
         self.wait_until_stopped(&ids, timeout)
     }
-}
-
-/// Also ends the second Java that Forge and NeoForge start; otherwise it would
-/// keep the world open after a forced close.
-fn kill_tree(pid: u32) {
-    #[cfg(unix)]
-    let mut command = {
-        // The server leads its own process group (see `start`).
-        let mut command = Command::new("kill");
-        command.args(["-9", "--", &format!("-{pid}")]);
-        command
-    };
-    #[cfg(windows)]
-    let mut command = {
-        let mut command = Command::new("taskkill");
-        command.args(["/PID", &pid.to_string(), "/T", "/F"]);
-        command
-    };
-    let _ = command.stdout(Stdio::null()).stderr(Stdio::null()).status();
 }
 
 enum ServerEvent<'a> {
@@ -671,6 +711,11 @@ fn message_of(line: &str) -> &str {
     let message = line.split_once("]: ").map_or(line, |(_, rest)| rest);
     // Paper adds it to what the game itself says since Minecraft 26.
     message.strip_prefix("System chat: ").unwrap_or(message)
+}
+
+/// Name and number of a Bedrock player that joins or leaves.
+pub(crate) fn bedrock_player(line: &str) -> Option<(&str, &str)> {
+    bds::player_in(message_of(line)).map(|(name, xuid, _)| (name, xuid))
 }
 
 fn is_saved_message(line: &str) -> bool {
@@ -805,6 +850,10 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
         use std::path::PathBuf;
 
+        fn manager(dir: &Path) -> ProcessManager {
+            ProcessManager::within(dir.join("running"), Arc::new(|_, _| {}))
+        }
+
         fn setup(label: &str, on_stop: &str) -> (PathBuf, ProcessManager) {
             let dir =
                 std::env::temp_dir().join(format!("fogat-proc-{}-{label}", std::process::id()));
@@ -827,7 +876,7 @@ done
             let java = dir.join("java");
             std::fs::write(&java, script).unwrap();
             std::fs::set_permissions(&java, std::fs::Permissions::from_mode(0o755)).unwrap();
-            let manager = ProcessManager::new(Arc::new(|_, _| {}));
+            let manager = manager(&dir);
             // Another test thread forking at the wrong moment can briefly hold
             // the script open for writing (ETXTBSY); retry.
             let mut result = manager.start(1, &dir, &dir.join("server.jar"), &java, 512);
@@ -897,6 +946,15 @@ done
             assert!(manager.new_crashes().is_empty(), "it was asked to stop");
             assert_eq!(manager.status(1).crashed_at, None);
 
+            // Turning off the PC is not a crash either.
+            let (off, turned_off) = setup("off", "exit 143");
+            let pid = turned_off.process_info(1).unwrap().pid;
+            let mut told = std::process::Command::new("kill");
+            assert!(told.arg(pid.to_string()).status().unwrap().success());
+            until("it ends", || !turned_off.is_running(1));
+            assert!(turned_off.new_crashes().is_empty());
+            let _ = std::fs::remove_dir_all(&off);
+
             let script = "#!/bin/sh\necho '[00:00:00 INFO]: This crash report has been saved to: x'\nexit 0\n";
             let java = dir.join("java");
             for body in [script, "#!/bin/sh\nexit 1\n"] {
@@ -921,6 +979,91 @@ done
                 assert_eq!(manager.new_crashes(), [1]);
                 assert!(manager.new_crashes().is_empty(), "told only once");
             }
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+
+        fn until(what: &str, check: impl Fn() -> bool) {
+            let from = Instant::now();
+            while !check() {
+                assert!(from.elapsed() < Duration::from_secs(10), "{what}");
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        }
+
+        #[test]
+        fn another_fogat_takes_over() {
+            let (dir, before) = setup("over", "exit 1");
+            before.send_command(1, "one").unwrap();
+            let after = manager(&dir);
+            assert_eq!(after.find_running(), [1]);
+            let (old, new) = (before.status(1), after.status(1));
+            assert_eq!(old, new);
+            assert!(new.ready && new.players == ["Alex"]);
+            assert_eq!(after.history(1), before.history(1));
+            assert_eq!(after.process_info(1), before.process_info(1));
+            let world = |m: &ProcessManager| {
+                m.start(1, &dir, &dir.join("server.jar"), &dir.join("java"), 512)
+            };
+            assert!(world(&manager(&dir)).is_err(), "it is already on");
+            after
+                .with_saving_paused(1, Duration::from_secs(5), || Ok(()))
+                .unwrap();
+            assert!(after.stop(1, Duration::from_secs(10)).unwrap());
+            until("the other one hears it too", || !before.is_running(1));
+            assert!(after.new_crashes().is_empty(), "it was asked to stop");
+            assert!(!dir.join("running/1.json").exists());
+            // A new start goes on counting.
+            let last = after.history(1).last().map(|l| (l.seq, l.run)).unwrap();
+            world(&after).unwrap();
+            until("ready again", || after.status(1).ready);
+            let first = after.history(1).first().map(|l| (l.seq, l.run)).unwrap();
+            assert_eq!(first, (last.0 + 1, last.1 + 1));
+            after.kill(1).unwrap();
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+
+        #[test]
+        fn tells_what_happened_while_away() {
+            let (dir, first) = setup("away", "echo bye; exit 0");
+            // The keeper with nobody listening.
+            let path = dir.join("running/1.json");
+            let Some(Record::On { port, secret }) = keeper::read_record(&path) else {
+                panic!("no way in");
+            };
+            assert!(Visit::begin(port, "wrong").is_none(), "needs the secret");
+            assert!(Visit::begin(port, &secret).is_some());
+            #[cfg(unix)]
+            {
+                let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+                assert_eq!(mode & 0o777, 0o600);
+            }
+            let ended = std::fs::read(&path).unwrap();
+            first.kill(1).unwrap();
+            // What it leaves: here a crash, which must be told once.
+            let mut last = Console::beginning(4, 10);
+            last.print("bye".to_string());
+            last.end = Some(End {
+                at: 5,
+                asked: false,
+                clean: false,
+            });
+            let last = Record::Ended(Box::new(Snapshot {
+                pid: 1,
+                started_at: 1,
+                arguments: Vec::new(),
+                console: last,
+            }));
+            std::fs::write(&path, serde_json::to_vec(&last).unwrap()).unwrap();
+            let after = manager(&dir);
+            assert!(after.find_running().is_empty());
+            assert_eq!(after.new_crashes(), [1]);
+            assert_eq!(after.history(1)[0].text, "bye");
+            assert!(!path.exists());
+            // Nobody at that port any more, as after turning the PC off.
+            std::fs::write(&path, ended).unwrap();
+            let later = manager(&dir);
+            assert!(later.find_running().is_empty() && later.new_crashes().is_empty());
+            assert!(!path.exists());
             let _ = std::fs::remove_dir_all(&dir);
         }
 

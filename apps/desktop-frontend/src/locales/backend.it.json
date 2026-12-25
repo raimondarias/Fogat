@@ -134,7 +134,6 @@
   "Failed to start the server: {}": "Impossibile avviare il server: {}",
   "Enter a single-line command.": "Scrivi un comando di una sola riga.",
   "This server is not running.": "Questo server non è in funzione.",
-  "This server's console is not responding.": "La console di questo server non risponde.",
   "Failed to send the command: {}": "Impossibile inviare il comando: {}",
   "The server is still starting. Wait until it is ready and try again.": "Il server si sta ancora avviando. Aspetta che sia pronto e riprova.",
   "The server stopped while the backup was being made. Try again.": "Il server si è fermato durante il backup. Riprova.",
@@ -387,11 +386,12 @@
   "Fogat is already up to date.": "Fogat è già aggiornato.",
   "Could not download the update, or it is not signed by us. Nothing has changed.": "Impossibile scaricare l'aggiornamento, oppure non ha la nostra firma. Non è cambiato nulla.",
   "A server has a task in progress. Wait for it to finish and update.": "Un server ha un'attività in corso. Attendi che finisca e aggiorna.",
-  "A server has not finished stopping. Stop it and update again.": "Un server non ha finito di fermarsi. Fermalo e aggiorna di nuovo.",
   "Could not install the update. Download it from the Fogat page.": "Impossibile installare l'aggiornamento. Scaricalo dalla pagina di Fogat.",
   "The keys saved in this system could not be read.": "Impossibile leggere le chiavi salvate in questo sistema.",
   "This file can only be changed on the PC.": "Questo file si può modificare solo sul PC.",
   "This file can only be opened on the PC.": "Questo file si può aprire solo sul PC.",
   "Use only letters without accents, numbers and symbols in the name.": "Usa solo lettere senza accenti, numeri e simboli nel nome.",
-  "This server is already installed.": "Questo server è già installato."
+  "This server is already installed.": "Questo server è già installato.",
+  "That way of closing is not valid.": "Questo modo di chiudere non è valido.",
+  "The server could not be forced to stop.": "Impossibile forzare l’arresto del server."
 }

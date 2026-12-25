@@ -38,6 +38,8 @@ export interface Settings {
   backupsLimitMb: number;
   /** Days a deleted file stays in the trash; 0 until it is emptied by hand. */
   trashDays: number;
+  /** When the window is closed with servers on: `ask`, `background` or `stop`. */
+  closeAction: string;
 }
 
 /** Icon of the app in the Dock or taskbar, while it is open. */
@@ -333,6 +335,11 @@ export function openLink(link: 'eula' | 'privacy' | 'playit' | 'xerohost' | 'xer
   return invoke('open_link', { link });
 }
 
+/** Answer to closing the window with servers on: hide it, or stop them and quit. */
+export function closeApp(choice: 'background' | 'stop', remember: boolean): Promise<void> {
+  return invoke('close_app', { choice, remember });
+}
+
 export function forceExit(): Promise<void> {
   return invoke('force_exit');
 }
@@ -389,17 +396,17 @@ export function sendConsoleCommand(serverId: number, command: string): Promise<v
 
 export interface NewVersion {
   version: string;
-  /** What is new, as plain text. */
+  /** What is new, as Markdown written by us. */
   notes: string;
 }
-export type UpdateStep = { step: 'downloading'; percent: number | null } | { step: 'stopping' } | { step: 'installing' };
+export type UpdateStep = { step: 'downloading'; percent: number | null } | { step: 'installing' };
 
 /** A newer Fogat, or `null` if this is the last one. */
 export function findUpdate(): Promise<NewVersion | null> {
   return invoke('find_update');
 }
 
-/** Stops the servers, installs it and opens Fogat again. Says how it goes in `app-update`. */
+/** Installs it and opens Fogat again; servers stay on. Says how it goes in `app-update`. */
 export function installUpdate(): Promise<void> {
   return invoke('install_update');
 }

@@ -49,7 +49,7 @@ fn official_bedrock_server() {
     step(&version);
     bds::first_settings(&dir, "My server; test", 19150).unwrap();
 
-    let manager = ProcessManager::new(Arc::new(|_, _| {}));
+    let manager = ProcessManager::within(records(), Arc::new(|_, _| {}));
     // An add-on added before the world exists.
     let source = dir.join("mine.mcpack");
     let mut zip = zip::ZipWriter::new(std::fs::File::create(&source).unwrap());
@@ -124,4 +124,9 @@ fn official_bedrock_server() {
     std::fs::remove_dir_all(&other).unwrap();
     assert!(manager.stop(1, LIMIT).unwrap());
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// Where the running servers of this test are noted down.
+fn records() -> std::path::PathBuf {
+    std::env::temp_dir().join(format!("fogat-phase4-bedrock-{}", std::process::id()))
 }

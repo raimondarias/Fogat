@@ -6,6 +6,7 @@ import { run } from '../composables/servers';
 import { checkUpdates, checking, installUpdate, newVersion, updating } from '../composables/updates';
 import { t } from '../i18n';
 import ProgressBar from './ProgressBar.vue';
+import ReleaseNotes from './ReleaseNotes.vue';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 defineProps<{ version: string }>();
@@ -17,7 +18,6 @@ async function check() {
 }
 const step = computed(() => {
   if (!updating.value) return '';
-  if (updating.value.step === 'stopping') return t('updates.stopping');
   return updating.value.step === 'installing' ? t('updates.installing') : t('updates.downloading');
 });
 const percent = computed(() => (updating.value?.step === 'downloading' ? updating.value.percent : null));
@@ -46,7 +46,7 @@ const percent = computed(() => (updating.value?.step === 'downloading' ? updatin
     </div>
     <div v-if="newVersion?.notes">
       <h4 class="field-label">{{ t('updates.notes') }}</h4>
-      <p class="m-0 whitespace-pre-line break-words leading-relaxed text-secondary">{{ newVersion.notes }}</p>
+      <ReleaseNotes :notes="newVersion.notes" />
     </div>
   </section>
 </template>

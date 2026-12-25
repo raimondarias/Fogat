@@ -19,7 +19,7 @@ import { applySettings } from '../applySettings';
 import { ORIGINAL_LOOK, type Look } from '../composables/appearance';
 import { guardUnsaved } from '../composables/feedback';
 import { run } from '../composables/servers';
-import { SETTINGS_GROUPS, settingsSection } from '../composables/settingsWindow';
+import { rememberedClose, SETTINGS_GROUPS, settingsSection } from '../composables/settingsWindow';
 import { system } from '../composables/shell';
 import { t, tBackend, tn } from '../i18n';
 import { LANGUAGES } from '../languages';
@@ -56,6 +56,7 @@ const interval = ref<number | undefined>(6);
 const kept = ref<number | undefined>(3);
 const limit = ref('2048');
 const trashDays = ref('3');
+const closeAction = ref('ask');
 const loading = ref(true);
 const saving = ref(false);
 
@@ -87,6 +88,12 @@ const trashOptions = computed(() =>
   ),
 );
 
+const closeOptions = computed(() => [
+  { value: 'ask', label: t('settings.closeActionAsk') },
+  { value: 'background', label: t('settings.closeActionBackground') },
+  { value: 'stop', label: t('settings.closeActionStop') },
+]);
+
 const saved = ref<Settings | null>(null);
 const draft = computed<Settings>(() => ({
   language: language.value,
@@ -97,6 +104,7 @@ const draft = computed<Settings>(() => ({
   backupsKept: kept.value ?? -1,
   backupsLimitMb: Number(limit.value),
   trashDays: Number(trashDays.value),
+  closeAction: closeAction.value,
 }));
 const dirty = computed(
   () =>
@@ -119,8 +127,16 @@ function show(settings: Settings) {
   kept.value = settings.backupsKept;
   limit.value = String(settings.backupsLimitMb);
   trashDays.value = String(settings.trashDays);
+  closeAction.value = settings.closeAction;
 }
 const reset = () => saved.value && show(saved.value);
+
+// Saved from outside this window: saving here must not undo it.
+watch(rememberedClose, (choice) => {
+  if (!choice || !saved.value) return;
+  saved.value = { ...saved.value, closeAction: choice };
+  closeAction.value = choice;
+});
 
 // Language and appearance are seen before saving them; leaving puts them back.
 watch([language, look], () => saved.value && applySettings(draft.value));
@@ -214,6 +230,11 @@ onUnmounted(() => unlisten?.());
           <div>
             <label for="field-language" class="field-label">{{ t('settings.language') }}</label>
             <Select id="field-language" v-model="language" :options="LANGUAGES" />
+          </div>
+          <div>
+            <label for="field-close" class="field-label">{{ t('settings.closeAction') }}</label>
+            <Select id="field-close" v-model="closeAction" :options="closeOptions" />
+            <p class="field-hint">{{ t('settings.closeActionHint') }}</p>
           </div>
           <AppearanceSettings v-model="look" />
         </section>

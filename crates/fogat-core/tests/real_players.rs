@@ -131,7 +131,7 @@ fn a_player_is_looked_after() {
     }
     properties::write_properties(dir, &map).unwrap();
 
-    let manager = ProcessManager::new(Arc::new(|_, _| {}));
+    let manager = ProcessManager::within(records(), Arc::new(|_, _| {}));
     let arguments = Startup::default()
         .arguments(1536, 21, &jar_here.to_string_lossy())
         .unwrap();
@@ -278,4 +278,9 @@ fn a_real_save_is_read() {
         assert!(state.health > 0.0 && state.game_mode.is_some() && state.position.is_some());
         println!("{} items, {:?}", state.inventory.len(), state.deeds);
     }
+}
+
+/// Where the running servers of this test are noted down.
+fn records() -> std::path::PathBuf {
+    std::env::temp_dir().join(format!("fogat-real-players-{}", std::process::id()))
 }

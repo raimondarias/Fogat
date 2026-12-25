@@ -1,12 +1,12 @@
 //! New versions of Fogat. They come from its releases and are only installed
-//! if they carry our signature, whose key is not on GitHub. Servers are asked
-//! to stop first, as when closing: an update never cuts one off.
+//! if they carry our signature, whose key is not on GitHub. Servers stay on
+//! meanwhile: each one is held by its own process, and the new Fogat finds them.
 
 use super::{logs, report, AppState};
 use serde::Serialize;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 #[derive(Serialize)]
@@ -20,7 +20,6 @@ pub struct NewVersion {
 #[serde(tag = "step", rename_all = "camelCase")]
 enum Step {
     Downloading { percent: Option<u64> },
-    Stopping,
     Installing,
 }
 
@@ -65,7 +64,24 @@ impl Drop for Closing<'_> {
     }
 }
 
-/// Downloads it, stops the servers, installs it and opens Fogat again.
+/// From here on, Fogat ending does not stop the servers.
+struct Leaving<'a>(&'a AppState);
+
+impl<'a> Leaving<'a> {
+    fn begin(state: &'a AppState) -> Self {
+        super::sleeping::note(state);
+        state.leaving.store(true, Ordering::SeqCst);
+        Self(state)
+    }
+}
+
+impl Drop for Leaving<'_> {
+    fn drop(&mut self) {
+        self.0.leaving.store(false, Ordering::SeqCst);
+    }
+}
+
+/// Downloads it, installs it and opens Fogat again, with the servers on.
 #[tauri::command]
 pub async fn install_update(app: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
     let Some(mut update) = newest(&app).await? else {
@@ -100,21 +116,9 @@ pub async fn install_update(app: AppHandle, state: State<'_, AppState>) -> Resul
     if state.busy.lock().map_or(true, |busy| !busy.is_empty()) {
         return Err("A server has a task in progress. Wait for it to finish and update.".into());
     }
-    let _ = app.emit("app-update", Step::Stopping);
-    let waiting = app.clone();
-    let stopped = tauri::async_runtime::spawn_blocking(move || {
-        waiting
-            .state::<AppState>()
-            .processes
-            .stop_all(Duration::from_secs(120))
-    })
-    .await
-    .map_err(report)?;
-    if !stopped {
-        return Err("A server has not finished stopping. Stop it and update again.".into());
-    }
     let _ = app.emit("app-update", Step::Installing);
     logs::info(&format!("Updating to {}", update.version));
+    let leaving = Leaving::begin(&state);
     // On Windows Fogat ends here and the installer opens it again.
     tauri::async_runtime::spawn_blocking(move || update.install(bytes))
         .await
@@ -124,6 +128,6 @@ pub async fn install_update(app: AppHandle, state: State<'_, AppState>) -> Resul
             "Could not install the update. Download it from the Fogat page.".to_string()
         })?;
     // It stays as closing until the new one opens.
-    std::mem::forget(closing);
+    std::mem::forget((closing, leaving));
     app.restart();
 }

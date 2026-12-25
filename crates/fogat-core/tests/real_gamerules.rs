@@ -104,7 +104,7 @@ fn rules_change_on_and_off() {
         properties::write_properties(&dir, &map).unwrap();
     }
 
-    let manager = ProcessManager::new(Arc::new(|_, _| {}));
+    let manager = ProcessManager::within(records(), Arc::new(|_, _| {}));
     start(&manager, &dir);
     let first = gamerules::read_live(&manager, 1, &dir).unwrap();
     let mut found = Vec::new();
@@ -155,4 +155,9 @@ fn rules_change_on_and_off() {
             .filter(|(id, v)| wanted[*id] == **v)
             .count()
     );
+}
+
+/// Where the running servers of this test are noted down.
+fn records() -> std::path::PathBuf {
+    std::env::temp_dir().join(format!("fogat-real-gamerules-{}", std::process::id()))
 }

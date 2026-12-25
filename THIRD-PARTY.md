@@ -50,6 +50,7 @@ they are not part of it and have their own licences.
 - [async-broadcast](https://github.com/smol-rs/async-broadcast) 0.7.2: MIT OR Apache-2.0
 - [async-channel](https://github.com/smol-rs/async-channel) 2.5.0: Apache-2.0 OR MIT
 - [async-compression](https://github.com/Nullus157/async-compression) 0.4.54: MIT OR Apache-2.0
+- [async-executor](https://github.com/smol-rs/async-executor) 1.14.1: Apache-2.0 OR MIT
 - [async-io](https://github.com/smol-rs/async-io) 2.7.0: Apache-2.0 OR MIT
 - [async-lock](https://github.com/smol-rs/async-lock) 3.5.0: Apache-2.0 OR MIT
 - [async-process](https://github.com/smol-rs/async-process) 2.6.0: Apache-2.0 OR MIT
@@ -547,6 +548,7 @@ they are not part of it and have their own licences.
 - [tauri-plugin](https://github.com/tauri-apps/tauri) 2.8.1: Apache-2.0 OR MIT
 - [tauri-plugin-dialog](https://github.com/tauri-apps/plugins-workspace) 2.9.0: Apache-2.0 OR MIT
 - [tauri-plugin-fs](https://github.com/tauri-apps/plugins-workspace) 2.8.0: Apache-2.0 OR MIT
+- [tauri-plugin-single-instance](https://github.com/tauri-apps/plugins-workspace) 2.5.5: Apache-2.0 OR MIT
 - [tauri-plugin-updater](https://github.com/tauri-apps/plugins-workspace) 2.14.1: Apache-2.0 OR MIT
 - [tauri-runtime](https://github.com/tauri-apps/tauri) 2.13.1: Apache-2.0 OR MIT
 - [tauri-runtime-wry](https://github.com/tauri-apps/tauri) 2.14.0: Apache-2.0 OR MIT
@@ -709,8 +711,12 @@ they are not part of it and have their own licences.
 - [yoke](https://github.com/unicode-org/icu4x) 0.8.4: Unicode-3.0
 - [yoke-derive](https://github.com/unicode-org/icu4x) 0.8.4: Unicode-3.0
 - [zbus](https://github.com/dbus2/zbus/) 4.4.0: MIT
+- [zbus](https://github.com/z-galaxy/zbus/) 5.19.0: MIT
 - [zbus_macros](https://github.com/dbus2/zbus/) 4.4.0: MIT
+- [zbus_macros](https://github.com/z-galaxy/zbus/) 5.19.0: MIT
 - [zbus_names](https://github.com/dbus2/zbus/) 3.0.0: MIT
+- [zbus_names](https://github.com/z-galaxy/zbus/) 4.3.5: MIT
+- [zcheapstr](https://github.com/z-galaxy/zcheapstr/) 1.4.0: MIT
 - [zerocopy](https://github.com/google/zerocopy) 0.8.66: BSD-2-Clause OR Apache-2.0 OR MIT
 - [zerocopy-derive](https://github.com/google/zerocopy) 0.8.66: BSD-2-Clause OR Apache-2.0 OR MIT
 - [zerofrom](https://github.com/unicode-org/icu4x) 0.1.8: Unicode-3.0
@@ -729,8 +735,11 @@ they are not part of it and have their own licences.
 - [zstd-safe](https://github.com/gyscos/zstd-rs) 7.4.2: BSD-3-Clause
 - [zstd-sys](https://github.com/gyscos/zstd-rs) 2.2.1+zstd.1.6.0: BSD-3-Clause AND BSD-2-Clause
 - [zvariant](https://github.com/dbus2/zbus/) 4.2.0: MIT
+- [zvariant](https://github.com/z-galaxy/zbus/) 5.15.1: MIT
 - [zvariant_derive](https://github.com/dbus2/zbus/) 4.2.0: MIT
+- [zvariant_derive](https://github.com/z-galaxy/zbus/) 5.15.1: MIT
 - [zvariant_utils](https://github.com/dbus2/zbus/) 2.1.0: MIT
+- [zvariant_utils](https://github.com/z-galaxy/zbus/) 4.2.0: MIT
 
 ## Licence texts
 
@@ -809,7 +818,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~
 
-### @tauri-apps/api, allocator-api2, anyhow, arboard, async-trait, constant_time_eq, dtoa, dyn-clone, erased-serde, fdeflate, field-offset, itoa, libc, miniz_oxide, num_enum, num_enum_derive, num-conv, osakit, pin-project-lite, portable-atomic, portable-atomic-util, proc-macro2, quote, raw-window-handle, rustc-hash, rustversion, ryu, semver, serde, serde_core, serde_derive, serde_derive_internals, serde_json, serde_repr, serde_urlencoded, serde-untagged, simdutf8, syn, sync_wrapper, tauri, tauri-build, tauri-codegen, tauri-macros, tauri-plugin-dialog, tauri-plugin-fs, tauri-plugin-updater, tauri-runtime, tauri-runtime-wry, tauri-utils, thiserror, thiserror-impl, time, time-core, time-macros, typed-path, typeid, unicode-ident, wasm-streams
+### @tauri-apps/api, allocator-api2, anyhow, arboard, async-trait, constant_time_eq, dtoa, dyn-clone, erased-serde, fdeflate, field-offset, itoa, libc, miniz_oxide, num_enum, num_enum_derive, num-conv, osakit, pin-project-lite, portable-atomic, portable-atomic-util, proc-macro2, quote, raw-window-handle, rustc-hash, rustversion, ryu, semver, serde, serde_core, serde_derive, serde_derive_internals, serde_json, serde_repr, serde_urlencoded, serde-untagged, simdutf8, syn, sync_wrapper, tauri, tauri-build, tauri-codegen, tauri-macros, tauri-plugin-dialog, tauri-plugin-fs, tauri-plugin-single-instance, tauri-plugin-updater, tauri-runtime, tauri-runtime-wry, tauri-utils, thiserror, thiserror-impl, time, time-core, time-macros, typed-path, typeid, unicode-ident, wasm-streams
 
 ~~~text
 Apache License
@@ -1016,7 +1025,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~
 
-### @tauri-apps/plugin-dialog, tauri-plugin-dialog, tauri-plugin-fs, tauri-plugin-updater
+### @tauri-apps/plugin-dialog, tauri-plugin-dialog, tauri-plugin-fs, tauri-plugin-single-instance, tauri-plugin-updater
 
 ~~~text
 SPDXVersion: SPDX-2.1
@@ -1319,7 +1328,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~
 
-### adler2, allocator-api2, anyhow, async-channel, async-io, async-lock, async-process, async-recursion, async-signal, async-task, async-trait, atk, atk-sys, atomic-waker, blocking, cairo-rs, cairo-sys-rs, camino, cargo_metadata, cargo-platform, concurrent-queue, ctor, curve25519-dalek-derive, displaydoc, dtoa, dyn-clone, endi, erased-serde, event-listener, event-listener-strategy, fastrand, futures-lite, gdk, gdk-pixbuf, gdk-pixbuf-sys, gdk-sys, gdkwayland-sys, gdkx11, gdkx11-sys, gio, gio-sys, glib, glib-macros, glib-sys, gobject-sys, group, gtk, gtk-sys, gtk3-macros, hermit-abi, itoa, lazy_static, link-section, linux-raw-sys, minimal-lexical, num_enum, num_enum_derive, once_cell, ordered-stream, pango, pango-sys, parking, pin-project-lite, piper, polling, portable-atomic, portable-atomic-util, proc-macro-crate, proc-macro2, quote, rustc-hash, rustix, rustversion, semver, serde, serde_core, serde_derive, serde_derive_internals, serde_json, serde_repr, serde-untagged, servo_arc, simd_cesu8, siphasher, syn, system-deps, thiserror, thiserror-impl, tinyvec, typed-path, typeid, unicode-ident, wasi, wasip2, wasm-streams, winnow, wit-bindgen, x11, x11-dl, xdg-home, zbus_names, zmij, zvariant_utils
+### adler2, allocator-api2, anyhow, async-channel, async-executor, async-io, async-lock, async-process, async-recursion, async-signal, async-task, async-trait, atk, atk-sys, atomic-waker, blocking, cairo-rs, cairo-sys-rs, camino, cargo_metadata, cargo-platform, concurrent-queue, ctor, curve25519-dalek-derive, displaydoc, dtoa, dyn-clone, endi, erased-serde, event-listener, event-listener-strategy, fastrand, futures-lite, gdk, gdk-pixbuf, gdk-pixbuf-sys, gdk-sys, gdkwayland-sys, gdkx11, gdkx11-sys, gio, gio-sys, glib, glib-macros, glib-sys, gobject-sys, group, gtk, gtk-sys, gtk3-macros, hermit-abi, itoa, lazy_static, link-section, linux-raw-sys, minimal-lexical, num_enum, num_enum_derive, once_cell, ordered-stream, pango, pango-sys, parking, pin-project-lite, piper, polling, portable-atomic, portable-atomic-util, proc-macro-crate, proc-macro2, quote, rustc-hash, rustix, rustversion, semver, serde, serde_core, serde_derive, serde_derive_internals, serde_json, serde_repr, serde-untagged, servo_arc, simd_cesu8, siphasher, syn, system-deps, thiserror, thiserror-impl, tinyvec, typed-path, typeid, unicode-ident, wasi, wasip2, wasm-streams, winnow, wit-bindgen, x11, x11-dl, xdg-home, zbus_names, zmij, zvariant_utils
 
 ~~~text
 Permission is hereby granted, free of charge, to any
@@ -1347,7 +1356,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~
 
-### aead, aes, aes-gcm, ahash, arbitrary, arrayvec, asn1-rs, asn1-rs-derive, async-channel, async-compression, async-io, async-lock, async-process, async-recursion, async-signal, async-task, atomic-waker, autocfg, base16ct, base64, base64ct, bit-set, bit-vec, bitflags, blake2, block-buffer, block-padding, blocking, bumpalo, bzip2, bzip2-sys, camino, cbc, cc, cfg-expr, cfg-if, chacha20, chacha20poly1305, cipher, cmov, compression-codecs, compression-core, concurrent-queue, const-oid, core-foundation, core-foundation-sys, core-graphics, core-graphics-types, cpubits, cpufeatures, crossbeam-channel, crossbeam-deque, crossbeam-epoch, crossbeam-queue, crossbeam-utils, crypto-bigint, crypto-common, ctr, ctutils, curve25519-dalek-derive, dbus-secret-service, der, der-parser, derive_arbitrary, digest, displaydoc, downcast-rs, elliptic-curve, embed_plist, equivalent, errno, event-listener, event-listener-strategy, fastrand, ff, filetime, find-msvc-tools, fixedbitset, flate2, fnv, form_urlencoded, futures-lite, futures-timer, gethostname, ghash, glob, group, hashbrown, hashlink, heck, hermit-abi, hkdf, hmac, html5ever, httparse, httpdate, hybrid-array, hyper-rustls, idna, idna_adapter, indexmap, inout, instant-acme, jni, jobserver, js-sys, keyboard-types, lazy_static, libappindicator, linux-raw-sys, lock_api, log, lru-slab, lzma-sys, markup5ever, mime, minimal-lexical, muda, ntapi, num, num-bigint, num-complex, num-integer, num-iter, num-rational, num-traits, oid-registry, once_cell, openssl-probe, openssl-src, ordered-stream, p256, parking, parking_lot, parking_lot_core, pbkdf2, pem-rfc7468, percent-encoding, petgraph, piper, pkcs8, pkg-config, png, polling, poly1305, polyval, primefield, primeorder, quinn, quinn-proto, quinn-udp, regex, regex-automata, regex-syntax, rustc_version, rusticata-macros, rustix, rustls, rustls-native-certs, rustls-platform-verifier, scopeguard, sec1, secret-service, security-framework, security-framework-sys, serde_with, serde_with_macros, serdect, serialize-to-javascript, serialize-to-javascript-impl, servo_arc, sha1, sha2, signal-hook-registry, signature, simd_cesu8, siphasher, smallvec, socket2, spinning_top, spki, stable_deref_trait, static_assertions, static_vcruntime, string_cache, string_cache_codegen, system-configuration, system-configuration-sys, system-deps, tao-macros, tar, tempfile, tendril, tinyvec, tray-icon, tungstenite, unicase, unicode-segmentation, universal-hash, url, utf_types, utf8_iter, uuid, vcpkg, version_check, wasi, wasip2, wasm-bindgen, wasm-bindgen-futures, wasm-bindgen-macro, wasm-bindgen-macro-support, wasm-bindgen-shared, web_atoms, web-sys, window-vibrancy, wit-bindgen, wl-clipboard-rs, wnaf, wry, x11rb, x11rb-protocol, x509-parser, xattr, xz2, yasna, zeroize, zeroize_derive
+### aead, aes, aes-gcm, ahash, arbitrary, arrayvec, asn1-rs, asn1-rs-derive, async-channel, async-compression, async-executor, async-io, async-lock, async-process, async-recursion, async-signal, async-task, atomic-waker, autocfg, base16ct, base64, base64ct, bit-set, bit-vec, bitflags, blake2, block-buffer, block-padding, blocking, bumpalo, bzip2, bzip2-sys, camino, cbc, cc, cfg-expr, cfg-if, chacha20, chacha20poly1305, cipher, cmov, compression-codecs, compression-core, concurrent-queue, const-oid, core-foundation, core-foundation-sys, core-graphics, core-graphics-types, cpubits, cpufeatures, crossbeam-channel, crossbeam-deque, crossbeam-epoch, crossbeam-queue, crossbeam-utils, crypto-bigint, crypto-common, ctr, ctutils, curve25519-dalek-derive, dbus-secret-service, der, der-parser, derive_arbitrary, digest, displaydoc, downcast-rs, elliptic-curve, embed_plist, equivalent, errno, event-listener, event-listener-strategy, fastrand, ff, filetime, find-msvc-tools, fixedbitset, flate2, fnv, form_urlencoded, futures-lite, futures-timer, gethostname, ghash, glob, group, hashbrown, hashlink, heck, hermit-abi, hkdf, hmac, html5ever, httparse, httpdate, hybrid-array, hyper-rustls, idna, idna_adapter, indexmap, inout, instant-acme, jni, jobserver, js-sys, keyboard-types, lazy_static, libappindicator, linux-raw-sys, lock_api, log, lru-slab, lzma-sys, markup5ever, mime, minimal-lexical, muda, ntapi, num, num-bigint, num-complex, num-integer, num-iter, num-rational, num-traits, oid-registry, once_cell, openssl-probe, openssl-src, ordered-stream, p256, parking, parking_lot, parking_lot_core, pbkdf2, pem-rfc7468, percent-encoding, petgraph, piper, pkcs8, pkg-config, png, polling, poly1305, polyval, primefield, primeorder, quinn, quinn-proto, quinn-udp, regex, regex-automata, regex-syntax, rustc_version, rusticata-macros, rustix, rustls, rustls-native-certs, rustls-platform-verifier, scopeguard, sec1, secret-service, security-framework, security-framework-sys, serde_with, serde_with_macros, serdect, serialize-to-javascript, serialize-to-javascript-impl, servo_arc, sha1, sha2, signal-hook-registry, signature, simd_cesu8, siphasher, smallvec, socket2, spinning_top, spki, stable_deref_trait, static_assertions, static_vcruntime, string_cache, string_cache_codegen, system-configuration, system-configuration-sys, system-deps, tao-macros, tar, tempfile, tendril, tinyvec, tray-icon, tungstenite, unicase, unicode-segmentation, universal-hash, url, utf_types, utf8_iter, uuid, vcpkg, version_check, wasi, wasip2, wasm-bindgen, wasm-bindgen-futures, wasm-bindgen-macro, wasm-bindgen-macro-support, wasm-bindgen-shared, web_atoms, web-sys, window-vibrancy, wit-bindgen, wl-clipboard-rs, wnaf, wry, x11rb, x11rb-protocol, x509-parser, xattr, xz2, yasna, zeroize, zeroize_derive
 
 ~~~text
 Apache License
@@ -16350,6 +16359,32 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~
 
+### tauri-plugin-single-instance
+
+~~~text
+MIT License
+
+Copyright (c) 2017 - Present The Tauri Programme in the Commons Conservancy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~
+
 ### tauri-winres
 
 ~~~text
@@ -18511,10 +18546,40 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~
 
-### zbus, zbus_macros, zvariant, zvariant_derive
+### zbus, zbus_macros, zbus_names, zvariant, zvariant_derive
 
 ~~~text
 Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+~~~
+
+### zcheapstr
+
+~~~text
+Copyright (c) 2026 Zeeshan Ali Khan & zcheapstr contributors
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated

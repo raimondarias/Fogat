@@ -7,6 +7,7 @@ use fogat_core::gamerules::{self, GameRules};
 use fogat_core::geyser;
 use fogat_core::import as importer;
 use fogat_core::java;
+use fogat_core::keeper;
 use fogat_core::logs;
 use fogat_core::mcjars;
 use fogat_core::modrinth::{self, ContentKind, Filters, SearchPage};
@@ -58,6 +59,8 @@ struct AppState {
     /// When each server was started again after closing by itself.
     recoveries: Mutex<HashMap<i64, Vec<i64>>>,
     closing: AtomicBool,
+    /// Fogat is being replaced by its new version: the servers stay on.
+    leaving: AtomicBool,
     sleepers: Sleepers,
 }
 
@@ -2761,8 +2764,59 @@ fn run_scheduled_backups(state: &AppState) {
     }
 }
 
+/// The program that keeps a server on: this same one, in a place where an
+/// update does not take it away.
+fn keeper_program(folder: &Path) -> Result<PathBuf, fogat_core::CoreError> {
+    let failed = |err: std::io::Error| {
+        fogat_core::CoreError::message(format!("Failed to start the server: {err}"))
+    };
+    // What an AppImage has inside is only there while it is open.
+    if let Some(image) = std::env::var_os("APPIMAGE").filter(|_| cfg!(target_os = "linux")) {
+        return Ok(image.into());
+    }
+    let program = std::env::current_exe().map_err(failed)?;
+    if !cfg!(windows) {
+        return Ok(program);
+    }
+    // Windows does not replace a program in use, and the installer closes
+    // everything called like Fogat.
+    let size = std::fs::metadata(&program).map_err(failed)?.len();
+    let name = format!("fogat-keeper-{}-{size}.exe", env!("CARGO_PKG_VERSION"));
+    let copy = folder.join(&name);
+    if std::fs::metadata(&copy).is_ok_and(|m| m.len() == size) {
+        return Ok(copy);
+    }
+    std::fs::create_dir_all(folder).map_err(failed)?;
+    // Those of other versions, except the ones still in use.
+    for old in std::fs::read_dir(folder).map_err(failed)?.flatten() {
+        let _ = std::fs::remove_file(old.path());
+    }
+    let draft = folder.join("fogat-keeper.tmp");
+    std::fs::copy(&program, &draft).map_err(failed)?;
+    std::fs::rename(&draft, &copy).map_err(failed)?;
+    Ok(copy)
+}
+
 fn main() {
-    let app = tauri::Builder::default()
+    // Before anything else: here it is not Fogat, but what keeps a server on.
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|a| a == keeper::ARGUMENT)
+    {
+        std::process::exit(keeper::run());
+    }
+    let builder = tauri::Builder::default();
+    // Opening it again shows the one in the background. macOS does it by itself.
+    // One under development may be open next to the installed one.
+    #[cfg(not(target_os = "macos"))]
+    let builder = if cfg!(debug_assertions) {
+        builder
+    } else {
+        builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            closing::show(app);
+        }))
+    };
+    let app = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
@@ -2776,10 +2830,19 @@ fn main() {
             // Modpacks downloaded for something that was not finished.
             let _ = std::fs::remove_dir_all(app_dir.join("modpacks"));
             let handle = app.app_handle().clone();
-            let processes = ProcessManager::new(Arc::new(move |server_id, line| {
+            let on_line = Arc::new(move |server_id, line| {
                 remote::on_line(&handle, server_id, &line);
                 let _ = handle.emit("server-console", ConsoleEvent { server_id, line });
-            }));
+            });
+            let programs = app_dir.join("keeper");
+            let launcher = Arc::new(move |order: &keeper::Order| {
+                keeper::launch(&keeper_program(&programs)?, order)
+            });
+            let processes = ProcessManager::new(app_dir.join("running"), launcher, on_line);
+            let on = processes.find_running().len();
+            if on > 0 {
+                logs::info(&format!("{on} servers stayed on"));
+            }
             let for_waking = app.app_handle().clone();
             app.manage(AppState {
                 db: Mutex::new(db),
@@ -2791,9 +2854,15 @@ fn main() {
                 usage: UsageMonitor::default(),
                 recoveries: Mutex::default(),
                 closing: AtomicBool::new(false),
+                leaving: AtomicBool::new(false),
                 sleepers: Sleepers::new(Arc::new(move |id| sleeping::wake(&for_waking, id))),
             });
             closing::setup_menu(app.handle())?;
+            if let Err(err) = closing::setup_tray(app.handle()) {
+                logs::error(&format!("The tray icon could not be shown: {err}"));
+            }
+            #[cfg(target_os = "macos")]
+            closing::answer_the_dock(app.handle());
             // In case the page never says that it is there.
             let unseen = app.app_handle().clone();
             std::thread::spawn(move || {
@@ -2884,6 +2953,7 @@ fn main() {
             remote::remote_remove,
             app_icon::set_app_icon,
             closing::force_exit,
+            closing::close_app,
             list_servers,
             create_server,
             get_settings,

@@ -9,12 +9,44 @@ use fogat_core::sleep;
 pub struct Idle(HashMap<i64, (i64, i64)>);
 
 pub fn begin(app: &AppHandle) {
+    if let Some(state) = app.try_state::<AppState>() {
+        resume(&state);
+    }
     let idle = Mutex::new(Idle::default());
     automation::every(app, Duration::from_secs(5), move |app, state| {
         if let Ok(mut idle) = idle.lock() {
             tend(app, state, &mut idle);
         }
     });
+}
+
+const ASLEEP: &str = "asleep_in_update";
+
+/// Notes which ones are asleep, so that the Fogat that opens next goes on.
+pub fn note(state: &AppState) {
+    let ids: Vec<String> = state.sleepers.ids().iter().map(i64::to_string).collect();
+    let _ = with_db(state, |db| db.set_meta(ASLEEP, &ids.join(",")));
+}
+
+/// The ones that were asleep when Fogat was updated.
+fn resume(state: &AppState) {
+    let noted = with_db(state, |db| db.get_meta(ASLEEP)).ok().flatten();
+    let Some(noted) = noted.filter(|ids| !ids.is_empty()) else {
+        return;
+    };
+    let _ = with_db(state, |db| db.set_meta(ASLEEP, ""));
+    for id in noted.split(',').filter_map(|id| id.parse().ok()) {
+        let (Ok(record), Ok(settings), Ok(startup)) = (
+            record_of(state, id),
+            with_db(state, |db| db.get_settings()),
+            with_db(state, |db| db.startup(id)),
+        ) else {
+            continue;
+        };
+        if startup.sleep_after > 0 && !state.processes.is_running(id) {
+            lay_down(state, id, &dir_of(&record, &settings), startup.sleep_texts);
+        }
+    }
 }
 
 fn tend(app: &AppHandle, state: &AppState, idle: &mut Idle) {

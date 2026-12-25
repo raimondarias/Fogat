@@ -7,6 +7,7 @@ import { RouterLink, RouterView, useRoute } from 'vue-router';
 import { errorMessage, forceExit, getSettings } from './api';
 import { applySettings, rememberedLocale } from './applySettings';
 import BuilderScene from './components/BuilderScene.vue';
+import CloseWindow from './components/CloseWindow.vue';
 import ConfirmDialog from './components/ConfirmDialog.vue';
 import FeedbackWindow from './components/FeedbackWindow.vue';
 import Notice from './components/Notice.vue';
@@ -49,6 +50,13 @@ const ready = ref(false);
 const feedbackOpen = ref(false);
 const settingsError = ref('');
 const closing = ref<'stopping' | 'slow' | null>(null);
+/** The window was closed with servers on, and what to do is being asked. */
+const askingClose = ref(false);
+
+function onClosing(state: 'ask' | 'stopping' | 'slow' | 'open') {
+  askingClose.value = state === 'ask';
+  if (state !== 'ask') closing.value = state === 'open' ? null : state;
+}
 
 async function loadSettings() {
   settingsError.value = '';
@@ -68,11 +76,14 @@ async function onForceExit() {
     confirmLabel: t('closing.force'),
     danger: true,
   });
-  if (confirmed) await forceExit();
+  // The window may have been shown again meanwhile.
+  if (confirmed && closing.value) await forceExit();
 }
 
 onMounted(async () => {
   setLocale(rememberedLocale());
+  // Before anything slow: the window can be closed while it is loading.
+  void listen<Parameters<typeof onClosing>[0]>('app-closing', ({ payload }) => onClosing(payload));
   loadingAt(50, t('loading.settings'));
   await loadSettings();
   loadingAt(75, t('loading.servers'), calm.value);
@@ -82,9 +93,6 @@ onMounted(async () => {
   void startServerUpdates();
   void watchWindowButtons();
   void watchUpdates();
-  await listen<'stopping' | 'slow'>('app-closing', ({ payload }) => {
-    closing.value = payload;
-  });
 });
 </script>
 
@@ -221,6 +229,7 @@ onMounted(async () => {
   <SettingsWindow v-if="settingsSection" />
   <FeedbackWindow v-if="feedbackOpen" @close="feedbackOpen = false" />
   <PhoneAsking />
+  <CloseWindow v-if="askingClose" @close="askingClose = false" />
   <Toasts />
   <ConfirmDialog />
 </template>

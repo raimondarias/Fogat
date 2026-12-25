@@ -32,12 +32,15 @@ fn paper_starts_until_the_eula_notice() {
 
     let lines: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
     let lines_sink = Arc::clone(&lines);
-    let pm = ProcessManager::new(Arc::new(move |_id, line| {
-        println!("[console] {}", line.text);
-        if let Ok(mut all) = lines_sink.lock() {
-            all.push(line.text);
-        }
-    }));
+    let pm = ProcessManager::within(
+        records(),
+        Arc::new(move |_id, line| {
+            println!("[console] {}", line.text);
+            if let Ok(mut all) = lines_sink.lock() {
+                all.push(line.text);
+            }
+        }),
+    );
     pm.start(1, &server_dir, &jar, &java_bin, 2048)
         .expect("server start");
 
@@ -87,7 +90,7 @@ fn type_reaches_the_eula_notice(kind: &str) {
     let build = mcjars::latest_build(kind, "1.21.4").expect("build on mcjars");
     downloads::execute_steps(&build.installation, &server_dir, &mut |_| {}).expect("installation");
     let jar = import::detect_jar(&server_dir).expect("a server jar");
-    let pm = ProcessManager::new(Arc::new(|_, _| {}));
+    let pm = ProcessManager::within(records(), Arc::new(|_, _| {}));
     pm.start(1, &server_dir, &server_dir.join(jar), &java_bin, 1024)
         .expect("server start");
     let started_at = Instant::now();
@@ -152,7 +155,7 @@ fn optimizations_start_a_real_server() {
         let arguments = startup
             .arguments(1024, 21, &jar.to_string_lossy())
             .expect("valid arguments");
-        let pm = ProcessManager::new(Arc::new(|_, _| {}));
+        let pm = ProcessManager::within(records(), Arc::new(|_, _| {}));
         pm.start_with(1, &dir, &jar, &java_bin, &arguments)
             .expect("server start");
         let from = Instant::now();
@@ -186,4 +189,9 @@ fn installs_java_17() {
 #[ignore = "requires network access; downloads Java 8"]
 fn installs_java_8() {
     java_installs(8);
+}
+
+/// Where the running servers of this test are noted down.
+fn records() -> std::path::PathBuf {
+    std::env::temp_dir().join(format!("fogat-phase2-network-{}", std::process::id()))
 }
