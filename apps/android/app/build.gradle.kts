@@ -26,6 +26,9 @@ android {
         )
     }
 
+    // The app's icons, the same for everybody.
+    sourceSets["main"].res.directories.add("../../../assets/android/res")
+
     buildFeatures {
         resValues = true
     }
