@@ -853,7 +853,7 @@
   "public.connecting": "Connecting…",
   "public.sleeping": "It will work once you start the server.",
   "public.both": "Java and Bedrock use the same address.",
-  "public.javaOnly": "Java only. With the Geyser plugin, Bedrock players can join too.",
+  "public.javaOnly": "Java only. Turn on Bedrock players below so they can join too.",
   "public.change": "Change",
   "public.removeTitle": "Remove the public address?",
   "public.removeText": "Your friends will no longer be able to use it. We keep it for you for 14 days in case you want it back.",
@@ -902,5 +902,16 @@
   "account.signOutTitle": "Sign out on this PC?",
   "account.signOutText": "The addresses stay in the account and this PC will stop using them.",
   "account.delete": "Delete account",
-  "account.deleteText": "The account and all its addresses are deleted. This cannot be undone."
+  "account.deleteText": "The account and all its addresses are deleted. This cannot be undone.",
+  "bedrock.title": "Bedrock players",
+  "bedrock.text": "Lets people join from phones, consoles and Minecraft for Windows, without a Java account.",
+  "bedrock.installs": "Geyser and Floodgate will be installed. Players will no longer have to sign their messages, because Bedrock cannot.",
+  "bedrock.stopFirst": "Stop the server to change or update this.",
+  "bedrock.ready": "Ready. Start the server so they can join.",
+  "bedrock.updated": "You have the latest version.",
+  "bedrock.lan": "Address and port on your network",
+  "bedrock.noPort": "Geyser's settings have no port of their own. Press Update to fix it.",
+  "bedrock.names": "Their names start with a dot, such as “.Alex”. Type them like that when adding them to a list.",
+  "bedrock.update": "Bedrock updates itself. If someone cannot join because of the version, update Geyser here.",
+  "bedrock.updateNow": "Update"
 }

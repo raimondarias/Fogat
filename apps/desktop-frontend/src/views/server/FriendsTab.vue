@@ -3,6 +3,7 @@ import { GlobeIcon, SpinnerIcon } from '@orbiont/assets';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import * as api from '../../api';
+import BedrockPlayers from '../../components/BedrockPlayers.vue';
 import CopyField from '../../components/CopyField.vue';
 import PublicAddress from '../../components/PublicAddress.vue';
 import Notice from '../../components/Notice.vue';
@@ -138,6 +139,8 @@ onUnmounted(() => {
   <Notice v-if="!state?.ready" class="mb-5">{{ t('friends.notRunning') }}</Notice>
 
   <PublicAddress :server-id="serverId" />
+
+  <BedrockPlayers :server-id="serverId" :lan-ip="lanIp" />
 
   <section class="panel mt-4">
     <h2 class="panel-title">{{ t('friends.lanTitle') }}</h2>

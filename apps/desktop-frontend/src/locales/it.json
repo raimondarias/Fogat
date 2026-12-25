@@ -853,7 +853,7 @@
   "public.connecting": "Connessione…",
   "public.sleeping": "Funzionerà quando avvierai il server.",
   "public.both": "Java e Bedrock usano lo stesso indirizzo.",
-  "public.javaOnly": "Solo Java. Con il plugin Geyser si entra anche da Bedrock.",
+  "public.javaOnly": "Solo Java. Attiva qui sotto i giocatori Bedrock per far entrare anche loro.",
   "public.change": "Cambia",
   "public.removeTitle": "Rimuovere l'indirizzo pubblico?",
   "public.removeText": "I tuoi amici non potranno più usarlo. Te lo teniamo da parte per 14 giorni, se vorrai recuperarlo.",
@@ -902,5 +902,16 @@
   "account.signOutTitle": "Uscire su questo PC?",
   "account.signOutText": "Gli indirizzi restano nell'account e questo PC smetterà di usarli.",
   "account.delete": "Elimina account",
-  "account.deleteText": "L'account e tutti i suoi indirizzi vengono eliminati. Non si può annullare."
+  "account.deleteText": "L'account e tutti i suoi indirizzi vengono eliminati. Non si può annullare.",
+  "bedrock.title": "Giocatori Bedrock",
+  "bedrock.text": "Permette di entrare da telefono, console e Minecraft per Windows, senza account Java.",
+  "bedrock.installs": "Verranno installati Geyser e Floodgate. I giocatori non dovranno più firmare i messaggi, perché Bedrock non può farlo.",
+  "bedrock.stopFirst": "Ferma il server per modificarlo o aggiornarlo.",
+  "bedrock.ready": "Pronto. Avvia il server per farli entrare.",
+  "bedrock.updated": "Hai l'ultima versione.",
+  "bedrock.lan": "Indirizzo e porta nella tua rete",
+  "bedrock.noPort": "La configurazione di Geyser non ha una porta propria. Premi Aggiorna per risolvere.",
+  "bedrock.names": "I loro nomi iniziano con un punto, come «.Alex». Scrivili così quando li aggiungi a una lista.",
+  "bedrock.update": "Bedrock si aggiorna da solo. Se qualcuno non riesce a entrare per la versione, aggiorna Geyser qui.",
+  "bedrock.updateNow": "Aggiorna"
 }

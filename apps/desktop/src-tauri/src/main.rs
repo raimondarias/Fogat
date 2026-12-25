@@ -28,6 +28,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 mod app_icon;
 mod automation;
+mod bedrock;
 mod closing;
 mod public;
 
@@ -2441,6 +2442,9 @@ fn main() {
             tunnel_info,
             tunnel_enable,
             tunnel_disable,
+            bedrock::bedrock_status,
+            bedrock::bedrock_enable,
+            bedrock::bedrock_disable,
             public::public_status,
             public::public_overview,
             public::public_measure,

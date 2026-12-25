@@ -261,5 +261,14 @@
   "That is not your current password.": "Essa não é a sua senha atual.",
   "This PC is already in an account. Sign out first.": "Este PC já está em uma conta. Saia dela primeiro.",
   "Together with this PC's addresses the account would have more than 3. Remove some first.": "Com os endereços deste PC, a conta teria mais de 3. Remova algum primeiro.",
-  "The account already has 10 devices. Remove one first.": "A conta já tem 10 dispositivos. Remova um primeiro."
+  "The account already has 10 devices. Remove one first.": "A conta já tem 10 dispositivos. Remova um primeiro.",
+  "Bedrock players can only join Paper, Purpur, Fabric and NeoForge servers.": "Jogadores de Bedrock só podem entrar em servidores Paper, Purpur, Fabric e NeoForge.",
+  "Bedrock players need a server with Minecraft 1.20.5 or newer.": "Jogadores de Bedrock precisam de um servidor com Minecraft 1.20.5 ou mais recente.",
+  "There is no free port for Bedrock players on this PC.": "Não há nenhuma porta livre para jogadores de Bedrock neste PC.",
+  "Geyser does not support Minecraft {} yet. Try again in a few days.": "O Geyser ainda não é compatível com o Minecraft {}. Tente em alguns dias.",
+  "On {}, Bedrock players need Minecraft {}. Change the version of this server or use Paper.": "No {}, jogadores de Bedrock precisam do Minecraft {}. Mude a versão deste servidor ou use Paper.",
+  "Could not reach GeyserMC: {}": "Não foi possível conectar ao GeyserMC: {}",
+  "GeyserMC has no Floodgate for this server.": "O GeyserMC não tem um Floodgate para este servidor.",
+  "Looking for the newest Geyser…": "Procurando o Geyser mais recente…",
+  "The Bedrock player \"{}\" was not found. They must have joined some server with Geyser before.": "O jogador de Bedrock \"{}\" não foi encontrado. Ele precisa ter entrado antes em algum servidor com Geyser."
 }

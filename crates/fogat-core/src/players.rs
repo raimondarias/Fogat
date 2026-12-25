@@ -57,9 +57,10 @@ pub fn check_name(list: PlayerList, name: &str) -> Result<&str, CoreError> {
             }
         }
         _ => {
-            let valid = name.len() >= 3
-                && name.len() <= 16
-                && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+            // Floodgate puts a dot before the names of Bedrock players.
+            let (plain, shortest) = name.strip_prefix('.').map_or((name, 3), |n| (n, 1));
+            let valid = (shortest..=16).contains(&plain.len())
+                && plain.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
             if !valid {
                 return Err(CoreError::message(format!(
                     "\"{name}\" is not a valid player name (3-16 characters: letters, numbers or _)."
@@ -79,6 +80,11 @@ pub fn live_command(
     reason: Option<&str>,
 ) -> Result<String, CoreError> {
     let name = check_name(list, name)?;
+    // Minecraft does not know Bedrock names: Floodgate has its own command.
+    if let (PlayerList::Whitelist, Some(gamertag)) = (list, name.strip_prefix('.')) {
+        let verb = if adding { "add" } else { "remove" };
+        return Ok(format!("fwhitelist {verb} {gamertag}"));
+    }
     let verb = match (list, adding) {
         (PlayerList::Whitelist, true) => "whitelist add",
         (PlayerList::Whitelist, false) => "whitelist remove",
@@ -414,6 +420,10 @@ fn resolve_uuid(dir: &Path, name: &str) -> Result<String, CoreError> {
             }
         }
     }
+    // Bedrock players have their own ids, also without online mode.
+    if let Some(gamertag) = name.strip_prefix('.') {
+        return bedrock_uuid(gamertag);
+    }
     // 2) Server without online mode: deterministic Minecraft offline UUID.
     let properties = read_properties(dir)?;
     let online = properties
@@ -425,6 +435,33 @@ fn resolve_uuid(dir: &Path, name: &str) -> Result<String, CoreError> {
     }
     // 3) Official Mojang lookup, for players who have never joined.
     mojang_uuid(name)
+}
+
+/// The id Floodgate gives to a Bedrock player: their Xbox number.
+fn bedrock_uuid(gamertag: &str) -> Result<String, CoreError> {
+    #[derive(Deserialize)]
+    struct Found {
+        xuid: u64,
+    }
+    // Floodgate writes the spaces of a gamertag as `_`, which it cannot have.
+    let resp = crate::downloads::http_client_with_timeout(15)?
+        .get(format!(
+            "https://api.geysermc.org/v2/xbox/xuid/{}",
+            gamertag.replace('_', "%20")
+        ))
+        .send()
+        .map_err(|err| CoreError::message(format!("Could not look up the player: {err}")))?;
+    let found: Option<Found> = resp.json().ok();
+    found.map(|f| xuid_to_uuid(f.xuid)).ok_or_else(|| {
+        CoreError::message(format!(
+            "The Bedrock player \"{gamertag}\" was not found. They must have joined some server with Geyser before."
+        ))
+    })
+}
+
+fn xuid_to_uuid(xuid: u64) -> String {
+    let hex = format!("{xuid:016x}");
+    format!("00000000-0000-0000-{}-{}", &hex[..4], &hex[4..])
 }
 
 fn mojang_uuid(name: &str) -> Result<String, CoreError> {
@@ -514,6 +551,20 @@ fn format_date_utc(epoch: i64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bedrock_players_have_a_dot_and_their_own_id() {
+        assert!(check_name(PlayerList::Ops, ".Jo").is_ok());
+        assert!(check_name(PlayerList::Ops, "Jo").is_err());
+        assert!(check_name(PlayerList::Ops, "..Jo").is_err());
+        let live = |list| live_command(list, true, ".Jo", None).unwrap();
+        assert_eq!(live(PlayerList::Whitelist), "fwhitelist add Jo");
+        assert_eq!(live(PlayerList::Ops), "op .Jo");
+        assert_eq!(
+            xuid_to_uuid(2535453759792258),
+            "00000000-0000-0000-0009-01fb54b26482"
+        );
+    }
 
     #[test]
     fn uuid_offline_format_and_value() {

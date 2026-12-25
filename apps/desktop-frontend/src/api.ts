@@ -736,6 +736,26 @@ export interface PublicAccount {
   waiting: { id: string; label: string; number: string }[];
 }
 
+/** Whether Bedrock players can join a Java server. */
+export interface BedrockStatus {
+  enabled: boolean;
+  port: number | null;
+  problem: string | null;
+}
+
+export function bedrockStatus(serverId: number): Promise<BedrockStatus> {
+  return invoke('bedrock_status', { serverId });
+}
+
+/** Installs what is needed, or updates it. */
+export function bedrockEnable(serverId: number): Promise<void> {
+  return invoke('bedrock_enable', { serverId });
+}
+
+export function bedrockDisable(serverId: number): Promise<void> {
+  return invoke('bedrock_disable', { serverId });
+}
+
 export interface PublicStatus {
   name: string | null;
   online: boolean;

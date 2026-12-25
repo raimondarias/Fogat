@@ -853,7 +853,7 @@
   "public.connecting": "Verbinden…",
   "public.sleeping": "Sie funktioniert, sobald du den Server startest.",
   "public.both": "Java und Bedrock nutzen dieselbe Adresse.",
-  "public.javaOnly": "Nur Java. Mit dem Geyser-Plugin geht es auch mit Bedrock.",
+  "public.javaOnly": "Nur Java. Aktiviere unten die Bedrock-Spieler, damit auch sie beitreten können.",
   "public.change": "Ändern",
   "public.removeTitle": "Öffentliche Adresse entfernen?",
   "public.removeText": "Deine Freunde können sie nicht mehr nutzen. Wir halten sie 14 Tage für dich frei, falls du sie zurückhaben möchtest.",
@@ -902,5 +902,16 @@
   "account.signOutTitle": "Auf diesem PC abmelden?",
   "account.signOutText": "Die Adressen bleiben im Konto, und dieser PC nutzt sie nicht mehr.",
   "account.delete": "Konto löschen",
-  "account.deleteText": "Das Konto und alle seine Adressen werden gelöscht. Das lässt sich nicht rückgängig machen."
+  "account.deleteText": "Das Konto und alle seine Adressen werden gelöscht. Das lässt sich nicht rückgängig machen.",
+  "bedrock.title": "Bedrock-Spieler",
+  "bedrock.text": "Beitritt per Handy, Konsole und Minecraft für Windows, ganz ohne Java-Konto.",
+  "bedrock.installs": "Geyser und Floodgate werden installiert. Spieler müssen ihre Nachrichten nicht mehr signieren, weil Bedrock das nicht kann.",
+  "bedrock.stopFirst": "Stoppe den Server, um das zu ändern oder zu aktualisieren.",
+  "bedrock.ready": "Fertig. Starte den Server, damit sie beitreten können.",
+  "bedrock.updated": "Du hast die neueste Version.",
+  "bedrock.lan": "Adresse und Port in deinem Netzwerk",
+  "bedrock.noPort": "In den Geyser-Einstellungen fehlt ein eigener Port. Klicke auf Aktualisieren, um das zu beheben.",
+  "bedrock.names": "Ihre Namen beginnen mit einem Punkt, etwa „.Alex“. Gib sie so ein, wenn du sie zu einer Liste hinzufügst.",
+  "bedrock.update": "Bedrock aktualisiert sich selbst. Kann jemand wegen der Version nicht beitreten, aktualisiere Geyser hier.",
+  "bedrock.updateNow": "Aktualisieren"
 }
