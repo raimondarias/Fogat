@@ -16,13 +16,13 @@ export interface Moving {
 }
 export const moves = ref<Record<number, Moving | undefined>>({});
 
-export async function moveToXeroHost(serverId: number, target: api.HostedServer, erase: boolean): Promise<void> {
+export async function moveToXeroHost(serverId: number, target: api.HostedServer, existing: api.ExistingFiles): Promise<void> {
   const move: Moving = { target, state: 'moving', error: '', kept: null };
   moves.value[serverId] = move;
   const title = t('hosting.uploading', { name: target.name });
   await runTask({ serverId, title, done: () => t('hosting.done') }, async () => {
     try {
-      const { server, kept } = await api.hostingMove(serverId, target.id, erase);
+      const { server, kept } = await api.hostingMove(serverId, target.id, existing);
       moves.value[serverId] = { ...move, target: server, kept, state: 'done' };
     } catch (error) {
       moves.value[serverId] = { ...move, state: 'failed', error: api.errorMessage(error) };

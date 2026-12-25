@@ -342,6 +342,10 @@ body {
   border-color: var(--color-brand);
   background: var(--color-brand-highlight);
 }
+.choice.is-danger:has(:checked) {
+  border-color: var(--color-red);
+  background: color-mix(in srgb, var(--color-red) 12%, transparent);
+}
 .choice:has(:focus-visible) {
   outline: 1px solid var(--color-brand);
   outline-offset: 1px;
@@ -356,6 +360,9 @@ body {
 .choice:has(:checked) .choice-mark {
   border: 5px solid var(--color-brand);
   background: var(--color-accent-contrast);
+}
+.choice.is-danger:has(:checked) .choice-mark {
+  border-color: var(--color-red);
 }
 
 /* Item of a menu. */

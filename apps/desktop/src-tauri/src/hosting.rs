@@ -2,7 +2,7 @@
 //! secure storage of the system.
 
 use super::*;
-use fogat_core::hosting::{Contents, HostedServer, Move, Moved, Panel};
+use fogat_core::hosting::{Contents, Existing, HostedServer, Move, Moved, Panel};
 use fogat_tunnel::{KeyStore, SystemKeyStore};
 
 const KEY: SystemKeyStore = SystemKeyStore("xerohost-panel");
@@ -98,7 +98,7 @@ pub async fn hosting_move(
     app: AppHandle,
     server_id: i64,
     target: String,
-    erase: bool,
+    existing: Existing,
 ) -> Result<Moved, String> {
     let state = app.state::<AppState>();
     let _guard = reserve(&state, server_id)?;
@@ -124,7 +124,7 @@ pub async fn hosting_move(
             kind: &record.kind,
             version: &record.version,
             now: backups::epoch_now(),
-            erase,
+            existing,
         };
         panel
             .receive(&target, &what, &cancel, &mut progress)

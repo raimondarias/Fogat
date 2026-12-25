@@ -1,6 +1,6 @@
 //! Moving a server to a panel that is only a folder and a few answers.
 
-use fogat_core::hosting::{Move, Moved, Panel};
+use fogat_core::hosting::{Existing, Move, Moved, Panel};
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -263,17 +263,17 @@ fn both(fake: &Fake) -> tempfile::TempDir {
 type Sent = (Result<Moved, String>, Vec<String>);
 
 fn send(fake: &Fake, dir: &Path, cancel: bool) -> Sent {
-    send_and(fake, dir, cancel, false)
+    send_and(fake, dir, cancel, Existing::Keep)
 }
 
-fn send_and(fake: &Fake, dir: &Path, cancel: bool, erase: bool) -> Sent {
+fn send_and(fake: &Fake, dir: &Path, cancel: bool, existing: Existing) -> Sent {
     let mut told = Vec::new();
     let what = Move {
         dir,
         kind: "Paper",
         version: "1.21.4",
         now: 1_735_000_000,
-        erase,
+        existing,
     };
     let result = Panel::at(&fake.base, KEY)
         .unwrap()
@@ -337,10 +337,12 @@ fn what_it_had_is_deleted_only_when_asked() {
     assert!(there.on);
     // Not before the new one is in its place.
     fake.fail_unpacking.store(true, Ordering::SeqCst);
-    assert!(send_and(&fake, here.path(), false, true).0.is_err());
+    assert!(send_and(&fake, here.path(), false, Existing::Erase)
+        .0
+        .is_err());
     untouched(&fake);
     fake.fail_unpacking.store(false, Ordering::SeqCst);
-    let (moved, _) = send_and(&fake, here.path(), false, true);
+    let (moved, _) = send_and(&fake, here.path(), false, Existing::Erase);
     assert_eq!(moved.unwrap().kept, None);
     assert_eq!(read(&fake.root, "world/level.dat"), "my world");
     let aside: Vec<_> = std::fs::read_dir(&fake.root)
@@ -350,6 +352,27 @@ fn what_it_had_is_deleted_only_when_asked() {
         .collect();
     // What an earlier move put aside is not part of it.
     assert_eq!(aside, ["before-fogat-1"]);
+}
+
+#[test]
+fn replacing_changes_the_same_names_and_whole_worlds() {
+    let (_keep, fake) = fake(0);
+    let here = both(&fake);
+    let there = &fake.root;
+    put(there, "world/region/r.9.9.mca", "their land");
+    put(there, "plugins/Other/config.yml", "theirs");
+    put(there, "server.properties", "motd=Theirs");
+    put(there, "notes.txt", "stays");
+    let (moved, _) = send_and(&fake, here.path(), false, Existing::Replace);
+    assert_eq!(moved.unwrap().kept, None);
+    assert_eq!(read(there, "world/level.dat"), "my world");
+    assert!(!there.join("world/region/r.9.9.mca").exists());
+    assert!(read(there, "server.properties").contains("motd=Hello"));
+    assert_eq!(read(there, "plugins/Other/config.yml"), "theirs");
+    assert_eq!(read(there, "notes.txt"), "stays");
+    assert_eq!(read(there, "eula.txt"), "eula=true");
+    assert!(read(there, "plugins/Geyser-Spigot/config.yml").contains("port: 25570"));
+    assert!(!there.join("fogat-upload").exists());
 }
 
 #[test]

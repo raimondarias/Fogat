@@ -1044,13 +1044,15 @@ export function hostingContents(target: string): Promise<HostingContents> {
   return invoke('hosting_contents', { target });
 }
 
+export type ExistingFiles = 'keep' | 'replace' | 'erase';
+
 /** `kept` is the folder there with what it had, unless it was deleted. */
 export function hostingMove(
   serverId: number,
   target: string,
-  erase: boolean,
+  existing: ExistingFiles,
 ): Promise<{ server: HostedServer; kept: string | null }> {
-  return invoke('hosting_move', { serverId, target, erase });
+  return invoke('hosting_move', { serverId, target, existing });
 }
 
 /** Stops the server if it is on, repairs it and starts it. */

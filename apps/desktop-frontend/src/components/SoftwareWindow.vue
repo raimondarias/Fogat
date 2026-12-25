@@ -205,13 +205,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.is-danger:has(:checked) {
-  border-color: var(--color-red);
-  background: color-mix(in srgb, var(--color-red) 12%, transparent);
-}
-.is-danger:has(:checked) .choice-mark {
-  border-color: var(--color-red);
-}
 .step {
   display: flex;
   align-items: center;

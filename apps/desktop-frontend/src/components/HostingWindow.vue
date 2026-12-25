@@ -60,7 +60,10 @@ async function disconnect() {
 /** Second step: what that server has and what to do with it. */
 const there = ref<api.HostingContents | null>(null);
 const opening = ref(false);
-const old = ref<'keep' | 'erase'>('keep');
+const old = ref<api.ExistingFiles>('keep');
+const CHOICES = ['keep', 'replace', 'erase'] as const;
+/** An empty server has nothing to decide about. */
+const choice = computed(() => (there.value?.names.length ? old.value : 'keep'));
 const SHOWN = 6;
 const names = computed(() => {
   const all = there.value?.names ?? [];
@@ -85,18 +88,18 @@ async function next() {
 async function start() {
   if (!target.value || !there.value) return;
   const goal = target.value;
-  const erase = there.value.names.length > 0 && old.value === 'erase';
-  if (erase) {
+  const existing = choice.value;
+  if (existing !== 'keep') {
     const { confirmed } = await confirm({
-      title: t('hosting.eraseTitle', { name: goal.name }),
-      text: t('hosting.eraseText'),
-      confirmLabel: t('hosting.eraseMove'),
+      title: t(`hosting.${existing}Title`, { name: goal.name }),
+      text: t(`hosting.${existing}Text`),
+      confirmLabel: t(`hosting.${existing}Move`),
       danger: true,
     });
     if (!confirmed) return;
   }
   there.value = null;
-  void moveToXeroHost(props.server.id, goal, erase);
+  void moveToXeroHost(props.server.id, goal, existing);
 }
 
 const size = (mb: number) => (mb ? formatSize(mb * 1024 * 1024) : t('hosting.unlimited'));
@@ -134,12 +137,12 @@ const size = (mb: number) => (mb ? formatSize(mb * 1024 * 1024) : t('hosting.unl
         <fieldset v-if="there.names.length" class="m-0 mt-5 min-w-0 border-0 p-0">
           <legend class="p-0 text-base font-semibold text-contrast">{{ t('hosting.hasFiles') }}</legend>
           <p class="m-0 mt-1 break-words text-secondary">{{ names }}<template v-if="there.size"> · {{ formatSize(there.size) }}</template></p>
-          <label v-for="what in ['keep', 'erase'] as const" :key="what" class="choice mt-2.5 block">
+          <label v-for="what in CHOICES" :key="what" class="choice mt-2.5 block" :class="what === 'erase' ? 'is-danger' : ''">
             <input v-model="old" type="radio" :name="`${id}-old`" :value="what" class="sr-only" />
             <span class="flex items-center gap-3">
               <span class="choice-mark shrink-0" aria-hidden="true" />
               <span class="min-w-0 flex-1">
-                <span class="block font-semibold text-contrast">{{ t(`hosting.${what}`) }}</span>
+                <span class="block font-semibold" :class="what !== 'erase' || old === 'erase' ? 'text-contrast' : 'text-red'">{{ t(`hosting.${what}`) }}</span>
                 <span class="block text-sm text-secondary">{{ t(`hosting.${what}.text`) }}</span>
               </span>
             </span>
@@ -148,8 +151,8 @@ const size = (mb: number) => (mb ? formatSize(mb * 1024 * 1024) : t('hosting.unl
         <p v-else class="m-0 mt-4 text-secondary">{{ t('hosting.isEmpty') }}</p>
         <div class="mt-5 flex flex-wrap justify-end gap-2.5">
           <Button @click="there = null">{{ t('hosting.back') }}</Button>
-          <Button type="colored" :color="old === 'erase' && there.names.length ? 'red' : undefined" @click="start">
-            {{ t(old === 'erase' && there.names.length ? 'hosting.eraseMove' : 'hosting.move') }}
+          <Button type="colored" :color="choice === 'erase' ? 'red' : 'brand'" @click="start">
+            {{ t(choice === 'keep' ? 'hosting.move' : `hosting.${choice}Move`) }}
           </Button>
         </div>
       </template>

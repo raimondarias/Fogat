@@ -373,5 +373,6 @@
   "Could not pack the server: {}": "Não foi possível empacotar o servidor: {}",
   "Only Java servers can be moved to XeroHost for now.": "Por enquanto só é possível mover servidores Java para a XeroHost.",
   "Connect your XeroHost account first.": "Conecte primeiro sua conta da XeroHost.",
-  "Saving the world…": "Salvando o mundo…"
+  "Saving the world…": "Salvando o mundo…",
+  "{} Some files were already replaced: upload it again to finish. If it had a world with the same name, it is in its folder {}.": "{} Alguns arquivos já foram substituídos: envie de novo para terminar. Se havia um mundo com o mesmo nome, ele está na pasta {}."
 }

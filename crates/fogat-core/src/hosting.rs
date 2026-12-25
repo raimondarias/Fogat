@@ -9,7 +9,7 @@ use crate::mcjars::ProgressCallback;
 use crate::{backups, content, geyser, message_text, properties, CoreError};
 use reqwest::blocking::{multipart, Client, RequestBuilder, Response};
 use reqwest::Method;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -73,14 +73,26 @@ pub struct Moved {
     pub kept: Option<String>,
 }
 
+/// What to do with the files the hosting has.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Existing {
+    /// All of them to a folder.
+    Keep,
+    /// The ones with the same name give way and the others stay. Worlds are
+    /// replaced whole: two of them mixed would be a broken one.
+    Replace,
+    /// All of them, once the new are in their place.
+    Erase,
+}
+
 /// What is sent.
 pub struct Move<'a> {
     pub dir: &'a Path,
     pub kind: &'a str,
     pub version: &'a str,
     pub now: i64,
-    /// Whether to delete what the hosting had, once the new is in its place.
-    pub erase: bool,
+    pub existing: Existing,
 }
 
 pub struct Panel {
@@ -232,25 +244,39 @@ impl Panel {
             &path_of(id, "/files/create-folder")?,
             json!({ "root": "/", "name": ARRIVING }),
         )?;
-        let arrived = self.send_files(id, &server, what.dir, &files, cancel, progress);
-        if let Err(err) = arrived {
-            // Until here, the hosting still has what it had.
-            let _ = self.remove(id, &[ARRIVING.into()]);
-            return Err(err);
-        }
+        let replace = what.existing == Existing::Replace;
+        let sent = self.send_files(id, &server, what.dir, &files, !replace, cancel, progress);
+        let packed = match sent {
+            Ok(packed) => packed,
+            Err(err) => {
+                // Until here, the hosting still has what it had.
+                let _ = self.remove(id, &[ARRIVING.into()]);
+                return Err(err);
+            }
+        };
 
         progress("Putting everything in its place…".into());
         let kept = format!("{BEFORE}{}", backups::stamp_of(what.now));
-        let had = self
-            .take_place(id, &kept, &fork, &build, progress)
+        let had = if replace {
+            self.replace(id, what.dir, &kept, &fork, &build, &packed, progress)
+                .map_err(|err| {
+                    CoreError::message(format!(
+                        "{err} Some files were already replaced: upload it again to finish. If it had a world with the same name, it is in its folder {kept}."
+                    ))
+                })?
+        } else {
+            self.take_place(id, &kept, &fork, &build, progress)
             .map_err(|err| {
                 CoreError::message(format!(
                     "{err} What the hosting had is in its folder {kept}, and your files in {ARRIVING}."
                 ))
-            })?;
+            })?
+        };
         // Last of all: until here it was the way back. If it cannot be deleted,
         // it stays and the person is told where.
-        let erased = had && what.erase && self.remove(id, std::slice::from_ref(&kept)).is_ok();
+        let erased = had
+            && what.existing != Existing::Keep
+            && self.remove(id, std::slice::from_ref(&kept)).is_ok();
         progress("Starting it on XeroHost…".into());
         self.post(&path_of(id, "/power")?, json!({ "signal": "start" }))?;
         Ok(Moved {
@@ -269,13 +295,7 @@ impl Panel {
         progress: ProgressCallback<'_>,
     ) -> Result<bool, CoreError> {
         let old = self.old_names(id)?;
-        if !old.is_empty() {
-            self.post(
-                &path_of(id, "/files/create-folder")?,
-                json!({ "root": "/", "name": kept }),
-            )?;
-            self.rename(id, &old, |n| (n.to_string(), format!("{kept}/{n}")))?;
-        }
+        self.set_aside(id, &old, kept)?;
         progress("Installing the same software on XeroHost…".into());
         self.install(id, fork, build)?;
         let mine = self.names(id, &format!("/{ARRIVING}"))?;
@@ -289,6 +309,45 @@ impl Panel {
         self.rename(id, &mine, |n| (format!("{ARRIVING}/{n}"), n.to_string()))?;
         self.remove(id, &[ARRIVING.into()])?;
         Ok(!old.is_empty())
+    }
+
+    /// Over what the hosting has. Returns whether a world of it is in `kept`.
+    #[allow(clippy::too_many_arguments)]
+    fn replace(
+        &self,
+        id: &str,
+        dir: &Path,
+        kept: &str,
+        fork: &str,
+        build: &Build,
+        packed: &[String],
+        progress: ProgressCallback<'_>,
+    ) -> Result<bool, CoreError> {
+        let mut worlds = self.old_names(id)?;
+        worlds.retain(|name| dir.join(name).join("level.dat").is_file());
+        self.set_aside(id, &worlds, kept)?;
+        progress("Installing the same software on XeroHost…".into());
+        self.install(id, fork, build)?;
+        progress("Putting everything in its place…".into());
+        for name in packed {
+            self.post(
+                &path_of(id, "/files/decompress")?,
+                json!({ "root": "/", "file": format!("{ARRIVING}/{name}") }),
+            )?;
+        }
+        self.remove(id, &[ARRIVING.into()])?;
+        Ok(!worlds.is_empty())
+    }
+
+    fn set_aside(&self, id: &str, names: &[String], kept: &str) -> Result<(), CoreError> {
+        if names.is_empty() {
+            return Ok(());
+        }
+        self.post(
+            &path_of(id, "/files/create-folder")?,
+            json!({ "root": "/", "name": kept }),
+        )?;
+        self.rename(id, names, |n| (n.to_string(), format!("{kept}/{n}")))
     }
 
     fn names(&self, id: &str, folder: &str) -> Result<Vec<String>, CoreError> {
@@ -480,18 +539,22 @@ impl Panel {
         }
     }
 
+    /// Returns the names of the packages, which stay there if not unpacked.
+    #[allow(clippy::too_many_arguments)]
     fn send_files(
         &self,
         id: &str,
         server: &HostedServer,
         dir: &Path,
         files: &[Sent],
+        unpack: bool,
         cancel: &Arc<AtomicBool>,
         progress: ProgressCallback<'_>,
-    ) -> Result<(), CoreError> {
+    ) -> Result<Vec<String>, CoreError> {
         let staging = content::Staging::new(dir)?;
         let total: u64 = files.iter().map(|f| f.size).sum::<u64>().max(1);
         let mut done = 0;
+        let mut packed = Vec::new();
         for (number, part) in parts(files).into_iter().enumerate() {
             stop_if(cancel)?;
             let size: u64 = part.iter().map(|f| f.size).sum();
@@ -503,15 +566,18 @@ impl Panel {
                 progress(format!("Uploading to XeroHost… {}%", now * 100 / total));
             })?;
             stop_if(cancel)?;
-            self.post(
-                &path_of(id, "/files/decompress")?,
-                json!({ "root": format!("/{ARRIVING}"), "file": name }),
-            )?;
-            self.remove(id, &[format!("{ARRIVING}/{name}")])?;
+            if unpack {
+                self.post(
+                    &path_of(id, "/files/decompress")?,
+                    json!({ "root": format!("/{ARRIVING}"), "file": name }),
+                )?;
+                self.remove(id, &[format!("{ARRIVING}/{name}")])?;
+            }
             let _ = std::fs::remove_file(&path);
             done += size;
+            packed.push(name);
         }
-        Ok(())
+        Ok(packed)
     }
 
     fn upload(
