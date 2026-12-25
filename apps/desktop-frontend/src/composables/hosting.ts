@@ -11,16 +11,19 @@ export interface Moving {
   target: api.HostedServer;
   state: 'moving' | 'done' | 'failed';
   error: string;
+  /** Folder there with what it had. */
+  kept: string | null;
 }
 export const moves = ref<Record<number, Moving | undefined>>({});
 
-export async function moveToXeroHost(serverId: number, target: api.HostedServer): Promise<void> {
-  const move: Moving = { target, state: 'moving', error: '' };
+export async function moveToXeroHost(serverId: number, target: api.HostedServer, erase: boolean): Promise<void> {
+  const move: Moving = { target, state: 'moving', error: '', kept: null };
   moves.value[serverId] = move;
   const title = t('hosting.uploading', { name: target.name });
   await runTask({ serverId, title, done: () => t('hosting.done') }, async () => {
     try {
-      moves.value[serverId] = { ...move, target: await api.hostingMove(serverId, target.id), state: 'done' };
+      const { server, kept } = await api.hostingMove(serverId, target.id, erase);
+      moves.value[serverId] = { ...move, target: server, kept, state: 'done' };
     } catch (error) {
       moves.value[serverId] = { ...move, state: 'failed', error: api.errorMessage(error) };
       throw error;

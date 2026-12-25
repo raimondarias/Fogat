@@ -2,7 +2,7 @@
 //! secure storage of the system.
 
 use super::*;
-use fogat_core::hosting::{HostedServer, Move, Panel};
+use fogat_core::hosting::{Contents, HostedServer, Move, Moved, Panel};
 use fogat_tunnel::{KeyStore, SystemKeyStore};
 
 const KEY: SystemKeyStore = SystemKeyStore("xerohost-panel");
@@ -77,6 +77,16 @@ pub async fn hosting_disconnect(app: AppHandle) -> Result<(), String> {
     blocking(app, |_| KEY.clear().map_err(report)).await
 }
 
+/// What the chosen server has, before deciding what to do with it.
+#[tauri::command]
+pub async fn hosting_contents(app: AppHandle, target: String) -> Result<Contents, String> {
+    blocking(app, move |_| {
+        let panel = panel()?.ok_or("Connect your XeroHost account first.")?;
+        panel.contents(&target).map_err(report)
+    })
+    .await
+}
+
 #[tauri::command]
 pub fn hosting_cancel(server_id: i64) {
     cancel(Some(server_id));
@@ -88,7 +98,8 @@ pub async fn hosting_move(
     app: AppHandle,
     server_id: i64,
     target: String,
-) -> Result<HostedServer, String> {
+    erase: bool,
+) -> Result<Moved, String> {
     let state = app.state::<AppState>();
     let _guard = reserve(&state, server_id)?;
     let (_upload, cancel) = Upload::begin(server_id);
@@ -113,6 +124,7 @@ pub async fn hosting_move(
             kind: &record.kind,
             version: &record.version,
             now: backups::epoch_now(),
+            erase,
         };
         panel
             .receive(&target, &what, &cancel, &mut progress)

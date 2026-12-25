@@ -1,6 +1,6 @@
 //! Moving a server to a panel that is only a folder and a few answers.
 
-use fogat_core::hosting::{Move, Panel};
+use fogat_core::hosting::{Move, Moved, Panel};
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -260,13 +260,20 @@ fn both(fake: &Fake) -> tempfile::TempDir {
     here
 }
 
-fn send(fake: &Fake, dir: &Path, cancel: bool) -> (Result<String, String>, Vec<String>) {
+type Sent = (Result<Moved, String>, Vec<String>);
+
+fn send(fake: &Fake, dir: &Path, cancel: bool) -> Sent {
+    send_and(fake, dir, cancel, false)
+}
+
+fn send_and(fake: &Fake, dir: &Path, cancel: bool, erase: bool) -> Sent {
     let mut told = Vec::new();
     let what = Move {
         dir,
         kind: "Paper",
         version: "1.21.4",
         now: 1_735_000_000,
+        erase,
     };
     let result = Panel::at(&fake.base, KEY)
         .unwrap()
@@ -276,7 +283,6 @@ fn send(fake: &Fake, dir: &Path, cancel: bool) -> (Result<String, String>, Vec<S
             &Arc::new(AtomicBool::new(cancel)),
             &mut |m| told.push(m),
         )
-        .map(|s| s.address)
         .map_err(|e| e.to_string());
     (result, told)
 }
@@ -291,8 +297,9 @@ fn untouched(fake: &Fake) {
 fn the_server_moves_and_nothing_is_lost() {
     let (_keep, fake) = fake(0);
     let here = both(&fake);
-    let (address, told) = send(&fake, here.path(), false);
-    assert_eq!(address.unwrap(), "play.example.com:25570");
+    let (moved, told) = send(&fake, here.path(), false);
+    let moved = moved.unwrap();
+    assert_eq!(moved.server.address, "play.example.com:25570");
     let there = &fake.root;
     assert_eq!(read(there, "world/level.dat"), "my world");
     assert_eq!(read(there, "server.jar"), "new");
@@ -305,11 +312,7 @@ fn the_server_moves_and_nothing_is_lost() {
     for left in ["fogat-upload", "logs", "backups", "world/session.lock"] {
         assert!(!there.join(left).exists(), "{left}");
     }
-    let kept = std::fs::read_dir(there)
-        .unwrap()
-        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
-        .find(|n| n.starts_with("before-fogat-") && n != "before-fogat-1")
-        .unwrap();
+    let kept = moved.kept.unwrap();
     assert_eq!(
         read(there, &format!("{kept}/world/level.dat")),
         "their world"
@@ -322,6 +325,31 @@ fn the_server_moves_and_nothing_is_lost() {
     assert_eq!(read(here.path(), "server.jar"), "old jar");
     assert!(read(here.path(), "server.properties").contains("server-port=25565"));
     assert!(!here.path().join(".fogat").exists());
+}
+
+#[test]
+fn what_it_had_is_deleted_only_when_asked() {
+    let (_keep, fake) = fake(0);
+    let here = both(&fake);
+    let panel = Panel::at(&fake.base, KEY).unwrap();
+    let there = panel.contents("abc123").unwrap();
+    assert_eq!(there.names, ["server.jar", "world"]);
+    assert!(there.on);
+    // Not before the new one is in its place.
+    fake.fail_unpacking.store(true, Ordering::SeqCst);
+    assert!(send_and(&fake, here.path(), false, true).0.is_err());
+    untouched(&fake);
+    fake.fail_unpacking.store(false, Ordering::SeqCst);
+    let (moved, _) = send_and(&fake, here.path(), false, true);
+    assert_eq!(moved.unwrap().kept, None);
+    assert_eq!(read(&fake.root, "world/level.dat"), "my world");
+    let aside: Vec<_> = std::fs::read_dir(&fake.root)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .filter(|n| n.starts_with("before-fogat-"))
+        .collect();
+    // What an earlier move put aside is not part of it.
+    assert_eq!(aside, ["before-fogat-1"]);
 }
 
 #[test]

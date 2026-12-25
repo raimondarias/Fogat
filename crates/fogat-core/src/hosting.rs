@@ -56,12 +56,31 @@ pub struct HostedServer {
     port: u16,
 }
 
+/// What a server there has now, before deciding what to do with it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Contents {
+    pub names: Vec<String>,
+    pub size: u64,
+    pub on: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Moved {
+    pub server: HostedServer,
+    /// The folder there with what it had, unless it was deleted.
+    pub kept: Option<String>,
+}
+
 /// What is sent.
 pub struct Move<'a> {
     pub dir: &'a Path,
     pub kind: &'a str,
     pub version: &'a str,
     pub now: i64,
+    /// Whether to delete what the hosting had, once the new is in its place.
+    pub erase: bool,
 }
 
 pub struct Panel {
@@ -170,6 +189,26 @@ impl Panel {
         })
     }
 
+    pub fn contents(&self, id: &str) -> Result<Contents, CoreError> {
+        let mut names = self.old_names(id)?;
+        names.sort_by_key(|name| name.to_lowercase());
+        let answer = self.get(&path_of(id, "/resources")?)?;
+        let now = inside(&answer);
+        Ok(Contents {
+            names,
+            size: now["resources"]["disk_bytes"].as_u64().unwrap_or_default(),
+            on: now["current_state"].as_str() != Some("offline"),
+        })
+    }
+
+    /// What is at its root, without what Fogat put aside or is uploading.
+    fn old_names(&self, id: &str) -> Result<Vec<String>, CoreError> {
+        let ours = |n: &String| n == ARRIVING || n == ".trash" || n.starts_with(BEFORE);
+        let mut names = self.names(id, "/")?;
+        names.retain(|name| !ours(name));
+        Ok(names)
+    }
+
     /// Copies the whole server there and turns it on. Returns where to join.
     pub fn receive(
         &self,
@@ -177,7 +216,7 @@ impl Panel {
         what: &Move<'_>,
         cancel: &Arc<AtomicBool>,
         progress: ProgressCallback<'_>,
-    ) -> Result<HostedServer, CoreError> {
+    ) -> Result<Moved, CoreError> {
         let server = self.server(id)?;
         let fork = what.kind.to_ascii_lowercase();
         progress("Looking at the server on XeroHost…".into());
@@ -202,17 +241,25 @@ impl Panel {
 
         progress("Putting everything in its place…".into());
         let kept = format!("{BEFORE}{}", backups::stamp_of(what.now));
-        self.take_place(id, &kept, &fork, &build, progress)
+        let had = self
+            .take_place(id, &kept, &fork, &build, progress)
             .map_err(|err| {
                 CoreError::message(format!(
                     "{err} What the hosting had is in its folder {kept}, and your files in {ARRIVING}."
                 ))
             })?;
+        // Last of all: until here it was the way back. If it cannot be deleted,
+        // it stays and the person is told where.
+        let erased = had && what.erase && self.remove(id, std::slice::from_ref(&kept)).is_ok();
         progress("Starting it on XeroHost…".into());
         self.post(&path_of(id, "/power")?, json!({ "signal": "start" }))?;
-        Ok(server)
+        Ok(Moved {
+            server,
+            kept: (had && !erased).then_some(kept),
+        })
     }
 
+    /// Returns whether the hosting had something, now in `kept`.
     fn take_place(
         &self,
         id: &str,
@@ -220,12 +267,8 @@ impl Panel {
         fork: &str,
         build: &Build,
         progress: ProgressCallback<'_>,
-    ) -> Result<(), CoreError> {
-        let old: Vec<String> = self
-            .names(id, "/")?
-            .into_iter()
-            .filter(|n| n != ARRIVING && n != ".trash" && !n.starts_with(BEFORE))
-            .collect();
+    ) -> Result<bool, CoreError> {
+        let old = self.old_names(id)?;
         if !old.is_empty() {
             self.post(
                 &path_of(id, "/files/create-folder")?,
@@ -244,7 +287,8 @@ impl Panel {
             .collect();
         self.remove(id, &made)?;
         self.rename(id, &mine, |n| (format!("{ARRIVING}/{n}"), n.to_string()))?;
-        self.remove(id, &[ARRIVING.into()])
+        self.remove(id, &[ARRIVING.into()])?;
+        Ok(!old.is_empty())
     }
 
     fn names(&self, id: &str, folder: &str) -> Result<Vec<String>, CoreError> {

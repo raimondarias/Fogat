@@ -1385,7 +1385,6 @@
   "hosting.plans": "Voir les offres",
   "hosting.unlimited": "sans limite",
   "hosting.specs": "Mémoire : {memory} · Disque : {disk}",
-  "hosting.safe": "Ce que ce serveur contient déjà n’est pas supprimé : c’est mis de côté dans un dossier daté.",
   "hosting.move": "Envoyer le serveur",
   "hosting.confirmTitle": "L’envoyer sur « {name} » ?",
   "hosting.confirmText": "Les deux serveurs sont éteints pendant ce temps et les joueurs sont déconnectés. Celui de XeroHost démarre à la fin avec votre monde, vos mods et vos réglages.",
@@ -1394,5 +1393,19 @@
   "hosting.done": "Il est sur XeroHost",
   "hosting.doneText": "Il démarre. Vos amis le rejoignent avec cette adresse :",
   "hosting.doneLocal": "Celui de votre PC est toujours ici, éteint. Ce sont désormais deux mondes distincts : ce qui se passe dans l’un n’arrive pas dans l’autre.",
-  "hosting.panel": "Ouvrir le panneau"
+  "hosting.panel": "Ouvrir le panneau",
+  "hosting.next": "Continuer",
+  "hosting.back": "Retour",
+  "hosting.isOn": "Ce serveur est allumé en ce moment. Il sera arrêté.",
+  "hosting.hasFiles": "Ce serveur contient déjà des fichiers. Qu’en faire ?",
+  "hosting.isEmpty": "Ce serveur est vide.",
+  "hosting.more": "et {count} de plus",
+  "hosting.keep": "Les garder dans un dossier",
+  "hosting.keep.text": "Vous pourrez les récupérer depuis le panneau. Ils occupent de la place sur son disque.",
+  "hosting.erase": "Les supprimer",
+  "hosting.erase.text": "Ils sont supprimés à la fin, une fois les nouveaux en place. Ils sont irrécupérables.",
+  "hosting.eraseTitle": "Supprimer le contenu de « {name} » ?",
+  "hosting.eraseText": "Son monde et tous ses fichiers sont supprimés définitivement et votre serveur prend leur place.",
+  "hosting.eraseMove": "Supprimer et envoyer",
+  "hosting.kept": "Ce qu’il avait avant est dans son dossier {folder}."
 }

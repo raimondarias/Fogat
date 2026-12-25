@@ -1385,7 +1385,6 @@
   "hosting.plans": "Ver planes",
   "hosting.unlimited": "sin límite",
   "hosting.specs": "Memoria: {memory} · Disco: {disk}",
-  "hosting.safe": "Lo que ya tenga ese servidor no se borra: se aparta en una carpeta con la fecha.",
   "hosting.move": "Subir servidor",
   "hosting.confirmTitle": "¿Subirlo a «{name}»?",
   "hosting.confirmText": "Se apagan los dos servidores mientras dura, y quien esté jugando sale. El de XeroHost arranca al terminar con tu mundo, tus mods y tu configuración.",
@@ -1394,5 +1393,19 @@
   "hosting.done": "Ya está en XeroHost",
   "hosting.doneText": "Está arrancando. Tus amigos entran con esta dirección:",
   "hosting.doneLocal": "El de tu PC sigue aquí, apagado. Desde ahora son dos mundos distintos: lo que pase en uno no llega al otro.",
-  "hosting.panel": "Abrir el panel"
+  "hosting.panel": "Abrir el panel",
+  "hosting.next": "Continuar",
+  "hosting.back": "Volver",
+  "hosting.isOn": "Ese servidor está encendido ahora. Se apagará.",
+  "hosting.hasFiles": "Ese servidor ya tiene archivos. ¿Qué hago con ellos?",
+  "hosting.isEmpty": "Ese servidor está vacío.",
+  "hosting.more": "y {count} más",
+  "hosting.keep": "Guardarlos en una carpeta",
+  "hosting.keep.text": "Podrás recuperarlos desde el panel. Ocupan espacio en su disco.",
+  "hosting.erase": "Borrarlos",
+  "hosting.erase.text": "Se borran al final, cuando lo nuevo ya está en su sitio. No se pueden recuperar.",
+  "hosting.eraseTitle": "¿Borrar lo que hay en «{name}»?",
+  "hosting.eraseText": "Su mundo y todos sus archivos se borran para siempre y tu servidor ocupa su lugar.",
+  "hosting.eraseMove": "Borrar y subir",
+  "hosting.kept": "Lo que tenía antes está en su carpeta {folder}."
 }

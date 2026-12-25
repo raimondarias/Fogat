@@ -2842,6 +2842,7 @@ fn main() {
             hosting::hosting_servers,
             hosting::hosting_connect,
             hosting::hosting_disconnect,
+            hosting::hosting_contents,
             hosting::hosting_cancel,
             hosting::hosting_move,
             repairs::find_repairs,

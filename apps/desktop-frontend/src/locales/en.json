@@ -1385,7 +1385,6 @@
   "hosting.plans": "See plans",
   "hosting.unlimited": "no limit",
   "hosting.specs": "Memory: {memory} · Disk: {disk}",
-  "hosting.safe": "What that server already has is not deleted: it is set aside in a folder with the date.",
   "hosting.move": "Upload server",
   "hosting.confirmTitle": "Upload it to “{name}”?",
   "hosting.confirmText": "Both servers are off meanwhile, and whoever is playing is disconnected. The one on XeroHost starts at the end with your world, mods and settings.",
@@ -1394,5 +1393,19 @@
   "hosting.done": "It is on XeroHost",
   "hosting.doneText": "It is starting. Your friends join with this address:",
   "hosting.doneLocal": "The one on your PC is still here, off. From now on they are two separate worlds: what happens in one does not reach the other.",
-  "hosting.panel": "Open the panel"
+  "hosting.panel": "Open the panel",
+  "hosting.next": "Continue",
+  "hosting.back": "Back",
+  "hosting.isOn": "That server is on now. It will be stopped.",
+  "hosting.hasFiles": "That server already has files. What should happen to them?",
+  "hosting.isEmpty": "That server is empty.",
+  "hosting.more": "and {count} more",
+  "hosting.keep": "Keep them in a folder",
+  "hosting.keep.text": "You can get them back from the panel. They take up space on its disk.",
+  "hosting.erase": "Delete them",
+  "hosting.erase.text": "They are deleted at the end, once the new ones are in place. They cannot be recovered.",
+  "hosting.eraseTitle": "Delete what “{name}” has?",
+  "hosting.eraseText": "Its world and all its files are deleted forever and your server takes their place.",
+  "hosting.eraseMove": "Delete and upload",
+  "hosting.kept": "What it had before is in its folder {folder}."
 }

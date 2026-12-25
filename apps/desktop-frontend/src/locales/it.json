@@ -1385,7 +1385,6 @@
   "hosting.plans": "Vedi i piani",
   "hosting.unlimited": "senza limite",
   "hosting.specs": "Memoria: {memory} · Disco: {disk}",
-  "hosting.safe": "Quello che quel server ha già non viene eliminato: finisce in una cartella con la data.",
   "hosting.move": "Carica il server",
   "hosting.confirmTitle": "Caricarlo su “{name}”?",
   "hosting.confirmText": "Nel frattempo i due server sono spenti e chi sta giocando viene disconnesso. Quello su XeroHost si avvia alla fine con il tuo mondo, le mod e le impostazioni.",
@@ -1394,5 +1393,19 @@
   "hosting.done": "È su XeroHost",
   "hosting.doneText": "Si sta avviando. I tuoi amici entrano con questo indirizzo:",
   "hosting.doneLocal": "Quello sul tuo PC è ancora qui, spento. Da ora sono due mondi distinti: ciò che succede in uno non arriva all’altro.",
-  "hosting.panel": "Apri il pannello"
+  "hosting.panel": "Apri il pannello",
+  "hosting.next": "Continua",
+  "hosting.back": "Indietro",
+  "hosting.isOn": "Quel server è acceso ora. Verrà spento.",
+  "hosting.hasFiles": "Quel server ha già dei file. Cosa ne faccio?",
+  "hosting.isEmpty": "Quel server è vuoto.",
+  "hosting.more": "e altri {count}",
+  "hosting.keep": "Conservarli in una cartella",
+  "hosting.keep.text": "Potrai recuperarli dal pannello. Occupano spazio sul disco.",
+  "hosting.erase": "Eliminarli",
+  "hosting.erase.text": "Vengono eliminati alla fine, quando i nuovi sono al loro posto. Non si possono recuperare.",
+  "hosting.eraseTitle": "Eliminare il contenuto di “{name}”?",
+  "hosting.eraseText": "Il suo mondo e tutti i suoi file vengono eliminati per sempre e il tuo server prende il loro posto.",
+  "hosting.eraseMove": "Elimina e carica",
+  "hosting.kept": "Quello che aveva prima è nella cartella {folder}."
 }

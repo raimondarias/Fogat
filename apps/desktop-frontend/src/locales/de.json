@@ -1385,7 +1385,6 @@
   "hosting.plans": "Angebote ansehen",
   "hosting.unlimited": "unbegrenzt",
   "hosting.specs": "Arbeitsspeicher: {memory} · Speicherplatz: {disk}",
-  "hosting.safe": "Was dieser Server schon hat, wird nicht gelöscht: Es kommt in einen Ordner mit dem Datum.",
   "hosting.move": "Server hochladen",
   "hosting.confirmTitle": "Auf „{name}“ hochladen?",
   "hosting.confirmText": "Beide Server sind währenddessen aus, und wer spielt, wird getrennt. Der auf XeroHost startet am Ende mit deiner Welt, deinen Mods und Einstellungen.",
@@ -1394,5 +1393,19 @@
   "hosting.done": "Er ist jetzt auf XeroHost",
   "hosting.doneText": "Er startet. Deine Freunde treten mit dieser Adresse bei:",
   "hosting.doneLocal": "Der auf deinem PC ist noch hier, ausgeschaltet. Ab jetzt sind es zwei getrennte Welten: Was in einer passiert, kommt nicht in die andere.",
-  "hosting.panel": "Panel öffnen"
+  "hosting.panel": "Panel öffnen",
+  "hosting.next": "Weiter",
+  "hosting.back": "Zurück",
+  "hosting.isOn": "Dieser Server läuft gerade. Er wird gestoppt.",
+  "hosting.hasFiles": "Dieser Server hat schon Dateien. Was soll damit passieren?",
+  "hosting.isEmpty": "Dieser Server ist leer.",
+  "hosting.more": "und {count} weitere",
+  "hosting.keep": "In einem Ordner aufbewahren",
+  "hosting.keep.text": "Du kannst sie über das Panel zurückholen. Sie belegen dort Speicherplatz.",
+  "hosting.erase": "Löschen",
+  "hosting.erase.text": "Sie werden am Ende gelöscht, wenn die neuen an ihrem Platz sind. Sie sind nicht wiederherstellbar.",
+  "hosting.eraseTitle": "Inhalt von „{name}“ löschen?",
+  "hosting.eraseText": "Seine Welt und alle Dateien werden endgültig gelöscht, und dein Server tritt an ihre Stelle.",
+  "hosting.eraseMove": "Löschen und hochladen",
+  "hosting.kept": "Was er vorher hatte, liegt in seinem Ordner {folder}."
 }

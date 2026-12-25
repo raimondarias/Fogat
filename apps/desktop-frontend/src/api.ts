@@ -1034,8 +1034,23 @@ export function hostingCancel(serverId: number): Promise<void> {
   return invoke('hosting_cancel', { serverId });
 }
 
-export function hostingMove(serverId: number, target: string): Promise<HostedServer> {
-  return invoke('hosting_move', { serverId, target });
+export interface HostingContents {
+  names: string[];
+  size: number;
+  on: boolean;
+}
+
+export function hostingContents(target: string): Promise<HostingContents> {
+  return invoke('hosting_contents', { target });
+}
+
+/** `kept` is the folder there with what it had, unless it was deleted. */
+export function hostingMove(
+  serverId: number,
+  target: string,
+  erase: boolean,
+): Promise<{ server: HostedServer; kept: string | null }> {
+  return invoke('hosting_move', { serverId, target, erase });
 }
 
 /** Stops the server if it is on, repairs it and starts it. */

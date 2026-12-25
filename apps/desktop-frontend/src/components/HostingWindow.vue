@@ -57,15 +57,46 @@ async function disconnect() {
   show(null);
 }
 
-async function start() {
+/** Second step: what that server has and what to do with it. */
+const there = ref<api.HostingContents | null>(null);
+const opening = ref(false);
+const old = ref<'keep' | 'erase'>('keep');
+const SHOWN = 6;
+const names = computed(() => {
+  const all = there.value?.names ?? [];
+  const more = all.length - SHOWN;
+  return all.slice(0, SHOWN).join(', ') + (more > 0 ? ` ${t('hosting.more', { count: more })}` : '');
+});
+
+async function next() {
   if (!target.value) return;
-  const there = target.value;
-  const { confirmed } = await confirm({
-    title: t('hosting.confirmTitle', { name: there.name }),
-    text: t('hosting.confirmText'),
-    confirmLabel: t('hosting.move'),
-  });
-  if (confirmed) void moveToXeroHost(props.server.id, there);
+  opening.value = true;
+  error.value = '';
+  try {
+    there.value = await api.hostingContents(target.value.id);
+    old.value = 'keep';
+  } catch (e) {
+    error.value = api.errorMessage(e);
+  } finally {
+    opening.value = false;
+  }
+}
+
+async function start() {
+  if (!target.value || !there.value) return;
+  const goal = target.value;
+  const erase = there.value.names.length > 0 && old.value === 'erase';
+  if (erase) {
+    const { confirmed } = await confirm({
+      title: t('hosting.eraseTitle', { name: goal.name }),
+      text: t('hosting.eraseText'),
+      confirmLabel: t('hosting.eraseMove'),
+      danger: true,
+    });
+    if (!confirmed) return;
+  }
+  there.value = null;
+  void moveToXeroHost(props.server.id, goal, erase);
 }
 
 const size = (mb: number) => (mb ? formatSize(mb * 1024 * 1024) : t('hosting.unlimited'));
@@ -92,7 +123,35 @@ const size = (mb: number) => (mb ? formatSize(mb * 1024 * 1024) : t('hosting.unl
         <p class="m-0 mb-3 mt-1 text-secondary">{{ t('hosting.doneText') }}</p>
         <CopyField :value="move.target.address" primary />
         <Notice class="mt-4">{{ t('hosting.doneLocal') }}</Notice>
+        <Notice v-if="move.kept" class="mt-3">{{ t('hosting.kept', { folder: move.kept }) }}</Notice>
         <Button class="mt-5" @click="run(() => api.openLink('xerohostPanel'))">{{ t('hosting.panel') }}</Button>
+      </template>
+
+      <template v-else-if="there && target">
+        <h3 class="m-0 break-words text-lg font-semibold text-contrast">{{ t('hosting.confirmTitle', { name: target.name }) }}</h3>
+        <p class="m-0 mt-1 leading-relaxed text-secondary">{{ t('hosting.confirmText') }}</p>
+        <Notice v-if="there.on" kind="warning" class="mt-4">{{ t('hosting.isOn') }}</Notice>
+        <fieldset v-if="there.names.length" class="m-0 mt-5 min-w-0 border-0 p-0">
+          <legend class="p-0 text-base font-semibold text-contrast">{{ t('hosting.hasFiles') }}</legend>
+          <p class="m-0 mt-1 break-words text-secondary">{{ names }}<template v-if="there.size"> · {{ formatSize(there.size) }}</template></p>
+          <label v-for="what in ['keep', 'erase'] as const" :key="what" class="choice mt-2.5 block">
+            <input v-model="old" type="radio" :name="`${id}-old`" :value="what" class="sr-only" />
+            <span class="flex items-center gap-3">
+              <span class="choice-mark shrink-0" aria-hidden="true" />
+              <span class="min-w-0 flex-1">
+                <span class="block font-semibold text-contrast">{{ t(`hosting.${what}`) }}</span>
+                <span class="block text-sm text-secondary">{{ t(`hosting.${what}.text`) }}</span>
+              </span>
+            </span>
+          </label>
+        </fieldset>
+        <p v-else class="m-0 mt-4 text-secondary">{{ t('hosting.isEmpty') }}</p>
+        <div class="mt-5 flex flex-wrap justify-end gap-2.5">
+          <Button @click="there = null">{{ t('hosting.back') }}</Button>
+          <Button type="colored" :color="old === 'erase' && there.names.length ? 'red' : undefined" @click="start">
+            {{ t(old === 'erase' && there.names.length ? 'hosting.eraseMove' : 'hosting.move') }}
+          </Button>
+        </div>
       </template>
 
       <template v-else>
@@ -137,10 +196,9 @@ const size = (mb: number) => (mb ? formatSize(mb * 1024 * 1024) : t('hosting.unl
                 </span>
               </span>
             </label>
-            <Notice class="mt-4">{{ t('hosting.safe') }}</Notice>
           </fieldset>
           <div class="mt-5 flex flex-wrap items-center gap-4">
-            <Button v-if="servers.length" type="colored" :disabled="!target" @click="start">{{ t('hosting.move') }}</Button>
+            <Button v-if="servers.length" type="colored" :disabled="!target" :loading="opening" @click="next">{{ t('hosting.next') }}</Button>
             <button type="button" class="link" @click="disconnect">{{ t('hosting.disconnect') }}</button>
           </div>
         </template>

@@ -1385,7 +1385,6 @@
   "hosting.plans": "Ver planos",
   "hosting.unlimited": "sem limite",
   "hosting.specs": "Memória: {memory} · Disco: {disk}",
-  "hosting.safe": "O que esse servidor já tem não é apagado: fica separado em uma pasta com a data.",
   "hosting.move": "Enviar servidor",
   "hosting.confirmTitle": "Enviar para “{name}”?",
   "hosting.confirmText": "Os dois servidores ficam desligados enquanto isso, e quem estiver jogando sai. O da XeroHost liga no final com seu mundo, seus mods e sua configuração.",
@@ -1394,5 +1393,19 @@
   "hosting.done": "Já está na XeroHost",
   "hosting.doneText": "Está ligando. Seus amigos entram com este endereço:",
   "hosting.doneLocal": "O do seu PC continua aqui, desligado. A partir de agora são dois mundos diferentes: o que acontece em um não chega ao outro.",
-  "hosting.panel": "Abrir o painel"
+  "hosting.panel": "Abrir o painel",
+  "hosting.next": "Continuar",
+  "hosting.back": "Voltar",
+  "hosting.isOn": "Esse servidor está ligado agora. Ele será desligado.",
+  "hosting.hasFiles": "Esse servidor já tem arquivos. O que faço com eles?",
+  "hosting.isEmpty": "Esse servidor está vazio.",
+  "hosting.more": "e mais {count}",
+  "hosting.keep": "Guardar em uma pasta",
+  "hosting.keep.text": "Você poderá recuperá-los pelo painel. Ocupam espaço no disco.",
+  "hosting.erase": "Apagar",
+  "hosting.erase.text": "São apagados no final, quando os novos já estão no lugar. Não dá para recuperar.",
+  "hosting.eraseTitle": "Apagar o que há em “{name}”?",
+  "hosting.eraseText": "O mundo e todos os arquivos dele são apagados para sempre e o seu servidor ocupa o lugar.",
+  "hosting.eraseMove": "Apagar e enviar",
+  "hosting.kept": "O que ele tinha antes está na pasta {folder}."
 }
