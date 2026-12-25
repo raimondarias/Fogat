@@ -1,3 +1,18 @@
 [workspace]
 resolver = "2"
-members = ["crates/fogat-core", "apps/desktop/src-tauri"]
+members = ["crates/fogat-core", "crates/fogat-tunnel", "apps/desktop/src-tauri"]
+
+# Compression and hashing are very slow unoptimised: backups in `npm run dev`
+# would take minutes.
+[profile.dev.package]
+miniz_oxide = { opt-level = 3 }
+flate2 = { opt-level = 3 }
+zip = { opt-level = 3 }
+crc32fast = { opt-level = 3 }
+sha1 = { opt-level = 3 }
+sha2 = { opt-level = 3 }
+# Reading and writing the bytes of a backup or a download happens in these.
+fogat-core = { opt-level = 2 }
+serde_json = { opt-level = 3 }
+rustls = { opt-level = 3 }
+ring = { opt-level = 3 }

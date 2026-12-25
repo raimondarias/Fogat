@@ -45,6 +45,211 @@ struct RawEntry {
     reason: Option<String>,
 }
 
+/// Validates a player name (or IP, for the IP ban list).
+pub fn check_name(list: PlayerList, name: &str) -> Result<&str, CoreError> {
+    let name = name.trim();
+    match list {
+        PlayerList::BannedIps => {
+            if name.parse::<std::net::IpAddr>().is_err() {
+                return Err(CoreError::message(format!(
+                    "\"{name}\" is not a valid IP address."
+                )));
+            }
+        }
+        _ => {
+            let valid = name.len() >= 3
+                && name.len() <= 16
+                && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+            if !valid {
+                return Err(CoreError::message(format!(
+                    "\"{name}\" is not a valid player name (3-16 characters: letters, numbers or _)."
+                )));
+            }
+        }
+    }
+    Ok(name)
+}
+
+/// Console command that makes a running server apply the change itself. Its
+/// files must not be edited meanwhile: the server would overwrite them.
+pub fn live_command(
+    list: PlayerList,
+    adding: bool,
+    name: &str,
+    reason: Option<&str>,
+) -> Result<String, CoreError> {
+    let name = check_name(list, name)?;
+    let verb = match (list, adding) {
+        (PlayerList::Whitelist, true) => "whitelist add",
+        (PlayerList::Whitelist, false) => "whitelist remove",
+        (PlayerList::Ops, true) => "op",
+        (PlayerList::Ops, false) => "deop",
+        (PlayerList::BannedPlayers, true) => "ban",
+        (PlayerList::BannedPlayers, false) => "pardon",
+        (PlayerList::BannedIps, true) => "ban-ip",
+        (PlayerList::BannedIps, false) => "pardon-ip",
+    };
+    let is_ban = adding && matches!(list, PlayerList::BannedPlayers | PlayerList::BannedIps);
+    let reason: String = reason
+        .filter(|_| is_ban)
+        .unwrap_or_default()
+        .chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .collect();
+    Ok(format!("{verb} {name} {reason}").trim().to_string())
+}
+
+/// Someone who has joined this server or is on one of its lists.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KnownPlayer {
+    pub name: String,
+    pub uuid: Option<String>,
+    pub online: bool,
+    pub op: bool,
+    pub whitelisted: bool,
+    pub banned: bool,
+    /// Milliseconds since 1970.
+    pub last_seen: Option<u64>,
+    pub played_minutes: Option<u64>,
+}
+
+pub fn known_players(dir: &Path, online: &[String]) -> Vec<KnownPlayer> {
+    fn entry<'a>(
+        all: &'a mut Vec<KnownPlayer>,
+        name: &str,
+        uuid: Option<&str>,
+    ) -> &'a mut KnownPlayer {
+        let index = all
+            .iter()
+            .position(|p| p.name.eq_ignore_ascii_case(name))
+            .unwrap_or_else(|| {
+                all.push(KnownPlayer {
+                    name: name.to_string(),
+                    ..KnownPlayer::default()
+                });
+                all.len() - 1
+            });
+        let player = &mut all[index];
+        if player.uuid.is_none() {
+            player.uuid = uuid.map(str::to_string);
+        }
+        player
+    }
+
+    let mut all = Vec::new();
+    let cache: Vec<RawEntry> = std::fs::read_to_string(dir.join("usercache.json"))
+        .ok()
+        .and_then(|text| serde_json::from_str(&text).ok())
+        .unwrap_or_default();
+    for cached in &cache {
+        if let Some(name) = &cached.name {
+            entry(&mut all, name, cached.uuid.as_deref());
+        }
+    }
+    for name in online {
+        entry(&mut all, name, None).online = true;
+    }
+    for list in [
+        PlayerList::Whitelist,
+        PlayerList::Ops,
+        PlayerList::BannedPlayers,
+    ] {
+        for listed in leer(dir, list).unwrap_or_default() {
+            let player = entry(&mut all, &listed.name, listed.uuid.as_deref());
+            match list {
+                PlayerList::Whitelist => player.whitelisted = true,
+                PlayerList::Ops => player.op = true,
+                _ => player.banned = true,
+            }
+        }
+    }
+
+    let world = dir.join(
+        read_properties(dir)
+            .ok()
+            .and_then(|map| map.get("level-name").cloned())
+            .filter(|name| !name.is_empty())
+            .unwrap_or_else(|| "world".to_string()),
+    );
+    for player in &mut all {
+        // The id becomes part of a path: only what a UUID can contain.
+        let Some(uuid) = player
+            .uuid
+            .as_deref()
+            .filter(|id| id.chars().all(|c| c.is_ascii_hexdigit() || c == '-'))
+        else {
+            continue;
+        };
+        // Newer Minecraft versions keep them inside `players`.
+        player.last_seen = ["playerdata", "players/data"].iter().find_map(|folder| {
+            world
+                .join(folder)
+                .join(format!("{uuid}.dat"))
+                .metadata()
+                .and_then(|meta| meta.modified())
+                .ok()
+                .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+                .and_then(|time| u64::try_from(time.as_millis()).ok())
+        });
+        player.played_minutes = ["stats", "players/stats"].iter().find_map(|folder| {
+            let text =
+                std::fs::read_to_string(world.join(folder).join(format!("{uuid}.json"))).ok()?;
+            let stats: Value = serde_json::from_str(&text).ok()?;
+            let custom = stats.get("stats")?.get("minecraft:custom")?;
+            let ticks = custom
+                .get("minecraft:play_time")
+                .or_else(|| custom.get("minecraft:play_one_minute"))?
+                .as_u64()?;
+            Some(ticks / 20 / 60)
+        });
+    }
+    all.sort_by_key(|p| {
+        (
+            !p.online,
+            std::cmp::Reverse(p.last_seen),
+            p.name.to_lowercase(),
+        )
+    });
+    all
+}
+
+/// Something done to a player who is connected right now.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PlayerAction {
+    Kick,
+    Message,
+    GameMode,
+}
+
+pub fn action_command(action: PlayerAction, name: &str, value: &str) -> Result<String, CoreError> {
+    let name = check_name(PlayerList::Ops, name)?;
+    // One line only: a line break would be a second command.
+    let value: String = value
+        .chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .take(200)
+        .collect();
+    let value = value.trim();
+    match action {
+        PlayerAction::Kick => Ok(format!("kick {name} {value}").trim().to_string()),
+        PlayerAction::Message if !value.is_empty() => Ok(format!("tell {name} {value}")),
+        PlayerAction::GameMode
+            if ["survival", "creative", "adventure", "spectator"].contains(&value) =>
+        {
+            Ok(format!("gamemode {value} {name}"))
+        }
+        _ => Err(CoreError::message(
+            "That action is not complete.".to_string(),
+        )),
+    }
+}
+
+pub fn contains(entries: &[PlayerEntry], name: &str) -> bool {
+    entries.iter().any(|e| e.name.eq_ignore_ascii_case(name))
+}
+
 pub fn leer(dir: &Path, list: PlayerList) -> Result<Vec<PlayerEntry>, CoreError> {
     let path = dir.join(list.archive_file());
     if !path.exists() {
@@ -79,26 +284,7 @@ pub fn add(
     name: &str,
     reason: Option<&str>,
 ) -> Result<Vec<PlayerEntry>, CoreError> {
-    let name = name.trim();
-    match list {
-        PlayerList::BannedIps => {
-            if name.parse::<std::net::IpAddr>().is_err() {
-                return Err(CoreError::message(format!(
-                    "\"{name}\" is not a valid IP address."
-                )));
-            }
-        }
-        _ => {
-            let valid = name.len() >= 3
-                && name.len() <= 16
-                && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
-            if !valid {
-                return Err(CoreError::message(format!(
-                    "\"{name}\" is not a valid player name (3-16 characters: letters, numbers or _)."
-                )));
-            }
-        }
-    }
+    let name = check_name(list, name)?;
     let mut entries = leer(dir, list)?;
     if entries.iter().any(|e| e.name.eq_ignore_ascii_case(name)) {
         return Err(CoreError::message(format!(
@@ -237,9 +423,46 @@ fn resolve_uuid(dir: &Path, name: &str) -> Result<String, CoreError> {
     if !online {
         return Ok(uuid_offline(name));
     }
-    Err(CoreError::message(format!(
-        "\"{name}\" has not joined this server yet, so their UUID is not known. Join once with that player and try again."
-    )))
+    // 3) Official Mojang lookup, for players who have never joined.
+    mojang_uuid(name)
+}
+
+fn mojang_uuid(name: &str) -> Result<String, CoreError> {
+    #[derive(Deserialize)]
+    struct Profile {
+        id: String,
+    }
+    let resp = crate::downloads::http_client_with_timeout(15)?
+        .get(format!(
+            "https://api.mojang.com/users/profiles/minecraft/{name}"
+        ))
+        .send()
+        .map_err(|err| CoreError::message(format!("Could not look up the player: {err}")))?;
+    if matches!(resp.status().as_u16(), 204 | 404) {
+        return Err(CoreError::message(format!(
+            "There is no Minecraft account called \"{name}\"."
+        )));
+    }
+    let profile: Profile = resp
+        .error_for_status()
+        .and_then(|r| r.json())
+        .map_err(|err| CoreError::message(format!("Could not look up the player: {err}")))?;
+    hyphenated(&profile.id)
+        .ok_or_else(|| CoreError::message("Mojang returned an unexpected player ID.".to_string()))
+}
+
+fn hyphenated(hex: &str) -> Option<String> {
+    if hex.len() != 32 || !hex.chars().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    Some(format!(
+        "{}-{}-{}-{}-{}",
+        &hex[0..8],
+        &hex[8..12],
+        &hex[12..16],
+        &hex[16..20],
+        &hex[20..32]
+    ))
 }
 
 /// Minecraft offline UUID: MD5 of "OfflinePlayer:<name>" with the version 3
@@ -261,7 +484,7 @@ pub fn uuid_offline(name: &str) -> String {
     )
 }
 
-fn current_date() -> String {
+pub(crate) fn current_date() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs() as i64)
@@ -300,8 +523,65 @@ mod tests {
     }
 
     #[test]
+    fn live_commands_cannot_be_injected() {
+        let ban = live_command(PlayerList::BannedPlayers, true, "Steve", Some("a\nop Eve"));
+        assert_eq!(ban.unwrap(), "ban Steve a op Eve");
+        assert!(live_command(PlayerList::Ops, true, "Steve\nop Eve", None).is_err());
+        assert_eq!(
+            live_command(PlayerList::Whitelist, false, "Steve", Some("x")).unwrap(),
+            "whitelist remove Steve"
+        );
+        assert_eq!(
+            hyphenated("069a79f444e94726a5befca90e38aaf5").unwrap(),
+            "069a79f4-44e9-4726-a5be-fca90e38aaf5"
+        );
+    }
+
+    #[test]
     fn known_dates() {
         assert_eq!(format_date_utc(0), "1970-01-01 00:00:00 +0000");
         assert_eq!(format_date_utc(1_700_000_000), "2023-11-14 22:13:20 +0000");
+    }
+
+    #[test]
+    fn known_players_join_every_source() {
+        let dir = std::env::temp_dir().join(format!("fogat-known-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let id = "069a79f4-44e9-4726-a5be-fca90e38aaf5";
+        std::fs::create_dir_all(dir.join("world/stats")).unwrap();
+        std::fs::create_dir_all(dir.join("world/playerdata")).unwrap();
+        std::fs::write(
+            dir.join("usercache.json"),
+            format!(r#"[{{"name":"Alex","uuid":"{id}"}},{{"name":"Evil","uuid":"../../x"}}]"#),
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("ops.json"),
+            format!(r#"[{{"name":"alex","uuid":"{id}","level":4}}]"#),
+        )
+        .unwrap();
+        std::fs::write(dir.join(format!("world/playerdata/{id}.dat")), "").unwrap();
+        std::fs::write(
+            dir.join(format!("world/stats/{id}.json")),
+            r#"{"stats":{"minecraft:custom":{"minecraft:play_time":144000}}}"#,
+        )
+        .unwrap();
+        let all = known_players(&dir, &["Steve".to_string()]);
+        assert_eq!(all.len(), 3);
+        assert!(all[0].name == "Steve" && all[0].online);
+        assert!(all[1].name == "Alex" && all[1].op && all[1].last_seen.is_some());
+        assert_eq!(all[1].played_minutes, Some(120));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn actions_are_always_a_single_command() {
+        assert_eq!(
+            action_command(PlayerAction::Kick, "Alex", "bye\nstop").unwrap(),
+            "kick Alex bye stop"
+        );
+        assert!(action_command(PlayerAction::Kick, "@a", "").is_err());
+        assert!(action_command(PlayerAction::GameMode, "Alex", "god").is_err());
+        assert!(action_command(PlayerAction::Message, "Alex", " ").is_err());
     }
 }

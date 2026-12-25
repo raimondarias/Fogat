@@ -5,14 +5,20 @@
 pub mod backups;
 pub mod content;
 pub mod downloads;
+pub mod files;
 pub mod import;
 pub mod java;
+pub mod logs;
 pub mod mcjars;
 pub mod modrinth;
 pub mod players;
 pub mod processes;
 pub mod properties;
+pub mod schedules;
+pub mod startup;
 pub mod system;
+pub mod usage;
+pub mod worlds;
 
 use rusqlite::{params, Connection, OptionalExtension, Row};
 use serde::{Deserialize, Serialize};
@@ -24,7 +30,18 @@ pub const SERVER_KINDS: &[&str] = &[
 ];
 
 pub const LANGUAGES: &[&str] = &["es", "en"];
-pub const THEMES: &[&str] = &["dark", "light"];
+pub const THEMES: &[&str] = &["dark", "light", "black", "system"];
+pub const DENSITIES: &[&str] = &["comfortable", "compact"];
+pub const INTERFACE_SIZES: &[&str] = &["normal", "small", "large"];
+const DEFAULT_ACCENT: &str = "fogat";
+
+/// A name of the palette, which belongs to the interface, or `#rrggbb`.
+fn is_accent(value: &str) -> bool {
+    match value.strip_prefix('#') {
+        Some(hex) => hex.len() == 6 && hex.bytes().all(|b| b.is_ascii_hexdigit()),
+        None => (2..=20).contains(&value.len()) && value.bytes().all(|b| b.is_ascii_lowercase()),
+    }
+}
 
 #[derive(Debug)]
 pub enum CoreError {
@@ -104,23 +121,61 @@ pub struct NewServer {
     pub ram_mb: i64,
 }
 
+/// Value of `backups_interval_hours` that only backs up before a risky change.
+pub const BACKUPS_BEFORE_CHANGES: i64 = -1;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
     pub language: String,
     pub theme: String,
+    pub accent: String,
+    pub density: String,
+    pub interface_size: String,
+    pub reduce_motion: bool,
     pub servers_dir: String,
+    /// Hours between scheduled backups, [`BACKUPS_BEFORE_CHANGES`] for only the
+    /// ones before a change, or 0 for no automatic backup at all.
     pub backups_interval_hours: i64,
     pub backups_limit_mb: i64,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct InstalledModRecord {
     pub file_name: String,
     pub project_id: Option<String>,
     pub version_id: Option<String>,
     pub title: Option<String>,
+}
+
+const MANIFEST_FILE: &str = ".fogat-manifest.json";
+
+/// What Fogat knows about a server, stored inside each backup so that
+/// restoring also brings back the version and the installed content list.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ServerManifest {
+    pub version: String,
+    pub jar_name: Option<String>,
+    pub java_major: Option<i64>,
+    pub mods: Vec<InstalledModRecord>,
+}
+
+impl ServerManifest {
+    pub fn write(&self, dir: &Path) -> Result<(), CoreError> {
+        let text = serde_json::to_string_pretty(self)
+            .map_err(|err| message_text(&format!("Could not describe the backup: {err}")))?;
+        let temp = dir.join(format!("{MANIFEST_FILE}.part"));
+        std::fs::write(&temp, text)
+            .and_then(|_| std::fs::rename(&temp, dir.join(MANIFEST_FILE)))
+            .map_err(|err| message_text(&format!("Could not describe the backup: {err}")))
+    }
+
+    pub fn read(dir: &Path) -> Option<Self> {
+        let text = std::fs::read_to_string(dir.join(MANIFEST_FILE)).ok()?;
+        serde_json::from_str(&text).ok()
+    }
 }
 
 pub struct Database {
@@ -163,6 +218,14 @@ impl Database {
                 version_id TEXT,
                 title TEXT,
                 PRIMARY KEY (server_id, file_name)
+            );
+            CREATE TABLE IF NOT EXISTS schedules (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                server_id INTEGER NOT NULL,
+                plan TEXT NOT NULL,
+                since INTEGER NOT NULL,
+                last_run INTEGER,
+                last_error TEXT
             );",
         )?;
         migrate_columns(&connection)?;
@@ -258,6 +321,118 @@ impl Database {
             .ok_or_else(|| message_text("The server was saved but could not be read back."))
     }
 
+    pub fn rename_server(&self, id: i64, name: &str) -> Result<ServerRecord, CoreError> {
+        let name = name.trim();
+        if name.is_empty() {
+            return Err(message_text("The server name cannot be empty."));
+        }
+        self.connection.execute(
+            "UPDATE servers SET name = ?1 WHERE id = ?2",
+            params![name, id],
+        )?;
+        self.get_server(id)?
+            .ok_or_else(|| message_text("That server was not found."))
+    }
+
+    /// Forgets a server and its content list. Does not touch its files.
+    pub fn delete_server(&self, id: i64) -> Result<(), CoreError> {
+        let tx = self.connection.unchecked_transaction()?;
+        tx.execute(
+            "DELETE FROM installed_mods WHERE server_id = ?1",
+            params![id],
+        )?;
+        tx.execute("DELETE FROM schedules WHERE server_id = ?1", params![id])?;
+        for key in ["last_scheduled", "startup"] {
+            tx.execute(
+                "DELETE FROM settings WHERE key = ?1",
+                params![format!("{key}_{id}")],
+            )?;
+        }
+        tx.execute("DELETE FROM servers WHERE id = ?1", params![id])?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn set_server_version(
+        &self,
+        id: i64,
+        version: &str,
+        jar_name: Option<&str>,
+        java_major: Option<i64>,
+    ) -> Result<ServerRecord, CoreError> {
+        self.connection.execute(
+            "UPDATE servers SET version = ?1, jar_name = ?2, java_major = ?3 WHERE id = ?4",
+            params![version, jar_name, java_major, id],
+        )?;
+        self.get_server(id)?
+            .ok_or_else(|| message_text("That server was not found."))
+    }
+
+    pub fn manifest(&self, id: i64) -> Result<ServerManifest, CoreError> {
+        let record = self
+            .get_server(id)?
+            .ok_or_else(|| message_text("That server was not found."))?;
+        Ok(ServerManifest {
+            version: record.version,
+            jar_name: record.jar_name,
+            java_major: record.java_major,
+            mods: self.list_installed_mods(id)?,
+        })
+    }
+
+    /// Brings the database in line with the files of a restored backup.
+    pub fn apply_restored(&self, id: i64, dir: &Path) -> Result<(), CoreError> {
+        let tx = self.connection.unchecked_transaction()?;
+        match ServerManifest::read(dir) {
+            Some(manifest) => {
+                self.set_server_version(
+                    id,
+                    &manifest.version,
+                    manifest.jar_name.as_deref(),
+                    manifest.java_major,
+                )?;
+                tx.execute(
+                    "DELETE FROM installed_mods WHERE server_id = ?1",
+                    params![id],
+                )?;
+                for record in &manifest.mods {
+                    self.add_installed_mod(id, record)?;
+                }
+            }
+            // Backup from an older Fogat: forget files that are not there.
+            None => {
+                for record in self.list_installed_mods(id)? {
+                    let exists = ["mods", "plugins"]
+                        .iter()
+                        .any(|folder| dir.join(folder).join(&record.file_name).is_file());
+                    if !exists {
+                        self.delete_installed_mod(id, &record.file_name)?;
+                    }
+                }
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Records an installation: new files in, replaced files out.
+    pub fn record_install(
+        &self,
+        id: i64,
+        files: &[InstalledModRecord],
+        replaced: &[String],
+    ) -> Result<(), CoreError> {
+        let tx = self.connection.unchecked_transaction()?;
+        for name in replaced {
+            self.delete_installed_mod(id, name)?;
+        }
+        for record in files {
+            self.add_installed_mod(id, record)?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
     pub fn server_by_id(&self, id: i64) -> Result<Option<ServerRecord>, CoreError> {
         self.get_server(id)
     }
@@ -290,6 +465,20 @@ impl Database {
             .filter(|v| THEMES.contains(&v.as_str()))
             .cloned()
             .unwrap_or_else(|| "dark".to_string());
+        let one_of = |key: &str, values: &[&str]| {
+            map.get(key)
+                .filter(|v| values.contains(&v.as_str()))
+                .cloned()
+                .unwrap_or_else(|| values[0].to_string())
+        };
+        let density = one_of("density", DENSITIES);
+        let interface_size = one_of("interface_size", INTERFACE_SIZES);
+        let accent = map
+            .get("accent")
+            .filter(|v| is_accent(v))
+            .cloned()
+            .unwrap_or_else(|| DEFAULT_ACCENT.to_string());
+        let reduce_motion = map.get("reduce_motion").is_some_and(|v| v == "true");
         let servers_dir = map
             .get("servers_dir")
             .cloned()
@@ -297,8 +486,8 @@ impl Database {
         let backups_interval_hours = map
             .get("backups_interval_hours")
             .and_then(|v| v.parse::<i64>().ok())
-            .filter(|v| *v >= 0)
-            .unwrap_or(0);
+            .filter(|v| *v >= BACKUPS_BEFORE_CHANGES)
+            .unwrap_or(BACKUPS_BEFORE_CHANGES);
         let backups_limit_mb = map
             .get("backups_limit_mb")
             .and_then(|v| v.parse::<i64>().ok())
@@ -307,6 +496,10 @@ impl Database {
         Ok(Settings {
             language,
             theme,
+            accent,
+            density,
+            interface_size,
+            reduce_motion,
             servers_dir,
             backups_interval_hours,
             backups_limit_mb,
@@ -320,11 +513,18 @@ impl Database {
         if !THEMES.contains(&settings.theme.as_str()) {
             return Err(message_text("Invalid theme."));
         }
+        if !is_accent(&settings.accent)
+            || !DENSITIES.contains(&settings.density.as_str())
+            || !INTERFACE_SIZES.contains(&settings.interface_size.as_str())
+        {
+            return Err(message_text("Invalid appearance."));
+        }
         let servers_dir = settings.servers_dir.trim();
         if servers_dir.is_empty() {
             return Err(message_text("The servers folder cannot be empty."));
         }
-        if settings.backups_interval_hours < 0 || settings.backups_limit_mb < 0 {
+        if settings.backups_interval_hours < BACKUPS_BEFORE_CHANGES || settings.backups_limit_mb < 0
+        {
             return Err(message_text("Backup values cannot be negative."));
         }
         let interval = settings.backups_interval_hours.to_string();
@@ -332,6 +532,17 @@ impl Database {
         for (key, value) in [
             ("language", settings.language.as_str()),
             ("theme", settings.theme.as_str()),
+            ("accent", settings.accent.as_str()),
+            ("density", settings.density.as_str()),
+            ("interface_size", settings.interface_size.as_str()),
+            (
+                "reduce_motion",
+                if settings.reduce_motion {
+                    "true"
+                } else {
+                    "false"
+                },
+            ),
             ("servers_dir", servers_dir),
             ("backups_interval_hours", interval.as_str()),
             ("backups_limit_mb", limit.as_str()),
@@ -537,6 +748,41 @@ mod tests {
     }
 
     #[test]
+    fn restoring_brings_back_version_and_content() {
+        let db = temp_database();
+        let id = db.create_server(&sample_input("x")).unwrap().id;
+        let one = InstalledModRecord {
+            file_name: "a-1.jar".to_string(),
+            project_id: Some("A".to_string()),
+            version_id: Some("1".to_string()),
+            title: Some("A".to_string()),
+        };
+        db.record_install(id, std::slice::from_ref(&one), &[])
+            .unwrap();
+        let dir = std::env::temp_dir().join(format!("fogat-manifest-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        db.manifest(id).unwrap().write(&dir).unwrap();
+
+        let two = InstalledModRecord {
+            file_name: "a-2.jar".to_string(),
+            ..one.clone()
+        };
+        db.record_install(id, &[two], &["a-1.jar".to_string()])
+            .unwrap();
+        db.set_server_version(id, "1.21.5", Some("other.jar"), Some(25))
+            .unwrap();
+
+        db.apply_restored(id, &dir).unwrap();
+        assert_eq!(db.list_installed_mods(id).unwrap(), [one]);
+        assert_eq!(db.server_by_id(id).unwrap().unwrap().version, "1.21.4");
+
+        db.delete_server(id).unwrap();
+        assert!(db.list_servers().unwrap().is_empty());
+        assert!(db.list_installed_mods(id).unwrap().is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn validates_input() {
         let db = temp_database();
         let mut bad = sample_input("");
@@ -559,13 +805,19 @@ mod tests {
         let initial = db.get_settings().unwrap();
         assert_eq!(initial.language, "en");
         assert_eq!(initial.theme, "dark");
+        assert_eq!(initial.accent, "fogat");
+        assert_eq!(initial.density, "comfortable");
         assert_eq!(initial.servers_dir, "/tmp/fogat-servers");
-        assert_eq!(initial.backups_interval_hours, 0);
+        assert_eq!(initial.backups_interval_hours, BACKUPS_BEFORE_CHANGES);
         assert_eq!(initial.backups_limit_mb, 2048);
         let saved = db
             .save_settings(&Settings {
                 language: "es".to_string(),
                 theme: "light".to_string(),
+                accent: "#12ab9f".to_string(),
+                density: "compact".to_string(),
+                interface_size: "large".to_string(),
+                reduce_motion: true,
                 servers_dir: "/data/servers".to_string(),
                 backups_interval_hours: 24,
                 backups_limit_mb: 1024,
@@ -573,13 +825,14 @@ mod tests {
             .unwrap();
         assert_eq!(saved.language, "es");
         assert_eq!(db.get_settings().unwrap(), saved);
-        let invalid = Settings {
-            language: "xx".to_string(),
-            theme: "dark".to_string(),
-            servers_dir: "/data".to_string(),
-            backups_interval_hours: 0,
-            backups_limit_mb: 2048,
-        };
-        assert!(db.save_settings(&invalid).is_err());
+        for change in [
+            |s: &mut Settings| s.language = "xx".to_string(),
+            |s: &mut Settings| s.accent = "red; x".to_string(),
+            |s: &mut Settings| s.density = "tiny".to_string(),
+        ] {
+            let mut invalid = saved.clone();
+            change(&mut invalid);
+            assert!(db.save_settings(&invalid).is_err());
+        }
     }
 }

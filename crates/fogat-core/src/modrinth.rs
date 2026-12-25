@@ -3,6 +3,9 @@
 
 use crate::CoreError;
 use serde::Deserialize;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 const API: &str = "https://api.modrinth.com/v2";
 
@@ -15,7 +18,10 @@ pub struct ProjectSummary {
     pub description: String,
     pub icon_url: Option<String>,
     pub downloads: i64,
-    pub project_type: String,
+    pub follows: i64,
+    pub author: String,
+    pub updated: Option<String>,
+    pub categories: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -51,7 +57,15 @@ pub struct Dependency {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct VersionInfo {
     pub id: String,
+    pub project_id: String,
     pub version_number: String,
+    /// `release`, `beta` or `alpha`.
+    #[serde(default)]
+    pub version_type: String,
+    #[serde(default)]
+    pub game_versions: Vec<String>,
+    #[serde(default)]
+    pub loaders: Vec<String>,
     #[serde(default)]
     pub date_published: Option<String>,
     #[serde(default)]
@@ -63,6 +77,22 @@ pub struct VersionInfo {
 }
 
 impl VersionInfo {
+    /// Some versions come both as a mod and as a datapack: the file that fits.
+    pub fn file_ending_in(&self, extension: &str) -> Result<&ModFile, CoreError> {
+        let fits = |f: &&ModFile| f.filename.to_ascii_lowercase().ends_with(extension);
+        self.files
+            .iter()
+            .filter(fits)
+            .find(|f| f.primary)
+            .or_else(|| self.files.iter().find(fits))
+            .ok_or_else(|| {
+                CoreError::message(format!(
+                    "Version {} has no downloadable file.",
+                    self.version_number
+                ))
+            })
+    }
+
     pub fn primary_file(&self) -> Result<&ModFile, CoreError> {
         self.files
             .iter()
@@ -80,6 +110,8 @@ impl VersionInfo {
 #[derive(Debug, Deserialize)]
 struct SearchResponse {
     hits: Vec<SearchHit>,
+    #[serde(default)]
+    total_hits: u32,
 }
 
 #[derive(Debug, Deserialize)]
@@ -93,20 +125,26 @@ struct SearchHit {
     icon_url: Option<String>,
     #[serde(default)]
     downloads: i64,
-    project_type: String,
+    #[serde(default)]
+    follows: i64,
+    #[serde(default)]
+    author: String,
+    #[serde(default)]
+    date_modified: Option<String>,
+    #[serde(default)]
+    display_categories: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
 struct ProjectInfo {
+    id: String,
     title: String,
+    #[serde(default)]
+    icon_url: Option<String>,
 }
 
 fn client() -> Result<reqwest::blocking::Client, CoreError> {
-    reqwest::blocking::Client::builder()
-        .user_agent("Fogat/0.1 (+https://github.com/raimondarias/Fogat)")
-        .timeout(std::time::Duration::from_secs(60))
-        .build()
-        .map_err(|err| CoreError::message(format!("Could not prepare the connection: {err}")))
+    crate::downloads::http_client_with_timeout(60)
 }
 
 fn fallible(
@@ -123,36 +161,223 @@ fn fallible(
     }
 }
 
-/// Searches mods and plugins by name.
-pub fn search(query: &str, limit: u32) -> Result<Vec<ProjectSummary>, CoreError> {
-    const FACETS: &str = "[[\"project_type:mod\",\"project_type:plugin\"]]";
-    let url = reqwest::Url::parse(&format!("{API}/search"))
+/// Answers kept for a while: going back a page or opening the same versions
+/// again is immediate.
+const KEPT_FOR: Duration = Duration::from_secs(300);
+const KEPT_ANSWERS: usize = 60;
+
+/// Reads from Modrinth, or from what it answered a moment ago.
+fn get<T: serde::de::DeserializeOwned>(
+    url: &str,
+    query: &[(&str, &str)],
+    que: &str,
+) -> Result<T, CoreError> {
+    static ANSWERS: Mutex<Vec<(String, Instant, Arc<str>)>> = Mutex::new(Vec::new());
+    let url = reqwest::Url::parse_with_params(url, query)
         .map_err(|err| CoreError::message(format!("Invalid Modrinth URL: {err}")))?;
+    let read = |text: &str| {
+        serde_json::from_str(text)
+            .map_err(|err| CoreError::message(format!("Invalid response from Modrinth: {err}")))
+    };
+    let kept = ANSWERS.lock().ok().and_then(|mut answers| {
+        answers.retain(|(_, at, _)| at.elapsed() < KEPT_FOR);
+        answers
+            .iter()
+            .find(|(key, _, _)| key == url.as_str())
+            .map(|(_, _, text)| Arc::clone(text))
+    });
+    if let Some(text) = kept {
+        return read(&text);
+    }
     let resp = client()?
-        .get(url)
-        .query(&[
-            ("query", query),
-            ("limit", &limit.to_string()),
-            ("facets", FACETS),
-        ])
+        .get(url.clone())
         .send()
         .map_err(|err| CoreError::message(format!("Could not reach Modrinth: {err}")))?;
-    let data: SearchResponse = fallible(resp, "search results")?
-        .json()
-        .map_err(|err| CoreError::message(format!("Invalid response from Modrinth: {err}")))?;
-    Ok(data
-        .hits
-        .into_iter()
-        .map(|hit| ProjectSummary {
-            project_id: hit.project_id,
-            slug: hit.slug,
-            title: hit.title,
-            description: hit.description.unwrap_or_default(),
-            icon_url: hit.icon_url,
-            downloads: hit.downloads,
-            project_type: hit.project_type,
-        })
-        .collect())
+    let text: Arc<str> = fallible(resp, que)?
+        .text()
+        .map_err(|err| CoreError::message(format!("Could not reach Modrinth: {err}")))?
+        .into();
+    let value = read(&text)?;
+    if let Ok(mut answers) = ANSWERS.lock() {
+        if answers.len() >= KEPT_ANSWERS {
+            answers.remove(0);
+        }
+        answers.push((url.to_string(), Instant::now(), text));
+    }
+    Ok(value)
+}
+
+/// What is being looked for. Plugins and mods share a kind: the loader tells
+/// them apart.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ContentKind {
+    Mod,
+    Modpack,
+    Datapack,
+}
+
+/// Whether the players need it too.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Side {
+    ServerOnly,
+    Both,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Sort {
+    #[default]
+    Relevance,
+    Downloads,
+    Follows,
+    Newest,
+    Updated,
+}
+
+impl Sort {
+    fn index(self) -> &'static str {
+        match self {
+            Sort::Relevance => "relevance",
+            Sort::Downloads => "downloads",
+            Sort::Follows => "follows",
+            Sort::Newest => "newest",
+            Sort::Updated => "updated",
+        }
+    }
+}
+
+/// Filters of a search. Empty ones do not filter.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Filters {
+    pub query: String,
+    pub categories: Vec<String>,
+    pub loaders: Vec<String>,
+    pub game_version: Option<String>,
+    pub side: Option<Side>,
+    pub sort: Sort,
+    /// Projects left out, for the ones already installed.
+    pub hide: Vec<String>,
+    pub limit: u32,
+    pub offset: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct SearchPage {
+    pub hits: Vec<ProjectSummary>,
+    pub total: u32,
+}
+
+/// Searches content that can run on a server.
+pub fn search(kind: ContentKind, filters: &Filters) -> Result<SearchPage, CoreError> {
+    let data: SearchResponse = get(
+        &format!("{API}/search"),
+        &[
+            ("query", filters.query.trim()),
+            ("limit", &filters.limit.clamp(1, 100).to_string()),
+            ("offset", &filters.offset.to_string()),
+            ("facets", &facets(kind, filters)?),
+            ("index", filters.sort.index()),
+        ],
+        "search results",
+    )?;
+    Ok(SearchPage {
+        total: data.total_hits,
+        hits: data
+            .hits
+            .into_iter()
+            .map(|hit| ProjectSummary {
+                project_id: hit.project_id,
+                slug: hit.slug,
+                title: hit.title,
+                author: hit.author,
+                description: hit.description.unwrap_or_default(),
+                icon_url: hit.icon_url,
+                downloads: hit.downloads,
+                follows: hit.follows,
+                updated: hit.date_modified,
+                categories: hit.display_categories,
+            })
+            .collect(),
+    })
+}
+
+/// Groups are combined with "and"; what is inside each one, with "or".
+fn facets(kind: ContentKind, filters: &Filters) -> Result<String, CoreError> {
+    let any = |name: &str, values: &[String]| -> Vec<String> {
+        values.iter().map(|v| format!("{name}:{v}")).collect()
+    };
+    let plain = |text: &String| {
+        text.chars()
+            .all(|c| c.is_ascii_alphanumeric() || "-_. ".contains(c))
+    };
+    let mut values = filters
+        .categories
+        .iter()
+        .chain(&filters.loaders)
+        .chain(&filters.hide)
+        .chain(&filters.game_version);
+    if !values.all(plain) {
+        return Err(CoreError::message("That filter is not valid.".to_string()));
+    }
+    let types: &[&str] = match kind {
+        ContentKind::Mod => &["project_type:mod", "project_type:plugin"],
+        ContentKind::Modpack => &["project_type:modpack"],
+        ContentKind::Datapack => &["project_type:datapack"],
+    };
+    let mut groups = vec![types.iter().map(|t| t.to_string()).collect::<Vec<_>>()];
+    groups.push(match filters.side {
+        Some(Side::Both) => vec!["server_side:required".into(), "server_side:optional".into()],
+        _ => vec![
+            "server_side:required".into(),
+            "server_side:optional".into(),
+            // Not declared by its author.
+            "server_side:unknown".into(),
+        ],
+    });
+    match filters.side {
+        Some(Side::ServerOnly) => groups.push(vec![
+            "client_side:unsupported".into(),
+            "client_side:optional".into(),
+        ]),
+        Some(Side::Both) => groups.push(vec!["client_side:required".into()]),
+        None => {}
+    }
+    groups.push(any("categories", &filters.loaders));
+    // Each category narrows the search, as on Modrinth.
+    groups.extend(
+        filters
+            .categories
+            .iter()
+            .map(|c| vec![format!("categories:{c}")]),
+    );
+    if let Some(version) = &filters.game_version {
+        groups.push(vec![format!("versions:{version}")]);
+    }
+    groups.extend(
+        filters
+            .hide
+            .iter()
+            .map(|id| vec![format!("project_id!={id}")]),
+    );
+    groups.retain(|group| !group.is_empty());
+    Ok(serde_json::json!(groups).to_string())
+}
+
+/// Address of something with an id that comes from outside.
+fn address(parts: &[&str]) -> Result<String, CoreError> {
+    let mut url = reqwest::Url::parse(API)
+        .map_err(|err| CoreError::message(format!("Invalid Modrinth URL: {err}")))?;
+    if let Ok(mut path) = url.path_segments_mut() {
+        path.extend(parts);
+    }
+    Ok(url.into())
+}
+
+fn list_json(values: &[&str]) -> String {
+    serde_json::json!(values).to_string()
 }
 
 /// Versions of a project compatible with a game version and any of the loaders.
@@ -161,24 +386,54 @@ pub fn project_versions(
     game_version: &str,
     loaders: &[&str],
 ) -> Result<Vec<VersionInfo>, CoreError> {
-    let loaders_json = serde_json::to_string(loaders).unwrap_or_else(|_| "[]".to_string());
-    let game_json = serde_json::to_string(&[game_version]).unwrap_or_else(|_| "[]".to_string());
-    let url = reqwest::Url::parse(&format!("{API}/project/{project_id}/version"))
-        .map_err(|err| CoreError::message(format!("Invalid Modrinth URL: {err}")))?;
-    let resp = client()?
-        .get(url)
-        .query(&[("loaders", &loaders_json), ("game_versions", &game_json)])
-        .send()
-        .map_err(|err| CoreError::message(format!("Could not reach Modrinth: {err}")))?;
-    let data: Vec<VersionInfo> = fallible(resp, "project versions")?
-        .json()
-        .map_err(|err| CoreError::message(format!("Invalid response from Modrinth: {err}")))?;
-    Ok(data)
+    get(
+        &address(&["project", project_id, "version"])?,
+        &[
+            ("loaders", &list_json(loaders)),
+            ("game_versions", &list_json(&[game_version])),
+            ("include_changelog", "false"),
+        ],
+        "project versions",
+    )
 }
 
-pub fn version_by_id(version_id: &str) -> Result<VersionInfo, CoreError> {
+/// Every version of a project for any of the loaders, newest first. Asking only
+/// for those matters: a popular project has thousands, several megabytes.
+pub fn all_versions(project_id: &str, loaders: &[&str]) -> Result<Vec<VersionInfo>, CoreError> {
+    get(
+        &address(&["project", project_id, "version"])?,
+        &[
+            ("loaders", &list_json(loaders)),
+            ("include_changelog", "false"),
+        ],
+        "project versions",
+    )
+}
+
+/// Icons of several projects, by their id. The ones without an icon are missing.
+pub fn project_icons(project_ids: &[String]) -> Result<HashMap<String, String>, CoreError> {
+    let mut icons = HashMap::new();
+    for ids in project_ids.chunks(100) {
+        let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+        let projects: Vec<ProjectInfo> = get(
+            &address(&["projects"])?,
+            &[("ids", &list_json(&ids))],
+            "the installed projects",
+        )?;
+        icons.extend(
+            projects
+                .into_iter()
+                .filter_map(|project| Some((project.id, project.icon_url?))),
+        );
+    }
+    Ok(icons)
+}
+
+/// Recognizes files by their SHA-1. Only the hashes are sent.
+pub fn versions_by_sha1(hashes: &[String]) -> Result<HashMap<String, VersionInfo>, CoreError> {
     let resp = client()?
-        .get(format!("{API}/version/{version_id}"))
+        .post(format!("{API}/version_files"))
+        .json(&serde_json::json!({ "hashes": hashes, "algorithm": "sha1" }))
         .send()
         .map_err(|err| CoreError::message(format!("Could not reach Modrinth: {err}")))?;
     fallible(resp, "the requested version")?
@@ -186,29 +441,68 @@ pub fn version_by_id(version_id: &str) -> Result<VersionInfo, CoreError> {
         .map_err(|err| CoreError::message(format!("Invalid response from Modrinth: {err}")))
 }
 
+pub fn version_by_id(version_id: &str) -> Result<VersionInfo, CoreError> {
+    get(
+        &address(&["version", version_id])?,
+        &[],
+        "the requested version",
+    )
+}
+
 pub fn project_title(project_id: &str) -> Option<String> {
-    let resp = client()
-        .ok()?
-        .get(format!("{API}/project/{project_id}"))
-        .send()
-        .ok()?;
-    let info: ProjectInfo = resp.json().ok()?;
+    let info: ProjectInfo = get(
+        &address(&["project", project_id]).ok()?,
+        &[],
+        "the requested version",
+    )
+    .ok()?;
     Some(info.title)
 }
 
 /// Target folder inside the server and accepted Modrinth loaders for a kind.
-/// Paper/Purpur servers also accept Spigot/Bukkit plugins.
+/// Paper/Purpur servers also accept Spigot/Bukkit plugins, and Quilt accepts
+/// Fabric mods.
 pub fn loaders_for_kind(kind: &str) -> Result<(&'static str, Vec<&'static str>), CoreError> {
     match kind {
-        "Paper" => Ok(("plugins", vec!["paper", "purpur", "spigot", "bukkit"])),
+        "Paper" => Ok(("plugins", vec!["paper", "spigot", "bukkit"])),
         "Purpur" => Ok(("plugins", vec!["purpur", "paper", "spigot", "bukkit"])),
         "Fabric" => Ok(("mods", vec!["fabric"])),
         "Forge" => Ok(("mods", vec!["forge"])),
         "NeoForge" => Ok(("mods", vec!["neoforge"])),
-        "Quilt" => Ok(("mods", vec!["quilt"])),
+        "Quilt" => Ok(("mods", vec!["quilt", "fabric"])),
         "Vanilla" => Err(CoreError::message(
             "Vanilla servers cannot load mods or plugins. Create a Paper, Fabric or other loader server first.".to_string(),
         )),
         otro => Err(CoreError::message(format!("Unknown server type: {otro}"))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn filters_become_facets() {
+        let filters = Filters {
+            categories: vec!["magic".into(), "food".into()],
+            loaders: vec!["paper".into(), "spigot".into()],
+            game_version: Some("1.21.4".into()),
+            hide: vec!["AANobbMI".into()],
+            ..Filters::default()
+        };
+        let text = facets(ContentKind::Mod, &filters).unwrap();
+        // Any loader, but every category.
+        assert!(text.contains(r#"["categories:paper","categories:spigot"]"#));
+        assert!(text.contains(r#"["categories:magic"],["categories:food"]"#));
+        assert!(text.contains("versions:1.21.4") && text.contains("project_id!=AANobbMI"));
+        assert!(!text.contains("client_side"));
+
+        let any = facets(ContentKind::Modpack, &Filters::default()).unwrap();
+        assert!(any.contains("project_type:modpack") && !any.contains("versions:"));
+        let bad = Filters {
+            hide: vec!["a\"]".into()],
+            ..Filters::default()
+        };
+        assert!(facets(ContentKind::Datapack, &bad).is_err());
     }
 }

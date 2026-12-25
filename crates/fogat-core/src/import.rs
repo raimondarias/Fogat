@@ -42,16 +42,19 @@ pub fn import_folder(source: &Path, base: &Path, base_name: &str) -> Result<Path
         destination = base.join(format!("{}-{suffix}", slug(base_name)));
         suffix += 1;
     }
-    if let Ok(canonical_destination) = destination.canonicalize() {
-        if canonical_destination == canonical_source
-            || canonical_destination.starts_with(&canonical_source)
-        {
-            return Err(CoreError::message(
-                "The destination folder ends up inside the folder you want to import.".to_string(),
-            ));
-        }
+    let canonical_base = base
+        .canonicalize()
+        .map_err(|err| CoreError::message(format!("Failed to create the servers folder: {err}")))?;
+    if canonical_base.starts_with(&canonical_source) {
+        return Err(CoreError::message(
+            "The destination folder ends up inside the folder you want to import.".to_string(),
+        ));
     }
-    copy_recursively(&canonical_source, &destination, true)?;
+    if let Err(err) = copy_recursively(&canonical_source, &destination, true) {
+        // Fogat just created this folder: do not leave half a copy behind.
+        let _ = std::fs::remove_dir_all(&destination);
+        return Err(err);
+    }
     Ok(destination)
 }
 
@@ -109,9 +112,100 @@ pub fn detect_jar(dir: &Path) -> Option<String> {
     candidates.into_iter().next()
 }
 
+/// What an existing server folder looks like, to fill in the import form.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FolderInfo {
+    pub name: String,
+    pub looks_like_server: bool,
+    pub kind: Option<String>,
+    pub version: Option<String>,
+}
+
+pub fn inspect_folder(dir: &Path) -> Result<FolderInfo, CoreError> {
+    if !dir.is_dir() {
+        return Err(CoreError::message(format!(
+            "The server folder does not exist or is not a folder: {}",
+            dir.display()
+        )));
+    }
+    let jar = detect_jar(dir);
+    let has = |path: &str| dir.join(path).exists();
+    let kind = if has("purpur.yml") {
+        Some("Purpur")
+    } else if has("config/paper-global.yml") || has("paper.yml") {
+        Some("Paper")
+    } else if has("libraries/net/neoforged") {
+        Some("NeoForge")
+    } else if has("libraries/net/minecraftforge") {
+        Some("Forge")
+    } else if has("quilt-server-launch.jar") || has("libraries/org/quiltmc") {
+        Some("Quilt")
+    } else if has("fabric-server-launch.jar") || has(".fabric") || has("libraries/net/fabricmc") {
+        Some("Fabric")
+    } else if jar.is_some() && !has("plugins") && !has("mods") {
+        Some("Vanilla")
+    } else {
+        None
+    };
+    let version = version_from_folder(dir)
+        .or_else(|| jar.as_ref().and_then(|j| version_from_jar(&dir.join(j))));
+    Ok(FolderInfo {
+        name: dir
+            .file_name()
+            .map(|n| n.to_string_lossy().to_string())
+            .unwrap_or_default(),
+        looks_like_server: jar.is_some() || has("server.properties"),
+        kind: kind.map(|k| k.to_string()),
+        version,
+    })
+}
+
+fn is_version(text: &str) -> bool {
+    text.contains('.') && text.chars().all(|c| c.is_ascii_digit() || c == '.')
+}
+
+/// Paper, Vanilla and Fabric unpack the game into `versions/<version>/`. Only
+/// trusted when there is a single one: after an update the old ones remain.
+fn version_from_folder(dir: &Path) -> Option<String> {
+    let mut found: Vec<String> = std::fs::read_dir(dir.join("versions"))
+        .ok()?
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().to_string())
+        .filter(|name| is_version(name))
+        .collect();
+    if found.len() == 1 {
+        found.pop()
+    } else {
+        None
+    }
+}
+
+fn version_from_jar(jar: &Path) -> Option<String> {
+    let mut zip = zip::ZipArchive::new(std::fs::File::open(jar).ok()?).ok()?;
+    let entry = zip.by_name("version.json").ok()?;
+    let data: serde_json::Value = serde_json::from_reader(entry).ok()?;
+    let id = data.get("id")?.as_str()?;
+    is_version(id).then(|| id.to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn recognises_a_paper_folder() {
+        let dir = std::env::temp_dir().join(format!("fogat-inspect-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("versions/1.21.4")).unwrap();
+        std::fs::create_dir_all(dir.join("config")).unwrap();
+        std::fs::write(dir.join("config/paper-global.yml"), "").unwrap();
+        std::fs::write(dir.join("server.jar"), "").unwrap();
+        let info = inspect_folder(&dir).unwrap();
+        assert_eq!(info.kind.as_deref(), Some("Paper"));
+        assert_eq!(info.version.as_deref(), Some("1.21.4"));
+        assert!(info.looks_like_server);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn slug_basic() {

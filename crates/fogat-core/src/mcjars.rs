@@ -68,11 +68,7 @@ struct VersionInfo {
 }
 
 fn client() -> Result<reqwest::blocking::Client, CoreError> {
-    reqwest::blocking::Client::builder()
-        .user_agent("Fogat/0.1 (+https://github.com/raimondarias/Fogat)")
-        .timeout(std::time::Duration::from_secs(120))
-        .build()
-        .map_err(|err| CoreError::message(format!("Failed to prepare the connection: {err}")))
+    crate::downloads::http_client_with_timeout(120)
 }
 
 fn slug(kind: &str) -> String {

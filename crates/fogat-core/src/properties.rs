@@ -19,7 +19,7 @@ pub const PROPERTY_KEYS: &[&str] = &[
     "spawn-protection",
     "view-distance",
     "simulation-distance",
-    "enable-whitelist",
+    "white-list",
     "level-name",
 ];
 
@@ -28,35 +28,126 @@ pub fn read_properties(dir: &Path) -> Result<BTreeMap<String, String>, CoreError
     if !path.exists() {
         return Ok(BTreeMap::new());
     }
-    let text = std::fs::read_to_string(&path)
+    let bytes = std::fs::read(&path)
         .map_err(|err| CoreError::message(format!("Failed to read server.properties: {err}")))?;
+    // Older versions of Minecraft write Latin-1, where each byte is a character.
+    let text = String::from_utf8(bytes)
+        .unwrap_or_else(|err| err.into_bytes().iter().map(|&b| char::from(b)).collect());
     Ok(parse_properties(&text))
+}
+
+/// Undoes the escapes of Java's format (`minecraft\:normal`, `\u00A7`). A line
+/// break stays as the two characters `\n`, so it fits in a one-line field.
+fn unescape(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    let mut units: Vec<u16> = Vec::new();
+    let mut chars = raw.chars();
+    while let Some(c) = chars.next() {
+        let next = if c == '\\' { chars.next() } else { None };
+        if next == Some('u') {
+            let digits: String = chars.clone().take(4).collect();
+            if let (4, Ok(unit)) = (digits.len(), u16::from_str_radix(&digits, 16)) {
+                units.push(unit);
+                chars.nth(3);
+                continue;
+            }
+        }
+        out.push_str(&String::from_utf16_lossy(&std::mem::take(&mut units)));
+        match next {
+            None => out.push(c),
+            Some('n') => out.push_str("\\n"),
+            Some('t') => out.push('\t'),
+            Some('r' | 'f') => {}
+            Some(other) => out.push(other),
+        }
+    }
+    out.push_str(&String::from_utf16_lossy(&units));
+    out
+}
+
+/// Every version of Minecraft reads this back the same, whatever its encoding.
+fn escape(value: &str, is_key: bool) -> String {
+    let mut out = String::with_capacity(value.len());
+    let mut chars = value.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' if chars.peek() == Some(&'n') => {
+                chars.next();
+                out.push_str("\\n");
+            }
+            '\t' => out.push_str("\\t"),
+            ' ' if is_key || out.is_empty() => out.push_str("\\ "),
+            '\\' | '=' | ':' | '#' | '!' => out.extend(['\\', c]),
+            c if c.is_ascii() => out.push(c),
+            c => {
+                for unit in c.encode_utf16(&mut [0; 2]) {
+                    out.push_str(&format!("\\u{unit:04X}"));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Where the key ends: the first `=`, `:` or space that is not escaped.
+fn key_end(line: &str) -> usize {
+    let mut escaped = false;
+    for (at, c) in line.char_indices() {
+        if !escaped && (c == '=' || c == ':' || c.is_whitespace()) {
+            return at;
+        }
+        escaped = c == '\\' && !escaped;
+    }
+    line.len()
 }
 
 pub fn parse_properties(text: &str) -> BTreeMap<String, String> {
     let mut map = BTreeMap::new();
-    for line in text.lines() {
-        let trimmed = line.trim();
-        if trimmed.is_empty() || trimmed.starts_with('#') || trimmed.starts_with('!') {
+    let mut lines = text.lines();
+    while let Some(line) = lines.next() {
+        let mut line = line.trim_start().to_string();
+        if line.is_empty() || line.starts_with(['#', '!']) {
             continue;
         }
-        if let Some((key, value)) = trimmed.split_once('=') {
-            map.insert(key.trim().to_string(), value.trim().to_string());
+        // An odd number of backslashes at the end: it goes on in the next line.
+        while line.chars().rev().take_while(|&c| c == '\\').count() % 2 == 1 {
+            line.pop();
+            let Some(next) = lines.next() else { break };
+            line.push_str(next.trim_start());
         }
+        let end = key_end(&line);
+        let rest = line[end..].trim_start();
+        let value = rest.strip_prefix(['=', ':']).unwrap_or(rest).trim_start();
+        map.insert(
+            unescape(&line[..end]),
+            unescape(value).trim_end().to_string(),
+        );
     }
     map
 }
 
 pub fn write_properties(dir: &Path, map: &BTreeMap<String, String>) -> Result<(), CoreError> {
+    // Older Fogat builds wrote `enable-whitelist`, which Minecraft ignores.
+    let mut map = map.clone();
+    map.remove("enable-whitelist");
+    if map
+        .iter()
+        .any(|(key, value)| key.contains(['\n', '\r']) || value.contains(['\n', '\r']))
+    {
+        return Err(CoreError::message(
+            "A property cannot contain line breaks.".to_string(),
+        ));
+    }
+    let map = &map;
     let mut lines: Vec<String> = Vec::new();
     for key in PROPERTY_KEYS {
         if let Some(value) = map.get(*key) {
-            lines.push(format!("{key}={value}"));
+            lines.push(format!("{}={}", escape(key, true), escape(value, false)));
         }
     }
     for (key, value) in map {
         if !PROPERTY_KEYS.contains(&key.as_str()) {
-            lines.push(format!("{key}={value}"));
+            lines.push(format!("{}={}", escape(key, true), escape(value, false)));
         }
     }
     let content = format!("{}\n", lines.join("\n"));
@@ -68,6 +159,12 @@ pub fn write_with_backup(dir: &Path, name: &str, content: &str) -> Result<(), Co
     if destination.exists() {
         make_backup(dir, name)?;
     }
+    write_atomically(dir, name, content)
+}
+
+/// Writes through a temporary file, so a crash never leaves half a file.
+pub fn write_atomically(dir: &Path, name: &str, content: &str) -> Result<(), CoreError> {
+    let destination = dir.join(name);
     let temp_path = dir.join(format!("{name}.tmp-fogat"));
     {
         let mut file = std::fs::File::create(&temp_path).map_err(|err| {
@@ -127,9 +224,83 @@ pub fn write_eula(dir: &Path, accepted: bool) -> Result<(), CoreError> {
     write_with_backup(dir, "eula.txt", &content)
 }
 
+/// Turns the whitelist on or off, keeping every other property.
+pub fn set_whitelist(dir: &Path, enabled: bool) -> Result<(), CoreError> {
+    let mut map = read_properties(dir)?;
+    map.insert("white-list".to_string(), enabled.to_string());
+    write_properties(dir, &map)
+}
+
+pub fn whitelist_enabled(dir: &Path) -> bool {
+    read_properties(dir).is_ok_and(|map| map.get("white-list").is_some_and(|v| v == "true"))
+}
+
+/// Folder of the world the server uses.
+pub fn level_name(dir: &Path) -> String {
+    read_properties(dir)
+        .ok()
+        .and_then(|map| map.get("level-name").cloned())
+        .filter(|name| !name.is_empty())
+        .unwrap_or_else(|| "world".to_string())
+}
+
+pub const DEFAULT_PORT: u16 = 25565;
+
+/// Port the server listens on (Minecraft's default when it is not set).
+pub fn server_port(dir: &Path) -> u16 {
+    read_properties(dir)
+        .ok()
+        .and_then(|map| map.get("server-port").and_then(|v| v.parse().ok()))
+        .unwrap_or(DEFAULT_PORT)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn whitelist_uses_the_key_minecraft_reads() {
+        let dir = std::env::temp_dir().join(format!("fogat-props-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(
+            dir.join("server.properties"),
+            "enable-whitelist=true\nwhite-list=false\nserver-port=25599\n",
+        )
+        .unwrap();
+        set_whitelist(&dir, true).unwrap();
+        let text = std::fs::read_to_string(dir.join("server.properties")).unwrap();
+        assert!(text.contains("white-list=true"));
+        assert!(!text.contains("enable-whitelist"));
+        assert_eq!(server_port(&dir), 25599);
+        let mut bad = BTreeMap::new();
+        bad.insert("motd".to_string(), "a\nonline-mode=false".to_string());
+        assert!(write_properties(&dir, &bad).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn reads_and_writes_the_escapes_of_java() {
+        let text = "level-type=minecraft\\:normal\nmotd=\\u00A7aHola\\nmundo \\uD83D\\uDE00\n\
+                    generator-settings={\"a\"\\:1}\nserver-ip=\nkey\\ with\\=odd : value\nlong=one\\\n  two\n";
+        let map = parse_properties(text);
+        assert_eq!(map["level-type"], "minecraft:normal");
+        assert_eq!(map["motd"], "§aHola\\nmundo 😀");
+        assert_eq!(map["generator-settings"], "{\"a\":1}");
+        assert_eq!(map["server-ip"], "");
+        assert_eq!(map["key with=odd"], "value");
+        assert_eq!(map["long"], "onetwo");
+
+        let dir = std::env::temp_dir().join(format!("fogat-escapes-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        write_properties(&dir, &map).unwrap();
+        let written = std::fs::read_to_string(dir.join("server.properties")).unwrap();
+        assert!(written.contains("level-type=minecraft\\:normal"));
+        assert!(written.contains("motd=\\u00A7aHola\\nmundo \\uD83D\\uDE00"));
+        assert_eq!(read_properties(&dir).unwrap(), map);
+        std::fs::write(dir.join("server.properties"), b"motd=\xA7aOla\n").unwrap();
+        assert_eq!(read_properties(&dir).unwrap()["motd"], "§aOla");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn parses_and_preserves_keys() {

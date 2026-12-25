@@ -184,6 +184,43 @@ struct DescargaJdk {
     size: u64,
 }
 
+/// Temurin's own releases on GitHub, for when Adoptium's API is down. Only
+/// used if GitHub publishes the SHA-256 of the file.
+fn github_download(major: i64) -> Result<DescargaJdk, CoreError> {
+    let (os, arch) = platform_params()?;
+    let release: Value = http_client()?
+        .get(format!(
+            "https://api.github.com/repos/adoptium/temurin{major}-binaries/releases/latest"
+        ))
+        .send()
+        .and_then(|resp| resp.error_for_status())
+        .and_then(|resp| resp.json())
+        .map_err(|err| CoreError::message(format!("Could not query Adoptium for Java: {err}")))?;
+    pick_github_asset(&release, os, arch).ok_or_else(|| {
+        CoreError::message("Adoptium published no Java package for this platform.".to_string())
+    })
+}
+
+fn pick_github_asset(release: &Value, os: &str, arch: &str) -> Option<DescargaJdk> {
+    let wanted = format!("-jdk_{arch}_{os}_hotspot_");
+    let extension = if os == "windows" { ".zip" } else { ".tar.gz" };
+    release.get("assets")?.as_array()?.iter().find_map(|asset| {
+        let name = asset.get("name")?.as_str()?;
+        if !name.contains(&wanted) || !name.ends_with(extension) {
+            return None;
+        }
+        Some(DescargaJdk {
+            url: asset.get("browser_download_url")?.as_str()?.to_string(),
+            checksum: asset
+                .get("digest")?
+                .as_str()?
+                .strip_prefix("sha256:")?
+                .to_string(),
+            size: asset.get("size")?.as_u64()?,
+        })
+    })
+}
+
 fn adoptium_download(major: i64) -> Result<DescargaJdk, CoreError> {
     let (os, arch) = platform_params()?;
     let url = format!(
@@ -262,7 +299,10 @@ pub fn ensure_java(
         progress(format!("Java {major} is already on this PC."));
         return Ok(bin);
     }
-    let download_data = adoptium_download(major)?;
+    let download_data = adoptium_download(major).or_else(|err| {
+        crate::logs::error(&err.to_string());
+        github_download(major)
+    })?;
     std::fs::create_dir_all(managed_base)
         .map_err(|err| CoreError::message(format!("Could not create the Java folder: {err}")))?;
     let is_zip = cfg!(windows);
@@ -389,4 +429,30 @@ fn extract_zip(archive_file: &Path, dest: &Path) -> Result<(), CoreError> {
             .map_err(|err| CoreError::message(format!("Could not unpack the Java: {err}")))?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn github_asset_needs_a_checksum_and_the_right_platform() {
+        let asset = |name: &str, digest: Value| {
+            serde_json::json!({
+                "name": name, "digest": digest, "size": 5,
+                "browser_download_url": format!("https://github.com/{name}")
+            })
+        };
+        let release = serde_json::json!({ "assets": [
+            asset("OpenJDK21U-jdk_x64_mac_hotspot_21.pkg", "sha256:aa".into()),
+            asset("OpenJDK21U-jdk_aarch64_mac_hotspot_21.tar.gz", "sha256:bb".into()),
+            asset("OpenJDK21U-jdk_x64_mac_hotspot_21.tar.gz", "sha256:cc".into()),
+            asset("OpenJDK21U-jdk_x64_windows_hotspot_21.zip", Value::Null),
+        ]});
+        assert_eq!(
+            pick_github_asset(&release, "mac", "x64").unwrap().checksum,
+            "cc"
+        );
+        assert!(pick_github_asset(&release, "windows", "x64").is_none());
+    }
 }

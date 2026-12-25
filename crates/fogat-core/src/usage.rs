@@ -1,0 +1,154 @@
+//! Processor and memory each running server uses.
+
+use crate::CoreError;
+use serde::Serialize;
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::sync::Mutex;
+use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
+
+/// At one sample every two seconds, the last four minutes.
+const SAMPLES: usize = 120;
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UsageSample {
+    /// Seconds since 1970.
+    pub at: i64,
+    /// Share of the whole computer, from 0 to 100.
+    pub cpu: f32,
+    pub memory_mb: u64,
+}
+
+struct Inner {
+    /// Absent where the system does not let it be measured.
+    system: Option<System>,
+    /// The process each history belongs to: a new start begins a new one.
+    history: HashMap<i64, (u32, VecDeque<UsageSample>)>,
+}
+
+pub struct UsageMonitor {
+    inner: Mutex<Inner>,
+    cores: f32,
+}
+
+impl Default for UsageMonitor {
+    fn default() -> Self {
+        Self {
+            inner: Mutex::new(Inner {
+                system: System::new().ok(),
+                history: HashMap::new(),
+            }),
+            cores: std::thread::available_parallelism().map_or(1.0, |n| n.get() as f32),
+        }
+    }
+}
+
+impl UsageMonitor {
+    /// Measures the servers given as (id, process). Does nothing without any.
+    pub fn sample(&self, servers: &[(i64, u32)]) -> Result<(), CoreError> {
+        if servers.is_empty() {
+            return Ok(());
+        }
+        let mut guard = self
+            .inner
+            .lock()
+            .map_err(|_| CoreError::message("The process manager is locked.".to_string()))?;
+        let inner = &mut *guard;
+        let Some(system) = inner.system.as_mut() else {
+            return Ok(());
+        };
+        system.refresh_processes_specifics(
+            ProcessesToUpdate::All,
+            true,
+            ProcessRefreshKind::nothing().with_cpu().with_memory(),
+        );
+        let parents: Vec<(u32, u32)> = system
+            .processes()
+            .iter()
+            .filter_map(|(pid, p)| p.parent().map(|parent| (pid.as_u32(), parent.as_u32())))
+            .collect();
+        for &(id, root) in servers {
+            // Forge and NeoForge run the game in a second Java.
+            let family = family_of(root, &parents);
+            let (mut cpu, mut memory) = (0.0, 0);
+            for process in family
+                .iter()
+                .filter_map(|pid| system.process(Pid::from_u32(*pid)))
+            {
+                cpu += process.cpu_usage();
+                memory += process.memory();
+            }
+            // Processor use compares two readings: the first one says nothing.
+            if inner.history.get(&id).is_none_or(|(pid, _)| *pid != root) {
+                inner.history.insert(id, (root, VecDeque::new()));
+                continue;
+            }
+            let Some(entry) = inner.history.get_mut(&id) else {
+                continue;
+            };
+            entry.1.push_back(UsageSample {
+                at: crate::backups::epoch_now(),
+                cpu: (cpu / self.cores).clamp(0.0, 100.0),
+                memory_mb: memory / 1024 / 1024,
+            });
+            if entry.1.len() > SAMPLES {
+                entry.1.pop_front();
+            }
+        }
+        Ok(())
+    }
+
+    /// Oldest first; empty if that process was never measured.
+    pub fn history(&self, id: i64, process: u32) -> Vec<UsageSample> {
+        self.inner
+            .lock()
+            .ok()
+            .and_then(|inner| {
+                inner
+                    .history
+                    .get(&id)
+                    .filter(|(root, _)| *root == process)
+                    .map(|(_, samples)| samples.iter().cloned().collect())
+            })
+            .unwrap_or_default()
+    }
+}
+
+fn family_of(root: u32, parents: &[(u32, u32)]) -> HashSet<u32> {
+    let mut family = HashSet::from([root]);
+    loop {
+        let before = family.len();
+        for (pid, parent) in parents {
+            if family.contains(parent) {
+                family.insert(*pid);
+            }
+        }
+        if family.len() == before {
+            return family;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_the_children_and_nobody_else() {
+        let parents = [(3, 2), (2, 1), (9, 8), (4, 3)];
+        assert_eq!(family_of(2, &parents), HashSet::from([2, 3, 4]));
+    }
+
+    #[test]
+    fn measures_a_real_process() {
+        let monitor = UsageMonitor::default();
+        let me = std::process::id();
+        for _ in 0..3 {
+            monitor.sample(&[(1, me)]).unwrap();
+        }
+        let samples = monitor.history(1, me);
+        assert_eq!(samples.len(), 2, "the first reading is not one");
+        assert!(samples[1].memory_mb > 0 && samples[1].cpu <= 100.0);
+        assert!(monitor.history(1, me + 1).is_empty(), "another start");
+    }
+}

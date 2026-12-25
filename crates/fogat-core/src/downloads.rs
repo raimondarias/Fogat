@@ -5,13 +5,39 @@
 use crate::mcjars::{InstallationStep, ProgressCallback};
 use crate::CoreError;
 use sha1::Digest as _;
+use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf};
+use std::sync::Mutex;
+
+pub const USER_AGENT: &str = concat!("Fogat/", env!("CARGO_PKG_VERSION"));
 
 pub fn http_client() -> Result<reqwest::blocking::Client, CoreError> {
+    http_client_with_timeout(600)
+}
+
+/// Every Fogat request goes through this client: plain HTTP is refused, also
+/// when a server redirects to it. There is one per timeout and it is reused,
+/// so that requests in a row share their connection.
+pub fn http_client_with_timeout(seconds: u64) -> Result<reqwest::blocking::Client, CoreError> {
+    static CLIENTS: Mutex<Option<HashMap<u64, reqwest::blocking::Client>>> = Mutex::new(None);
+    let mut slot = CLIENTS
+        .lock()
+        .map_err(|_| CoreError::message("Data is locked; try again.".to_string()))?;
+    let clients = slot.get_or_insert_with(HashMap::new);
+    if let Some(client) = clients.get(&seconds) {
+        return Ok(client.clone());
+    }
+    let client = new_client(seconds)?;
+    clients.insert(seconds, client.clone());
+    Ok(client)
+}
+
+fn new_client(seconds: u64) -> Result<reqwest::blocking::Client, CoreError> {
     reqwest::blocking::Client::builder()
-        .user_agent("Fogat/0.1 (+https://github.com/raimondarias/Fogat)")
-        .timeout(std::time::Duration::from_secs(600))
+        .user_agent(USER_AGENT)
+        .https_only(true)
+        .timeout(std::time::Duration::from_secs(seconds))
         .build()
         .map_err(|err| CoreError::message(format!("Failed to prepare the connection: {err}")))
 }
@@ -60,6 +86,11 @@ pub fn download_file(
     expected_sha512: Option<&str>,
     progress: ProgressCallback<'_>,
 ) -> Result<(), CoreError> {
+    if !url.to_ascii_lowercase().starts_with("https://") {
+        return Err(CoreError::message(format!(
+            "Only HTTPS downloads are allowed: {url}"
+        )));
+    }
     if let Some(parent) = dest.parent() {
         std::fs::create_dir_all(parent).map_err(|err| {
             CoreError::message(format!("Failed to create the destination folder: {err}"))
@@ -101,6 +132,8 @@ fn download_to_temp(
 ) -> Result<(), CoreError> {
     let mut resp = http_client()?
         .get(url)
+        // The file as it is: its size and progress are those of the download.
+        .header(reqwest::header::ACCEPT_ENCODING, "identity")
         .send()
         .map_err(|err| CoreError::message(format!("Failed to download {url}: {err}")))?;
     if !resp.status().is_success() {
@@ -112,9 +145,22 @@ fn download_to_temp(
     let total = resp.content_length().unwrap_or(expected_size);
     let mut file = std::fs::File::create(temp_path)
         .map_err(|err| CoreError::message(format!("Failed to write the temporary file: {err}")))?;
-    let mut sha256 = sha2::Sha256::new();
-    let mut sha512 = sha2::Sha512::new();
-    let mut sha1 = sha1::Sha1::new();
+    // Only what there is to compare with: hashing three times is slow.
+    let in_url = match (expected_sha256, expected_sha1, expected_sha512) {
+        (None, None, None) => hash_in_url(url),
+        _ => None,
+    };
+    let from_url = |wanted: bool| {
+        in_url
+            .as_ref()
+            .filter(|(is_sha256, _)| *is_sha256 == wanted)
+            .map(|(_, hash)| hash.as_str())
+    };
+    let expected_sha256 = expected_sha256.or(from_url(true));
+    let expected_sha1 = expected_sha1.or(from_url(false));
+    let mut sha256 = expected_sha256.map(|_| sha2::Sha256::new());
+    let mut sha512 = expected_sha512.map(|_| sha2::Sha512::new());
+    let mut sha1 = expected_sha1.map(|_| sha1::Sha1::new());
     let mut buffer = [0u8; 64 * 1024];
     let mut read_bytes: u64 = 0;
     let mut last_percentage = 0u64;
@@ -128,15 +174,21 @@ fn download_to_temp(
         let chunk = &buffer[..n];
         file.write_all(chunk)
             .map_err(|err| CoreError::message(format!("Failed to write the download: {err}")))?;
-        sha256.update(chunk);
-        sha512.update(chunk);
-        sha1.update(chunk);
+        if let Some(hash) = &mut sha256 {
+            hash.update(chunk);
+        }
+        if let Some(hash) = &mut sha512 {
+            hash.update(chunk);
+        }
+        if let Some(hash) = &mut sha1 {
+            hash.update(chunk);
+        }
         read_bytes += n as u64;
         if let Some(percentage) = read_bytes
             .checked_mul(100)
             .and_then(|scaled| scaled.checked_div(total))
         {
-            if percentage >= last_percentage + 10 || percentage == 100 {
+            if percentage >= last_percentage + 2 {
                 last_percentage = percentage;
                 progress(format!("Downloading… {percentage}%"));
             }
@@ -151,42 +203,29 @@ fn download_to_temp(
             "The download of {url} is incomplete ({read_bytes} of {expected_size} bytes)."
         )));
     }
-    let sha256_hex = format!("{:x}", sha256.finalize());
-    let sha1_hex = format!("{:x}", sha1.finalize());
-    let sha512_hex = format!("{:x}", sha512.finalize());
-    let mut mismatch: Option<&str> = None;
-    if let Some(expected) = expected_sha256 {
-        if sha256_hex != expected {
-            mismatch = Some("SHA-256");
-        }
-    }
-    if mismatch.is_none() {
-        if let Some(expected) = expected_sha1 {
-            if sha1_hex != expected {
-                mismatch = Some("SHA-1");
-            }
-        }
-    }
-    if mismatch.is_none() {
-        if let Some(expected) = expected_sha512 {
-            if sha512_hex != expected {
-                mismatch = Some("SHA-512");
-            }
-        }
-    }
-    if let Some(algorithm) = mismatch {
-        return Err(CoreError::message(format!(
-            "The download does not match the published {algorithm} checksum; it has been discarded."
-        )));
-    }
-    if expected_sha256.is_none() && expected_sha1.is_none() && expected_sha512.is_none() {
-        if let Some((is_sha256, expected)) = hash_in_url(url) {
-            let computed = if is_sha256 { sha256_hex } else { sha1_hex };
-            if computed != expected {
-                return Err(CoreError::message(
-                    "The download does not match the hash in the official URL; it has been discarded."
-                        .to_string(),
-                ));
+    let checks = [
+        (
+            "SHA-256",
+            expected_sha256,
+            sha256.map(|h| format!("{:x}", h.finalize())),
+        ),
+        (
+            "SHA-1",
+            expected_sha1,
+            sha1.map(|h| format!("{:x}", h.finalize())),
+        ),
+        (
+            "SHA-512",
+            expected_sha512,
+            sha512.map(|h| format!("{:x}", h.finalize())),
+        ),
+    ];
+    for (algorithm, expected, computed) in checks {
+        if let (Some(expected), Some(computed)) = (expected, computed) {
+            if !computed.eq_ignore_ascii_case(expected) {
+                return Err(CoreError::message(format!(
+                    "The download does not match the published {algorithm} checksum; it has been discarded."
+                )));
             }
         }
     }
@@ -287,4 +326,33 @@ pub fn unzip_to(zip_path: &Path, destination: &Path) -> Result<(), CoreError> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn refuses_plain_http() {
+        let dest = std::env::temp_dir().join(format!("fogat-http-{}", std::process::id()));
+        let result = download_file(
+            "http://example.com/mod.jar",
+            &dest,
+            0,
+            None,
+            None,
+            None,
+            &mut |_| {},
+        );
+        assert!(result.is_err());
+        assert!(!dest.exists());
+    }
+
+    #[test]
+    fn refuses_paths_outside_the_folder() {
+        let base = Path::new("/srv/one");
+        assert!(safe_path(base, "../two/a.jar").is_err());
+        assert!(safe_path(base, "/etc/passwd").is_err());
+        assert!(safe_path(base, "mods/a.jar").is_ok());
+    }
 }
