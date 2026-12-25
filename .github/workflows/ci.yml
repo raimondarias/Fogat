@@ -1,54 +1,66 @@
 name: Release build
 
-# Only by hand and only for releases: day-to-day checks are done locally, and
-# no push or tag starts this. From main, so that the next one finds the cache:
+# One run for each version, by hand, from main. No push or tag starts it:
+# day-to-day checks are done locally.
 #
-#   gh workflow run ci.yml                                  everything
-#   gh workflow run ci.yml -f only=ios -f checks=false      a single system, no tests
+#   gh workflow run ci.yml
 #
-# scripts/release.mjs joins what the builds of the same commit left.
+# If a machine fails, only its job is repeated, inside the same run:
+#
+#   gh run rerun <run> --failed
+#
+# scripts/release.mjs publishes what the run leaves.
 on:
   workflow_dispatch:
-    inputs:
-      only:
-        description: What to build
-        type: choice
-        options: [all, windows, macos, linux, android, ios]
-        default: all
-      checks:
-        description: Also run the tests (at the same time, the installers do not wait for them)
-        type: boolean
-        default: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.only }}
+  group: release-build
   cancel-in-progress: true
 
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: '0'
+
 jobs:
+  # Each system checks and builds in the same machine: what is wrong shows in
+  # a few minutes, before the installers, and everything is prepared once.
   build:
-    name: Installers (${{ matrix.name }})
-    if: contains(fromJSON('["all", "linux", "macos", "windows"]'), inputs.only)
+    name: ${{ matrix.name }}
     # The oldest Linux with what Tauri needs: what is built there also works on newer systems.
-    runs-on: ${{ fromJSON('{"linux":"ubuntu-22.04","macos":"macos-latest","windows":"windows-latest"}')[matrix.name] }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 60
     strategy:
+      # Every problem comes out in the same run, not one at a time.
       fail-fast: false
       matrix:
-        name: ${{ fromJSON(inputs.only == 'all' && '["linux", "macos", "windows"]' || format('["{0}"]', inputs.only)) }}
+        include:
+          - name: linux
+            machine: ubuntu-22.04
+            targets: wasm32-unknown-unknown
+          - name: windows
+            machine: windows-latest
+          - name: macos
+            machine: macos-latest
+            targets: x86_64-apple-darwin,aarch64-apple-darwin
     steps:
       - uses: actions/checkout@v7
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ runner.os == 'macOS' && 'x86_64-apple-darwin,aarch64-apple-darwin' || '' }}
+          components: rustfmt, clippy
+          targets: ${{ matrix.targets }}
 
       - uses: Swatinem/rust-cache@v2
+        with:
+          # Also after a failure: the next try does not start from nothing.
+          cache-on-failure: true
 
       - name: System dependencies (Linux, for Tauri)
-        if: runner.os == 'Linux'
+        if: matrix.name == 'linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils file
@@ -61,6 +73,29 @@ jobs:
 
       - name: Install frontend dependencies
         run: npm ci
+
+      # The same on every system, so once is enough.
+      - name: Format, types and translations
+        if: matrix.name == 'linux'
+        run: |
+          cargo fmt --all --check
+          npm run typecheck
+          npm run check:messages
+          npm run test:frontend
+
+      - name: Lint (Rust)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Core tests
+        run: cargo test -p fogat-core -p fogat-tunnel -p fogat-remote -p fogat-protocol
+
+      - name: Phone app
+        if: matrix.name == 'linux'
+        run: |
+          cargo install wasm-bindgen-cli --version 0.2.131 --locked
+          npm --prefix apps/mobile run wasm
+          npm --prefix apps/mobile run typecheck
+          npm --prefix apps/mobile run build
 
       - name: Installers
         run: npm --prefix apps/desktop run build -- ${{ matrix.name == 'macos' && '--target universal-apple-darwin' || '' }}
@@ -101,99 +136,36 @@ jobs:
           name: installers-${{ matrix.name }}
           path: installers/
           if-no-files-found: error
+          overwrite: true
           retention-days: 14
 
-  checks:
-    name: Checks (${{ matrix.name }})
-    if: inputs.checks && contains(fromJSON('["all", "linux", "macos", "windows"]'), inputs.only)
-    # The oldest Linux with what Tauri needs: what is built there also works on newer systems.
-    runs-on: ${{ fromJSON('{"linux":"ubuntu-22.04","macos":"macos-latest","windows":"windows-latest"}')[matrix.name] }}
-    strategy:
-      fail-fast: false
-      matrix:
-        name: ${{ fromJSON(inputs.only == 'all' && '["linux", "macos", "windows"]' || format('["{0}"]', inputs.only)) }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt, clippy
-
-      - uses: Swatinem/rust-cache@v2
-
-      - name: System dependencies (Linux, for Tauri)
-        if: runner.os == 'Linux'
+      # One minute more here instead of waiting for another Mac.
+      - name: iPhone app, unsigned
+        if: matrix.name == 'macos'
+        working-directory: apps/ios
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf xdg-utils file
+          brew install xcodegen
+          xcodegen
+          xcodebuild -project Fogat.xcodeproj -scheme Fogat -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' build
+          mkdir -p build/ipa/Payload
+          cp -R build/Build/Products/Release-iphoneos/Fogat.app build/ipa/Payload/
+          cd build/ipa && zip -qry ../Fogat-unsigned.ipa Payload
 
-      - name: Node
-        uses: actions/setup-node@v7
+      - uses: actions/upload-artifact@v7
+        if: matrix.name == 'macos'
         with:
-          node-version: 22
-          cache: npm
-
-      - name: Install frontend dependencies
-        run: npm ci
-
-      - name: Format (Rust)
-        run: cargo fmt --all --check
-
-      - name: Lint (Rust)
-        run: cargo clippy --workspace --all-targets -- -D warnings
-
-      - name: Core tests
-        run: cargo test -p fogat-core -p fogat-tunnel -p fogat-remote -p fogat-protocol
-
-      - name: Frontend types
-        run: npm run typecheck
-
-      - name: Complete translations
-        run: npm run check:messages
-
-      - name: Console reader
-        run: npm run test:frontend
-
-  phone:
-    name: Phone app
-    if: inputs.checks && inputs.only == 'all'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-unknown-unknown
-
-      - uses: Swatinem/rust-cache@v2
-
-      - name: Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: WebAssembly tool
-        run: cargo install wasm-bindgen-cli --version 0.2.131 --locked
-
-      - name: Encryption shared with the PC
-        run: npm --prefix apps/mobile run wasm
-
-      - name: Types
-        run: npm --prefix apps/mobile run typecheck
-
-      - name: Build
-        run: npm --prefix apps/mobile run build
+          name: unsigned-ipa
+          path: apps/ios/build/Fogat-unsigned.ipa
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
 
   android:
-    name: Android APK
-    if: inputs.only == 'all' || inputs.only == 'android'
+    name: android
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
@@ -221,34 +193,6 @@ jobs:
         with:
           name: unsigned-apk
           path: apk/
-          retention-days: 14
-
-  ios:
-    name: iPhone app, unsigned
-    if: inputs.only == 'all' || inputs.only == 'ios'
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Project
-        working-directory: apps/ios
-        run: |
-          brew install xcodegen
-          xcodegen
-
-      - name: Build
-        working-directory: apps/ios
-        run: |
-          xcodebuild -project Fogat.xcodeproj -scheme Fogat -configuration Release \
-            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' build
-          mkdir -p build/ipa/Payload
-          cp -R build/Build/Products/Release-iphoneos/Fogat.app build/ipa/Payload/
-          cd build/ipa && zip -qry ../Fogat-unsigned.ipa Payload
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: unsigned-ipa
-          path: apps/ios/build/Fogat-unsigned.ipa
           if-no-files-found: error
+          overwrite: true
           retention-days: 14
