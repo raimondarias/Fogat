@@ -17,6 +17,82 @@ struct Pc {
     phone: Mutex<Option<Device>>,
     seq: AtomicU64,
     push: Mutex<Option<Value>>,
+    kept: Mutex<Option<Kept>>,
+}
+
+/// What the settings pages change.
+#[derive(Clone)]
+struct Kept {
+    properties: Value,
+    rules: Value,
+    startup: Value,
+    tasks: Vec<Value>,
+}
+
+impl Kept {
+    fn new() -> Self {
+        Self {
+            properties: json!({ "motd": "A Minecraft Server", "gamemode": "survival", "difficulty": "easy",
+                "pvp": "true", "max-players": "20", "white-list": "false", "level-name": "world",
+                "view-distance": "10", "server-port": "25565", "some-new-setting": "true" }),
+            rules: json!({ "keep_inventory": false, "advance_time": true, "random_tick_speed": 3, "mod:rule": 5 }),
+            startup: json!({ "ramMb": 2048, "preset": "none", "cpuCores": null, "reserveRam": false,
+                "autoStart": false, "restartOnCrash": true, "sleepAfter": 0, "hasCustom": false,
+                "totalMb": 16384, "cores": 8 }),
+            tasks: vec![],
+        }
+    }
+    fn rules(&self) -> Value {
+        let all = self.rules.as_object().unwrap().iter();
+        let rules: Vec<_> = all
+            .map(|(id, value)| json!({ "id": id, "value": value }))
+            .collect();
+        json!({ "world": "world", "created": true, "rules": rules })
+    }
+    fn act(&mut self, request: &Request) -> Option<Value> {
+        let put = |into: &mut Value, changes: Value| {
+            for (key, value) in changes.as_object().unwrap() {
+                if key != "sleepTexts" {
+                    into[key] = value.clone();
+                }
+            }
+        };
+        Some(match request {
+            Request::Properties { .. } => self.properties.clone(),
+            Request::SaveProperties { changes, .. } => {
+                put(&mut self.properties, json!(changes));
+                json!(true)
+            }
+            Request::Gamerules { .. } => self.rules(),
+            Request::SaveGamerules { changes, .. } => {
+                put(&mut self.rules, json!(changes));
+                self.rules()
+            }
+            Request::Startup { .. } => self.startup.clone(),
+            Request::SaveStartup { startup, .. } => {
+                put(&mut self.startup, json!(startup));
+                json!(true)
+            }
+            Request::Tasks { .. } => json!(self.tasks),
+            Request::SaveTask { id, plan, .. } => {
+                match id {
+                    Some(id) => {
+                        self.tasks.iter_mut().find(|t| t["id"] == *id)?["plan"] = plan.clone()
+                    }
+                    None => self.tasks.push(
+                        json!({ "id": self.tasks.len() + 1, "serverId": 1, "plan": plan,
+                        "since": 1798000000, "lastRun": null, "lastError": null }),
+                    ),
+                }
+                json!(true)
+            }
+            Request::DeleteTask { id, .. } => {
+                self.tasks.retain(|t| t["id"] != *id);
+                json!(true)
+            }
+            _ => return None,
+        })
+    }
 }
 
 fn servers(running: bool) -> Value {
@@ -51,6 +127,11 @@ impl Host for Shared {
     fn run(&self, _: Device, request: Request) -> Doing<Result<Value, String>> {
         println!("ran {}", serde_json::to_string(&request).unwrap());
         let pc = self.0.clone();
+        let mut kept = pc.kept.lock().unwrap();
+        if let Some(done) = kept.get_or_insert_with(Kept::new).act(&request) {
+            return Box::pin(async move { Ok(done) });
+        }
+        drop(kept);
         Box::pin(async move {
             Ok(match request {
                 Request::Servers => servers(!pc.off.load(SeqCst)),
@@ -63,7 +144,7 @@ impl Host for Shared {
                     { "name": "Troll", "online": false, "op": false, "whitelisted": false, "banned": true, "lastSeen": 1798000000000u64, "playedMinutes": 3 }
                 ] }),
                 Request::Backups { .. } => json!([
-                    { "fileName": "backup-20261225-101500-manual.zip", "kind": "manual", "sizeBytes": 734003200u64, "createdAt": "2026-12-25T10:15:00Z" },
+                    { "fileName": "backup-20261225-101500-manual.zip", "kind": "manual", "sizeBytes": 734003200u64, "createdAt": "2026-12-25T10:15:00Z", "locked": true },
                     { "fileName": "backup-20261224-101500-scheduled.zip", "kind": "scheduled", "sizeBytes": 700000000u64, "createdAt": "2026-12-24T10:15:00Z" }
                 ]),
                 Request::Console { .. } => [

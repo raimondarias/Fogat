@@ -2,7 +2,7 @@
 //! Who may do what is decided here, for every message, and nowhere else.
 
 use crate::invite::Invite;
-use crate::messages::{Down, Notice, Request, Role, Subscription, Up};
+use crate::messages::{Down, Notice, Request, Role, Subscription, Up, FEATURES};
 use crate::noise::{self, Session};
 use crate::push::{Outcome, Sender};
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
@@ -542,6 +542,7 @@ impl Inner {
             role: device.role,
             pc: self.host.pc_name(),
             push_key: keys.push.public(),
+            features: FEATURES,
         };
         line.tell(&welcome).await?;
 
@@ -562,6 +563,10 @@ impl Inner {
                     match line.read(message?.ok_or("left")?)? {
                         None | Some(Up::Hello) => {}
                         Some(Up::Ping) => line.tell(&Down::Pong).await?,
+                        Some(Up::Unknown { id }) => {
+                            let value = "That request is not valid.".into();
+                            line.tell(&Down::Answer { id, ok: false, value }).await?;
+                        }
                         Some(Up::Ask { id, request }) => {
                             self.ask(me, device.id, id, request, &out, &turns);
                         }
@@ -697,7 +702,7 @@ impl Line {
 
     fn read(&mut self, data: Bytes) -> Result<Option<Up>, Failure> {
         match self.session.open(&data, FROM_PHONE).map_err(|_| "broken")? {
-            Some(message) => Ok(Some(serde_json::from_slice(&message)?)),
+            Some(message) => Ok(Some(Up::read(&message).ok_or("not a message")?)),
             None => Ok(None),
         }
     }

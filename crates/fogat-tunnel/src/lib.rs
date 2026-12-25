@@ -6,6 +6,7 @@
 //! logged, returned to the interface or written to Fogat's database.
 
 pub mod browser;
+mod vault;
 pub mod xero;
 
 use playit_agent_core::network::origin_lookup::OriginLookup;
@@ -63,35 +64,70 @@ pub trait KeyStore: Send + Sync {
 /// One secret in the system's secure storage, by its name.
 pub struct SystemKeyStore(pub &'static str);
 
-impl SystemKeyStore {
-    fn entry(&self) -> Result<keyring::Entry, TunnelError> {
-        keyring::Entry::new(KEYRING_SERVICE, self.0).map_err(store_error)
-    }
-}
-
 fn store_error(err: keyring::Error) -> TunnelError {
     fail(format!(
         "The system's secure storage is not available: {err}"
     ))
 }
 
-impl KeyStore for SystemKeyStore {
-    fn load(&self) -> Result<Option<String>, TunnelError> {
-        match self.entry()?.get_password() {
+/// Each secret with its own name, as the system keeps them.
+struct Keyring;
+
+impl Keyring {
+    fn entry(name: &str) -> Result<keyring::Entry, TunnelError> {
+        keyring::Entry::new(KEYRING_SERVICE, name).map_err(store_error)
+    }
+}
+
+impl vault::Items for Keyring {
+    fn get(&self, name: &str) -> Result<Option<String>, TunnelError> {
+        match Self::entry(name)?.get_password() {
             Ok(key) => Ok(Some(key)),
             Err(keyring::Error::NoEntry) => Ok(None),
             Err(err) => Err(store_error(err)),
         }
     }
 
+    fn set(&self, name: &str, value: &str) -> Result<(), TunnelError> {
+        Self::entry(name)?.set_password(value).map_err(store_error)
+    }
+
+    fn delete(&self, name: &str) -> Result<(), TunnelError> {
+        match Self::entry(name)?.delete_credential() {
+            Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+            Err(err) => Err(store_error(err)),
+        }
+    }
+}
+
+/// Only macOS asks. Windows would not fit all of them in one item.
+const TOGETHER: bool = cfg!(target_os = "macos");
+static VAULT: vault::Vault<Keyring> = vault::Vault::new(Keyring);
+
+use vault::Items as _;
+
+impl KeyStore for SystemKeyStore {
+    fn load(&self) -> Result<Option<String>, TunnelError> {
+        if TOGETHER {
+            VAULT.load(self.0)
+        } else {
+            Keyring.get(self.0)
+        }
+    }
+
     fn save(&self, key: &str) -> Result<(), TunnelError> {
-        self.entry()?.set_password(key).map_err(store_error)
+        if TOGETHER {
+            VAULT.save(self.0, key)
+        } else {
+            Keyring.set(self.0, key)
+        }
     }
 
     fn clear(&self) -> Result<(), TunnelError> {
-        match self.entry()?.delete_credential() {
-            Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-            Err(err) => Err(store_error(err)),
+        if TOGETHER {
+            VAULT.clear(self.0)
+        } else {
+            Keyring.delete(self.0)
         }
     }
 }

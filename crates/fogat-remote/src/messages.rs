@@ -2,6 +2,11 @@
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::collections::BTreeMap;
+
+/// How much this PC lets a phone do, so that a newer app hides what an older
+/// Fogat does not know: 1 adds properties, game rules, startup and tasks.
+pub const FEATURES: u32 = 1;
 
 /// What a phone may do. Each one includes the ones before.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -56,6 +61,29 @@ pub struct Subscription {
     pub auth: String,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Rule {
+    Switch(bool),
+    Number(i32),
+}
+
+/// How a server starts. Java's own arguments are not here on purpose: they can
+/// run any program on the PC, so they are only written there.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Start {
+    pub ram_mb: i64,
+    pub preset: String,
+    pub cpu_cores: Option<u16>,
+    pub reserve_ram: bool,
+    pub auto_start: bool,
+    pub restart_on_crash: bool,
+    pub sleep_after: u32,
+    /// What players read while it sleeps, in the language of the phone.
+    pub sleep_texts: Option<[String; 3]>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "do", rename_all = "camelCase", deny_unknown_fields)]
 pub enum Request {
@@ -97,6 +125,58 @@ pub enum Request {
         server: i64,
         file: String,
     },
+    DeleteBackup {
+        server: i64,
+        file: String,
+    },
+    LockBackup {
+        server: i64,
+        file: String,
+        locked: bool,
+    },
+    /// Whether only the allowed players can join.
+    Whitelist {
+        server: i64,
+        on: bool,
+    },
+    Properties {
+        server: i64,
+    },
+    SaveProperties {
+        server: i64,
+        changes: BTreeMap<String, String>,
+    },
+    Gamerules {
+        server: i64,
+    },
+    SaveGamerules {
+        server: i64,
+        changes: BTreeMap<String, Rule>,
+    },
+    Startup {
+        server: i64,
+    },
+    SaveStartup {
+        server: i64,
+        startup: Start,
+    },
+    Tasks {
+        server: i64,
+    },
+    /// Without an `id` it is a new one.
+    SaveTask {
+        server: i64,
+        id: Option<i64>,
+        plan: Value,
+    },
+    DeleteTask {
+        server: i64,
+        id: i64,
+    },
+    RunTask {
+        server: i64,
+        id: i64,
+    },
     /// Notices with the app closed.
     Notices {
         to: Option<Subscription>,
@@ -114,7 +194,7 @@ impl Request {
             | Self::Backups { .. }
             | Self::LeaveConsole
             | Self::Notices { .. } => View,
-            Self::Console { .. } => Moderate,
+            Self::Console { .. } | Self::Whitelist { .. } => Moderate,
             Self::Power { action, .. } => match action {
                 Power::Start | Power::Stop | Power::Restart => Moderate,
                 Power::Kill => Admin,
@@ -123,7 +203,21 @@ impl Request {
                 P::Message | P::Kick | P::Ban | P::Pardon | P::Allow | P::Disallow => Moderate,
                 P::Op | P::Deop => Admin,
             },
-            Self::Command { .. } | Self::CreateBackup { .. } | Self::RestoreBackup { .. } => Admin,
+            Self::Command { .. }
+            | Self::CreateBackup { .. }
+            | Self::RestoreBackup { .. }
+            | Self::DeleteBackup { .. }
+            | Self::LockBackup { .. }
+            | Self::Properties { .. }
+            | Self::SaveProperties { .. }
+            | Self::Gamerules { .. }
+            | Self::SaveGamerules { .. }
+            | Self::Startup { .. }
+            | Self::SaveStartup { .. }
+            | Self::Tasks { .. }
+            | Self::SaveTask { .. }
+            | Self::DeleteTask { .. }
+            | Self::RunTask { .. } => Admin,
         }
     }
 
@@ -143,7 +237,29 @@ impl Request {
         match self {
             Self::Player { name, text, .. } => name.len() <= 64 && text.len() <= 400,
             Self::Command { text, .. } => text.len() <= 1000,
-            Self::RestoreBackup { file, .. } => file.len() <= 200,
+            Self::RestoreBackup { file, .. }
+            | Self::DeleteBackup { file, .. }
+            | Self::LockBackup { file, .. } => file.len() <= 200,
+            Self::SaveProperties { changes, .. } => {
+                changes.len() <= 200
+                    && changes
+                        .iter()
+                        .all(|(key, value)| is_plain(key) && !is_secret(key) && value.len() <= 2000)
+                    && !changes.values().any(|v| v.contains(char::is_control))
+            }
+            Self::SaveGamerules { changes, .. } => {
+                changes.len() <= 200 && changes.keys().all(|key| is_plain(key))
+            }
+            Self::SaveStartup { startup, .. } => {
+                startup.preset.len() <= 20
+                    && startup.sleep_after <= 1440
+                    && startup
+                        .sleep_texts
+                        .iter()
+                        .flatten()
+                        .all(|text| text.chars().count() <= 200 && !text.contains(char::is_control))
+            }
+            Self::SaveTask { plan, .. } => plan.to_string().len() <= 4000,
             Self::Notices { to: Some(s) } => {
                 s.endpoint.len() <= 1000 && s.p256dh.len() <= 200 && s.auth.len() <= 100
             }
@@ -152,13 +268,54 @@ impl Request {
     }
 }
 
+/// Names of settings and rules: nothing that means something else in a file or
+/// in the console.
+fn is_plain(key: &str) -> bool {
+    (1..=100).contains(&key.len())
+        && key
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b"-_.:".contains(&c))
+}
+
+/// Settings that neither leave the PC nor are changed from outside.
+pub fn is_secret(key: &str) -> bool {
+    let key = key.to_ascii_lowercase();
+    ["password", "secret", "token", "keystore"]
+        .iter()
+        .any(|word| key.contains(word))
+}
+
 /// From the phone.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum Up {
     Hello,
     Ping,
-    Ask { id: u32, request: Request },
+    Ask {
+        id: u32,
+        request: Request,
+    },
+    /// Asked for something this Fogat does not know.
+    #[serde(skip)]
+    Unknown {
+        id: u32,
+    },
+}
+
+impl Up {
+    /// A newer app may ask for things that do not exist here: they get an
+    /// answer instead of ending the session.
+    pub fn read(message: &[u8]) -> Option<Self> {
+        #[derive(Deserialize)]
+        #[serde(tag = "type", rename_all = "camelCase")]
+        enum Other {
+            Ask { id: u32 },
+        }
+        serde_json::from_slice(message).ok().or_else(|| {
+            let Other::Ask { id } = serde_json::from_slice(message).ok()?;
+            Some(Self::Unknown { id })
+        })
+    }
 }
 
 /// From the PC.
@@ -175,6 +332,8 @@ pub enum Down {
         role: Role,
         pc: String,
         push_key: String,
+        #[serde(default)]
+        features: u32,
     },
     Role {
         role: Role,
@@ -252,6 +411,14 @@ mod tests {
             ),
             (r#"{"do":"command","server":1,"text":"stop"}"#, Role::Admin),
             (r#"{"do":"createBackup","server":1}"#, Role::Admin),
+            (r#"{"do":"whitelist","server":1,"on":true}"#, Role::Moderate),
+            (r#"{"do":"properties","server":1}"#, Role::Admin),
+            (
+                r#"{"do":"saveGamerules","server":1,"changes":{"pvp":true,"x":3}}"#,
+                Role::Admin,
+            ),
+            (r#"{"do":"tasks","server":1}"#, Role::Admin),
+            (r#"{"do":"runTask","server":1,"id":2}"#, Role::Admin),
             (
                 r#"{"do":"restoreBackup","server":1,"file":"a.zip"}"#,
                 Role::Admin,
@@ -268,6 +435,9 @@ mod tests {
             r#"{"do":"power","server":1,"action":"format"}"#,
             r#"{"do":"command","server":"1","text":"x"}"#,
             r#"{"do":"backups","server":1,"path":"/"}"#,
+            // Java's arguments are never taken from a phone.
+            r#"{"do":"saveStartup","server":1,"startup":{"ramMb":2048,"preset":"none","cpuCores":null,"reserveRam":false,"autoStart":false,"restartOnCrash":false,"sleepAfter":0,"sleepTexts":null,"javaArgs":"-XX:OnError=x"}}"#,
+            r#"{"do":"saveGamerules","server":1,"changes":{"pvp":"true\nstop"}}"#,
             "[]",
         ] {
             assert_eq!(read(bad), None, "{bad}");
@@ -277,5 +447,40 @@ mod tests {
             text: "a".repeat(1001),
         };
         assert!(!long.is_sane());
+    }
+
+    #[test]
+    fn settings_only_have_plain_names_and_no_secrets() {
+        let save = |key: &str, value: &str| Request::SaveProperties {
+            server: 1,
+            changes: [(key.to_string(), value.to_string())].into(),
+        };
+        assert!(save("max-players", "20").is_sane());
+        assert!(save("query.port", "25565").is_sane());
+        for (key, value) in [
+            ("rcon.password", "x"),
+            ("management-server-secret", "x"),
+            ("motd", "a\nrcon.password=x"),
+            ("a=b", "x"),
+            ("a\nb", "x"),
+            ("", "x"),
+        ] {
+            assert!(!save(key, value).is_sane(), "{key:?}");
+        }
+        let rule = Request::SaveGamerules {
+            server: 1,
+            changes: [("pvp true\nstop".to_string(), Rule::Switch(true))].into(),
+        };
+        assert!(!rule.is_sane());
+    }
+
+    #[test]
+    fn something_newer_gets_an_answer() {
+        let ask = r#"{"type":"ask","id":7,"request":{"do":"fly","server":1}}"#;
+        assert_eq!(Up::read(ask.as_bytes()), Some(Up::Unknown { id: 7 }));
+        assert_eq!(Up::read(b"{\"type\":\"ping\"}"), Some(Up::Ping));
+        for bad in [&b"{}"[..], b"no", b"{\"type\":\"ask\"}"] {
+            assert_eq!(Up::read(bad), None);
+        }
     }
 }

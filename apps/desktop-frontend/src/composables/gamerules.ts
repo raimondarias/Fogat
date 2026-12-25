@@ -1,8 +1,6 @@
-import type { TextKey } from '../i18n';
-
 /** How rules are grouped on screen, by canonical key: the newest name in snake_case
  * when there is one. */
-export const RULE_GROUPS: { title: TextKey; keys: string[] }[] = [
+export const RULE_GROUPS = [
   {
     title: 'gamerules.group.players',
     keys: [
@@ -47,7 +45,20 @@ export const RULE_GROUPS: { title: TextKey; keys: string[] }[] = [
       'showrecipemessages',
     ],
   },
-];
+] as const satisfies { title: string; keys: string[] }[];
+
+const MAX = 2147483647;
+/** The rest start at 0. For the fire, -1 means everywhere. */
+const LIMITS: Record<string, [number, number]> = {
+  fire_spread_radius_around_player: [-1, MAX],
+  max_snow_accumulation_height: [0, 8],
+  max_minecart_speed: [1, 1000],
+  functioncommandlimit: [0, 10000],
+  max_command_forks: [1, MAX],
+  max_block_modifications: [1, MAX],
+};
+/** The least and the most a rule with a number can be. */
+export const ruleLimits = (id: string): [number, number] => LIMITS[id.replace(/^minecraft:/, '')] ?? [0, MAX];
 
 /** Older names that changed by more than case and underscores. The `disable…`
  * ones mean the opposite of their successors, so they are not here. */

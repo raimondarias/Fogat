@@ -1008,7 +1008,7 @@
   "phones.role.moderate": "Modérer",
   "phones.role.moderateText": "Lit aussi la console, démarre, arrête et redémarre, et expulse ou bannit des joueurs.",
   "phones.role.admin": "Administrer",
-  "phones.role.adminText": "Tout : commandes, administrateurs du jeu et sauvegardes à faire ou restaurer. Seulement pour vous ou une personne de confiance.",
+  "phones.role.adminText": "Tout : commandes, réglages, tâches, opérateurs du jeu et copies. Réservé à vous ou à quelqu'un de toute confiance.",
   "phones.log": "Ce qui a été fait depuis les téléphones",
   "phones.failed": "échec",
   "phones.deed.start": "Démarrer",
@@ -1461,5 +1461,16 @@
   "updates.installing": "Installation…",
   "updates.confirmTitle": "Mettre à jour vers Fogat {version}",
   "updates.confirmText": "Fogat se fermera et se rouvrira tout seul.",
-  "updates.confirmRunning": "Les serveurs en marche s'arrêteront après avoir enregistré leurs mondes, et Fogat se rouvrira tout seul. Il faudra ensuite les redémarrer."
+  "updates.confirmRunning": "Les serveurs en marche s'arrêteront après avoir enregistré leurs mondes, et Fogat se rouvrira tout seul. Il faudra ensuite les redémarrer.",
+  "phones.deed.deleteBackup": "Supprimer une copie",
+  "phones.deed.lockBackup": "Verrouiller une copie",
+  "phones.deed.unlockBackup": "Déverrouiller une copie",
+  "phones.deed.whitelistOn": "Activer la liste blanche",
+  "phones.deed.whitelistOff": "Désactiver la liste blanche",
+  "phones.deed.saveProperties": "Modifier les propriétés",
+  "phones.deed.saveGamerules": "Modifier les règles du jeu",
+  "phones.deed.saveStartup": "Modifier le démarrage",
+  "phones.deed.saveTask": "Enregistrer une tâche",
+  "phones.deed.deleteTask": "Supprimer une tâche",
+  "phones.deed.runTask": "Lancer une tâche"
 }

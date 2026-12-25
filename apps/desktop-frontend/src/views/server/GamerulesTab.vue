@@ -7,7 +7,7 @@ import Notice from '../../components/Notice.vue';
 import SaveBar from '../../components/SaveBar.vue';
 import SettingRow from '../../components/SettingRow.vue';
 import { guardUnsaved } from '../../composables/feedback';
-import { RULE_GROUPS, ruleKey } from '../../composables/gamerules';
+import { RULE_GROUPS, ruleKey, ruleLimits } from '../../composables/gamerules';
 import { run, useServer } from '../../composables/servers';
 import { t, tOptional } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
@@ -16,16 +16,6 @@ import Input from '@fogat/ui/components/base/inputs/Input.vue';
 const props = defineProps<{ serverId: number }>();
 const { state } = useServer(() => props.serverId);
 
-const MAX = 2147483647;
-/** The rest start at 0. For the fire, -1 means everywhere. */
-const LIMITS: Record<string, [number, number]> = {
-  fire_spread_radius_around_player: [-1, MAX],
-  max_snow_accumulation_height: [0, 8],
-  max_minecart_speed: [1, 1000],
-  functioncommandlimit: [0, 10000],
-  max_command_forks: [1, MAX],
-  max_block_modifications: [1, MAX],
-};
 const data = ref<api.GameRules | null>(null);
 const query = ref('');
 const loading = ref(false);
@@ -61,7 +51,7 @@ function ruleRow({ id, value }: api.GameRules['rules'][number]): Row {
     type: typeof value === 'boolean' ? 'switch' : 'number',
   };
   if (row.type === 'switch') return row;
-  const [min, max] = LIMITS[id.replace(/^minecraft:/, '')] ?? [0, MAX];
+  const [min, max] = ruleLimits(id);
   return { ...row, min, max, integer: true };
 }
 
@@ -86,7 +76,7 @@ const invalid = computed(() =>
     const row = rows.value.find((item) => item.id === id);
     if (row?.type !== 'number') return false;
     const value = (values.value[id] ?? '').trim();
-    return !/^-?\d+$/.test(value) || Number(value) < (row.min ?? 0) || Number(value) > (row.max ?? MAX);
+    return !/^-?\d+$/.test(value) || Number(value) < (row.min ?? 0) || Number(value) > (row.max ?? Infinity);
   }),
 );
 

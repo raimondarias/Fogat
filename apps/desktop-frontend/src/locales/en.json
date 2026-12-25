@@ -1008,7 +1008,7 @@
   "phones.role.moderate": "Moderate",
   "phones.role.moderateText": "Also reads the console, starts, stops and restarts, and kicks or bans players.",
   "phones.role.admin": "Manage",
-  "phones.role.adminText": "Everything: commands, game admins and making or restoring backups. Only for you or someone you fully trust.",
+  "phones.role.adminText": "Everything: commands, settings, tasks, game operators and backups. Only for you or someone you fully trust.",
   "phones.log": "What the phones have done",
   "phones.failed": "it failed",
   "phones.deed.start": "Start",
@@ -1461,5 +1461,16 @@
   "updates.installing": "Installing…",
   "updates.confirmTitle": "Update to Fogat {version}",
   "updates.confirmText": "Fogat will close and open again by itself.",
-  "updates.confirmRunning": "Running servers will stop after saving their worlds, and Fogat will open again by itself. You will then need to start them again."
+  "updates.confirmRunning": "Running servers will stop after saving their worlds, and Fogat will open again by itself. You will then need to start them again.",
+  "phones.deed.deleteBackup": "Delete backup",
+  "phones.deed.lockBackup": "Lock backup",
+  "phones.deed.unlockBackup": "Unlock backup",
+  "phones.deed.whitelistOn": "Turn on the allowlist",
+  "phones.deed.whitelistOff": "Turn off the allowlist",
+  "phones.deed.saveProperties": "Change properties",
+  "phones.deed.saveGamerules": "Change game rules",
+  "phones.deed.saveStartup": "Change startup",
+  "phones.deed.saveTask": "Save task",
+  "phones.deed.deleteTask": "Delete task",
+  "phones.deed.runTask": "Run task"
 }

@@ -388,5 +388,6 @@
   "Could not download the update, or it is not signed by us. Nothing has changed.": "No se pudo descargar la actualización o no lleva nuestra firma. No ha cambiado nada.",
   "A server has a task in progress. Wait for it to finish and update.": "Un servidor tiene una tarea en curso. Espera a que termine y actualiza.",
   "A server has not finished stopping. Stop it and update again.": "Un servidor no ha terminado de pararse. Páralo y vuelve a actualizar.",
-  "Could not install the update. Download it from the Fogat page.": "No se pudo instalar la actualización. Descárgala desde la página de Fogat."
+  "Could not install the update. Download it from the Fogat page.": "No se pudo instalar la actualización. Descárgala desde la página de Fogat.",
+  "The keys saved in this system could not be read.": "No se pudieron leer las claves guardadas en este sistema."
 }

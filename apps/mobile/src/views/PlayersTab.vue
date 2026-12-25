@@ -2,6 +2,7 @@
 import { Ban, Check, ChevronRight, LogOut, MessageCircle, ShieldCheck, ShieldOff, UserCheck, UserMinus } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
+import Switch from '../components/Switch.vue';
 import Sheet from '../components/Sheet.vue';
 import { confirm, run } from '../feedback';
 import { formatDate, formatTime, problem, t, type TextKey } from '../i18n';
@@ -61,6 +62,12 @@ async function sendMessage() {
     text.value = '';
   }
 }
+async function setWhitelist(on: boolean) {
+  working.value = true;
+  await run(() => ask({ do: 'whitelist', server: props.server.id, on }), t('save.done'));
+  await load();
+  working.value = false;
+}
 async function allow() {
   const name = added.value.trim();
   if (name && (await act('allow', name, 'player.allowDone'))) added.value = '';
@@ -103,7 +110,11 @@ function close() {
       </section>
       <form v-if="can('moderate')" class="stack group" @submit.prevent="allow">
         <h2><label for="allow">{{ t('players.allowTitle') }}</label></h2>
-        <p class="soft small">{{ whitelist ? t('players.listOn') : t('players.listOff') }}</p>
+        <label v-if="link.features" class="card row">
+          <span class="grow">{{ t('players.whitelist') }}</span>
+          <Switch :model-value="whitelist" :disabled="!ready || server.busy" @update:model-value="setWhitelist" />
+        </label>
+        <p v-else class="soft small">{{ whitelist ? t('players.listOn') : t('players.listOff') }}</p>
         <div class="row">
           <input id="allow" v-model="added" class="field" type="text" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" :placeholder="t('players.name')" />
           <button type="submit" class="button" :disabled="!ready || !added.trim()">{{ t('players.add') }}</button>

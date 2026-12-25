@@ -1008,7 +1008,7 @@
   "phones.role.moderate": "Moderieren",
   "phones.role.moderateText": "Liest auch die Konsole, startet und stoppt Server und wirft oder sperrt Spieler.",
   "phones.role.admin": "Verwalten",
-  "phones.role.adminText": "Alles: Befehle, Spiel-Admins und Backups erstellen oder wiederherstellen. Nur für dich oder jemanden mit vollem Vertrauen.",
+  "phones.role.adminText": "Alles: Befehle, Einstellungen, Aufgaben, Operatoren und Sicherungen. Nur für dich oder jemanden, dem du voll vertraust.",
   "phones.log": "Was die Handys getan haben",
   "phones.failed": "fehlgeschlagen",
   "phones.deed.start": "Starten",
@@ -1461,5 +1461,16 @@
   "updates.installing": "Wird installiert…",
   "updates.confirmTitle": "Auf Fogat {version} aktualisieren",
   "updates.confirmText": "Fogat wird geschlossen und öffnet sich von selbst wieder.",
-  "updates.confirmRunning": "Laufende Server stoppen, nachdem ihre Welten gespeichert sind, und Fogat öffnet sich von selbst wieder. Danach musst du sie neu starten."
+  "updates.confirmRunning": "Laufende Server stoppen, nachdem ihre Welten gespeichert sind, und Fogat öffnet sich von selbst wieder. Danach musst du sie neu starten.",
+  "phones.deed.deleteBackup": "Sicherung löschen",
+  "phones.deed.lockBackup": "Sicherung sperren",
+  "phones.deed.unlockBackup": "Sicherung entsperren",
+  "phones.deed.whitelistOn": "Whitelist einschalten",
+  "phones.deed.whitelistOff": "Whitelist ausschalten",
+  "phones.deed.saveProperties": "Eigenschaften ändern",
+  "phones.deed.saveGamerules": "Spielregeln ändern",
+  "phones.deed.saveStartup": "Start ändern",
+  "phones.deed.saveTask": "Aufgabe speichern",
+  "phones.deed.deleteTask": "Aufgabe löschen",
+  "phones.deed.runTask": "Aufgabe ausführen"
 }

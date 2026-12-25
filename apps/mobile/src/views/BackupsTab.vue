@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Archive, LoaderCircle, Plus, RotateCcw } from 'lucide-vue-next';
+import { Archive, EllipsisVertical, LoaderCircle, Lock, LockOpen, Plus, RotateCcw, Trash2 } from 'lucide-vue-next';
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 
+import Sheet from '../components/Sheet.vue';
 import { confirm, run } from '../feedback';
 import { formatDate, formatSize, problem, t } from '../i18n';
 import { ask, can, link, onWelcome, type Backup, type Server } from '../link';
@@ -10,6 +11,7 @@ const props = defineProps<{ server: Server }>();
 const backups = ref<Backup[] | null>(null);
 const failed = ref('');
 const working = ref<string | null>(null);
+const chosen = ref<Backup | null>(null);
 
 async function load() {
   failed.value = '';
@@ -30,6 +32,7 @@ async function create() {
   working.value = null;
 }
 async function restore(backup: Backup) {
+  chosen.value = null;
   const yes = await confirm({
     title: t('backups.restoreTitle'),
     text: t('backups.restoreText', { date: formatDate(backup.createdAt) }),
@@ -39,6 +42,27 @@ async function restore(backup: Backup) {
   if (!yes) return;
   working.value = backup.fileName;
   await run(() => ask({ do: 'restoreBackup', server: props.server.id, file: backup.fileName }), t('backups.restored'));
+  working.value = null;
+}
+async function lock(backup: Backup) {
+  chosen.value = null;
+  working.value = backup.fileName;
+  await run(() => ask({ do: 'lockBackup', server: props.server.id, file: backup.fileName, locked: !backup.locked }));
+  await load();
+  working.value = null;
+}
+async function remove(backup: Backup) {
+  chosen.value = null;
+  const yes = await confirm({
+    title: t('backups.deleteTitle'),
+    text: t('backups.deleteText', { date: formatDate(backup.createdAt) }),
+    yes: t('backups.delete'),
+    danger: true,
+  });
+  if (!yes) return;
+  working.value = backup.fileName;
+  await run(() => ask({ do: 'deleteBackup', server: props.server.id, file: backup.fileName }), t('backups.deleted'));
+  await load();
   working.value = null;
 }
 </script>
@@ -62,21 +86,33 @@ async function restore(backup: Backup) {
           <span class="what" aria-hidden="true"><Archive :size="20" /></span>
           <span class="grow">
             <span class="date">{{ formatDate(b.createdAt) }}</span><br />
-            <span class="soft small">{{ formatSize(b.sizeBytes) }} · {{ b.kind === 'manual' ? t('backups.manual') : t('backups.automatic') }}</span>
+            <span class="soft small">{{ formatSize(b.sizeBytes) }} · {{ b.kind === 'manual' ? t('backups.manual') : t('backups.automatic') }}<template v-if="b.locked"> · {{ t('backups.locked') }}</template></span>
           </span>
           <button
             v-if="can('admin')"
             type="button"
             class="button back"
-            :disabled="server.running || server.busy || working !== null || link.phase !== 'online'"
-            :aria-label="`${t('backups.restore')}: ${formatDate(b.createdAt)}`"
-            @click="restore(b)"
+            :disabled="working !== null || link.phase !== 'online'"
+            :aria-label="`${t('backups.options')}: ${formatDate(b.createdAt)}`"
+            @click="chosen = b"
           >
-            <LoaderCircle v-if="working === b.fileName" :size="20" class="spin" aria-hidden="true" /><RotateCcw v-else :size="20" aria-hidden="true" />
+            <LoaderCircle v-if="working === b.fileName" :size="20" class="spin" aria-hidden="true" /><EllipsisVertical v-else :size="20" aria-hidden="true" />
           </button>
         </li>
       </TransitionGroup>
     </template>
+    <Transition name="sheet" appear>
+      <Sheet v-if="chosen" :title="formatDate(chosen.createdAt)" @close="chosen = null">
+        <p v-if="server.running" class="soft small">{{ t('backups.stopFirst') }}</p>
+        <ul class="list">
+          <li><button type="button" class="item row" :disabled="server.running || server.busy" @click="restore(chosen)"><RotateCcw :size="20" aria-hidden="true" />{{ t('backups.restore') }}</button></li>
+          <template v-if="link.features">
+            <li><button type="button" class="item row" :disabled="server.busy" @click="lock(chosen)"><component :is="chosen.locked ? LockOpen : Lock" :size="20" aria-hidden="true" />{{ t(chosen.locked ? 'backups.unlock' : 'backups.lock') }}</button></li>
+            <li v-if="!chosen.locked"><button type="button" class="item row bad" :disabled="server.busy" @click="remove(chosen)"><Trash2 :size="20" aria-hidden="true" />{{ t('backups.delete') }}</button></li>
+          </template>
+        </ul>
+      </Sheet>
+    </Transition>
   </div>
 </template>
 
@@ -84,6 +120,9 @@ async function restore(backup: Backup) {
 .date {
   color: var(--strong);
   font-weight: 500;
+}
+.bad {
+  color: var(--bad);
 }
 .copies {
   gap: 0.625rem;

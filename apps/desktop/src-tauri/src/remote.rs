@@ -4,7 +4,8 @@
 use super::*;
 use fogat_core::remote::Deed;
 use fogat_remote::messages::{
-    Down, Notice, NoticeKind, PlayerDeed, Power, Request, Role, Subscription,
+    is_secret, Down, Notice, NoticeKind, PlayerDeed, Power, Request, Role, Rule, Start,
+    Subscription,
 };
 use fogat_remote::pc::{Asking, Device, Doing, Host, Keys, Remote, CODE_LIFE, SITE};
 use fogat_remote::push;
@@ -220,6 +221,49 @@ fn describe(request: &Request) -> Option<(i64, String, String)> {
         Request::RestoreBackup { server, file } => {
             (server, "restoreBackup".to_string(), file.clone())
         }
+        Request::DeleteBackup { server, file } => {
+            (server, "deleteBackup".to_string(), file.clone())
+        }
+        Request::LockBackup {
+            server,
+            file,
+            locked,
+        } => {
+            let action = if *locked {
+                "lockBackup"
+            } else {
+                "unlockBackup"
+            };
+            (server, action.to_string(), file.clone())
+        }
+        Request::Whitelist { server, on } => {
+            let action = if *on { "whitelistOn" } else { "whitelistOff" };
+            (server, action.to_string(), String::new())
+        }
+        Request::SaveProperties { server, changes } => {
+            let all: Vec<_> = changes.iter().map(|(k, v)| format!("{k}={v}")).collect();
+            (server, "saveProperties".to_string(), all.join(", "))
+        }
+        Request::SaveGamerules { server, changes } => {
+            let all: Vec<_> = changes
+                .iter()
+                .map(|(k, v)| format!("{k}={}", json!(v)))
+                .collect();
+            (server, "saveGamerules".to_string(), all.join(", "))
+        }
+        Request::SaveStartup { server, startup } => (
+            server,
+            "saveStartup".to_string(),
+            format!("{} MB, {}", startup.ram_mb, startup.preset),
+        ),
+        Request::SaveTask { server, plan, .. } => {
+            let command = plan["command"].as_str().unwrap_or_default();
+            let action = plan["action"].as_str().unwrap_or_default();
+            let detail = if command.is_empty() { action } else { command };
+            (server, "saveTask".to_string(), detail.to_string())
+        }
+        Request::DeleteTask { server, .. } => (server, "deleteTask".to_string(), String::new()),
+        Request::RunTask { server, .. } => (server, "runTask".to_string(), String::new()),
         _ => return None,
     };
     let detail = detail
@@ -345,23 +389,185 @@ async fn act(app: &AppHandle, who: Device, request: Request) -> Result<Value, St
             Ok(json!(create_backup(app.clone(), state, server).await?))
         }
         Request::RestoreBackup { server, file } => {
-            // Only one from the list: never a path made up by the phone.
-            let dir = server_dir(&state, server)?;
-            let known = blocking(app.clone(), move |_| {
-                backups::list_backups(&dir).map_err(report)
-            });
-            if !known.await?.iter().any(|b| b.file_name == file) {
-                return Err("That backup no longer exists.".to_string());
-            }
+            known_backup(app, server, &file).await?;
             restore_backup(app.clone(), state, server, file)
                 .await
                 .map(done)
+        }
+        Request::DeleteBackup { server, file } => {
+            known_backup(app, server, &file).await?;
+            on_state(app, move |state| delete_backup(state, server, file))
+                .await
+                .map(done)
+        }
+        Request::LockBackup {
+            server,
+            file,
+            locked,
+        } => {
+            known_backup(app, server, &file).await?;
+            on_state(app, move |state| lock_backup(state, server, file, locked))
+                .await
+                .map(done)
+        }
+        Request::Whitelist { server, on } => {
+            on_state(app, move |state| set_whitelist(state, server, on))
+                .await
+                .map(done)
+        }
+        Request::Properties { server } => {
+            let mut all = on_state(app, move |state| get_properties(state, server)).await?;
+            all.retain(|key, _| !is_secret(key));
+            Ok(json!(all))
+        }
+        Request::SaveProperties { server, changes } => {
+            save_settings(app, server, changes).await.map(done)
+        }
+        Request::Gamerules { server } => Ok(json!(read_gamerules(app.clone(), server).await?)),
+        Request::SaveGamerules { server, changes } => {
+            let changes = changes.into_iter().map(|(id, value)| {
+                let value = match value {
+                    Rule::Switch(on) => gamerules::RuleValue::Switch(on),
+                    Rule::Number(number) => gamerules::RuleValue::Number(number),
+                };
+                (id, value)
+            });
+            Ok(json!(
+                save_gamerules(app.clone(), server, changes.collect()).await?
+            ))
+        }
+        Request::Startup { server } => on_state(app, move |state| start_of(&state, server)).await,
+        Request::SaveStartup { server, startup } => {
+            on_state(app, move |state| save_start(state, server, startup))
+                .await
+                .map(done)
+        }
+        Request::Tasks { server } => {
+            let tasks = on_state(app, move |state| list_schedules(state, server));
+            Ok(json!(tasks.await?))
+        }
+        Request::SaveTask { server, id, plan } => {
+            let plan: Plan = serde_json::from_value(plan)
+                .map_err(|_| "That request is not valid.".to_string())?;
+            on_state(app, move |state| {
+                if let Some(id) = id {
+                    own_task(&state, server, id)?;
+                }
+                save_schedule(state, server, id, plan)
+            })
+            .await
+            .map(done)
+        }
+        Request::DeleteTask { server, id } => on_state(app, move |state| {
+            own_task(&state, server, id)?;
+            delete_schedule(state, id)
+        })
+        .await
+        .map(done),
+        Request::RunTask { server, id } => {
+            on_state(app, move |state| own_task(&state, server, id)).await?;
+            run_schedule(app.clone(), id).await.map(done)
         }
         Request::Notices { to } => {
             set_notices(app, &state, who.id, to)?;
             Ok(Value::Bool(true))
         }
     }
+}
+
+/// Runs a command of the desktop app away from the async runtime.
+async fn on_state<T: Send + 'static>(
+    app: &AppHandle,
+    work: impl FnOnce(State<'_, AppState>) -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    let handle = app.clone();
+    blocking(app.clone(), move |_| work(handle.state())).await
+}
+
+/// Only one from the list: never a path made up by the phone.
+async fn known_backup(app: &AppHandle, server: i64, file: &str) -> Result<(), String> {
+    let all = on_state(app, move |state| list_backups(state, server)).await?;
+    if all.iter().any(|b| b.file_name == file) {
+        Ok(())
+    } else {
+        Err("That backup no longer exists.".to_string())
+    }
+}
+
+/// Tasks have one numbering for all the servers.
+fn own_task(state: &AppState, server: i64, id: i64) -> Result<(), String> {
+    let all = with_db(state, |db| db.schedules(Some(server)))?;
+    if all.iter().any(|task| task.id == id) {
+        Ok(())
+    } else {
+        Err("That task no longer exists.".to_string())
+    }
+}
+
+async fn save_settings(
+    app: &AppHandle,
+    server: i64,
+    changes: BTreeMap<String, String>,
+) -> Result<(), String> {
+    let new_port = changes.contains_key("server-port");
+    // It is the name of a folder.
+    if changes
+        .get("level-name")
+        .is_some_and(|name| name.contains(['/', '\\']) || name.contains(".."))
+    {
+        return Err("That request is not valid.".to_string());
+    }
+    let public = on_state(app, move |state| {
+        // Starts from the file as it is now, so nothing else in it is lost.
+        let mut all = get_properties(state.clone(), server)?;
+        all.extend(changes);
+        let public = tunnel_enabled(&state, server);
+        save_properties(state, server, all)?;
+        Ok(public)
+    })
+    .await?;
+    if new_port && public {
+        tunnel_enable(app.state(), server).await?;
+    }
+    Ok(())
+}
+
+fn start_of(state: &AppState, server: i64) -> Result<Value, String> {
+    let record = record_of(state, server)?;
+    let startup = with_db(state, |db| db.startup(server))?;
+    let pc = memory_info();
+    Ok(json!({
+        "ramMb": record.ram_mb,
+        "preset": startup.preset,
+        "cpuCores": startup.cpu_cores,
+        "reserveRam": startup.reserve_ram,
+        "autoStart": startup.auto_start,
+        "restartOnCrash": startup.restart_on_crash,
+        "sleepAfter": startup.sleep_after,
+        "hasCustom": !startup.custom.is_empty(),
+        "totalMb": pc.as_ref().map(|pc| pc.total_mb),
+        "cores": pc.map(|pc| pc.cpu_cores),
+    }))
+}
+
+/// What is only written on the PC (Java's arguments) stays as it was.
+fn save_start(state: State<'_, AppState>, server: i64, new: Start) -> Result<(), String> {
+    let mut startup = with_db(&state, |db| db.startup(server))?;
+    startup.preset = serde_json::from_value(Value::from(new.preset))
+        .map_err(|_| "That request is not valid.".to_string())?;
+    startup.cpu_cores = new.cpu_cores;
+    startup.reserve_ram = new.reserve_ram;
+    startup.auto_start = new.auto_start;
+    startup.restart_on_crash = new.restart_on_crash;
+    startup.sleep_after = new.sleep_after;
+    if let Some([list, waking, denied]) = new.sleep_texts {
+        startup.sleep_texts = fogat_core::sleep::SleepTexts {
+            list,
+            waking,
+            denied,
+        };
+    }
+    save_startup(state, server, new.ram_mb, startup)
 }
 
 fn set_notices(

@@ -4,10 +4,10 @@ import type { Component } from 'vue';
 import { buzz } from '../motion';
 
 /** The menu that floats over the bottom of the page. */
-const props = defineProps<{ items: { id: T; label: string; icon: Component; count?: number }[]; now: T; label: string; hidden: boolean }>();
+const props = defineProps<{ items: { id: T; label: string; icon: Component; count?: number }[]; now: T; label: string; hidden: boolean; /** Going to where one already is makes sense. */ again?: boolean }>();
 const emit = defineEmits<{ go: [id: T] }>();
 function go(id: T) {
-  if (id === props.now) return;
+  if (id === props.now && !props.again) return;
   buzz();
   emit('go', id);
 }

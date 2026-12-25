@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { Activity, Archive, ArrowLeft, Terminal, Users } from 'lucide-vue-next';
+import { Activity, Archive, ArrowLeft, Settings2, Terminal, Users } from 'lucide-vue-next';
 import { computed, nextTick, ref } from 'vue';
 
 import Dock from '../components/Dock.vue';
 import Scene from '../components/Scene.vue';
 import { t } from '../i18n';
-import { can, type Server } from '../link';
+import { can, link, type Server } from '../link';
 import { buzz, calm, sideways, useKeyboard } from '../motion';
-import { goHome, openTab, route, type Tab } from '../route';
+import { closePage, leaveServer, openTab, route, unsaved, type Tab } from '../route';
 import { statusOf } from '../status';
 import BackupsTab from './BackupsTab.vue';
 import ConsoleTab from './ConsoleTab.vue';
+import { pageTitle } from './manage/titles';
+import ManageTab from './ManageTab.vue';
 import PlayersTab from './PlayersTab.vue';
 import StatusTab from './StatusTab.vue';
 
@@ -20,9 +22,18 @@ const LOOKS = {
   console: { icon: Terminal, view: ConsoleTab },
   players: { icon: Users, view: PlayersTab },
   backups: { icon: Archive, view: BackupsTab },
+  manage: { icon: Settings2, view: ManageTab },
 };
-const tabs = computed<Tab[]>(() => (can('moderate') ? ['status', 'console', 'players', 'backups'] : ['status', 'players', 'backups']));
+const tabs = computed<Tab[]>(() => [
+  'status',
+  ...(can('moderate') ? ['console' as const] : []),
+  'players',
+  'backups',
+  ...(can('admin') ? ['manage' as const] : []),
+]);
 const tab = computed<Tab>(() => (tabs.value.includes(route.tab) ? route.tab : 'status'));
+/** One of the pages of the last tab. */
+const page = computed(() => (tab.value === 'manage' && link.features ? route.page : null));
 const status = computed(() => statusOf(props.server));
 const items = computed(() =>
   tabs.value.map((id) => ({ id, icon: LOOKS[id].icon, label: t(`tab.${id}`), count: id === 'players' ? props.server.players.length : undefined })),
@@ -34,7 +45,7 @@ const way = ref<'ahead' | 'behind'>('ahead');
 const content = ref<HTMLElement>();
 function go(to: Tab) {
   way.value = tabs.value.indexOf(to) > tabs.value.indexOf(tab.value) ? 'ahead' : 'behind';
-  openTab(to);
+  void openTab(to);
   void nextTick(() => content.value?.scrollTo(0, 0));
 }
 
@@ -42,6 +53,7 @@ const slid = ref(0);
 const sliding = ref(false);
 const slide = sideways({
   move(dx) {
+    if (page.value) return;
     const next = tabs.value[tabs.value.indexOf(tab.value) + (dx < 0 ? 1 : -1)];
     sliding.value = true;
     // Harder to move when there is nothing on that side.
@@ -49,6 +61,7 @@ const slide = sideways({
   },
   end(side) {
     [sliding.value, slid.value] = [false, 0];
+    if (page.value) return;
     const next = side && tabs.value[tabs.value.indexOf(tab.value) + side];
     if (!next) return;
     buzz();
@@ -62,10 +75,10 @@ const slide = sideways({
     <header class="bar" :class="tab === 'status' ? 'tall' : ''" :style="{ viewTransitionName: `server-${server.id}` }">
       <div class="scene" aria-hidden="true"><Scene :of="server.kind" :alive="server.running" /></div>
       <div class="who">
-        <button type="button" class="icon back" :aria-label="t('common.back')" @click="goHome"><ArrowLeft :size="22" aria-hidden="true" /></button>
+        <button type="button" class="icon back" :aria-label="t('common.back')" @click="page ? closePage() : leaveServer()"><ArrowLeft :size="22" aria-hidden="true" /></button>
         <div class="grow">
-          <h1 class="name cut">{{ server.name }}</h1>
-          <p class="row small soft state" aria-live="polite"><span class="dot" :class="status.look" /> {{ t(status.text) }}</p>
+          <h1 class="name cut">{{ (page && pageTitle(page)) || server.name }}</h1>
+          <p class="row small soft state" aria-live="polite"><span class="dot" :class="status.look" /> <span class="cut">{{ page ? server.name : t(status.text) }}</span></p>
         </div>
       </div>
     </header>
@@ -81,10 +94,10 @@ const slide = sideways({
       @touchcancel.passive="slide.touchcancel"
     >
       <Transition :name="way" mode="out-in">
-        <component :is="LOOKS[tab].view" :key="`${server.id}-${tab}`" :server="server" :typing="typing" />
+        <component :is="LOOKS[tab].view" :key="`${server.id}-${tab}-${page}`" :server="server" :typing="typing" />
       </Transition>
     </main>
-    <Dock :items="items" :now="tab" :label="server.name" :hidden="typing" @go="go" />
+    <Dock :items="items" :now="tab" :label="server.name" :hidden="typing || unsaved" :again="page !== null" @go="go" />
   </div>
 </template>
 

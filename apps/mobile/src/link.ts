@@ -43,6 +43,8 @@ export interface Backup {
   kind: string;
   sizeBytes: number;
   createdAt: string;
+  /** An older Fogat does not say it. */
+  locked?: boolean;
 }
 export interface Line {
   seq: number;
@@ -58,19 +60,63 @@ export interface NoticeInfo {
   kind: 'crashed' | 'restarting' | 'gaveUp' | 'lowMemory';
   server: string;
 }
+export type Preset = 'none' | 'g1' | 'zgc' | 'memory' | 'shared' | 'mods' | 'modpack' | 'players' | 'worldgen' | 'custom';
+export interface Startup {
+  ramMb: number;
+  preset: Preset;
+  cpuCores: number | null;
+  reserveRam: boolean;
+  autoStart: boolean;
+  restartOnCrash: boolean;
+  /** Minutes without players; 0 is never. */
+  sleepAfter: number;
+}
+export interface StartupInfo extends Startup {
+  hasCustom: boolean;
+  totalMb: number | null;
+  cores: number | null;
+}
+export type RuleValue = boolean | number;
+export interface GameRules {
+  world: string;
+  created: boolean;
+  rules: { id: string; value: RuleValue }[];
+}
+export type TaskAction = 'restart' | 'start' | 'stop' | 'backup' | 'command';
+export interface Plan {
+  action: TaskAction;
+  when: { type: 'daily'; minute: number; days: number[] } | { type: 'every'; minutes: number };
+  command: string;
+  warning: string;
+  enabled: boolean;
+}
+export interface Task {
+  id: number;
+  plan: Plan;
+  since: number;
+  lastRun: number | null;
+  lastError: string | null;
+}
 export type Deed = 'message' | 'kick' | 'ban' | 'pardon' | 'allow' | 'disallow' | 'op' | 'deop';
 export type Request =
   | { do: 'servers' | 'leaveConsole' }
-  | { do: 'usage' | 'players' | 'backups' | 'console' | 'createBackup'; server: number }
+  | { do: 'usage' | 'players' | 'backups' | 'console' | 'createBackup' | 'properties' | 'gamerules' | 'startup' | 'tasks'; server: number }
   | { do: 'power'; server: number; action: 'start' | 'stop' | 'restart' | 'kill' }
   | { do: 'player'; server: number; action: Deed; name: string; text?: string }
   | { do: 'command'; server: number; text: string }
-  | { do: 'restoreBackup'; server: number; file: string }
+  | { do: 'restoreBackup' | 'deleteBackup'; server: number; file: string }
+  | { do: 'lockBackup'; server: number; file: string; locked: boolean }
+  | { do: 'whitelist'; server: number; on: boolean }
+  | { do: 'saveProperties'; server: number; changes: Record<string, string> }
+  | { do: 'saveGamerules'; server: number; changes: Record<string, RuleValue> }
+  | { do: 'saveStartup'; server: number; startup: Startup & { sleepTexts: [string, string, string] | null } }
+  | { do: 'saveTask'; server: number; id: number | null; plan: Plan }
+  | { do: 'deleteTask' | 'runTask'; server: number; id: number }
   | { do: 'notices'; to: { endpoint: string; p256dh: string; auth: string } | null };
 
 type Down =
   | { type: 'waiting' | 'refused' | 'removed' | 'pong' }
-  | { type: 'welcome'; role: Role; pc: string; pushKey: string }
+  | { type: 'welcome'; role: Role; pc: string; pushKey: string; features?: number }
   | { type: 'role'; role: Role }
   | { type: 'answer'; id: number; ok: boolean; value: unknown }
   | { type: 'servers'; servers: Server[] }
@@ -101,6 +147,8 @@ export const link = reactive({
   role: 'view' as Role,
   pc: '',
   pushKey: '',
+  /** What that Fogat lets a phone do: see `FEATURES` in `fogat-remote`. */
+  features: 0,
   servers: null as Server[] | null,
   /** The PC that took this phone's permission away. */
   removed: '',
@@ -232,7 +280,7 @@ function letGo() {
 function show(one: store.Link | undefined) {
   saved = one;
   goHome();
-  Object.assign(link, { room: one?.room ?? '', pc: one?.pcName ?? '', servers: null, role: 'view', pushKey: '', phase: one ? 'connecting' : 'unpaired' });
+  Object.assign(link, { room: one?.room ?? '', pc: one?.pcName ?? '', servers: null, role: 'view', pushKey: '', features: 0, phase: one ? 'connecting' : 'unpaired' });
   if (one) void store.write('current', one.room);
 }
 
@@ -266,7 +314,7 @@ export function isThere(room: string): Promise<boolean | null> {
 function hear(what: Down) {
   if (what.type === 'welcome') {
     wait = 1000;
-    Object.assign(link, { phase: 'online', role: what.role, pc: what.pc, pushKey: what.pushKey });
+    Object.assign(link, { phase: 'online', role: what.role, pc: what.pc, pushKey: what.pushKey, features: what.features ?? 0 });
     if (saved && saved.pcName !== what.pc) {
       saved.pcName = what.pc;
       void keep(saved);

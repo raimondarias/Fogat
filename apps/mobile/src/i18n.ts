@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { ref, shallowRef } from 'vue';
 
 import de from './locales/de.json';
 import en from './locales/en.json';
@@ -44,15 +44,29 @@ export async function setLocale(value: Locale) {
     }));
 }
 
+/** What both apps say about the same settings is written once, with the desktop app.
+ * It is large, so it only arrives with the pages that need it. */
+const shared = import.meta.glob<Record<string, string>>('../../desktop-frontend/src/locales/[a-z][a-z].json', { import: 'default' });
+const settings = shallowRef<Record<string, string>>({});
+export async function loadSettingTexts() {
+  const load = shared[`../../desktop-frontend/src/locales/${locale.value}.json`];
+  if (load) settings.value = await load();
+}
+export const sOptional = (key: string): string | undefined => settings.value[key];
+export const s = (key: string, params: Record<string, string | number> = {}): string => fill(settings.value[key] ?? key, params);
+
 export async function startLanguage() {
   const kept = await read<string>('language').catch(() => undefined);
   await setLocale(kept && isLocale(kept) ? kept : own);
 }
 
-export function t(key: TextKey, params: Record<string, string | number> = {}): string {
-  let text: string = dictionaries[locale.value][key];
+function fill(text: string, params: Record<string, string | number>): string {
   for (const [name, value] of Object.entries(params)) text = text.replaceAll(`{${name}}`, String(value));
   return text;
+}
+
+export function t(key: TextKey, params: Record<string, string | number> = {}): string {
+  return fill(dictionaries[locale.value][key], params);
 }
 
 /** The text of a problem, whoever it comes from. */
