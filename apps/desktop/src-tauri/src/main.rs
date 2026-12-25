@@ -16,6 +16,7 @@ use fogat_core::system;
 use fogat_core::usage::{UsageMonitor, UsageSample};
 use fogat_core::worlds;
 use fogat_core::{Database, InstalledModRecord, NewServer, ServerRecord, Settings};
+use fogat_tunnel::xero::XeroTunnel;
 use fogat_tunnel::{Claim, ClaimStatus, TunnelInfo, TunnelManager};
 use serde::Serialize;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -28,6 +29,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 mod app_icon;
 mod automation;
 mod closing;
+mod public;
 
 struct AppState {
     db: Mutex<Database>,
@@ -35,6 +37,8 @@ struct AppState {
     app_data: PathBuf,
     busy: Arc<Mutex<HashSet<i64>>>,
     tunnel: TunnelManager,
+    /// Addresses under xero.lol, Fogat's own network.
+    public: XeroTunnel,
     usage: UsageMonitor,
     /// When each server was started again after closing by itself.
     recoveries: Mutex<HashMap<i64, Vec<i64>>>,
@@ -259,6 +263,7 @@ async fn list_versions(state: State<'_, AppState>, kind: String) -> Result<Vec<S
 struct MemoryInfo {
     total_mb: u64,
     suggested_mb: u64,
+    cpu_cores: usize,
 }
 
 #[tauri::command(async)]
@@ -266,6 +271,7 @@ fn memory_info() -> Option<MemoryInfo> {
     system::total_memory_mb().map(|total_mb| MemoryInfo {
         total_mb,
         suggested_mb: system::suggested_ram_mb(total_mb),
+        cpu_cores: system::cpu_cores(),
     })
 }
 
@@ -2399,6 +2405,7 @@ fn main() {
                 app_data: app_dir,
                 busy: Arc::default(),
                 tunnel: TunnelManager::default(),
+                public: XeroTunnel::default(),
                 usage: UsageMonitor::default(),
                 recoveries: Mutex::default(),
                 closing: AtomicBool::new(false),
@@ -2410,6 +2417,7 @@ fn main() {
                 connect_tunnel(app.handle().clone());
             }
             automation::begin(app.handle());
+            public::begin(app.handle());
             Ok(())
         })
         .on_window_event(closing::on_window_event)
@@ -2433,6 +2441,12 @@ fn main() {
             tunnel_info,
             tunnel_enable,
             tunnel_disable,
+            public::public_status,
+            public::public_overview,
+            public::public_measure,
+            public::public_claim,
+            public::public_release,
+            public::public_account,
             app_icon::set_app_icon,
             closing::force_exit,
             list_servers,

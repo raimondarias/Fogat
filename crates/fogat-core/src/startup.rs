@@ -25,6 +25,8 @@ pub struct Startup {
     pub preset: Preset,
     /// Takes all the memory when starting instead of growing little by little.
     pub reserve_ram: bool,
+    /// Processor cores Java works with; all of them when it is not set.
+    pub cpu_cores: Option<u16>,
     pub java_args: String,
     pub server_args: String,
     /// Java chosen by the person; otherwise the one its version needs.
@@ -73,6 +75,16 @@ impl Startup {
             options.push(format!("-Xms{ram_mb}M"));
         }
         options.push(format!("-Xmx{ram_mb}M"));
+        if let Some(cores) = self.cpu_cores {
+            if cores == 0 {
+                return Err(message_text(
+                    "The server needs at least one processor core.",
+                ));
+            }
+            // Works on every system. Java sizes its own threads for this many
+            // cores; it is not a wall the system enforces.
+            options.push(format!("-XX:ActiveProcessorCount={cores}"));
+        }
         let mut add = |list: &[&str]| options.extend(list.iter().map(|o| o.to_string()));
         match self.preset {
             Preset::None => {}
@@ -234,6 +246,23 @@ mod tests {
                 .unwrap(),
             ["-Xmx2048M", "-jar", "server.jar", "nogui"]
         );
+    }
+
+    #[test]
+    fn cores_are_only_limited_when_asked() {
+        let limited = |cores| Startup {
+            cpu_cores: cores,
+            ..Startup::default()
+        };
+        assert_eq!(
+            limited(Some(2)).java_options(2048, 21).unwrap(),
+            ["-Xmx2048M", "-XX:ActiveProcessorCount=2"]
+        );
+        assert_eq!(limited(None).java_options(2048, 21).unwrap().len(), 1);
+        assert!(limited(Some(0)).java_options(2048, 21).is_err());
+        // Saved before this option existed.
+        let old: Startup = serde_json::from_str(r#"{"preset":"g1"}"#).unwrap();
+        assert_eq!(old.cpu_cores, None);
     }
 
     #[test]

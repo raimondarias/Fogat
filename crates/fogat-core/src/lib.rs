@@ -6,6 +6,7 @@ pub mod backups;
 pub mod content;
 pub mod downloads;
 pub mod files;
+pub mod geyser;
 pub mod import;
 pub mod java;
 pub mod logs;
@@ -29,7 +30,7 @@ pub const SERVER_KINDS: &[&str] = &[
     "Vanilla", "Paper", "Purpur", "Fabric", "Forge", "NeoForge", "Quilt",
 ];
 
-pub const LANGUAGES: &[&str] = &["es", "en"];
+pub const LANGUAGES: &[&str] = &["en", "es", "pt", "fr", "de", "it"];
 pub const THEMES: &[&str] = &["dark", "light", "black", "system"];
 pub const DENSITIES: &[&str] = &["comfortable", "compact"];
 pub const INTERFACE_SIZES: &[&str] = &["normal", "small", "large"];
@@ -342,7 +343,7 @@ impl Database {
             params![id],
         )?;
         tx.execute("DELETE FROM schedules WHERE server_id = ?1", params![id])?;
-        for key in ["last_scheduled", "startup"] {
+        for key in ["last_scheduled", "startup", "tunnel", "public"] {
             tx.execute(
                 "DELETE FROM settings WHERE key = ?1",
                 params![format!("{key}_{id}")],

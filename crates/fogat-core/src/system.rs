@@ -10,6 +10,11 @@ pub fn suggested_ram_mb(total_mb: u64) -> u64 {
     }
 }
 
+/// Processor cores of this computer.
+pub fn cpu_cores() -> usize {
+    std::thread::available_parallelism().map_or(1, |cores| cores.get())
+}
+
 pub fn total_memory_mb() -> Option<u64> {
     #[cfg(target_os = "macos")]
     {

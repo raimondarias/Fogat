@@ -5,6 +5,8 @@
 //! The agent key lives only in the system's secure storage. It is never
 //! logged, returned to the interface or written to Fogat's database.
 
+pub mod xero;
+
 use playit_agent_core::network::origin_lookup::OriginLookup;
 use playit_agent_core::network::tcp::tcp_settings::TcpSettings;
 use playit_agent_core::network::udp::udp_settings::UdpSettings;
@@ -27,7 +29,7 @@ use tokio_util::sync::CancellationToken;
 
 const API_BASE: &str = "https://api.playit.gg";
 const KEYRING_SERVICE: &str = "net.xerohost.fogat";
-const KEYRING_USER: &str = "playit-agent";
+const PLAYIT_KEY: &str = "playit-agent";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TunnelError(String);
@@ -51,11 +53,12 @@ pub trait KeyStore: Send + Sync {
     fn clear(&self) -> Result<(), TunnelError>;
 }
 
-pub struct SystemKeyStore;
+/// One secret in the system's secure storage, by its name.
+pub struct SystemKeyStore(pub &'static str);
 
 impl SystemKeyStore {
-    fn entry() -> Result<keyring::Entry, TunnelError> {
-        keyring::Entry::new(KEYRING_SERVICE, KEYRING_USER).map_err(store_error)
+    fn entry(&self) -> Result<keyring::Entry, TunnelError> {
+        keyring::Entry::new(KEYRING_SERVICE, self.0).map_err(store_error)
     }
 }
 
@@ -67,7 +70,7 @@ fn store_error(err: keyring::Error) -> TunnelError {
 
 impl KeyStore for SystemKeyStore {
     fn load(&self) -> Result<Option<String>, TunnelError> {
-        match Self::entry()?.get_password() {
+        match self.entry()?.get_password() {
             Ok(key) => Ok(Some(key)),
             Err(keyring::Error::NoEntry) => Ok(None),
             Err(err) => Err(store_error(err)),
@@ -75,11 +78,11 @@ impl KeyStore for SystemKeyStore {
     }
 
     fn save(&self, key: &str) -> Result<(), TunnelError> {
-        Self::entry()?.set_password(key).map_err(store_error)
+        self.entry()?.set_password(key).map_err(store_error)
     }
 
     fn clear(&self) -> Result<(), TunnelError> {
-        match Self::entry()?.delete_credential() {
+        match self.entry()?.delete_credential() {
             Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
             Err(err) => Err(store_error(err)),
         }
@@ -138,7 +141,7 @@ pub struct TunnelManager {
 
 impl Default for TunnelManager {
     fn default() -> Self {
-        Self::new(Arc::new(SystemKeyStore))
+        Self::new(Arc::new(SystemKeyStore(PLAYIT_KEY)))
     }
 }
 

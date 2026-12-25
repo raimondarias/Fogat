@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/fogat-core", "crates/fogat-tunnel", "apps/desktop/src-tauri"]
+members = ["crates/fogat-core", "crates/fogat-protocol", "crates/fogat-tunnel", "apps/desktop/src-tauri"]
 
 # Compression and hashing are very slow unoptimised: backups in `npm run dev`
 # would take minutes.

@@ -95,14 +95,18 @@ pub fn setup_menu(app: &AppHandle) -> tauri::Result<()> {
         return Ok(());
     }
     let name = app.package_info().name.clone();
-    let spanish = app
+    let language = app
         .try_state::<AppState>()
         .and_then(|state| super::with_db(&state, |db| db.get_settings()).ok())
-        .is_some_and(|s| s.language == "es");
-    let (quit, edit, window) = if spanish {
-        (format!("Salir de {name}"), "Edición", "Ventana")
-    } else {
-        (format!("Quit {name}"), "Edit", "Window")
+        .map(|settings| settings.language)
+        .unwrap_or_default();
+    let (quit, edit, window) = match language.as_str() {
+        "es" => (format!("Salir de {name}"), "Edición", "Ventana"),
+        "pt" => (format!("Encerrar {name}"), "Editar", "Janela"),
+        "fr" => (format!("Quitter {name}"), "Édition", "Fenêtre"),
+        "de" => (format!("{name} beenden"), "Bearbeiten", "Fenster"),
+        "it" => (format!("Esci da {name}"), "Modifica", "Finestra"),
+        _ => (format!("Quit {name}"), "Edit", "Window"),
     };
     let menu = Menu::with_items(
         app,
