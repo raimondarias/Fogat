@@ -1,0 +1,35 @@
+[package]
+name = "fogat-remote"
+version = "0.1.0"
+edition = "2021"
+description = "Controlling Fogat from a phone: pairing, encryption and sessions"
+# Licences checked, compatible with GPL-3.0: snow (the Noise protocol),
+# web-push-native, p256, ring, reqwest, http and rustls (MIT/Apache-2.0 or
+# ISC), tokio and tokio-tungstenite (MIT), webpki-roots (CDLA-Permissive-2.0).
+#
+# Without "pc" only the encryption and the messages remain: that is what the
+# phone runs, compiled to WebAssembly.
+[features]
+default = ["pc"]
+pc = ["dep:bytes", "dep:fogat-protocol", "dep:futures-util", "dep:p256", "dep:reqwest", "dep:ring", "dep:rustls", "dep:tokio", "dep:tokio-tungstenite", "dep:web-push-native", "dep:webpki-roots"]
+
+[dependencies]
+base64 = "0.22"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+snow = { version = "0.10.3", default-features = false, features = ["std", "use-chacha20poly1305", "use-blake2", "use-curve25519", "use-getrandom"] }
+
+bytes = { version = "1", optional = true }
+fogat-protocol = { path = "../fogat-protocol", optional = true }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"], optional = true }
+p256 = { version = "0.14", default-features = false, optional = true }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"], optional = true }
+ring = { version = "0.17", optional = true }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"], optional = true }
+tokio = { version = "1", features = ["rt", "time", "sync", "macros", "net"], optional = true }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "rustls-tls-webpki-roots"], optional = true }
+web-push-native = { version = "0.6", default-features = false, optional = true }
+webpki-roots = { version = "1", optional = true }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread"] }
