@@ -42,7 +42,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["app", "dmg", "nsis", "deb", "rpm", "appimage"],
+    "targets": ["app", "nsis", "deb", "rpm", "appimage"],
     "publisher": "XeroHost",
     "homepage": "https://www.xerohost.net",
     "copyright": "Copyright (C) 2026 XeroHost",
@@ -51,6 +51,22 @@
     "shortDescription": "Create and manage Minecraft servers on your computer",
     "longDescription": "Create and manage Minecraft Java and Bedrock servers on your own computer, and control them from your phone.",
     "resources": { "../../../LICENSE": "LICENSE", "../../../THIRD-PARTY.md": "THIRD-PARTY.md" },
+    "linux": {
+      "deb": { "files": { "/usr/share/metainfo/net.xerohost.fogat.metainfo.xml": "installer/net.xerohost.fogat.metainfo.xml" } },
+      "rpm": { "files": { "/usr/share/metainfo/net.xerohost.fogat.metainfo.xml": "installer/net.xerohost.fogat.metainfo.xml" } },
+      "appimage": { "files": { "/usr/share/metainfo/net.xerohost.fogat.metainfo.xml": "installer/net.xerohost.fogat.metainfo.xml" } }
+    },
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "sidebarImage": "installer/windows-side.bmp",
+        "headerImage": "installer/windows-top.bmp",
+        "uninstallerHeaderImage": "installer/windows-top.bmp",
+        "installerHooks": "installer/windows.nsh",
+        "languages": ["English", "Spanish", "PortugueseBR", "French", "German", "Italian"]
+      }
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

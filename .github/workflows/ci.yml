@@ -70,6 +70,17 @@ jobs:
           # The machines have no FUSE to open the tool that makes the AppImage.
           APPIMAGE_EXTRACT_AND_RUN: '1'
 
+      # Made without Finder, which these machines do not always answer from.
+      - name: Disk image
+        if: matrix.name == 'macos'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/dmg"
+          "$RUNNER_TEMP/dmg/bin/pip" install --quiet --require-hashes -r scripts/dmg-requirements.txt
+          bundle=target/universal-apple-darwin/release/bundle
+          mkdir -p "$bundle/dmg"
+          version=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")
+          "$RUNNER_TEMP/dmg/bin/dmgbuild" -s scripts/dmg-layout.py -D app="$bundle/macos/Fogat.app" Fogat "$bundle/dmg/Fogat_${version}_universal.dmg"
+
       - name: Gather
         shell: bash
         run: |

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What software centres on Linux show about Fogat. -->
+<component type="desktop-application">
+  <id>net.xerohost.fogat</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Fogat</name>
+  <summary>Create and manage Minecraft servers on your computer</summary>
+  <summary xml:lang="es">Crea y administra servidores de Minecraft en tu PC</summary>
+  <summary xml:lang="pt">Crie e gerencie servidores de Minecraft no seu PC</summary>
+  <summary xml:lang="fr">Créez et gérez des serveurs Minecraft sur votre PC</summary>
+  <summary xml:lang="de">Minecraft-Server auf dem eigenen PC erstellen und verwalten</summary>
+  <summary xml:lang="it">Crea e gestisci server Minecraft sul tuo PC</summary>
+  <developer id="net.xerohost">
+    <name>XeroHost</name>
+  </developer>
+  <description>
+    <p>Create and manage Minecraft Java and Bedrock servers on your own computer, let your friends in without touching the router, and control everything from your phone.</p>
+    <p xml:lang="es">Crea y administra servidores de Minecraft Java y Bedrock en tu propia PC, deja entrar a tus amigos sin tocar el router y contrólalo todo desde el móvil.</p>
+    <ul>
+      <li>Plugins, mods, modpacks and worlds in a click</li>
+      <li xml:lang="es">Plugins, mods, modpacks y mundos con un clic</li>
+      <li>Backups, scheduled tasks and a console that explains problems</li>
+      <li xml:lang="es">Copias, tareas programadas y una consola que explica los problemas</li>
+      <li>A free public address for your server</li>
+      <li xml:lang="es">Una dirección pública gratuita para tu servidor</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">Fogat.desktop</launchable>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <branding>
+    <color type="primary" scheme_preference="light">#ffb020</color>
+    <color type="primary" scheme_preference="dark">#8a3a10</color>
+  </branding>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Fogat</caption>
+      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/raimondarias/Fogat/main/apps/desktop/src-tauri/installer/linux.png</image>
+    </screenshot>
+  </screenshots>
+  <url type="homepage">https://www.xerohost.net</url>
+  <url type="bugtracker">https://github.com/raimondarias/Fogat/issues</url>
+  <url type="vcs-browser">https://github.com/raimondarias/Fogat</url>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">intense</content_attribute>
+  </content_rating>
+</component>
