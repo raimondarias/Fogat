@@ -28,6 +28,10 @@ export interface Server {
   cpu: number | null;
   memoryMb: number | null;
   memoryLimitMb: number | null;
+  /** What the PC is downloading for it, in English. An older Fogat does not say either. */
+  progress?: string | null;
+  /** Why it could not be installed or started. */
+  problem?: string | null;
 }
 export interface Player {
   name: string;
@@ -152,6 +156,59 @@ export interface Datapack {
   title: string | null;
   projectId: string | null;
 }
+export interface FileEntry {
+  name: string;
+  isDir: boolean;
+  sizeBytes: number;
+  modified: number | null;
+  /** `name`: it is only opened on the PC. */
+  reach: 'name' | 'read' | 'write';
+  removable: boolean;
+}
+export interface Folder {
+  entries: FileEntry[];
+  /** Counting the ones that do not fit. */
+  total: number;
+}
+export interface TextFile {
+  text: string;
+  revision: string;
+  editable: boolean;
+}
+export interface Item {
+  slot: number;
+  id: string;
+  count: number;
+  name?: string;
+  enchantments?: { id: string; level: number }[];
+  damage?: number;
+  maxDamage?: number;
+  contents?: Item[];
+}
+export type Worn = 'head' | 'chest' | 'legs' | 'feet' | 'offhand';
+export type ItemPlace = 'inventory' | 'ender' | Worn;
+export interface PlayerState {
+  savedAt: number | null;
+  health: number;
+  food: number;
+  level: number;
+  gameMode: string | null;
+  dimension: string | null;
+  inventory: Item[];
+  equipment: Record<Worn, Item | null>;
+  enderChest: Item[];
+}
+export interface Looks {
+  names: Record<string, string>;
+  icons: Record<string, string>;
+  enchantments: Record<string, string>;
+}
+export interface Creating {
+  kinds: string[];
+  bedrockProblem: string | null;
+  totalMb: number | null;
+  suggestedMb: number | null;
+}
 export type Deed = 'message' | 'kick' | 'ban' | 'pardon' | 'allow' | 'disallow' | 'op' | 'deop';
 export type Request =
   | { do: 'servers' | 'leaveConsole' }
@@ -177,6 +234,19 @@ export type Request =
   | { do: 'useWorld' | 'deleteWorld' | 'datapacks'; server: number; world: string }
   | { do: 'installDatapack'; server: number; world: string; project: string; version: string }
   | { do: 'removeDatapack'; server: number; world: string; file: string }
+  | { do: 'files'; server: number; folder: string }
+  | { do: 'readFile' | 'deleteFile'; server: number; path: string }
+  | { do: 'writeFile'; server: number; path: string; text: string; revision: string }
+  | { do: 'createFile'; server: number; folder: string; name: string; isFolder: boolean }
+  | { do: 'renameFile'; server: number; path: string; name: string }
+  | { do: 'inventory'; server: number; name: string }
+  | { do: 'looks'; server: number; items: string[]; enchantments: string[] }
+  | { do: 'takeItem'; server: number; name: string; place: ItemPlace; slot: number; item: string }
+  | { do: 'creating' }
+  | { do: 'gameVersions'; kind: string }
+  | { do: 'createServer'; name: string; kind: string; version: string; ramMb: number; eula: boolean }
+  | { do: 'installServer'; server: number; eula: boolean }
+  | { do: 'acceptEula'; server: number }
   | { do: 'notices'; to: { endpoint: string; p256dh: string; auth: string } | null };
 
 type Down =

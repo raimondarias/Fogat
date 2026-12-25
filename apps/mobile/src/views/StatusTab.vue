@@ -4,6 +4,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import Count from '../components/Count.vue';
 import PowerButton from '../components/PowerButton.vue';
+import SetupCard from '../components/SetupCard.vue';
 import Spark from '../components/Spark.vue';
 import { confirm, run } from '../feedback';
 import { formatDate, formatSize, formatTime, t } from '../i18n';
@@ -18,6 +19,11 @@ const doing = ref<Power | null>(null);
 const slow = ref(false);
 const online = computed(() => link.phase === 'online');
 const now = ref(Date.now() / 1000);
+/** Something is missing before it can be started, and from here it can be done. */
+const setup = computed(() => {
+  const { installed, problem, eula, running } = props.server;
+  return link.features >= 3 && (!installed || !!problem || (!eula && !running));
+});
 
 async function power(action: Power) {
   const who = props.server.players.length;
@@ -80,7 +86,8 @@ const label = computed(() => {
 
 <template>
   <div class="page stack arrive">
-    <p v-if="!server.installed" class="card">{{ t('power.install') }}</p>
+    <SetupCard v-if="setup" :server="server" />
+    <p v-else-if="!server.installed" class="card">{{ t('power.install') }}</p>
     <p v-else-if="!server.eula && !server.running" class="card">{{ t('power.eula') }}</p>
     <p v-else-if="server.crashedAt && !server.running" class="card">{{ t('power.crashed', { date: formatDate(server.crashedAt * 1000) }) }}</p>
 

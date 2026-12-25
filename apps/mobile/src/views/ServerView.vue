@@ -24,13 +24,11 @@ const LOOKS = {
   backups: { icon: Archive, view: BackupsTab },
   manage: { icon: Settings2, view: ManageTab },
 };
-const tabs = computed<Tab[]>(() => [
-  'status',
-  ...(can('moderate') ? ['console' as const] : []),
-  'players',
-  'backups',
-  ...(can('admin') ? ['manage' as const] : []),
-]);
+const tabs = computed<Tab[]>(() => {
+  // Until it is installed there is nothing in the other ones.
+  if (!props.server.installed && link.features >= 3) return ['status'];
+  return ['status', ...(can('moderate') ? ['console' as const] : []), 'players', 'backups', ...(can('admin') ? ['manage' as const] : [])];
+});
 const tab = computed<Tab>(() => (tabs.value.includes(route.tab) ? route.tab : 'status'));
 /** One of the pages of the last tab. */
 const page = computed(() => (tab.value === 'manage' && link.features && route.page && pagesOf(props.server).includes(route.page) ? route.page : null));
@@ -97,7 +95,7 @@ const slide = sideways({
         <component :is="LOOKS[tab].view" :key="`${server.id}-${tab}-${page}`" :server="server" :typing="typing" />
       </Transition>
     </main>
-    <Dock :items="items" :now="tab" :label="server.name" :hidden="typing || unsaved" :again="page !== null" @go="go" />
+    <Dock :items="items" :now="tab" :label="server.name" :hidden="typing || unsaved || tabs.length < 2" :again="page !== null" @go="go" />
   </div>
 </template>
 

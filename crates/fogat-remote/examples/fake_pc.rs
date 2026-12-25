@@ -1,15 +1,18 @@
 //! A PC with invented servers, to try the phone app without Fogat.
 //! `cargo run -p fogat-remote --example fake_pc -- http://127.0.0.1:7490`
+//! `FAKE_NO_BEDROCK=1` is a PC that cannot run it; `FAKE_EMPTY=1`, one with
+//! no servers yet. A new server called `mal` fails until it is retried.
 //! On its input: `invite`, `accept view|moderate|admin`, `refuse`, `remove`,
 //! `role <role>`, `notice`, `quit`.
 
 use fogat_remote::messages::{Down, Kind, Notice, NoticeKind, Power, Request, Role};
 use fogat_remote::pc::{Asking, Device, Doing, Host, Keys, Remote};
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 use std::io::BufRead;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::SeqCst};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 #[derive(Default)]
 struct Pc {
@@ -31,6 +34,120 @@ struct Kept {
     worlds: Vec<Value>,
     /// Each one with the world it is in.
     packs: Vec<(String, Value)>,
+    /// By their path: folders have no text.
+    files: BTreeMap<String, Option<String>>,
+    /// What those who have joined carry, by name.
+    carried: BTreeMap<String, Value>,
+    /// The servers made from the phone.
+    made: Vec<Made>,
+}
+
+#[derive(Clone)]
+struct Made {
+    id: i64,
+    name: String,
+    kind: String,
+    version: String,
+    since: Instant,
+    eula: bool,
+    running: bool,
+    retried: bool,
+}
+
+/// How long one takes to install.
+const INSTALLING: Duration = Duration::from_secs(3);
+
+impl Made {
+    fn summary(&self) -> Value {
+        let busy = self.since.elapsed() < INSTALLING;
+        let failed = !busy && self.name == "mal" && !self.retried;
+        let installed = !busy && !failed;
+        let running = installed && self.running;
+        let progress = format!(
+            "Downloading… {}%",
+            self.since.elapsed().as_millis() * 100 / INSTALLING.as_millis()
+        );
+        json!({ "id": self.id, "name": self.name, "kind": self.kind, "version": self.version,
+            "installed": installed, "eula": self.eula, "running": running, "ready": running,
+            "busy": busy, "progress": busy.then_some(progress),
+            "problem": failed.then_some("Failed to save the downloaded file: the disk is full"),
+            "players": [], "maxPlayers": 20,
+            "startedAt": running.then(fogat_protocol::keys::now), "crashedAt": null,
+            "address": null, "cpu": null, "memoryMb": null, "memoryLimitMb": null })
+    }
+}
+
+const SWORD: &str = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAK0lEQVR42mNgwAEC7tz5D8J4JbEqIF2yIkDjP0GdIEV4HQVSADOJoCS6QgB54T36kIBiLwAAAABJRU5ErkJggg==";
+const STONE: &str = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAMklEQVR42mNoamr6D8NRUVH/kfkgzIBLAibGgEsCxQRcGKSYAV0HSSagKEDWicwmaAIAiDCdCTZTCzoAAAAASUVORK5CYII=";
+
+/// A diamond sword, used and enchanted, a box with things and some stone.
+fn carried() -> Value {
+    let item = |slot: u8, id: &str, count: u8| json!({ "slot": slot, "id": format!("minecraft:{id}"), "count": count });
+    let mut sword = item(0, "diamond_sword", 1);
+    sword["name"] = json!("Aguja");
+    sword["enchantments"] = json!([{ "id": "minecraft:sharpness", "level": 5 }, { "id": "minecraft:unbreaking", "level": 3 }]);
+    sword["damage"] = json!(1200);
+    sword["maxDamage"] = json!(1561);
+    let mut boxed = item(10, "shulker_box", 1);
+    boxed["contents"] = json!([item(0, "stone", 64), item(1, "golden_apple", 3)]);
+    let mut helmet = item(0, "iron_helmet", 1);
+    helmet["damage"] = json!(150);
+    helmet["maxDamage"] = json!(165);
+    json!({ "savedAt": 1_798_000_000_000u64, "firstSeen": null, "health": 17.5, "food": 14, "level": 23,
+        "levelProgress": 0.4, "gameMode": "survival", "dimension": "minecraft:the_nether",
+        "position": [1.0, 64.0, 2.0], "selectedSlot": 0,
+        "inventory": [sword, item(1, "stone", 64), item(8, "torch", 33), boxed, item(35, "oak_log", 12)],
+        "equipment": { "head": helmet, "chest": item(0, "elytra", 1), "legs": null,
+            "feet": item(0, "diamond_boots", 1), "offhand": item(0, "shield", 1) },
+        "enderChest": [item(0, "netherite_ingot", 5), item(26, "stone", 2)], "deeds": null })
+}
+
+fn files() -> BTreeMap<String, Option<String>> {
+    let folders = [
+        "libraries",
+        "logs",
+        "plugins",
+        "plugins/Essentials",
+        "world",
+    ];
+    let texts = [
+        ("server.properties", "motd=A Minecraft Server\n"),
+        ("eula.txt", "eula=true\n"),
+        ("server.jar", "x"),
+        ("spigot.yml", "settings:\n  restart-on-crash: true\n"),
+        ("bukkit.yml", "settings:\n  allow-end: true\n"),
+        ("windows.yml", "first: 1\r\nsecond: 2\r\n"),
+        ("logs/latest.log", "[10:15:01 INFO]: Done\n"),
+        ("plugins/Essentials/config.yml", "nickname-prefix: '~'\nteleport-cooldown: 0\n"),
+        ("plugins/A-plugin-added-by-hand-with-a-name-that-is-far-too-long-for-any-phone-screen.jar", "x"),
+    ];
+    let folders = folders.iter().map(|path| (path.to_string(), None));
+    let texts = texts
+        .iter()
+        .map(|(path, text)| (path.to_string(), Some(text.to_string())));
+    folders.chain(texts).collect()
+}
+
+fn reach(path: &str) -> &'static str {
+    match path {
+        "server.properties" | "eula.txt" => "name",
+        "spigot.yml" => "read",
+        _ if path.starts_with("logs/") => "read",
+        _ if path.ends_with(".yml") || path.ends_with(".txt") => "write",
+        _ => "name",
+    }
+}
+
+fn revision(text: &str) -> String {
+    let mut hash = std::hash::DefaultHasher::new();
+    std::hash::Hash::hash(text, &mut hash);
+    format!("{:x}", std::hash::Hasher::finish(&hash))
+}
+
+fn within(folder: &str, name: &str) -> String {
+    format!("{folder}/{name}")
+        .trim_start_matches('/')
+        .to_string()
 }
 
 const NO_VERSION: &str = "No compatible version was found on Modrinth.";
@@ -104,6 +221,8 @@ fn needs_stop(request: &Request) -> bool {
             | Request::DeleteWorld { server: 1, .. }
             | Request::InstallDatapack { server: 1, .. }
             | Request::RemoveDatapack { server: 1, .. }
+            | Request::RenameFile { server: 1, .. }
+            | Request::DeleteFile { server: 1, .. }
     )
 }
 
@@ -133,7 +252,198 @@ impl Kept {
                 ("world".to_string(), json!({ "fileName": "terralith.zip", "sizeBytes": 2_100_000, "valid": true, "title": "Terralith", "projectId": "Datapack-4" })),
                 ("world".to_string(), json!({ "fileName": "broken-pack.zip", "sizeBytes": 12_000, "valid": false, "title": null, "projectId": null })),
             ],
+            files: files(),
+            carried: ["Lucía_07", "Troll"]
+                .iter()
+                .map(|name| (name.to_string(), carried()))
+                .collect(),
+            made: vec![],
         }
+    }
+    fn files(&mut self, request: &Request) -> Option<Result<Value, String>> {
+        Some(Ok(match request {
+            Request::Files { folder, .. } => {
+                let mut entries: Vec<(bool, String, Value)> = self
+                    .files
+                    .iter()
+                    .filter_map(|(path, text)| {
+                        let (of, name) = path.rsplit_once('/').unwrap_or(("", path));
+                        let size = text.as_ref().map_or(0, String::len);
+                        let reach = if text.is_some() { reach(path) } else { "name" };
+                        let removable = !path.starts_with("libraries")
+                            && path != "server.properties"
+                            && path != "eula.txt";
+                        (of == folder).then(|| {
+                            let entry = json!({ "name": name, "isDir": text.is_none(), "sizeBytes": size,
+                                "modified": 1_798_000_000_000u64, "reach": reach, "removable": removable });
+                            (text.is_some(), name.to_lowercase(), entry)
+                        })
+                    })
+                    .collect();
+                entries.sort_by_key(|(file, name, _)| (*file, name.clone()));
+                // The world has more than what is sent.
+                let total = if folder == "world" {
+                    1500
+                } else {
+                    entries.len()
+                };
+                let entries: Vec<Value> = entries.into_iter().map(|(.., entry)| entry).collect();
+                json!({ "entries": entries, "total": total })
+            }
+            Request::ReadFile { path, .. } => {
+                let text = self.files.get(path).cloned().flatten().unwrap_or_default();
+                json!({ "text": text, "revision": revision(&text), "editable": reach(path) == "write" })
+            }
+            Request::WriteFile {
+                path,
+                text,
+                revision: seen,
+                ..
+            } => {
+                let now = self.files.get(path).cloned().flatten().unwrap_or_default();
+                if *seen != revision(&now) {
+                    return Some(Err(
+                        "This file changed after you opened it. Open it again before saving."
+                            .into(),
+                    ));
+                }
+                self.files.insert(path.clone(), Some(text.clone()));
+                json!(revision(text))
+            }
+            Request::CreateFile {
+                folder,
+                name,
+                is_folder,
+                ..
+            } => {
+                let path = within(folder, name);
+                if !is_folder && reach(&path) != "write" {
+                    return Some(Err("This file can only be changed on the PC.".into()));
+                }
+                self.files.insert(path, (!is_folder).then(String::new));
+                json!(true)
+            }
+            Request::RenameFile { path, name, .. } => {
+                let folder = path.rsplit_once('/').map_or("", |(folder, _)| folder);
+                let new = within(folder, name);
+                if reach(&new) != "write" {
+                    return Some(Err("This file can only be changed on the PC.".into()));
+                }
+                let text = self.files.remove(path).flatten();
+                self.files.insert(new, text);
+                json!(true)
+            }
+            Request::DeleteFile { path, .. } => {
+                let inside = format!("{path}/");
+                self.files
+                    .retain(|one, _| one != path && !one.starts_with(&inside));
+                json!(true)
+            }
+            _ => return None,
+        }))
+    }
+    fn people(&mut self, request: &Request, connected: bool) -> Option<Result<Value, String>> {
+        Some(Ok(match request {
+            Request::Inventory { name, .. } => json!(self.carried.get(name)),
+            Request::Looks {
+                items,
+                enchantments,
+                ..
+            } => {
+                let names = [
+                    ("minecraft:diamond_sword", "Espada de diamante"),
+                    ("minecraft:stone", "Piedra"),
+                    ("minecraft:shulker_box", "Caja de shulker"),
+                ];
+                let icons = [
+                    ("minecraft:diamond_sword", SWORD),
+                    ("minecraft:stone", STONE),
+                ];
+                let magic = [
+                    ("minecraft:sharpness", "Filo"),
+                    ("minecraft:unbreaking", "Irrompibilidad"),
+                ];
+                let pick = |all: &[(&str, &str)], wanted: &[String]| -> BTreeMap<String, String> {
+                    all.iter()
+                        .filter(|(id, _)| wanted.iter().any(|one| one == id))
+                        .map(|(id, value)| (id.to_string(), value.to_string()))
+                        .collect()
+                };
+                json!({ "names": pick(&names, items), "icons": pick(&icons, items),
+                    "enchantments": pick(&magic, enchantments) })
+            }
+            Request::TakeItem {
+                name, place, slot, ..
+            } => {
+                if !connected || name != "Lucía_07" {
+                    return Some(Err(
+                        "The player has to be connected to change what they carry.".into(),
+                    ));
+                }
+                let state = self.carried.get_mut(name)?;
+                let list = match place.as_str() {
+                    "inventory" => &mut state["inventory"],
+                    "ender" => &mut state["enderChest"],
+                    worn => {
+                        state["equipment"][worn] = Value::Null;
+                        return Some(Ok(state.clone()));
+                    }
+                };
+                list.as_array_mut()?.retain(|one| one["slot"] != *slot);
+                state.clone()
+            }
+            _ => return None,
+        }))
+    }
+    fn creation(&mut self, request: &Request) -> Option<Result<Value, String>> {
+        Some(Ok(match request {
+            Request::Creating => {
+                let problem = std::env::var_os("FAKE_NO_BEDROCK").map(|_| {
+                    "The official Bedrock server only works on Windows and Linux. On a Mac, create a Paper server and turn on Bedrock players in Friends."
+                });
+                json!({ "kinds": ["Vanilla", "Paper", "Purpur", "Fabric", "Forge", "NeoForge", "Quilt", "Bedrock"],
+                    "bedrockProblem": problem, "totalMb": 16384, "suggestedMb": 4096 })
+            }
+            Request::GameVersions { kind } if kind == "Bedrock" => json!(["1.26.71.1"]),
+            Request::GameVersions { .. } => json!([GAME, "1.21.4", "1.20.1", "not a version"]),
+            Request::CreateServer {
+                name,
+                kind,
+                version,
+                eula,
+                ..
+            } => {
+                let id = 3 + self.made.len() as i64;
+                self.made.push(Made {
+                    id,
+                    name: name.clone(),
+                    kind: kind.clone(),
+                    version: version.clone(),
+                    since: Instant::now(),
+                    eula: *eula,
+                    running: *eula,
+                    retried: false,
+                });
+                json!(id)
+            }
+            Request::InstallServer { server, eula } => {
+                let one = self.made.iter_mut().find(|one| one.id == *server)?;
+                (one.since, one.retried) = (Instant::now(), true);
+                one.eula |= eula;
+                one.running = one.eula;
+                json!(true)
+            }
+            Request::AcceptEula { server } => {
+                self.made.iter_mut().find(|one| one.id == *server)?.eula = true;
+                json!(true)
+            }
+            Request::Power { server, action } if *server > 2 => {
+                let one = self.made.iter_mut().find(|one| one.id == *server)?;
+                one.running = matches!(action, Power::Start | Power::Restart);
+                json!(true)
+            }
+            _ => return None,
+        }))
     }
     fn rules(&self) -> Value {
         let all = self.rules.as_object().unwrap().iter();
@@ -287,9 +597,9 @@ impl Kept {
     }
 }
 
-fn servers(running: bool) -> Value {
+fn servers(running: bool, made: &[Made]) -> Value {
     let on = |a: Value, b: Value| if running { a } else { b };
-    json!([{
+    let mut all = json!([{
         "id": 1, "name": "Supervivencia", "kind": "Paper", "version": "26.4.1",
         "installed": true, "eula": true, "running": running, "ready": running, "busy": false,
         "players": on(json!(["Lucía_07", ".Bedrock Marc"]), json!([])), "maxPlayers": 20,
@@ -301,10 +611,22 @@ fn servers(running: bool) -> Value {
         "version": "1.26.71.1", "installed": true, "eula": true, "running": false, "ready": false,
         "busy": false, "players": [], "maxPlayers": 10, "startedAt": null, "crashedAt": 1798000000,
         "address": null, "cpu": null, "memoryMb": null, "memoryLimitMb": null
-    }])
+    }]);
+    if let Some(all) = all.as_array_mut() {
+        if std::env::var_os("FAKE_EMPTY").is_some() {
+            all.clear();
+        }
+        all.extend(made.iter().map(Made::summary));
+    }
+    all
 }
 
 impl Pc {
+    fn made(&self) -> Vec<Made> {
+        let kept = self.kept.lock().unwrap();
+        kept.as_ref()
+            .map_or_else(Vec::new, |kept| kept.made.clone())
+    }
     fn line(&self, text: &str) -> Value {
         json!({ "seq": self.seq.fetch_add(1, SeqCst), "run": 1, "text": text })
     }
@@ -338,13 +660,29 @@ impl Host for Shared {
                 done
             });
         }
+        let connected = !pc.off.load(SeqCst);
+        let more = state
+            .files(&request)
+            .or_else(|| state.people(&request, connected))
+            .or_else(|| state.creation(&request));
+        if let Some(done) = more {
+            // Pictures take longer: what is carried is seen before them.
+            let wait = match request {
+                Request::Looks { .. } => 1500,
+                _ => 250,
+            };
+            return Box::pin(async move {
+                tokio::time::sleep(Duration::from_millis(wait)).await;
+                done
+            });
+        }
         if let Some(done) = state.act(&request) {
             return Box::pin(async move { Ok(done) });
         }
         drop(kept);
         Box::pin(async move {
             Ok(match request {
-                Request::Servers => servers(!pc.off.load(SeqCst)),
+                Request::Servers => servers(!pc.off.load(SeqCst), &pc.made()),
                 Request::Usage { .. } => (0..60)
                     .map(|i| json!({ "at": i, "cpu": 10 + (i * 7) % 23, "memoryMb": 2000 + i * 9 }))
                     .collect(),
@@ -431,7 +769,7 @@ async fn main() {
                 .0
                 .console(1, &[talking.1.line(&format!("[10:17:00 INFO]: Line {i}"))]);
             talking.0.tell_all(&Down::Servers {
-                servers: servers(!talking.1.off.load(SeqCst)),
+                servers: servers(!talking.1.off.load(SeqCst), &talking.1.made()),
             });
         }
     });

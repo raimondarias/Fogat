@@ -912,7 +912,11 @@ async fn install_and_start(app: &AppHandle, id: i64, eula: bool) -> Result<(), S
         on_state(app, move |state| accept_eula(state, id)).await?;
     }
     install_server(app.clone(), app.state(), id).await?;
-    if eula {
+    // It may have been accepted before a try that failed.
+    let accepted = on_state(app, move |state| {
+        Ok(properties::eula_accepted(&server_dir(&state, id)?) == Some(true))
+    });
+    if accepted.await? {
         start_server(app.clone(), app.state(), id).await?;
     }
     Ok(())

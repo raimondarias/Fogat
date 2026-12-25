@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { CalendarClock, ChevronRight, Globe, LoaderCircle, Puzzle, Rocket, ScrollText, SlidersHorizontal } from 'lucide-vue-next';
+import { CalendarClock, ChevronRight, Folder, Globe, LoaderCircle, Puzzle, Rocket, ScrollText, SlidersHorizontal } from 'lucide-vue-next';
 import { computed, ref, watch, type Component } from 'vue';
 
 import { locale, loadSettingTexts, problem, t } from '../i18n';
 import { link, type Server } from '../link';
 import { openPage, route, type Page } from '../route';
 import ContentPage from './manage/ContentPage.vue';
+import FilesPage from './manage/FilesPage.vue';
 import GamerulesPage from './manage/GamerulesPage.vue';
 import PropertiesPage from './manage/PropertiesPage.vue';
 import StartupPage from './manage/StartupPage.vue';
@@ -21,6 +22,7 @@ const pages: Record<Page, { icon: Component; view: Component }> = {
   tasks: { icon: CalendarClock, view: TasksPage },
   content: { icon: Puzzle, view: ContentPage },
   worlds: { icon: Globe, view: WorldsPage },
+  files: { icon: Folder, view: FilesPage },
 };
 const names = computed(() => pagesOf(props.server));
 /** That Fogat is from before these pages. */

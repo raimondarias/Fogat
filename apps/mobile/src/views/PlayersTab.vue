@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Ban, Check, ChevronRight, LogOut, MessageCircle, ShieldCheck, ShieldOff, UserCheck, UserMinus } from 'lucide-vue-next';
+import { Backpack, Ban, Check, ChevronRight, LogOut, MessageCircle, ShieldCheck, ShieldOff, UserCheck, UserMinus } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import Switch from '../components/Switch.vue';
@@ -7,10 +7,15 @@ import Sheet from '../components/Sheet.vue';
 import { confirm, run } from '../feedback';
 import { formatDate, formatTime, problem, t, type TextKey } from '../i18n';
 import { ask, can, link, onWelcome, type Deed, type Player, type Server } from '../link';
+import InventorySheet from './InventorySheet.vue';
 
 const props = defineProps<{ server: Server }>();
 const players = ref<Player[] | null>(null);
 const whitelist = ref(false);
+/** Bedrock does not let anyone read what each player carries. */
+const bedrock = ref(false);
+/** The player whose things are on screen. */
+const looking = ref('');
 const failed = ref('');
 const chosen = ref<Player | null>(null);
 const writing = ref(false);
@@ -21,9 +26,10 @@ const working = ref(false);
 async function load() {
   failed.value = '';
   try {
-    const all = (await ask({ do: 'players', server: props.server.id })) as { players: Player[]; whitelist: boolean };
+    const all = (await ask({ do: 'players', server: props.server.id })) as { players: Player[]; whitelist: boolean; bedrock?: boolean };
     players.value = all.players;
     whitelist.value = all.whitelist;
+    bedrock.value = all.bedrock ?? false;
     if (chosen.value) chosen.value = all.players.find((p) => p.name === chosen.value?.name) ?? chosen.value;
   } catch (error) {
     failed.value = problem(error);
@@ -71,6 +77,10 @@ async function setWhitelist(on: boolean) {
 async function allow() {
   const name = added.value.trim();
   if (name && (await act('allow', name, 'player.allowDone'))) added.value = '';
+}
+function look(name: string) {
+  close();
+  looking.value = name;
 }
 function close() {
   chosen.value = null;
@@ -129,6 +139,7 @@ function close() {
         <button type="submit" class="button main wide" :disabled="!ready || !text.trim()">{{ t('console.send') }}</button>
       </form>
       <div v-else class="deeds">
+        <button v-if="link.features >= 3 && !bedrock" type="button" class="deed" :disabled="link.phase !== 'online'" @click="look(chosen.name)"><Backpack :size="22" aria-hidden="true" />{{ t('inventory.title') }}</button>
         <template v-if="chosen.online">
           <button type="button" class="deed" :disabled="!ready" @click="writing = true"><MessageCircle :size="22" aria-hidden="true" />{{ t('player.message') }}</button>
           <button type="button" class="deed" :disabled="!ready" @click="sure('kick', chosen)"><LogOut :size="22" aria-hidden="true" />{{ t('player.kick') }}</button>
@@ -144,6 +155,9 @@ function close() {
       </div>
       <button type="button" class="button wide" @click="close">{{ t('common.close') }}</button>
     </Sheet>
+    </Transition>
+    <Transition name="sheet" appear>
+      <InventorySheet v-if="looking" :server="server" :name="looking" @close="looking = ''" />
     </Transition>
   </div>
 </template>

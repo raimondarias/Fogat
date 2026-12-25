@@ -6,17 +6,20 @@ import { morph } from './motion';
 
 export const TABS = ['status', 'console', 'players', 'backups', 'manage'] as const;
 export type Tab = (typeof TABS)[number];
-export const PAGES = ['properties', 'gamerules', 'startup', 'tasks', 'content', 'worlds'] as const;
+export const PAGES = ['properties', 'gamerules', 'startup', 'tasks', 'content', 'worlds', 'files'] as const;
 /** Inside the last tab. */
 export type Page = (typeof PAGES)[number];
 interface Place {
   server: number | null;
   tab: Tab;
   page: Page | null;
+  /** Where the files page is, and the file open in it. */
+  folder: string;
+  file: string;
   /** Steps back to the list of servers. */
   depth: number;
 }
-const HOME: Place = { server: null, tab: 'status', page: null, depth: 0 };
+const HOME: Place = { server: null, tab: 'status', page: null, folder: '', file: '', depth: 0 };
 
 /** Lives in the history so that the phone's own back button works. */
 export const route = reactive<Place>({ ...HOME });
@@ -45,19 +48,23 @@ window.addEventListener('popstate', (event: PopStateEvent) => {
 });
 
 export function openServer(server: number) {
-  const place: Place = { server, tab: 'status', page: null, depth: 1 };
+  const place: Place = { ...HOME, server, depth: 1 };
   morph(() => void Object.assign(route, place));
   history.pushState(place, '');
 }
 export async function openTab(tab: Tab) {
   if (!(await mayLeave())) return;
-  Object.assign(route, { tab, page: null });
+  Object.assign(route, { tab, page: null, folder: '', file: '' });
   history.replaceState({ ...route }, '');
 }
-export function openPage(page: Page) {
-  Object.assign(route, { page, depth: route.depth + 1 });
+function deeper(to: Partial<Place>) {
+  Object.assign(route, to, { depth: route.depth + 1 });
   history.pushState({ ...route }, '');
 }
+export const openPage = (page: Page) => deeper({ page, folder: '', file: '' });
+/** One level at a time, so that going back goes up one. */
+export const openFolder = (folder: string) => deeper({ folder });
+export const openFile = (file: string) => deeper({ file });
 export async function closePage() {
   if (await mayLeave()) history.back();
 }

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { BellRing, ChevronsUpDown, Play, Server as ServerIcon, Settings, Users, X } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { BellRing, ChevronsUpDown, Play, Plus, Server as ServerIcon, Settings, Users, X } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
 
+import Installing from '../components/Installing.vue';
 import Logo from '../components/Logo.vue';
 import Scene from '../components/Scene.vue';
 import { run } from '../feedback';
@@ -11,6 +12,7 @@ import { buzz } from '../motion';
 import { push, turnOn } from '../push';
 import { openServer } from '../route';
 import { statusOf } from '../status';
+import CreateSheet from './CreateSheet.vue';
 
 defineEmits<{ settings: []; pcs: [] }>();
 
@@ -23,6 +25,23 @@ function notNow() {
 
 const on = computed(() => link.servers?.filter((s) => s.running).length ?? 0);
 const playing = computed(() => link.servers?.reduce((sum, s) => sum + s.players.length, 0) ?? 0);
+
+const creatable = computed(() => link.features >= 3 && can('admin'));
+const creating = ref(false);
+/** The one just created: it opens as soon as the PC lists it. */
+const born = ref<number | null>(null);
+watch(
+  () => link.servers?.some((s) => s.id === born.value),
+  (there) => {
+    if (!there || born.value === null) return;
+    openServer(born.value);
+    born.value = null;
+  },
+);
+function created(id: number) {
+  creating.value = false;
+  born.value = id;
+}
 
 const starting = ref<number | null>(null);
 const canStart = (s: Server) => can('moderate') && s.installed && s.eula && !s.running;
@@ -77,12 +96,19 @@ async function start(server: Server) {
             <Play :size="20" fill="currentColor" aria-hidden="true" />
           </button>
         </div>
+        <Installing v-if="!server.installed && server.busy && link.features >= 3" class="installing" :progress="server.progress" />
       </li>
     </ul>
-    <p v-else-if="link.servers" class="card soft">{{ t('home.empty') }}</p>
+    <p v-else-if="link.servers" class="card soft">{{ t(creatable ? 'home.emptyHere' : 'home.empty') }}</p>
     <template v-else-if="link.phase === 'connecting'">
       <div v-for="n in 2" :key="n" class="ghost" style="height: 9.5rem" />
     </template>
+    <button v-if="link.servers && creatable" type="button" class="button main wide" :disabled="link.phase !== 'online'" @click="creating = true">
+      <Plus :size="20" aria-hidden="true" />{{ t('home.create') }}
+    </button>
+    <Transition name="sheet" appear>
+      <CreateSheet v-if="creating" @created="created" @close="creating = false" />
+    </Transition>
   </main>
 </template>
 
@@ -175,6 +201,9 @@ async function start(server: Server) {
   align-items: center;
   gap: 0.4rem;
   margin-top: 0.125rem;
+}
+.installing {
+  padding: 0 1rem 0.875rem;
 }
 .go {
   position: relative;

@@ -255,6 +255,25 @@ button.item:active:not(:disabled) {
 .dot.bad {
   background: var(--bad);
 }
+/* One of two or three, side by side. */
+.segments {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 1.25rem;
+  background: var(--raised);
+}
+.segments > button {
+  flex: 1;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border-radius: 1rem;
+  font-weight: 500;
+}
+.segments > [aria-pressed='true'] {
+  background: var(--card);
+  color: var(--strong);
+}
 .tag {
   padding: 0.0625rem 0.5rem;
   border-radius: 1rem;
