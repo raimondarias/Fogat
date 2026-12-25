@@ -40,7 +40,7 @@ pub fn begin(app: &AppHandle) {
             if need != now {
                 // The new one first, so that there is never a gap between them.
                 let fresh = system::ask(need);
-                drop(std::mem::replace(&mut held, fresh));
+                let _ = std::mem::replace(&mut held, fresh);
                 now = need;
             }
         }
