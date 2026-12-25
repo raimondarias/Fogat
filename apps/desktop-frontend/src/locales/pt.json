@@ -1331,5 +1331,7 @@
   "public.asleep": "Dormindo: inicia quando alguém tentar entrar.",
   "sleep.list": "Dormindo. Entre para acordá-lo.",
   "sleep.waking": "O servidor está acordando. Entre de novo em um minuto.",
-  "sleep.denied": "Você não tem permissão para entrar neste servidor."
+  "sleep.denied": "Você não tem permissão para entrar neste servidor.",
+  "xero.text": "Seu servidor ligado 24/7",
+  "xero.open": "Abrir o XeroHost no navegador"
 }

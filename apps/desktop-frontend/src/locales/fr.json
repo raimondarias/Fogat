@@ -1331,5 +1331,7 @@
   "public.asleep": "En veille : il démarre quand quelqu'un essaie de rejoindre.",
   "sleep.list": "En veille. Rejoignez-le pour le réveiller.",
   "sleep.waking": "Le serveur se réveille. Réessayez dans une minute.",
-  "sleep.denied": "Vous n'êtes pas autorisé à rejoindre ce serveur."
+  "sleep.denied": "Vous n'êtes pas autorisé à rejoindre ce serveur.",
+  "xero.text": "Votre serveur allumé 24h/24, 7j/7",
+  "xero.open": "Ouvrir XeroHost dans le navigateur"
 }

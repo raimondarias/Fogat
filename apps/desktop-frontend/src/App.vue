@@ -14,6 +14,7 @@ import SettingsWindow from './components/SettingsWindow.vue';
 import StatusBadge from './components/StatusBadge.vue';
 import Toasts from './components/Toasts.vue';
 import TopBar from './components/TopBar.vue';
+import XeroHostBanner from './components/XeroHostBanner.vue';
 import { confirm } from './composables/feedback';
 import { modalOpen } from './composables/modal';
 import { openSettings, settingsSection } from './composables/settingsWindow';
@@ -139,7 +140,8 @@ onMounted(async () => {
             </template>
           </nav>
         </Transition>
-        <div class="mt-auto border-0 border-t border-solid border-surface-5 pt-2">
+        <XeroHostBanner v-if="!openServer" :compact="collapsed" class="mb-2 mt-auto shrink-0" />
+        <div class="border-0 border-t border-solid border-surface-5 pt-2">
           <button type="button" class="nav-link" aria-haspopup="dialog" :title="collapsed ? t('nav.settings') : undefined" @click="openSettings()">
             <SettingsIcon class="size-icon shrink-0" aria-hidden="true" />
             <span :class="collapsed ? 'sr-only' : ''">{{ t('nav.settings') }}</span>

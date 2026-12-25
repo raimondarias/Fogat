@@ -1333,6 +1333,7 @@ fn open_link(link: String) -> Result<(), String> {
         "eula" => "https://aka.ms/MinecraftEULA",
         "privacy" => "https://go.microsoft.com/fwlink/?LinkId=521839",
         "playit" => "https://playit.gg/account",
+        "xerohost" => "https://www.xerohost.net",
         _ => return Err("Unknown link.".to_string()),
     };
     open_in_system(url)

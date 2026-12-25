@@ -1331,5 +1331,7 @@
   "public.asleep": "Schläft: startet, wenn jemand beitreten will.",
   "sleep.list": "Schläft. Tritt bei, um ihn aufzuwecken.",
   "sleep.waking": "Der Server wacht auf. Versuche es in einer Minute erneut.",
-  "sleep.denied": "Du darfst diesem Server nicht beitreten."
+  "sleep.denied": "Du darfst diesem Server nicht beitreten.",
+  "xero.text": "Dein Server rund um die Uhr online",
+  "xero.open": "XeroHost im Browser öffnen"
 }

@@ -329,7 +329,7 @@ export function openLogsFolder(): Promise<void> {
   return invoke('open_logs_dir');
 }
 
-export function openLink(link: 'eula' | 'privacy' | 'playit'): Promise<void> {
+export function openLink(link: 'eula' | 'privacy' | 'playit' | 'xerohost'): Promise<void> {
   return invoke('open_link', { link });
 }
 

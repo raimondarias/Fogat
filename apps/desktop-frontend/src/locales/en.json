@@ -1331,5 +1331,7 @@
   "public.asleep": "Asleep: it starts when someone tries to join.",
   "sleep.list": "Asleep. Join to wake it up.",
   "sleep.waking": "The server is waking up. Join again in a minute.",
-  "sleep.denied": "You are not allowed on this server."
+  "sleep.denied": "You are not allowed on this server.",
+  "xero.text": "Your server on, 24/7",
+  "xero.open": "Open XeroHost in the browser"
 }

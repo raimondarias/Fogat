@@ -1331,5 +1331,7 @@
   "public.asleep": "In pausa: si avvia quando qualcuno prova a entrare.",
   "sleep.list": "In pausa. Entra per svegliarlo.",
   "sleep.waking": "Il server si sta svegliando. Rientra tra un minuto.",
-  "sleep.denied": "Non hai il permesso di entrare in questo server."
+  "sleep.denied": "Non hai il permesso di entrare in questo server.",
+  "xero.text": "Il tuo server acceso 24/7",
+  "xero.open": "Apri XeroHost nel browser"
 }
