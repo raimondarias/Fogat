@@ -347,20 +347,23 @@ struct OfficialFile {
     sha256: String,
 }
 
+const FLOODGATE_API: &str = "https://download.geysermc.org/v2/projects/floodgate/versions";
+
+fn latest_floodgate() -> Result<OfficialBuild, CoreError> {
+    http_client_with_timeout(30)?
+        .get(format!("{FLOODGATE_API}/latest/builds/latest"))
+        .send()
+        .and_then(|r| r.error_for_status())
+        .and_then(|r| r.json())
+        .map_err(|err| CoreError::message(format!("Could not reach GeyserMC: {err}")))
+}
+
 /// Floodgate for plugin servers, which its authors only publish on their site.
 fn download_floodgate(
     dest_dir: &Path,
     progress: ProgressCallback<'_>,
 ) -> Result<String, CoreError> {
-    const API: &str = "https://download.geysermc.org/v2/projects/floodgate/versions";
-    let failed =
-        |err: reqwest::Error| CoreError::message(format!("Could not reach GeyserMC: {err}"));
-    let build: OfficialBuild = http_client_with_timeout(30)?
-        .get(format!("{API}/latest/builds/latest"))
-        .send()
-        .and_then(|r| r.error_for_status())
-        .and_then(|r| r.json())
-        .map_err(failed)?;
+    let build = latest_floodgate()?;
     let file = build
         .downloads
         .get("spigot")
@@ -370,7 +373,7 @@ fn download_floodgate(
         })
         .ok_or_else(|| CoreError::message("GeyserMC has no Floodgate for this server.".into()))?;
     progress(format!("Downloading {}…", file.name));
-    let mut url = reqwest::Url::parse(API)
+    let mut url = reqwest::Url::parse(FLOODGATE_API)
         .map_err(|err| CoreError::message(format!("Could not reach GeyserMC: {err}")))?;
     if let Ok(mut path) = url.path_segments_mut() {
         path.extend([
@@ -391,6 +394,64 @@ fn download_floodgate(
         progress,
     )?;
     Ok(file.name.clone())
+}
+
+fn sha256_of(path: &Path) -> Result<String, CoreError> {
+    use sha2::Digest;
+    let failed =
+        |err: std::io::Error| CoreError::message(format!("Could not read a server file: {err}"));
+    let mut hasher = sha2::Sha256::new();
+    std::io::copy(&mut std::fs::File::open(path).map_err(failed)?, &mut hasher).map_err(failed)?;
+    Ok(hasher
+        .finalize()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect())
+}
+
+/// Whether `enable` would bring something newer than what is in place.
+pub fn has_update(server_dir: &Path, kind: &str, version: &str) -> Result<bool, CoreError> {
+    let Some(platform) = platform(kind) else {
+        return Ok(false);
+    };
+    let choice = choose(kind, version, platform.loader)?;
+    let folder = server_dir.join(platform.folder);
+    // The files are compared, not their names: some never carry the version.
+    let in_place = |start: &str, wanted: &VersionInfo| -> Result<bool, CoreError> {
+        for name in files_of(server_dir, platform.folder, start) {
+            let hash = content::sha1_of(&folder.join(name))?;
+            let same = |h: &String| h.eq_ignore_ascii_case(&hash);
+            if wanted
+                .files
+                .iter()
+                .any(|f| f.hashes.sha1.as_ref().is_some_and(same))
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    };
+    if !in_place(platform.geyser, &choice.geyser)? {
+        return Ok(true);
+    }
+    if let Some(viaversion) = &choice.viaversion {
+        if !in_place("viaversion-", viaversion)? {
+            return Ok(true);
+        }
+    }
+    if let Some(floodgate) = &choice.floodgate {
+        return Ok(!in_place(platform.floodgate, floodgate)?);
+    }
+    let build = latest_floodgate()?;
+    let Some(file) = build.downloads.get("spigot") else {
+        return Ok(false);
+    };
+    for name in files_of(server_dir, platform.folder, platform.floodgate) {
+        if sha256_of(&folder.join(name))?.eq_ignore_ascii_case(&file.sha256) {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 /// Installs or updates what Bedrock players need and sets it up. `taken` are

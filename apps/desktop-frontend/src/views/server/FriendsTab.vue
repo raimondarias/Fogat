@@ -3,6 +3,7 @@ import { GlobeIcon, SpinnerIcon } from '@orbiont/assets';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import * as api from '../../api';
+import BedrockAddress from '../../components/BedrockAddress.vue';
 import BedrockPlayers from '../../components/BedrockPlayers.vue';
 import CopyField from '../../components/CopyField.vue';
 import PublicAddress from '../../components/PublicAddress.vue';
@@ -19,6 +20,9 @@ const { record, state } = useServer(() => props.serverId);
 const bedrock = computed(() => isBedrock(record.value?.kind));
 
 const lanIp = ref<string | null>(null);
+const publicAddress = ref<string | null>(null);
+/** Where Bedrock players get into this Java server, on this PC. */
+const bedrockPort = ref<number | null>(null);
 const linked = ref<boolean | null>(null);
 const connected = ref(false);
 const tunnel = ref<api.TunnelInfo | null>(null);
@@ -141,19 +145,22 @@ onUnmounted(() => {
 <template>
   <Notice v-if="!state?.ready" class="mb-5">{{ t('friends.notRunning') }}</Notice>
 
-  <PublicAddress :server-id="serverId" />
+  <PublicAddress v-model:address="publicAddress" :server-id="serverId" />
 
-  <BedrockPlayers v-if="!bedrock" :server-id="serverId" :lan-ip="lanIp" />
+  <BedrockPlayers v-if="!bedrock" v-model:port="bedrockPort" :server-id="serverId" :address="publicAddress" :lan-ip="lanIp" />
 
   <section class="panel mt-4">
     <h2 class="panel-title">{{ t('friends.lanTitle') }}</h2>
     <p class="m-0 mb-4 mt-1 leading-relaxed text-secondary">{{ t('friends.lanText') }}</p>
-    <!-- Bedrock asks for the port in its own box. -->
-    <div v-if="bedrock && lanIp" class="flex flex-wrap gap-2">
-      <CopyField :value="lanIp" />
-      <CopyField :value="String(state?.port ?? '')" />
-    </div>
-    <CopyField v-else-if="lanAddress" :value="lanAddress" />
+    <BedrockAddress v-if="bedrock && lanIp && state" :host="lanIp" :port="state.port" />
+    <template v-else-if="lanIp && lanAddress">
+      <h3 v-if="bedrockPort" class="m-0 mb-2 text-sm font-semibold text-contrast">{{ t('friends.java') }}</h3>
+      <CopyField :value="lanAddress" />
+      <template v-if="bedrockPort && publicAddress">
+        <h3 class="m-0 mb-2 mt-5 text-sm font-semibold text-contrast">{{ t('friends.bedrock') }}</h3>
+        <BedrockAddress :host="lanIp" :port="bedrockPort" />
+      </template>
+    </template>
     <p v-else class="m-0 text-secondary">{{ t('friends.noNetwork') }}</p>
     <template v-if="!bedrock">
       <h3 class="m-0 mb-2 mt-5 text-sm font-semibold text-contrast">{{ t('friends.samePc') }}</h3>

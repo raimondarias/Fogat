@@ -983,6 +983,11 @@ export function bedrockStatus(serverId: number): Promise<BedrockStatus> {
   return invoke('bedrock_status', { serverId });
 }
 
+/** Asks whether Geyser or what it needs has something newer. */
+export function bedrockHasUpdate(serverId: number): Promise<boolean> {
+  return invoke('bedrock_has_update', { serverId });
+}
+
 /** Installs what is needed, or updates it. */
 export function bedrockEnable(serverId: number): Promise<void> {
   return invoke('bedrock_enable', { serverId });

@@ -436,13 +436,10 @@ fn console_history(state: State<'_, AppState>, server_id: i64) -> Vec<ConsoleLin
     state.processes.history(server_id)
 }
 
-/// Address of this PC inside the home network. Asks the system which way it
-/// would go out; nothing is sent.
-#[tauri::command]
+/// Address of this PC inside the home network.
+#[tauri::command(async)]
 fn local_address() -> Option<String> {
-    let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
-    socket.connect("192.0.2.1:9").ok()?;
-    Some(socket.local_addr().ok()?.ip().to_string())
+    fogat_core::system::local_address().map(|ip| ip.to_string())
 }
 
 #[tauri::command(async)]
@@ -2806,6 +2803,7 @@ fn main() {
             addons::set_addon_active,
             addons::remove_addon,
             bedrock::bedrock_status,
+            bedrock::bedrock_has_update,
             bedrock::bedrock_enable,
             bedrock::bedrock_disable,
             public::public_status,

@@ -33,6 +33,17 @@ pub fn bedrock_status(state: State<'_, AppState>, server_id: i64) -> Result<Bedr
     })
 }
 
+/// Asks whether there is something newer than what the server has.
+#[tauri::command]
+pub async fn bedrock_has_update(app: AppHandle, server_id: i64) -> Result<bool, String> {
+    blocking(app, move |state| {
+        let record = record_of(state, server_id)?;
+        let dir = dir_of(&record, &with_db(state, |db| db.get_settings())?);
+        geyser::has_update(&dir, &record.kind, &record.version).map_err(report)
+    })
+    .await
+}
+
 /// Installs Geyser and Floodgate, or updates them if they were there.
 #[tauri::command]
 pub async fn bedrock_enable(

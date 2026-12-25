@@ -8,6 +8,7 @@ import { run, useServer } from '../composables/servers';
 import { isBedrock } from '../composables/serverTabs';
 import { openSettings } from '../composables/settingsWindow';
 import { t, tBackend } from '../i18n';
+import BedrockAddress from './BedrockAddress.vue';
 import CopyField from './CopyField.vue';
 import Notice from './Notice.vue';
 import Select from './Select.vue';
@@ -16,9 +17,13 @@ import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
 /** The server's address under xero.lol, Fogat's own network. */
 const props = defineProps<{ serverId: number }>();
+/** The whole address, for the other cards of the page. */
+const address = defineModel<string | null>('address', { default: null });
 const { record, state } = useServer(() => props.serverId);
 
 const DOMAIN = 'xero.lol';
+/** Where the network waits for Bedrock, whatever port the server has here. */
+const BEDROCK_PORT = 19132;
 const NEAREST = 'nearest';
 
 const status = ref<api.PublicStatus | null>(null);
@@ -57,6 +62,11 @@ const live = computed(() => {
   const why = status.value?.error;
   return why ? `${t('public.connecting')} ${tBackend(why)}` : t('public.connecting');
 });
+
+watch(
+  () => (status.value?.name && !lost.value ? `${status.value.name}.${DOMAIN}` : null),
+  (now) => (address.value = now),
+);
 
 async function refresh() {
   const fresh = await api.publicStatus(props.serverId);
@@ -131,7 +141,8 @@ onUnmounted(() => {
     <Notice v-if="lost" kind="warning" class="mt-4">{{ t('public.lost') }}</Notice>
 
     <template v-if="status?.name && !lost && !editing">
-      <CopyField :value="`${status.name}.${DOMAIN}`" primary class="mt-4" />
+      <BedrockAddress v-if="isBedrock(record?.kind)" :host="`${status.name}.${DOMAIN}`" :port="BEDROCK_PORT" primary class="mt-4" />
+      <CopyField v-else :value="`${status.name}.${DOMAIN}`" primary class="mt-4" />
       <p class="m-0 mt-3 flex items-center gap-2 text-secondary" aria-live="polite">
         <span
           class="size-2.5 shrink-0 rounded-full"

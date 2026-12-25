@@ -45,6 +45,17 @@ fn old_paper_gets_viaversion_too_and_updating_leaves_no_copies() {
     let dir = folder("paper");
     let port = enable(&dir, "Paper", "1.21.4").unwrap();
     assert!(port > 19132);
+    assert!(!geyser::has_update(&dir, "Paper", "1.21.4").unwrap());
+    for name in files(&dir.join("plugins")) {
+        let path = dir.join("plugins").join(&name);
+        let good = std::fs::read(&path).unwrap();
+        std::fs::write(&path, "older").unwrap();
+        assert!(
+            geyser::has_update(&dir, "Paper", "1.21.4").unwrap(),
+            "{name}"
+        );
+        std::fs::write(&path, good).unwrap();
+    }
     std::fs::write(dir.join("plugins/Geyser-Spigot-old.jar"), "").unwrap();
     geyser::disable(&dir, "Paper").unwrap();
     assert_eq!(geyser::bedrock_port(&dir), None);
