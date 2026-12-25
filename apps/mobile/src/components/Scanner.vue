@@ -53,6 +53,7 @@ onUnmounted(stop);
   <div class="stack">
     <div v-if="problem !== 'camera'" class="frame">
       <video ref="video" muted playsinline :aria-label="t('pair.camera')" />
+      <span class="aim" aria-hidden="true"><i /><i /><i /><i /><b /></span>
     </div>
     <p class="soft" aria-live="polite">
       {{ problem === 'camera' ? t('pair.noCamera') : problem === 'other' ? t('pair.otherCode') : t('pair.aim') }}
@@ -61,11 +62,57 @@ onUnmounted(stop);
 </template>
 
 <style scoped>
+.aim {
+  position: absolute;
+  inset: 14%;
+  animation: aim 2.4s ease-in-out infinite;
+}
+.aim i {
+  position: absolute;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 3px solid #fff;
+  border-width: 3px 0 0 3px;
+  border-top-left-radius: 0.875rem;
+}
+.aim i:nth-child(2) {
+  right: 0;
+  rotate: 90deg;
+}
+.aim i:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  rotate: 180deg;
+}
+.aim i:nth-child(4) {
+  bottom: 0;
+  rotate: 270deg;
+}
+.aim b {
+  position: absolute;
+  inset: 0 0.75rem;
+  border-top: 2px solid var(--brand);
+  animation: scan 2.4s ease-in-out infinite alternate;
+}
+@keyframes aim {
+  50% {
+    transform: scale(1.03);
+  }
+}
+@keyframes scan {
+  from {
+    transform: translateY(8%);
+  }
+  to {
+    transform: translateY(92%);
+  }
+}
 .frame {
+  position: relative;
   aspect-ratio: 1;
   width: 100%;
   max-height: 55dvh;
-  border-radius: 1rem;
+  border-radius: 1.25rem;
   overflow: hidden;
   background: #000;
 }

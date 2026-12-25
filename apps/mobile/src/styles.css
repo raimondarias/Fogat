@@ -14,6 +14,12 @@
   --warn: #ffb020;
   --bad: #ff6464;
   --bad-back: #3a2226;
+  --shade: 0 10px 30px rgb(0 0 0 / 0.38), 0 2px 6px rgb(0 0 0 / 0.24);
+  /* Arrives with a soft bounce; the plain one, for what must not. */
+  --spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --ease: cubic-bezier(0.2, 0.85, 0.25, 1);
+  /* What the floating menu covers at the bottom. */
+  --dock: calc(5.75rem + env(safe-area-inset-bottom));
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 16px;
   line-height: 1.45;
@@ -33,6 +39,7 @@
     --warn: #9a6200;
     --bad: #c92a2a;
     --bad-back: #fde8e8;
+    --shade: 0 10px 30px rgb(30 35 45 / 0.16), 0 2px 6px rgb(30 35 45 / 0.08);
   }
 }
 * {
@@ -119,13 +126,13 @@ svg {
 .card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: 1.25rem;
   padding: 1rem;
 }
 .list {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: 1.25rem;
   overflow: hidden;
 }
 .list > li + li {
@@ -154,9 +161,12 @@ button:disabled {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
-button.item:active,
-button.card:active {
+button.item {
+  transition: background-color 0.2s;
+}
+button.item:active {
   background: var(--raised);
+  transition-duration: 0s;
 }
 .button {
   display: inline-flex;
@@ -165,14 +175,15 @@ button.card:active {
   gap: 0.5rem;
   min-height: 3rem;
   padding: 0 1.125rem;
-  border-radius: 0.875rem;
+  border-radius: 1rem;
   background: var(--raised);
   color: var(--strong);
   font-weight: 500;
-  transition: transform 0.1s, opacity 0.15s;
+  transition: transform 0.35s var(--spring), opacity 0.2s, background-color 0.2s;
 }
 .button:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.95);
+  transition-duration: 0.08s;
 }
 .button:disabled {
   opacity: 0.45;
@@ -194,11 +205,14 @@ button.card:active {
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 0.875rem;
+  border-radius: 50%;
   flex-shrink: 0;
+  transition: transform 0.35s var(--spring), background-color 0.2s;
 }
 .icon:active {
   background: var(--raised);
+  transform: scale(0.88);
+  transition-duration: 0.08s;
 }
 .field {
   width: 100%;
@@ -211,6 +225,11 @@ button.card:active {
   /* Smaller, and an iPhone zooms in on touching it. */
   font: inherit;
   font-size: 1rem;
+  transition: border-color 0.2s;
+}
+.field:focus {
+  border-color: var(--brand);
+  outline: none;
 }
 .field::placeholder {
   color: var(--soft);
@@ -221,6 +240,7 @@ button.card:active {
   border-radius: 50%;
   flex-shrink: 0;
   background: var(--soft);
+  transition: background-color 0.4s;
 }
 .dot.on {
   background: var(--good);
@@ -242,6 +262,110 @@ button.card:active {
 .spin {
   animation: spin 1s linear infinite;
 }
+/* Each thing of a page comes in a moment after the one before. */
+.arrive > * {
+  animation: arrive 0.42s var(--ease) backwards;
+}
+.arrive > :nth-child(2) {
+  animation-delay: 0.04s;
+}
+.arrive > :nth-child(3) {
+  animation-delay: 0.08s;
+}
+.arrive > :nth-child(4) {
+  animation-delay: 0.12s;
+}
+.arrive > :nth-child(5) {
+  animation-delay: 0.16s;
+}
+.arrive > :nth-child(n + 6) {
+  animation-delay: 0.2s;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+/* The shape of what is about to be there. */
+.ghost {
+  border-radius: 1.25rem;
+  background: var(--card);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s, transform 0.3s var(--ease);
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+/* From one tab to the next, to the side it is on. */
+.ahead-leave-active,
+.behind-leave-active {
+  transition: opacity 0.1s, transform 0.12s ease-in;
+}
+.ahead-enter-active,
+.behind-enter-active {
+  transition: opacity 0.2s, transform 0.34s var(--ease);
+}
+.ahead-enter-from,
+.behind-leave-to {
+  opacity: 0;
+  transform: translateX(32px);
+}
+.ahead-leave-to,
+.behind-enter-from {
+  opacity: 0;
+  transform: translateX(-32px);
+}
+/* Panels from the bottom. */
+.sheet-enter-active {
+  transition: transform 0.42s var(--ease);
+}
+.sheet-leave-active {
+  transition: transform 0.24s ease-in;
+}
+.sheet-enter-from,
+.sheet-leave-to {
+  transform: translateY(calc(100% + 2rem));
+}
+.sheet-enter-active::backdrop {
+  animation: dim 0.3s;
+}
+.sheet-leave-active::backdrop {
+  animation: dim 0.24s reverse forwards;
+}
+@keyframes dim {
+  from {
+    background: transparent;
+  }
+}
+
+/* A server's card turns into its page, and back. */
+::view-transition-group(*) {
+  animation-duration: 0.38s;
+  animation-timing-function: var(--ease);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+::view-transition-new(dock):only-child {
+  animation: dock 0.45s var(--spring);
+}
+::view-transition-old(dock):only-child {
+  animation: dock 0.2s ease-in reverse;
+}
+@keyframes dock {
+  from {
+    opacity: 0;
+    transform: translateY(130%);
+  }
+}
 @keyframes spin {
   to {
     transform: rotate(1turn);
@@ -257,6 +381,7 @@ button.card:active {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

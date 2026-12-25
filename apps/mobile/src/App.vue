@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CloudOff, LoaderCircle, MonitorOff } from 'lucide-vue-next';
+import { CircleAlert, CircleCheck, CloudOff, Info, LoaderCircle, MonitorOff } from 'lucide-vue-next';
 import { computed, onMounted, ref, watch } from 'vue';
 
 import Logo from './components/Logo.vue';
@@ -40,6 +40,7 @@ function add() {
 }
 const server = computed(() => link.servers?.find((s) => s.id === route.server));
 const trouble = computed(() => (link.phase === 'online' ? null : link.phase === 'pcOff' ? 'pcOff' : link.phase === 'noNetwork' ? 'noNetwork' : 'connecting'));
+const marks = { good: CircleCheck, bad: CircleAlert, plain: Info };
 const icons = { pcOff: MonitorOff, noNetwork: CloudOff, connecting: LoaderCircle };
 
 function answer(yes: boolean) {
@@ -56,6 +57,7 @@ watch(() => link.removed, (pc) => pc && link.pcs.length > 1 && toast('bad', t('p
   <div v-if="link.phase === 'starting'" class="starting"><Logo :scale="4" /></div>
   <PairView v-else-if="link.phase === 'unpaired' || adding" :key="invites" :invite="invite" @used="invite = ''" @done="adding = false" />
   <component :is="server ? ServerView : HomeView" v-else :key="link.room" :server="server!" @settings="settings = true" @pcs="choosing = true">
+    <Transition name="fade">
     <div v-if="trouble" class="trouble" role="status">
       <component :is="icons[trouble]" :size="22" :class="trouble === 'connecting' ? 'spin' : ''" aria-hidden="true" />
       <div class="grow">
@@ -64,10 +66,12 @@ watch(() => link.removed, (pc) => pc && link.pcs.length > 1 && toast('bad', t('p
       </div>
       <button v-if="trouble !== 'connecting'" type="button" class="button" @click="reconnect">{{ t('common.retry') }}</button>
     </div>
+    </Transition>
   </component>
 
-  <PcsSheet v-if="choosing" @add="add" @close="choosing = false" />
-  <SettingsSheet v-if="settings" @close="settings = false" />
+  <Transition name="sheet" appear><PcsSheet v-if="choosing" @add="add" @close="choosing = false" /></Transition>
+  <Transition name="sheet" appear><SettingsSheet v-if="settings" @close="settings = false" /></Transition>
+  <Transition name="sheet" appear>
   <Sheet v-if="question" :title="question.title" @close="answer(false)">
     <p>{{ question.text }}</p>
     <div class="row">
@@ -75,9 +79,10 @@ watch(() => link.removed, (pc) => pc && link.pcs.length > 1 && toast('bad', t('p
       <button type="button" class="button grow" :class="question.danger ? 'danger' : 'main'" @click="answer(true)">{{ question.yes }}</button>
     </div>
   </Sheet>
-  <div class="toasts" aria-live="polite">
-    <p v-for="one in toasts" :key="one.id" class="toast" :class="one.kind">{{ one.text }}</p>
-  </div>
+  </Transition>
+  <TransitionGroup tag="div" name="toast" class="toasts" aria-live="polite">
+    <p v-for="one in toasts" :key="one.id" class="toast" :class="one.kind"><component :is="marks[one.kind]" :size="20" class="mark" aria-hidden="true" /><span>{{ one.text }}</span></p>
+  </TransitionGroup>
 </template>
 
 <style scoped>
@@ -85,6 +90,15 @@ watch(() => link.removed, (pc) => pc && link.pcs.length > 1 && toast('bad', t('p
   height: 100%;
   display: grid;
   place-items: center;
+}
+.starting svg {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+    transform: translateY(-4px);
+  }
 }
 .trouble {
   display: flex;
@@ -95,7 +109,7 @@ watch(() => link.removed, (pc) => pc && link.pcs.length > 1 && toast('bad', t('p
   max-width: 38rem;
   margin: 0 auto 0.75rem;
   padding: 0.75rem 1rem;
-  border-radius: 1rem;
+  border-radius: 1.25rem;
   background: var(--card);
   border: 1px solid var(--line);
 }
@@ -112,6 +126,7 @@ main .trouble {
 }
 .toasts {
   position: fixed;
+  z-index: 10;
   inset: calc(0.75rem + env(safe-area-inset-top)) 1rem auto;
   display: flex;
   flex-direction: column;
@@ -120,16 +135,40 @@ main .trouble {
   pointer-events: none;
 }
 .toast {
+  display: flex;
+  gap: 0.625rem;
   max-width: 36rem;
   padding: 0.75rem 1rem;
-  border-radius: 0.875rem;
+  border-radius: 1.25rem;
   background: var(--raised);
   border: 1px solid var(--line);
   color: var(--strong);
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.3);
+  box-shadow: var(--shade);
   overflow-wrap: anywhere;
 }
 .toast.bad {
   background: var(--bad-back);
+}
+.good .mark {
+  color: var(--good);
+}
+.bad .mark {
+  color: var(--bad);
+}
+.plain .mark {
+  color: var(--brand);
+}
+.toast-enter-active,
+.toast-move {
+  transition: transform 0.45s var(--spring), opacity 0.2s;
+}
+.toast-leave-active {
+  position: absolute;
+  transition: transform 0.22s ease-in, opacity 0.2s;
+}
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(-120%) scale(0.92);
 }
 </style>

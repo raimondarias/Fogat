@@ -7,7 +7,7 @@ import { run } from '../feedback';
 import { t } from '../i18n';
 import { ask, can, link, onConsole, onWelcome, type Line, type Server } from '../link';
 
-const props = defineProps<{ server: Server }>();
+const props = defineProps<{ server: Server; typing: boolean }>();
 const MOST = 1000;
 const entries = shallowRef<Entry[]>([]);
 const box = ref<HTMLElement>();
@@ -56,7 +56,7 @@ async function send() {
 </script>
 
 <template>
-  <div class="console">
+  <div class="console" :class="{ typing, reads: !can('admin') }">
     <div ref="box" class="lines" role="log" :aria-label="t('tab.console')" tabindex="0" @scroll.passive="onScroll">
       <p v-if="!entries.length" class="soft">{{ t('console.empty') }}</p>
       <div v-for="(e, i) in entries" :key="`${e.seq}-${i}`" class="line" :class="[e.level, e.kind]">
@@ -64,7 +64,7 @@ async function send() {
         <span class="said"><b v-if="e.source">{{ e.source }}: </b>{{ e.message }}<template v-if="e.details.length"><br /><span class="soft">{{ e.details.slice(0, 6).join('\n') }}</span></template></span>
       </div>
     </div>
-    <button v-if="!atEnd" type="button" class="button end" :aria-label="t('console.end')" @click="toEnd"><ArrowDown :size="20" aria-hidden="true" /></button>
+    <Transition name="up"><button v-if="!atEnd" type="button" class="button end" :aria-label="t('console.end')" @click="toEnd"><ArrowDown :size="20" aria-hidden="true" /></button></Transition>
     <form v-if="can('admin')" class="row write" @submit.prevent="send">
       <input
         v-model="text"
@@ -95,6 +95,12 @@ async function send() {
   height: 100%;
   max-width: 60rem;
   margin: 0 auto;
+  padding-bottom: var(--dock);
+  transition: padding-bottom 0.35s var(--ease);
+}
+/* The menu is out of the way of the keyboard. */
+.typing {
+  padding-bottom: 0;
 }
 .lines {
   flex: 1;
@@ -140,20 +146,57 @@ async function send() {
 }
 .write {
   gap: 0.5rem;
-  padding: 0.625rem 1rem;
-  border-top: 1px solid var(--line);
+  margin: 0.5rem 1rem 0;
+  padding: 0.3125rem 0.3125rem 0.3125rem 0.375rem;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--card);
+  transition: border-color 0.2s;
+}
+.typing .write {
+  margin-bottom: 0.5rem;
+}
+.write:focus-within {
+  border-color: var(--brand);
+}
+.write .field {
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
 }
 .mono {
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
 }
 .send {
-  padding: 0 0.875rem;
+  flex-shrink: 0;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
 }
 .end {
   position: absolute;
   right: 1rem;
+  bottom: calc(var(--dock) + 4.5rem);
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: var(--shade);
+}
+.reads .end {
+  bottom: calc(var(--dock) + 0.75rem);
+}
+.typing .end {
   bottom: 5rem;
-  padding: 0 0.75rem;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+}
+.up-enter-active,
+.up-leave-active {
+  transition: transform 0.35s var(--spring), opacity 0.2s;
+}
+.up-enter-from,
+.up-leave-to {
+  opacity: 0;
+  transform: translateY(12px) scale(0.7);
 }
 </style>

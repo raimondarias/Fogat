@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { Copy, Play, RotateCw, Square } from 'lucide-vue-next';
+import { Check, Copy, RotateCw } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
+import Count from '../components/Count.vue';
+import PowerButton from '../components/PowerButton.vue';
 import Spark from '../components/Spark.vue';
-import { confirm, run, toast } from '../feedback';
+import { confirm, run } from '../feedback';
 import { formatDate, formatSize, formatTime, t } from '../i18n';
 import { ask, can, link, onWelcome, type Server, type Usage } from '../link';
+import { buzz } from '../motion';
+import { statusOf } from '../status';
 
 const props = defineProps<{ server: Server }>();
 type Power = 'start' | 'stop' | 'restart' | 'kill';
@@ -26,6 +30,7 @@ async function power(action: Power) {
     });
     if (!yes) return;
   }
+  buzz(14);
   doing.value = action;
   await run(async () => {
     const result = await ask({ do: 'power', server: props.server.id, action });
@@ -58,30 +63,44 @@ const last = computed(() => samples.value.at(-1));
 const limit = computed(() => props.server.memoryLimitMb ?? 0);
 const top = computed(() => Math.max(limit.value, ...samples.value.map((s) => s.memoryMb), 1));
 
+const copied = ref(false);
 async function copy(text: string) {
-  await run(() => navigator.clipboard.writeText(text));
-  toast('plain', t('common.copied'));
+  if (!(await run(() => navigator.clipboard.writeText(text)))) return;
+  buzz();
+  copied.value = true;
+  setTimeout(() => (copied.value = false), 1800);
 }
+
+const look = computed(() => (doing.value ? 'wait' : statusOf(props.server).look));
+const label = computed(() => {
+  if (props.server.running) return doing.value === 'stop' ? t('power.stopping') : doing.value === 'restart' ? t('power.restarting') : t('power.stop');
+  return doing.value === 'start' ? t('power.starting') : t('power.start');
+});
 </script>
 
 <template>
-  <div class="page stack">
+  <div class="page stack arrive">
     <p v-if="!server.installed" class="card">{{ t('power.install') }}</p>
     <p v-else-if="!server.eula && !server.running" class="card">{{ t('power.eula') }}</p>
     <p v-else-if="server.crashedAt && !server.running" class="card">{{ t('power.crashed', { date: formatDate(server.crashedAt * 1000) }) }}</p>
 
     <div v-if="can('moderate') && server.installed" class="controls">
-      <button v-if="!server.running" type="button" class="button main wide" :disabled="!online || !server.eula || server.busy || doing !== null" @click="power('start')">
-        <Play :size="20" aria-hidden="true" /> {{ doing === 'start' ? t('power.starting') : t('power.start') }}
+      <button v-if="server.running" type="button" class="side" :disabled="!online || server.busy || !server.ready || doing !== null" @click="power('restart')">
+        <span class="round"><RotateCw :size="22" :class="doing === 'restart' ? 'spin' : ''" aria-hidden="true" /></span>
+        {{ t('power.restart') }}
       </button>
-      <template v-else>
-        <button type="button" class="button" :disabled="!online || server.busy || doing !== null" @click="power('stop')">
-          <Square :size="18" aria-hidden="true" /> {{ doing === 'stop' ? t('power.stopping') : t('power.stop') }}
-        </button>
-        <button type="button" class="button" :disabled="!online || server.busy || !server.ready || doing !== null" @click="power('restart')">
-          <RotateCw :size="18" aria-hidden="true" /> {{ doing === 'restart' ? t('power.restarting') : t('power.restart') }}
-        </button>
-      </template>
+      <PowerButton
+        class="middle"
+        :look="look"
+        :running="server.running"
+        :label="label"
+        :disabled="!online || server.busy || doing !== null || (!server.running && !server.eula)"
+        @press="power(server.running ? 'stop' : 'start')"
+      />
+      <button v-if="server.address" type="button" class="side last" @click="copy(server.address)">
+        <span class="round" :class="{ copied }"><Transition name="swap" mode="out-in"><Check v-if="copied" :size="22" aria-hidden="true" /><Copy v-else :size="22" aria-hidden="true" /></Transition></span>
+        <span><span class="sr">{{ t('common.copy') }} </span><span aria-live="polite">{{ copied ? t('common.copied') : t('info.address') }}</span></span>
+      </button>
     </div>
     <section v-if="slow && server.running" class="card stack" role="status">
       <p>{{ t('power.slow') }}</p>
@@ -89,15 +108,15 @@ async function copy(text: string) {
     </section>
 
     <div v-if="server.running" class="tiles">
-      <section class="card">
+      <section class="card tile">
         <h2 class="soft small">{{ t('usage.cpu') }}</h2>
-        <p class="value">{{ last ? `${Math.round(last.cpu)} %` : '–' }}</p>
-        <Spark :values="samples.map((s) => s.cpu)" :top="100" />
+        <p class="value"><Count v-if="last" :value="last.cpu" :format="(v) => `${Math.round(v)} %`" /><template v-else>–</template></p>
+        <Spark class="graph" :values="samples.map((s) => s.cpu)" :top="100" />
       </section>
-      <section class="card">
+      <section class="card tile">
         <h2 class="soft small">{{ t('usage.memory') }}</h2>
-        <p class="value">{{ last ? formatSize(last.memoryMb * 1024 ** 2) : '–' }}</p>
-        <Spark :values="samples.map((s) => s.memoryMb)" :top="top" />
+        <p class="value"><Count v-if="last" :value="last.memoryMb" :format="(v) => formatSize(v * 1024 ** 2)" /><template v-else>–</template></p>
+        <Spark class="graph" :values="samples.map((s) => s.memoryMb)" :top="top" />
       </section>
     </div>
 
@@ -121,19 +140,78 @@ async function copy(text: string) {
 </template>
 
 <style scoped>
-.controls,
-.tiles {
+.controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0 0.5rem;
+}
+.middle {
+  grid-column: 2;
+}
+.side {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--text);
+  font-size: 0.875rem;
+}
+.last {
+  grid-column: 3;
+}
+.side:disabled {
+  opacity: 0.45;
+}
+.round {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--strong);
+  transition: transform 0.4s var(--spring), color 0.25s;
+}
+.side:active:not(:disabled) .round {
+  transform: scale(0.88);
+  transition-duration: 0.08s;
+}
+.copied {
+  color: var(--good);
+}
+.swap-enter-active,
+.swap-leave-active {
+  transition: transform 0.25s var(--spring), opacity 0.12s;
+}
+.swap-enter-from,
+.swap-leave-to {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
 }
-.controls > *,
-.tiles > * {
-  flex: 1;
+.tile {
   min-width: 0;
+  padding: 0.875rem 0 0;
+  overflow: hidden;
+}
+.tile > :not(.graph) {
+  padding: 0 1rem;
+}
+.graph {
+  margin-top: 0.5rem;
 }
 .value {
   color: var(--strong);
-  font-size: 1.5rem;
+  font-size: 1.625rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }

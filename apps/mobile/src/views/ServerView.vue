@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { Activity, Archive, ArrowLeft, Terminal, Users } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
+import Dock from '../components/Dock.vue';
+import Scene from '../components/Scene.vue';
 import { t } from '../i18n';
 import { can, type Server } from '../link';
+import { buzz, calm, sideways, useKeyboard } from '../motion';
 import { goHome, openTab, route, type Tab } from '../route';
 import { statusOf } from '../status';
 import BackupsTab from './BackupsTab.vue';
@@ -21,27 +24,67 @@ const LOOKS = {
 const tabs = computed<Tab[]>(() => (can('moderate') ? ['status', 'console', 'players', 'backups'] : ['status', 'players', 'backups']));
 const tab = computed<Tab>(() => (tabs.value.includes(route.tab) ? route.tab : 'status'));
 const status = computed(() => statusOf(props.server));
+const items = computed(() =>
+  tabs.value.map((id) => ({ id, icon: LOOKS[id].icon, label: t(`tab.${id}`), count: id === 'players' ? props.server.players.length : undefined })),
+);
+const typing = useKeyboard();
+
+/** To which side the next tab comes in. */
+const way = ref<'ahead' | 'behind'>('ahead');
+const content = ref<HTMLElement>();
+function go(to: Tab) {
+  way.value = tabs.value.indexOf(to) > tabs.value.indexOf(tab.value) ? 'ahead' : 'behind';
+  openTab(to);
+  void nextTick(() => content.value?.scrollTo(0, 0));
+}
+
+const slid = ref(0);
+const sliding = ref(false);
+const slide = sideways({
+  move(dx) {
+    const next = tabs.value[tabs.value.indexOf(tab.value) + (dx < 0 ? 1 : -1)];
+    sliding.value = true;
+    // Harder to move when there is nothing on that side.
+    slid.value = calm() ? 0 : dx * (next ? 0.55 : 0.14);
+  },
+  end(side) {
+    [sliding.value, slid.value] = [false, 0];
+    const next = side && tabs.value[tabs.value.indexOf(tab.value) + side];
+    if (!next) return;
+    buzz();
+    go(next);
+  },
+});
 </script>
 
 <template>
   <div class="whole">
-    <header class="bar">
-      <button type="button" class="icon" :aria-label="t('common.back')" @click="goHome"><ArrowLeft :size="22" aria-hidden="true" /></button>
-      <div class="grow">
-        <h1 class="name cut">{{ server.name }}</h1>
-        <p class="row small soft state" aria-live="polite"><span class="dot" :class="status.look" /> {{ t(status.text) }}</p>
+    <header class="bar" :class="tab === 'status' ? 'tall' : ''" :style="{ viewTransitionName: `server-${server.id}` }">
+      <div class="scene" aria-hidden="true"><Scene :of="server.kind" :alive="server.running" /></div>
+      <div class="who">
+        <button type="button" class="icon back" :aria-label="t('common.back')" @click="goHome"><ArrowLeft :size="22" aria-hidden="true" /></button>
+        <div class="grow">
+          <h1 class="name cut">{{ server.name }}</h1>
+          <p class="row small soft state" aria-live="polite"><span class="dot" :class="status.look" /> {{ t(status.text) }}</p>
+        </div>
       </div>
     </header>
     <slot />
-    <main class="content" :class="tab === 'console' ? 'still' : ''">
-      <component :is="LOOKS[tab].view" :key="`${server.id}-${tab}`" :server="server" />
+    <main
+      ref="content"
+      class="content"
+      :class="{ still: tab === 'console', sliding }"
+      :style="slid ? { transform: `translateX(${slid}px)` } : undefined"
+      @touchstart.passive="slide.touchstart"
+      @touchmove.passive="slide.touchmove"
+      @touchend.passive="slide.touchend"
+      @touchcancel.passive="slide.touchcancel"
+    >
+      <Transition :name="way" mode="out-in">
+        <component :is="LOOKS[tab].view" :key="`${server.id}-${tab}`" :server="server" :typing="typing" />
+      </Transition>
     </main>
-    <nav class="tabs" :aria-label="server.name">
-      <button v-for="one in tabs" :key="one" type="button" class="tab" :class="one === tab ? 'now' : ''" :aria-current="one === tab ? 'page' : undefined" @click="openTab(one)">
-        <component :is="LOOKS[one].icon" :size="22" aria-hidden="true" />
-        {{ t(`tab.${one}`) }}
-      </button>
-    </nav>
+    <Dock :items="items" :now="tab" :label="server.name" :hidden="typing" @go="go" />
   </div>
 </template>
 
@@ -50,15 +93,39 @@ const status = computed(() => statusOf(props.server));
   display: flex;
   flex-direction: column;
   height: 100dvh;
+  overflow: hidden;
 }
 .bar {
+  flex-shrink: 0;
+  width: calc(100% - 2rem);
+  max-width: 38rem;
+  margin: calc(0.5rem + env(safe-area-inset-top)) auto 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--card);
+  overflow: hidden;
+}
+/* Only in the first tab: the others need the room. */
+.scene {
+  height: 0;
+  opacity: 0;
+  transition: height 0.42s var(--ease), opacity 0.3s;
+}
+.tall .scene {
+  height: 6.5rem;
+  opacity: 1;
+}
+.who {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  width: 100%;
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: calc(0.375rem + env(safe-area-inset-top)) 1rem 0.5rem 0.375rem;
+  padding: 0.5rem 1rem 0.5rem 0.375rem;
+}
+.back:active svg {
+  transform: translateX(-3px);
+}
+.back svg {
+  transition: transform 0.3s var(--spring);
 }
 .name {
   font-size: 1.125rem;
@@ -69,36 +136,17 @@ const status = computed(() => statusOf(props.server));
 .content {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden auto;
   overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.content:not(.sliding) {
+  transition: transform 0.4s var(--spring);
+}
+.content :deep(.page) {
+  padding-bottom: calc(var(--dock) + 0.5rem);
 }
 .still {
   overflow: hidden;
-}
-.tabs {
-  display: flex;
-  border-top: 1px solid var(--line);
-  background: var(--card);
-  padding-bottom: env(safe-area-inset-bottom);
-}
-.tab {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.125rem;
-  padding: 0.5rem 0.125rem;
-  color: var(--soft);
-  font-size: 0.75rem;
-}
-.tab svg {
-  padding: 0;
-}
-.now {
-  color: var(--strong);
-}
-.now svg {
-  color: var(--brand);
 }
 </style>

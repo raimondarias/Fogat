@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LoaderCircle, Plus } from 'lucide-vue-next';
+import { Archive, LoaderCircle, Plus, RotateCcw } from 'lucide-vue-next';
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 
 import { confirm, run } from '../feedback';
@@ -44,18 +44,22 @@ async function restore(backup: Backup) {
 </script>
 
 <template>
-  <div class="page stack">
+  <div class="page stack arrive">
     <button v-if="can('admin')" type="button" class="button main wide" :disabled="working !== null || server.busy || link.phase !== 'online'" @click="create">
       <LoaderCircle v-if="working === 'new'" class="spin" :size="20" aria-hidden="true" /><Plus v-else :size="20" aria-hidden="true" />
       {{ working === 'new' ? t('backups.creating') : t('backups.create') }}
     </button>
     <p v-if="failed" class="card">{{ failed }}</p>
-    <p v-else-if="!backups" class="row soft"><LoaderCircle class="spin" :size="20" aria-hidden="true" /> {{ t('common.loading') }}</p>
+    <template v-else-if="!backups">
+      <span class="sr" role="status">{{ t('common.loading') }}</span>
+      <div v-for="n in 3" :key="n" class="ghost" style="height: 4.25rem" />
+    </template>
     <p v-else-if="!backups.length" class="card soft">{{ t('backups.empty') }}</p>
     <template v-else>
       <p v-if="can('admin') && server.running" class="soft small">{{ t('backups.stopFirst') }}</p>
-      <ul class="list">
-        <li v-for="b in backups" :key="b.fileName" class="item row">
+      <TransitionGroup tag="ul" name="copy" class="stack copies">
+        <li v-for="b in backups" :key="b.fileName" class="card row copy">
+          <span class="what" aria-hidden="true"><Archive :size="20" /></span>
           <span class="grow">
             <span class="date">{{ formatDate(b.createdAt) }}</span><br />
             <span class="soft small">{{ formatSize(b.sizeBytes) }} · {{ b.kind === 'manual' ? t('backups.manual') : t('backups.automatic') }}</span>
@@ -63,15 +67,15 @@ async function restore(backup: Backup) {
           <button
             v-if="can('admin')"
             type="button"
-            class="button"
+            class="button back"
             :disabled="server.running || server.busy || working !== null || link.phase !== 'online'"
             :aria-label="`${t('backups.restore')}: ${formatDate(b.createdAt)}`"
             @click="restore(b)"
           >
-            {{ working === b.fileName ? t('backups.restoring') : t('backups.restore') }}
+            <LoaderCircle v-if="working === b.fileName" :size="20" class="spin" aria-hidden="true" /><RotateCcw v-else :size="20" aria-hidden="true" />
           </button>
         </li>
-      </ul>
+      </TransitionGroup>
     </template>
   </div>
 </template>
@@ -79,5 +83,37 @@ async function restore(backup: Backup) {
 <style scoped>
 .date {
   color: var(--strong);
+  font-weight: 500;
+}
+.copies {
+  gap: 0.625rem;
+}
+.copy {
+  padding: 0.75rem;
+}
+.what {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.875rem;
+  background: var(--raised);
+  color: var(--brand);
+}
+.back {
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+}
+.copy-enter-active,
+.copy-leave-active,
+.copy-move {
+  transition: transform 0.4s var(--ease), opacity 0.25s;
+}
+.copy-enter-from,
+.copy-leave-to {
+  opacity: 0;
+  transform: translateY(-14px) scale(0.96);
 }
 </style>

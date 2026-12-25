@@ -9,8 +9,10 @@ export const push = ref<PushState>('unsupported');
 
 const isApple = /iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 export const isInstalled = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
-/** On an iPhone, notices only exist in the app on the home screen. */
-export const needsInstall = () => isApple && !isInstalled();
+/** The iPhone app of apps/ios: the system gives it no notices from a page. */
+const isIosApp = navigator.userAgent.includes('FogatApp');
+/** On an iPhone, notices only exist in the page added to the home screen. */
+export const needsInstall = () => isApple && !isIosApp && !isInstalled();
 
 /** Each PC has its own: here, those of the one on screen. */
 export async function checkPush() {

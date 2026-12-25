@@ -3,6 +3,7 @@ import { LoaderCircle, QrCode, Share } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 
 import Logo from '../components/Logo.vue';
+import Scene from '../components/Scene.vue';
 import Scanner from '../components/Scanner.vue';
 import Sheet from '../components/Sheet.vue';
 import { t } from '../i18n';
@@ -64,9 +65,11 @@ async function go() {
 
 <template>
   <main class="page pair">
+    <div class="art"><Scene of="welcome" alive /></div>
     <Logo :scale="4" />
 
-    <section v-if="step === 'start'" class="stack big">
+    <Transition name="ahead" mode="out-in">
+    <section v-if="step === 'start'" class="stack big arrive">
       <div class="stack">
         <h1>{{ t(link.pcs.length ? 'pcs.add' : 'pair.title') }}</h1>
         <p class="soft">{{ t('pair.text') }}</p>
@@ -85,7 +88,7 @@ async function go() {
       <button v-if="link.pcs.length" type="button" class="button wide" @click="emit('done')">{{ t('common.cancel') }}</button>
     </section>
 
-    <form v-else-if="step === 'name'" class="stack big" @submit.prevent="go">
+    <form v-else-if="step === 'name'" class="stack big arrive" @submit.prevent="go">
       <div class="stack">
         <h1>{{ t('pair.nameTitle') }}</h1>
         <p class="soft">{{ t('pair.nameText') }}</p>
@@ -99,25 +102,35 @@ async function go() {
       <template v-if="step === 'waiting'">
         <h1>{{ t('pair.waitTitle') }}</h1>
         <p class="soft">{{ t('pair.waitText') }}</p>
-        <p class="number">{{ number }}</p>
+        <p class="number"><span v-for="(digit, i) in number" :key="i" :style="{ animationDelay: `${i * 0.05}s` }">{{ digit }}</span></p>
       </template>
       <p v-else class="row soft"><LoaderCircle class="spin" :size="22" aria-hidden="true" /> {{ t('pair.working') }}</p>
     </section>
+    </Transition>
 
+    <Transition name="sheet" appear>
     <Sheet v-if="scanning" :title="t('pair.scan')" @close="scanning = false">
       <Scanner @found="use" />
       <button type="button" class="button wide" @click="scanning = false">{{ t('common.cancel') }}</button>
     </Sheet>
+    </Transition>
   </main>
 </template>
 
 <style scoped>
 .pair {
   min-height: 100%;
-  padding-top: calc(3rem + env(safe-area-inset-top));
+  padding-top: 0;
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: 1.75rem;
+}
+/* From side to side, whatever the page's margins are. */
+.art {
+  width: 100vw;
+  height: calc(11rem + env(safe-area-inset-top));
+  margin-left: calc(50% - 50vw);
+  overflow: hidden;
 }
 .big {
   gap: 1.25rem;
@@ -133,5 +146,16 @@ async function go() {
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   color: var(--strong);
+}
+.number span {
+  display: inline-block;
+  min-width: 0.3em;
+  animation: digit 0.5s var(--spring) backwards;
+}
+@keyframes digit {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em) scale(0.6);
+  }
 }
 </style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight, LoaderCircle } from 'lucide-vue-next';
+import { Ban, Check, ChevronRight, LogOut, MessageCircle, ShieldCheck, ShieldOff, UserCheck, UserMinus } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import Sheet from '../components/Sheet.vue';
@@ -32,6 +32,8 @@ onMounted(load);
 onUnmounted(onWelcome(() => void load()));
 watch(() => props.server.players.join(), load);
 
+/** Always the same colour for the same name. */
+const hue = (name: string) => [...name].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 360, 7);
 const online = computed(() => players.value?.filter((p) => p.online) ?? []);
 const rest = computed(() => players.value?.filter((p) => !p.online) ?? []);
 const ready = computed(() => link.phase === 'online' && !working.value);
@@ -71,18 +73,21 @@ function close() {
 </script>
 
 <template>
-  <div class="page stack">
+  <div class="page stack arrive">
     <p v-if="failed" class="card">{{ failed }}</p>
-    <p v-else-if="!players" class="row soft"><LoaderCircle class="spin" :size="20" aria-hidden="true" /> {{ t('common.loading') }}</p>
+    <template v-else-if="!players">
+      <span class="sr" role="status">{{ t('common.loading') }}</span>
+      <div v-for="n in 4" :key="n" class="ghost" style="height: 3.75rem" />
+    </template>
     <template v-else>
       <section v-for="group in [{ title: 'players.online' as const, all: online }, { title: 'players.rest' as const, all: rest }]" :key="group.title" class="stack group">
         <template v-if="group.all.length || group.title === 'players.online'">
           <h2>{{ t(group.title) }} <span class="soft">{{ group.all.length }}</span></h2>
           <p v-if="!group.all.length" class="soft">{{ t('players.nobody') }}</p>
-          <ul v-else class="list">
+          <TransitionGroup v-else tag="ul" name="who" class="list">
             <li v-for="p in group.all" :key="p.name">
               <component :is="can('moderate') ? 'button' : 'div'" type="button" class="item row" @click="can('moderate') && (chosen = p)">
-                <span class="face" :class="p.online ? 'here' : ''" aria-hidden="true">{{ p.name.replace(/^\./, '').charAt(0).toUpperCase() }}</span>
+                <span class="face" :class="p.online ? 'here' : ''" :style="{ '--hue': hue(p.name) }" aria-hidden="true">{{ p.name.replace(/^\./, '').charAt(0).toUpperCase() }}</span>
                 <span class="grow">
                   <span class="name cut">{{ p.name }}</span>
                   <span v-if="!p.online && p.lastSeen" class="soft small">{{ formatDate(p.lastSeen) }}</span>
@@ -93,7 +98,7 @@ function close() {
                 <ChevronRight v-if="can('moderate')" :size="18" class="soft" aria-hidden="true" />
               </component>
             </li>
-          </ul>
+          </TransitionGroup>
         </template>
       </section>
       <form v-if="can('moderate')" class="stack group" @submit.prevent="allow">
@@ -106,27 +111,29 @@ function close() {
       </form>
     </template>
 
+    <Transition name="sheet" appear>
     <Sheet v-if="chosen" :title="chosen.name" @close="close">
       <form v-if="writing" class="stack" @submit.prevent="sendMessage">
         <input v-model="text" class="field" type="text" maxlength="200" enterkeyhint="send" autofocus :aria-label="t('player.message')" :placeholder="t('player.messageHint')" />
         <button type="submit" class="button main wide" :disabled="!ready || !text.trim()">{{ t('console.send') }}</button>
       </form>
-      <div v-else class="stack">
+      <div v-else class="deeds">
         <template v-if="chosen.online">
-          <button type="button" class="button wide" :disabled="!ready" @click="writing = true">{{ t('player.message') }}</button>
-          <button type="button" class="button wide" :disabled="!ready" @click="sure('kick', chosen)">{{ t('player.kick') }}</button>
+          <button type="button" class="deed" :disabled="!ready" @click="writing = true"><MessageCircle :size="22" aria-hidden="true" />{{ t('player.message') }}</button>
+          <button type="button" class="deed" :disabled="!ready" @click="sure('kick', chosen)"><LogOut :size="22" aria-hidden="true" />{{ t('player.kick') }}</button>
         </template>
-        <button v-if="chosen.whitelisted" type="button" class="button wide" :disabled="!ready" @click="act('disallow', chosen.name, 'player.disallowDone')">{{ t('player.disallow') }}</button>
-        <button v-else type="button" class="button wide" :disabled="!ready" @click="act('allow', chosen.name, 'player.allowDone')">{{ t('player.allow') }}</button>
+        <button v-if="chosen.whitelisted" type="button" class="deed" :disabled="!ready" @click="act('disallow', chosen.name, 'player.disallowDone')"><UserMinus :size="22" aria-hidden="true" />{{ t('player.disallow') }}</button>
+        <button v-else type="button" class="deed" :disabled="!ready" @click="act('allow', chosen.name, 'player.allowDone')"><UserCheck :size="22" aria-hidden="true" />{{ t('player.allow') }}</button>
         <template v-if="can('admin')">
-          <button v-if="chosen.op" type="button" class="button wide" :disabled="!ready" @click="act('deop', chosen.name, 'player.deopDone')">{{ t('player.deop') }}</button>
-          <button v-else type="button" class="button wide" :disabled="!ready" @click="sure('op', chosen)">{{ t('player.op') }}</button>
+          <button v-if="chosen.op" type="button" class="deed" :disabled="!ready" @click="act('deop', chosen.name, 'player.deopDone')"><ShieldOff :size="22" aria-hidden="true" />{{ t('player.deop') }}</button>
+          <button v-else type="button" class="deed" :disabled="!ready" @click="sure('op', chosen)"><ShieldCheck :size="22" aria-hidden="true" />{{ t('player.op') }}</button>
         </template>
-        <button v-if="chosen.banned" type="button" class="button wide" :disabled="!ready" @click="act('pardon', chosen.name, 'player.pardonDone')">{{ t('player.pardon') }}</button>
-        <button v-else type="button" class="button danger wide" :disabled="!ready" @click="sure('ban', chosen)">{{ t('player.ban') }}</button>
+        <button v-if="chosen.banned" type="button" class="deed" :disabled="!ready" @click="act('pardon', chosen.name, 'player.pardonDone')"><Check :size="22" aria-hidden="true" />{{ t('player.pardon') }}</button>
+        <button v-else type="button" class="deed bad" :disabled="!ready" @click="sure('ban', chosen)"><Ban :size="22" aria-hidden="true" />{{ t('player.ban') }}</button>
       </div>
       <button type="button" class="button wide" @click="close">{{ t('common.close') }}</button>
     </Sheet>
+    </Transition>
   </div>
 </template>
 
@@ -143,13 +150,71 @@ function close() {
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 0.625rem;
-  background: var(--raised);
-  color: var(--soft);
-  font-weight: 500;
+  position: relative;
+  background: hsl(var(--hue) 45% 34%);
+  color: #fff;
+  font-weight: 600;
   flex-shrink: 0;
 }
-.here {
-  color: var(--good);
+.here::after {
+  content: '';
+  position: absolute;
+  right: -0.1875rem;
+  bottom: -0.1875rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: var(--good);
+}
+.who-enter-active,
+.who-leave-active,
+.who-move {
+  transition: transform 0.35s var(--ease), opacity 0.25s;
+}
+.who-enter-from,
+.who-leave-to {
+  opacity: 0;
+  transform: translateX(-16px);
+}
+.deeds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+}
+.deed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 5.25rem;
+  padding: 0.875rem;
+  border-radius: 1.25rem;
+  background: var(--raised);
+  color: var(--strong);
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  transition: transform 0.35s var(--spring), opacity 0.2s;
+}
+.deed:active:not(:disabled) {
+  transform: scale(0.95);
+  transition-duration: 0.08s;
+}
+.deed:disabled {
+  opacity: 0.45;
+}
+.deed.bad {
+  background: var(--bad-back);
+  color: var(--bad);
+}
+.deed:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  min-height: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
 }
 .name {
   display: block;
