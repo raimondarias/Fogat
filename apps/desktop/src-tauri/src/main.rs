@@ -43,6 +43,7 @@ mod public;
 mod remote;
 mod repairs;
 mod sleeping;
+mod updates;
 
 struct AppState {
     db: Mutex<Database>,
@@ -2755,6 +2756,7 @@ fn run_scheduled_backups(state: &AppState) {
 fn main() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let app_dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&app_dir)?;
@@ -2839,6 +2841,8 @@ fn main() {
             addons::set_addon_active,
             addons::remove_addon,
             bedrock::bedrock_status,
+            updates::find_update,
+            updates::install_update,
             hosting::hosting_servers,
             hosting::hosting_connect,
             hosting::hosting_disconnect,

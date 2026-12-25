@@ -31,6 +31,7 @@ import NumberChoice from './NumberChoice.vue';
 import PhoneSettings from './PhoneSettings.vue';
 import SaveBar from './SaveBar.vue';
 import Select from './Select.vue';
+import UpdateSettings from './UpdateSettings.vue';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 /** Fogat's own settings, over the page that was open. */
@@ -41,6 +42,7 @@ const icons = {
   java: CoffeeIcon,
   phones: PhoneIcon,
   account: UsersIcon,
+  updates: DownloadIcon,
   help: InfoIcon,
 };
 
@@ -294,6 +296,8 @@ onUnmounted(() => unlisten?.());
         <PhoneSettings v-else-if="settingsSection === 'phones'" />
 
         <AccountSettings v-else-if="settingsSection === 'account'" />
+
+        <UpdateSettings v-else-if="settingsSection === 'updates'" :version="version" />
 
         <section v-else class="flex flex-wrap items-center gap-4">
           <div class="min-w-64 flex-1">

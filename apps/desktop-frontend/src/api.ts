@@ -387,6 +387,23 @@ export function sendConsoleCommand(serverId: number, command: string): Promise<v
   return invoke('send_console_command', { serverId, command });
 }
 
+export interface NewVersion {
+  version: string;
+  /** What is new, as plain text. */
+  notes: string;
+}
+export type UpdateStep = { step: 'downloading'; percent: number | null } | { step: 'stopping' } | { step: 'installing' };
+
+/** A newer Fogat, or `null` if this is the last one. */
+export function findUpdate(): Promise<NewVersion | null> {
+  return invoke('find_update');
+}
+
+/** Stops the servers, installs it and opens Fogat again. Says how it goes in `app-update`. */
+export function installUpdate(): Promise<void> {
+  return invoke('install_update');
+}
+
 export type StartupPreset = 'none' | 'g1' | 'zgc' | 'memory' | 'shared' | 'mods' | 'modpack' | 'players' | 'worldgen' | 'custom';
 
 export interface Startup {

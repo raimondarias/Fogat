@@ -382,5 +382,11 @@
   "Discord is not available right now. Try again later.": "Discord no está disponible ahora. Prueba más tarde.",
   "That Discord is linked to another account, or this account already has a different one.": "Ese Discord está vinculado a otra cuenta, o esta cuenta ya tiene otro.",
   "Create a password before unlinking Discord: it is how you sign in.": "Crea una contraseña antes de desvincular Discord: es con lo que inicias sesión.",
-  "That is not the Discord linked to this account.": "Ese no es el Discord vinculado a esta cuenta."
+  "That is not the Discord linked to this account.": "Ese no es el Discord vinculado a esta cuenta.",
+  "Could not look for updates. Check your connection and try again.": "No se pudieron buscar actualizaciones. Revisa tu conexión y vuelve a intentarlo.",
+  "Fogat is already up to date.": "Fogat ya está al día.",
+  "Could not download the update, or it is not signed by us. Nothing has changed.": "No se pudo descargar la actualización o no lleva nuestra firma. No ha cambiado nada.",
+  "A server has a task in progress. Wait for it to finish and update.": "Un servidor tiene una tarea en curso. Espera a que termine y actualiza.",
+  "A server has not finished stopping. Stop it and update again.": "Un servidor no ha terminado de pararse. Páralo y vuelve a actualizar.",
+  "Could not install the update. Download it from the Fogat page.": "No se pudo instalar la actualización. Descárgala desde la página de Fogat."
 }

@@ -32,9 +32,25 @@
       "devCsp": "default-src 'self'; img-src 'self' data: https://cdn.modrinth.com; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost ws://localhost:5173; script-src 'self' 'unsafe-inline'"
     }
   },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg1Q0RBNTU1MzE0NjI3NTgKUldSWUowWXhWYVhOaFFzd09Kb0pkOHF0MmpqT2Y5dUszZHdHTWNUQURsdXcwTVhXcnhKRE1ISTgK",
+      "endpoints": ["https://github.com/raimondarias/Fogat/releases/latest/download/latest.json"],
+      "requireSignedVersion": true,
+      "windows": { "installMode": "passive" }
+    }
+  },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["app", "dmg", "nsis", "deb", "rpm", "appimage"],
+    "publisher": "XeroHost",
+    "homepage": "https://www.xerohost.net",
+    "copyright": "Copyright (C) 2026 XeroHost",
+    "license": "GPL-3.0-only",
+    "category": "Utility",
+    "shortDescription": "Create and manage Minecraft servers on your computer",
+    "longDescription": "Create and manage Minecraft Java and Bedrock servers on your own computer, and control them from your phone.",
+    "resources": { "../../../LICENSE": "LICENSE", "../../../THIRD-PARTY.md": "THIRD-PARTY.md" },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { listen } from '@tauri-apps/api/event';
-import { BoxImportIcon, PlusIcon, ServerStackIcon, SettingsIcon, SpinnerIcon } from '@orbiont/assets';
+import { BoxImportIcon, DownloadIcon, PlusIcon, ServerStackIcon, SettingsIcon, SpinnerIcon } from '@orbiont/assets';
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink, RouterView, useRoute } from 'vue-router';
 
@@ -22,6 +22,7 @@ import { openSettings, settingsSection } from './composables/settingsWindow';
 import { TAB_GROUPS, menuLook, menuOf, tabOf } from './composables/serverTabs';
 import { refreshServers, servers, startServerUpdates, states, statusOf } from './composables/servers';
 import { collapsed, watchWindowButtons } from './composables/shell';
+import { newVersion, watchUpdates } from './composables/updates';
 import { setLocale, t } from './i18n';
 import { finishLoading, loadingAt } from './loading';
 import { softwareIcon } from './softwareIcons';
@@ -77,6 +78,7 @@ onMounted(async () => {
   void finishLoading(t('loading.ready'), calm.value);
   void startServerUpdates();
   void watchWindowButtons();
+  void watchUpdates();
   await listen<'stopping' | 'slow'>('app-closing', ({ payload }) => {
     closing.value = payload;
   });
@@ -150,6 +152,10 @@ onMounted(async () => {
         </Transition>
         <XeroHostBanner v-if="!openServer" :compact="collapsed" class="mb-2 mt-auto shrink-0" />
         <div class="border-0 border-t border-solid border-surface-5 pt-2">
+          <button v-if="newVersion" type="button" class="nav-link mb-1" aria-haspopup="dialog" :title="collapsed ? t('updates.available', { version: newVersion.version }) : undefined" @click="openSettings('updates')">
+            <DownloadIcon class="size-icon shrink-0 text-brand" aria-hidden="true" />
+            <span :class="collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'">{{ t('updates.available', { version: newVersion.version }) }}</span>
+          </button>
           <button type="button" class="nav-link" aria-haspopup="dialog" :title="collapsed ? t('nav.settings') : undefined" @click="openSettings()">
             <SettingsIcon class="size-icon shrink-0" aria-hidden="true" />
             <span :class="collapsed ? 'sr-only' : ''">{{ t('nav.settings') }}</span>

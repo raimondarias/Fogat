@@ -1447,5 +1447,19 @@
   "discord.unlinkedDone": "Discord dissocié.",
   "discord.pageDone": "C’est prêt",
   "discord.pageRefused": "La confirmation a échoué",
-  "discord.pageBack": "Vous pouvez fermer cet onglet et revenir à Fogat."
+  "discord.pageBack": "Vous pouvez fermer cet onglet et revenir à Fogat.",
+  "settings.section.updates": "Mises à jour",
+  "updates.available": "Fogat {version} disponible",
+  "updates.current": "Vous avez la version {version}.",
+  "updates.text": "Fogat cherche les nouvelles versions à l'ouverture et toutes les quelques heures.",
+  "updates.latest": "Vous avez la dernière version.",
+  "updates.check": "Rechercher des mises à jour",
+  "updates.install": "Mettre à jour",
+  "updates.notes": "Nouveautés",
+  "updates.downloading": "Téléchargement de la mise à jour…",
+  "updates.stopping": "Enregistrement des mondes et arrêt des serveurs…",
+  "updates.installing": "Installation…",
+  "updates.confirmTitle": "Mettre à jour vers Fogat {version}",
+  "updates.confirmText": "Fogat se fermera et se rouvrira tout seul.",
+  "updates.confirmRunning": "Les serveurs en marche s'arrêteront après avoir enregistré leurs mondes, et Fogat se rouvrira tout seul. Il faudra ensuite les redémarrer."
 }

@@ -1447,5 +1447,19 @@
   "discord.unlinkedDone": "Discord unlinked.",
   "discord.pageDone": "All set",
   "discord.pageRefused": "It could not be confirmed",
-  "discord.pageBack": "You can close this tab and go back to Fogat."
+  "discord.pageBack": "You can close this tab and go back to Fogat.",
+  "settings.section.updates": "Updates",
+  "updates.available": "Fogat {version} available",
+  "updates.current": "You have version {version}.",
+  "updates.text": "Fogat looks for new versions when it opens and every few hours.",
+  "updates.latest": "You have the latest version.",
+  "updates.check": "Check for updates",
+  "updates.install": "Update",
+  "updates.notes": "What’s new",
+  "updates.downloading": "Downloading the update…",
+  "updates.stopping": "Saving worlds and stopping servers…",
+  "updates.installing": "Installing…",
+  "updates.confirmTitle": "Update to Fogat {version}",
+  "updates.confirmText": "Fogat will close and open again by itself.",
+  "updates.confirmRunning": "Running servers will stop after saving their worlds, and Fogat will open again by itself. You will then need to start them again."
 }

@@ -1447,5 +1447,19 @@
   "discord.unlinkedDone": "Discord desvinculado.",
   "discord.pageDone": "Todo listo",
   "discord.pageRefused": "No se pudo confirmar",
-  "discord.pageBack": "Ya puedes cerrar esta pestaña y volver a Fogat."
+  "discord.pageBack": "Ya puedes cerrar esta pestaña y volver a Fogat.",
+  "settings.section.updates": "Actualizaciones",
+  "updates.available": "Fogat {version} disponible",
+  "updates.current": "Tienes la versión {version}.",
+  "updates.text": "Fogat busca versiones nuevas al abrirse y cada pocas horas.",
+  "updates.latest": "Tienes la última versión.",
+  "updates.check": "Buscar actualizaciones",
+  "updates.install": "Actualizar",
+  "updates.notes": "Novedades",
+  "updates.downloading": "Descargando la actualización…",
+  "updates.stopping": "Guardando los mundos y parando los servidores…",
+  "updates.installing": "Instalando…",
+  "updates.confirmTitle": "Actualizar a Fogat {version}",
+  "updates.confirmText": "Fogat se cerrará y volverá a abrirse solo.",
+  "updates.confirmRunning": "Los servidores en marcha se pararán después de guardar sus mundos, y Fogat volverá a abrirse solo. Después tendrás que arrancarlos de nuevo."
 }
