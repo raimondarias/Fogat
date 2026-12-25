@@ -989,6 +989,29 @@ export function bedrockStatus(serverId: number): Promise<BedrockStatus> {
   return invoke('bedrock_status', { serverId });
 }
 
+export type Repair =
+  | { action: 'port'; port: number }
+  | { action: 'java'; major: number }
+  | { action: 'memory'; ramMb: number }
+  | { action: 'disable' | 'repeated' | 'enable'; files: string[] }
+  | { action: 'install'; missing: { id: string; projectId: string; title: string }[] }
+  | { action: 'update'; file: string; projectId: string; title: string }
+  | { action: 'plainStartup' }
+  | { action: 'view'; distance: number };
+
+/** What can be done about each problem of the console. Nothing changes yet. */
+export function findRepairs(
+  serverId: number,
+  problems: { id: string; subject: string; java: number; text: string }[],
+): Promise<{ id: string; repair: Repair }[]> {
+  return invoke('find_repairs', { serverId, problems });
+}
+
+/** Stops the server if it is on, repairs it and starts it. */
+export function applyRepair(serverId: number, repair: Repair): Promise<void> {
+  return invoke('apply_repair', { serverId, repair });
+}
+
 /** Asks whether Geyser or what it needs has something newer. */
 export function bedrockHasUpdate(serverId: number): Promise<boolean> {
   return invoke('bedrock_has_update', { serverId });

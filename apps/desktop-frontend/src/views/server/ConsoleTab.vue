@@ -169,7 +169,7 @@ onUnmounted(() => {
     :class="wide ? 'fixed inset-0 z-30 bg-surface-1 p-6' : ''"
   >
     <UsageStrip v-if="state?.running && !wide" :server-id="serverId" class="mb-3" />
-    <ConsoleProblems :problems="problems" @dismiss="dismiss" @show="show" />
+    <ConsoleProblems :server-id="serverId" :problems="problems" @dismiss="dismiss" @show="show" />
     <!-- One piece: filters, what the server says and what is sent to it. -->
     <div class="console flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-solid border-surface-5">
     <div class="flex flex-wrap items-center gap-2 border-0 border-b border-solid border-surface-5 bg-surface-2 px-3 py-2">

@@ -1,18 +1,22 @@
 <script setup lang="ts">
-import { CircleAlertIcon, TriangleAlertIcon, XIcon } from '@orbiont/assets';
-import { computed, ref } from 'vue';
+import { CircleAlertIcon, SparklesIcon, TriangleAlertIcon, XIcon } from '@orbiont/assets';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import { useRouter } from 'vue-router';
 
+import { findRepairs, type Repair } from '../api';
+import { confirm } from '../composables/feedback';
+import { pending, repair as applyRepair, useServer } from '../composables/servers';
 import type { Problem, ProblemId } from '../consoleLog';
 import { openSettings } from '../composables/settingsWindow';
-import { t, type TextKey } from '../i18n';
+import { formatRam, t, type TextKey } from '../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 /** What the console says, explained: what happened, how to fix it and where. */
-const props = defineProps<{ problems: Problem[] }>();
+const props = defineProps<{ serverId: number; problems: Problem[] }>();
 defineEmits<{ dismiss: [problem: Problem]; show: [problem: Problem] }>();
 const router = useRouter();
+const { state } = useServer(() => props.serverId);
 
 function goTo(to: RouteLocationRaw | (() => void)) {
   if (typeof to === 'function') to();
@@ -34,11 +38,72 @@ const FIX: Partial<Record<ProblemId, { label: TextKey; to: RouteLocationRaw | ((
   duplicateMod: { label: 'problem.goContent', to: tab('content') },
   modConflict: { label: 'problem.goContent', to: tab('content') },
   pluginFailed: { label: 'problem.goContent', to: tab('content') },
+  clientMod: { label: 'problem.goContent', to: tab('content') },
+  javaOptions: { label: 'tabs.startup', to: tab('startup') },
+  frozen: { label: 'tabs.properties', to: tab('properties') },
   pluginJava: { label: 'problem.goContent', to: tab('content') },
   config: { label: 'tabs.files', to: tab('files') },
   crash: { label: 'problem.goReport', to: tab('files', { folder: 'crash-reports' }) },
   offline: { label: 'tabs.properties', to: tab('properties') },
 };
+
+// What Fogat can do by itself, asked when the problems change.
+const repairs = ref<Partial<Record<ProblemId, Repair>>>({});
+let wait: ReturnType<typeof setTimeout> | undefined;
+let round = 0;
+watch(
+  () => `${props.serverId} ${props.problems.map((p) => `${p.id}:${p.seq}`).join()}`,
+  () => {
+    clearTimeout(wait);
+    const mine = ++round;
+    // A server that breaks says many things at once: better when it ends.
+    wait = setTimeout(async () => {
+      const list = props.problems.map(({ id, subject, java, text }) => ({ id, subject, java, text }));
+      const found = list.length ? await findRepairs(props.serverId, list).catch(() => []) : [];
+      if (mine === round) repairs.value = Object.fromEntries(found.map((f) => [f.id, f.repair]));
+    }, 600);
+  },
+  { immediate: true },
+);
+onBeforeUnmount(() => {
+  clearTimeout(wait);
+  round++;
+});
+
+function details(repair: Repair): string {
+  switch (repair.action) {
+    case 'port':
+      return String(repair.port);
+    case 'java':
+      return String(repair.major);
+    case 'memory':
+      return formatRam(repair.ramMb);
+    case 'view':
+      return String(repair.distance);
+    case 'install':
+      return repair.missing.map((m) => m.title).join(', ');
+    case 'update':
+      return repair.title;
+    case 'plainStartup':
+      return '';
+    default:
+      return repair.files.map((file) => file.replace(/(\.jar)?(\.disabled)?$/i, '')).join(', ');
+  }
+}
+const labelOf = (repair: Repair) => t(`repair.${repair.action}`, { value: details(repair) });
+
+async function fix(repair: Repair) {
+  const inside = state.value?.players.length ?? 0;
+  const { confirmed } = await confirm({
+    title: labelOf(repair),
+    text: [
+      t(`repair.${repair.action}.text`, { value: details(repair) }),
+      t(!state.value?.running ? 'repair.starts' : inside ? 'repair.restartsPlayers' : 'repair.restarts'),
+    ].join(' '),
+    confirmLabel: t('repair.button'),
+  });
+  if (confirmed) await applyRepair(props.serverId, repair);
+}
 
 function title(problem: Problem): string {
   const subject = problem.subject || t('problem.someone');
@@ -72,8 +137,17 @@ function text(problem: Problem): string {
         </h3>
         <p class="m-0 mt-0.5 leading-relaxed">{{ text(problem) }}</p>
       </div>
-      <div class="flex shrink-0 items-center gap-1">
+      <div class="flex flex-wrap items-center justify-end gap-1">
         <Button type="quiet" @click="$emit('show', problem)">{{ t('problem.show') }}</Button>
+        <Button
+          v-if="repairs[problem.id]"
+          type="colored"
+          class="max-w-80"
+          :disabled="state?.busy || pending[serverId] !== undefined"
+          @click="fix(repairs[problem.id]!)"
+        >
+          <SparklesIcon aria-hidden="true" /> <span class="truncate">{{ labelOf(repairs[problem.id]!) }}</span>
+        </Button>
         <Button v-if="FIX[problem.id]" @click="goTo(FIX[problem.id]!.to)">
           {{ t(FIX[problem.id]!.label) }}
         </Button>

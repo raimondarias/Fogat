@@ -25,6 +25,7 @@ pub mod players;
 pub mod processes;
 pub mod properties;
 pub mod remote;
+pub mod repair;
 pub mod schedules;
 pub mod skins;
 pub mod sleep;

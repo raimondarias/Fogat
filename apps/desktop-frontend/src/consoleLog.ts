@@ -144,6 +144,7 @@ export type ProblemId =
   | 'pluginJava'
   | 'java'
   | 'memory'
+  | 'javaOptions'
   | 'disk'
   | 'locked'
   | 'newerWorld'
@@ -151,9 +152,11 @@ export type ProblemId =
   | 'missingMod'
   | 'duplicateMod'
   | 'modConflict'
+  | 'clientMod'
   | 'pluginFailed'
   | 'config'
   | 'crash'
+  | 'frozen'
   | 'overloaded'
   | 'offline';
 
@@ -167,6 +170,8 @@ export interface Problem {
   /** Last message about it, to go to it. */
   seq: number;
   count: number;
+  /** The whole message, with its trace. */
+  text: string;
 }
 
 /** The first that matches explains the message. The capture is the subject. */
@@ -188,6 +193,7 @@ const RULES: [ProblemId, Problem['level'], RegExp][] = [
     'error',
     /OutOfMemoryError|Could not reserve enough space|insufficient memory for the Java|Invalid maximum heap size/,
   ],
+  ['javaOptions', 'error', /Unrecognized (?:VM )?option|Conflicting collector combinations|VM option '[^']+' is (?:experimental|diagnostic)/],
   ['disk', 'error', /No space left on device|not enough space on the disk/],
   ['locked', 'error', /session\.lock|already locked \(possibly by other/],
   ['newerWorld', 'error', /chunk saved with newer version|(?:world|level).{0,40}(?:newer|future) version/i],
@@ -199,9 +205,14 @@ const RULES: [ProblemId, Problem['level'], RegExp][] = [
   [
     'missingMod',
     'error',
-    /Unknown\/missing dependency plugins: \[([^\]]+)\]|Unknown dependency (\S+?)\.? |requires (?:any version|version \S+(?: or later)?) of ([\w-]+), which is missing|Missing or unsupported mandatory dependencies|Mod \S+ requires (\S+) \S+ or above/,
+    /Fix: add \[add:([\w-]+)[\s\S]*Incompatible mods found!|Unknown\/missing dependency plugins: \[([^\]]+)\]|Unknown dependency (\S+?)\.? |requires (?:any version|version \S+(?: or later)?) of ([\w-]+), which is missing|Missing or unsupported mandatory dependencies|Mod \S+ requires (\S+) \S+ or above/,
   ],
   ['duplicateMod', 'error', /Ambiguous plugin name [`'"]?([\w-]+)|DuplicateModsFound|Found duplicate mods/i],
+  [
+    'clientMod',
+    'error',
+    /provided by '([\w-]+)'[\s\S]*?environment type SERVER|ModID: ([\w-]+)[\s\S]*?invalid dist DEDICATED_SERVER|invalid dist DEDICATED_SERVER|in environment type SERVER|(?:NoClassDefFoundError|ClassNotFoundException): net[./]minecraft[./]client/,
+  ],
   [
     'modConflict',
     'error',
@@ -222,6 +233,7 @@ const RULES: [ProblemId, Problem['level'], RegExp][] = [
     'error',
     /This crash report has been saved to:? .*?([^\\/]+\.txt)|Encountered an unexpected exception|Preparing crash report/,
   ],
+  ['frozen', 'error', /A single server tick took|The server has stopped responding!|Considering it to be crashed/],
   ['overloaded', 'warn', /Can't keep up! Is the server overloaded/],
   ['offline', 'warn', /SERVER IS RUNNING IN OFFLINE/],
 ];
@@ -236,17 +248,23 @@ function javaIn(text: string): number {
 /** Known problems, errors first and then the most recent. */
 export function findProblems(entries: Entry[]): Problem[] {
   const found = new Map<ProblemId, Problem>();
-  for (const entry of entries) {
+  for (const [index, entry] of entries.entries()) {
     // Chat could contain any text: players must not raise alarms.
     if (entry.kind !== 'text') continue;
-    const text = entry.details.length ? `${entry.raw}\n${entry.details.join('\n')}` : entry.raw;
+    let text = entry.details.length ? `${entry.raw}\n${entry.details.join('\n')}` : entry.raw;
+    if (entry.raw.includes('Incompatible mods found!')) {
+      // Fabric explains it in the language of the PC. The lines just before it
+      // say the same in a form that never changes.
+      const before = entries.slice(Math.max(0, index - 6), index).map((e) => e.raw);
+      text = [...before.filter((line) => /: (?:Reason: \[|Fix: add \[)/.test(line)), text].join('\n');
+    }
     for (const [id, level, pattern] of RULES) {
       const match = pattern.exec(text);
       if (!match) continue;
       const before = found.get(id);
       const subject = match.slice(1).find(Boolean) ?? before?.subject ?? '';
       const java = javaIn(text) || (before?.java ?? 0);
-      found.set(id, { id, level, subject, java, seq: entry.seq, count: (before?.count ?? 0) + 1 });
+      found.set(id, { id, level, subject, java, seq: entry.seq, count: (before?.count ?? 0) + 1, text: text.slice(0, 20000) });
       break;
     }
   }

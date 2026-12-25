@@ -40,6 +40,7 @@ mod closing;
 mod people;
 mod public;
 mod remote;
+mod repairs;
 mod sleeping;
 
 struct AppState {
@@ -2819,6 +2820,8 @@ fn main() {
             addons::set_addon_active,
             addons::remove_addon,
             bedrock::bedrock_status,
+            repairs::find_repairs,
+            repairs::apply_repair,
             bedrock::bedrock_has_update,
             bedrock::bedrock_enable,
             bedrock::bedrock_disable,

@@ -343,5 +343,6 @@
   "The end of the ban has to be in the future.": "La fin du bannissement doit être dans le futur.",
   "The player has to be connected to change what they carry.": "Le joueur doit être connecté pour modifier ce qu'il porte.",
   "That place of the inventory does not exist.": "Cet emplacement de l'inventaire n'existe pas.",
-  "The player has moved that item. Look again and retry.": "Le joueur a déplacé cet objet. Regardez à nouveau et réessayez."
+  "The player has moved that item. Look again and retry.": "Le joueur a déplacé cet objet. Regardez à nouveau et réessayez.",
+  "{} on Modrinth is not what was missing ({}). Look for it by hand.": "{} sur Modrinth n'est pas ce qui manquait ({}). Cherchez-le à la main."
 }

@@ -144,6 +144,13 @@ export const start = (id: number) =>
     slowStops.value[id] = false;
     await api.startServer(id);
   });
+/** Repairs a problem of the console and starts the server again. */
+export const repair = (id: number, what: api.Repair) =>
+  track(id, 'start', async () => {
+    slowStops.value[id] = false;
+    await api.applyRepair(id, what);
+    toast('success', t('repair.done'));
+  });
 /** Servers that are still saving after being asked to stop: they can be forced. */
 export const slowStops = ref<Record<number, boolean>>({});
 

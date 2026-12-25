@@ -120,3 +120,39 @@ test('reads the official Bedrock server', () => {
   assert.deepEqual([joined?.kind, left?.kind, ready?.kind], ['join', 'leave', 'ready']);
   assert.equal(findProblems([port as Entry])[0]?.id, 'port');
 });
+
+test('understands Fabric in any language', () => {
+  const [missing] = findProblems(
+    read(
+      '[12:35:55] [main/INFO]: Reason: [HARD_DEP entityculling 1.12.3 {depends fabric-api @ [*]}]',
+      '[12:35:55] [main/INFO]: Fix: add [add:fabric-api 1 ([(-∞,∞)])], remove [], replace []',
+      '[12:35:55] [main/ERROR]: Incompatible mods found!',
+      'net.fabricmc.loader.impl.FormattedException: Some of your mods are incompatible with the game or each other!',
+      'Hemos encontrado una solución prometedora:',
+      '\t - Instala fabric-api, cualquier versión.',
+    ),
+  );
+  assert.deepEqual([missing?.id, missing?.subject], ['missingMod', 'fabric-api']);
+  const [other, ...rest] = findProblems(
+    read(
+      '[12:36:17] [main/INFO]: Reason: [HARD_DEP lithium 0.11.4 {depends minecraft @ [1.20.1]}]',
+      '[12:36:17] [main/INFO]: Fix: add [], remove [], replace [[minecraft 1.21.1] -> add:minecraft 1.20.1 ([[1.20.1,1.20.1]])]',
+      '[12:36:17] [main/ERROR]: Incompatible mods found!',
+    ),
+  );
+  assert.equal(other?.id, 'modConflict');
+  assert.match(other?.text ?? '', /HARD_DEP lithium/);
+  assert.equal(rest.length, 0);
+});
+
+test('tells a mod for the game from a broken one', () => {
+  assert.deepEqual(
+    problems(
+      "[12:00:00] [main/ERROR]: Failed to start the minecraft server",
+      "java.lang.RuntimeException: Could not execute entrypoint stage 'main' due to errors, provided by 'somemod' at 'x.Main'!",
+      'Caused by: java.lang.RuntimeException: Cannot load class net.minecraft.class_310 in environment type SERVER',
+    ),
+    [['clientMod', 'somemod']],
+  );
+  assert.deepEqual(problems('Unrecognized VM option \'UseZGCC\''), [['javaOptions', '']]);
+});
