@@ -9,7 +9,7 @@
 	>
 		<template v-if="icon || $slots.leading" #leading>
 			<span
-				class="flex size-5 shrink-0 items-center justify-center text-secondary opacity-60 transition-colors [&>svg]:size-5 group-focus-within/input:text-contrast group-focus-within/input:opacity-100"
+				class="flex size-icon-sm shrink-0 items-center justify-center text-secondary opacity-60 transition-colors [&>svg]:size-icon-sm group-focus-within/input:text-contrast group-focus-within/input:opacity-100"
 				aria-hidden="true"
 			>
 				<slot name="leading">

@@ -22,7 +22,7 @@ const { step, percent } = useProgress(() => props.task.serverId);
         <span v-if="task.state !== 'running'" class="absolute -bottom-1.5 -right-1.5 flex rounded-full bg-surface-3 p-0.5">
           <component
             :is="task.state === 'done' ? CheckCircleIcon : TriangleAlertIcon"
-            class="size-5"
+            class="size-icon-sm"
             :class="task.state === 'done' ? 'text-green' : 'text-red'"
             aria-hidden="true"
           />
@@ -37,7 +37,7 @@ const { step, percent } = useProgress(() => props.task.serverId);
         <p v-else class="m-0 break-words text-sm" aria-live="polite">{{ task.text }}</p>
       </div>
       <button v-if="task.state !== 'running'" type="button" class="icon-button self-start" :aria-label="t('common.close')" @click="dismissTask(task.id)">
-        <XIcon class="size-4" aria-hidden="true" />
+        <XIcon class="size-icon-sm" aria-hidden="true" />
       </button>
     </div>
     <ProgressBar v-if="task.state === 'running'" :percent="percent" :label="task.title" class="mt-3" />

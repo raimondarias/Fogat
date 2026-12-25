@@ -164,7 +164,7 @@ async function removePack(pack: DatapackView) {
 <template>
   <StopFirst v-if="state?.running" :server-id="serverId" :text="t('worlds.stopFirst')" class="mb-5" />
   <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
-    <TabBar v-model="section" :tabs="sections" :label="t('tabs.worlds')" compact />
+    <TabBar v-model="section" :tabs="sections" :label="t('tabs.worlds')" />
     <label v-if="section !== 'worlds' && worldOptions.length > 1" class="flex items-center gap-2 text-secondary">
       {{ t('worlds.world') }}
       <Select v-model="world" class="w-48" :options="worldOptions" :aria-label="t('worlds.world')" />
@@ -202,7 +202,7 @@ async function removePack(pack: DatapackView) {
             <template v-if="item.modified"> · {{ formatDate(new Date(item.modified).toISOString(), true) }}</template>
           </p>
         </div>
-        <Button v-if="!item.active" size="sm" :disabled="locked" :aria-label="`${t('worlds.use')}: ${item.name}`" @click="activate(item)">
+        <Button v-if="!item.active" :disabled="locked" :aria-label="`${t('worlds.use')}: ${item.name}`" @click="activate(item)">
           <CheckIcon aria-hidden="true" /> {{ t('worlds.use') }}
         </Button>
         <button
@@ -213,7 +213,7 @@ async function removePack(pack: DatapackView) {
           :title="t('worlds.delete')"
           @click="removeWorld(item)"
         >
-          <TrashIcon class="size-4" aria-hidden="true" />
+          <TrashIcon class="size-icon-sm" aria-hidden="true" />
         </button>
       </li>
     </ul>
@@ -250,7 +250,7 @@ async function removePack(pack: DatapackView) {
           :title="t('content.remove')"
           @click="removePack(pack)"
         >
-          <TrashIcon class="size-4" aria-hidden="true" />
+          <TrashIcon class="size-icon-sm" aria-hidden="true" />
         </button>
       </li>
     </ul>

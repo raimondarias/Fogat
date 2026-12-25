@@ -113,12 +113,12 @@ onUnmounted(() => clearInterval(timer));
 
   <p v-if="loading" class="text-secondary">{{ t('common.loading') }}</p>
   <div v-else-if="!schedules.length" class="panel mt-5 !p-8 text-center">
-    <CalendarIcon class="mx-auto size-10 text-secondary" aria-hidden="true" />
+    <CalendarIcon class="mx-auto size-[48px] text-secondary" aria-hidden="true" />
     <h3 class="panel-title mt-3">{{ t('schedules.emptyTitle') }}</h3>
     <p class="m-0 mt-1 text-secondary">{{ t('schedules.emptyText') }}</p>
     <div class="mt-5 grid grid-cols-3 gap-3">
       <button v-for="idea in ideas" :key="idea.label" type="button" class="idea" @click="editing = { id: null, plan: idea.plan() }">
-        <component :is="idea.icon" class="size-5 shrink-0 text-brand" aria-hidden="true" />
+        <component :is="idea.icon" class="size-icon-sm shrink-0 text-brand" aria-hidden="true" />
         {{ t(idea.label) }}
       </button>
     </div>
@@ -127,7 +127,7 @@ onUnmounted(() => clearInterval(timer));
     <li v-for="schedule in schedules" :key="schedule.id" class="row !flex-nowrap">
       <component
         :is="icons[schedule.plan.action]"
-        class="size-5 shrink-0"
+        class="size-icon-sm shrink-0"
         :class="schedule.plan.enabled ? 'text-brand' : 'text-secondary'"
         aria-hidden="true"
       />
@@ -145,15 +145,15 @@ onUnmounted(() => clearInterval(timer));
           {{ t('schedules.failed', { error: api.errorMessage(schedule.lastError) }) }}
         </span>
       </span>
-      <Button size="sm" :loading="working === schedule.id" :disabled="working !== null" @click="runNow(schedule)">
+      <Button :loading="working === schedule.id" :disabled="working !== null" @click="runNow(schedule)">
         {{ t('schedules.run') }}
       </Button>
       <span class="flex">
         <button type="button" class="icon-button !size-9" :aria-label="`${t('schedules.edit')}: ${describeAction(schedule.plan)}`" :title="t('schedules.edit')" @click="editing = { id: schedule.id, plan: schedule.plan }">
-          <PencilIcon class="size-5" aria-hidden="true" />
+          <PencilIcon class="size-icon-sm" aria-hidden="true" />
         </button>
         <button type="button" class="icon-button !size-9" :aria-label="`${t('schedules.delete')}: ${describeAction(schedule.plan)}`" :title="t('schedules.delete')" @click="remove(schedule)">
-          <TrashIcon class="size-5" aria-hidden="true" />
+          <TrashIcon class="size-icon-sm" aria-hidden="true" />
         </button>
       </span>
       <Toggle
@@ -186,7 +186,7 @@ onUnmounted(() => clearInterval(timer));
   color: var(--color-text-primary);
   font: inherit;
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 510;
   line-height: 1.3;
   text-align: left;
   cursor: pointer;

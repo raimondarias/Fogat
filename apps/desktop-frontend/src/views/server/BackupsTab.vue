@@ -154,7 +154,6 @@ onMounted(() => {
         </span>
       </span>
       <Button
-        size="sm"
         :loading="working === backup.fileName"
         :disabled="locked || state?.running"
         :aria-label="`${t('backups.restore')}: ${formatDate(backup.createdAt, true)}`"
@@ -170,7 +169,7 @@ onMounted(() => {
         :title="t('backups.delete')"
         @click="remove(backup)"
       >
-        <TrashIcon class="size-4" aria-hidden="true" />
+        <TrashIcon class="size-icon-sm" aria-hidden="true" />
       </button>
     </li>
   </ul>

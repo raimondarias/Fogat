@@ -40,6 +40,7 @@ import MessageIcon from './icons/message.svg?component';
 import MoreHorizontalIcon from './icons/more-horizontal.svg?component';
 import PackageClosedIcon from './icons/package-closed.svg?component';
 import PaletteIcon from './icons/palette.svg?component';
+import PanelLeftIcon from './icons/panel-left.svg?component';
 import PencilIcon from './icons/pencil.svg?component';
 import PlayIcon from './icons/play.svg?component';
 import PlusIcon from './icons/plus.svg?component';
@@ -123,6 +124,7 @@ export {
   MoreHorizontalIcon,
   PackageClosedIcon,
   PaletteIcon,
+  PanelLeftIcon,
   PencilIcon,
   PlayIcon,
   PlusIcon,

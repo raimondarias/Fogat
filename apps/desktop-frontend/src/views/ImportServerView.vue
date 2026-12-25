@@ -29,7 +29,7 @@ const kindOptions = computed(() => [
   ...api.SERVER_KINDS.map((k) => ({ value: k, label: k, icon: softwareIcon(k) })),
 ]);
 const complete = computed(
-  () => name.value.trim() && kind.value && /^\d+(\.\d+)+$/.test(version.value.trim()) && ramMb.value,
+  () => name.value.trim() && kind.value && /^\d+(\.\d+)+$/.test(version.value.trim()) && (ramMb.value ?? 0) >= 512,
 );
 
 async function pick() {
@@ -80,7 +80,7 @@ onMounted(async () => {
     :class="info ? 'max-w-lg' : 'flex-col rounded-2xl border border-dashed border-surface-5 bg-surface-2 px-6 py-12 text-center'"
   >
     <template v-if="!info">
-      <BoxImportIcon class="size-10 text-secondary" aria-hidden="true" />
+      <BoxImportIcon class="size-[48px] text-secondary" aria-hidden="true" />
       <p class="m-0 max-w-md leading-relaxed text-secondary">{{ t('import.which') }}</p>
     </template>
     <Button :type="info ? 'base' : 'colored'" size="lg" :disabled="importing" @click="pick">

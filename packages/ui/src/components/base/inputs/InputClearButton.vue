@@ -6,7 +6,7 @@
 		:disabled="disabled"
 		@click="emit('click', $event)"
 	>
-		<XIcon class="size-5" aria-hidden="true" />
+		<XIcon class="size-icon-sm" aria-hidden="true" />
 	</button>
 </template>
 

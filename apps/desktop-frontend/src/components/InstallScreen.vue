@@ -82,10 +82,10 @@ onBeforeUnmount(() => {
 
 <template>
   <Teleport to="body">
-    <div class="install fixed inset-0 z-20 overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="install-title">
-      <canvas ref="canvas" class="art absolute bottom-0 left-0 block" aria-hidden="true" />
+    <div data-tauri-drag-region class="install fixed inset-0 z-20 overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="install-title">
+      <canvas ref="canvas" class="art pointer-events-none absolute bottom-0 left-0 block" aria-hidden="true" />
       <button ref="leave" type="button" class="leave" :aria-label="t('install.leave')" :title="t('install.leave')" @click="emit('leave')">
-        <XIcon class="size-6" aria-hidden="true" />
+        <XIcon class="size-icon" aria-hidden="true" />
       </button>
       <div class="absolute inset-x-0 bottom-0 flex justify-center p-6">
         <div class="card w-full max-w-xl rounded-3xl p-5 text-white">
@@ -128,7 +128,7 @@ onBeforeUnmount(() => {
 }
 .leave {
   position: absolute;
-  top: 1.25rem;
+  top: 1rem;
   right: 1.25rem;
   display: inline-flex;
   width: 2.75rem;
@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
   height: 0.5rem;
   overflow: hidden;
   border-radius: 999px;
-  background: #343b47;
+  background: #42444a;
 }
 .bar > span {
   display: block;

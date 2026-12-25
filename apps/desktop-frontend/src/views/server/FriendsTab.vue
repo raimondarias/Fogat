@@ -4,6 +4,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import * as api from '../../api';
 import CopyField from '../../components/CopyField.vue';
+import PublicAddress from '../../components/PublicAddress.vue';
 import Notice from '../../components/Notice.vue';
 import { confirm } from '../../composables/feedback';
 import { refreshStates, run, useServer } from '../../composables/servers';
@@ -136,8 +137,21 @@ onUnmounted(() => {
 <template>
   <Notice v-if="!state?.ready" class="mb-5">{{ t('friends.notRunning') }}</Notice>
 
-  <section class="panel">
-    <h2 class="panel-title">{{ t('friends.internetTitle') }}</h2>
+  <PublicAddress :server-id="serverId" />
+
+  <section class="panel mt-4">
+    <h2 class="panel-title">{{ t('friends.lanTitle') }}</h2>
+    <p class="m-0 mb-4 mt-1 leading-relaxed text-secondary">{{ t('friends.lanText') }}</p>
+    <CopyField v-if="lanAddress" :value="lanAddress" />
+    <p v-else class="m-0 text-secondary">{{ t('friends.noNetwork') }}</p>
+    <h3 class="m-0 mb-2 mt-5 text-sm font-semibold text-contrast">{{ t('friends.samePc') }}</h3>
+    <CopyField :value="withPort('localhost')" />
+  </section>
+
+  <details class="panel mt-4" :open="state?.tunnelEnabled">
+    <summary class="panel-title cursor-pointer rounded focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow">
+      {{ t('friends.playitTitle') }}
+    </summary>
     <p class="m-0 mt-1 max-w-2xl leading-relaxed text-secondary">{{ t('friends.internetText') }}</p>
 
     <Notice v-if="error" kind="error" class="mt-4">
@@ -149,7 +163,7 @@ onUnmounted(() => {
 
     <div v-if="claim" class="mt-4">
       <p class="m-0 flex items-center gap-2 font-semibold text-contrast" aria-live="polite">
-        <SpinnerIcon class="size-5 animate-spin text-brand" aria-hidden="true" />
+        <SpinnerIcon class="size-icon-sm animate-spin text-brand" aria-hidden="true" />
         {{ t('friends.waiting') }}
       </p>
       <p class="m-0 mb-3 mt-1 text-secondary">{{ t('friends.waitingText') }}</p>
@@ -188,14 +202,5 @@ onUnmounted(() => {
         </button>
       </div>
     </template>
-  </section>
-
-  <section class="panel mt-4">
-    <h2 class="panel-title">{{ t('friends.lanTitle') }}</h2>
-    <p class="m-0 mb-4 mt-1 leading-relaxed text-secondary">{{ t('friends.lanText') }}</p>
-    <CopyField v-if="lanAddress" :value="lanAddress" />
-    <p v-else class="m-0 text-secondary">{{ t('friends.noNetwork') }}</p>
-    <h3 class="m-0 mb-2 mt-5 text-sm font-semibold text-contrast">{{ t('friends.samePc') }}</h3>
-    <CopyField :value="withPort('localhost')" />
-  </section>
+  </details>
 </template>

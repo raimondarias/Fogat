@@ -1,5 +1,5 @@
-// Checks that every message the Rust side can show has its Spanish
-// translation in locales/backend.es.json, and that both languages match.
+// Checks that every message the Rust side can show has its translation in
+// each locales/backend.<language>.json, and that all languages match.
 // `--list` prints the messages found.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,9 +9,9 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const locales = join(root, 'apps/desktop-frontend/src/locales');
 const json = (name) => JSON.parse(readFileSync(join(locales, name), 'utf8'));
 
-// Looks like a sentence but is not shown: SQL, paths, what Minecraft prints.
+// Looks like a sentence but is not shown: SQL, HTTP, paths, what Minecraft prints.
 const notShown =
-  /^#|^(SELECT|UPDATE|INSERT|CREATE|DELETE|PRAGMA|ALTER) |^C:\\|^(Done \(|Saved the (game|world)|You have( not)?|No reason given|System chat: |This crash report has|Encountered an unexpected|Failed to start the minecraft|Salir de \{\}$)/;
+  /^#|^(GET|POST) \/|^(SELECT|UPDATE|INSERT|CREATE|DELETE|PRAGMA|ALTER) |^C:\\|^(Done \(|Saved the (game|world)|You have( not)?|No reason given|System chat: |This crash report has|Encountered an unexpected|Failed to start the minecraft|(Salir de|Encerrar|Quitter|Esci da) \{\}$|\{\} beenden$)/;
 
 const found = new Set();
 for (const dir of ['crates/fogat-core/src', 'crates/fogat-tunnel/src', 'apps/desktop/src-tauri/src']) {
@@ -43,21 +43,29 @@ if (process.argv.includes('--list')) {
 }
 
 const problems = [];
-const backend = json('backend.es.json');
+const languages = readdirSync(locales)
+  .filter((name) => /^\w+\.json$/.test(name) && name !== 'en.json')
+  .map((name) => name.replace('.json', ''));
 const holes = (text) => text.split('{}').length;
-for (const text of found) if (!(text in backend)) problems.push(`Sin traducir: ${text}`);
-for (const [text, translated] of Object.entries(backend)) {
-  if (!found.has(text)) problems.push(`Ya no se usa: ${text}`);
-  if (holes(text) !== holes(translated)) problems.push(`Variables distintas: ${text}`);
-}
-const [en, es] = [json('en.json'), json('es.json')];
 const names = (text) => (text.match(/\{\w+\}/g) ?? []).sort().join();
-for (const key of new Set([...Object.keys(en), ...Object.keys(es)])) {
-  if (!(key in en) || !(key in es)) problems.push(`Falta en un idioma: ${key}`);
-  else if (names(en[key]) !== names(es[key])) problems.push(`Variables distintas: ${key}`);
+const en = json('en.json');
+for (const language of languages) {
+  const backend = json(`backend.${language}.json`);
+  for (const text of found) if (!(text in backend)) problems.push(`${language}, sin traducir: ${text}`);
+  for (const [text, translated] of Object.entries(backend)) {
+    if (!found.has(text)) problems.push(`${language}, ya no se usa: ${text}`);
+    if (holes(text) !== holes(translated)) problems.push(`${language}, variables distintas: ${text}`);
+  }
+  const texts = json(`${language}.json`);
+  for (const key of new Set([...Object.keys(en), ...Object.keys(texts)])) {
+    if (!(key in en) || !texts[key]) problems.push(`${language}, falta: ${key}`);
+    else if (names(en[key]) !== names(texts[key])) problems.push(`${language}, variables distintas: ${key}`);
+  }
 }
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`Textos completos: ${Object.keys(en).length} de interfaz y ${found.size} del núcleo.`);
+console.log(
+  `Textos completos en ${languages.length + 1} idiomas: ${Object.keys(en).length} de interfaz y ${found.size} del núcleo.`,
+);

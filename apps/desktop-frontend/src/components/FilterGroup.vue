@@ -14,7 +14,7 @@ const id = useId();
       <button type="button" class="group-title" :aria-expanded="open" :aria-controls="id" @click="open = !open">
         <span class="flex-1">{{ title }}</span>
         <span v-if="count" class="rounded-full bg-brand px-2 text-xs font-bold leading-5 text-[--color-accent-contrast]">{{ count }}</span>
-        <ChevronDownIcon class="size-5 text-secondary transition-transform" :class="open ? 'rotate-180' : ''" aria-hidden="true" />
+        <ChevronDownIcon class="size-icon-sm text-secondary transition-transform" :class="open ? 'rotate-180' : ''" aria-hidden="true" />
       </button>
     </h3>
     <div v-show="open" :id="id" class="mt-2"><slot /></div>
@@ -34,7 +34,7 @@ const id = useId();
   color: var(--color-text-primary);
   font: inherit;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 590;
   text-align: left;
   cursor: pointer;
 }

@@ -4,6 +4,9 @@
 
 import plugin from 'tailwindcss/plugin';
 
+/** Icons in menus and headings, and the ones next to a text. */
+const ICONS = { icon: '1.375rem', 'icon-sm': '1.1875rem' };
+
 export default {
   content: [
     './index.html',
@@ -36,6 +39,11 @@ export default {
         'highlight-red': 'var(--color-highlight-red)',
         'button-bg': 'var(--button-bg)',
       },
+      size: ICONS,
+      minWidth: ICONS,
+      minHeight: ICONS,
+      // A step lighter than usual: system fonts look heavy on a dark background.
+      fontWeight: { medium: '450', semibold: '510', bold: '590', extrabold: '650' },
       fontFamily: {
         sans: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
       },

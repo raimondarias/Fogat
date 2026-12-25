@@ -53,7 +53,7 @@ const themes = computed(() => [
         <label v-for="name in ACCENT_NAMES" :key="name" class="swatch">
           <input v-model="accent" type="radio" name="accent" :value="name" class="sr-only" />
           <span class="dot" :style="{ background: ACCENTS[name].brand }" aria-hidden="true">
-            <CheckIcon v-if="accent === name" class="size-5 text-[#15171b]" />
+            <CheckIcon v-if="accent === name" class="size-icon-sm text-[#15171b]" />
           </span>
           {{ t(`look.color.${name}`) }}
         </label>
@@ -66,13 +66,13 @@ const themes = computed(() => [
             @input="accent = ($event.target as HTMLInputElement).value"
           />
           <span class="dot" :class="custom ? '' : 'dot-any'" :style="custom ? { background: accent } : {}" aria-hidden="true">
-            <CheckIcon v-if="custom" class="size-5" :style="{ color: paletteOf(accent, false).text }" />
-            <PencilIcon v-else class="size-4 text-[#15171b]" />
+            <CheckIcon v-if="custom" class="size-icon-sm" :style="{ color: paletteOf(accent, false).text }" />
+            <PencilIcon v-else class="size-icon-sm text-[#15171b]" />
           </span>
           {{ t('look.custom') }}
         </label>
       </div>
-      <div class="mt-4 flex items-center gap-5 rounded-2xl border border-solid border-surface-5 bg-surface-2 p-4">
+      <div class="mt-4 flex items-center gap-5 rounded-2xl border border-solid border-surface-5 bg-surface-3 p-4">
         <AppIcon />
         <FogatLogo :scale="2" />
         <p class="m-0 min-w-0 flex-1 text-sm text-secondary">{{ t('look.iconHint') }}</p>
@@ -167,9 +167,9 @@ const themes = computed(() => [
   border: 1px solid var(--surface-5);
   border-radius: 0.5rem;
   background: var(--page);
-  --page: #15171b;
-  --side: #242933;
-  --line: #343b47;
+  --page: #16181c;
+  --side: #27292e;
+  --line: #42444a;
 }
 .preview i {
   grid-row: 1 / 3;
@@ -189,15 +189,15 @@ const themes = computed(() => [
 }
 .preview-black {
   --page: #000000;
-  --side: #121417;
-  --line: #2c313a;
+  --side: #1b1b20;
+  --line: #42444a;
 }
 .preview-light {
-  --page: #f4f4f6;
+  --page: #ebebeb;
   --side: #ffffff;
-  --line: #d5d8e0;
+  --line: #cccccc;
 }
 .preview-system {
-  background: linear-gradient(115deg, #15171b 55%, #f4f4f6 55%);
+  background: linear-gradient(115deg, #16181c 55%, #ebebeb 55%);
 }
 </style>

@@ -10,9 +10,10 @@ import SaveBar from '../../components/SaveBar.vue';
 import Select from '../../components/Select.vue';
 import Switch from '../../components/Switch.vue';
 import { guardUnsaved } from '../../composables/feedback';
+import { loadMemory, memory } from '../../composables/memory';
 import { copyText, refreshServers, run, useServer } from '../../composables/servers';
 import { openSettings, settingsSection } from '../../composables/settingsWindow';
-import { t } from '../../i18n';
+import { t, tn } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
@@ -64,7 +65,7 @@ watch(
 const pieces = computed(() =>
   ['java', ...command.value].map((text, index, all) => ({
     text: /[\s"']/.test(text) || !text ? `"${text.replaceAll('"', '\\"')}"` : text,
-    kind: /^-Xm[sx]/.test(text) ? 'memory' : index === 0 || all[index - 1] === '-jar' ? 'main' : 'plain',
+    kind: /^-Xm[sx]|ActiveProcessorCount/.test(text) ? 'memory' : index === 0 || all[index - 1] === '-jar' ? 'main' : 'plain',
   })),
 );
 
@@ -80,6 +81,23 @@ async function save() {
   }
   saving.value = false;
 }
+
+// Processor
+const cpuOptions = computed(() => {
+  const all = memory.value?.cpuCores ?? 1;
+  const saved = form.value?.cpuCores ?? 0;
+  const amounts = Array.from({ length: Math.max(all - 1, saved) }, (_, index) => index + 1);
+  return [
+    { value: '', label: t('startup.cpuAll', { count: all }) },
+    ...amounts.map((count) => ({ value: String(count), label: tn('startup.cpuCores', count) })),
+  ];
+});
+const cpu = computed({
+  get: () => String(form.value?.cpuCores ?? ''),
+  set: (value) => {
+    if (form.value) form.value.cpuCores = value ? Number(value) : null;
+  },
+});
 
 // Java
 const javas = ref<JavaInfo[]>([]);
@@ -117,6 +135,7 @@ const presets: StartupPreset[] = ['none', 'g1', 'zgc'];
 onMounted(() => {
   void load();
   void loadJavas();
+  void loadMemory();
 });
 </script>
 
@@ -135,7 +154,7 @@ onMounted(() => {
           <h3 class="panel-title">{{ t('startup.command') }}</h3>
           <p class="m-0 mt-1 text-secondary">{{ t('startup.commandText') }}</p>
         </div>
-        <Button size="sm" :disabled="Boolean(error)" @click="copyText(pieces.map((piece) => piece.text).join(' '))">
+        <Button :disabled="Boolean(error)" @click="copyText(pieces.map((piece) => piece.text).join(' '))">
           <CopyIcon aria-hidden="true" /> {{ t('common.copy') }}
         </Button>
       </div>
@@ -147,12 +166,17 @@ onMounted(() => {
 
     <section class="panel">
       <h3 class="panel-title">{{ t('startup.memory') }}</h3>
-      <div class="mt-4 grid grid-cols-2 gap-x-6">
+      <div class="mt-4 grid grid-cols-2 gap-x-6 gap-y-5">
         <div>
           <label for="start-ram" class="field-label">{{ t('create.ram') }}</label>
           <RamSelect id="start-ram" v-model="form.ramMb" />
         </div>
         <div>
+          <label for="start-cpu" class="field-label">{{ t('startup.cpu') }}</label>
+          <Select id="start-cpu" v-model="cpu" :options="cpuOptions" />
+          <p class="field-hint">{{ form.cpuCores ? t('startup.cpuHint') : t('startup.cpuAllHint') }}</p>
+        </div>
+        <div class="col-span-2">
           <label for="start-java" class="field-label">{{ t('startup.java') }}</label>
           <Select id="start-java" v-model="chosenJava" :options="javaOptions" />
           <p v-if="missingJava" class="field-error">

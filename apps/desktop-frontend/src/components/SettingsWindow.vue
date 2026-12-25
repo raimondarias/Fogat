@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ArchiveIcon, CoffeeIcon, DownloadIcon, FolderOpenIcon, InfoIcon, PaletteIcon, ServerStackIcon } from '@orbiont/assets';
+import { ArchiveIcon, CoffeeIcon, DownloadIcon, FolderIcon, FolderOpenIcon, InfoIcon, PaletteIcon, UsersIcon } from '@orbiont/assets';
+import { getVersion } from '@tauri-apps/api/app';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { open } from '@tauri-apps/plugin-dialog';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
@@ -18,8 +19,11 @@ import { applySettings } from '../applySettings';
 import { ORIGINAL_LOOK, type Look } from '../composables/appearance';
 import { guardUnsaved } from '../composables/feedback';
 import { run } from '../composables/servers';
-import { SETTINGS_SECTIONS, settingsSection } from '../composables/settingsWindow';
+import { SETTINGS_GROUPS, settingsSection } from '../composables/settingsWindow';
+import { system } from '../composables/shell';
 import { t, tBackend } from '../i18n';
+import { LANGUAGES } from '../languages';
+import AccountSettings from './AccountSettings.vue';
 import AppearanceSettings from './AppearanceSettings.vue';
 import ModalWindow from './ModalWindow.vue';
 import SaveBar from './SaveBar.vue';
@@ -30,15 +34,13 @@ import Button from '@fogat/ui/components/base/buttons/Button.vue';
 const icons = {
   appearance: PaletteIcon,
   backups: ArchiveIcon,
-  servers: ServerStackIcon,
+  servers: FolderIcon,
   java: CoffeeIcon,
+  account: UsersIcon,
   help: InfoIcon,
 };
 
-const languageOptions = [
-  { value: 'en', label: 'English' },
-  { value: 'es', label: 'Español' },
-];
+const version = ref('');
 const language = ref('en');
 const look = ref<Look>({ ...ORIGINAL_LOOK });
 const serversDir = ref('');
@@ -145,6 +147,7 @@ async function browseJava(major: number) {
 }
 
 onMounted(async () => {
+  getVersion().then((value) => (version.value = value), () => undefined);
   await Promise.all([loadSettings(), loadJavas()]);
   unlisten = await listen<{ message: string }>('java-install-progress', ({ payload }) => {
     javaProgress.value = payload.message;
@@ -156,28 +159,34 @@ onUnmounted(() => unlisten?.());
 <template>
   <ModalWindow :title="t('settings.title')" large @close="close">
     <div class="flex min-h-0 flex-1">
-      <nav class="w-52 shrink-0 border-0 border-r border-solid border-surface-5 bg-surface-2 p-3" :aria-label="t('settings.title')">
-        <button
-          v-for="section in SETTINGS_SECTIONS"
-          :key="section"
-          type="button"
-          class="nav-link"
-          :class="section === settingsSection ? 'nav-current' : ''"
-          :aria-current="section === settingsSection ? 'page' : undefined"
-          @click="settingsSection = section"
-        >
-          <component :is="icons[section]" class="size-5 shrink-0" aria-hidden="true" />
-          {{ t(`settings.section.${section}`) }}
-        </button>
-      </nav>
+      <div class="flex w-64 shrink-0 flex-col border-0 border-r border-solid border-surface-5 bg-surface-3 p-4">
+        <nav class="min-h-0 flex-1 overflow-y-auto" :aria-label="t('settings.title')">
+          <section v-for="group in SETTINGS_GROUPS" :key="group.title" class="mb-4" :aria-labelledby="group.title">
+            <h3 :id="group.title" class="m-0 truncate pb-1.5 text-sm font-extrabold uppercase leading-5 text-secondary">{{ t(group.title) }}</h3>
+            <button
+              v-for="section in group.sections"
+              :key="section"
+              type="button"
+              class="nav-link mb-1 !h-11"
+              :class="section === settingsSection ? 'nav-current' : ''"
+              :aria-current="section === settingsSection ? 'page' : undefined"
+              @click="settingsSection = section"
+            >
+              <component :is="icons[section]" class="size-icon shrink-0" aria-hidden="true" />
+              {{ t(`settings.section.${section}`) }}
+            </button>
+          </section>
+        </nav>
+        <p class="m-0 text-sm font-medium leading-5 text-secondary">Fogat {{ version }}<br />{{ system }}</p>
+      </div>
 
-      <div class="flex min-w-0 flex-1 flex-col overflow-y-auto p-6">
+      <div class="flex min-w-0 flex-1 flex-col overflow-y-auto bg-surface-2 p-6">
         <p v-if="loading" class="m-0 text-secondary" aria-live="polite">{{ t('common.loading') }}</p>
 
         <section v-else-if="settingsSection === 'appearance'" class="flex max-w-xl flex-col gap-7">
           <div>
             <label for="field-language" class="field-label">{{ t('settings.language') }}</label>
-            <Select id="field-language" v-model="language" :options="languageOptions" />
+            <Select id="field-language" v-model="language" :options="LANGUAGES" />
           </div>
           <AppearanceSettings v-model="look" />
         </section>
@@ -220,11 +229,10 @@ onUnmounted(() => unlisten?.());
                   <template v-else>{{ java.managed ? t('java.managed') : java.resolvedPath }}</template>
                 </p>
               </div>
-              <Button v-if="!java.resolvedPath" size="sm" :disabled="installingJava !== null" @click="installJavaNow(java.major)">
+              <Button v-if="!java.resolvedPath" :disabled="installingJava !== null" @click="installJavaNow(java.major)">
                 <DownloadIcon aria-hidden="true" /> {{ t('java.install') }}
               </Button>
               <Button
-                size="sm"
                 :disabled="installingJava !== null"
                 :aria-label="`${t('java.choose')}: Java ${java.major}`"
                 @click="browseJava(java.major)"
@@ -234,6 +242,8 @@ onUnmounted(() => unlisten?.());
             </li>
           </ul>
         </section>
+
+        <AccountSettings v-else-if="settingsSection === 'account'" />
 
         <section v-else class="flex flex-wrap items-center gap-4">
           <div class="min-w-64 flex-1">

@@ -170,7 +170,7 @@ async function save() {
   color: var(--color-text-default);
   font: inherit;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 510;
   cursor: pointer;
   transition:
     background-color 0.1s,

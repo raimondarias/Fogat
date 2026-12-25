@@ -44,7 +44,7 @@ function toggle(id: T) {
   color: var(--color-text-default);
   font: inherit;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 450;
   line-height: 1.25rem;
   cursor: pointer;
   transition:
@@ -69,7 +69,7 @@ function toggle(id: T) {
 }
 .pill-count {
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 590;
   font-variant-numeric: tabular-nums;
 }
 .is-error {

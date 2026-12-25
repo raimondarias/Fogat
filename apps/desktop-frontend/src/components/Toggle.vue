@@ -17,12 +17,12 @@ const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
   >
     <span
       class="relative h-6 w-10 shrink-0 rounded-full transition-colors group-focus-visible:ring-4 group-focus-visible:ring-brand-shadow"
-      :class="modelValue ? 'bg-brand' : 'bg-surface-5 group-hover:bg-[--color-text-tertiary]'"
+      :class="modelValue ? 'bg-brand' : 'bg-surface-4 shadow-[inset_0_0_0_1px_var(--surface-5)]'"
       aria-hidden="true"
     >
       <span
         class="absolute left-1 top-1 size-4 rounded-full transition-transform"
-        :class="modelValue ? 'translate-x-4 bg-[--color-accent-contrast]' : 'bg-contrast'"
+        :class="modelValue ? 'translate-x-4 bg-[--color-accent-contrast]' : 'bg-secondary group-hover:bg-contrast'"
       />
     </span>
   </button>

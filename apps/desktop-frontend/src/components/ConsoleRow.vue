@@ -60,7 +60,7 @@ function parts(text: string): { text: string; hit: boolean }[] {
   <div class="line" :class="[look.row, { 'is-marked': marked }]" :data-seq="entry.seq">
     <span class="time">{{ entry.time }}</span>
     <span class="mark">
-      <component :is="look.icon" v-if="look.icon" class="size-4" aria-hidden="true" />
+      <component :is="look.icon" v-if="look.icon" class="size-icon-sm" aria-hidden="true" />
       <span v-if="look.label" class="sr-only">{{ look.label }}:</span>
     </span>
     <div class="min-w-0 flex-1">
@@ -70,7 +70,7 @@ function parts(text: string): { text: string; hit: boolean }[] {
       </template>
       <template v-if="entry.details.length">
         <button type="button" class="details-button" :aria-expanded="showDetails" @click="opened = !showDetails">
-          <ChevronRightIcon class="size-3.5 transition-transform" :class="showDetails ? 'rotate-90' : ''" aria-hidden="true" />
+          <ChevronRightIcon class="size-icon-sm transition-transform" :class="showDetails ? 'rotate-90' : ''" aria-hidden="true" />
           {{ tn('console.details', entry.details.length) }}
         </button>
         <div v-if="showDetails" class="details">
@@ -114,7 +114,7 @@ function parts(text: string): { text: string; hit: boolean }[] {
 }
 .source {
   margin-right: 0.5rem;
-  font-weight: 600;
+  font-weight: 510;
 }
 .tone-0 {
   color: var(--color-blue);

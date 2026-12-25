@@ -24,13 +24,13 @@ import TaskCard from './TaskCard.vue';
     >
       <component
         :is="toast.kind === 'error' ? TriangleAlertIcon : CheckCircleIcon"
-        class="mt-0.5 size-5 shrink-0"
+        class="mt-0.5 size-icon-sm shrink-0"
         :class="toast.kind === 'error' ? 'text-red' : 'text-green'"
         aria-hidden="true"
       />
       <span class="min-w-0 flex-1 break-words">{{ toast.text }}</span>
       <button type="button" class="icon-button" :aria-label="t('common.close')" @click="dismissToast(toast.id)">
-        <XIcon class="size-4" aria-hidden="true" />
+        <XIcon class="size-icon-sm" aria-hidden="true" />
       </button>
     </div>
   </TransitionGroup>

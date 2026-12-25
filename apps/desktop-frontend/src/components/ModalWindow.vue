@@ -32,13 +32,13 @@ onMounted(async () => {
         :aria-labelledby="id"
         tabindex="-1"
         class="panel-window flex max-h-full w-full flex-col overflow-hidden rounded-3xl border border-solid border-surface-5 bg-surface-1 text-primary shadow-2xl focus:outline-none"
-        :class="large ? 'h-[40rem] max-w-4xl' : 'max-w-2xl'"
+        :class="large ? 'h-[44rem] max-w-5xl' : 'max-w-2xl'"
       >
-        <header class="flex items-center gap-3 border-0 border-b border-solid border-surface-5 bg-surface-2 py-4 pl-6 pr-4">
+        <header class="flex items-center gap-3 border-0 border-b border-solid border-surface-5 bg-surface-3 py-4 pl-6 pr-4">
           <slot name="icon" />
           <h2 :id="id" class="m-0 min-w-0 flex-1 break-words text-xl font-bold text-contrast">{{ title }}</h2>
           <button type="button" class="icon-button !size-9" :aria-label="t('common.close')" :title="t('common.close')" @click="emit('close')">
-            <XIcon class="size-5" aria-hidden="true" />
+            <XIcon class="size-icon-sm" aria-hidden="true" />
           </button>
         </header>
         <slot />

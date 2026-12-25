@@ -169,7 +169,7 @@ onMounted(load);
       <Input
         v-if="known.length > 5"
         v-model="filter"
-        type="search"
+        type="search" clearable :clear-label="t('common.clear')"
         :icon="SearchIcon"
         wrapper-class="w-64"
         :aria-label="t('players.search')"
@@ -189,7 +189,7 @@ onMounted(load);
           <span class="min-w-0 flex-1">
             <span class="flex flex-wrap items-center gap-2 font-semibold text-contrast">
               {{ player.name }}
-              <CrownIcon v-if="player.op" class="size-4 text-orange" :aria-label="t('players.isOp')" />
+              <CrownIcon v-if="player.op" class="size-icon-sm text-orange" :aria-label="t('players.isOp')" />
               <span v-if="player.banned" class="text-sm font-medium text-red">{{ t('players.isBanned') }}</span>
             </span>
             <span class="block text-sm text-secondary">
@@ -207,7 +207,7 @@ onMounted(load);
               }}
             </span>
           </span>
-          <ChevronDownIcon class="size-5 shrink-0 text-secondary transition-transform" :class="expanded === player.name ? 'rotate-180' : ''" aria-hidden="true" />
+          <ChevronDownIcon class="size-icon-sm shrink-0 text-secondary transition-transform" :class="expanded === player.name ? 'rotate-180' : ''" aria-hidden="true" />
         </button>
         <div v-if="expanded === player.name" class="player-actions">
           <div class="grid grid-cols-2 gap-x-8 gap-y-3">
@@ -231,7 +231,7 @@ onMounted(load);
 
   <h3 class="m-0 mb-3 mt-8 text-base font-bold text-contrast">{{ t('players.lists') }}</h3>
   <section>
-    <TabBar v-model="current" :tabs="tabs" :label="t('tabs.players')" compact />
+    <TabBar v-model="current" :tabs="tabs" :label="t('tabs.players')" />
     <div class="panel mt-3">
       <Switch
         v-if="current === 'whitelist'"
@@ -282,7 +282,7 @@ onMounted(load);
             :title="t('players.remove', { name: entry.name })"
             @click="remove(entry.name)"
           >
-            <XIcon class="size-4" aria-hidden="true" />
+            <XIcon class="size-icon-sm" aria-hidden="true" />
           </button>
         </li>
       </ul>
@@ -333,7 +333,7 @@ onMounted(load);
   border-radius: 0.5rem;
   background: var(--surface-5);
   color: var(--color-text-primary);
-  font-weight: 700;
+  font-weight: 590;
   text-transform: uppercase;
 }
 .avatar-online::after {

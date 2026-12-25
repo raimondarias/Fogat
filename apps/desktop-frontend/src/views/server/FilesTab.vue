@@ -264,10 +264,10 @@ onMounted(() => {
     <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
       <nav class="flex min-w-48 flex-1 flex-wrap items-center" :aria-label="t('files.path')">
         <button type="button" class="home-button" :aria-label="t('files.root')" :title="t('files.root')" @click="go({})">
-          <HomeIcon class="size-5" aria-hidden="true" />
+          <HomeIcon class="size-icon-sm" aria-hidden="true" />
         </button>
         <template v-for="(crumb, index) in crumbs" :key="crumb.path">
-          <ChevronRightIcon v-if="index" class="size-4 shrink-0 text-secondary" aria-hidden="true" />
+          <ChevronRightIcon v-if="index" class="size-icon-sm shrink-0 text-secondary" aria-hidden="true" />
           <span v-if="index === crumbs.length - 1" class="break-all px-2 font-semibold text-contrast" aria-current="page">
             {{ crumb.name }}
           </span>
@@ -276,15 +276,15 @@ onMounted(() => {
       </nav>
       <div v-if="opened" class="flex items-center gap-1">
         <button type="button" class="icon-button !size-9" :aria-label="t('files.find')" :title="t('files.find')" @click="editor?.openFind()">
-          <SearchIcon class="size-5" aria-hidden="true" />
+          <SearchIcon class="size-icon-sm" aria-hidden="true" />
         </button>
         <button type="button" class="icon-button !size-9" :aria-label="wide ? t('common.shrink') : t('common.expand')" :title="wide ? t('common.shrink') : t('common.expand')" @click="wide = !wide">
-          <component :is="wide ? ContractIcon : ExpandIcon" class="size-5" aria-hidden="true" />
+          <component :is="wide ? ContractIcon : ExpandIcon" class="size-icon-sm" aria-hidden="true" />
         </button>
         <Button class="ml-1" @click="closeFile">{{ t('common.close') }}</Button>
       </div>
       <div v-else-if="!filePath" class="flex items-center gap-2">
-        <Input v-model="query" type="search" :icon="SearchIcon" wrapper-class="w-56" :aria-label="t('files.search')" :placeholder="t('common.search')" />
+        <Input v-model="query" type="search" clearable :clear-label="t('common.clear')" :icon="SearchIcon" wrapper-class="w-56" :aria-label="t('files.search')" :placeholder="t('common.search')" />
         <MenuButton :label="t('files.new')" :items="newItems" :disabled="locked">
           <PlusIcon aria-hidden="true" /> {{ t('files.new') }} <ChevronDownIcon aria-hidden="true" />
         </MenuButton>
@@ -322,7 +322,7 @@ onMounted(() => {
             @click="sortBy(column.id)"
           >
             {{ column.label }}
-            <component :is="order.down ? ChevronDownIcon : ChevronUpIcon" v-if="order.by === column.id" class="size-4" aria-hidden="true" />
+            <component :is="order.down ? ChevronDownIcon : ChevronUpIcon" v-if="order.by === column.id" class="size-icon-sm" aria-hidden="true" />
           </button>
           <span class="w-8" />
         </div>
@@ -347,7 +347,7 @@ onMounted(() => {
               @click.stop
             />
             <button type="button" class="file-open" @click.stop="openEntry(entry)">
-              <component :is="iconOf(entry)" class="size-5 shrink-0" :class="entry.isDir ? 'text-orange' : 'text-secondary'" aria-hidden="true" />
+              <component :is="iconOf(entry)" class="size-icon-sm shrink-0" :class="entry.isDir ? 'text-orange' : 'text-secondary'" aria-hidden="true" />
               <span class="min-w-0 truncate">{{ entry.name }}</span>
             </button>
             <span class="w-24 shrink-0 text-sm text-secondary">{{ entry.isDir ? '—' : formatSize(entry.sizeBytes) }}</span>
@@ -356,7 +356,7 @@ onMounted(() => {
             </span>
             <span @click.stop>
               <MenuButton quiet :label="t('files.actions', { name: entry.name })" :items="entryItems(entry)">
-                <MoreHorizontalIcon class="size-5" aria-hidden="true" />
+                <MoreHorizontalIcon class="size-icon-sm" aria-hidden="true" />
               </MenuButton>
             </span>
           </li>
@@ -423,7 +423,7 @@ onMounted(() => {
   background: transparent;
   padding: 0;
   font: inherit;
-  font-weight: 600;
+  font-weight: 510;
   text-align: left;
   cursor: pointer;
 }
@@ -443,7 +443,7 @@ onMounted(() => {
   padding: 0;
   color: var(--color-text-primary);
   font: inherit;
-  font-weight: 500;
+  font-weight: 450;
   text-align: left;
   cursor: pointer;
 }
@@ -467,7 +467,7 @@ onMounted(() => {
   padding: 0.25rem 0.5rem;
   color: var(--color-text-tertiary);
   font: inherit;
-  font-weight: 600;
+  font-weight: 510;
   word-break: break-all;
   cursor: pointer;
 }

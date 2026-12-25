@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { categoryIcons, DownloadIcon, HeartIcon, ListFilterIcon, SearchIcon } from '@orbiont/assets';
+import { categoryIcons, CheckIcon, ClockIcon, DownloadIcon, HeartIcon, ListFilterIcon, PlusIcon, SearchIcon } from '@orbiont/assets';
 import { computed, onMounted, ref, watch } from 'vue';
 
 import * as api from '../api';
@@ -72,6 +72,14 @@ const loaders = computed(() => {
 });
 const plugins = computed(() => props.serverKind === 'Paper' || props.serverKind === 'Purpur');
 const categories = computed(() => CATEGORIES[props.kind === 'modpack' ? 'modpack' : 'mod']);
+/** What a project says it is, as short labels: what it does first, then its loaders. */
+function tagsOf(project: ProjectSummary): string[] {
+  const known: readonly string[] = [...CATEGORIES.mod, ...CATEGORIES.modpack];
+  const does = [...new Set(project.categories)].filter((name) => known.includes(name));
+  const runs = project.categories.filter((name) => name in LOADER_NAMES);
+  return [...does.map((name) => t(`category.${name}` as TextKey)), ...runs.map((name) => LOADER_NAMES[name] ?? name)];
+}
+const TAGS_SHOWN = 4;
 const sides = ['serverOnly', 'both'] as const;
 
 const toggle = (list: string[], value: string) =>
@@ -130,6 +138,8 @@ onMounted(async () => {
     <Input
       v-model="filters.query"
       type="search"
+      size="large"
+      clearable :clear-label="t('common.clear')"
       :icon="SearchIcon"
       wrapper-class="min-w-56 flex-1"
       :aria-label="searchLabel ?? t('content.search')"
@@ -137,21 +147,16 @@ onMounted(async () => {
     />
     <slot name="actions" />
   </div>
-  <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-    <label class="flex items-center gap-2 text-secondary">
-      {{ t('browse.sortBy') }}
-      <Select v-model="filters.sort" class="w-44" :options="sortOptions" :aria-label="t('browse.sortBy')" />
-    </label>
-    <label class="flex items-center gap-2 text-secondary">
-      {{ t('browse.show') }}
-      <Select
-        class="w-24"
-        :model-value="String(pageSize)"
-        :options="sizeOptions"
-        :aria-label="t('browse.show')"
-        @update:model-value="pageSize = Number($event)"
-      />
-    </label>
+  <div class="mt-3 flex flex-wrap items-center gap-2">
+    <Select v-model="filters.sort" class="w-60" :options="sortOptions" :prefix="t('browse.sortBy')" :aria-label="t('browse.sortBy')" />
+    <Select
+      class="w-32"
+      :model-value="String(pageSize)"
+      :options="sizeOptions"
+      :prefix="t('browse.show')"
+      :aria-label="t('browse.show')"
+      @update:model-value="pageSize = Number($event)"
+    />
     <Button class="lg:!hidden" :aria-expanded="showFilters" @click="showFilters = !showFilters">
       <ListFilterIcon aria-hidden="true" />
       {{ active ? t('browse.filtersActive', { count: active }) : t('browse.filters') }}
@@ -220,42 +225,48 @@ onMounted(async () => {
         <template #actions><Button @click="search">{{ t('common.retry') }}</Button></template>
       </Notice>
       <ul v-else class="m-0 flex list-none flex-col gap-3 p-0 transition-opacity" :class="searching ? 'opacity-60' : ''" :aria-busy="searching">
-        <li v-for="project in results" :key="project.projectId" class="panel flex items-start gap-4 !p-4">
-          <ProjectIcon :url="project.iconUrl" class="size-16" />
-          <div class="min-w-0 flex-1">
-            <h3 class="m-0 break-words text-base font-bold leading-snug text-contrast">
+        <li v-for="project in results" :key="project.projectId" class="panel project !p-4">
+          <ProjectIcon :url="project.iconUrl" class="project-icon size-20" />
+          <div class="project-text min-w-0">
+            <h3 class="m-0 break-words text-lg font-bold leading-snug text-contrast">
               {{ project.title }}
-              <span v-if="project.author" class="text-sm font-medium text-secondary">{{ t('browse.by', { author: project.author }) }}</span>
+              <span v-if="project.author" class="text-base font-medium text-secondary">{{ t('browse.by', { author: project.author }) }}</span>
             </h3>
-            <p class="m-0 mt-0.5 line-clamp-2 text-sm leading-snug">{{ project.description }}</p>
-            <p class="m-0 mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-secondary">
-              <span class="inline-flex items-center gap-1" :title="t('content.downloads', { count: formatNumber(project.downloads) })">
-                <DownloadIcon class="size-4" aria-hidden="true" />
-                <span class="sr-only">{{ t('browse.sort.downloads') }}</span>{{ formatNumber(project.downloads) }}
-              </span>
-              <span class="inline-flex items-center gap-1">
-                <HeartIcon class="size-4" aria-hidden="true" />
-                <span class="sr-only">{{ t('browse.sort.follows') }}</span>{{ formatNumber(project.follows) }}
-              </span>
-              <span v-if="project.updated">{{ t('browse.updated', { date: formatDate(project.updated) }) }}</span>
-            </p>
+            <p class="m-0 mt-1 line-clamp-2 leading-snug">{{ project.description }}</p>
           </div>
-          <div class="flex shrink-0 flex-col items-end gap-1.5">
-            <Button
-              :type="installed?.includes(project.projectId) ? 'base' : 'colored'"
-              :loading="working === project.projectId"
-              :disabled="Boolean(working)"
-              aria-haspopup="dialog"
-              :aria-label="`${actionLabel ?? t('content.install')}: ${project.title}`"
-              @click="chosen = project"
-            >
-              <DownloadIcon aria-hidden="true" />
-              {{ working === project.projectId ? t('content.preparing') : (actionLabel ?? t('content.install')) }}
-            </Button>
-            <span v-if="installed?.includes(project.projectId)" class="text-sm font-semibold text-green">
-              {{ t('content.isInstalled') }}
+          <Button
+            class="project-action justify-self-end"
+            type="outlined"
+            :color="installed?.includes(project.projectId) ? undefined : 'brand'"
+            :loading="working === project.projectId"
+            :disabled="Boolean(working)"
+            aria-haspopup="dialog"
+            :aria-label="`${actionLabel ?? t('content.install')}: ${project.title}`"
+            @click="chosen = project"
+          >
+            <CheckIcon v-if="installed?.includes(project.projectId)" aria-hidden="true" />
+            <PlusIcon v-else aria-hidden="true" />
+            {{ working === project.projectId ? t('content.preparing') : installed?.includes(project.projectId) ? t('content.isInstalled') : (actionLabel ?? t('content.install')) }}
+          </Button>
+          <ul v-if="tagsOf(project).length" class="project-tags m-0 flex list-none flex-wrap gap-1 p-0">
+            <li v-for="tag in tagsOf(project).slice(0, TAGS_SHOWN)" :key="tag" class="tag">{{ tag }}</li>
+            <li v-if="tagsOf(project).length > TAGS_SHOWN" class="tag" :title="tagsOf(project).slice(TAGS_SHOWN).join(', ')">
+              +{{ tagsOf(project).length - TAGS_SHOWN }}
+            </li>
+          </ul>
+          <p class="project-stats m-0 flex items-center gap-3 self-end justify-self-end font-medium">
+            <span class="inline-flex items-center gap-1.5" :title="t('content.downloads', { count: formatNumber(project.downloads) })">
+              <DownloadIcon class="size-icon-sm" aria-hidden="true" />
+              <span class="sr-only">{{ t('browse.sort.downloads') }}</span>{{ formatNumber(project.downloads) }}
             </span>
-          </div>
+            <span class="inline-flex items-center gap-1.5">
+              <HeartIcon class="size-icon-sm" aria-hidden="true" />
+              <span class="sr-only">{{ t('browse.sort.follows') }}</span>{{ formatNumber(project.follows) }}
+            </span>
+          </p>
+          <p v-if="project.updated" class="project-date m-0 flex items-center gap-1.5 justify-self-end text-sm text-secondary">
+            <ClockIcon class="size-icon-sm" aria-hidden="true" />{{ t('browse.updated', { date: formatDate(project.updated) }) }}
+          </p>
         </li>
       </ul>
       <PageButtons v-if="!error" v-model="page" :count="pages" :label="t('browse.pagesBottom')" class="mt-5 justify-center" />
@@ -275,3 +286,47 @@ onMounted(async () => {
     @choose="choose"
   />
 </template>
+
+<style scoped>
+/* Orbiont's list card: what it is on the left, what to do and its numbers on the right. */
+.project {
+  display: grid;
+  grid-template:
+    'icon text action' auto
+    'icon text stats' 1fr
+    'tags tags date' auto / auto minmax(0, 1fr) auto;
+  gap: 0.5rem 1rem;
+}
+.project-icon {
+  grid-area: icon;
+}
+.project-text {
+  grid-area: text;
+}
+.project-action {
+  grid-area: action;
+}
+/* On a light page the chosen color alone is too pale to read. */
+:global(:root[data-theme='light'] .project-action) {
+  color: color-mix(in srgb, var(--button-color, var(--color-text-primary)) 50%, #000000);
+}
+.project-stats {
+  grid-area: stats;
+}
+.project-date {
+  grid-area: date;
+}
+.project-tags {
+  grid-area: tags;
+  align-self: center;
+}
+.tag {
+  border: 1px solid var(--surface-5);
+  border-radius: 999px;
+  background: var(--surface-4);
+  padding: 0.25rem 0.5rem;
+  color: var(--color-text-tertiary);
+  font-size: 0.8125rem;
+  line-height: 1;
+}
+</style>

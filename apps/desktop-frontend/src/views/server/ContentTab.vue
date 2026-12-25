@@ -176,7 +176,7 @@ onMounted(loadInstalled);
 
   <template v-else>
     <StopFirst v-if="state?.running" :server-id="serverId" :text="t('content.stopFirst')" class="mb-5" />
-    <TabBar v-model="section" :tabs="sections" :label="t('content.label')" compact class="mb-4 self-start" />
+    <TabBar v-model="section" :tabs="sections" :label="t('content.label')" class="mb-4 self-start" />
 
     <!-- Installed -->
     <template v-if="section === 'installed'">
@@ -194,7 +194,7 @@ onMounted(loadInstalled);
       <div v-if="!loading && installed.length" class="flex flex-wrap items-center gap-2">
         <Input
           v-model="filter"
-          type="search"
+          type="search" clearable :clear-label="t('common.clear')"
           :icon="SearchIcon"
           wrapper-class="min-w-48 flex-1"
           :aria-label="t('content.filter')"
@@ -232,7 +232,6 @@ onMounted(loadInstalled);
           </span>
           <Button
             v-if="updates[item.fileName]"
-            size="sm"
             :disabled="locked"
             @click="update(item)"
           >
@@ -246,7 +245,7 @@ onMounted(loadInstalled);
             :title="t('content.remove')"
             @click="remove(item)"
           >
-            <TrashIcon class="size-4" aria-hidden="true" />
+            <TrashIcon class="size-icon-sm" aria-hidden="true" />
           </button>
         </li>
       </ul>

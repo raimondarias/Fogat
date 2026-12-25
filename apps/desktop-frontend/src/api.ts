@@ -244,6 +244,7 @@ export function listVersions(kind: string): Promise<string[]> {
 export interface MemoryInfo {
   totalMb: number;
   suggestedMb: number;
+  cpuCores: number;
 }
 
 export function memoryInfo(): Promise<MemoryInfo | null> {
@@ -380,6 +381,8 @@ export interface Startup {
   preset: StartupPreset;
   /** Takes all the memory when starting instead of growing little by little. */
   reserveRam: boolean;
+  /** Processor cores it works with; `null` for all of them. */
+  cpuCores: number | null;
   javaArgs: string;
   serverArgs: string;
   /** Chosen by the person; otherwise the one its version needs. */
@@ -705,4 +708,78 @@ export function errorMessage(error: unknown): string {
   if (typeof error === 'string' && error.trim()) return tBackend(error);
   if (error instanceof Error && error.message) return tBackend(error.message);
   return String(error);
+}
+
+export interface PublicRegion {
+  id: string;
+  city: string;
+  host: string;
+  port: number;
+}
+
+/** The addresses of this PC, or of its account, under xero.lol. */
+export interface PublicOverview {
+  names: { name: string; region: string }[];
+  regions: PublicRegion[];
+  limit: number;
+  account: PublicAccount | null;
+  /** This PC in `account.devices`. */
+  device: string;
+}
+
+export interface PublicAccount {
+  username: string;
+  devices: { id: string; label: string; added: number }[];
+  /** Recovery codes not used yet. */
+  codes: number;
+  /** Other devices asking to come in. */
+  waiting: { id: string; label: string; number: string }[];
+}
+
+export interface PublicStatus {
+  name: string | null;
+  online: boolean;
+  bedrock: boolean;
+  error: string | null;
+  /** Names that other servers of this PC have. */
+  used: string[];
+}
+
+export type AccountRequest =
+  | { kind: 'register' | 'login' | 'ask'; username: string; password: string }
+  | { kind: 'recover'; username: string; password: string; code: string }
+  | { kind: 'password'; password: string; newPassword: string }
+  | { kind: 'codes' | 'delete'; password: string }
+  | { kind: 'decide'; id: string; approve: boolean }
+  | { kind: 'unlink'; device: string };
+
+export interface AccountReply {
+  codes: string[];
+  number: string | null;
+  overview: PublicOverview;
+}
+
+export function publicStatus(serverId: number): Promise<PublicStatus> {
+  return invoke('public_status', { serverId });
+}
+
+export function publicOverview(): Promise<PublicOverview> {
+  return invoke('public_overview');
+}
+
+/** Milliseconds to each place, the nearest first. */
+export function publicMeasure(regions: PublicRegion[]): Promise<[string, number][]> {
+  return invoke('public_measure', { regions });
+}
+
+export function publicClaim(serverId: number, name: string, region: string): Promise<string> {
+  return invoke('public_claim', { serverId, name, region });
+}
+
+export function publicRelease(serverId: number): Promise<void> {
+  return invoke('public_release', { serverId });
+}
+
+export function publicAccount(request: AccountRequest): Promise<AccountReply> {
+  return invoke('public_account', { request });
 }

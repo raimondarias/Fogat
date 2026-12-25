@@ -126,7 +126,7 @@ async function onAcceptEula() {
           :title="t('detail.openFolder')"
           @click="run(() => openServerFolder(id))"
         >
-          <FolderOpenIcon class="size-5" aria-hidden="true" />
+          <FolderOpenIcon class="size-icon-sm" aria-hidden="true" />
         </button>
         <template v-if="state.running">
           <Button v-if="slowStop || status === 'stopping'" type="colored" color="red" @click="onForceStop">

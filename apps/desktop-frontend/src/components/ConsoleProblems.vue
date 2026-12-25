@@ -61,7 +61,7 @@ function text(problem: Problem): string {
     >
       <component
         :is="problem.level === 'error' ? CircleAlertIcon : TriangleAlertIcon"
-        class="mt-0.5 size-5 shrink-0"
+        class="mt-0.5 size-icon-sm shrink-0"
         :class="problem.level === 'error' ? 'text-red' : 'text-orange'"
         aria-hidden="true"
       />
@@ -73,8 +73,8 @@ function text(problem: Problem): string {
         <p class="m-0 mt-0.5 leading-relaxed">{{ text(problem) }}</p>
       </div>
       <div class="flex shrink-0 items-center gap-1">
-        <Button type="quiet" size="sm" @click="$emit('show', problem)">{{ t('problem.show') }}</Button>
-        <Button v-if="FIX[problem.id]" size="sm" @click="goTo(FIX[problem.id]!.to)">
+        <Button type="quiet" @click="$emit('show', problem)">{{ t('problem.show') }}</Button>
+        <Button v-if="FIX[problem.id]" @click="goTo(FIX[problem.id]!.to)">
           {{ t(FIX[problem.id]!.label) }}
         </Button>
         <button
@@ -84,7 +84,7 @@ function text(problem: Problem): string {
           :title="t('problem.dismiss')"
           @click="$emit('dismiss', problem)"
         >
-          <XIcon class="size-4" aria-hidden="true" />
+          <XIcon class="size-icon-sm" aria-hidden="true" />
         </button>
       </div>
     </article>

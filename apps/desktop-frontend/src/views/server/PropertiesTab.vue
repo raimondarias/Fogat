@@ -236,7 +236,7 @@ onMounted(async () => {
 
   <Input
     v-model="query"
-    type="search"
+    type="search" clearable :clear-label="t('common.clear')"
     :icon="SearchIcon"
     wrapper-class="w-full"
     :aria-label="t('props.search')"

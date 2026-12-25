@@ -172,7 +172,7 @@ onMounted(async () => {
 
   <template v-else-if="step === 'modpack'">
     <button type="button" class="link-button inline-flex items-center gap-1.5 self-start" @click="go('kind')">
-      <ArrowLeftIcon class="size-4" aria-hidden="true" /> {{ t('create.changeKind') }}
+      <ArrowLeftIcon class="size-icon-sm" aria-hidden="true" /> {{ t('create.changeKind') }}
     </button>
     <h1 ref="heading" tabindex="-1" class="page-title mb-1 mt-3">{{ t('create.modpackTitle') }}</h1>
     <p class="m-0 mb-5 text-secondary">{{ t('create.modpackPick') }}</p>
@@ -181,7 +181,7 @@ onMounted(async () => {
 
   <template v-else>
     <button type="button" class="link-button inline-flex items-center gap-1.5 self-start" @click="go(pack ? 'modpack' : 'kind')">
-      <ArrowLeftIcon class="size-4" aria-hidden="true" /> {{ pack ? t('create.changePack') : t('create.changeKind') }}
+      <ArrowLeftIcon class="size-icon-sm" aria-hidden="true" /> {{ pack ? t('create.changePack') : t('create.changeKind') }}
     </button>
     <div class="banner mt-3 h-28 shrink-0 rounded-2xl">
       <PixelBanner :scene="pack ? 'modpack' : kind" class="absolute inset-0" />

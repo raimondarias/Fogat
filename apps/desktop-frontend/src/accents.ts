@@ -57,7 +57,7 @@ export function paletteOf(accent: string, light: boolean): Palette {
   const known = ACCENTS[accent as Accent] as { brand: string; spark: string } | undefined;
   let { brand, spark } = known ?? ACCENTS[DEFAULT_ACCENT];
   if (!known && /^#[0-9a-f]{6}$/i.test(accent)) {
-    const [background, towards, enough] = light ? [WHITE, '#000000', 1.8] : ['#191c21', WHITE, 3];
+    const [background, towards, enough] = light ? [WHITE, '#000000', 1.8] : ['#27292e', WHITE, 3];
     brand = accent.toLowerCase();
     for (let step = 1; step <= 10 && contrast(brand, background) < enough; step++) {
       brand = mix(accent, towards, step / 10);

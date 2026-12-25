@@ -1,220 +1,277 @@
-/* Copied from Orbiont (packages/assets/styles/ace.css) with Fogat's class and colour names. */
+/* Selectors from Orbiont's ace.css; the colours are the ones of Visual Studio
+   Code's editor (Monaco): "Dark+" and "Light+". */
+:root {
+	--code-bg: #1e1e1e;
+	--code-active: #2a2a2a;
+	--code-guide: #404040;
+	--code-guide-on: #707070;
+	--code-text: #d4d4d4;
+	--code-line: #858585;
+	--code-line-on: #c6c6c6;
+	--code-select: #264f78;
+	--code-match: #613214;
+	--code-comment: #6a9955;
+	--code-string: #ce9178;
+	--code-regexp: #d16969;
+	--code-escape: #d7ba7d;
+	--code-number: #b5cea8;
+	--code-constant: #569cd6;
+	--code-control: #c586c0;
+	--code-type: #569cd6;
+	--code-function: #dcdcaa;
+	--code-class: #4ec9b0;
+	--code-name: #9cdcfe;
+	--code-tag: #569cd6;
+	--code-attribute: #9cdcfe;
+	--code-bracket: #ffd700;
+	--code-error: #f48771;
+	--code-warn: #cca700;
+}
+:root[data-black] {
+	--code-bg: #000000;
+	--code-active: #141414;
+}
+:root[data-theme='light'] {
+	--code-bg: #ffffff;
+	--code-active: #f3f3f3;
+	--code-guide: #d3d3d3;
+	--code-guide-on: #939393;
+	--code-text: #000000;
+	--code-line: #4f6f80;
+	--code-line-on: #0b216f;
+	--code-select: #add6ff;
+	--code-match: #f8c9ab;
+	--code-comment: #008000;
+	--code-string: #a31515;
+	--code-regexp: #811f3f;
+	--code-escape: #c50000;
+	--code-number: #077a4d;
+	--code-constant: #0000ff;
+	--code-control: #af00db;
+	--code-type: #0000ff;
+	--code-function: #795e26;
+	--code-class: #1f7189;
+	--code-name: #0451a5;
+	--code-tag: #800000;
+	--code-attribute: #c50000;
+	--code-bracket: #0431fa;
+	--code-error: #c50000;
+	--code-warn: #7a5b00;
+}
+
+.ace-fogat.ace_editor {
+	background: var(--code-bg);
+	color: var(--code-text);
+	line-height: 1.5;
+	font-variant-ligatures: none;
+}
+
 .ace-fogat .ace_gutter {
-	background: var(--surface-2);
-	color: var(--color-text-tertiary);
+	background: var(--code-bg);
+	color: var(--code-line);
+}
+
+.ace-fogat .ace_gutter-cell {
+	padding-right: 0.75rem;
+}
+
+.ace-fogat .ace_gutter-active-line {
+	background: transparent;
+	color: var(--code-line-on);
 }
 
 .ace-fogat .ace_print-margin {
 	width: 1px;
-	background: var(--surface-5);
-}
-
-.ace-fogat {
-	background-color: var(--surface-2);
-	color: var(--color-text-default);
+	background: var(--code-guide);
 }
 
 .ace-fogat .ace_cursor {
-	color: var(--color-brand);
+	color: var(--code-text);
 }
 
 .ace-fogat .ace_marker-layer .ace_selection {
-	background: var(--color-brand-highlight);
-}
-
-.ace-fogat.ace_multiselect .ace_selection.ace_start {
-	box-shadow: 0 0 3px 0 var(--surface-3);
+	border-radius: 3px;
+	background: var(--code-select);
 }
 
 .ace-fogat .ace_marker-layer .ace_step {
-	background: var(--color-highlight-orange);
-}
-
-.ace-fogat .ace_marker-layer .ace_bracket {
-	margin: -1px 0 0 -1px;
-	border: 1px solid var(--color-brand);
+	background: var(--code-match);
 }
 
 .ace-fogat .ace_marker-layer .ace_active-line {
-	background: var(--surface-3);
+	background: var(--code-active);
 }
 
-.ace-fogat .ace_gutter-active-line {
-	background-color: var(--surface-4);
+.ace-fogat .ace_marker-layer .ace_bracket {
+	margin: 0;
+	border: 1px solid var(--code-line);
+	border-radius: 2px;
 }
 
 .ace-fogat .ace_marker-layer .ace_selected-word {
-	border: 1px solid var(--color-brand-highlight);
+	border: 0;
+	border-radius: 3px;
+	background: color-mix(in srgb, var(--code-select) 60%, transparent);
 }
 
 .ace-fogat .ace_invisible {
-	color: var(--color-text-tertiary);
-	opacity: 0.5;
+	color: var(--code-guide);
 }
 
 .ace-fogat .ace_fold {
-	background-color: var(--color-blue);
-	border-color: var(--color-text-default);
+	border-color: var(--code-line);
+	background-color: var(--code-select);
 }
 
-/* Comments */
+.ace-fogat .ace_indent-guide {
+	box-shadow: inset -1px 0 var(--code-guide);
+	background: none;
+}
+
+.ace-fogat .ace_indent-guide-active {
+	box-shadow: inset -1px 0 var(--code-guide-on);
+	background: none;
+}
+
+/* Comments and texts */
 .ace-fogat .ace_comment {
-	color: var(--color-gray);
-	font-style: italic;
+	color: var(--code-comment);
 }
 
-/* Strings */
 .ace-fogat .ace_string {
-	color: var(--color-green);
+	color: var(--code-string);
 }
 
 .ace-fogat .ace_string.ace_regexp {
-	color: var(--color-orange);
+	color: var(--code-regexp);
 }
 
-/* Constants */
+/* Values */
+.ace-fogat .ace_constant {
+	color: var(--code-constant);
+}
+
 .ace-fogat .ace_constant.ace_numeric {
-	color: var(--color-purple);
+	color: var(--code-number);
 }
 
-.ace-fogat .ace_constant.ace_language {
-	color: var(--color-orange);
+.ace-fogat .ace_constant.ace_character,
+.ace-fogat .ace_constant.ace_escape {
+	color: var(--code-escape);
 }
 
-.ace-fogat .ace_constant.ace_character {
-	color: var(--color-orange);
-}
-
-.ace-fogat .ace_constant.ace_other {
-	color: var(--color-purple);
-}
-
-/* Keywords */
-.ace-fogat .ace_keyword {
-	color: var(--color-red);
-}
-
-.ace-fogat .ace_keyword.ace_operator {
-	color: var(--color-text-default);
-}
-
-/* Storage */
-.ace-fogat .ace_storage {
-	color: var(--color-red);
-}
-
-.ace-fogat .ace_storage.ace_type {
-	color: var(--color-blue);
-}
-
-/* Entity names */
-.ace-fogat .ace_entity.ace_name.ace_function {
-	color: var(--color-blue);
-}
-
-.ace-fogat .ace_entity.ace_name.ace_class {
-	color: var(--color-purple);
-}
-
-.ace-fogat .ace_entity.ace_name.ace_tag {
-	color: var(--color-red);
-}
-
-.ace-fogat .ace_entity.ace_other.ace_attribute-name {
-	color: var(--color-orange);
-}
-
-/* Variables */
-.ace-fogat .ace_variable {
-	color: var(--color-text-default);
-}
-
-.ace-fogat .ace_variable.ace_parameter {
-	color: var(--color-text-default);
-	font-style: italic;
-}
-
-.ace-fogat .ace_variable.ace_language {
-	color: var(--color-orange);
-}
-
-/* Support */
-.ace-fogat .ace_support.ace_function {
-	color: var(--color-blue);
-}
-
-.ace-fogat .ace_support.ace_class {
-	color: var(--color-purple);
-}
-
-.ace-fogat .ace_support.ace_type {
-	color: var(--color-blue);
+.ace-fogat .ace_support.ace_date {
+	color: var(--code-number);
 }
 
 .ace-fogat .ace_support.ace_constant {
-	color: var(--color-purple);
+	color: var(--code-string);
 }
 
-/* Invalid */
-.ace-fogat .ace_invalid {
-	color: var(--color-text-primary);
-	background-color: var(--color-highlight-red);
+/* Words of the language */
+.ace-fogat .ace_keyword {
+	color: var(--code-control);
 }
 
-.ace-fogat .ace_invalid.ace_deprecated {
-	color: var(--color-text-primary);
-	background-color: var(--color-highlight-orange);
+.ace-fogat .ace_keyword.ace_operator {
+	color: var(--code-text);
 }
 
-/* Punctuation */
-.ace-fogat .ace_punctuation {
-	color: var(--color-text-tertiary);
+.ace-fogat .ace_storage,
+.ace-fogat .ace_keyword.ace_other.ace_unit {
+	color: var(--code-type);
 }
 
-/* Meta */
+/* Names */
+.ace-fogat .ace_variable,
+.ace-fogat .ace_identifier,
+.ace-fogat .ace_keyword.ace_other.ace_definition {
+	color: var(--code-name);
+}
+
+.ace-fogat .ace_variable.ace_language {
+	color: var(--code-type);
+}
+
+.ace-fogat .ace_variable.ace_keygroup,
+.ace-fogat .ace_constant.ace_section {
+	color: var(--code-class);
+}
+
+.ace-fogat .ace_entity.ace_name.ace_function,
+.ace-fogat .ace_support.ace_function {
+	color: var(--code-function);
+}
+
+.ace-fogat .ace_entity.ace_name.ace_class,
+.ace-fogat .ace_support.ace_class,
+.ace-fogat .ace_support.ace_type {
+	color: var(--code-class);
+}
+
+.ace-fogat .ace_entity.ace_name.ace_tag,
 .ace-fogat .ace_meta.ace_tag {
-	color: var(--color-text-default);
+	color: var(--code-tag);
 }
 
-/* Markup */
-.ace-fogat .ace_markup.ace_heading {
-	color: var(--color-red);
-	font-weight: bold;
+.ace-fogat .ace_entity.ace_other.ace_attribute-name {
+	color: var(--code-attribute);
 }
 
-.ace-fogat .ace_markup.ace_list {
-	color: var(--color-orange);
+/* Signs */
+.ace-fogat .ace_punctuation {
+	color: var(--code-text);
 }
 
+.ace-fogat .ace_paren {
+	color: var(--code-bracket);
+}
+
+/* Markdown */
+.ace-fogat .ace_heading {
+	color: var(--code-type);
+	font-weight: 600;
+}
+
+.ace-fogat .ace_markup.ace_list,
+.ace-fogat .ace_list.ace_markup {
+	color: var(--code-control);
+}
+
+.ace-fogat .ace_strong,
 .ace-fogat .ace_markup.ace_bold {
-	font-weight: bold;
+	font-weight: 600;
 }
 
+.ace-fogat .ace_emphasis,
 .ace-fogat .ace_markup.ace_italic {
 	font-style: italic;
 }
 
-.ace-fogat .ace_markup.ace_underline {
+.ace-fogat .ace_underline {
 	text-decoration: underline;
 }
 
-/* Indent guide */
-.ace-fogat .ace_indent-guide {
-	background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAACCAYAAACZgbYnAAAAEklEQVQImWNgYGBgYHB3d/8PAAOIAdULw8qMAAAAAElFTkSuQmCC)
-		right repeat-y;
-	opacity: 0.2;
+/* Wrong code */
+.ace-fogat .ace_invalid {
+	background: transparent;
+	color: var(--code-error);
 }
 
-.ace-fogat .ace_indent-guide-active {
-	background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAACCAYAAACZgbYnAAAAEklEQVQImWNgYGBgYHB3d/8PAAOIAdULw8qMAAAAAElFTkSuQmCC)
-		right repeat-y;
-	opacity: 0.4;
-}
-
-/* Fogat: levels in log files. */
+/* Levels in log files */
 .ace-fogat .ace_log-error {
-	color: var(--color-red);
+	color: var(--code-error);
 }
+
 .ace-fogat .ace_log-warn {
-	color: var(--color-orange);
+	color: var(--code-warn);
+}
+
+/* YAML: a value without quotes is still a text, and Ace leaves it unmarked. */
+.ace-lang-yaml .ace_text-layer {
+	color: var(--code-string);
+}
+.ace-lang-yaml .ace_meta.ace_tag + .ace_keyword,
+.ace-lang-yaml .ace_list.ace_markup {
+	color: var(--code-text);
 }

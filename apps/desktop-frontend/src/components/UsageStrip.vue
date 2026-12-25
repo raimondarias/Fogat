@@ -95,7 +95,7 @@ const charts = computed(() => {
   <section class="grid grid-cols-[1.45fr_1.75fr_1fr_0.85fr] gap-2.5" :aria-label="t('usage.label')">
     <div v-for="chart in charts" :key="chart.id" class="tile" :title="chart.hint">
       <div class="shrink-0">
-        <p class="name"><component :is="chart.icon" class="size-4" aria-hidden="true" /> {{ chart.label }}</p>
+        <p class="name"><component :is="chart.icon" class="size-icon-sm" aria-hidden="true" /> {{ chart.label }}</p>
         <p class="value">
           <template v-if="chart.value">
             {{ chart.value }} <span v-if="chart.detail" class="detail">{{ chart.detail }}</span>
@@ -114,13 +114,13 @@ const charts = computed(() => {
     </div>
     <div class="tile">
       <div class="min-w-0">
-        <p class="name"><ClockIcon class="size-4" aria-hidden="true" /> {{ t('usage.uptime') }}</p>
+        <p class="name"><ClockIcon class="size-icon-sm" aria-hidden="true" /> {{ t('usage.uptime') }}</p>
         <p class="value truncate">{{ state?.startedAt ? formatUptime(now - state.startedAt) : '' }}</p>
       </div>
     </div>
     <div class="tile">
       <div class="min-w-0">
-        <p class="name"><UsersIcon class="size-4" aria-hidden="true" /> {{ t('tabs.players') }}</p>
+        <p class="name"><UsersIcon class="size-icon-sm" aria-hidden="true" /> {{ t('tabs.players') }}</p>
         <p class="value">
           {{ state?.players.length ?? 0 }}
           <span v-if="state?.maxPlayers" class="detail">{{ t('usage.of', { total: state.maxPlayers }) }}</span>
@@ -154,13 +154,13 @@ const charts = computed(() => {
   margin: 0;
   color: var(--color-text-primary);
   font-size: 1.125rem;
-  font-weight: 700;
+  font-weight: 590;
   line-height: 1.5rem;
   white-space: nowrap;
 }
 .detail {
   color: var(--color-text-tertiary);
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 450;
 }
 </style>

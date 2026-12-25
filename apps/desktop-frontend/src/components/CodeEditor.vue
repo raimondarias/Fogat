@@ -116,7 +116,7 @@ defineExpose({ openFind });
 </script>
 
 <template>
-  <div ref="root" class="relative flex min-h-80 flex-1 flex-col overflow-hidden rounded-[20px] border border-solid border-surface-5 bg-surface-2">
+  <div ref="root" class="relative flex min-h-80 flex-1 flex-col overflow-hidden rounded-[20px] border border-solid border-surface-5 bg-[--code-bg]">
     <Transition name="page">
       <div
         v-if="finding"
@@ -127,7 +127,7 @@ defineExpose({ openFind });
       >
         <div class="flex items-center gap-1">
           <button type="button" class="icon-button" :disabled="readonly" :aria-label="t('files.replace')" :title="t('files.replace')" :aria-expanded="replacing" @click="replacing = !replacing">
-            <ChevronRightIcon class="size-4 transition-transform" :class="replacing ? 'rotate-90' : ''" aria-hidden="true" />
+            <ChevronRightIcon class="size-icon-sm transition-transform" :class="replacing ? 'rotate-90' : ''" aria-hidden="true" />
           </button>
           <Input
             v-model="needle"
@@ -144,13 +144,13 @@ defineExpose({ openFind });
             {{ needle ? (matches ? t('files.matches', { current: match, total: matches }) : t('files.noMatches')) : '' }}
           </span>
           <button type="button" class="icon-button" :disabled="!matches" :aria-label="t('files.previous')" :title="t('files.previous')" @click="step(-1)">
-            <ChevronUpIcon class="size-4" aria-hidden="true" />
+            <ChevronUpIcon class="size-icon-sm" aria-hidden="true" />
           </button>
           <button type="button" class="icon-button" :disabled="!matches" :aria-label="t('files.next')" :title="t('files.next')" @click="step(1)">
-            <ChevronDownIcon class="size-4" aria-hidden="true" />
+            <ChevronDownIcon class="size-icon-sm" aria-hidden="true" />
           </button>
           <button type="button" class="icon-button" :aria-label="t('common.close')" :title="t('common.close')" @click="closeFind">
-            <XIcon class="size-4" aria-hidden="true" />
+            <XIcon class="size-icon-sm" aria-hidden="true" />
           </button>
         </div>
         <div v-if="replacing" class="flex items-center gap-1.5 pl-8">
@@ -169,7 +169,7 @@ defineExpose({ openFind });
         </div>
       </div>
     </Transition>
-    <SpinnerIcon v-if="!editor" class="absolute inset-0 m-auto size-7 animate-spin text-secondary" aria-hidden="true" />
+    <SpinnerIcon v-if="!editor" class="absolute inset-0 m-auto size-[36px] animate-spin text-secondary" aria-hidden="true" />
     <div ref="holder" class="min-h-0 flex-1" />
   </div>
 </template>

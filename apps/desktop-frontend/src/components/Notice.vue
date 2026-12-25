@@ -15,7 +15,7 @@ const props = withDefaults(defineProps<{ kind?: 'info' | 'warning' | 'error' }>(
   >
     <component
       :is="props.kind === 'info' ? InfoIcon : TriangleAlertIcon"
-      class="size-5 shrink-0"
+      class="size-icon-sm shrink-0"
       :class="{ info: 'text-secondary', warning: 'text-orange', error: 'text-red' }[props.kind]"
       aria-hidden="true"
     />

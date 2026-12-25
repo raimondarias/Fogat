@@ -3,18 +3,39 @@
 @tailwind utilities;
 
 @layer components {
-  /* Side menus. The current one is filled with the chosen color. */
+  /* Side menus. The current one has a soft background of the chosen color. */
   .nav-link {
-    @apply relative flex w-full cursor-pointer items-center gap-2.5 rounded-xl border-0 bg-transparent px-2.5 py-1.5 text-left text-[0.9375rem] font-semibold leading-5 text-secondary no-underline transition-colors duration-100 hover:bg-surface-4 hover:text-contrast focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow short:py-[0.3125rem];
+    @apply relative flex w-full cursor-pointer items-center isolate gap-3 rounded-xl border-0 bg-transparent px-3 text-left text-base font-semibold leading-5 text-contrast no-underline transition-colors duration-100 hover:bg-surface-4 hover:text-contrast focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow;
+    /* As tall as Orbiont's; less only when the 11 of a server would not fit. */
+    height: clamp(2.125rem, calc((100vh - 20rem) / 11), 2.75rem);
     font-family: inherit;
   }
-  .nav-link.nav-current,
-  .nav-link.nav-current:hover {
-    @apply bg-brand;
-    color: var(--color-accent-contrast);
+  .nav-narrow .nav-link {
+    @apply justify-center px-0;
+  }
+  .nav-narrow .nav-heading {
+    @apply mx-2 my-2 h-px overflow-hidden bg-surface-5 p-0 text-[0px];
+  }
+  /* Its color grows from the middle, as in Orbiont. */
+  .nav-link::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--selected-bg);
+    opacity: 0;
+    scale: 0.4;
+    transition:
+      opacity 0.25s cubic-bezier(0.19, 1, 0.22, 1),
+      scale 0.25s cubic-bezier(0.19, 1, 0.22, 1);
+    content: '';
+  }
+  .nav-link.nav-current::before {
+    opacity: 1;
+    scale: 1;
   }
   .nav-heading {
-    @apply m-0 px-2.5 pb-1 pt-3.5 text-xs font-semibold leading-4 text-secondary short:pb-0.5 short:pt-2;
+    @apply m-0 px-3 pb-1 pt-3 text-[0.8125rem] font-semibold leading-4 text-secondary short:pb-0.5 short:pt-1.5;
   }
   .page-title {
     @apply m-0 text-2xl font-bold text-contrast focus:outline-none;
@@ -158,22 +179,26 @@
   animation-delay: 0.15s;
 }
 
-/* Semantic tokens in Orbiont style; Fogat fixes its brand in --color-brand. */
+/* Orbiont's surfaces: 1 the page, 2 its cards, 3 the frame, 4 controls, 5 borders.
+    Fogat fixes its brand in --color-brand. */
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --surface-1: #15171b;
-  --surface-2: #191c21;
-  --surface-3: #1e2229;
-  --surface-4: #242933;
-  --surface-5: #343b47;
-  --color-text-default: #d6d9df;
+  --surface-1: #16181c;
+  --surface-2: #222429;
+  --surface-3: #27292e;
+  --surface-4: #34363c;
+  --surface-5: #42444a;
+  --color-text-default: #b0bac5;
   --color-text-primary: #ffffff;
-  --color-text-tertiary: #8f96a3;
+  --color-text-tertiary: #96a2b0;
   /* `appearance.ts` changes these three when another color is chosen. */
   --color-brand: #ff6b1a;
   --color-spark: #ffb020;
+  /* Text and marks over the main color. */
   --color-accent-contrast: #15171b;
+  /* Where you are, in menus and tabs: the color toned down, with the normal text on it. */
+  --selected-bg: color-mix(in srgb, var(--color-brand) 30%, var(--surface-3));
   --brand-shadow: color-mix(in srgb, var(--color-brand) 35%, transparent);
   --color-red: #f2566a;
   --color-highlight-red: rgb(242 86 106 / 0.14);
@@ -192,35 +217,36 @@
   --console-sand: #d9b88a;
   --icon-symbol: #ffffff;
   --icon-spark: color-mix(in srgb, var(--color-brand) 40%, white);
-  --button-bg: #1e2229;
-  --hover-brightness: 1.12;
+  --button-bg: #34363c;
+  --hover-brightness: 1.15;
 }
 
 :root[data-theme='dark'][data-black] {
   --surface-1: #000000;
-  --surface-2: #0b0c0e;
-  --surface-3: #121417;
-  --surface-4: #1a1d22;
-  --surface-5: #2c313a;
+  --surface-2: #0c0d11;
+  --surface-3: #101013;
+  --surface-4: #1b1b20;
+  --surface-5: #25262b;
   --console-bg: #000000;
-  --button-bg: #121417;
+  --button-bg: #1b1b20;
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --surface-1: #f4f4f6;
-  --surface-2: #ffffff;
-  --surface-3: #ffffff;
-  --surface-4: #ececf1;
-  --surface-5: #d5d8e0;
-  --color-text-default: #23252b;
-  --color-text-primary: #000000;
-  --color-text-tertiary: #5f6470;
+  --surface-1: #ebebeb;
+  --surface-2: #f8f8f8;
+  --surface-3: #f8f8f8;
+  --surface-4: #ffffff;
+  --surface-5: #dddddd;
+  --color-text-default: #2c2e31;
+  --color-text-primary: #1a202c;
+  --color-text-tertiary: #484d54;
   --brand-shadow: color-mix(in srgb, var(--color-brand) 40%, transparent);
-  --color-red: #d92d43;
+  --color-red: #c8253a;
   --color-highlight-red: rgb(217 45 67 / 0.1);
   --color-highlight-orange: rgb(255 176 32 / 0.16);
   --color-brand-highlight: color-mix(in srgb, var(--color-brand) 16%, transparent);
+  --selected-bg: color-mix(in srgb, var(--color-brand) 26%, var(--surface-3));
   --color-orange: #a85b00;
   --color-green: #127a3b;
   --color-blue: #2563eb;
@@ -237,11 +263,24 @@
 }
 
 /* Everything is measured in rem: text and controls grow together. */
+:root {
+  font-size: 109.375%;
+}
 :root[data-size='small'] {
-  font-size: 93.75%;
+  font-size: 100%;
 }
 :root[data-size='large'] {
-  font-size: 109.375%;
+  font-size: 118.75%;
+}
+/* Near the minimum window everything has to fit. */
+@media (max-height: 720px) {
+  :root,
+  :root[data-size='small'] {
+    font-size: 100%;
+  }
+  :root[data-size='large'] {
+    font-size: 109.375%;
+  }
 }
 
 /* The window never scrolls: each area has its own scrollbar. */
@@ -255,6 +294,9 @@ body {
   background: var(--surface-1);
   color: var(--color-text-default);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* macOS thickens light text on dark if it is not told otherwise. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* Cards to choose one of a few options. */
@@ -288,6 +330,36 @@ body {
 .choice:has(:checked) .choice-mark {
   border: 5px solid var(--color-brand);
   background: var(--color-accent-contrast);
+}
+
+/* Item of a menu. */
+.menu-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.625rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: transparent;
+  padding: 0.5rem 0.75rem;
+  color: inherit;
+  font: inherit;
+  font-weight: 510;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.menu-item:hover:not(:disabled),
+.menu-item:focus {
+  outline: none;
+  background: var(--surface-5);
+}
+.menu-item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-brand);
+}
+.menu-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 
 /* Checkbox, the same everywhere. */
@@ -328,6 +400,12 @@ body {
 a:focus-visible {
   outline: 3px solid var(--brand-shadow);
   outline-offset: 2px;
+}
+
+/* The fields have their own button to clear them. */
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration {
+  -webkit-appearance: none;
 }
 
 /* Cleaner numeric fields: no native spinner arrows. */

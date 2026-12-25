@@ -172,26 +172,28 @@ onUnmounted(() => {
     <ConsoleProblems :problems="problems" @dismiss="dismiss" @show="show" />
     <!-- One piece: filters, what the server says and what is sent to it. -->
     <div class="console flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-solid border-surface-5">
-    <div class="flex items-center gap-2 border-0 border-b border-solid border-surface-5 bg-surface-2 px-3 py-2">
-      <FilterPills v-model="filters" :options="pills" :label="t('console.filters')" class="mr-auto !flex-nowrap" />
+    <div class="flex flex-wrap items-center gap-2 border-0 border-b border-solid border-surface-5 bg-surface-2 px-3 py-2">
+      <FilterPills v-model="filters" :options="pills" :label="t('console.filters')" class="mr-auto" />
+      <div class="flex min-w-[13rem] max-w-64 flex-1 items-center gap-2">
       <Input
         v-model="query"
-        type="search"
+        type="search" clearable :clear-label="t('common.clear')"
         :icon="SearchIcon"
-        wrapper-class="min-w-[6.75rem] max-w-40 flex-1"
+        wrapper-class="min-w-0 flex-1"
         :aria-label="t('console.search')"
         :placeholder="t('common.search')"
       />
       <div class="flex">
         <button type="button" class="icon-button !size-8" :aria-label="t('console.copy')" :title="t('console.copy')" :disabled="!visible.length" @click="copyVisible">
-          <CopyIcon class="size-5" aria-hidden="true" />
+          <CopyIcon class="size-icon-sm" aria-hidden="true" />
         </button>
         <button type="button" class="icon-button !size-8" :aria-label="t('console.clear')" :title="t('console.clear')" :disabled="!entries.length" @click="entries = []">
-          <EraserIcon class="size-5" aria-hidden="true" />
+          <EraserIcon class="size-icon-sm" aria-hidden="true" />
         </button>
         <button type="button" class="icon-button !size-8" :aria-label="wide ? t('common.shrink') : t('common.expand')" :title="wide ? t('common.shrink') : t('common.expand')" @click="wide = !wide">
-          <component :is="wide ? ContractIcon : ExpandIcon" class="size-5" aria-hidden="true" />
+          <component :is="wide ? ContractIcon : ExpandIcon" class="size-icon-sm" aria-hidden="true" />
         </button>
+      </div>
       </div>
     </div>
     <div class="relative flex min-h-56 flex-1 flex-col">
@@ -209,12 +211,12 @@ onUnmounted(() => {
         </p>
         <ConsoleRow v-for="entry in visible" :key="entry.seq" :entry="entry" :query="words" :marked="entry.seq === marked" />
       </div>
-      <Button v-if="!following" size="sm" class="!absolute bottom-3 right-5" @click="jumpToEnd">
+      <Button v-if="!following" class="!absolute bottom-3 right-5" @click="jumpToEnd">
         {{ t('console.latest') }}
       </Button>
     </div>
     <form class="prompt flex items-center gap-2 border-0 border-t border-solid border-surface-5 bg-surface-2 py-2 pl-4 pr-2" @submit.prevent="send">
-      <ChevronRightIcon class="size-5 shrink-0" :class="state?.running ? 'text-brand' : 'text-secondary'" aria-hidden="true" />
+      <ChevronRightIcon class="size-icon-sm shrink-0" :class="state?.running ? 'text-brand' : 'text-secondary'" aria-hidden="true" />
       <input
         v-model="command"
         class="min-w-0 flex-1 border-0 bg-transparent p-0 font-mono text-sm text-contrast outline-none placeholder:font-sans placeholder:text-secondary disabled:cursor-not-allowed"
@@ -227,7 +229,7 @@ onUnmounted(() => {
         @keydown.up.prevent="recall(-1)"
         @keydown.down.prevent="recall(1)"
       />
-      <Button size="sm" native-type="submit" :disabled="!state?.running || !command.trim()">
+      <Button native-type="submit" :disabled="!state?.running || !command.trim()">
         {{ t('console.send') }}
       </Button>
     </form>
@@ -239,7 +241,10 @@ onUnmounted(() => {
 .console {
   background: var(--console-bg);
 }
+.prompt {
+  transition: background-color 0.12s;
+}
 .prompt:focus-within {
-  box-shadow: inset 0 0 0 2px var(--color-brand);
+  background: var(--surface-3);
 }
 </style>

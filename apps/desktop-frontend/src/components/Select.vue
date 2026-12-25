@@ -17,6 +17,8 @@ const props = withDefaults(
     options: SelectOption[];
     disabled?: boolean;
     ariaLabel?: string;
+    /** Said before the option, inside the button: "Sort by: Newest". */
+    prefix?: string;
   }>(),
   { disabled: false },
 );
@@ -162,9 +164,11 @@ watch(
         alt=""
         class="size-5 shrink-0 rounded-[4px] object-contain"
       />
-      <span class="min-w-0 flex-1 truncate text-left">{{ selected?.label ?? '' }}</span>
+      <span class="min-w-0 flex-1 truncate text-left">
+        <span v-if="prefix" class="font-medium text-secondary">{{ prefix }}: </span>{{ selected?.label ?? '' }}
+      </span>
       <ChevronDownIcon
-        class="size-5 shrink-0 text-secondary transition-transform duration-150"
+        class="size-icon-sm shrink-0 text-secondary transition-transform duration-150"
         :class="open ? 'rotate-180' : ''"
         aria-hidden="true"
       />
@@ -188,7 +192,7 @@ watch(
             role="option"
             :data-index="index"
             :aria-selected="option.value === modelValue"
-            class="flex cursor-pointer items-center gap-2.5 px-3 py-2 font-medium leading-tight"
+            class="flex cursor-pointer items-center gap-2.5 px-3 py-2.5 font-semibold leading-tight"
             :class="[
               option.value === modelValue ? 'bg-brand-highlight text-contrast' : '',
               index === highlighted ? 'option-current' : '',
@@ -198,7 +202,7 @@ watch(
           >
             <img v-if="option.icon" :src="option.icon" alt="" class="size-5 shrink-0 rounded-[4px] object-contain" />
             <span class="min-w-0 flex-1 truncate">{{ option.label }}</span>
-            <CheckIcon v-if="option.value === modelValue" class="size-4 shrink-0" aria-hidden="true" />
+            <CheckIcon v-if="option.value === modelValue" class="size-icon-sm shrink-0" aria-hidden="true" />
           </div>
         </div>
       </Transition>
@@ -219,7 +223,7 @@ watch(
   background: var(--surface-4);
   color: var(--color-text-default);
   font: inherit;
-  font-weight: 500;
+  font-weight: 510;
   padding: 0 0.625rem 0 0.75rem;
   cursor: pointer;
   transition:

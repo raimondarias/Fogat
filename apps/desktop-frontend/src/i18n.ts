@@ -1,25 +1,33 @@
 import { ref } from 'vue';
 
+import backendDe from './locales/backend.de.json';
 import backendEs from './locales/backend.es.json';
+import backendFr from './locales/backend.fr.json';
+import backendIt from './locales/backend.it.json';
+import backendPt from './locales/backend.pt.json';
+import de from './locales/de.json';
 import en from './locales/en.json';
 import es from './locales/es.json';
+import fr from './locales/fr.json';
+import it from './locales/it.json';
+import pt from './locales/pt.json';
 
-export type Locale = 'es' | 'en';
 export type TextKey = keyof typeof en;
 /** Every text that has a `.one` and a `.other`. */
 type PluralKey = TextKey extends infer K ? (K extends `${infer Base}.one` ? Base : never) : never;
 
-const dictionaries: Record<Locale, Record<TextKey, string>> = { es, en };
+const dictionaries = { en, es, pt, fr, de, it } satisfies Record<string, Record<TextKey, string>>;
+export type Locale = keyof typeof dictionaries;
 
-/** Current UI language. Starts in international English; saved Settings can switch it to Spanish. */
+/** Current UI language. Starts in international English; saved Settings can switch it. */
 export const locale = ref<Locale>('en');
 
 export function setLocale(value: string): void {
-  if (value === 'en' || value === 'es') locale.value = value;
+  if (value in dictionaries) locale.value = value as Locale;
 }
 
 export function t(key: TextKey, params?: Record<string, string | number>): string {
-  let text = dictionaries[locale.value][key];
+  let text: string = dictionaries[locale.value][key];
   for (const [name, value] of Object.entries(params ?? {})) {
     text = text.replaceAll(`{${name}}`, String(value));
   }
@@ -38,15 +46,23 @@ export function tn(key: PluralKey, count: number): string {
 
 // The Rust side writes its messages in English. As in gettext, that text is the
 // key of its translation, with `{}` in place of each variable part.
-const backendPatterns = Object.entries(backendEs)
-  .map(([source, translation]) => ({
+const backend = {
+  es: backendEs,
+  pt: backendPt,
+  fr: backendFr,
+  de: backendDe,
+  it: backendIt,
+} satisfies Record<Exclude<Locale, 'en'>, Record<keyof typeof backendEs, string>>;
+
+const backendPatterns = (Object.keys(backendEs) as (keyof typeof backendEs)[])
+  .map((source) => ({
+    source,
     pattern: new RegExp(
       `^${source
         .split('{}')
         .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
         .join('([\\s\\S]*?)')}$`,
     ),
-    translation,
     fixedLength: source.replaceAll('{}', '').length,
   }))
   // The most specific first: a short template could match a longer message.
@@ -54,11 +70,12 @@ const backendPatterns = Object.entries(backendEs)
 
 export function tBackend(message: string): string {
   if (locale.value === 'en') return message;
-  for (const { pattern, translation } of backendPatterns) {
+  const translations = backend[locale.value];
+  for (const { source, pattern } of backendPatterns) {
     const match = pattern.exec(message);
     if (!match) continue;
     let index = 0;
-    return translation.replace(/\{\}/g, () => tBackend(match[++index] ?? ''));
+    return translations[source].replace(/\{\}/g, () => tBackend(match[++index] ?? ''));
   }
   return message;
 }
@@ -102,5 +119,8 @@ export function formatPlayed(minutes: number): string {
 }
 
 export function formatRam(mb: number): string {
-  return mb % 1024 === 0 ? `${mb / 1024} GB` : `${mb} MB`;
+  const gb = Math.round((mb / 1024) * 100) / 100;
+  // 5000 MB is not 4.88 GB: only exact sizes are shown in GB.
+  if (Math.round(gb * 1024) !== mb) return `${mb} MB`;
+  return `${gb.toLocaleString(locale.value)} GB`;
 }

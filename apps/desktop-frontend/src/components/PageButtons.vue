@@ -23,7 +23,7 @@ const items = computed<(number | 'gap')[]>(() => {
 <template>
   <nav v-if="count > 1" class="flex items-center gap-1" :aria-label="label">
     <button type="button" class="page-button" :disabled="page <= 1" :aria-label="t('browse.previous')" :title="t('browse.previous')" @click="page--">
-      <ChevronLeftIcon class="size-5" aria-hidden="true" />
+      <ChevronLeftIcon class="size-icon-sm" aria-hidden="true" />
     </button>
     <template v-for="(item, index) in items" :key="index">
       <span v-if="item === 'gap'" class="px-1 text-secondary" aria-hidden="true">…</span>
@@ -39,7 +39,7 @@ const items = computed<(number | 'gap')[]>(() => {
       </button>
     </template>
     <button type="button" class="page-button" :disabled="page >= count" :aria-label="t('browse.next')" :title="t('browse.next')" @click="page++">
-      <ChevronRightIcon class="size-5" aria-hidden="true" />
+      <ChevronRightIcon class="size-icon-sm" aria-hidden="true" />
     </button>
   </nav>
 </template>
@@ -57,7 +57,7 @@ const items = computed<(number | 'gap')[]>(() => {
   padding: 0 0.5rem;
   color: var(--color-text-default);
   font: inherit;
-  font-weight: 600;
+  font-weight: 510;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
@@ -65,7 +65,7 @@ const items = computed<(number | 'gap')[]>(() => {
   background: var(--surface-4);
 }
 .page-button[aria-current] {
-  background: var(--color-brand-highlight);
+  background: var(--selected-bg);
   color: var(--color-text-primary);
 }
 .page-button:focus-visible {

@@ -110,7 +110,7 @@ onMounted(load);
   border-radius: 0.375rem;
   padding: 0 0.4rem;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 590;
   line-height: 1.25rem;
 }
 </style>
