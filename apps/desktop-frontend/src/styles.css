@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* With the mouse there is no such line: the system's own rule also draws it on
+   what the app focuses by itself, as the first button of a window. */
+:root:not([data-keyboard]) *,
+:root:not([data-keyboard]) *::before,
+:root:not([data-keyboard]) *::after {
+  outline: none !important;
+}
+
 /* Keyboard focus is a thin line everywhere. In the base layer, so that a
    field can trade it for its own border. */
 @layer base {

@@ -244,12 +244,4 @@ onUnmounted(() => {
 .prompt {
   transition: background-color 0.12s;
 }
-.prompt:focus-within {
-  background: var(--surface-3);
-}
-/* The command field has no border of its own. */
-.prompt:has(input:focus-visible) {
-  outline: 1px solid var(--color-brand);
-  outline-offset: -1px;
-}
 </style>

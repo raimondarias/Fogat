@@ -2,6 +2,7 @@ import { createApp } from 'vue';
 import { createRouter, createWebHashHistory } from 'vue-router';
 
 import App from './App.vue';
+import { watchKeyboard } from './composables/keyboard';
 import CreateServerView from './views/CreateServerView.vue';
 import ImportServerView from './views/ImportServerView.vue';
 import ServerDetailView from './views/ServerDetailView.vue';
@@ -19,4 +20,5 @@ const router = createRouter({
   ],
 });
 
+watchKeyboard();
 createApp(App).use(router).mount('#app');
