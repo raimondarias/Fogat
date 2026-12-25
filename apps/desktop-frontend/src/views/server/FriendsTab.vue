@@ -9,11 +9,14 @@ import PublicAddress from '../../components/PublicAddress.vue';
 import Notice from '../../components/Notice.vue';
 import { confirm } from '../../composables/feedback';
 import { refreshStates, run, useServer } from '../../composables/servers';
+import { isBedrock } from '../../composables/serverTabs';
 import { t } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 const props = defineProps<{ serverId: number }>();
-const { state } = useServer(() => props.serverId);
+const { record, state } = useServer(() => props.serverId);
+
+const bedrock = computed(() => isBedrock(record.value?.kind));
 
 const lanIp = ref<string | null>(null);
 const linked = ref<boolean | null>(null);
@@ -140,18 +143,25 @@ onUnmounted(() => {
 
   <PublicAddress :server-id="serverId" />
 
-  <BedrockPlayers :server-id="serverId" :lan-ip="lanIp" />
+  <BedrockPlayers v-if="!bedrock" :server-id="serverId" :lan-ip="lanIp" />
 
   <section class="panel mt-4">
     <h2 class="panel-title">{{ t('friends.lanTitle') }}</h2>
     <p class="m-0 mb-4 mt-1 leading-relaxed text-secondary">{{ t('friends.lanText') }}</p>
-    <CopyField v-if="lanAddress" :value="lanAddress" />
+    <!-- Bedrock asks for the port in its own box. -->
+    <div v-if="bedrock && lanIp" class="flex flex-wrap gap-2">
+      <CopyField :value="lanIp" />
+      <CopyField :value="String(state?.port ?? '')" />
+    </div>
+    <CopyField v-else-if="lanAddress" :value="lanAddress" />
     <p v-else class="m-0 text-secondary">{{ t('friends.noNetwork') }}</p>
-    <h3 class="m-0 mb-2 mt-5 text-sm font-semibold text-contrast">{{ t('friends.samePc') }}</h3>
-    <CopyField :value="withPort('localhost')" />
+    <template v-if="!bedrock">
+      <h3 class="m-0 mb-2 mt-5 text-sm font-semibold text-contrast">{{ t('friends.samePc') }}</h3>
+      <CopyField :value="withPort('localhost')" />
+    </template>
   </section>
 
-  <details class="panel mt-4" :open="state?.tunnelEnabled">
+  <details v-if="!bedrock" class="panel mt-4" :open="state?.tunnelEnabled">
     <summary class="panel-title cursor-pointer rounded focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-shadow">
       {{ t('friends.playitTitle') }}
     </summary>

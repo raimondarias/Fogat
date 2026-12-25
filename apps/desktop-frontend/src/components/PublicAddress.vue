@@ -5,6 +5,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import * as api from '../api';
 import { confirm } from '../composables/feedback';
 import { run, useServer } from '../composables/servers';
+import { isBedrock } from '../composables/serverTabs';
 import { openSettings } from '../composables/settingsWindow';
 import { t, tBackend } from '../i18n';
 import CopyField from './CopyField.vue';
@@ -15,7 +16,7 @@ import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
 /** The server's address under xero.lol, Fogat's own network. */
 const props = defineProps<{ serverId: number }>();
-const { state } = useServer(() => props.serverId);
+const { record, state } = useServer(() => props.serverId);
 
 const DOMAIN = 'xero.lol';
 const NEAREST = 'nearest';
@@ -139,7 +140,7 @@ onUnmounted(() => {
         />
         {{ live }}
       </p>
-      <p class="m-0 mt-1 text-sm text-secondary">{{ status.bedrock ? t('public.both') : t('public.javaOnly') }}</p>
+      <p class="m-0 mt-1 text-sm text-secondary">{{ t(isBedrock(record?.kind) ? 'public.bedrockOnly' : status.bedrock ? 'public.both' : 'public.javaOnly') }}</p>
       <div v-if="overview" class="mt-4 flex flex-wrap gap-2">
         <Button :disabled="working" @click="edit">{{ t('public.change') }}</Button>
         <Button :disabled="working" @click="release">{{ t('friends.disable') }}</Button>

@@ -43,6 +43,8 @@ const SHORT = new RegExp(`^\\[(\\d\\d:\\d\\d:\\d\\d) (${NAMES})\\]: ?(.*)$`);
 const LONG = new RegExp(
   `^\\[(?:\\S+ )?(\\d\\d:\\d\\d:\\d\\d)(?:\\.\\d+)?\\] \\[.*?/(${NAMES})\\](?: \\[([^\\]]*)\\])?: ?(.*)$`,
 );
+/** Bedrock: `[2026-12-25 07:37:41:454 INFO] text` */
+const BEDROCK = new RegExp(`^(?:NO LOG FILE! - )?\\[\\d{4}-\\d\\d-\\d\\d (\\d\\d:\\d\\d:\\d\\d):\\d+ (${NAMES})\\] ?(.*)$`);
 // eslint-disable-next-line no-control-regex
 const COLOURS = /\u001b\[[0-9;]*[A-Za-z]|§[0-9a-fk-orx]/gi;
 /** Lines that only make sense after the previous one. */
@@ -54,7 +56,9 @@ function kindOf(message: string): { kind: Kind; source?: string; message?: strin
   if (chat) return { kind: 'chat', source: chat[1] ?? chat[2], message: chat[3] };
   if (/^\S{1,32} joined the game$/.test(message)) return { kind: 'join' };
   if (/^\S{1,32} left the game$/.test(message)) return { kind: 'leave' };
-  if (/^Done \([\d.,]+ ?m?s\)!/.test(message)) return { kind: 'ready' };
+  if (/^Player connected: .+, xuid: \d+/.test(message)) return { kind: 'join' };
+  if (/^Player disconnected: .+, xuid: \d+/.test(message)) return { kind: 'leave' };
+  if (/^Done \([\d.,]+ ?m?s\)!|^Server started\.$/.test(message)) return { kind: 'ready' };
   return { kind: 'text' };
 }
 
@@ -68,7 +72,7 @@ const SYSTEM = /^System chat: /;
 
 function read(line: RawLine): Entry | null {
   const raw = line.text.replace(COLOURS, '');
-  const short = SHORT.exec(raw);
+  const short = SHORT.exec(raw) ?? BEDROCK.exec(raw);
   const long = short ? null : LONG.exec(raw);
   const [time, name, said] = short
     ? [short[1], short[2], short[3]]
@@ -168,7 +172,7 @@ export interface Problem {
 /** The first that matches explains the message. The capture is the subject. */
 const RULES: [ProblemId, Problem['level'], RegExp][] = [
   ['eula', 'error', /You need to agree to the EULA/],
-  ['port', 'error', /FAILED TO BIND TO PORT|Address already in use|Failed to bind to/],
+  ['port', 'error', /FAILED TO BIND TO PORT|Port \[\d+\] may be in use|Address already in use|Failed to bind to/],
   [
     'pluginJava',
     'error',

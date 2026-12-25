@@ -1,11 +1,14 @@
 //! The switch that lets Bedrock players into a Java server.
 
 use super::*;
-use fogat_core::geyser;
 
 /// Remembers that Fogat turned secure profiles off, to put them back.
 fn profile_key(server_id: i64) -> String {
     format!("bedrock_profile_{server_id}")
+}
+
+pub fn forget(state: &AppState, server_id: i64) {
+    let _ = with_db(state, |db| db.set_meta(&profile_key(server_id), ""));
 }
 
 const SECURE_PROFILE: &str = "enforce-secure-profile";

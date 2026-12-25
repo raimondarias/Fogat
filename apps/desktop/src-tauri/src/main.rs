@@ -1,7 +1,9 @@
 use fogat_core::backups::{self, BackupInfo};
+use fogat_core::bds;
 use fogat_core::content;
 use fogat_core::downloads;
 use fogat_core::files;
+use fogat_core::geyser;
 use fogat_core::import as importer;
 use fogat_core::java;
 use fogat_core::logs;
@@ -26,6 +28,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, State};
 
+mod addons;
 mod app_icon;
 mod automation;
 mod bedrock;
@@ -146,12 +149,9 @@ fn state_of(state: &AppState, record: &ServerRecord, settings: &Settings) -> Ser
             .map(|b| b.contains(&record.id))
             .unwrap_or(false),
         dir_path: dir.to_string_lossy().to_string(),
-        port: map
-            .get("server-port")
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(25565),
+        port: properties::server_port(&dir),
         max_players: map.get("max-players").and_then(|v| v.parse().ok()),
-        whitelist: map.get("white-list").is_some_and(|v| v == "true"),
+        whitelist: properties::whitelist_enabled(&dir),
         tunnel_enabled: tunnel_enabled(state, record.id),
     }
 }
@@ -251,10 +251,18 @@ fn prune_every_server(state: &AppState, limit_mb: i64) {
     }
 }
 
+/// Mojang only offers its Bedrock server in the newest version.
+fn versions_of(kind: &str) -> Result<Vec<String>, fogat_core::CoreError> {
+    if kind == bds::KIND {
+        return Ok(vec![bds::latest()?.0]);
+    }
+    mcjars::list_versions(kind)
+}
+
 #[tauri::command]
 async fn list_versions(state: State<'_, AppState>, kind: String) -> Result<Vec<String>, String> {
     let _ = &state;
-    tauri::async_runtime::spawn_blocking(move || mcjars::list_versions(&kind).map_err(report))
+    tauri::async_runtime::spawn_blocking(move || versions_of(&kind).map_err(report))
         .await
         .map_err(report)?
 }
@@ -459,6 +467,8 @@ fn delete_server(
         }
         move_to_trash(&dir)?;
     }
+    public::forget(&state, server_id);
+    bedrock::forget(&state, server_id);
     with_db(&state, |db| db.delete_server(server_id))
 }
 
@@ -487,14 +497,18 @@ async fn install_server(
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
-    let (jar_name, major) =
-        install_files(&app, &state, server_id, &record.kind, &record.version, &dir).await?;
-    if !dir.join("server.properties").exists() {
-        let used: Vec<u16> = with_db(&state, |db| db.list_servers())?
-            .iter()
-            .filter(|other| other.id != server_id && other.installed)
-            .map(|other| properties::server_port(&dir_of(other, &settings)))
-            .collect();
+    let new = !dir.join("server.properties").exists();
+    // A download cut short may have left the settings that Bedrock brings.
+    let new_bedrock = record.kind == bds::KIND && !record.installed && !dir.join("worlds").exists();
+    let done = install_files(&app, &state, server_id, &record.kind, &record.version, &dir).await?;
+    if new_bedrock {
+        let used = ports_of_others(&state, server_id, &settings)?;
+        let port = (bds::DEFAULT_PORT..)
+            .find(|port| !used.contains(port))
+            .unwrap_or(bds::DEFAULT_PORT);
+        bds::first_settings(&dir, &record.name, port).map_err(report)?;
+    } else if new && record.kind != bds::KIND {
+        let used = ports_of_others(&state, server_id, &settings)?;
         let port = (properties::DEFAULT_PORT..).find(|port| !used.contains(port));
         if let Some(port) = port.filter(|port| *port != properties::DEFAULT_PORT) {
             let map = BTreeMap::from([("server-port".to_string(), port.to_string())]);
@@ -502,11 +516,35 @@ async fn install_server(
         }
     }
     with_db(&state, |db| {
-        db.mark_installed(server_id, &dir.to_string_lossy(), &jar_name, major)
+        db.mark_installed(server_id, &dir.to_string_lossy(), &done.program, done.java)?;
+        db.set_server_version(server_id, &done.version, Some(&done.program), done.java)
     })
 }
 
-/// Downloads the server and the Java it needs. Returns its jar and Java version.
+/// Every port that the other servers of this PC use for something.
+fn ports_of_others(
+    state: &AppState,
+    server_id: i64,
+    settings: &Settings,
+) -> Result<Vec<u16>, String> {
+    let mut used = Vec::new();
+    for other in with_db(state, |db| db.list_servers())? {
+        if other.id != server_id && other.installed {
+            let dir = dir_of(&other, settings);
+            used.push(properties::server_port(&dir));
+            used.extend(geyser::bedrock_port(&dir));
+        }
+    }
+    Ok(used)
+}
+
+struct Installed {
+    program: String,
+    java: Option<i64>,
+    version: String,
+}
+
+/// Downloads the server and, unless it is a Bedrock one, the Java it needs.
 async fn install_files(
     app: &AppHandle,
     state: &AppState,
@@ -514,7 +552,24 @@ async fn install_files(
     kind: &str,
     version: &str,
     dir: &Path,
-) -> Result<(String, i64), String> {
+) -> Result<Installed, String> {
+    if kind == bds::KIND {
+        let dir = dir.to_path_buf();
+        let mut progress = progress_for(app.clone(), server_id);
+        return tauri::async_runtime::spawn_blocking(move || {
+            let (version, program) = bds::install(&dir, &mut progress)?;
+            progress("Installation finished.".to_string());
+            Ok(Installed {
+                program,
+                java: None,
+                version,
+            })
+        })
+        .await
+        .map_err(report)?
+        .map_err(|err: fogat_core::CoreError| report(err));
+    }
+    let installed_version = version.to_string();
     let managed_base = state.app_data.join("jdks");
     let version_for_java = version.to_string();
     let major = tauri::async_runtime::spawn_blocking(move || {
@@ -548,7 +603,11 @@ async fn install_files(
         let root = jdk_root(&java_bin);
         let _ = with_db(state, |db| db.set_java_path(major, Some(&root)));
     }
-    Ok((jar_name, major))
+    Ok(Installed {
+        program: jar_name,
+        java: Some(major),
+        version: installed_version,
+    })
 }
 
 fn progress_for(app: AppHandle, server_id: i64) -> impl FnMut(String) + Send {
@@ -577,7 +636,7 @@ async fn change_version(
     let dir = dir_of(&record, &settings);
     let kind = record.kind.clone();
     let wanted = version.clone();
-    let known = tauri::async_runtime::spawn_blocking(move || mcjars::list_versions(&kind))
+    let known = tauri::async_runtime::spawn_blocking(move || versions_of(&kind))
         .await
         .map_err(report)?
         .map_err(report)?;
@@ -595,14 +654,14 @@ async fn change_version(
     )
     .await?;
     match install_files(&app, &state, server_id, &record.kind, &version, &dir).await {
-        Ok((jar, major)) => {
+        Ok(done) => {
             if !keep_backup {
                 if let Err(err) = backups::delete_backup(&dir, &backup.file_name) {
                     logs::error(&err.to_string());
                 }
             }
             with_db(&state, |db| {
-                db.set_server_version(server_id, &version, Some(&jar), Some(major))
+                db.set_server_version(server_id, &done.version, Some(&done.program), done.java)
             })
         }
         Err(err) => {
@@ -691,11 +750,17 @@ fn make_backup(
     if dir.is_dir() {
         manifest.write(dir)?;
     }
-    let mut create = || backups::create_backup(dir, kind, progress);
-    let info = if processes.is_running(server_id) {
-        processes.with_saving_paused(server_id, Duration::from_secs(120), create)?
+    let limit = Duration::from_secs(120);
+    let info = if !processes.is_running(server_id) {
+        backups::create_backup(dir, kind, progress)?
+    } else if bds::is_bedrock(dir) {
+        processes.with_bedrock_saving_paused(server_id, limit, |sizes| {
+            backups::create_backup_of(dir, kind, &sizes, progress)
+        })?
     } else {
-        create()?
+        processes.with_saving_paused(server_id, limit, || {
+            backups::create_backup(dir, kind, progress)
+        })?
     };
     // The backup is already safe: failing to tidy up must not hide that.
     if let Err(err) = backups::prune_backups(dir, limit_mb) {
@@ -715,6 +780,18 @@ fn resolve_start(state: &AppState, record: &ServerRecord) -> Result<Launch, Stri
     let settings = with_db(state, |db| db.get_settings())?;
     let startup = with_db(state, |db| db.startup(record.id))?;
     let dir = dir_of(record, &settings);
+    if record.kind == bds::KIND {
+        if let Some(problem) = bds::problem() {
+            return Err(problem.to_string());
+        }
+        let program = dir.join(bds::program(&dir).unwrap_or("bedrock_server"));
+        return Ok(Launch {
+            dir,
+            jar: program.clone(),
+            java: program,
+            arguments: Vec::new(),
+        });
+    }
     let jar = dir.join(jar_of(record));
     let major = startup
         .java_major
@@ -744,6 +821,19 @@ fn jar_of(record: &ServerRecord) -> &str {
     record.jar_name.as_deref().unwrap_or("server.jar")
 }
 
+/// Port and whether it is a UDP one, of everything a server listens on.
+fn listens_on(dir: &Path) -> Vec<(u16, bool)> {
+    let port = properties::server_port(dir);
+    let udp = if bds::is_bedrock(dir) {
+        Some(port)
+    } else {
+        geyser::bedrock_port(dir)
+    };
+    let mut ports = vec![(port, false)];
+    ports.extend(udp.map(|port| (port, true)));
+    ports
+}
+
 /// Clear reasons why a server would fail right after starting.
 fn check_can_start(state: &AppState, record: &ServerRecord, dir: &Path) -> Result<(), String> {
     if !record.installed {
@@ -752,21 +842,27 @@ fn check_can_start(state: &AppState, record: &ServerRecord, dir: &Path) -> Resul
     if properties::eula_accepted(dir) != Some(true) {
         return Err("Accept the Minecraft EULA before starting the server.".to_string());
     }
-    let port = properties::server_port(dir);
+    let ports = listens_on(dir);
     let settings = with_db(state, |db| db.get_settings())?;
     for other in with_db(state, |db| db.list_servers())? {
-        if other.id != record.id
-            && state.processes.is_running(other.id)
-            && properties::server_port(&dir_of(&other, &settings)) == port
-        {
+        if other.id == record.id || !state.processes.is_running(other.id) {
+            continue;
+        }
+        let used = listens_on(&dir_of(&other, &settings));
+        if let Some((port, _)) = ports.iter().find(|port| used.contains(port)) {
             return Err(format!(
                 "\"{}\" is already using port {port}. Stop it or change the port of this server in its settings.",
                 other.name
             ));
         }
     }
-    if let Err(err) = std::net::TcpListener::bind(("0.0.0.0", port)) {
-        if err.kind() == std::io::ErrorKind::AddrInUse {
+    for (port, udp) in ports {
+        let free = if udp {
+            std::net::UdpSocket::bind(("0.0.0.0", port)).map(|_| ())
+        } else {
+            std::net::TcpListener::bind(("0.0.0.0", port)).map(|_| ())
+        };
+        if free.is_err_and(|err| err.kind() == std::io::ErrorKind::AddrInUse) {
             return Err(format!(
                 "Port {port} is already in use by another program. Close it or change the port of this server in its settings."
             ));
@@ -1004,6 +1100,7 @@ fn open_logs_dir(state: State<'_, AppState>) -> Result<(), String> {
 fn open_link(link: String) -> Result<(), String> {
     let url = match link.as_str() {
         "eula" => "https://aka.ms/MinecraftEULA",
+        "privacy" => "https://go.microsoft.com/fwlink/?LinkId=521839",
         "playit" => "https://playit.gg/account",
         _ => return Err("Unknown link.".to_string()),
     };
@@ -1030,6 +1127,9 @@ fn accept_eula(state: State<'_, AppState>, server_id: i64) -> Result<(), String>
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
+    // Bedrock's has to be accepted before anything is downloaded.
+    std::fs::create_dir_all(&dir)
+        .map_err(|err| report(format!("Could not create the server folder: {err}")))?;
     properties::write_eula(&dir, true).map_err(report)
 }
 
@@ -1114,6 +1214,21 @@ fn edit_players(
             "The server is still starting. Wait until it is ready and try again.".to_string(),
         );
     }
+    if bds::is_bedrock(&dir) {
+        let entries = if adding {
+            players::add(&dir, list, name, reason)
+        } else {
+            players::remove(&dir, list, name)
+        }
+        .map_err(report)?;
+        if let Some(command) = bds::reload_command(list) {
+            state
+                .processes
+                .send_command(server_id, command)
+                .map_err(report)?;
+        }
+        return Ok(entries);
+    }
     let name = players::check_name(list, name).map_err(report)?;
     let command = players::live_command(list, adding, name, reason).map_err(report)?;
     state
@@ -1146,6 +1261,19 @@ fn set_whitelist(state: State<'_, AppState>, server_id: i64, enabled: bool) -> R
         return Err(
             "The server is still starting. Wait until it is ready and try again.".to_string(),
         );
+    }
+    if bds::is_bedrock(&dir) {
+        // Its command is forgotten when it stops: both are needed.
+        properties::set_whitelist(&dir, enabled).map_err(report)?;
+        let command = if enabled {
+            "allowlist on"
+        } else {
+            "allowlist off"
+        };
+        return state
+            .processes
+            .send_command(server_id, command)
+            .map_err(report);
     }
     let command = if enabled {
         "whitelist on"
@@ -1195,10 +1323,13 @@ async fn import_server(
     .await
     .map_err(report)??;
     let jar_name = importer::detect_jar(&dest);
-    let java_major =
+    let java_major = if input.kind == bds::KIND {
+        None
+    } else {
         tauri::async_runtime::spawn_blocking(move || mcjars::required_java(&version_for_java).ok())
             .await
-            .map_err(report)?;
+            .map_err(report)?
+    };
     with_db(&state, |db| {
         db.register_imported(&input, &dest, jar_name.as_deref(), java_major)
     })
@@ -2224,7 +2355,8 @@ fn player_action(
     name: String,
     value: String,
 ) -> Result<(), String> {
-    let command = players::action_command(action, &name, &value).map_err(report)?;
+    let bedrock = bds::is_bedrock(&server_dir(&state, server_id)?);
+    let command = players::action_command(action, &name, &value, bedrock).map_err(report)?;
     if !state.processes.status(server_id).ready {
         return Err("This server is not running.".to_string());
     }
@@ -2442,6 +2574,11 @@ fn main() {
             tunnel_info,
             tunnel_enable,
             tunnel_disable,
+            addons::official_bedrock_problem,
+            addons::list_addons,
+            addons::add_addons,
+            addons::set_addon_active,
+            addons::remove_addon,
             bedrock::bedrock_status,
             bedrock::bedrock_enable,
             bedrock::bedrock_disable,

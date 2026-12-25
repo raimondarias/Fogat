@@ -13,6 +13,7 @@ import {
   run,
   useServer,
 } from '../../composables/servers';
+import { isBedrock } from '../../composables/serverTabs';
 import { t } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
@@ -54,7 +55,12 @@ async function loadVersions() {
   try {
     versions.value = await api.listVersions(record.value.kind);
     version.value = record.value.version;
-    if (!versions.value.includes(version.value)) versions.value.unshift(version.value);
+    // Bedrock only offers its newest, so any other is older.
+    if (!versions.value.includes(version.value)) {
+      versions.value = isBedrock(record.value.kind)
+        ? [...versions.value, version.value]
+        : [version.value, ...versions.value];
+    }
   } catch {
     versions.value = [record.value.version];
     version.value = record.value.version;
@@ -114,7 +120,7 @@ onMounted(() => {
 
   <section class="panel mt-4">
     <h2 class="panel-title">{{ t('version.section') }}</h2>
-    <p class="m-0 mt-1 leading-relaxed text-secondary">{{ t('version.text') }}</p>
+    <p class="m-0 mt-1 leading-relaxed text-secondary">{{ t(isBedrock(record?.kind) ? 'create.versionBedrock' : 'version.text') }}</p>
     <div class="mt-4 flex flex-wrap items-center gap-3">
       <Select
         v-model="version"

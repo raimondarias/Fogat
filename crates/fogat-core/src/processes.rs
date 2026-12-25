@@ -3,11 +3,11 @@
 //! (`kill`) is only done when whoever requests it confirms it in the interface.
 
 use crate::startup::Startup;
-use crate::CoreError;
+use crate::{bds, CoreError};
 use serde::Serialize;
-use std::collections::{BTreeSet, HashMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::io::{BufRead, BufReader, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
@@ -62,6 +62,8 @@ struct Console {
     broke: bool,
     end: Option<End>,
     crash_seen: bool,
+    /// Only for Bedrock, whose files do not say who has joined.
+    bedrock_dir: Option<PathBuf>,
 }
 
 impl Console {
@@ -208,6 +210,7 @@ impl ProcessManager {
     }
 
     fn record(&self, id: i64, text: String) {
+        let mut seen = None;
         let line = match self.consoles() {
             Ok(mut map) => {
                 let console = map.entry(id).or_default();
@@ -220,6 +223,10 @@ impl ProcessManager {
                 console.lines.push_back(line.clone());
                 if console.lines.len() > HISTORY_LINES {
                     console.lines.pop_front();
+                }
+                if let Some(dir) = &console.bedrock_dir {
+                    seen = bds::player_in(message_of(&line.text))
+                        .map(|(name, xuid, _)| (dir.clone(), name.to_string(), xuid.to_string()));
                 }
                 match server_event(&line.text) {
                     Some(ServerEvent::Ready) => console.ready = true,
@@ -236,6 +243,9 @@ impl ProcessManager {
             }
             Err(_) => return,
         };
+        if let Some((dir, name, xuid)) = seen {
+            bds::remember(&dir, &name, &xuid);
+        }
         (self.on_line)(id, line);
     }
 
@@ -295,6 +305,10 @@ impl ProcessManager {
                 command.env("PATH", joined);
             }
         }
+        if bds::is_bedrock(dir) {
+            // Mojang's own instructions for Linux: its libraries are here.
+            command.env("LD_LIBRARY_PATH", dir);
+        }
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
@@ -320,6 +334,7 @@ impl ProcessManager {
             console.broke = false;
             console.end = None;
             console.crash_seen = false;
+            console.bedrock_dir = bds::is_bedrock(dir).then(|| dir.to_path_buf());
         }
         let stdin = child.stdin.take();
         if let Some(stdout) = child.stdout.take() {
@@ -419,6 +434,66 @@ impl ProcessManager {
             resumed?;
         }
         Ok(value)
+    }
+
+    /// The same for Bedrock, which says how much of each file is good.
+    pub fn with_bedrock_saving_paused<T>(
+        &self,
+        id: i64,
+        timeout: Duration,
+        action: impl FnOnce(BTreeMap<String, u64>) -> Result<T, CoreError>,
+    ) -> Result<T, CoreError> {
+        if !self.status(id).ready {
+            return Err(CoreError::message(
+                "The server is still starting. Wait until it is ready and try again.".to_string(),
+            ));
+        }
+        let from = self
+            .consoles()?
+            .get(&id)
+            .map(|c| c.next_seq)
+            .unwrap_or_default();
+        self.send_command(id, "save hold")?;
+        let result = self.wait_for_sizes(id, from, timeout).and_then(action);
+        let resumed = self.send_command(id, "save resume");
+        let value = result?;
+        if self.is_running(id) {
+            resumed?;
+        }
+        Ok(value)
+    }
+
+    fn wait_for_sizes(
+        &self,
+        id: i64,
+        from: u64,
+        timeout: Duration,
+    ) -> Result<BTreeMap<String, u64>, CoreError> {
+        let started_at = Instant::now();
+        while started_at.elapsed() < timeout {
+            std::thread::sleep(Duration::from_millis(500));
+            if !self.is_running(id) {
+                return Err(CoreError::message(
+                    "The server stopped while the backup was being made. Try again.".to_string(),
+                ));
+            }
+            // The list comes in the line after the confirmation.
+            let sizes = self.consoles()?.get(&id).and_then(|c| {
+                let mut lines = c.lines.iter().filter(|l| l.seq >= from);
+                lines.find(|l| message_of(&l.text).starts_with("Data saved."))?;
+                lines
+                    .map(|l| bds::sizes_in(&l.text))
+                    .find(|sizes| !sizes.is_empty())
+            });
+            if let Some(sizes) = sizes {
+                return Ok(sizes);
+            }
+            self.send_command(id, "save query")?;
+        }
+        Err(CoreError::message(
+            "The server did not confirm that the world was saved, so no backup was made. Stop it and try again."
+                .to_string(),
+        ))
     }
 
     fn wait_until_saved(&self, id: i64, from: u64, timeout: Duration) -> Result<(), CoreError> {
@@ -549,6 +624,20 @@ fn message_of(line: &str) -> &str {
     if !line.starts_with('[') {
         return line;
     }
+    // Bedrock: `[2026-12-25 07:37:41:454 INFO] text`.
+    if let Some((head, rest)) = line.split_once("] ") {
+        let dated = head
+            .as_bytes()
+            .get(1..6)
+            .is_some_and(|d| d[..4].iter().all(u8::is_ascii_digit) && d[4] == b'-');
+        if dated
+            && [" INFO", " WARN", " ERROR"]
+                .iter()
+                .any(|l| head.ends_with(l))
+        {
+            return rest;
+        }
+    }
     let message = line.split_once("]: ").map_or(line, |(_, rest)| rest);
     // Paper adds it to what the game itself says since Minecraft 26.
     message.strip_prefix("System chat: ").unwrap_or(message)
@@ -568,7 +657,14 @@ const BROKE: &[&str] = &[
 
 fn server_event(line: &str) -> Option<ServerEvent<'_>> {
     let message = message_of(line);
-    if message.starts_with("Done (") {
+    if let Some((name, _, joined)) = bds::player_in(message) {
+        return Some(if joined {
+            ServerEvent::Joined(name)
+        } else {
+            ServerEvent::Left(name)
+        });
+    }
+    if message.starts_with("Done (") || message == "Server started." {
         return Some(ServerEvent::Ready);
     }
     if BROKE.iter().any(|start| message.starts_with(start)) {
@@ -617,6 +713,23 @@ pub fn strip_ansi(input: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn understands_bedrock() {
+        let event = |line: &str| match server_event(line) {
+            Some(ServerEvent::Ready) => "ready".to_string(),
+            Some(ServerEvent::Joined(name)) => format!("+{name}"),
+            Some(ServerEvent::Left(name)) => format!("-{name}"),
+            _ => String::new(),
+        };
+        let at = "[2026-12-25 07:37:41:454 INFO] ";
+        assert_eq!(event(&format!("{at}Server started.")), "ready");
+        let joined = format!("{at}Player connected: Mi Nombre, xuid: 253");
+        assert_eq!(event(&joined), "+Mi Nombre");
+        let left = format!("{at}Player disconnected: Mi Nombre, xuid: 253, pfid: 1");
+        assert_eq!(event(&left), "-Mi Nombre");
+        assert_eq!(event("[12:00:00 INFO]: [x] Server started."), "");
+    }
 
     #[test]
     fn strips_color_codes() {

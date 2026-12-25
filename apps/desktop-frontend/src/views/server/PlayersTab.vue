@@ -9,12 +9,13 @@ import Switch from '../../components/Switch.vue';
 import TabBar from '../../components/TabBar.vue';
 import { ask, confirm } from '../../composables/feedback';
 import { refreshStates, run, useServer } from '../../composables/servers';
+import { isBedrock } from '../../composables/serverTabs';
 import { formatDate, formatPlayed, t, tn, type TextKey } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
 const props = defineProps<{ serverId: number }>();
-const { state } = useServer(() => props.serverId);
+const { record, state } = useServer(() => props.serverId);
 
 const LISTS: Record<PlayerList, { label: TextKey; hint: TextKey; empty: TextKey }> = {
   whitelist: { label: 'players.whitelist', hint: 'players.whitelistHint', empty: 'players.whitelistEmpty' },
@@ -22,7 +23,11 @@ const LISTS: Record<PlayerList, { label: TextKey; hint: TextKey; empty: TextKey 
   bannedPlayers: { label: 'players.banned', hint: 'players.bannedHint', empty: 'players.bannedEmpty' },
   bannedIps: { label: 'players.bannedIps', hint: 'players.bannedIpsHint', empty: 'players.bannedEmpty' },
 };
-const NAMES = Object.keys(LISTS) as PlayerList[];
+/** Bedrock's server has no bans: whoever must not come in stays off the allowed list. */
+const bedrock = computed(() => isBedrock(record.value?.kind));
+const names = computed(() =>
+  (Object.keys(LISTS) as PlayerList[]).filter((list) => !bedrock.value || list === 'whitelist' || list === 'ops'),
+);
 
 const current = ref<PlayerList>('whitelist');
 const entries = ref<Record<PlayerList, PlayerEntry[]>>({
@@ -36,7 +41,7 @@ const reason = ref('');
 const working = ref(false);
 const isBan = computed(() => current.value === 'bannedPlayers' || current.value === 'bannedIps');
 const tabs = computed(() =>
-  NAMES.map((value) => ({ value, label: t(LISTS[value].label), count: entries.value[value].length })),
+  names.value.map((value) => ({ value, label: t(LISTS[value].label), count: entries.value[value].length })),
 );
 /** While it starts, a server neither reads its files nor takes commands. */
 const blocked = computed(() => Boolean(state.value?.running && !state.value.ready));
@@ -107,8 +112,9 @@ async function setMode(player: KnownPlayer, mode: string) {
 async function load() {
   await run(async () => {
     known.value = await api.knownPlayers(props.serverId);
-    const lists = await Promise.all(NAMES.map((list) => api.listPlayers(props.serverId, list)));
-    NAMES.forEach((list, index) => (entries.value[list] = lists[index] ?? []));
+    const wanted = names.value;
+    const lists = await Promise.all(wanted.map((list) => api.listPlayers(props.serverId, list)));
+    wanted.forEach((list, index) => (entries.value[list] = lists[index] ?? []));
   });
 }
 
@@ -220,7 +226,7 @@ onMounted(load);
               <Select class="w-44" model-value="" :options="modes" :aria-label="t('players.gameMode')" @update:model-value="setMode(player, $event)" />
               <Button :disabled="working" @click="kick(player)">{{ t('players.kick') }}</Button>
             </template>
-            <Button type="outlined" :color="player.banned ? 'brand' : 'red'" :disabled="working || blocked" @click="ban(player)">
+            <Button v-if="!bedrock" type="outlined" :color="player.banned ? 'brand' : 'red'" :disabled="working || blocked" @click="ban(player)">
               {{ player.banned ? t('players.unban') : t('players.ban') }}
             </Button>
           </div>
@@ -243,6 +249,7 @@ onMounted(load);
         @update:model-value="toggleWhitelist"
       />
       <p v-else class="m-0 mb-4 text-secondary">{{ t(LISTS[current].hint) }}</p>
+      <p v-if="bedrock" class="-mt-2 mb-4 text-sm text-secondary">{{ t('players.xbox') }}</p>
 
       <form class="flex flex-wrap gap-2" @submit.prevent="add">
         <Input

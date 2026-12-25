@@ -105,14 +105,56 @@ export const PROPERTY_GROUPS = {
   },
 } satisfies Record<string, Record<string, Property>>;
 
+/** The ones of Mojang's Bedrock server that people usually change. */
+const BEDROCK_GROUPS: Partial<Record<keyof typeof PROPERTY_GROUPS, Record<string, Property>>> = {
+  game: {
+    'server-name': text,
+    gamemode: select(['survival', 'creative', 'adventure']),
+    'force-gamemode': off,
+    difficulty: select(['peaceful', 'easy', 'normal', 'hard']),
+    'allow-cheats': off,
+  },
+  players: {
+    'max-players': number(1, 100000),
+    'online-mode': on(),
+    'allow-list': off,
+    'default-player-permission-level': select(['visitor', 'member', 'operator']),
+    'player-idle-timeout': number(0, 100000),
+    'chat-restriction': select(['None', 'Dropped', 'Disabled']),
+    'disable-player-interaction': off,
+    'disable-persona': off,
+    'disable-custom-skins': off,
+  },
+  world: { 'level-name': text, 'level-seed': text },
+  performance: {
+    'view-distance': number(5, 512),
+    'tick-distance': number(4, 12),
+    'max-threads': number(0, 1024),
+    'client-side-chunk-generation-enabled': on(),
+    'compression-algorithm': select(['zlib', 'snappy']),
+    'compression-threshold': number(0, 65535),
+  },
+  network: { 'server-port': number(1024, 65535), 'enable-lan-visibility': on() },
+  pack: { 'texturepack-required': off },
+};
+
+/** Only Bedrock's file has this one. */
+const isBedrockFile = (saved: Record<string, string>) => 'allow-list' in saved;
+const groupsOf = (saved: Record<string, string>) =>
+  Object.entries(isBedrockFile(saved) ? BEDROCK_GROUPS : PROPERTY_GROUPS) as [
+    PropertyGroup,
+    Record<string, Property>,
+  ][];
+
 export type PropertyGroup = keyof typeof PROPERTY_GROUPS | 'other';
 
-export function propertyOf(key: string, value: string): Property {
+export function propertyOf(key: string, saved: Record<string, string>): Property {
+  const value = saved[key] ?? '';
   // Before 1.19 the types of world had other names.
   if (key === 'level-type' && value && !value.includes(':')) {
     return select(['default', 'flat', 'largeBiomes', 'amplified']);
   }
-  for (const group of Object.values(PROPERTY_GROUPS) as Record<string, Property>[]) {
+  for (const [, group] of groupsOf(saved)) {
     const known = group[key];
     if (known) return known;
   }
@@ -128,14 +170,14 @@ export function groupProperties(
   const complete = 'gamemode' in saved;
   const listed = new Set<string>();
   const groups: { group: PropertyGroup; keys: string[] }[] = [];
-  for (const [group, properties] of Object.entries(PROPERTY_GROUPS)) {
-    const keys = Object.entries(properties as Record<string, Property>)
+  for (const [group, properties] of groupsOf(saved)) {
+    const keys = Object.entries(properties)
       .filter(([key, property]) =>
         key in saved || (!complete && 'initial' in property && COMMON.has(key)),
       )
       .map(([key]) => key);
     keys.forEach((key) => listed.add(key));
-    if (keys.length) groups.push({ group: group as PropertyGroup, keys });
+    if (keys.length) groups.push({ group, keys });
   }
   const rest = Object.keys(saved).filter((key) => !listed.has(key));
   if (rest.length) groups.push({ group: 'other', keys: rest.sort() });

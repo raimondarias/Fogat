@@ -270,5 +270,22 @@
   "Could not reach GeyserMC: {}": "Não foi possível conectar ao GeyserMC: {}",
   "GeyserMC has no Floodgate for this server.": "O GeyserMC não tem um Floodgate para este servidor.",
   "Looking for the newest Geyser…": "Procurando o Geyser mais recente…",
-  "The Bedrock player \"{}\" was not found. They must have joined some server with Geyser before.": "O jogador de Bedrock \"{}\" não foi encontrado. Ele precisa ter entrado antes em algum servidor com Geyser."
+  "The Bedrock player \"{}\" was not found. They must have joined some server with Geyser before.": "O jogador de Bedrock \"{}\" não foi encontrado. Ele precisa ter entrado antes em algum servidor com Geyser.",
+  "\"{}\" is not a valid Xbox name.": "\"{}\" não é um nome do Xbox válido.",
+  "Accept the Minecraft licence before downloading the Bedrock server.": "Aceite a licença do Minecraft antes de baixar o servidor Bedrock.",
+  "Bedrock has no list of banned players.": "O Bedrock não tem lista de banidos.",
+  "Could not create the server folder: {}": "Não foi possível criar a pasta do servidor: {}",
+  "Could not find the Bedrock server on minecraft.net: {}": "Não foi possível encontrar o servidor Bedrock em minecraft.net: {}",
+  "Could not prepare the server: {}": "Não foi possível preparar o servidor: {}",
+  "Could not replace {}: {}": "Não foi possível substituir {}: {}",
+  "Downloading Bedrock {}…": "Baixando Bedrock {}…",
+  "Looking for the Bedrock server…": "Procurando o servidor Bedrock…",
+  "The download does not match the published MD5 checksum; it has been discarded.": "O download não corresponde à soma MD5 publicada e foi descartado.",
+  "The download has no Bedrock server inside.": "O download não contém um servidor Bedrock.",
+  "The official Bedrock server does not work on the processor of this PC.": "O servidor oficial do Bedrock não funciona no processador deste PC.",
+  "The official Bedrock server only works on Windows and Linux. On a Mac, create a Paper server and turn on Bedrock players in Friends.": "O servidor oficial do Bedrock só funciona no Windows e no Linux. Em um Mac, crie um Paper e ative os jogadores de Bedrock em Amigos.",
+  "There is no Minecraft world in there: no level.dat was found.": "Não há um mundo do Minecraft aí: level.dat não foi encontrado.",
+  "This is a Java world. A Bedrock server cannot open it.": "É um mundo do Java. Um servidor Bedrock não consegue abri-lo.",
+  "Unzipping the server…": "Descompactando o servidor…",
+  "{} is not a Bedrock add-on: it has no valid manifest.json inside.": "{} não é um complemento do Bedrock: não tem um manifest.json válido dentro."
 }

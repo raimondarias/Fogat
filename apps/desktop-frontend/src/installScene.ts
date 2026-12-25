@@ -17,6 +17,7 @@ const REST = 36;
 
 const SKIES: Record<string, { sky: string[]; hill: string; ground: string; roof: string; dark?: boolean }> = {
   Vanilla: { sky: ['#3f8fd0', '#5aa9e6', '#7fbfec', '#a6d5f4'], hill: '#5f9f52', ground: '#6fae58', roof: '#a5482f' },
+  Bedrock: { sky: ['#14161c', '#1c2029', '#262c38', '#333b4a'], hill: '#2b303b', ground: '#3a404d', roof: '#3fa7a0', dark: true },
   Paper: { sky: ['#2a62a5', '#3c7bc0', '#5e9cdb', '#8dbdeb'], hill: '#3f7f6c', ground: '#4f9674', roof: '#d2453d' },
   Purpur: { sky: ['#1b1035', '#2a1850', '#3d226e', '#57308f'], hill: '#4b2880', ground: '#6c3da3', roof: '#a86bd6', dark: true },
   Fabric: { sky: ['#8c7653', '#a48b64', '#bda37a', '#d6bf98'], hill: '#80694a', ground: '#8f7a4e', roof: '#5e8a7a' },

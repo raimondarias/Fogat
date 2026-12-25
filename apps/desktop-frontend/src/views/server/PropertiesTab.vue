@@ -56,7 +56,7 @@ const changed = computed(() =>
 );
 
 function propertyRow(key: string): Row {
-  const property = propertyOf(key, saved.value[key] ?? '');
+  const property = propertyOf(key, saved.value);
   const row: Row = {
     id: key,
     name: key,
@@ -109,7 +109,7 @@ const invalid = computed(() =>
   changed.value.some((id) => {
     const value = values.value[id] ?? '';
     if (current.value === MAIN) {
-      const property = propertyOf(id, saved.value[id] ?? '');
+      const property = propertyOf(id, saved.value);
       if (property.type !== 'number') return false;
       const number = Number(value);
       return !/^-?\d+$/.test(value.trim()) || number < property.min || number > property.max;
@@ -129,7 +129,7 @@ async function load() {
       const initial = Object.fromEntries(
         groupProperties(map)
           .flatMap((group) => group.keys)
-          .map((key) => [key, map[key] ?? propertyOf(key, '').initial ?? '']),
+          .map((key) => [key, map[key] ?? propertyOf(key, map).initial ?? '']),
       );
       entries.value = [];
       saved.value = initial;

@@ -2,7 +2,7 @@
 //! Every write makes a backup copy first and writes via a temporary file
 //! that is renamed, so the file is not left half-written if something fails.
 
-use crate::CoreError;
+use crate::{bds, CoreError};
 use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::Path;
@@ -30,10 +30,38 @@ pub fn read_properties(dir: &Path) -> Result<BTreeMap<String, String>, CoreError
     }
     let bytes = std::fs::read(&path)
         .map_err(|err| CoreError::message(format!("Failed to read server.properties: {err}")))?;
+    if bds::is_bedrock(dir) {
+        return Ok(parse_plain(&String::from_utf8_lossy(&bytes)));
+    }
     // Older versions of Minecraft write Latin-1, where each byte is a character.
     let text = String::from_utf8(bytes)
         .unwrap_or_else(|err| err.into_bytes().iter().map(|&b| char::from(b)).collect());
     Ok(parse_properties(&text))
+}
+
+/// Bedrock's file looks the same but has no escapes: `\` is just a letter.
+fn parse_plain(text: &str) -> BTreeMap<String, String> {
+    text.lines()
+        .filter(|line| !line.trim_start().starts_with('#'))
+        .filter_map(|line| line.split_once('='))
+        .map(|(key, value)| (key.trim().to_string(), value.trim().to_string()))
+        .collect()
+}
+
+/// Changes the values in their place: the file explains each one.
+fn write_plain(current: &str, map: &BTreeMap<String, String>) -> String {
+    let mut left = map.clone();
+    let mut lines: Vec<String> = Vec::new();
+    for line in current.lines() {
+        let key = line.split_once('=').map(|(key, _)| key.trim());
+        match key.filter(|_| !line.trim_start().starts_with('#')) {
+            // One that is no longer in the map is taken out.
+            Some(key) => lines.extend(left.remove(key).map(|value| format!("{key}={value}"))),
+            None => lines.push(line.to_string()),
+        }
+    }
+    lines.extend(left.iter().map(|(key, value)| format!("{key}={value}")));
+    lines.join("\n") + "\n"
 }
 
 /// Undoes the escapes of Java's format (`minecraft\:normal`, `\u00A7`). A line
@@ -139,6 +167,11 @@ pub fn write_properties(dir: &Path, map: &BTreeMap<String, String>) -> Result<()
         ));
     }
     let map = &map;
+    if bds::is_bedrock(dir) {
+        let current = std::fs::read(dir.join("server.properties")).unwrap_or_default();
+        let text = write_plain(&String::from_utf8_lossy(&current), map);
+        return write_with_backup(dir, "server.properties", &text);
+    }
     let mut lines: Vec<String> = Vec::new();
     for key in PROPERTY_KEYS {
         if let Some(value) = map.get(*key) {
@@ -224,15 +257,23 @@ pub fn write_eula(dir: &Path, accepted: bool) -> Result<(), CoreError> {
     write_with_backup(dir, "eula.txt", &content)
 }
 
+fn whitelist_key(dir: &Path) -> &'static str {
+    if bds::is_bedrock(dir) {
+        "allow-list"
+    } else {
+        "white-list"
+    }
+}
+
 /// Turns the whitelist on or off, keeping every other property.
 pub fn set_whitelist(dir: &Path, enabled: bool) -> Result<(), CoreError> {
     let mut map = read_properties(dir)?;
-    map.insert("white-list".to_string(), enabled.to_string());
+    map.insert(whitelist_key(dir).to_string(), enabled.to_string());
     write_properties(dir, &map)
 }
 
 pub fn whitelist_enabled(dir: &Path) -> bool {
-    read_properties(dir).is_ok_and(|map| map.get("white-list").is_some_and(|v| v == "true"))
+    read_properties(dir).is_ok_and(|map| map.get(whitelist_key(dir)).is_some_and(|v| v == "true"))
 }
 
 /// Folder of the world the server uses.
@@ -241,7 +282,14 @@ pub fn level_name(dir: &Path) -> String {
         .ok()
         .and_then(|map| map.get("level-name").cloned())
         .filter(|name| !name.is_empty())
-        .unwrap_or_else(|| "world".to_string())
+        .unwrap_or_else(|| {
+            let usual = if bds::is_bedrock(dir) {
+                bds::DEFAULT_WORLD
+            } else {
+                "world"
+            };
+            usual.to_string()
+        })
 }
 
 pub const DEFAULT_PORT: u16 = 25565;
@@ -251,7 +299,13 @@ pub fn server_port(dir: &Path) -> u16 {
     read_properties(dir)
         .ok()
         .and_then(|map| map.get("server-port").and_then(|v| v.parse().ok()))
-        .unwrap_or(DEFAULT_PORT)
+        .unwrap_or_else(|| {
+            if bds::is_bedrock(dir) {
+                bds::DEFAULT_PORT
+            } else {
+                DEFAULT_PORT
+            }
+        })
 }
 
 #[cfg(test)]
@@ -276,6 +330,33 @@ mod tests {
         bad.insert("motd".to_string(), "a\nonline-mode=false".to_string());
         assert!(write_properties(&dir, &bad).is_err());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn bedrock_keeps_its_comments_and_has_no_escapes() {
+        let dir = std::env::temp_dir().join(format!("fogat-plain-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("bedrock_server"), "").unwrap();
+        let file = dir.join("server.properties");
+        std::fs::write(
+            &file,
+            "server-name=Uno\n# The name\n\n# server-ip=\nallow-list=true\n",
+        )
+        .unwrap();
+        assert!(whitelist_enabled(&dir));
+        assert_eq!(server_port(&dir), 19132);
+        assert_eq!(level_name(&dir), "Bedrock level");
+        let mut map = read_properties(&dir).unwrap();
+        map.insert("server-name".into(), "Año: #1 = ñ".into());
+        map.insert("server-port".into(), "19140".into());
+        write_properties(&dir, &map).unwrap();
+        set_whitelist(&dir, false).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&file).unwrap(),
+            "server-name=Año: #1 = ñ\n# The name\n\n# server-ip=\nallow-list=false\nserver-port=19140\n"
+        );
+        assert_eq!(server_port(&dir), 19140);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

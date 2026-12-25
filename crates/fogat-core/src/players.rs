@@ -3,7 +3,7 @@
 //! backup copy first and writes via a temporary file that is renamed.
 
 use crate::properties::{read_properties, write_with_backup};
-use crate::CoreError;
+use crate::{bds, CoreError};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::path::Path;
@@ -121,6 +121,9 @@ pub struct KnownPlayer {
 }
 
 pub fn known_players(dir: &Path, online: &[String]) -> Vec<KnownPlayer> {
+    if bds::is_bedrock(dir) {
+        return bds::known_players(dir, online);
+    }
     fn entry<'a>(
         all: &'a mut Vec<KnownPlayer>,
         name: &str,
@@ -229,8 +232,17 @@ pub enum PlayerAction {
     GameMode,
 }
 
-pub fn action_command(action: PlayerAction, name: &str, value: &str) -> Result<String, CoreError> {
-    let name = check_name(PlayerList::Ops, name)?;
+pub fn action_command(
+    action: PlayerAction,
+    name: &str,
+    value: &str,
+    bedrock: bool,
+) -> Result<String, CoreError> {
+    let name = if bedrock {
+        format!("\"{}\"", bds::check_name(name)?)
+    } else {
+        check_name(PlayerList::Ops, name)?.to_string()
+    };
     // One line only: a line break would be a second command.
     let value: String = value
         .chars()
@@ -257,6 +269,9 @@ pub fn contains(entries: &[PlayerEntry], name: &str) -> bool {
 }
 
 pub fn leer(dir: &Path, list: PlayerList) -> Result<Vec<PlayerEntry>, CoreError> {
+    if bds::is_bedrock(dir) {
+        return bds::list_players(dir, list);
+    }
     let path = dir.join(list.archive_file());
     if !path.exists() {
         return Ok(Vec::new());
@@ -290,6 +305,9 @@ pub fn add(
     name: &str,
     reason: Option<&str>,
 ) -> Result<Vec<PlayerEntry>, CoreError> {
+    if bds::is_bedrock(dir) {
+        return bds::change_player(dir, list, name, true);
+    }
     let name = check_name(list, name)?;
     let mut entries = leer(dir, list)?;
     if entries.iter().any(|e| e.name.eq_ignore_ascii_case(name)) {
@@ -360,6 +378,9 @@ pub fn add(
 }
 
 pub fn remove(dir: &Path, list: PlayerList, name: &str) -> Result<Vec<PlayerEntry>, CoreError> {
+    if bds::is_bedrock(dir) {
+        return bds::change_player(dir, list, name, false);
+    }
     let path = dir.join(list.archive_file());
     let text = std::fs::read_to_string(&path).map_err(|err| {
         CoreError::message(format!("Failed to read {}: {err}", list.archive_file()))
@@ -439,20 +460,27 @@ fn resolve_uuid(dir: &Path, name: &str) -> Result<String, CoreError> {
 
 /// The id Floodgate gives to a Bedrock player: their Xbox number.
 fn bedrock_uuid(gamertag: &str) -> Result<String, CoreError> {
+    // Floodgate writes the spaces of a gamertag as `_`, which it cannot have.
+    xbox_number(&gamertag.replace('_', " ")).map(xuid_to_uuid)
+}
+
+/// Asks GeyserMC, which remembers who has joined servers with Geyser.
+pub(crate) fn xbox_number(gamertag: &str) -> Result<u64, CoreError> {
     #[derive(Deserialize)]
     struct Found {
         xuid: u64,
     }
-    // Floodgate writes the spaces of a gamertag as `_`, which it cannot have.
+    let mut url = reqwest::Url::parse("https://api.geysermc.org/v2/xbox/xuid")
+        .map_err(|err| CoreError::message(format!("Could not look up the player: {err}")))?;
+    if let Ok(mut path) = url.path_segments_mut() {
+        path.push(gamertag);
+    }
     let resp = crate::downloads::http_client_with_timeout(15)?
-        .get(format!(
-            "https://api.geysermc.org/v2/xbox/xuid/{}",
-            gamertag.replace('_', "%20")
-        ))
+        .get(url)
         .send()
         .map_err(|err| CoreError::message(format!("Could not look up the player: {err}")))?;
     let found: Option<Found> = resp.json().ok();
-    found.map(|f| xuid_to_uuid(f.xuid)).ok_or_else(|| {
+    found.map(|f| f.xuid).ok_or_else(|| {
         CoreError::message(format!(
             "The Bedrock player \"{gamertag}\" was not found. They must have joined some server with Geyser before."
         ))
@@ -628,11 +656,17 @@ mod tests {
     #[test]
     fn actions_are_always_a_single_command() {
         assert_eq!(
-            action_command(PlayerAction::Kick, "Alex", "bye\nstop").unwrap(),
+            action_command(PlayerAction::Kick, "Alex", "bye\nstop", false).unwrap(),
             "kick Alex bye stop"
         );
-        assert!(action_command(PlayerAction::Kick, "@a", "").is_err());
-        assert!(action_command(PlayerAction::GameMode, "Alex", "god").is_err());
-        assert!(action_command(PlayerAction::Message, "Alex", " ").is_err());
+        assert!(action_command(PlayerAction::Kick, "@a", "", false).is_err());
+        assert!(action_command(PlayerAction::GameMode, "Alex", "god", false).is_err());
+        assert!(action_command(PlayerAction::Message, "Alex", " ", false).is_err());
+        assert_eq!(
+            action_command(PlayerAction::GameMode, "Mi Nombre", "creative", true).unwrap(),
+            "gamemode creative \"Mi Nombre\""
+        );
+        assert!(action_command(PlayerAction::Kick, "a\" b", "", true).is_err());
+        assert!(action_command(PlayerAction::Kick, "@a", "", true).is_err());
     }
 }

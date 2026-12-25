@@ -12,13 +12,17 @@ import Switch from '../../components/Switch.vue';
 import { guardUnsaved } from '../../composables/feedback';
 import { loadMemory, memory } from '../../composables/memory';
 import { copyText, refreshServers, run, useServer } from '../../composables/servers';
+import { isBedrock } from '../../composables/serverTabs';
 import { openSettings, settingsSection } from '../../composables/settingsWindow';
 import { t, tn } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
 const props = defineProps<{ serverId: number }>();
-const { state } = useServer(() => props.serverId);
+const { record, state } = useServer(() => props.serverId);
+
+/** Bedrock's server has no Java nor memory to choose. */
+const bedrock = computed(() => isBedrock(record.value?.kind));
 
 type Form = Startup & { ramMb: number | undefined };
 const form = ref<Form | null>(null);
@@ -50,7 +54,7 @@ let round = 0;
 watch(
   form,
   async (value) => {
-    if (!value?.ramMb || value.ramMb < 512) return;
+    if (bedrock.value || !value?.ramMb || value.ramMb < 512) return;
     const { ramMb, ...startup } = value;
     const mine = ++round;
     try {
@@ -148,6 +152,7 @@ onMounted(() => {
   <form v-else class="flex flex-col gap-4" novalidate @submit.prevent="save">
     <Notice v-if="state?.running">{{ t('startup.nextStart') }}</Notice>
 
+    <template v-if="!bedrock">
     <section class="panel">
       <div class="flex items-start gap-4">
         <div class="min-w-0 flex-1">
@@ -203,6 +208,7 @@ onMounted(() => {
         </label>
       </div>
     </fieldset>
+    </template>
 
     <section class="panel">
       <h3 class="panel-title">{{ t('startup.auto') }}</h3>
@@ -210,7 +216,7 @@ onMounted(() => {
       <Switch v-model="form.restartOnCrash" class="mt-5" :label="t('startup.restart')" :hint="t('startup.restartHint')" />
     </section>
 
-    <section class="panel">
+    <section v-if="!bedrock" class="panel">
       <h3 class="panel-title">{{ t('startup.advanced') }}</h3>
       <p class="m-0 mt-1 text-secondary">{{ t('startup.advancedText') }}</p>
       <div class="mt-4 grid grid-cols-2 gap-x-6">

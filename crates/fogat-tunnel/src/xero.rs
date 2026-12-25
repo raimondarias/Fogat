@@ -710,12 +710,10 @@ async fn visitor(
         let ufrag = sdp::value(&reply.body, "a=ice-ufrag:")
             .ok_or("no session")?
             .to_string();
-        let media = sdp::hosts(&reply.body)
-            .first()
-            .map_or(port, SocketAddr::port);
+        let media = media_address(&sdp::hosts(&reply.body), port);
         let mut all = lock(sessions);
         all.retain(|_, s| s.1.elapsed() < Duration::from_secs(120));
-        all.insert(ufrag, ((Ipv4Addr::LOCALHOST, media).into(), Instant::now()));
+        all.insert(ufrag, (media, Instant::now()));
     }
     messages::write(&mut to, &reply).await?;
     to.finish()?;
@@ -779,8 +777,19 @@ async fn game_packets(c: &quinn::Connection, sessions: &Sessions) -> Result<(), 
     }
 }
 
+/// Where the server takes game packets. Mojang's own server only listens on
+/// the network addresses it announces, never on `127.0.0.1`. An address that
+/// is not of this PC is not followed.
+fn media_address(announced: &[SocketAddr], port: u16) -> SocketAddr {
+    let own = |a: &&SocketAddr| a.is_ipv4() && std::net::UdpSocket::bind((a.ip(), 0)).is_ok();
+    announced.iter().find(own).copied().unwrap_or_else(|| {
+        let port = announced.first().map_or(port, SocketAddr::port);
+        (Ipv4Addr::LOCALHOST, port).into()
+    })
+}
+
 async fn open_flow(c: quinn::Connection, id: u32, to: SocketAddr) -> std::io::Result<Flow> {
-    let socket = Arc::new(UdpSocket::bind((Ipv4Addr::LOCALHOST, 0)).await?);
+    let socket = Arc::new(UdpSocket::bind((to.ip(), 0)).await?);
     socket.connect(to).await?;
     let back = socket.clone();
     let task = tokio::spawn(async move {
@@ -809,4 +818,24 @@ async fn open_flow(c: quinn::Connection, id: u32, to: SocketAddr) -> std::io::Re
         last: Instant::now(),
         task: task.abort_handle(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn game_packets_stay_in_this_pc() {
+        let at = |a: &str| a.parse::<SocketAddr>().unwrap();
+        // 192.0.2.0/24 is for documentation: no PC has it.
+        assert_eq!(
+            media_address(&[at("192.0.2.7:19140")], 19132),
+            at("127.0.0.1:19140")
+        );
+        assert_eq!(media_address(&[], 19132), at("127.0.0.1:19132"));
+        assert_eq!(
+            media_address(&[at("192.0.2.7:1"), at("127.0.0.1:19141")], 19132),
+            at("127.0.0.1:19141")
+        );
+    }
 }

@@ -1,3 +1,4 @@
+import bedrockIcon from './assets/software/bedrock.svg?url';
 import fabricIcon from './assets/software/fabric.png';
 import forgeIcon from './assets/software/forge.png';
 import neoforgeIcon from './assets/software/neoforge.png';
@@ -8,6 +9,7 @@ import vanillaIcon from './assets/software/vanilla.png';
 
 const icons: Record<string, string> = {
   Vanilla: vanillaIcon,
+  Bedrock: bedrockIcon,
   Paper: paperIcon,
   Purpur: purpurIcon,
   Fabric: fabricIcon,

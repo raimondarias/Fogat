@@ -27,6 +27,9 @@ export type ServerTab = (typeof SERVER_TABS)[number];
 
 export const usesPlugins = (kind: string) => kind === 'Paper' || kind === 'Purpur';
 
+/** Mojang's own server for Bedrock. */
+export const isBedrock = (kind?: string) => kind === 'Bedrock';
+
 export function tabOf(value: unknown): ServerTab {
   return SERVER_TABS.find((name) => name === value) ?? 'console';
 }
@@ -46,6 +49,7 @@ const looks: Record<ServerTab, { label: TextKey; icon: Component }> = {
 };
 
 export function tabLook(tab: ServerTab, kind: string): { label: TextKey; icon: Component } {
+  if (tab === 'content' && isBedrock(kind)) return { ...looks.content, label: 'tabs.addons' };
   return tab === 'content' && usesPlugins(kind)
     ? { ...looks.content, label: 'tabs.plugins' }
     : looks[tab];

@@ -103,3 +103,20 @@ test('Paper 26 marks what the game itself says', () => {
   assert.equal(joined?.kind, 'join');
   assert.equal(saved?.message, 'Saved the game');
 });
+
+test('reads the official Bedrock server', () => {
+  const at = '[2026-12-25 07:37:41:454';
+  const [first, joined, left, ready, port] = append(
+    [],
+    [
+      'NO LOG FILE! - [2026-12-25 07:37:40:100 WARN] careful',
+      `${at} INFO] Player connected: Mi Nombre, xuid: 253`,
+      `${at} INFO] Player disconnected: Mi Nombre, xuid: 253, pfid: 1`,
+      `${at} INFO] Server started.`,
+      `${at} ERROR] Port [19132] may be in use by another process. Free up port or adjust via the server.properties file.`,
+    ].map((text, seq) => ({ seq, run: 1, text })),
+  );
+  assert.deepEqual([first?.level, first?.time, first?.message], ['warn', '07:37:40', 'careful']);
+  assert.deepEqual([joined?.kind, left?.kind, ready?.kind], ['join', 'leave', 'ready']);
+  assert.equal(findProblems([port as Entry])[0]?.id, 'port');
+});

@@ -4,7 +4,7 @@
 use crate::content::{move_into, Staging};
 use crate::downloads::unzip_to;
 use crate::files::{check_new_name, copy_all};
-use crate::{properties, CoreError};
+use crate::{bds, properties, CoreError};
 use serde::Serialize;
 use std::collections::HashMap;
 use std::io::Read;
@@ -56,6 +56,15 @@ fn fail(what: &str, err: impl std::fmt::Display) -> CoreError {
     CoreError::message(what.replace("{}", &err.to_string()))
 }
 
+/// Where the worlds are: Bedrock has a folder only for them.
+fn home(server_dir: &Path) -> PathBuf {
+    if bds::is_bedrock(server_dir) {
+        server_dir.join("worlds")
+    } else {
+        server_dir.to_path_buf()
+    }
+}
+
 fn is_world(dir: &Path) -> bool {
     dir.join("level.dat").is_file()
 }
@@ -95,7 +104,8 @@ fn is_dimension(dir: &Path) -> bool {
 
 /// The world in use first, then by name.
 pub fn list_worlds(server_dir: &Path) -> Result<Vec<WorldInfo>, CoreError> {
-    let entries = match std::fs::read_dir(server_dir) {
+    let home = home(server_dir);
+    let entries = match std::fs::read_dir(&home) {
         Ok(entries) => entries,
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
         Err(err) => return Err(fail("Could not read the worlds: {}", err)),
@@ -108,7 +118,7 @@ pub fn list_worlds(server_dir: &Path) -> Result<Vec<WorldInfo>, CoreError> {
             continue;
         }
         let name = entry.file_name().to_string_lossy().to_string();
-        let dimensions = dimensions_of(server_dir, &name);
+        let dimensions = dimensions_of(&home, &name);
         worlds.push(WorldInfo {
             active: name == active,
             size_bytes: size_of(&dir) + dimensions.iter().map(|d| size_of(d)).sum::<u64>(),
@@ -129,7 +139,7 @@ pub fn list_worlds(server_dir: &Path) -> Result<Vec<WorldInfo>, CoreError> {
 
 /// Folder of a world of this server, checked: the name comes from outside.
 pub fn world_dir(server_dir: &Path, name: &str) -> Result<PathBuf, CoreError> {
-    let dir = server_dir.join(check_new_name(name)?);
+    let dir = home(server_dir).join(check_new_name(name)?);
     if name != name.trim() || !is_world(&dir) {
         return Err(CoreError::message(format!(
             "There is no world called {name} in this server."
@@ -141,7 +151,7 @@ pub fn world_dir(server_dir: &Path, name: &str) -> Result<PathBuf, CoreError> {
 /// Every folder a world takes, to delete it whole.
 pub fn world_folders(server_dir: &Path, name: &str) -> Result<Vec<PathBuf>, CoreError> {
     let mut folders = vec![world_dir(server_dir, name)?];
-    folders.extend(dimensions_of(server_dir, name));
+    folders.extend(dimensions_of(&home(server_dir), name));
     Ok(folders)
 }
 
@@ -234,6 +244,11 @@ pub fn install_world(
     find_worlds(&unpacked, 0, &mut found);
     let world = match found.as_slice() {
         [world] => world,
+        [] if bds::is_bedrock(server_dir) => {
+            return Err(CoreError::message(
+                "There is no Minecraft world in there: no level.dat was found.".to_string(),
+            ))
+        }
         [] => {
             return Err(CoreError::message(
                 "There is no Minecraft Java world in there: no level.dat was found.".to_string(),
@@ -246,6 +261,23 @@ pub fn install_world(
             ))
         }
     };
+    if bds::is_bedrock(server_dir) {
+        if !world.join("db").is_dir() {
+            return Err(CoreError::message(
+                "This is a Java world. A Bedrock server cannot open it.".to_string(),
+            ));
+        }
+        // The folder has a random name; this is the one the person gave it.
+        let title = std::fs::read_to_string(world.join("levelname.txt")).unwrap_or_default();
+        let title = match title.trim() {
+            "" => source.file_stem().unwrap_or_default().to_string_lossy(),
+            title => title.into(),
+        };
+        let home = home(server_dir);
+        let name = free_name(&home, &title);
+        move_into(world, &home.join(&name))?;
+        return Ok(name);
+    }
     if world.join("db").is_dir() {
         return Err(CoreError::message(
             "This is a Bedrock world. A Java server cannot open it.".to_string(),
@@ -470,6 +502,26 @@ impl<'a> Nbt<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bedrock_worlds_have_their_own_folder() {
+        let dir = std::env::temp_dir().join(format!("fogat-mcworld-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let source = dir.join("from/x8Fa=");
+        std::fs::create_dir_all(source.join("db")).unwrap();
+        std::fs::write(dir.join("bedrock_server"), "").unwrap();
+        std::fs::write(source.join("level.dat"), "").unwrap();
+        std::fs::write(source.join("levelname.txt"), "Mi isla: 2").unwrap();
+        let name = install_world(&dir, "Bedrock", &source, &mut |_| {}).unwrap();
+        assert_eq!(name, "Mi isla_ 2");
+        set_active(&dir, &name).unwrap();
+        let worlds = list_worlds(&dir).unwrap();
+        assert!(worlds.len() == 1 && worlds[0].active);
+        assert!(dir.join("worlds").join(&name).join("db").is_dir());
+        std::fs::remove_dir(source.join("db")).unwrap();
+        assert!(install_world(&dir, "Bedrock", &source, &mut |_| {}).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
     use std::io::Write;
 
     fn server(label: &str) -> PathBuf {

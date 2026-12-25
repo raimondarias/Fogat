@@ -13,6 +13,7 @@ export type Scene =
   | 'Forge'
   | 'Quilt'
   | 'Vanilla'
+  | 'Bedrock'
   | 'modpack'
   | 'welcome';
 
@@ -113,6 +114,32 @@ const scenes: Record<Scene, (paint: Paint, frame: number) => void> = {
     hills(paint, 38, 3, 3, '#82c45c', '#7a5636');
     tree(paint, 34, 20, '#3f7d3a', '#58a04c');
     tree(paint, 104, 21, '#3f7d3a', '#58a04c');
+  },
+  Bedrock(paint) {
+    // The bottom of the world: layers of stone, crystals and a little lava.
+    sky(paint, ['#14161c', '#1a1e26', '#212630', '#2a303c', '#343b49']);
+    const next = random(33);
+    for (let y = 0; y < SCENE_HEIGHT; y += 6) {
+      for (let x = 0; x < SCENE_WIDTH; x += 6) {
+        const shade = next();
+        if (shade > 0.62) paint(x, y, 6, 6, shade > 0.86 ? '#ffffff12' : '#00000022');
+      }
+    }
+    for (const [x, h, w] of [[14, 13, 8], [40, 8, 6], [70, 17, 8], [101, 10, 6], [132, 15, 8]] as const) {
+      paint(x, 0, w, h, '#0f1116');
+      paint(x + 2, h, w - 4, 4, '#0f1116');
+    }
+    for (const [x, y, c, l] of [[28, 24, '#3fa7a0', '#9be8dd'], [88, 20, '#4d7cfe', '#a9c0ff'], [118, 27, '#3fa7a0', '#9be8dd']] as const) {
+      paint(x, y, 4, 12, c);
+      paint(x + 5, y + 4, 3, 8, c);
+      paint(x - 4, y + 6, 3, 6, c);
+      paint(x, y, 1, 12, l);
+      paint(x + 5, y + 4, 1, 8, l);
+    }
+    hills(paint, 38, 3, 1.8, '#4b5363', '#2f3541');
+    paint(52, 43, 30, 5, '#ff6b1a');
+    paint(54, 43, 18, 1, '#ffb020');
+    for (let x = 0; x < SCENE_WIDTH; x += 10) paint(x + ((x / 10) % 3), 45, 6, 3, '#1b1f27');
   },
   Paper(paint) {
     sky(paint, ['#2f6db5', '#4384ca', '#5e9cdb', '#80b5e8', '#a9d0f3']);

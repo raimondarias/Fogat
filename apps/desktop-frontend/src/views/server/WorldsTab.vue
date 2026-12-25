@@ -12,6 +12,7 @@ import StopFirst from '../../components/StopFirst.vue';
 import TabBar from '../../components/TabBar.vue';
 import { confirm } from '../../composables/feedback';
 import { refreshStates, run, useServer } from '../../composables/servers';
+import { isBedrock } from '../../composables/serverTabs';
 import { projectIcons } from '../../composables/projectIcons';
 import { runTask, withBackup } from '../../composables/tasks';
 import { formatDate, formatSize, t, tn } from '../../i18n';
@@ -19,6 +20,8 @@ import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 const props = defineProps<{ serverId: number }>();
 const { record, state } = useServer(() => props.serverId);
+
+const bedrock = computed(() => isBedrock(record.value?.kind));
 
 type Section = 'worlds' | 'datapacks' | 'browse';
 const section = ref<Section>('worlds');
@@ -44,7 +47,7 @@ const worldOptions = computed(() => {
 });
 
 async function loadDatapacks() {
-  if (!world.value) return;
+  if (!world.value || bedrock.value) return;
   await run(async () => {
     datapacks.value = await api.listDatapacks(props.serverId, world.value);
   });
@@ -78,12 +81,17 @@ async function change(
 }
 
 // Worlds
+const worldFile = computed(() =>
+  bedrock.value
+    ? { name: '.mcworld, .zip', extensions: ['mcworld', 'zip'] }
+    : { name: '.zip', extensions: ['zip'] },
+);
 async function addWorld(directory: boolean) {
   const path = await open({
     directory,
     multiple: false,
     title: t('worlds.pick'),
-    ...(directory ? {} : { filters: [{ name: '.zip', extensions: ['zip'] }] }),
+    ...(directory ? {} : { filters: [worldFile.value] }),
   });
   if (typeof path !== 'string') return;
   const name = path.split(/[\\/]/).pop() ?? path;
@@ -162,8 +170,8 @@ async function removePack(pack: DatapackView) {
 </script>
 
 <template>
-  <StopFirst v-if="state?.running" :server-id="serverId" :text="t('worlds.stopFirst')" class="mb-5" />
-  <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+  <StopFirst v-if="state?.running" :server-id="serverId" :text="t(bedrock ? 'worlds.stopBedrock' : 'worlds.stopFirst')" class="mb-5" />
+  <div v-if="!bedrock" class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
     <TabBar v-model="section" :tabs="sections" :label="t('tabs.worlds')" />
     <label v-if="section !== 'worlds' && worldOptions.length > 1" class="flex items-center gap-2 text-secondary">
       {{ t('worlds.world') }}
@@ -177,7 +185,7 @@ async function removePack(pack: DatapackView) {
     <div class="flex flex-wrap items-center gap-2">
       <p class="m-0 min-w-64 flex-1 leading-relaxed text-secondary">{{ t('worlds.text') }}</p>
       <Button type="colored" :loading="working === 'add'" :disabled="locked" @click="addWorld(false)">
-        <UploadIcon aria-hidden="true" /> {{ t('worlds.fromZip') }}
+        <UploadIcon aria-hidden="true" /> {{ t(bedrock ? 'worlds.fromMcworld' : 'worlds.fromZip') }}
       </Button>
       <Button :disabled="locked" @click="addWorld(true)">
         <FolderOpenIcon aria-hidden="true" /> {{ t('worlds.fromFolder') }}

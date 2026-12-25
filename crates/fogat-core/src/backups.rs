@@ -7,6 +7,7 @@ use crate::downloads;
 use crate::mcjars::ProgressCallback;
 use crate::CoreError;
 use serde::Serialize;
+use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -154,12 +155,42 @@ pub fn is_covered(server_dir: &Path) -> bool {
         return false;
     };
     let recent = made.elapsed().is_ok_and(|age| age < SHARED_FOR);
-    recent && modified(server_dir.join("logs/latest.log")).is_none_or(|ran| ran < made)
+    let ran = if crate::bds::is_bedrock(server_dir) {
+        let world = crate::properties::level_name(server_dir);
+        server_dir.join("worlds").join(world).join("level.dat")
+    } else {
+        server_dir.join("logs/latest.log")
+    };
+    recent && modified(ran).is_none_or(|ran| ran < made)
 }
 
 pub fn create_backup(
     server_dir: &Path,
     kind: &str,
+    progress: ProgressCallback<'_>,
+) -> Result<BackupInfo, CoreError> {
+    create_backup_of(server_dir, kind, &BTreeMap::new(), progress)
+}
+
+/// How much to take of a file. A running Bedrock server keeps writing at the
+/// end of its files and says, in `sizes`, up to where they are good.
+fn wanted_size(relative: &str, sizes: &BTreeMap<String, u64>) -> Option<u64> {
+    let Some(path) = relative.strip_prefix("worlds/") else {
+        return Some(u64::MAX);
+    };
+    if let Some(size) = sizes.get(path) {
+        return Some(*size);
+    }
+    let in_use = path
+        .split_once("/db/")
+        .is_some_and(|(world, _)| sizes.contains_key(&format!("{world}/db/CURRENT")));
+    (!in_use).then_some(u64::MAX)
+}
+
+pub fn create_backup_of(
+    server_dir: &Path,
+    kind: &str,
+    sizes: &BTreeMap<String, u64>,
     progress: ProgressCallback<'_>,
 ) -> Result<BackupInfo, CoreError> {
     if !server_dir.is_dir() {
@@ -206,8 +237,11 @@ pub fn create_backup(
                 CoreError::message("A server file is outside its folder.".to_string())
             })?;
             let nombre_en_zip = relativa.to_string_lossy().replace('\\', "/");
+            let Some(wanted) = wanted_size(&nombre_en_zip, sizes) else {
+                continue;
+            };
             let mut entrada = match std::fs::File::open(archivo) {
-                Ok(file) => file,
+                Ok(file) => file.take(wanted),
                 // A running server may delete temporary files meanwhile.
                 Err(err) if err.kind() == std::io::ErrorKind::NotFound => continue,
                 Err(err) => {
@@ -227,6 +261,15 @@ pub fn create_backup(
                     zip::CompressionMethod::Deflated
                 })
                 .large_file(true);
+            // Without this, a program copied and brought back cannot be run.
+            #[cfg(unix)]
+            let opciones = {
+                use std::os::unix::fs::PermissionsExt;
+                match archivo.metadata() {
+                    Ok(meta) => opciones.unix_permissions(meta.permissions().mode() & 0o777),
+                    Err(_) => opciones,
+                }
+            };
             zip.start_file(nombre_en_zip, opciones).map_err(|err| {
                 CoreError::message(format!("Could not write the backup zip: {err}"))
             })?;
@@ -422,6 +465,26 @@ pub fn restore_backup(server_dir: &Path, file_name: &str) -> Result<PathBuf, Cor
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_running_bedrock_world_is_copied_up_to_where_it_is_good() {
+        let dir = std::env::temp_dir().join(format!("fogat-sizes-{}", std::process::id()));
+        let db = dir.join("worlds/Mi mundo/db");
+        std::fs::create_dir_all(&db).unwrap();
+        for name in ["CURRENT", "1.log", "2.log"] {
+            std::fs::write(db.join(name), "0123456789").unwrap();
+        }
+        std::fs::write(dir.join("worlds/Mi mundo/world_behavior_packs.json"), "[]").unwrap();
+        let sizes = crate::bds::sizes_in("Mi mundo/db/CURRENT:10, Mi mundo/db/1.log:4");
+        let made = create_backup_of(&dir, "manual", &sizes, &mut |_| {}).unwrap();
+        let out = dir.join("out");
+        crate::downloads::unzip_to(&backups_dir(&dir).join(made.file_name), &out).unwrap();
+        let world = out.join("worlds/Mi mundo");
+        assert_eq!(std::fs::read(world.join("db/1.log")).unwrap(), b"0123");
+        assert!(!world.join("db/2.log").exists());
+        assert!(world.join("world_behavior_packs.json").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
     use std::time::{SystemTime, UNIX_EPOCH};
 
     fn server_temporal(label: &str) -> PathBuf {

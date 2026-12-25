@@ -2,7 +2,9 @@
 //! installation (mcjars.app), Java, processes and player lists.
 //! It does not depend on Tauri: it can be tested and used without a window.
 
+pub mod addons;
 pub mod backups;
+pub mod bds;
 pub mod content;
 pub mod downloads;
 pub mod files;
@@ -27,7 +29,7 @@ use std::collections::HashMap;
 use std::fmt;
 use std::path::{Path, PathBuf};
 pub const SERVER_KINDS: &[&str] = &[
-    "Vanilla", "Paper", "Purpur", "Fabric", "Forge", "NeoForge", "Quilt",
+    "Vanilla", "Paper", "Purpur", "Fabric", "Forge", "NeoForge", "Quilt", "Bedrock",
 ];
 
 pub const LANGUAGES: &[&str] = &["en", "es", "pt", "fr", "de", "it"];
@@ -297,7 +299,7 @@ impl Database {
         id: i64,
         dir_path: &str,
         jar_name: &str,
-        java_major: i64,
+        java_major: Option<i64>,
     ) -> Result<ServerRecord, CoreError> {
         self.connection.execute(
             "UPDATE servers SET dir_path = ?1, jar_name = ?2, installed = 1, java_major = ?3 WHERE id = ?4",

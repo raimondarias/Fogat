@@ -2,7 +2,6 @@
 //! players in only while it is running.
 
 use super::*;
-use fogat_core::geyser;
 use fogat_tunnel::xero::{AccountReply, AccountRequest, Overview, Region, Target, XeroTunnel};
 
 fn key(server_id: i64) -> String {
@@ -21,6 +20,13 @@ pub fn forget(state: &AppState, server_id: i64) {
 
 fn target_of(state: &AppState, record: &ServerRecord) -> Option<Target> {
     let dir = dir_of(record, &with_db(state, |db| db.get_settings()).ok()?);
+    if record.kind == bds::KIND {
+        return Some(Target {
+            java: None,
+            bedrock: Some(properties::server_port(&dir)),
+            blocked: Vec::new(),
+        });
+    }
     Some(Target {
         java: Some(properties::server_port(&dir)),
         bedrock: geyser::bedrock_port(&dir),

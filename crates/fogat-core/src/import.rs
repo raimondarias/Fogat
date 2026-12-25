@@ -91,6 +91,9 @@ fn copy_recursively(source: &Path, destination: &Path, is_root: bool) -> Result<
 
 /// Server jar to use in an already installed/imported folder.
 pub fn detect_jar(dir: &Path) -> Option<String> {
+    if let Some(program) = crate::bds::program(dir) {
+        return Some(program.to_string());
+    }
     let preferred = dir.join("server.jar");
     if preferred.is_file() {
         return Some("server.jar".to_string());
@@ -131,7 +134,9 @@ pub fn inspect_folder(dir: &Path) -> Result<FolderInfo, CoreError> {
     }
     let jar = detect_jar(dir);
     let has = |path: &str| dir.join(path).exists();
-    let kind = if has("purpur.yml") {
+    let kind = if crate::bds::is_bedrock(dir) {
+        Some(crate::bds::KIND)
+    } else if has("purpur.yml") {
         Some("Purpur")
     } else if has("config/paper-global.yml") || has("paper.yml") {
         Some("Paper")

@@ -12,7 +12,8 @@ import RamSelect from '../components/RamSelect.vue';
 import { loadMemory } from '../composables/memory';
 import Select from '../components/Select.vue';
 import { refreshServers, run, setUp } from '../composables/servers';
-import { t, type TextKey } from '../i18n';
+import { isBedrock } from '../composables/serverTabs';
+import { t, tBackend, type TextKey } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
@@ -35,6 +36,7 @@ const groups: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
     ],
   },
   { title: 'create.groupVanilla', kinds: [{ name: 'Vanilla', text: 'kind.vanilla' }] },
+  { title: 'create.groupBedrock', kinds: [{ name: 'Bedrock', text: 'kind.bedrock' }] },
 ];
 
 type Step = 'kind' | 'modpack' | 'details';
@@ -47,6 +49,9 @@ const name = ref('');
 const version = ref('');
 const ramMb = ref<number | undefined>(undefined);
 const acceptsEula = ref(false);
+/** Why the official Bedrock server cannot run on this PC. */
+const bedrockProblem = ref<string | null>(null);
+const bedrock = computed(() => isBedrock(kind.value));
 const submitted = ref(false);
 const creating = ref(false);
 const heading = ref<HTMLElement | null>(null);
@@ -60,6 +65,8 @@ const errors = computed(() => ({
   name: name.value.trim() ? '' : t('create.errorName'),
   version: version.value ? '' : t('create.errorVersion'),
   ram: Number.isInteger(ramMb.value) && (ramMb.value ?? 0) >= 512 ? '' : t('create.errorRam'),
+  // Its licence comes before the download, not before the first start.
+  eula: bedrock.value && !acceptsEula.value ? t('create.errorEula') : '',
 }));
 
 async function loadVersions() {
@@ -100,6 +107,8 @@ async function choosePack(path: string, info: api.PackInfo) {
 async function choose(option: string) {
   pack.value = null;
   kind.value = option;
+  acceptsEula.value = false;
+  submitted.value = false;
   void loadVersions();
   await go('details');
 }
@@ -126,6 +135,7 @@ async function submit() {
 }
 
 onMounted(async () => {
+  void api.officialBedrockProblem().then((problem) => (bedrockProblem.value = problem));
   ramMb.value ??= (await loadMemory())?.suggestedMb ?? 2048;
 });
 </script>
@@ -149,6 +159,7 @@ onMounted(async () => {
           :key="option.name"
           type="button"
           class="banner-card kind-card"
+          :disabled="isBedrock(option.name) && bedrockProblem !== null"
           @click="choose(option.name)"
         >
           <span class="banner h-20 w-full"><PixelBanner :scene="option.name" class="absolute inset-0" /></span>
@@ -163,11 +174,13 @@ onMounted(async () => {
               </span>
             </span>
             <span class="mt-0.5 block text-sm leading-snug text-secondary">{{ t(option.text) }}</span>
+            <span v-if="isBedrock(option.name) && bedrockProblem" class="mt-2 block text-sm leading-snug text-orange">
+              {{ tBackend(bedrockProblem) }}
+            </span>
           </span>
         </button>
       </div>
     </section>
-    <p class="m-0 mt-7 text-sm text-secondary">{{ t('create.bedrockSoon') }}</p>
   </template>
 
   <template v-else-if="step === 'modpack'">
@@ -223,18 +236,19 @@ onMounted(async () => {
             :options="loadingVersions ? [{ value: '', label: t('create.versionsLoading') }] : versionOptions"
             :disabled="loadingVersions"
           />
-          <p class="field-hint">{{ t('create.versionHint') }}</p>
+          <p class="field-hint">{{ t(bedrock ? 'create.versionBedrock' : 'create.versionHint') }}</p>
         </template>
       </div>
-      <div>
+      <div v-if="!bedrock">
         <label for="field-ram" class="field-label">{{ t('create.ram') }}</label>
         <RamSelect id="field-ram" v-model="ramMb" />
         <p v-if="submitted && errors.ram" class="field-error" role="alert">{{ errors.ram }}</p>
         <p v-else class="field-hint">{{ t('create.ramHint') }}</p>
       </div>
       <div class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4">
-        <EulaCheckbox v-model="acceptsEula" />
-        <p class="m-0 ml-7 mt-2 text-sm text-secondary">{{ t('create.eulaHint') }}</p>
+        <EulaCheckbox v-model="acceptsEula" :bedrock="bedrock" />
+        <p v-if="submitted && errors.eula" class="field-error ml-7" role="alert">{{ errors.eula }}</p>
+        <p v-else class="m-0 ml-7 mt-2 text-sm text-secondary">{{ t(bedrock ? 'eula.first' : 'create.eulaHint') }}</p>
       </div>
       <div>
         <Button type="colored" size="lg" native-type="submit" :loading="creating" :disabled="loadingVersions">
@@ -256,6 +270,13 @@ onMounted(async () => {
 }
 .modpack-card {
   width: 100%;
+}
+.kind-card:disabled {
+  cursor: default;
+}
+.kind-card:disabled .banner,
+.kind-card:disabled .kind-icon img {
+  opacity: 0.45;
 }
 .kind-card > *,
 .modpack-card > * {

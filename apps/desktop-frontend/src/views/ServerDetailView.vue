@@ -15,7 +15,7 @@ import PixelBanner from '../components/PixelBanner.vue';
 import EulaCheckbox from '../components/EulaCheckbox.vue';
 import Notice from '../components/Notice.vue';
 import StatusBadge from '../components/StatusBadge.vue';
-import { tabLook, tabOf } from '../composables/serverTabs';
+import { isBedrock, tabLook, tabOf } from '../composables/serverTabs';
 import { confirm } from '../composables/feedback';
 import {
   forceStop,
@@ -32,6 +32,7 @@ import {
 } from '../composables/servers';
 import { formatTime, formatRam, t } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
+import AddonsTab from './server/AddonsTab.vue';
 import BackupsTab from './server/BackupsTab.vue';
 import ConsoleTab from './server/ConsoleTab.vue';
 import ContentTab from './server/ContentTab.vue';
@@ -50,6 +51,9 @@ const router = useRouter();
 const id = computed(() => Number(route.params.id));
 const { record, state, status } = useServer(() => id.value);
 const acceptsEula = ref(false);
+const bedrock = computed(() => isBedrock(record.value?.kind));
+/** Bedrock's licence has to be accepted before downloading it. */
+const needsLicence = computed(() => bedrock.value && state.value?.eula !== true);
 const slowStop = computed(() => Boolean(state.value?.running && slowStops.value[id.value]));
 
 /** The section lives in the address; the sidebar links to it. */
@@ -59,7 +63,7 @@ const component = computed(
     ({
       console: ConsoleTab,
       players: PlayersTab,
-      content: ContentTab,
+      content: bedrock.value ? AddonsTab : ContentTab,
       worlds: WorldsTab,
       files: FilesTab,
       properties: PropertiesTab,
@@ -92,6 +96,12 @@ async function onAcceptEula() {
   await refreshStates();
   void start(target);
 }
+
+async function onInstall() {
+  const target = id.value;
+  if (needsLicence.value && !(acceptsEula.value && (await run(() => acceptEula(target))))) return;
+  void install(target);
+}
 </script>
 
 <template>
@@ -114,7 +124,7 @@ async function onAcceptEula() {
         <p class="m-0 mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-secondary">
           <StatusBadge :status="status" class="text-primary" aria-live="polite" />
           <span>{{ record.kind }} {{ record.version }}</span>
-          <span>{{ formatRam(record.ramMb) }}</span>
+          <span v-if="!bedrock">{{ formatRam(record.ramMb) }}</span>
         </p>
       </div>
       <div class="flex flex-wrap gap-2">
@@ -156,9 +166,18 @@ async function onAcceptEula() {
     <section v-if="!state.installed" class="panel mt-8 max-w-xl">
       <h2 class="panel-title">{{ t('install.title') }}</h2>
       <p class="m-0 mt-1 leading-relaxed text-secondary">
-        {{ t('install.text', { kind: record.kind, version: record.version }) }}
+        {{ t(bedrock ? 'install.textBedrock' : 'install.text', { kind: record.kind, version: record.version }) }}
       </p>
-      <Button type="colored" class="mt-4" :disabled="status === 'installing'" @click="install(id)">
+      <template v-if="needsLicence">
+        <EulaCheckbox v-model="acceptsEula" bedrock class="mt-4" />
+        <p class="m-0 ml-7 mt-2 text-sm text-secondary">{{ t('eula.first') }}</p>
+      </template>
+      <Button
+        type="colored"
+        class="mt-4"
+        :disabled="status === 'installing' || (needsLicence && !acceptsEula)"
+        @click="onInstall"
+      >
         {{ t('install.button') }}
       </Button>
     </section>
@@ -167,7 +186,7 @@ async function onAcceptEula() {
       <form v-if="status === 'needsEula'" class="panel mt-6" @submit.prevent="onAcceptEula">
         <h2 class="panel-title">{{ t('eula.title') }}</h2>
         <p class="m-0 mb-4 mt-1 leading-relaxed text-secondary">{{ t('eula.text') }}</p>
-        <EulaCheckbox v-model="acceptsEula" />
+        <EulaCheckbox v-model="acceptsEula" :bedrock="bedrock" />
         <Button type="colored" native-type="submit" class="mt-4" :disabled="!acceptsEula">
           <PlayIcon aria-hidden="true" /> {{ t('eula.button') }}
         </Button>

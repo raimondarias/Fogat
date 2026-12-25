@@ -123,9 +123,10 @@ export const install = (id: number) => track(id, 'install', () => api.installSer
  * its page offers to continue. */
 export async function setUp(id: number, options: { pack?: string; eula: boolean }): Promise<void> {
   const done = await track(id, 'install', async () => {
+    // Bedrock's licence has to be accepted before downloading it.
+    if (options.eula) await api.acceptEula(id);
     await api.installServer(id);
     if (options.pack) await addModpack(id, options.pack);
-    if (options.eula) await api.acceptEula(id);
   });
   if (done && options.eula) await start(id);
 }

@@ -213,6 +213,7 @@ export type PlayerList = 'whitelist' | 'ops' | 'bannedPlayers' | 'bannedIps';
 /** Server types offered by the create form (proper names, not translated). */
 export const SERVER_KINDS = [
   'Vanilla',
+  'Bedrock',
   'Paper',
   'Purpur',
   'Fabric',
@@ -317,7 +318,7 @@ export function openLogsFolder(): Promise<void> {
   return invoke('open_logs_dir');
 }
 
-export function openLink(link: 'eula' | 'playit'): Promise<void> {
+export function openLink(link: 'eula' | 'privacy' | 'playit'): Promise<void> {
   return invoke('open_link', { link });
 }
 
@@ -734,6 +735,38 @@ export interface PublicAccount {
   codes: number;
   /** Other devices asking to come in. */
   waiting: { id: string; label: string; number: string }[];
+}
+
+/** Why this PC cannot run Mojang's Bedrock server, if it cannot. */
+export function officialBedrockProblem(): Promise<string | null> {
+  return invoke('official_bedrock_problem');
+}
+
+/** A pack of an add-on for Mojang's Bedrock server. */
+export interface Addon {
+  id: string;
+  name: string;
+  version: string;
+  kind: 'behavior' | 'resource';
+  /** Whether the current world uses it. */
+  active: boolean;
+}
+
+export function listAddons(serverId: number): Promise<Addon[]> {
+  return invoke('list_addons', { serverId });
+}
+
+/** Returns how many packs the files had. */
+export function addAddons(serverId: number, paths: string[]): Promise<number> {
+  return invoke('add_addons', { serverId, paths });
+}
+
+export function setAddonActive(serverId: number, id: string, active: boolean): Promise<void> {
+  return invoke('set_addon_active', { serverId, id, active });
+}
+
+export function removeAddon(serverId: number, id: string): Promise<void> {
+  return invoke('remove_addon', { serverId, id });
 }
 
 /** Whether Bedrock players can join a Java server. */
