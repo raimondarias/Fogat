@@ -1,6 +1,6 @@
 [package]
 name = "fogat-tunnel"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 # Licences checked, compatible with GPL-3.0: playit-agent-core and
 # playit-api-client (BSD-2-Clause, playit.gg's official agent, pinned to
