@@ -59,7 +59,7 @@ fn outlives_fogat() {
     let script = r#"#!/bin/sh
 echo '[00:00:00 INFO]: Done (1.0s)! For help, type "help"'
 n=0
-(while sleep 0.05; do n=$((n+1)); echo "tick $n"; done) &
+(while sleep 0.05; do n=$((n+1)); echo "tick $n"; echo "$n" > ticks; done) &
 while read -r line; do
   [ "$line" = stop ] && kill $! && echo saved && exit 0
   [ "$line" = crash ] && kill $! && sleep 1 && exit 3
@@ -76,7 +76,10 @@ done
     let mut gone = Command::new(std::env::current_exe().unwrap());
     let ended = gone.arg("--start-and-leave").arg(dir).output().unwrap();
     assert!(!ended.status.success());
-    std::thread::sleep(Duration::from_millis(500));
+    until("it goes on alone", || {
+        let ticks = std::fs::read_to_string(dir.join("ticks")).unwrap_or_default();
+        ticks.trim().parse::<u32>().is_ok_and(|n| n > 10)
+    });
 
     let second = manager(dir);
     assert_eq!(second.find_running(), [7]);
