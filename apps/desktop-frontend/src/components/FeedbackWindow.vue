@@ -107,10 +107,6 @@ async function send() {
 </template>
 
 <style scoped>
-/* A light ring on the picture of the chosen one. */
-.choice:has(:checked) .art {
-  box-shadow: 0 0 0 2px var(--color-text-primary);
-}
 .message {
   display: block;
   box-sizing: border-box;

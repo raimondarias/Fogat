@@ -1,7 +1,12 @@
 import ace from 'ace-builds';
 import type { Ace } from 'ace-builds';
 
+import 'ace-builds/css/ace.css';
 import './editor-theme.css';
+
+// The packaged app only accepts styles from files: the ones Ace adds by itself
+// are blocked there, and without them the editor is empty and endless.
+ace.config.set('useStrictCSP', true);
 
 // Adapted from Orbiont's ace-loader.ts: each language loads only when needed
 // and without background workers, which the app's security policy blocks.
