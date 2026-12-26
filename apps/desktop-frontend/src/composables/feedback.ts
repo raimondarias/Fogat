@@ -88,11 +88,23 @@ export async function ask(request: {
   return confirmed && text.trim() ? text.trim() : null;
 }
 
+let discarding = false;
+
+/** Leaves without asking: what was unsaved belongs to something that is gone. */
+export async function leaveDiscarding(go: () => Promise<unknown>): Promise<void> {
+  discarding = true;
+  try {
+    await go();
+  } finally {
+    discarding = false;
+  }
+}
+
 /** Asks before leaving a page with unsaved changes. */
 export function guardUnsaved(dirty: () => boolean): { canLeave: () => Promise<boolean> } {
   let allowed = false;
   const canLeave = async () => {
-    if (!dirty()) return true;
+    if (discarding || !dirty()) return true;
     const { confirmed } = await confirm({
       title: t('unsaved.title'),
       text: t('unsaved.text'),

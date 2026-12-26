@@ -23,7 +23,7 @@ const MAP_NAMES: Record<api.MapKind, string> = { blueMap: 'BlueMap', dynmap: 'Dy
 
 const network = ref<api.Network>();
 const error = ref('');
-const maps = ref<api.MapKind[]>();
+const maps = ref<{ kind: api.MapKind; fits: boolean }[]>();
 const consent = ref(false);
 /** The map waiting for the person to accept the download of the textures. */
 const asking = ref<{ install: api.MapKind | null } | null>(null);
@@ -78,7 +78,7 @@ async function act(name: string, action: () => Promise<unknown>, done?: string) 
 
 /** BlueMap needs Minecraft's textures, and only the person can accept that. */
 function share(install: api.MapKind | null) {
-  const needs = install ? install === 'blueMap' : network.value?.map?.needsConsent;
+  const needs = install ? install === 'blueMap' && state.value?.eula !== true : network.value?.map?.needsConsent;
   consent.value = false;
   if (needs) asking.value = { install };
   else void finishSharing(install);
@@ -166,12 +166,13 @@ const nameOf = (port: api.NetworkPort) => (port.voice ? 'Simple Voice Chat' : po
       <p v-else-if="!maps.length" class="m-0 mt-4 text-secondary">{{ t('network.noMaps', { version: `${record?.kind} ${record?.version}` }) }}</p>
       <template v-else>
         <ul class="m-0 mt-3 list-none p-0">
-          <li v-for="map in maps" :key="map" class="flex flex-wrap items-center gap-4 border-0 border-t border-solid border-surface-5 py-3">
+          <li v-for="{ kind, fits } in maps" :key="kind" class="flex flex-wrap items-center gap-4 border-0 border-t border-solid border-surface-5 py-3">
             <div class="min-w-52 flex-1">
-              <p class="m-0 font-semibold text-contrast">{{ MAP_NAMES[map] }}</p>
-              <p class="m-0 mt-0.5 text-sm text-secondary">{{ t(`network.about.${map}`) }}</p>
+              <p class="m-0 font-semibold text-contrast">{{ MAP_NAMES[kind] }}</p>
+              <p class="m-0 mt-0.5 text-sm text-secondary">{{ t(`network.about.${kind}`) }}</p>
+              <p v-if="!fits" class="m-0 mt-0.5 text-sm text-secondary">{{ t('network.noVersion', { version: `${record?.kind} ${record?.version}` }) }}</p>
             </div>
-            <Button :loading="working === map" :disabled="running || Boolean(working)" @click="share(map)">{{ t('network.installMap') }}</Button>
+            <Button :loading="working === kind" :disabled="!fits || running || Boolean(working)" @click="share(kind)">{{ t('network.installMap') }}</Button>
           </li>
         </ul>
         <p v-if="running" class="m-0 text-sm text-secondary">{{ t('network.stopToInstall') }}</p>

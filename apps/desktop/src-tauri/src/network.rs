@@ -27,6 +27,8 @@ struct Config {
     ports: Vec<Entry>,
     /// Fogat wrote an address in the voice chat's settings.
     voice_told: bool,
+    /// The person took the voice chat's port away: it is not opened again.
+    voice_refused: bool,
 }
 
 fn config_of(state: &AppState, server_id: i64) -> Config {
@@ -81,12 +83,62 @@ fn settle_voice(state: &AppState, record: &ServerRecord, dir: &Path) -> Result<(
         })
         .unwrap_or_default();
     let used = used_by_others(state, record.id)?;
-    let local = network::prepare_voice(dir, &address, &used).map_err(report)?;
+    let public = entry.map(|e| config.ports[e].forward.public);
+    let local = network::prepare_voice(dir, &address, public, &used).map_err(report)?;
     if let Some(e) = entry {
         config.ports[e].forward.local = local;
     }
     config.voice_told = !address.is_empty();
     save(state, record.id, &config)
+}
+
+/// Opens the voice chat's port of a server with a public address, unless the
+/// person took it away. Without it nobody outside would hear anything.
+async fn open_voice(app: &AppHandle, state: &AppState, server_id: i64) -> Result<(), String> {
+    let config = config_of(state, server_id);
+    let (dir, _) = dir_and_record(state, server_id)?;
+    let Some(name) = public::name_of(state, server_id) else {
+        return Ok(());
+    };
+    let wanted = !config.voice_refused && !config.ports.iter().any(|e| e.voice);
+    if !wanted || network::voice_port(&dir).is_none() {
+        return Ok(());
+    }
+    let known = state.public.overview().await.map_err(report)?.ports;
+    if known.iter().filter(|p| p.name == name).count() >= ports::PER_NAME {
+        return Ok(());
+    }
+    let input = PortInput {
+        public: None,
+        local: 0,
+        tcp: false,
+        udp: true,
+        label: String::new(),
+        voice: true,
+    };
+    save_port(app, state, server_id, input).await
+}
+
+/// After installing something: a map or a voice chat gets its port at once.
+pub async fn added(app: &AppHandle, state: &AppState, server_id: i64) {
+    // Failures are already in the log; what was installed stays.
+    let _ = open_voice(app, state, server_id).await;
+    let _ = blocking(app.clone(), move |state| {
+        let (dir, _) = dir_and_record(state, server_id)?;
+        if network::map(&dir).is_none() || state.processes.is_running(server_id) {
+            return Ok(());
+        }
+        let used = used_by_others(state, server_id)?;
+        network::prepare_map(&dir, &used, false).map_err(report)?;
+        Ok(())
+    })
+    .await;
+}
+
+/// Before a server starts, without making it wait for a slow network.
+pub async fn before_start(app: &AppHandle, state: &AppState, server_id: i64) {
+    let opening = open_voice(app, state, server_id);
+    let _ = tokio::time::timeout(Duration::from_secs(6), opening).await;
 }
 
 /// Before a server starts. The game comes first: a failure here is only logged.
@@ -225,16 +277,25 @@ pub async fn network_save_port(
     app: AppHandle,
     state: State<'_, AppState>,
     server_id: i64,
+    port: PortInput,
+) -> Result<(), String> {
+    save_port(&app, &state, server_id, port).await
+}
+
+async fn save_port(
+    app: &AppHandle,
+    state: &AppState,
+    server_id: i64,
     mut port: PortInput,
 ) -> Result<(), String> {
-    let (dir, _) = dir_and_record(&state, server_id)?;
+    let (dir, _) = dir_and_record(state, server_id)?;
     if port.voice {
         let voice = network::voice_port(&dir)
             .ok_or_else(|| "This server has no voice chat installed.".to_string())?;
         (port.local, port.tcp, port.udp) = (voice, false, true);
     }
     check(&port, &dir)?;
-    let name = public::name_of(&state, server_id)
+    let name = public::name_of(state, server_id)
         .ok_or_else(|| "Give the server a public address first.".to_string())?;
     let public = match port.public {
         Some(public) => {
@@ -256,8 +317,9 @@ pub async fn network_save_port(
         label: port.label.trim().chars().take(40).collect(),
         voice: port.voice,
     };
-    blocking(app, move |state| {
+    blocking(app.clone(), move |state| {
         let mut config = config_of(state, server_id);
+        config.voice_refused &= !entry.voice;
         config
             .ports
             .retain(|e| e.forward.public != public && !(entry.voice && e.voice));
@@ -285,6 +347,10 @@ pub async fn network_remove_port(
     }
     blocking(app, move |state| {
         let mut config = config_of(state, server_id);
+        config.voice_refused |= config
+            .ports
+            .iter()
+            .any(|e| e.voice && e.forward.public == public);
         config.ports.retain(|e| e.forward.public != public);
         save(state, server_id, &config)?;
         let (dir, record) = dir_and_record(state, server_id)?;
@@ -293,23 +359,31 @@ pub async fn network_remove_port(
     .await
 }
 
-/// The maps this server can have, without the versions that do not fit it.
+#[derive(Serialize)]
+pub struct MapOffer {
+    kind: Map,
+    /// Whether there is a version of it for this server.
+    fits: bool,
+}
+
+/// The maps for this kind of server; none where they do not exist.
 #[tauri::command]
-pub async fn network_maps(app: AppHandle, server_id: i64) -> Result<Vec<Map>, String> {
+pub async fn network_maps(app: AppHandle, server_id: i64) -> Result<Vec<MapOffer>, String> {
     blocking(app, move |state| {
         let record = record_of(state, server_id)?;
         let Ok((_, loaders)) = modrinth::loaders_for_kind(&record.kind) else {
             return Ok(Vec::new());
         };
-        let mut fit = Vec::new();
+        let mut offers = Vec::new();
         for map in network::MAPS {
             let found = modrinth::project_versions(map.project(), &record.version, &loaders)
                 .map_err(report)?;
-            if !found.is_empty() {
-                fit.push(map);
-            }
+            offers.push(MapOffer {
+                kind: map,
+                fits: !found.is_empty(),
+            });
         }
-        Ok(fit)
+        Ok(offers)
     })
     .await
 }

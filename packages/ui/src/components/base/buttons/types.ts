@@ -49,6 +49,8 @@ export interface ButtonProps {
 	nativeType?: ButtonNativeType
 	disabled?: boolean
 	loading?: boolean
+	/** A square with only its icon: give it an `aria-label`. */
+	iconOnly?: boolean
 }
 
 export type ButtonLinkDestination =

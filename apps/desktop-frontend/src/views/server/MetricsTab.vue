@@ -6,7 +6,8 @@ import { useRouter } from 'vue-router';
 import { serverMetrics, type ServerMetrics } from '../../api';
 import MetricChart from '../../components/MetricChart.vue';
 import Notice from '../../components/Notice.vue';
-import UnitSwitch from '../../components/UnitSwitch.vue';
+import SlowCheck from '../../components/SlowCheck.vue';
+import TabBar from '../../components/TabBar.vue';
 import { useServer } from '../../composables/servers';
 import { isNative } from '../../composables/serverTabs';
 import { formatSize, formatUptime, locale, t, tn } from '../../i18n';
@@ -205,8 +206,10 @@ const charts = computed(() => {
       </div>
     </section>
 
+    <SlowCheck :server-id="serverId" />
+
     <div class="flex flex-wrap items-center gap-3">
-      <UnitSwitch v-model="range" :units="ranges" :label="t('metrics.range')" />
+      <TabBar v-model="range" :tabs="ranges" :label="t('metrics.range')" compact />
       <span v-if="onTime" class="text-sm text-tertiary">
         {{ t('metrics.onTime', { time: formatUptime(onTime) }) }}
       </span>

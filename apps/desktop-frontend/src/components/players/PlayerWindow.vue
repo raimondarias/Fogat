@@ -16,6 +16,7 @@ import PlayerFace from './PlayerFace.vue';
 import PlayerInventory from './PlayerInventory.vue';
 import PlayerModeration from './PlayerModeration.vue';
 import PlayerSummary from './PlayerSummary.vue';
+import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 const props = defineProps<{ serverId: number; player: KnownPlayer; history: Deed[] | null }>();
 const emit = defineEmits<{ close: []; changed: [] }>();
@@ -151,15 +152,14 @@ const facts = computed(() => {
             <dt class="text-secondary">UUID</dt>
             <dd class="m-0 flex items-start gap-1">
               <code class="min-w-0 flex-1 select-all break-all font-mono text-contrast">{{ player.uuid }}</code>
-              <button
-                type="button"
-                class="icon-button"
+              <Button
+                icon-only size="xs"
                 :aria-label="`${t('common.copy')}: UUID`"
                 :title="t('common.copy')"
                 @click="copyText(player.uuid)"
               >
-                <CopyIcon class="size-icon-sm" aria-hidden="true" />
-              </button>
+                <CopyIcon aria-hidden="true" />
+              </Button>
             </dd>
           </div>
           <div v-for="[label, value] in facts" :key="label">

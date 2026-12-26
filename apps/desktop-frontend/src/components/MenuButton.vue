@@ -10,10 +10,14 @@ export interface MenuItem {
   action: () => unknown;
   danger?: boolean;
   disabled?: boolean;
+  /** Shown on hover, as why it cannot be chosen. */
+  title?: string;
+  /** A line goes before it. */
+  separated?: boolean;
 }
 
 /** Button that opens a list of actions. Look adapted from Orbiont's menus. */
-const props = defineProps<{ label: string; items: MenuItem[]; quiet?: boolean; disabled?: boolean }>();
+const props = defineProps<{ label: string; items: MenuItem[]; quiet?: boolean; boxed?: boolean; disabled?: boolean }>();
 
 const { root, panel, open, style, toggle, close, onKeydown } = useMenu({ alignEnd: true });
 
@@ -28,7 +32,7 @@ function choose(item: MenuItem) {
     <button
       v-if="props.quiet"
       type="button"
-      class="icon-button !size-8 disabled:opacity-40"
+      class="icon-button !size-8"
       :aria-label="label"
       :title="label"
       aria-haspopup="menu"
@@ -38,7 +42,18 @@ function choose(item: MenuItem) {
     >
       <slot />
     </button>
-    <Button v-else aria-haspopup="menu" :aria-expanded="open" :disabled="disabled" @click.stop="toggle"><slot /></Button>
+    <Button
+      v-else
+      :icon-only="props.boxed"
+      :aria-label="props.boxed ? label : undefined"
+      :title="props.boxed ? label : undefined"
+      aria-haspopup="menu"
+      :aria-expanded="open"
+      :disabled="disabled"
+      @click.stop="toggle"
+    >
+      <slot />
+    </Button>
   </span>
   <Teleport to="body">
     <Transition name="unfold">
@@ -51,19 +66,21 @@ function choose(item: MenuItem) {
         :style="style"
         @keydown="onKeydown"
       >
-        <button
-          v-for="item in items"
-          :key="item.label"
-          type="button"
-          role="menuitem"
-          tabindex="-1"
-          class="menu-item"
-          :class="item.danger ? 'text-red' : 'text-primary'"
-          :disabled="item.disabled"
-          @click="choose(item)"
-        >
-          <component :is="item.icon" class="size-icon-sm shrink-0" aria-hidden="true" /> {{ item.label }}
-        </button>
+        <template v-for="item in items" :key="item.label">
+          <div v-if="item.separated" role="separator" class="mx-2 my-1 h-px bg-surface-5" />
+          <button
+            type="button"
+            role="menuitem"
+            tabindex="-1"
+            class="menu-item"
+            :class="item.danger ? 'text-red' : 'text-primary'"
+            :disabled="item.disabled"
+            :title="item.title"
+            @click="choose(item)"
+          >
+            <component :is="item.icon" class="size-icon-sm shrink-0" aria-hidden="true" /> {{ item.label }}
+          </button>
+        </template>
       </div>
     </Transition>
   </Teleport>

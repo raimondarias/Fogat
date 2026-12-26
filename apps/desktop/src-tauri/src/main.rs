@@ -40,6 +40,7 @@ mod automation;
 mod awake;
 mod bedrock;
 mod closing;
+mod diagnosis;
 mod discord;
 mod duplicate;
 mod hosting;
@@ -63,6 +64,7 @@ struct AppState {
     public: XeroTunnel,
     usage: UsageMonitor,
     metrics: metrics::Monitor,
+    diagnosis: diagnosis::Desk,
     /// When each server was started again after closing by itself.
     recoveries: Mutex<HashMap<i64, Vec<i64>>>,
     closing: AtomicBool,
@@ -1130,6 +1132,7 @@ async fn launch(app: &AppHandle, state: &AppState, record: &ServerRecord) -> Res
     state.sleepers.rouse(record.id);
     let dir = dir_of(record, &settings);
     check_can_start(state, record, &dir)?;
+    network::before_start(app, state, record.id).await;
     let (handle, settling) = (app.clone(), record.clone());
     let _ = blocking(handle, move |state| {
         network::settle(state, &settling, &dir);
@@ -1888,6 +1891,7 @@ async fn install_content(
     with_db(state, |db| {
         db.record_install(server_id, &outcome.files, &outcome.replaced)
     })?;
+    network::added(app, state, server_id).await;
     Ok(outcome.files.into_iter().map(|f| f.file_name).collect())
 }
 
@@ -2942,6 +2946,7 @@ fn main() {
                 public: XeroTunnel::default(),
                 usage: UsageMonitor::default(),
                 metrics: metrics::Monitor::default(),
+                diagnosis: diagnosis::Desk::default(),
                 recoveries: Mutex::default(),
                 closing: AtomicBool::new(false),
                 leaving: AtomicBool::new(false),
@@ -3038,6 +3043,7 @@ fn main() {
             public::public_create,
             public::public_assign,
             public::public_delete,
+            public::feedback_files,
             public::send_feedback,
             public::public_account,
             public::public_discord,
@@ -3085,6 +3091,9 @@ fn main() {
             read_startup_command,
             save_startup,
             metrics::server_metrics,
+            diagnosis::diagnosis_state,
+            diagnosis::diagnosis_install,
+            diagnosis::diagnosis_run,
             metrics::storage_status,
             metrics::set_storage_limit,
             list_schedules,

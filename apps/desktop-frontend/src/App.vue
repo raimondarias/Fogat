@@ -180,7 +180,7 @@ onMounted(async () => {
         </Transition>
         <XeroHostBanner v-if="!openServer" :compact="collapsed" class="mb-2 mt-auto shrink-0" />
         <div class="border-0 border-t border-solid border-surface-5 pt-2">
-          <button v-if="newVersion" type="button" class="nav-link mb-1" aria-haspopup="dialog" :title="collapsed ? t('updates.available', { version: newVersion.version }) : undefined" @click="openSettings('updates')">
+          <button v-if="newVersion" type="button" class="nav-link mb-1" aria-haspopup="dialog" :title="collapsed ? t('updates.available', { version: newVersion.version }) : undefined" @click="openSettings('about')">
             <DownloadIcon class="size-icon shrink-0 text-brand" aria-hidden="true" />
             <span :class="collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'">{{ t('updates.available', { version: newVersion.version }) }}</span>
           </button>

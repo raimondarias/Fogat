@@ -20,7 +20,6 @@ import { ORIGINAL_LOOK, type Look } from '../composables/appearance';
 import { guardUnsaved } from '../composables/feedback';
 import { run } from '../composables/servers';
 import { rememberedClose, SETTINGS_GROUPS, settingsSection } from '../composables/settingsWindow';
-import { system } from '../composables/shell';
 import { t, tBackend, tn } from '../i18n';
 import { LANGUAGES } from '../languages';
 import PhoneIcon from '../assets/phone.svg';
@@ -44,8 +43,7 @@ const icons = {
   addresses: GlobeIcon,
   phones: PhoneIcon,
   account: UsersIcon,
-  updates: DownloadIcon,
-  help: InfoIcon,
+  about: InfoIcon,
 };
 
 const version = ref('');
@@ -220,7 +218,6 @@ onUnmounted(() => unlisten?.());
             </button>
           </section>
         </nav>
-        <p class="m-0 px-3 pb-1 pt-2 text-[0.8125rem] font-medium leading-5 text-secondary">Fogat {{ version }}<br />{{ system }}</p>
       </div>
 
       <div class="flex min-w-0 flex-1 flex-col overflow-y-auto bg-surface-2 p-6">
@@ -322,16 +319,17 @@ onUnmounted(() => unlisten?.());
 
         <AccountSettings v-else-if="settingsSection === 'account'" />
 
-        <UpdateSettings v-else-if="settingsSection === 'updates'" :version="version" />
-
-        <section v-else class="flex flex-wrap items-center gap-4">
-          <div class="min-w-64 flex-1">
-            <h3 class="panel-title">{{ t('settings.logs') }}</h3>
-            <p class="m-0 mt-1 text-secondary">{{ t('settings.logsText') }}</p>
+        <section v-else class="flex max-w-xl flex-col gap-5">
+          <UpdateSettings :version="version" />
+          <div class="flex flex-wrap items-center gap-4 border-0 border-t border-solid border-surface-5 pt-5">
+            <div class="min-w-64 flex-1">
+              <h3 class="panel-title">{{ t('settings.logs') }}</h3>
+              <p class="m-0 mt-1 text-secondary">{{ t('settings.logsText') }}</p>
+            </div>
+            <Button @click="run(openLogsFolder)">
+              <FolderOpenIcon aria-hidden="true" /> {{ t('settings.logsOpen') }}
+            </Button>
           </div>
-          <Button @click="run(openLogsFolder)">
-            <FolderOpenIcon aria-hidden="true" /> {{ t('settings.logsOpen') }}
-          </Button>
         </section>
         <SaveBar :shown="dirty" :saving="saving" :disabled="invalid" @save="save" @reset="reset" />
       </div>

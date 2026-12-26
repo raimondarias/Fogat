@@ -162,9 +162,15 @@ pub struct MapState {
     pub kind: Map,
     /// Where it answers in this PC.
     pub port: u16,
-    /// BlueMap draws nothing until somebody accepts that it downloads
-    /// Minecraft's textures.
+    /// BlueMap draws nothing until somebody accepts Minecraft's EULA for the
+    /// textures it downloads. It is the one the server already asks for.
     pub needs_consent: bool,
+}
+
+/// Whether BlueMap was told that it may download the textures.
+fn downloads(folder: &Path) -> bool {
+    let core = read(&folder.join("core.conf")).ok().flatten();
+    core.and_then(|t| value(&t, "accept-download")).as_deref() == Some("true")
 }
 
 /// The web map of a server, if it has one in use.
@@ -173,16 +179,14 @@ pub fn map(dir: &Path) -> Option<MapState> {
         let found = find(dir, kind.file_start())?;
         let folder = kind.folder(dir, found.folder);
         let text = read(&folder.join(kind.file())).ok()?.unwrap_or_default();
-        let accepted = || {
-            let core = read(&folder.join("core.conf")).ok().flatten();
-            core.and_then(|t| value(&t, "accept-download")).as_deref() == Some("true")
-        };
         Some(MapState {
             kind,
             port: value(&text, kind.port_key())
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(kind.first_port()),
-            needs_consent: kind == Map::BlueMap && !accepted(),
+            needs_consent: kind == Map::BlueMap
+                && !downloads(&folder)
+                && properties::eula_accepted(dir) != Some(true),
         })
     })
 }
@@ -195,7 +199,8 @@ fn free(first: u16, used: &[u16]) -> Result<u16, CoreError> {
 
 /// Leaves the map ready to be shared: it only answers inside this PC, in a
 /// port that no other server has. `consent` is what the person said about the
-/// textures; without it nothing is accepted for them.
+/// textures, if they had not accepted Minecraft's EULA for the server; without
+/// either nothing is accepted for them.
 pub fn prepare_map(dir: &Path, used: &[u16], consent: bool) -> Result<MapState, CoreError> {
     let state = map(dir)
         .ok_or_else(|| CoreError::message("This server has no web map installed.".to_string()))?;
@@ -211,7 +216,7 @@ pub fn prepare_map(dir: &Path, used: &[u16], consent: bool) -> Result<MapState, 
     let text = read(&folder.join(kind.file()))?;
     let text = match kind {
         Map::BlueMap => {
-            if consent && state.needs_consent {
+            if (consent || !state.needs_consent) && !downloads(&folder) {
                 let core = read(&folder.join("core.conf"))?.unwrap_or_default();
                 write(
                     &folder,
@@ -266,13 +271,23 @@ fn with_property(text: &str, key: &str, value: &str) -> String {
 }
 
 /// Tells players' voice chat where to connect: `host:port`, or nothing for the
-/// address they joined with. Gives it a port no other server has.
-pub fn prepare_voice(dir: &Path, address: &str, used: &[u16]) -> Result<u16, CoreError> {
+/// address they joined with. `wanted` is the number it has on the Internet:
+/// with the same one here, its file says what players use and no other server
+/// has it.
+pub fn prepare_voice(
+    dir: &Path,
+    address: &str,
+    wanted: Option<u16>,
+    used: &[u16],
+) -> Result<u16, CoreError> {
     let missing = || CoreError::message("This server has no voice chat installed.".to_string());
     let folder = voice_folder(dir).ok_or_else(missing)?;
     let mut port = voice_port(dir).ok_or_else(missing)?;
     let mut text = read(&folder.join(VOICE_FILE))?.unwrap_or_default();
-    if port != properties::server_port(dir) && used.contains(&port) {
+    if let Some(wanted) = wanted.filter(|p| !used.contains(p)) {
+        port = wanted;
+        text = with_property(&text, "port", &port.to_string());
+    } else if port != properties::server_port(dir) && used.contains(&port) {
         port = (VOICE_PORT..=u16::MAX)
             .find(|p| !used.contains(p) && std::net::UdpSocket::bind(("127.0.0.1", *p)).is_ok())
             .ok_or_else(|| CoreError::message("There is no free port on this PC.".to_string()))?;
@@ -343,6 +358,18 @@ mod tests {
     }
 
     #[test]
+    fn the_eula_of_the_server_is_enough_for_bluemap() {
+        let dir = server(&[
+            ("plugins/bluemap-5.31-paper.jar", ""),
+            ("eula.txt", "eula=true\n"),
+        ]);
+        assert!(!map(dir.path()).unwrap().needs_consent);
+        prepare_map(dir.path(), &[], false).unwrap();
+        let core = std::fs::read_to_string(dir.path().join("plugins/BlueMap/core.conf")).unwrap();
+        assert_eq!(core, "accept-download: true\n");
+    }
+
+    #[test]
     fn the_rest_of_the_settings_stay() {
         let old = "# Port\nport: 8100\nlog: {\n  port: 1\n}\nenabled: false\n";
         let dir = server(&[
@@ -399,12 +426,12 @@ mod tests {
         ]);
         let file = dir.path().join("plugins/voicechat").join(VOICE_FILE);
         assert_eq!(
-            prepare_voice(dir.path(), "a.xero.lol:27014", &[]).unwrap(),
-            24454
+            prepare_voice(dir.path(), "a.xero.lol:27014", Some(27014), &[]).unwrap(),
+            27014
         );
         let now = std::fs::read_to_string(&file).unwrap();
-        assert_eq!(now, "port=24454\nvoice_host=a.xero.lol:27014\nvoice=1\n");
-        assert!(prepare_voice(dir.path(), "", &[24454]).unwrap() > 24454);
+        assert_eq!(now, "port=27014\nvoice_host=a.xero.lol:27014\nvoice=1\n");
+        assert!(prepare_voice(dir.path(), "", None, &[27014]).unwrap() != 27014);
         assert!(std::fs::read_to_string(&file)
             .unwrap()
             .contains("voice_host=\n"));

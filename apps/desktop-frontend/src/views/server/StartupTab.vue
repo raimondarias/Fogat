@@ -323,19 +323,31 @@ onMounted(() => {
       <p v-else-if="editing" id="start-command-help" class="field-hint">{{ t('startup.commandHint') }}</p>
     </section>
 
+    </template>
+
     <section class="panel">
-      <h3 class="panel-title">{{ t('startup.memory') }}</h3>
+      <h3 class="panel-title">{{ t(native ? 'metrics.storage' : 'startup.memory') }}</h3>
       <div class="mt-4 grid grid-cols-2 gap-x-6 gap-y-5">
+        <template v-if="!native">
+          <div>
+            <label for="start-ram" class="field-label">{{ t('create.ram') }}</label>
+            <RamSelect id="start-ram" v-model="form.ramMb" />
+          </div>
+          <div>
+            <label for="start-cpu" class="field-label">{{ t('startup.cpu') }}</label>
+            <Select id="start-cpu" v-model="cpu" :options="cpuOptions" />
+            <p class="field-hint">{{ form.cpuCores ? t('startup.cpuHint') : t('startup.cpuAllHint') }}</p>
+          </div>
+        </template>
         <div>
-          <label for="start-ram" class="field-label">{{ t('create.ram') }}</label>
-          <RamSelect id="start-ram" v-model="form.ramMb" />
+          <label for="start-storage" class="field-label">{{ t('storage.limit') }}</label>
+          <Input id="start-storage" v-model="limit" wrapper-class="w-full" inputmode="numeric" autocomplete="off" :placeholder="t('metrics.noLimit')" :error="!limitValid" aria-describedby="start-storage-help" />
+          <p v-if="!limitValid" id="start-storage-help" class="field-error" role="alert">{{ t('storage.invalid') }}</p>
+          <p v-else id="start-storage-help" class="field-hint">
+            {{ used === null ? t('storage.hint') : t('storage.used', { size: formatSize(used) }) }}
+          </p>
         </div>
-        <div>
-          <label for="start-cpu" class="field-label">{{ t('startup.cpu') }}</label>
-          <Select id="start-cpu" v-model="cpu" :options="cpuOptions" />
-          <p class="field-hint">{{ form.cpuCores ? t('startup.cpuHint') : t('startup.cpuAllHint') }}</p>
-        </div>
-        <div class="col-span-2">
+        <div v-if="!native">
           <label for="start-java" class="field-label">{{ t('startup.java') }}</label>
           <Select id="start-java" v-model="chosenJava" :options="javaOptions" />
           <p v-if="missingJava" class="field-error">
@@ -346,9 +358,10 @@ onMounted(() => {
           <p v-else class="field-hint">{{ t('startup.javaHint') }}</p>
         </div>
       </div>
-      <Switch v-model="form.reserveRam" class="mt-5" :label="t('startup.reserve')" :hint="t('startup.reserveHint')" />
+      <Switch v-if="!native" v-model="form.reserveRam" class="mt-5" :label="t('startup.reserve')" :hint="t('startup.reserveHint')" />
     </section>
 
+    <template v-if="!native">
     <fieldset class="panel m-0 min-w-0">
       <legend class="panel-title float-left w-full p-0">{{ t('startup.preset') }}</legend>
       <p class="m-0 clear-both pt-1 text-secondary">{{ t('startup.presetText') }}</p>
@@ -364,18 +377,6 @@ onMounted(() => {
       </div>
     </fieldset>
     </template>
-
-    <section class="panel">
-      <h3 class="panel-title">{{ t('metrics.storage') }}</h3>
-      <div class="mt-4 max-w-sm">
-        <label for="start-storage" class="field-label">{{ t('storage.limit') }}</label>
-        <Input id="start-storage" v-model="limit" wrapper-class="w-full" inputmode="numeric" autocomplete="off" :placeholder="t('metrics.noLimit')" :error="!limitValid" aria-describedby="start-storage-help" />
-        <p v-if="!limitValid" class="field-error" role="alert">{{ t('storage.invalid') }}</p>
-      </div>
-      <p id="start-storage-help" class="field-hint">
-        <template v-if="used !== null">{{ t('storage.used', { size: formatSize(used) }) }} </template>{{ t('storage.hint') }}
-      </p>
-    </section>
 
     <section class="panel">
       <h3 class="panel-title">{{ t('startup.auto') }}</h3>

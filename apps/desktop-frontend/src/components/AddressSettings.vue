@@ -151,15 +151,14 @@ onMounted(load);
           <div class="min-w-48 flex-1">
             <div class="flex items-center gap-1.5">
               <h3 class="m-0 min-w-0 break-all text-base font-semibold text-contrast">{{ host(item.name) }}</h3>
-              <button
-                type="button"
-                class="icon-button"
+              <Button
+                icon-only size="xs"
                 :aria-label="`${t('common.copy')}: ${host(item.name)}`"
                 :title="t('common.copy')"
                 @click="copyText(host(item.name))"
               >
-                <CopyIcon class="size-icon-sm" aria-hidden="true" />
-              </button>
+                <CopyIcon aria-hidden="true" />
+              </Button>
             </div>
             <p class="m-0 text-sm text-secondary">{{ cityOf(item.region) }}</p>
           </div>
@@ -173,16 +172,15 @@ onMounted(load);
               @update:model-value="assign(item.name, $event)"
             />
           </div>
-          <button
-            type="button"
-            class="icon-button !size-9"
+          <Button
+            icon-only
             :disabled="working"
             :aria-label="`${t('addresses.remove')}: ${host(item.name)}`"
             :title="t('addresses.remove')"
             @click="remove(item.name)"
           >
-            <TrashIcon class="size-icon-sm" aria-hidden="true" />
-          </button>
+            <TrashIcon aria-hidden="true" />
+          </Button>
         </li>
       </ul>
 

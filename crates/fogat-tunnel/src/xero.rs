@@ -357,18 +357,29 @@ impl XeroTunnel {
         version: &str,
         system: &str,
         language: &str,
+        files: Vec<(String, Vec<u8>)>,
     ) -> Result<(), TunnelError> {
         let body = serde_json::json!({
             "kind": kind, "text": text, "version": version, "system": system, "language": language,
-        });
-        let answer = self
-            .inner
-            .http
-            .post(format!("{}/v1/feedback", self.inner.base))
-            .body(body.to_string())
-            .send()
-            .await
-            .map_err(|_| fail(UNREACHABLE))?;
+        })
+        .to_string();
+        let address = format!("{}/v1/feedback", self.inner.base);
+        let request = if files.is_empty() {
+            self.inner.http.post(address).body(body)
+        } else {
+            use reqwest::multipart::{Form, Part};
+            let form = files
+                .into_iter()
+                .fold(Form::new().text("comment", body), |form, (name, bytes)| {
+                    form.part("file", Part::bytes(bytes).file_name(name))
+                });
+            self.inner
+                .http
+                .post(address + "/files")
+                .multipart(form)
+                .timeout(Duration::from_secs(180))
+        };
+        let answer = request.send().await.map_err(|_| fail(UNREACHABLE))?;
         match answer.status().as_u16() {
             200..=299 => Ok(()),
             429 => Err(fail("Too many attempts. Wait a while and try again.")),

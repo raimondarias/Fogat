@@ -10,6 +10,7 @@ const props = withDefaults(defineProps<ButtonProps>(), {
 	nativeType: 'button',
 	disabled: false,
 	loading: false,
+	iconOnly: false,
 })
 
 const frame = ref<InstanceType<typeof ButtonFrame> | null>(null)
@@ -26,6 +27,7 @@ defineExpose({ element })
 		:color="props.color"
 		:size="props.size"
 		:interaction="props.interaction"
+		:icon-only="props.iconOnly"
 		:native-type="props.nativeType"
 		:disabled="props.disabled || props.loading"
 		:aria-busy="props.loading || undefined"

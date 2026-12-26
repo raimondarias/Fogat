@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
 
 import * as api from '../../api';
 import DuplicateWindow from '../../components/DuplicateWindow.vue';
@@ -11,23 +10,17 @@ import ServerDiscord from '../../components/ServerDiscord.vue';
 import SoftwareWindow from '../../components/SoftwareWindow.vue';
 import StopFirst from '../../components/StopFirst.vue';
 import { confirm, guardUnsaved } from '../../composables/feedback';
-import { moves } from '../../composables/hosting';
-import {
-  changeSoftware,
-  changeVersion,
-  refreshServers,
-  run,
-  useServer,
-} from '../../composables/servers';
-import { isBedrock, isNative, isSoulshale } from '../../composables/serverTabs';
+import { renameServer, useServerActions } from '../../composables/serverActions';
+import { changeSoftware, changeVersion } from '../../composables/servers';
+import { isBedrock, isSoulshale } from '../../composables/serverTabs';
 import { t } from '../../i18n';
 import { softwareIcon } from '../../softwareIcons';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
 const props = defineProps<{ serverId: number }>();
-const router = useRouter();
-const { record, state } = useServer(() => props.serverId);
+const { record, state, moving, duplicateBlocked, hostingBlocked, duplicating, hosting, openHosting, remove } =
+  useServerActions(() => props.serverId);
 const locked = computed(() => Boolean(state.value?.running || state.value?.busy));
 
 // Name
@@ -36,7 +29,8 @@ const saving = ref(false);
 function reset() {
   name.value = record.value?.name ?? '';
 }
-watch(() => record.value?.id, reset, { immediate: true });
+// The name can also change from the server's menu.
+watch(() => `${record.value?.id} ${record.value?.name}`, reset, { immediate: true });
 const dirty = computed(
   () => record.value !== undefined && name.value.trim() !== record.value.name,
 );
@@ -47,8 +41,7 @@ async function saveGeneral() {
   const current = record.value;
   if (!current || !dirty.value || !valid.value) return;
   saving.value = true;
-  await run(() => api.renameServer(props.serverId, name.value), t('settings.saved'));
-  await refreshServers();
+  await renameServer(props.serverId, name.value);
   saving.value = false;
 }
 
@@ -97,40 +90,6 @@ function applySoftware(wanted: api.NewSoftware) {
   void changeSoftware(props.serverId, wanted);
 }
 
-// XeroHost
-const hosting = ref(false);
-const moving = computed(() => moves.value[props.serverId]?.state === 'moving');
-function openHosting() {
-  // The one that ended is only told of once.
-  if (!moving.value) moves.value[props.serverId] = undefined;
-  hosting.value = true;
-}
-
-// Duplicate
-const duplicating = ref(false);
-
-// Delete
-async function remove() {
-  const current = record.value;
-  if (!current) return;
-  const { confirmed, option } = await confirm({
-    title: t('delete.title', { name: current.name }),
-    text: t('delete.text'),
-    option: t('delete.files'),
-    confirmLabel: t('delete.button'),
-    danger: true,
-  });
-  if (!confirmed) return;
-  reset();
-  const hadTunnel = state.value?.tunnelEnabled;
-  const done = await run(async () => {
-    if (hadTunnel) await api.tunnelDisable(props.serverId);
-    await api.deleteServer(props.serverId, option);
-  }, t('delete.done', { name: current.name }));
-  if (done) await router.push('/');
-  await refreshServers();
-}
-
 // Also after changing the software.
 watch(() => `${record.value?.kind} ${record.value?.version}`, () => void loadVersions(), { immediate: true });
 </script>
@@ -171,7 +130,7 @@ watch(() => `${record.value?.kind} ${record.value?.version}`, () => void loadVer
       <h2 class="panel-title">{{ t('hosting.title') }}</h2>
       <p class="m-0 mt-1 text-secondary">{{ t(isBedrock(record?.kind) ? 'hosting.bedrock' : isSoulshale(record?.kind) ? 'hosting.soulshale' : 'hosting.text') }}</p>
     </div>
-    <Button :disabled="isNative(record?.kind) || !state?.installed || (state?.busy && !moving)" @click="openHosting">
+    <Button :disabled="Boolean(hostingBlocked)" @click="openHosting">
       {{ t(moving ? 'hosting.see' : 'hosting.open') }}
     </Button>
   </section>
@@ -185,7 +144,7 @@ watch(() => `${record.value?.kind} ${record.value?.version}`, () => void loadVer
         {{ t(state?.running ? 'duplicate.stopFirst' : 'duplicate.hint') }}
       </p>
     </div>
-    <Button :disabled="locked || !state?.installed" aria-describedby="duplicate-hint" @click="duplicating = true">
+    <Button :disabled="Boolean(duplicateBlocked)" aria-describedby="duplicate-hint" @click="duplicating = true">
       {{ t('duplicate.button') }}
     </Button>
   </section>

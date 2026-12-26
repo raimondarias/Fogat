@@ -12,6 +12,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { acceptEula, openServerFolder, storageStatus } from '../api';
 import InstallScreen from '../components/InstallScreen.vue';
 import PixelBanner from '../components/PixelBanner.vue';
+import ServerMenu from '../components/ServerMenu.vue';
 import EulaCheckbox from '../components/EulaCheckbox.vue';
 import Notice from '../components/Notice.vue';
 import TabBar from '../components/TabBar.vue';
@@ -154,16 +155,15 @@ async function onInstall() {
         </p>
       </div>
       <div class="flex flex-wrap gap-2">
-        <button
+        <Button
           v-if="state.installed"
-          type="button"
-          class="icon-button !size-9 border !border-solid !border-surface-5 !bg-surface-4 !text-contrast"
+          icon-only
           :aria-label="t('detail.openFolder')"
           :title="t('detail.openFolder')"
           @click="run(() => openServerFolder(id))"
         >
-          <FolderOpenIcon class="size-icon-sm" aria-hidden="true" />
-        </button>
+          <FolderOpenIcon aria-hidden="true" />
+        </Button>
         <template v-if="state.running">
           <Button v-if="slowStop || status === 'stopping'" type="colored" color="red" @click="onForceStop">
             <SkullIcon aria-hidden="true" /> {{ t('actions.force') }}
@@ -187,6 +187,7 @@ async function onInstall() {
         >
           <PlayIcon aria-hidden="true" /> {{ t(status === 'asleep' ? 'actions.wake' : 'actions.start') }}
         </Button>
+        <ServerMenu :key="id" :server-id="id" />
       </div>
       </div>
     </header>

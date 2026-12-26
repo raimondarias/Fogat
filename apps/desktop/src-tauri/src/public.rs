@@ -249,6 +249,75 @@ pub async fn public_delete(state: State<'_, AppState>, name: String) -> Result<(
     Ok(())
 }
 
+const FEEDBACK_FILES: usize = 4;
+const FEEDBACK_BYTES: u64 = 8 * 1024 * 1024;
+const FEEDBACK_KINDS: [&str; 15] = [
+    "png",
+    "jpg",
+    "jpeg",
+    "gif",
+    "webp",
+    "txt",
+    "log",
+    "json",
+    "yml",
+    "yaml",
+    "toml",
+    "properties",
+    "cfg",
+    "conf",
+    "zip",
+];
+
+#[derive(Serialize)]
+pub struct Attached {
+    path: String,
+    name: String,
+    size: u64,
+}
+
+/// Looks at the files chosen for a comment, before sending anything.
+fn look_at(paths: &[String]) -> Result<Vec<Attached>, String> {
+    if paths.len() > FEEDBACK_FILES {
+        return Err(format!("You can attach up to {FEEDBACK_FILES} files."));
+    }
+    let mut found = Vec::new();
+    for path in paths {
+        let file = Path::new(path);
+        let name = file
+            .file_name()
+            .map(|name| name.to_string_lossy().to_string())
+            .unwrap_or_default();
+        let kind = file
+            .extension()
+            .map(|kind| kind.to_string_lossy().to_ascii_lowercase())
+            .unwrap_or_default();
+        let size = std::fs::metadata(file)
+            .ok()
+            .filter(|meta| meta.is_file() && meta.len() > 0)
+            .map(|meta| meta.len());
+        let Some(size) = size.filter(|_| FEEDBACK_KINDS.contains(&kind.as_str())) else {
+            return Err(format!(
+                "{name} cannot be attached. Choose images, text files or a .zip."
+            ));
+        };
+        found.push(Attached {
+            path: path.clone(),
+            name,
+            size,
+        });
+    }
+    if found.iter().map(|file| file.size).sum::<u64>() > FEEDBACK_BYTES {
+        return Err("The files are too large: 8 MB at most between all of them.".to_string());
+    }
+    Ok(found)
+}
+
+#[tauri::command(async)]
+pub fn feedback_files(paths: Vec<String>) -> Result<Vec<Attached>, String> {
+    look_at(&paths)
+}
+
 /// What somebody says about Fogat. Only this and what is shown next to it.
 #[tauri::command]
 pub async fn send_feedback(
@@ -257,12 +326,24 @@ pub async fn send_feedback(
     kind: String,
     text: String,
     language: String,
+    files: Vec<String>,
 ) -> Result<(), String> {
+    let files = blocking(app.clone(), move |_| {
+        look_at(&files)?
+            .into_iter()
+            .map(|file| {
+                let bytes = std::fs::read(&file.path)
+                    .map_err(|err| format!("Could not read {}: {err}", file.name))?;
+                Ok((file.name, bytes))
+            })
+            .collect::<Result<Vec<_>, String>>()
+    })
+    .await?;
     let version = app.package_info().version.to_string();
     let system = format!("{} {}", std::env::consts::OS, std::env::consts::ARCH);
     state
         .public
-        .comment(&kind, &text, &version, &system, &language)
+        .comment(&kind, &text, &version, &system, &language, files)
         .await
         .map_err(report)
 }

@@ -6,6 +6,7 @@ const props = defineProps<{
   modelValue: T;
   tabs: { value: T; label: string; count?: number; icon?: Component }[];
   label: string;
+  compact?: boolean;
 }>();
 const emit = defineEmits<{ 'update:modelValue': [value: T] }>();
 const list = ref<HTMLElement | null>(null);
@@ -65,7 +66,8 @@ async function onKeydown(event: KeyboardEvent) {
     ref="list"
     role="tablist"
     :aria-label="label"
-    class="relative isolate inline-flex max-w-full flex-wrap gap-0.5 self-start rounded-[1.5rem] border border-solid border-surface-5 bg-surface-3 p-1"
+    class="relative isolate inline-flex max-w-full flex-wrap gap-0.5 self-start rounded-[1.5rem] border border-solid border-surface-5 bg-surface-3"
+    :class="compact ? 'p-0.5 is-compact' : 'p-1'"
     @keydown="onKeydown"
   >
     <span v-if="slider" class="slider" :class="moves ? 'slider-moves' : ''" :style="slider" aria-hidden="true" />
@@ -105,6 +107,10 @@ async function onKeydown(event: KeyboardEvent) {
   transition:
     background-color 0.15s,
     transform 0.1s;
+}
+.is-compact .tab {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
 }
 .tab:hover {
   background: var(--surface-4);

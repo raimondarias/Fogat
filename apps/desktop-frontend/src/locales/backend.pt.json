@@ -428,5 +428,11 @@
   "Give the server a public address first.": "Primeiro dê um endereço público ao servidor.",
   "That port no longer belongs to this server.": "Essa porta não pertence mais a este servidor.",
   "BlueMap cannot draw the map without Minecraft's textures.": "O BlueMap não pode desenhar o mapa sem as texturas do Minecraft.",
-  "The measurement could not be read. Try again.": "Não foi possível ler a medição. Tente novamente."
+  "The measurement could not be read. Try again.": "Não foi possível ler a medição. Tente novamente.",
+  "You can attach up to {} files.": "Pode anexar até {} ficheiros.",
+  "{} cannot be attached. Choose images, text files or a .zip.": "{} não pode ser anexado. Escolha imagens, ficheiros de texto ou um .zip.",
+  "The files are too large: 8 MB at most between all of them.": "Os ficheiros são demasiado grandes: no máximo 8 MB no total.",
+  "The server stopped while it was being measured.": "O servidor parou enquanto era medido.",
+  "This server is already being measured.": "Este servidor já está sendo medido.",
+  "This server has no spark that Fogat can use.": "Este servidor não tem um spark que o Fogat possa usar."
 }

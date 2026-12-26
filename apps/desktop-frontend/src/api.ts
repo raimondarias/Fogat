@@ -1229,8 +1229,22 @@ export function publicDelete(name: string): Promise<void> {
 export type FeedbackKind = 'bug' | 'idea' | 'other';
 export const FEEDBACK_LEAST = 10;
 export const FEEDBACK_MOST = 1500;
-export function sendFeedback(kind: FeedbackKind, text: string, language: string): Promise<void> {
-  return invoke('send_feedback', { kind, text, language });
+export const FEEDBACK_FILES = 4;
+export const FEEDBACK_KINDS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'txt', 'log', 'json', 'yml', 'yaml', 'toml', 'properties', 'cfg', 'conf', 'zip'];
+
+export interface AttachedFile {
+  path: string;
+  name: string;
+  size: number;
+}
+
+/** Fails, saying why, when they cannot be sent. */
+export function feedbackFiles(paths: string[]): Promise<AttachedFile[]> {
+  return invoke<AttachedFile[]>('feedback_files', { paths });
+}
+
+export function sendFeedback(kind: FeedbackKind, text: string, language: string, files: string[]): Promise<void> {
+  return invoke('send_feedback', { kind, text, language, files });
 }
 
 export function publicAccount(request: AccountRequest): Promise<AccountReply> {
@@ -1418,9 +1432,9 @@ export function networkRemovePort(serverId: number, publicPort: number): Promise
   return invoke('network_remove_port', { serverId, public: publicPort });
 }
 
-/** The maps that fit the server's version. */
-export function networkMaps(serverId: number): Promise<MapKind[]> {
-  return invoke<MapKind[]>('network_maps', { serverId });
+/** The maps for its kind of server; `fits` when there is one for its version. */
+export function networkMaps(serverId: number): Promise<{ kind: MapKind; fits: boolean }[]> {
+  return invoke<{ kind: MapKind; fits: boolean }[]>('network_maps', { serverId });
 }
 
 export function networkShareMap(serverId: number, install: MapKind | null, consent: boolean): Promise<void> {
@@ -1433,4 +1447,60 @@ export function networkHideMap(serverId: number): Promise<void> {
 
 export function networkOpenMap(serverId: number, shared: boolean): Promise<void> {
   return invoke('network_open_map', { serverId, shared });
+}
+
+export type DiagnosisArea = 'entities' | 'blockEntities' | 'chunks' | 'blockTicks' | 'commands' | 'other';
+
+export type DiagnosisCause =
+  | { kind: 'source'; name: string; ms: number }
+  | { kind: 'area'; area: DiagnosisArea; ms: number }
+  | { kind: 'memory'; percent: number }
+  | { kind: 'computer'; others: number };
+
+/** A chunk with many entities; `x` and `z` are blocks. */
+export interface DiagnosisCrowd {
+  world: string;
+  x: number;
+  z: number;
+  count: number;
+  most: [string, number][];
+}
+
+export interface DiagnosisReport {
+  at: number;
+  verdict: 'good' | 'uneven' | 'slow';
+  causes: DiagnosisCause[];
+  tps: number;
+  targetTps: number;
+  budget: number;
+  median: number;
+  p95: number;
+  max: number;
+  sources: { name: string; ms: number }[];
+  areas: { area: DiagnosisArea; ms: number }[];
+  entities: number;
+  crowds: DiagnosisCrowd[];
+  players: number;
+}
+
+export interface Diagnosis {
+  support: 'ready' | 'install' | 'outdated' | 'unavailable';
+  /** Seconds it has been measuring; `null` when it is not. */
+  elapsed: number | null;
+  seconds: number;
+  last: DiagnosisReport | null;
+  /** Why the last measure ended without a result. */
+  failed: string | null;
+}
+
+export function diagnosisState(serverId: number): Promise<Diagnosis> {
+  return invoke<Diagnosis>('diagnosis_state', { serverId });
+}
+
+export function diagnosisInstall(serverId: number): Promise<void> {
+  return invoke<void>('diagnosis_install', { serverId });
+}
+
+export function diagnosisRun(serverId: number): Promise<void> {
+  return invoke<void>('diagnosis_run', { serverId });
 }

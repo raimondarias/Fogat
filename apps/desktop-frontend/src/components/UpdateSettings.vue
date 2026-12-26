@@ -24,12 +24,12 @@ const percent = computed(() => (updating.value?.step === 'downloading' ? updatin
 </script>
 
 <template>
-  <section class="flex max-w-xl flex-col gap-5">
+  <div class="flex flex-col gap-5">
     <div class="flex flex-wrap items-center gap-4">
       <div class="min-w-64 flex-1">
-        <h3 class="panel-title">{{ newVersion ? t('updates.available', { version: newVersion.version }) : `Fogat ${version}` }}</h3>
+        <h3 class="panel-title">Fogat {{ version }}</h3>
         <p class="m-0 mt-1 text-secondary" aria-live="polite">
-          {{ newVersion ? t('updates.current', { version }) : checked ? t('updates.latest') : t('updates.text') }}
+          {{ newVersion ? t('updates.available', { version: newVersion.version }) : checked ? t('updates.latest') : t('updates.text') }}
         </p>
       </div>
       <Button v-if="newVersion" type="colored" :disabled="updating !== null" @click="run(installUpdate)">
@@ -48,5 +48,5 @@ const percent = computed(() => (updating.value?.step === 'downloading' ? updatin
       <h4 class="field-label">{{ t('updates.notes') }}</h4>
       <ReleaseNotes :notes="newVersion.notes" />
     </div>
-  </section>
+  </div>
 </template>

@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 
 import PixelBanner from '../components/PixelBanner.vue';
+import ServerMenu from '../components/ServerMenu.vue';
 import Notice from '../components/Notice.vue';
 import StatusBadge from '../components/StatusBadge.vue';
 import {
@@ -81,7 +82,7 @@ function playersText(id: number): string {
           <img :src="softwareIcon(server.kind)" alt="" class="size-10 object-contain" />
         </span>
         <h2 class="m-0 mt-2 truncate text-lg font-bold">
-          <!-- The link covers the whole card; the button stays above it. -->
+          <!-- The link covers the whole card; the buttons stay above it. -->
           <RouterLink :to="`/server/${server.id}`" class="row-link text-contrast no-underline">
             {{ server.name }}
           </RouterLink>
@@ -92,7 +93,7 @@ function playersText(id: number): string {
             <StatusBadge :status="statusOf(server.id)" />
             <p v-if="playersText(server.id)" class="m-0 pl-4 text-sm text-secondary">{{ playersText(server.id) }}</p>
           </div>
-          <div class="relative shrink-0">
+          <div class="relative flex shrink-0 gap-2">
             <Button
               v-if="['stopped', 'asleep'].includes(statusOf(server.id))"
               type="colored"
@@ -113,6 +114,7 @@ function playersText(id: number): string {
             <Button v-else-if="statusOf(server.id) !== 'starting'" @click="router.push(`/server/${server.id}`)">
               {{ statusOf(server.id) === 'installing' ? t('servers.seeInstall') : t('servers.finishSetup') }}
             </Button>
+            <ServerMenu :server-id="server.id" />
           </div>
         </div>
       </div>

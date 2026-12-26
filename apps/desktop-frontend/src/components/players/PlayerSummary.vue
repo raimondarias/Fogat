@@ -94,15 +94,14 @@ const deeds = computed(() => {
             <dt class="text-sm text-secondary">{{ t('players.position') }}</dt>
             <dd class="m-0 flex items-center gap-2 text-contrast">
               <span class="select-all font-mono">{{ coordinates }}</span>
-              <button
-                type="button"
-                class="icon-button"
+              <Button
+                icon-only size="xs"
                 :aria-label="`${t('common.copy')}: ${coordinates}`"
                 :title="t('common.copy')"
                 @click="copyText(coordinates)"
               >
-                <CopyIcon class="size-icon-sm" aria-hidden="true" />
-              </button>
+                <CopyIcon aria-hidden="true" />
+              </Button>
             </dd>
           </div>
         </dl>

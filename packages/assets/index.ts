@@ -39,6 +39,8 @@ import ListFilterIcon from './icons/list-filter.svg?component';
 import LogInIcon from './icons/log-in.svg?component';
 import MessageIcon from './icons/message.svg?component';
 import MoreHorizontalIcon from './icons/more-horizontal.svg?component';
+// Fogat's own.
+import MoreVerticalIcon from './icons/more-vertical.svg?component';
 import PackageClosedIcon from './icons/package-closed.svg?component';
 import PaletteIcon from './icons/palette.svg?component';
 import PanelLeftIcon from './icons/panel-left.svg?component';
@@ -134,6 +136,7 @@ export {
   LogInIcon,
   MessageIcon,
   MoreHorizontalIcon,
+  MoreVerticalIcon,
   PackageClosedIcon,
   PaletteIcon,
   PanelLeftIcon,
