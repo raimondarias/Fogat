@@ -132,6 +132,18 @@ const tiles = computed(() => {
           : '',
     },
     {
+      id: 'storage',
+      icon: FolderIcon,
+      label: t('metrics.storage'),
+      value: stored?.bytes != null ? formatSize(stored.bytes) : '',
+      detail:
+        stored?.bytes == null
+          ? measuring
+          : stored.limitGb
+            ? t('usage.of', { total: `${count(stored.limitGb)} GB` })
+            : t('metrics.noLimit'),
+    },
+    {
       id: 'uptime',
       icon: ClockIcon,
       label: t('usage.uptime'),
@@ -144,18 +156,6 @@ const tiles = computed(() => {
       label: t('tabs.players'),
       value: String(state.value?.players.length ?? 0),
       detail: state.value?.maxPlayers ? t('usage.of', { total: state.value.maxPlayers }) : '',
-    },
-    {
-      id: 'storage',
-      icon: FolderIcon,
-      label: t('metrics.storage'),
-      value: stored?.bytes != null ? formatSize(stored.bytes) : '',
-      detail:
-        stored?.bytes == null
-          ? measuring
-          : stored.limitGb
-            ? t('usage.of', { total: `${count(stored.limitGb)} GB` })
-            : t('metrics.noLimit'),
     },
   ].filter((tile) => tile !== false);
 });
@@ -211,11 +211,11 @@ const charts = computed(() => {
       unit: memory.unit,
       limit: memoryLimit.value,
     }),
-    chart('players', t('tabs.players'), (values) => values.players, count, { whole: true }),
     chart('storage', t('metrics.storage'), (values) => values.storage, disk.format, {
       unit: disk.unit,
       limit: storageLimit,
     }),
+    chart('players', t('tabs.players'), (values) => values.players, count, { whole: true }),
   ].filter((one) => one.points.length);
 });
 </script>
