@@ -75,25 +75,20 @@ const segments = computed(() => {
 const timeTicks = computed(() => {
   const wide = width.value > 520;
   const date = new Date(props.from * 1000);
-  const [minutes, hours, days] = {
-    '1h': [wide ? 10 : 20, 0, 0],
-    '24h': [0, wide ? 4 : 8, 0],
-    '7d': [0, 0, wide ? 1 : 2],
-    '30d': [0, 0, wide ? 5 : 10],
-  }[props.range] as [number, number, number];
-  if (minutes) date.setMinutes(Math.ceil(date.getMinutes() / minutes) * minutes, 0, 0);
-  else if (hours) date.setHours(Math.ceil((date.getHours() + 1) / hours) * hours, 0, 0, 0);
-  else date.setHours(24, 0, 0, 0);
-  const style = new Intl.DateTimeFormat(
-    locale.value,
-    days ? { day: 'numeric', month: 'short' } : { hour: 'numeric', minute: '2-digit' },
-  );
+  // In minutes.
+  const every = {
+    '1h': wide ? 10 : 20,
+    '6h': wide ? 60 : 120,
+    '12h': wide ? 120 : 240,
+    '1d': wide ? 240 : 480,
+  }[props.range];
+  // From midnight, so that the marks fall on round hours.
+  date.setMinutes(Math.ceil((date.getHours() * 60 + date.getMinutes()) / every) * every - date.getHours() * 60, 0, 0);
+  const style = new Intl.DateTimeFormat(locale.value, { hour: 'numeric', minute: '2-digit' });
   const ticks: { at: number; text: string }[] = [];
   while (date.getTime() / 1000 < props.to) {
     ticks.push({ at: date.getTime() / 1000, text: style.format(date) });
-    if (minutes) date.setMinutes(date.getMinutes() + minutes);
-    else if (hours) date.setHours(date.getHours() + hours);
-    else date.setDate(date.getDate() + days);
+    date.setMinutes(date.getMinutes() + every);
   }
   return ticks.filter((tick) => x(tick.at) > LEFT + 16 && x(tick.at) < width.value - 24);
 });

@@ -26,13 +26,13 @@ const router = useRouter();
 const { record, state } = useServer(() => props.serverId);
 
 const KEY = 'fogat-metrics-range';
-const RANGES = ['1h', '24h', '7d', '30d'] as const;
+const RANGES = ['1h', '6h', '12h', '1d'] as const;
 const range = ref<MetricRange>(RANGES.find((one) => one === localStorage.getItem(KEY)) ?? '1h');
 const ranges = computed(() => [
   { value: '1h' as const, label: t('metrics.hour') },
-  { value: '24h' as const, label: t('metrics.day') },
-  { value: '7d' as const, label: t('metrics.week') },
-  { value: '30d' as const, label: t('metrics.month') },
+  { value: '6h' as const, label: t('metrics.sixHours') },
+  { value: '12h' as const, label: t('metrics.halfDay') },
+  { value: '1d' as const, label: t('metrics.day') },
 ]);
 
 const usage = ref<ServerUsage | null>(null);
@@ -160,6 +160,25 @@ const tiles = computed(() => {
   ].filter((tile) => tile !== false);
 });
 
+type Place = { at: number; avg: number; max: number };
+
+/** One line from end to end: 0 while the server was off, or the `last` value
+ * for what stays the same meanwhile. */
+function joined(points: Place[], data: MetricHistory, last: boolean): Place[] {
+  const known = new Map(points.map((point) => [point.at, point]));
+  const latest = points.at(-1)?.at ?? data.from;
+  // The minute under way is not written yet: that is not being off.
+  const recent = now.value - latest < data.stretch + 150;
+  const end = recent ? latest + data.stretch : data.to;
+  const all: Place[] = [];
+  for (let at = data.from; at < end; at += data.stretch) {
+    const before = all.at(-1);
+    const point = known.get(at) ?? (last ? before && { ...before, at } : { at, avg: 0, max: 0 });
+    if (point) all.push(point);
+  }
+  return all;
+}
+
 type Pick = (values: MetricValues) => { avg: number; max: number } | null;
 
 const charts = computed(() => {
@@ -170,7 +189,7 @@ const charts = computed(() => {
     label: string,
     pick: Pick,
     format: (value: number) => string,
-    options: { ceiling?: number; limit?: number | null; whole?: boolean; unit?: number } = {},
+    options: { ceiling?: number; limit?: number | null; whole?: boolean; unit?: number; keeps?: boolean } = {},
   ) => {
     const unit = options.unit ?? 1;
     const points = data.points.flatMap((point) => {
@@ -183,7 +202,7 @@ const charts = computed(() => {
     return {
       id,
       label,
-      points,
+      points: points.length ? joined(points, data, options.keeps ?? false) : [],
       format,
       ceiling: options.ceiling,
       whole: options.whole,
@@ -213,6 +232,7 @@ const charts = computed(() => {
     }),
     chart('storage', t('metrics.storage'), (values) => values.storage, disk.format, {
       unit: disk.unit,
+      keeps: true,
       limit: storageLimit,
     }),
     chart('players', t('tabs.players'), (values) => values.players, count, { whole: true }),

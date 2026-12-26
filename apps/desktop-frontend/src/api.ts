@@ -507,7 +507,7 @@ export function serverUsage(serverId: number): Promise<ServerUsage | null> {
   return invoke<ServerUsage | null>('server_usage', { serverId });
 }
 
-export type MetricRange = '1h' | '24h' | '7d' | '30d';
+export type MetricRange = '1h' | '6h' | '12h' | '1d';
 
 export interface Measure {
   avg: number;

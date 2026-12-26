@@ -1,4 +1,4 @@
-//! What each server used, minute by minute, for the last thirty days. A minute
+//! What each server used, minute by minute, for the last day. A minute
 //! without a row is one in which it was off or Fogat was closed.
 
 use crate::usage::UsageSample;
@@ -19,7 +19,7 @@ pub(crate) const TABLES: &str = "CREATE TABLE IF NOT EXISTS metrics (
     PRIMARY KEY (server_id, at)
 ) WITHOUT ROWID;";
 
-const KEEP_SECONDS: i64 = 30 * 24 * 3600;
+const KEEP_SECONDS: i64 = 24 * 3600;
 /// Most stretches a chart is given.
 const MAX_POINTS: i64 = 300;
 
@@ -122,21 +122,21 @@ impl Minutes {
 pub enum Range {
     #[serde(rename = "1h")]
     Hour,
-    #[serde(rename = "24h")]
+    #[serde(rename = "6h")]
+    SixHours,
+    #[serde(rename = "12h")]
+    HalfDay,
+    #[serde(rename = "1d")]
     Day,
-    #[serde(rename = "7d")]
-    Week,
-    #[serde(rename = "30d")]
-    Month,
 }
 
 impl Range {
     fn seconds(self) -> i64 {
         match self {
             Range::Hour => 3600,
-            Range::Day => 24 * 3600,
-            Range::Week => 7 * 24 * 3600,
-            Range::Month => KEEP_SECONDS,
+            Range::SixHours => 6 * 3600,
+            Range::HalfDay => 12 * 3600,
+            Range::Day => KEEP_SECONDS,
         }
     }
 
@@ -395,9 +395,9 @@ mod tests {
     fn stretches_are_whole_minutes_and_at_most_three_hundred() {
         for (range, stretch) in [
             (Range::Hour, 60),
+            (Range::SixHours, 120),
+            (Range::HalfDay, 180),
             (Range::Day, 300),
-            (Range::Week, 2040),
-            (Range::Month, 8640),
         ] {
             assert_eq!(range.stretch(), stretch);
             assert!(range.seconds() / stretch <= MAX_POINTS);
@@ -433,12 +433,12 @@ mod tests {
             (3, 30.0, 60.0)
         );
         assert_eq!(summary.storage, None);
-        let empty = db.metrics_history(id + 5, Range::Month, now).unwrap();
+        let empty = db.metrics_history(id + 5, Range::Day, now).unwrap();
         assert!(empty.points.is_empty() && empty.summary.is_none());
     }
 
     #[test]
-    fn keeps_thirty_days_and_forgets_removed_servers() {
+    fn keeps_one_day_and_forgets_removed_servers() {
         let (_dir, db, id) = database();
         let now = 10_000_000;
         db.record_metrics(&[
@@ -457,19 +457,5 @@ mod tests {
         assert_eq!(count(), 0);
         db.record_metrics(&[row(id, now, 3.0)]).unwrap();
         assert_eq!(count(), 0, "written after it was removed");
-    }
-
-    #[test]
-    fn thirty_days_of_minutes_are_quick() {
-        let (_dir, db, id) = database();
-        let now = 10_000_020;
-        let rows: Vec<MetricRow> = (0..43_200).map(|i| row(id, now - i * 60, 5.0)).collect();
-        db.record_metrics(&rows).unwrap();
-        let start = std::time::Instant::now();
-        let month = db.metrics_history(id, Range::Month, now).unwrap();
-        let took = start.elapsed();
-        eprintln!("30 days of minutes: {took:?}");
-        assert!(month.points.len() <= 300);
-        assert!(took.as_millis() < 500, "{took:?}");
     }
 }
