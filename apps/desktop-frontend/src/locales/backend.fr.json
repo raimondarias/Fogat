@@ -427,5 +427,6 @@
   "That is the port of the game, which is already open.": "C'est le port du jeu, qui est déjà ouvert.",
   "Give the server a public address first.": "Donnez d'abord une adresse publique au serveur.",
   "That port no longer belongs to this server.": "Ce port n'appartient plus à ce serveur.",
-  "BlueMap cannot draw the map without Minecraft's textures.": "BlueMap ne peut pas dessiner la carte sans les textures de Minecraft."
+  "BlueMap cannot draw the map without Minecraft's textures.": "BlueMap ne peut pas dessiner la carte sans les textures de Minecraft.",
+  "The measurement could not be read. Try again.": "La mesure n’a pas pu être lue. Réessayez."
 }

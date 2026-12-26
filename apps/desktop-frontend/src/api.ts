@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 
 import { tBackend } from './i18n';
+import type { MetricRow } from './metrics';
 
 export interface ServerRecord {
   id: number;
@@ -487,60 +488,29 @@ export function saveStartup(serverId: number, ramMb: number, startup: Startup): 
   return invoke<void>('save_startup', { serverId, ramMb, startup });
 }
 
-export interface UsageSample {
-  /** Seconds since 1970. */
-  at: number;
-  /** Share of the whole computer, from 0 to 100. */
-  cpu: number;
-  memoryMb: number;
-}
-
-export interface ServerUsage {
-  samples: UsageSample[];
-  memoryLimitMb: number | null;
-  /** Processors the server may use: 100 % of CPU is all of them. */
-  cores: number;
-}
-
-/** `null` while the server is off. */
-export function serverUsage(serverId: number): Promise<ServerUsage | null> {
-  return invoke<ServerUsage | null>('server_usage', { serverId });
-}
-
-export type MetricRange = '1h' | '6h' | '12h' | '1d';
-
-export interface Measure {
-  avg: number;
-  max: number;
-}
-
-export interface MetricValues {
-  /** Minutes with data: how long the server was on. */
-  minutes: number;
-  cpu: Measure;
-  /** In MB. */
-  memory: Measure;
-  players: Measure;
-  /** In MB. */
-  storage: Measure | null;
-}
-
-export interface MetricHistory {
-  from: number;
-  to: number;
-  /** Seconds each point covers. A missing point is a gap. */
-  stretch: number;
-  points: (MetricValues & { at: number })[];
-  summary: MetricValues | null;
-}
-
-export function metricsHistory(serverId: number, range: MetricRange): Promise<MetricHistory> {
-  return invoke<MetricHistory>('metrics_history', { serverId, range });
-}
-
 export interface StorageStatus {
   bytes: number | null;
   limitGb: number | null;
+}
+
+/** Everything the metrics page shows, in one answer. */
+export interface ServerMetrics {
+  /** The clock the rows go by, in seconds since 1970. */
+  now: number;
+  /** Whether `rows` is the whole day or only what is new. */
+  whole: boolean;
+  rows: MetricRow[];
+  /** `null` while the server is off. */
+  current: { cpu: number; memoryMb: number } | null;
+  memoryLimitMb: number | null;
+  /** Processors the server may use: 100 % of CPU is all of them. */
+  cores: number;
+  storage: StorageStatus;
+}
+
+/** The whole day without `after`; with it, what is new from that row on. */
+export function serverMetrics(serverId: number, after: number | null): Promise<ServerMetrics> {
+  return invoke<ServerMetrics>('server_metrics', { serverId, after });
 }
 
 /** With `refresh`, an old measure is taken again in the background. */

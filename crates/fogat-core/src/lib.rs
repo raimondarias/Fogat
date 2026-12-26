@@ -6,6 +6,7 @@ pub mod addons;
 pub mod backups;
 pub mod bds;
 pub mod content;
+pub mod diagnosis;
 pub mod discord;
 pub mod downloads;
 pub mod files;
@@ -434,7 +435,10 @@ impl Database {
             params![id],
         )?;
         tx.execute("DELETE FROM schedules WHERE server_id = ?1", params![id])?;
-        tx.execute("DELETE FROM metrics WHERE server_id = ?1", params![id])?;
+        tx.execute(
+            "DELETE FROM usage_history WHERE server_id = ?1",
+            params![id],
+        )?;
         for key in [
             "last_scheduled",
             "startup",

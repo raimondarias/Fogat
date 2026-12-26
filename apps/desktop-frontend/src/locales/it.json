@@ -1627,7 +1627,7 @@
   "metrics.peak": "Picco",
   "metrics.summary": "Media {avg} · Picco {peak}",
   "metrics.chart": "{label}. Media {avg}, picco {peak}. Usa le frecce per scorrere il grafico.",
-  "metrics.empty": "I dati compaiono quando il server è acceso da un minuto.",
+  "metrics.empty": "I dati compaiono all'avvio del server.",
   "metrics.onTime": "Acceso {time} in questo periodo.",
   "metrics.near": "Lo spazio occupato è al {percent} % del limite.",
   "metrics.full": "Il limite di spazio è stato raggiunto. Fogat non aggiungerà altro a questo server finché non liberi spazio o alzi il limite nella sua configurazione.",

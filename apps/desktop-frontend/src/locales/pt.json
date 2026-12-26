@@ -1627,7 +1627,7 @@
   "metrics.peak": "Pico",
   "metrics.summary": "Média {avg} · Pico {peak}",
   "metrics.chart": "{label}. Média {avg}, pico {peak}. Use as setas para percorrer o gráfico.",
-  "metrics.empty": "Os dados aparecem quando o servidor estiver ligado há um minuto.",
+  "metrics.empty": "Os dados aparecem quando o servidor arranca.",
   "metrics.onTime": "Ligado {time} neste período.",
   "metrics.near": "O armazenamento está em {percent} % do limite.",
   "metrics.full": "O limite de armazenamento foi atingido. O Fogat não vai adicionar mais nada a este servidor até liberar espaço ou aumentar o limite na configuração.",

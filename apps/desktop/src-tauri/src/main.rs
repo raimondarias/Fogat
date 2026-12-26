@@ -21,7 +21,7 @@ use fogat_core::soulshale;
 use fogat_core::startup::{self, Startup};
 use fogat_core::system;
 use fogat_core::trash as bin;
-use fogat_core::usage::{UsageMonitor, UsageSample};
+use fogat_core::usage::UsageMonitor;
 use fogat_core::worlds;
 use fogat_core::{Database, InstalledModRecord, NewServer, ServerRecord, Settings};
 use fogat_tunnel::xero::XeroTunnel;
@@ -1311,28 +1311,6 @@ fn save_startup(
     startup: Startup,
 ) -> Result<(), String> {
     with_db(&state, |db| db.save_startup(server_id, ram_mb, &startup))
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct ServerUsage {
-    samples: Vec<UsageSample>,
-    memory_limit_mb: Option<u64>,
-    /// The cores that are 100 % of its processor.
-    cores: usize,
-}
-
-#[tauri::command]
-fn server_usage(state: State<'_, AppState>, server_id: i64) -> Option<ServerUsage> {
-    let process = state.processes.process_info(server_id)?;
-    Some(ServerUsage {
-        samples: state.usage.history(server_id, process.pid),
-        memory_limit_mb: process.memory_limit_mb,
-        cores: process.cores.map_or_else(
-            || std::thread::available_parallelism().map_or(1, |n| n.get()),
-            usize::from,
-        ),
-    })
 }
 
 #[tauri::command]
@@ -3106,8 +3084,7 @@ fn main() {
             preview_startup,
             read_startup_command,
             save_startup,
-            server_usage,
-            metrics::metrics_history,
+            metrics::server_metrics,
             metrics::storage_status,
             metrics::set_storage_limit,
             list_schedules,

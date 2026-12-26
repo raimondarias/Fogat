@@ -1627,7 +1627,7 @@
   "metrics.peak": "Peak",
   "metrics.summary": "Average {avg} · Peak {peak}",
   "metrics.chart": "{label}. Average {avg}, peak {peak}. Use the arrow keys to move along the chart.",
-  "metrics.empty": "Data appears once the server has been on for a minute.",
+  "metrics.empty": "The data appears once the server starts.",
   "metrics.onTime": "On for {time} in this period.",
   "metrics.near": "Storage is at {percent} % of its limit.",
   "metrics.full": "The storage limit has been reached. Fogat will not add anything else to this server until you free some space or raise the limit in its configuration.",

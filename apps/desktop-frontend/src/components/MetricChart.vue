@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
-import type { MetricRange } from '../api';
 import { locale, t } from '../i18n';
+import type { MetricRange, Place } from '../metrics';
 
 /** One measure over time: the average as a line, the peak as a soft band. */
 const props = defineProps<{
   label: string;
-  points: { at: number; avg: number; max: number }[];
+  points: Place[];
   from: number;
   to: number;
-  /** Seconds each point covers; a missing one is a gap. */
-  stretch: number;
+  /** Seconds each point covers. The last one is still under way. */
+  step: number;
   range: MetricRange;
   format: (value: number) => string;
   /** Fixed top of the scale. */
@@ -52,24 +52,18 @@ const scale = computed(() => {
 const x = (time: number) => LEFT + ((time - props.from) / (props.to - props.from)) * (width.value - LEFT - RIGHT);
 const y = (value: number) => floor - (Math.min(value, scale.value.top) / scale.value.top) * (floor - TOP);
 
-const segments = computed(() => {
-  const groups: (typeof props.points)[] = [];
-  let last = -Infinity;
-  for (const point of props.points) {
-    if (point.at - last > props.stretch) groups.push([]);
-    groups.at(-1)?.push(point);
-    last = point.at;
-  }
-  return groups.map((points) => {
-    // In steps each value holds its whole stretch; otherwise it sits in the middle.
-    const places = (value: 'avg' | 'max') =>
-      points.flatMap((point) => {
-        const at = props.whole || points.length === 1 ? [point.at, point.at + props.stretch] : [point.at + props.stretch / 2];
-        return at.map((time) => `${x(time).toFixed(1)},${y(point[value]).toFixed(1)}`);
-      });
-    const average = places('avg');
-    return { line: `M${average.join('L')}`, band: `M${places('max').join('L')}L${average.reverse().join('L')}Z` };
-  });
+/** The middle of what a point covers, or now for the one under way. */
+const middle = (at: number) => Math.min(at + props.step / 2, props.to);
+const paths = computed(() => {
+  // In steps each value holds its whole time; otherwise it sits in the middle.
+  const line = (value: 'avg' | 'max') =>
+    props.points.flatMap((point) =>
+      (props.whole ? [point.at, Math.min(point.at + props.step, props.to)] : [middle(point.at)]).map(
+        (time) => `${x(time).toFixed(1)},${y(point[value]).toFixed(1)}`,
+      ),
+    );
+  const average = line('avg');
+  return { line: `M${average.join('L')}`, band: `M${line('max').join('L')}L${average.reverse().join('L')}Z` };
 });
 
 const timeTicks = computed(() => {
@@ -102,7 +96,7 @@ const moment = (time: number) =>
   }).format(time * 1000);
 
 const current = computed(() => props.points.find((point) => point.at === hover.value));
-const marker = computed(() => (hover.value === null ? null : x(hover.value + props.stretch / 2)));
+const marker = computed(() => (hover.value === null ? null : x(middle(hover.value))));
 const described = computed(() =>
   current.value
     ? `${moment(current.value.at)}. ${t('metrics.average')}: ${props.format(current.value.avg)}. ${t('metrics.peak')}: ${props.format(current.value.max)}`
@@ -125,7 +119,7 @@ function onMove(event: PointerEvent) {
   let nearest: number | null = null;
   let distance = Infinity;
   for (const point of props.points) {
-    const away = Math.abs(x(point.at + props.stretch / 2) - pointed);
+    const away = Math.abs(x(middle(point.at)) - pointed);
     if (away < distance) [nearest, distance] = [point.at, away];
   }
   hover.value = nearest;
@@ -177,10 +171,8 @@ function onKey(event: KeyboardEvent) {
           {{ tick.text }}
         </text>
         <line v-if="limit" :x1="LEFT" :x2="width - RIGHT" :y1="y(limit)" :y2="y(limit)" class="limit" />
-        <template v-for="(segment, index) in segments" :key="index">
-          <path :d="segment.band" class="band" />
-          <path :d="segment.line" class="average" />
-        </template>
+        <path :d="paths.band" class="band" />
+        <path :d="paths.line" class="average" />
         <template v-if="marker !== null">
           <line :x1="marker" :x2="marker" :y1="TOP" :y2="floor" class="marker" />
           <circle v-if="current" :cx="marker" :cy="y(current.avg)" r="3.5" class="dot" />

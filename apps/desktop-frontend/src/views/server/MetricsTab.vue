@@ -1,24 +1,16 @@
 <script setup lang="ts">
 import { ClockIcon, CpuIcon, FolderIcon, MemoryStickIcon, UsersIcon } from '@orbiont/assets';
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
-import {
-  metricsHistory,
-  serverUsage,
-  storageStatus,
-  type MetricHistory,
-  type MetricRange,
-  type MetricValues,
-  type ServerUsage,
-  type StorageStatus,
-} from '../../api';
+import { serverMetrics, type ServerMetrics } from '../../api';
 import MetricChart from '../../components/MetricChart.vue';
 import Notice from '../../components/Notice.vue';
 import UnitSwitch from '../../components/UnitSwitch.vue';
 import { useServer } from '../../composables/servers';
 import { isNative } from '../../composables/serverTabs';
 import { formatSize, formatUptime, locale, t, tn } from '../../i18n';
+import { PERIODS, merge, secondsOn, seriesOf, windowOf, type Measure, type MetricRange, type MetricRow } from '../../metrics';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 const props = defineProps<{ serverId: number }>();
@@ -35,59 +27,53 @@ const ranges = computed(() => [
   { value: '1d' as const, label: t('metrics.day') },
 ]);
 
-const usage = ref<ServerUsage | null>(null);
-const storage = ref<StorageStatus | null>(null);
-const history = ref<MetricHistory | null>(null);
+const info = shallowRef<ServerMetrics | null>(null);
+/** The whole day: every period is drawn from here, without asking again. */
+const rows = shallowRef<MetricRow[]>([]);
 const hover = ref<number | null>(null);
-const now = ref(Date.now() / 1000);
-let loadedAt = 0;
-let timer: ReturnType<typeof setInterval> | undefined;
+const now = computed(() => info.value?.now ?? 0);
+let timer: ReturnType<typeof setTimeout> | undefined;
+let open = true;
 
-async function loadHistory() {
-  const [id, wanted] = [props.serverId, range.value];
-  loadedAt = Date.now();
-  try {
-    const result = await metricsHistory(id, wanted);
-    if (id === props.serverId && wanted === range.value) history.value = result;
-  } catch {
-    // Only informative: the next round tries again.
-  }
-}
-
-async function refresh() {
-  if (document.hidden) return;
-  now.value = Date.now() / 1000;
+/** Once the last answer is in, so that they never pile up. */
+async function follow() {
+  clearTimeout(timer);
   const id = props.serverId;
-  if (Date.now() - loadedAt >= (range.value === '1h' ? 10_000 : 60_000)) void loadHistory();
-  try {
-    const [used, stored] = await Promise.all([serverUsage(id), storageStatus(id)]);
-    if (id === props.serverId) [usage.value, storage.value] = [used, stored];
-  } catch {
-    // The next round tries again.
+  if (!document.hidden) {
+    try {
+      const news = await serverMetrics(id, rows.value.at(-1)?.at ?? null);
+      if (id !== props.serverId) return;
+      rows.value = merge(rows.value, news.rows, news.whole, news.now);
+      info.value = news;
+    } catch {
+      // The next round tries again.
+    }
   }
+  if (!open || id !== props.serverId) return;
+  clearTimeout(timer);
+  timer = setTimeout(() => void follow(), 2000);
 }
+const onVisible = () => void (document.hidden || follow());
 
 watch(range, (value) => {
   localStorage.setItem(KEY, value);
-  [history.value, hover.value] = [null, null];
-  void loadHistory();
+  hover.value = null;
 });
 watch(
   () => props.serverId,
   () => {
-    [usage.value, storage.value, history.value, hover.value] = [null, null, null, null];
-    loadedAt = 0;
-    void refresh();
+    [info.value, rows.value, hover.value] = [null, [], null];
+    void follow();
   },
 );
 onMounted(() => {
-  void refresh();
-  timer = setInterval(() => void refresh(), 2000);
-  document.addEventListener('visibilitychange', refresh);
+  void follow();
+  document.addEventListener('visibilitychange', onVisible);
 });
 onUnmounted(() => {
-  clearInterval(timer);
-  document.removeEventListener('visibilitychange', refresh);
+  open = false;
+  clearTimeout(timer);
+  document.removeEventListener('visibilitychange', onVisible);
 });
 
 const percent = (value: number) =>
@@ -95,9 +81,10 @@ const percent = (value: number) =>
 const size = (mb: number) => formatSize(mb * 1024 ** 2);
 const count = (value: number) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(value);
 
-const last = computed(() => usage.value?.samples.at(-1));
+const last = computed(() => info.value?.current);
+const storage = computed(() => info.value?.storage);
 const memoryLimit = computed(
-  () => usage.value?.memoryLimitMb ?? (record.value && !isNative(record.value.kind) ? record.value.ramMb : null),
+  () => info.value?.memoryLimitMb ?? (record.value && !isNative(record.value.kind) ? record.value.ramMb : null),
 );
 const limitGb = computed(() => storage.value?.limitGb ?? null);
 const storagePercent = computed(() =>
@@ -117,7 +104,7 @@ const tiles = computed(() => {
       label: t('usage.cpu'),
       hint: t('usage.cpuHint'),
       value: last.value ? percent(last.value.cpu) : '',
-      detail: last.value && usage.value ? tn('usage.cores', usage.value.cores) : measuring,
+      detail: last.value && info.value ? tn('usage.cores', info.value.cores) : measuring,
     },
     running && {
       id: 'memory',
@@ -127,8 +114,8 @@ const tiles = computed(() => {
       value: last.value ? size(last.value.memoryMb) : '',
       detail: !last.value
         ? measuring
-        : usage.value?.memoryLimitMb
-          ? t('usage.of', { total: size(usage.value.memoryLimitMb) })
+        : info.value?.memoryLimitMb
+          ? t('usage.of', { total: size(info.value.memoryLimitMb) })
           : '',
     },
     {
@@ -160,82 +147,42 @@ const tiles = computed(() => {
   ].filter((tile) => tile !== false);
 });
 
-type Place = { at: number; avg: number; max: number };
-
-/** One line from end to end: 0 while the server was off, or the `last` value
- * for what stays the same meanwhile. */
-function joined(points: Place[], data: MetricHistory, last: boolean): Place[] {
-  const known = new Map(points.map((point) => [point.at, point]));
-  const latest = points.at(-1)?.at ?? data.from;
-  // The minute under way is not written yet: that is not being off.
-  const recent = now.value - latest < data.stretch + 150;
-  const end = recent ? latest + data.stretch : data.to;
-  const all: Place[] = [];
-  for (let at = data.from; at < end; at += data.stretch) {
-    const before = all.at(-1);
-    const point = known.get(at) ?? (last ? before && { ...before, at } : { at, avg: 0, max: 0 });
-    if (point) all.push(point);
-  }
-  return all;
-}
-
-type Pick = (values: MetricValues) => { avg: number; max: number } | null;
+const period = computed(() => windowOf(range.value, now.value));
+const onTime = computed(() => secondsOn(rows.value, range.value, now.value));
 
 const charts = computed(() => {
-  const data = history.value;
-  if (!data?.summary) return [];
+  if (!rows.value.length) return [];
   const chart = (
-    id: string,
+    id: Measure,
     label: string,
-    pick: Pick,
     format: (value: number) => string,
-    options: { ceiling?: number; limit?: number | null; whole?: boolean; unit?: number; keeps?: boolean } = {},
+    options: { ceiling?: number; limit?: number | null; whole?: boolean; inMb?: boolean } = {},
   ) => {
-    const unit = options.unit ?? 1;
-    const points = data.points.flatMap((point) => {
-      const value = pick(point);
-      if (!value) return [];
-      const average = options.whole ? Math.round(value.avg) : value.avg;
-      return [{ at: point.at, avg: average / unit, max: value.max / unit }];
-    });
-    const total = data.summary && pick(data.summary);
+    const { places, total } = seriesOf(rows.value, id, range.value, now.value);
+    const highest = Math.max(options.limit ?? 0, ...places.map((place) => place.max));
+    // Gigabytes once there is one, so that the marks of the axis are round.
+    const unit = options.inMb && highest >= 1024 ? 1024 : 1;
+    const shown = (value: number) => (options.inMb ? (value ? size(value * unit) : '0') : format(value));
     return {
       id,
       label,
-      points: points.length ? joined(points, data, options.keeps ?? false) : [],
-      format,
+      format: shown,
+      points: places.map(({ at, avg, max }) => ({
+        at,
+        avg: (options.whole ? Math.round(avg) : avg) / unit,
+        max: max / unit,
+      })),
       ceiling: options.ceiling,
       whole: options.whole,
       limit: options.limit ? options.limit / unit : null,
-      header: total
-        ? t('metrics.summary', {
-            avg: options.whole ? count(total.avg) : format(total.avg / unit),
-            peak: format(total.max / unit),
-          })
-        : '',
+      header: total ? t('metrics.summary', { avg: format(total.avg), peak: format(total.max) }) : '',
     };
   };
-  /** Gigabytes once there is one, so that the marks of the axis are round. */
-  const sizes = (pick: Pick, limit: number | null) => {
-    const total = data.summary && pick(data.summary);
-    const unit = Math.max(total?.max ?? 0, limit ?? 0) >= 1024 ? 1024 : 1;
-    return { unit, format: (value: number) => (value ? size(value * unit) : '0') };
-  };
-  const memory = sizes((values) => values.memory, memoryLimit.value);
-  const storageLimit = limitGb.value ? limitGb.value * 1024 : null;
-  const disk = sizes((values) => values.storage, storageLimit);
   return [
-    chart('cpu', t('usage.cpu'), (values) => values.cpu, percent, { ceiling: 100 }),
-    chart('memory', t('usage.memory'), (values) => values.memory, memory.format, {
-      unit: memory.unit,
-      limit: memoryLimit.value,
-    }),
-    chart('storage', t('metrics.storage'), (values) => values.storage, disk.format, {
-      unit: disk.unit,
-      keeps: true,
-      limit: storageLimit,
-    }),
-    chart('players', t('tabs.players'), (values) => values.players, count, { whole: true }),
+    chart('cpu', t('usage.cpu'), percent, { ceiling: 100 }),
+    chart('memory', t('usage.memory'), size, { inMb: true, limit: memoryLimit.value }),
+    chart('storage', t('metrics.storage'), size, { inMb: true, limit: limitGb.value ? limitGb.value * 1024 : null }),
+    chart('players', t('tabs.players'), count, { whole: true }),
   ].filter((one) => one.points.length);
 });
 </script>
@@ -260,13 +207,13 @@ const charts = computed(() => {
 
     <div class="flex flex-wrap items-center gap-3">
       <UnitSwitch v-model="range" :units="ranges" :label="t('metrics.range')" />
-      <span v-if="history?.summary" class="text-sm text-tertiary">
-        {{ t('metrics.onTime', { time: formatUptime(history.summary.minutes * 60) }) }}
+      <span v-if="onTime" class="text-sm text-tertiary">
+        {{ t('metrics.onTime', { time: formatUptime(onTime) }) }}
       </span>
     </div>
 
-    <p v-if="history && !history.summary" class="panel m-0 text-center text-secondary">{{ t('metrics.empty') }}</p>
-    <p v-else-if="!history" class="text-secondary">{{ t('common.loading') }}</p>
+    <p v-if="info && !rows.length" class="panel m-0 text-center text-secondary">{{ t('metrics.empty') }}</p>
+    <p v-else-if="!info" class="text-secondary">{{ t('common.loading') }}</p>
     <section v-for="chart in charts" v-else :key="chart.id" class="panel">
       <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h3 class="panel-title">{{ chart.label }}</h3>
@@ -276,9 +223,9 @@ const charts = computed(() => {
         v-model:hover="hover"
         :label="chart.label"
         :points="chart.points"
-        :from="history.from"
-        :to="history.to"
-        :stretch="history.stretch"
+        :from="period.from"
+        :to="period.to"
+        :step="PERIODS[range].step"
         :range="range"
         :format="chart.format"
         :ceiling="chart.ceiling"

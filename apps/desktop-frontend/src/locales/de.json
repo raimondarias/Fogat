@@ -1627,7 +1627,7 @@
   "metrics.peak": "Spitze",
   "metrics.summary": "Durchschnitt {avg} · Spitze {peak}",
   "metrics.chart": "{label}. Durchschnitt {avg}, Spitze {peak}. Mit den Pfeiltasten durch das Diagramm bewegen.",
-  "metrics.empty": "Daten erscheinen, sobald der Server eine Minute läuft.",
+  "metrics.empty": "Die Daten erscheinen, sobald der Server startet.",
   "metrics.onTime": "In diesem Zeitraum {time} eingeschaltet.",
   "metrics.near": "Der Speicherplatz ist zu {percent} % der Grenze belegt.",
   "metrics.full": "Die Speichergrenze ist erreicht. Fogat fügt diesem Server nichts mehr hinzu, bis du Platz freigibst oder die Grenze in seiner Konfiguration anhebst.",

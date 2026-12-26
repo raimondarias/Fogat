@@ -2,7 +2,7 @@
 //! the person may give it.
 
 use super::*;
-use fogat_core::metrics::{History, Minutes, Range};
+use fogat_core::metrics::{History, Recorder};
 use fogat_core::storage::{self, Measured};
 
 /// A measure older than this is taken again when someone looks.
@@ -12,7 +12,7 @@ const RUNNING_SECONDS: i64 = 600;
 
 #[derive(Default)]
 pub struct Monitor {
-    minutes: Mutex<Minutes>,
+    recorder: Mutex<Recorder>,
     /// Servers someone is looking at whose measure is old.
     wanted: Mutex<HashSet<i64>>,
     /// Servers whose automatic backup was already said to be skipped.
@@ -29,29 +29,26 @@ struct StorageNotice {
 
 /// Called after each round of samples.
 pub fn collect(state: &AppState, running: &[(i64, u32, Option<u16>)]) {
-    let Ok(mut minutes) = state.metrics.minutes.lock() else {
+    // Kept until they are written, so that nobody asks in between and misses
+    // them. Always taken before the database.
+    let Ok(mut recorder) = state.metrics.recorder.lock() else {
         return;
     };
     for &(id, pid, _) in running {
         if let Some(sample) = state.usage.history(id, pid).last() {
-            minutes.add(id, sample, state.processes.status(id).players.len());
-        }
-    }
-    let mut rows = minutes.finished(backups::epoch_now());
-    drop(minutes);
-    if rows.is_empty() {
-        return;
-    }
-    let written = with_db(state, |db| {
-        for row in &mut rows {
-            row.storage_mb = db
-                .storage_measured(row.server_id)?
+            let storage = with_db(state, |db| db.storage_measured(id))
+                .ok()
+                .flatten()
                 .map(|measured| measured.bytes / 1024 / 1024);
+            let players = state.processes.status(id).players.len();
+            recorder.add(id, sample, players, storage);
         }
-        db.record_metrics(&rows)
-    });
-    // Already in the log.
-    let _ = written;
+    }
+    let rows = recorder.due(backups::epoch_now());
+    if !rows.is_empty() {
+        // A failure is already in the log.
+        let _ = with_db(state, |db| db.record_metrics(&rows));
+    }
 }
 
 pub fn prune(state: &AppState) {
@@ -164,15 +161,66 @@ pub fn backup_fits(state: &AppState, server_id: i64) {
     }
 }
 
+/// What a server is using right now.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Current {
+    cpu: f32,
+    memory_mb: u64,
+}
+
+/// Everything the metrics page shows, in one answer.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Metrics {
+    /// The clock the rows go by.
+    now: i64,
+    #[serde(flatten)]
+    history: History,
+    current: Option<Current>,
+    memory_limit_mb: Option<u64>,
+    /// The cores that are 100 % of its processor.
+    cores: usize,
+    storage: StorageStatus,
+}
+
+/// The whole day the first time; then only what is new from `after` on.
 #[tauri::command]
-pub async fn metrics_history(
+pub async fn server_metrics(
     app: AppHandle,
     server_id: i64,
-    range: Range,
-) -> Result<History, String> {
+    after: Option<i64>,
+) -> Result<Metrics, String> {
     blocking(app, move |state| {
-        with_db(state, |db| {
-            db.metrics_history(server_id, range, backups::epoch_now())
+        let process = state.processes.process_info(server_id);
+        let sample = process
+            .as_ref()
+            .and_then(|process| state.usage.history(server_id, process.pid).pop());
+        let recorder = state
+            .metrics
+            .recorder
+            .lock()
+            .map_err(|_| "Data is locked; try again.".to_string())?;
+        let now = backups::epoch_now();
+        let (history, storage) = with_db(state, |db| {
+            Ok((
+                db.metrics_history(&recorder, server_id, after, now)?,
+                status_of(db, server_id)?,
+            ))
+        })?;
+        Ok(Metrics {
+            now,
+            history,
+            current: sample.map(|sample| Current {
+                cpu: sample.cpu,
+                memory_mb: sample.memory_mb,
+            }),
+            memory_limit_mb: process.as_ref().and_then(|p| p.memory_limit_mb),
+            cores: process.and_then(|p| p.cores).map_or_else(
+                || std::thread::available_parallelism().map_or(1, |n| n.get()),
+                usize::from,
+            ),
+            storage,
         })
     })
     .await
@@ -184,6 +232,13 @@ pub struct StorageStatus {
     /// `None` until it is measured for the first time.
     bytes: Option<u64>,
     limit_gb: Option<u64>,
+}
+
+fn status_of(db: &Database, server_id: i64) -> Result<StorageStatus, fogat_core::CoreError> {
+    Ok(StorageStatus {
+        bytes: db.storage_measured(server_id)?.map(|last| last.bytes),
+        limit_gb: db.storage_limit(server_id)?,
+    })
 }
 
 /// The last measure. With `refresh`, as when a page is opened, an old one
