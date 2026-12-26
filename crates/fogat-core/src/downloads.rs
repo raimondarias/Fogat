@@ -295,7 +295,7 @@ pub fn unzip_to(zip_path: &Path, destination: &Path) -> Result<(), CoreError> {
         let Some(rel) = entry.enclosed_name().map(|p| p.to_path_buf()) else {
             return Err(CoreError::message(format!(
                 "The zip contains a path outside the server folder: {}",
-                entry.name()
+                entry.name().unwrap_or_default()
             )));
         };
         let output_path = destination.join(rel);
@@ -320,8 +320,10 @@ pub fn unzip_to(zip_path: &Path, destination: &Path) -> Result<(), CoreError> {
         {
             use std::os::unix::fs::PermissionsExt;
             if let Some(mode) = entry.unix_mode() {
-                let _ =
-                    std::fs::set_permissions(&output_path, std::fs::Permissions::from_mode(mode));
+                let _ = std::fs::set_permissions(
+                    &output_path,
+                    std::fs::Permissions::from_mode(mode & 0o777),
+                );
             }
         }
     }

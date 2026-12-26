@@ -63,6 +63,7 @@ fn keeps_files(jar: &Path) -> Option<bool> {
     let mut zip = zip::ZipArchive::new(std::fs::File::open(jar).ok()?).ok()?;
     let name = zip
         .file_names()
+        .flatten()
         .find(|name| {
             name.starts_with("me/lucko/spark/")
                 && name.ends_with("/command/modules/SamplerModule.class")

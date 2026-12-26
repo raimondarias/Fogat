@@ -135,17 +135,24 @@ impl Items {
     pub fn all(&self) -> Vec<ItemName> {
         let new_folder = format!("{ROOT}items/");
         let old_folder = format!("{ROOT}models/item/");
-        let has_new = self.looks.file_names().any(|n| n.starts_with(&new_folder));
+        let has_new = self
+            .looks
+            .file_names()
+            .flatten()
+            .any(|n| n.starts_with(&new_folder));
         let folder = if has_new { new_folder } else { old_folder };
         let mut all: Vec<ItemName> = self
             .looks
             .file_names()
-            .filter_map(|path| path.strip_prefix(&folder)?.strip_suffix(".json"))
-            .filter(|name| *name != "air")
+            .flatten()
+            .filter_map(|path| {
+                let name = path.strip_prefix(&folder)?.strip_suffix(".json")?;
+                (name != "air").then(|| name.to_string())
+            })
             .filter_map(|name| {
                 Some(ItemName {
                     id: format!("minecraft:{name}"),
-                    name: self.name(name)?,
+                    name: self.name(&name)?,
                 })
             })
             .collect();
@@ -858,7 +865,8 @@ fn keep_looks(game: &Path, to: &Path) -> Result<(), CoreError> {
         let keep = !entry.is_dir()
             && entry
                 .name()
-                .strip_prefix(ROOT)
+                .ok()
+                .and_then(|name| Some(name.strip_prefix(ROOT)?.to_string()))
                 .is_some_and(|name| KEPT.iter().any(|kept| name.starts_with(kept)));
         if keep {
             out.raw_copy_file(entry).map_err(unwritable)?;

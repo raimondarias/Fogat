@@ -125,10 +125,13 @@ fn check(path: &Path, name: &str, target: Option<&str>) -> Result<PluginType, Co
         }
         let mut made_for = zip
             .file_names()
-            .filter_map(|entry| entry.strip_prefix("native/")?.split_once('/'))
-            .map(|(target, _)| target)
+            .flatten()
+            .filter_map(|entry| {
+                let (target, _) = entry.strip_prefix("native/")?.split_once('/')?;
+                Some(target.to_string())
+            })
             .peekable();
-        if made_for.peek().is_some() && !made_for.any(|one| Some(one) == target) {
+        if made_for.peek().is_some() && !made_for.any(|one| Some(one.as_str()) == target) {
             return Err(CoreError::message(format!(
                 "{name} was not made for this type of PC."
             )));
