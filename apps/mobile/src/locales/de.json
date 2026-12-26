@@ -169,6 +169,7 @@
   "manage.worlds": "Welten auswählen, löschen und anpassen",
   "browse.more": "Mehr laden",
   "browse.release": "Stabil",
+  "browse.soulshaleJava": "Java-Plugins sind in Soulshale eine Beta: Nicht alle funktionieren, und sie sind nicht vom PC isoliert. Die anderen werden mit Fogat am PC installiert.",
   "status.installing": "Wird installiert …",
   "manage.files": "Konfigurationsdateien ansehen und bearbeiten",
   "files.onlyPc": "Nur am PC zu öffnen",

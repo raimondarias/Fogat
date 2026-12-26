@@ -28,6 +28,14 @@ const KINDS: &[&str] = &[
     "auto",
 ];
 const EXCLUDED_DIRS: &[&str] = &["backups", "logs", "cache"];
+/// What Soulshale downloads or prepares again by itself for its plugins.
+const REMADE: &[&str] = &[
+    "plugins/.cache",
+    "plugins/wasm/.cache",
+    "plugins/openbukkit/cache",
+    "plugins/openbukkit/libraries",
+    "plugins/openbukkit/runtime",
+];
 /// Next to a backup, says that it must not be deleted.
 const LOCK: &str = ".locked";
 /// Already compressed: doing it again takes long and saves next to nothing.
@@ -143,6 +151,7 @@ pub(crate) fn collect_files(
         }
         if own::NOT_IN_BACKUPS
             .iter()
+            .chain(REMADE)
             .any(|name| path == base.join(name))
         {
             continue;
@@ -587,6 +596,24 @@ mod tests {
         assert_eq!(after.len(), 3, "{after:?}");
         assert!(names.iter().all(|n| after.contains(n)));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn leaves_out_what_soulshale_prepares_again() {
+        let dir = tempfile::tempdir().unwrap();
+        for file in [
+            "plugins/openbukkit/runtime/bin/java",
+            "plugins/wasm/.cache/a.cwasm",
+            "plugins/openbukkit/config.yml",
+            "plugins/wasm/permissions.toml",
+        ] {
+            let path = dir.path().join(file);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, "x").unwrap();
+        }
+        let mut files = Vec::new();
+        collect_files(dir.path(), dir.path(), &mut files).unwrap();
+        assert_eq!(files.len(), 2, "{files:?}");
     }
 
     #[test]

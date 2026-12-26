@@ -9,7 +9,7 @@ import { locale, problem, s, t } from '../../i18n';
 import { ask, type ContentKind, type Project, type SearchPage, type Version, type Versions } from '../../link';
 
 /** Looks on Modrinth for something to add: plugins and mods, or datapacks for a world. */
-const props = defineProps<{ server: number; kind: ContentKind; world?: string; installed: string[]; locked: boolean; stopText: string }>();
+const props = defineProps<{ server: number; kind: ContentKind; world?: string; installed: string[]; locked: boolean; stopText: string; javaBeta?: boolean }>();
 const emit = defineEmits<{ close: []; changed: [] }>();
 
 const label = computed(() => s(props.kind === 'datapack' ? 'worlds.searchPacks' : 'content.search'));
@@ -117,6 +117,7 @@ const typeName = (type: string) => (type === 'beta' || type === 'alpha' ? s(`ver
   <Sheet :title="label" tall @close="emit('close')">
     <p v-if="locked && !installing" ref="top" class="card small" role="status">{{ stopText }}</p>
     <span v-else ref="top" hidden />
+    <p v-if="javaBeta" class="card warn">{{ t('browse.soulshaleJava') }}</p>
 
     <div v-show="!chosen" class="stack">
       <input v-model="query" class="field" type="search" maxlength="100" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" :aria-label="label" :placeholder="label" />

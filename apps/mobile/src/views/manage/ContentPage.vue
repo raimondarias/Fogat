@@ -133,7 +133,7 @@ async function remove(item: Installed) {
       </Sheet>
     </Transition>
     <Transition name="sheet" appear>
-      <BrowseSheet v-if="browsing" :server="server.id" kind="mod" :installed="installed" :locked="locked" :stop-text="s('content.stopFirst')" @close="browsing = false" @changed="load" />
+      <BrowseSheet v-if="browsing" :server="server.id" kind="mod" :java-beta="server.kind === 'Soulshale'" :installed="installed" :locked="locked" :stop-text="s('content.stopFirst')" @close="browsing = false" @changed="load" />
     </Transition>
   </div>
 </template>

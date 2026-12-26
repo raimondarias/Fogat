@@ -1655,6 +1655,7 @@ dependencies = [
  "sysinfo",
  "tar",
  "tempfile",
+ "toml_edit",
  "zip 2.6.1",
 ]
 
@@ -5946,6 +5947,7 @@ dependencies = [
  "indexmap 2.15.0",
  "toml_datetime",
  "toml_parser",
+ "toml_writer",
  "winnow",
 ]
 

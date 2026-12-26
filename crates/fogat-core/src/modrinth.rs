@@ -464,7 +464,8 @@ pub fn project_title(project_id: &str) -> Option<String> {
 /// Fabric mods.
 pub fn loaders_for_kind(kind: &str) -> Result<(&'static str, Vec<&'static str>), CoreError> {
     match kind {
-        "Paper" => Ok(("plugins", vec!["paper", "spigot", "bukkit"])),
+        // Soulshale runs many of the plugins of Paper, with a Java of its own.
+        "Paper" | crate::soulshale::KIND => Ok(("plugins", vec!["paper", "spigot", "bukkit"])),
         "Purpur" => Ok(("plugins", vec!["purpur", "paper", "spigot", "bukkit"])),
         "Fabric" => Ok(("mods", vec!["fabric"])),
         "Forge" => Ok(("mods", vec!["forge"])),
@@ -472,9 +473,6 @@ pub fn loaders_for_kind(kind: &str) -> Result<(&'static str, Vec<&'static str>),
         "Quilt" => Ok(("mods", vec!["quilt", "fabric"])),
         "Vanilla" => Err(CoreError::message(
             "Vanilla servers cannot load mods or plugins. Create a Paper, Fabric or other loader server first.".to_string(),
-        )),
-        crate::soulshale::KIND => Err(CoreError::message(
-            "Fogat cannot install plugins on Soulshale servers yet.".to_string(),
         )),
         other => Err(CoreError::message(format!("Unknown server type: {other}"))),
     }

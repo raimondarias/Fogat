@@ -34,6 +34,7 @@ pub mod skins;
 pub mod sleep;
 pub mod software;
 pub mod soulshale;
+pub mod soulshale_plugins;
 pub mod startup;
 pub mod system;
 pub mod trash;

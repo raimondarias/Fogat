@@ -128,6 +128,26 @@ export interface InstalledModView {
   enabled: boolean;
 }
 
+export type SoulshaleDownloadKind = 'native' | 'wasm';
+
+/** A plugin of the list of soulshale.org. */
+export interface SoulshalePlugin {
+  projectId: string;
+  title: string;
+  /** `owner/name` on GitHub. */
+  repo: string;
+  description: string;
+  /** Free text, in lower case. */
+  category: string;
+  iconUrl: string | null;
+  stars: number;
+  updatedAt: string | null;
+  version: string;
+  publishedAt: string | null;
+  /** Empty when it was not made for this PC. */
+  downloads: { kind: SoulshaleDownloadKind; size: number }[];
+}
+
 export interface FileEntry {
   name: string;
   isDir: boolean;
@@ -691,7 +711,25 @@ export function installMod(
   return invoke<string[]>('install_mod', { serverId, projectId, versionId });
 }
 
-/** Address of the icon of each Modrinth project that has one. */
+export function soulshaleCatalogue(): Promise<SoulshalePlugin[]> {
+  return invoke<SoulshalePlugin[]>('soulshale_catalogue');
+}
+
+/** Opens its page on GitHub in the browser. */
+export function openSoulshalePlugin(projectId: string): Promise<void> {
+  return invoke('open_soulshale_plugin', { projectId });
+}
+
+/** Whether the server loads the plugins it has. */
+export function soulshalePluginsOn(serverId: number): Promise<boolean> {
+  return invoke<boolean>('soulshale_plugins_on', { serverId });
+}
+
+export function turnOnSoulshalePlugins(serverId: number): Promise<void> {
+  return invoke('turn_on_soulshale_plugins', { serverId });
+}
+
+/** Address of the icon of each project that has one. */
 export function contentIcons(projectIds: string[]): Promise<Record<string, string>> {
   return invoke<Record<string, string>>('content_icons', { projectIds });
 }

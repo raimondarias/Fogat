@@ -49,7 +49,7 @@ impl Drop for Staging {
 }
 
 /// File name safe to use inside the mods/plugins folder.
-fn plain_name(name: &str) -> Result<&str, CoreError> {
+pub(crate) fn plain_name(name: &str) -> Result<&str, CoreError> {
     if name.is_empty() || name.contains(['/', '\\']) || name == "." || name == ".." {
         return Err(CoreError::message(format!("Invalid file name: {name}")));
     }
@@ -151,13 +151,23 @@ pub fn install_version(
     progress: ProgressCallback<'_>,
 ) -> Result<InstallOutcome, CoreError> {
     let (folder, loaders) = modrinth::loaders_for_kind(kind)?;
+    let soulshale = kind == crate::soulshale::KIND;
+    if soulshale {
+        // Before downloading anything, that its settings can be changed.
+        crate::soulshale_plugins::are_on(server_dir)?;
+    }
     let target = Target {
         server_dir,
         dest_dir: server_dir.join(folder),
         loaders: &loaders,
         extension: ".jar",
     };
-    install_with_dependencies(&target, version, game_version, title, installed, progress)
+    let outcome =
+        install_with_dependencies(&target, version, game_version, title, installed, progress)?;
+    if soulshale {
+        crate::soulshale_plugins::turn_on(server_dir)?;
+    }
+    Ok(outcome)
 }
 
 /// Same for a datapack, into the `datapacks` folder of a world. `installed`
@@ -261,7 +271,7 @@ fn install_with_dependencies(
 
 /// Loaders skip files that do not end in `.jar`: this is how one is turned
 /// off without losing it.
-const DISABLED: &str = ".disabled";
+pub(crate) const DISABLED: &str = ".disabled";
 
 pub fn is_enabled(file_name: &str) -> bool {
     !file_name.to_ascii_lowercase().ends_with(DISABLED)
@@ -308,6 +318,9 @@ pub fn add_local(
     kind: &str,
     sources: &[PathBuf],
 ) -> Result<Vec<InstalledModRecord>, CoreError> {
+    if kind == crate::soulshale::KIND {
+        return crate::soulshale_plugins::add_local(server_dir, sources);
+    }
     let (folder, _) = modrinth::loaders_for_kind(kind)?;
     let staging = Staging::new(server_dir)?;
     let mut files = Vec::new();

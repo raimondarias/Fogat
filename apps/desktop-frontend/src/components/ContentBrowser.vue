@@ -5,6 +5,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import * as api from '../api';
 import type { ContentKind, ContentVersion, ProjectSummary } from '../api';
 import { CATEGORIES, PAGE_SIZES, useBrowse } from '../composables/browse';
+import { isSoulshale, usesPlugins } from '../composables/serverTabs';
 import { formatDate, formatNumber, t, type TextKey } from '../i18n';
 import FilterGroup from './FilterGroup.vue';
 import FilterOption from './FilterOption.vue';
@@ -52,6 +53,7 @@ watch(page, () => {
 const LOADERS: Record<string, string[]> = {
   Paper: ['paper', 'spigot', 'bukkit'],
   Purpur: ['purpur', 'paper', 'spigot', 'bukkit'],
+  Soulshale: ['paper', 'spigot', 'bukkit'],
   Quilt: ['quilt', 'fabric'],
 };
 /** Names of programs, the same in every language. */
@@ -70,7 +72,7 @@ const loaders = computed(() => {
   if (props.serverId === null) return ['fabric', 'neoforge', 'forge', 'quilt'];
   return LOADERS[props.serverKind ?? ''] ?? [];
 });
-const plugins = computed(() => props.serverKind === 'Paper' || props.serverKind === 'Purpur');
+const plugins = computed(() => usesPlugins(props.serverKind ?? '') || isSoulshale(props.serverKind));
 const categories = computed(() => CATEGORIES[props.kind === 'modpack' ? 'modpack' : 'mod']);
 /** What a project says it is, as short labels: what it does first, then its loaders. */
 function tagsOf(project: ProjectSummary): string[] {

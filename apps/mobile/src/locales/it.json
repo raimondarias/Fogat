@@ -169,6 +169,7 @@
   "manage.worlds": "Scegliere, eliminare e personalizzare i mondi",
   "browse.more": "Carica altri",
   "browse.release": "Stabile",
+  "browse.soulshaleJava": "I plugin Java sono una beta su Soulshale: non tutti funzionano e non sono isolati dal PC. Gli altri si installano da Fogat sul PC.",
   "status.installing": "Installazione…",
   "manage.files": "Vedere e modificare la configurazione",
   "files.onlyPc": "Si apre solo sul PC",

@@ -963,7 +963,7 @@ fn content_of(state: State<'_, AppState>, server: i64) -> Result<Value, String> 
         .collect();
     projects.sort();
     projects.dedup();
-    let icons = modrinth::project_icons(&projects).unwrap_or_default();
+    let icons = soulshale_plugins::icons(&projects).unwrap_or_default();
     Ok(json!({ "installed": all, "icons": icons }))
 }
 

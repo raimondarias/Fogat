@@ -399,7 +399,13 @@
   "Looking for Soulshale…": "Soulshale wird gesucht…",
   "Downloading Soulshale {}…": "Soulshale {} wird heruntergeladen…",
   "Soulshale is not available for Minecraft {}.": "Soulshale ist für Minecraft {} nicht verfügbar.",
-  "Fogat cannot install plugins on Soulshale servers yet.": "Fogat kann auf Soulshale-Servern noch keine Plugins installieren.",
+  "Invalid value: {}": "Ungültiger Wert: {}",
+  "{} was not made for this type of PC.": "{} wurde nicht für diese Art von PC erstellt.",
+  "Could not open the Soulshale plugin list: {}": "Die Liste der Soulshale-Plugins konnte nicht geöffnet werden: {}",
+  "Update Fogat to see the Soulshale plugins.": "Aktualisiere Fogat, um die Soulshale-Plugins zu sehen.",
+  "That plugin is no longer in the Soulshale list.": "Dieses Plugin steht nicht mehr in der Liste von Soulshale.",
+  "This plugin only works on Soulshale servers.": "Dieses Plugin funktioniert nur auf Soulshale-Servern.",
+  "Could not read {}: {}": "{} konnte nicht gelesen werden: {}",
   "The server's program is missing; install it again.": "Das Programm des Servers fehlt; installiere es erneut.",
   "Soulshale servers cannot be moved to XeroHost yet: change the software first.": "Soulshale-Server können noch nicht zu XeroHost umgezogen werden: Wechsle zuerst die Software."
 }

@@ -18,10 +18,11 @@ const PROGRAM: &str = if cfg!(windows) {
 };
 const RELEASES: &str = "https://api.github.com/repos/hthoene/soulshale/releases?per_page=100";
 const DOWNLOADS: &str = "https://github.com/hthoene/soulshale/releases/download/";
-const SETTINGS: &str = "soulshale.toml";
+pub(crate) const SETTINGS: &str = "soulshale.toml";
 /// The worlds stay in Minecraft's own format: its own one is smaller, but
-/// neither Fogat nor the game nor other servers could open it. Its plugins,
-/// which make it download more programs, are off until someone wants them.
+/// neither Fogat nor the game nor other servers could open it. Its plugins are
+/// off until someone adds one: those of a server that was Paper are Java ones,
+/// and make it download more programs.
 const FIRST_SETTINGS: &str = "\
 profile = \"balanced\"
 
@@ -48,8 +49,9 @@ fn platform() -> Option<&'static str> {
         ("windows", "x86_64") => "windows-x86_64.exe",
         ("macos", "x86_64") => "macos-x86_64",
         ("macos", "aarch64") => "macos-aarch64",
-        ("linux", "x86_64") => "linux-x86_64",
-        ("linux", "aarch64") => "linux-aarch64",
+        // The others cannot load plugins without downloading these.
+        ("linux", "x86_64") => "linux-x86_64-gnu",
+        ("linux", "aarch64") => "linux-aarch64-gnu",
         _ => return None,
     })
 }

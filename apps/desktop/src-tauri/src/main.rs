@@ -46,6 +46,7 @@ mod public;
 mod remote;
 mod repairs;
 mod sleeping;
+mod soulshale_plugins;
 mod updates;
 
 struct AppState {
@@ -1821,6 +1822,10 @@ async fn install_content(
     project_id: &str,
     version_id: Option<String>,
 ) -> Result<Vec<String>, String> {
+    if fogat_core::soulshale_plugins::is_listed(project_id) {
+        let project = project_id.to_string();
+        return soulshale_plugins::install(app, state, server_id, project, version_id).await;
+    }
     let record = record_of(state, server_id)?;
     let settings = with_db(state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
@@ -1894,13 +1899,15 @@ fn list_installed_mods(
     let dir = dir_of(&record, &settings);
     let known = with_db(&state, |db| db.list_installed_mods(server_id))?;
     let mut views = Vec::new();
-    for folder in ["mods", "plugins"] {
+    for folder in CONTENT_FOLDERS {
         let Ok(entries) = std::fs::read_dir(dir.join(folder)) else {
             continue;
         };
         for entry in entries.flatten() {
             let file_name = entry.file_name().to_string_lossy().to_string();
-            if !content::is_content(&file_name) || !entry.path().is_file() {
+            let is_content =
+                fogat_core::soulshale_plugins::is_content_of(&record.kind, folder, &file_name);
+            if !is_content || !entry.path().is_file() {
                 continue;
             }
             let record = known
@@ -1936,10 +1943,7 @@ async fn content_icons(
     app: AppHandle,
     project_ids: Vec<String>,
 ) -> Result<HashMap<String, String>, String> {
-    blocking(app, move |_| {
-        modrinth::project_icons(&project_ids).map_err(report)
-    })
-    .await
+    blocking(app, move |_| soulshale_plugins::icons(&project_ids)).await
 }
 
 /// Newer compatible versions of the installed content, a few at a time.
@@ -1960,7 +1964,12 @@ fn newer_versions(state: &AppState, server_id: i64) -> Result<Vec<ModUpdate>, St
     rows.retain(|row| {
         content::is_enabled(&row.file_name) && installed_file_path(&dir, &row.file_name).is_ok()
     });
-    let mut updates = Vec::new();
+    let mut updates = soulshale_plugins::updates(&rows);
+    rows.retain(|row| {
+        !row.project_id
+            .as_deref()
+            .is_some_and(fogat_core::soulshale_plugins::is_listed)
+    });
     for chunk in rows.chunks(6) {
         let found: Vec<Option<ModUpdate>> = std::thread::scope(|scope| {
             let tasks: Vec<_> = chunk
@@ -1990,6 +1999,9 @@ fn newer_versions(state: &AppState, server_id: i64) -> Result<Vec<ModUpdate>, St
     Ok(updates)
 }
 
+/// Where a server may have mods or plugins; the last one, only Soulshale.
+const CONTENT_FOLDERS: [&str; 3] = ["mods", "plugins", "plugins/wasm"];
+
 fn installed_file_path(dir: &Path, file_name: &str) -> Result<PathBuf, String> {
     if file_name.is_empty()
         || file_name.contains('/')
@@ -1998,7 +2010,7 @@ fn installed_file_path(dir: &Path, file_name: &str) -> Result<PathBuf, String> {
     {
         return Err(format!("Invalid file name: {file_name}"));
     }
-    for folder in ["mods", "plugins"] {
+    for folder in CONTENT_FOLDERS {
         let candidate = dir.join(folder).join(file_name);
         if candidate.is_file() {
             return Ok(candidate);
@@ -2122,7 +2134,11 @@ fn set_mod_enabled(
 ) -> Result<(), String> {
     require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
-    let path = installed_file_path(&server_dir(&state, server_id)?, &file_name)?;
+    let dir = server_dir(&state, server_id)?;
+    let path = installed_file_path(&dir, &file_name)?;
+    if enabled && record_of(&state, server_id)?.kind == soulshale::KIND {
+        fogat_core::soulshale_plugins::turn_on(&dir).map_err(report)?;
+    }
     // Nothing is lost and it is undone the same way, so no backup is needed.
     let new_name = content::set_enabled(&path, enabled).map_err(report)?;
     let known = with_db(&state, |db| db.list_installed_mods(server_id))?
@@ -2940,6 +2956,10 @@ fn main() {
             inspect_server_folder,
             check_mod_updates,
             content_icons,
+            soulshale_plugins::soulshale_catalogue,
+            soulshale_plugins::open_soulshale_plugin,
+            soulshale_plugins::soulshale_plugins_on,
+            soulshale_plugins::turn_on_soulshale_plugins,
             tunnel_status,
             tunnel_link_start,
             tunnel_link_check,
