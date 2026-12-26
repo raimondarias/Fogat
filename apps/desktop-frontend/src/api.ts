@@ -198,6 +198,8 @@ export interface ConsoleLine {
   /** Which start of the server printed it. */
   run: number;
   text: string;
+  /** The same with the server's colours. An older Fogat does not say it. */
+  styled?: string;
 }
 
 export interface FolderInfo {

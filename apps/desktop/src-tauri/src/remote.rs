@@ -181,7 +181,11 @@ pub fn on_line(app: &AppHandle, server_id: i64, line: &ConsoleLine) {
 
 fn short(line: &ConsoleLine) -> Value {
     let text: String = line.text.chars().take(LONGEST_LINE).collect();
-    json!({ "seq": line.seq, "run": line.run, "text": text })
+    let mut short = json!({ "seq": line.seq, "run": line.run, "text": text });
+    if let Some(styled) = line.styled.as_ref().filter(|s| s.len() <= LONGEST_LINE * 2) {
+        short["styled"] = json!(styled);
+    }
+    short
 }
 
 /// What the PC is downloading for a server, for the phones too.

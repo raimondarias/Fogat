@@ -375,6 +375,7 @@ impl Shared {
     fn read_console(&self, source: impl Read) {
         let mut reader = BufReader::new(source);
         let mut raw = Vec::new();
+        let mut style = String::new();
         loop {
             raw.clear();
             // Bytes, not `lines()`: one invalid character must not end the console.
@@ -383,7 +384,8 @@ impl Shared {
                 Ok(_) => {}
             }
             let text = String::from_utf8_lossy(&raw);
-            let text = crate::processes::strip_ansi(text.trim_end_matches(['\r', '\n']));
+            let text = text.trim_end_matches(['\r', '\n']);
+            let (text, styled) = crate::processes::read_colours(text, &mut style);
             if let Some(dir) = &self.bedrock_dir {
                 // Its files do not say who has joined.
                 if let Some((name, xuid)) = crate::processes::bedrock_player(&text) {
@@ -391,7 +393,7 @@ impl Shared {
                 }
             }
             let mut state = lock(&self.state);
-            let line = state.now.console.print(text);
+            let line = state.now.console.print(text, styled);
             state.tell(&Said::Line(line));
         }
     }
@@ -469,8 +471,21 @@ impl Shared {
     }
 }
 
+/// Paper and its family, Forge and NeoForge only colour their console when they
+/// see a terminal. These ask for it anyway; the rest ignore them.
+const COLOURS: [&str; 3] = [
+    "-Dterminal.ansi=true",
+    "-Dterminal.jline=false",
+    "-Dnet.kyori.ansi.colorLevel=truecolor",
+];
+
 fn command_for(order: &Order) -> Command {
+    let bedrock = bds::is_bedrock(&order.dir);
     let mut command = Command::new(&order.java);
+    if !bedrock {
+        // First: whoever sets them in their own options has the last word.
+        command.args(COLOURS);
+    }
     command
         .args(&order.arguments)
         .current_dir(&order.dir)
@@ -491,7 +506,7 @@ fn command_for(order: &Order) -> Command {
             command.env("PATH", joined);
         }
     }
-    if bds::is_bedrock(&order.dir) {
+    if bedrock {
         // Mojang's own instructions for Linux: its libraries are here.
         command.env("LD_LIBRARY_PATH", &order.dir);
     }

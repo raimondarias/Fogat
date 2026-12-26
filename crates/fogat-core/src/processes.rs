@@ -24,6 +24,9 @@ pub struct ConsoleLine {
     /// Which start of the server printed it: a new start begins a new console.
     pub run: u64,
     pub text: String,
+    /// The same text with the colours the server gave it, as terminal codes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub styled: Option<String>,
 }
 
 type LineSink = Arc<dyn Fn(i64, ConsoleLine) + Send + Sync>;
@@ -87,11 +90,12 @@ impl Console {
     }
 
     /// What the server has just printed.
-    pub fn print(&mut self, text: String) -> ConsoleLine {
+    pub fn print(&mut self, text: String, styled: Option<String>) -> ConsoleLine {
         let line = ConsoleLine {
             seq: self.next_seq,
             run: self.run,
             text,
+            styled,
         };
         self.add(line.clone());
         line
@@ -762,27 +766,82 @@ fn server_event(line: &str) -> Option<ServerEvent<'_>> {
     None
 }
 
-/// Removes ANSI escape sequences (colors from the server console) so the
-/// UI never shows raw `[33m`-style codes.
-pub fn strip_ansi(input: &str) -> String {
-    let mut output = String::with_capacity(input.len());
+/// Longest set of colours that is carried from one line to the next.
+const LONGEST_STYLE: usize = 256;
+
+/// A code that sets the colour of the letters and nothing else.
+fn is_ink(code: &str) -> bool {
+    let count = code.split(';').count();
+    match code.split(';').next() {
+        Some("38") => count == if code.starts_with("38;5;") { 3 } else { 5 },
+        Some(one) if count == 1 => {
+            matches!(one.parse::<u8>(), Ok(30..=37 | 39 | 90..=97))
+        }
+        _ => false,
+    }
+}
+
+/// Separates the text of a line from its colours. A colour lasts until it is
+/// changed, even on the following lines: `style` carries it from one to the next.
+/// Of all the terminal codes only colours survive; the ones that move the cursor
+/// or clear the screen do not.
+pub(crate) fn read_colours(input: &str, style: &mut String) -> (String, Option<String>) {
+    let mut text = String::with_capacity(input.len());
+    let mut styled = String::new();
+    let mut coloured = false;
+    // What the text written so far ends with.
+    let mut written = String::new();
     let mut chars = input.chars();
     while let Some(c) = chars.next() {
-        if c == '\u{1b}' {
-            // CSI sequence: ESC [ params... final byte (@..~)
-            if chars.next() == Some('[') {
-                for next in chars.by_ref() {
-                    if ('@'..='~').contains(&next) {
-                        break;
-                    }
+        if c != '\u{1b}' {
+            if *style != written {
+                if !written.is_empty() {
+                    styled.push_str("\u{1b}[0m");
                 }
+                styled.push_str(style);
+                written.clone_from(style);
+                coloured = true;
             }
-            // Any other ESC sequence: drop the ESC and one following char.
+            text.push(c);
+            styled.push(c);
             continue;
         }
-        output.push(c);
+        // CSI sequence: ESC [ params... final byte (@..~).
+        // Any other ESC sequence: drop the ESC and one following char.
+        if chars.next() != Some('[') {
+            continue;
+        }
+        let mut values = String::new();
+        for next in chars.by_ref() {
+            if !('@'..='~').contains(&next) {
+                values.push(next);
+                continue;
+            }
+            if next == 'm' && values.bytes().all(|b| b.is_ascii_digit() || b == b';') {
+                // Nothing before a reset matters any more.
+                let resets = values.is_empty() || values == "0" || values.starts_with("0;");
+                if resets || style.len() + values.len() > LONGEST_STYLE {
+                    style.clear();
+                }
+                if is_ink(&values) {
+                    // It takes the place of the one before.
+                    *style = style
+                        .split_inclusive('m')
+                        .filter(|code| {
+                            !is_ink(code.trim_start_matches("\u{1b}[").trim_end_matches('m'))
+                        })
+                        .collect();
+                }
+                if !matches!(values.as_str(), "" | "0") && values.len() < LONGEST_STYLE / 2 {
+                    style.push_str("\u{1b}[");
+                    style.push_str(&values);
+                    style.push('m');
+                }
+            }
+            break;
+        }
     }
-    output
+    (text, coloured.then_some(styled))
 }
 
 #[cfg(test)]
@@ -807,16 +866,39 @@ mod tests {
     }
 
     #[test]
-    fn strips_color_codes() {
+    fn separates_text_and_colours() {
+        let mut style = String::new();
+        let mut read = |line: &str| read_colours(line, &mut style);
+        assert_eq!(read("plain text"), ("plain text".to_string(), None));
+        // The colour lasts until the next line says otherwise, as Paper does.
+        let (text, styled) = read("\u{1b}[33;1m[12:00:00 WARN]: careful");
+        assert_eq!(text, "[12:00:00 WARN]: careful");
         assert_eq!(
-            strip_ansi("\u{1b}[33m/title: \u{1b}[97mA Mojang command.\u{1b}[0m"),
-            "/title: A Mojang command."
+            styled.as_deref(),
+            Some("\u{1b}[33;1m[12:00:00 WARN]: careful")
         );
-        assert_eq!(strip_ansi("plain text"), "plain text");
+        let (_, styled) = read("second half");
+        assert_eq!(styled.as_deref(), Some("\u{1b}[33;1msecond half"));
         assert_eq!(
-            strip_ansi("\u{1b}[1;31mERROR\u{1b}[0m: boom"),
-            "ERROR: boom"
+            read("\u{1b}[m[12:00:01 INFO]: calm"),
+            ("[12:00:01 INFO]: calm".to_string(), None)
         );
+        let (text, styled) = read("a \u{1b}[38;2;1;2;3mb\u{1b}[0m c");
+        assert_eq!(text, "a b c");
+        assert_eq!(styled.as_deref(), Some("a \u{1b}[38;2;1;2;3mb\u{1b}[0m c"));
+        // Nothing that moves the cursor, clears the screen or changes the title.
+        assert_eq!(
+            read("\u{1b}[2J\u{1b}[1;1H\u{1b}[?25l> ok\u{1b}[K"),
+            ("> ok".to_string(), None)
+        );
+        // Only the last of several colours in a row stays, with what goes with it.
+        let (_, styled) = read("\u{1b}[31m\u{1b}[1m\u{1b}[38;2;9;9;9m\u{1b}[38;5;40mx\u{1b}[m");
+        assert_eq!(styled.as_deref(), Some("\u{1b}[1m\u{1b}[38;5;40mx"));
+        // An endless pile of colours does not grow without limit.
+        for _ in 0..500 {
+            read("\u{1b}[1m\u{1b}[31mx");
+        }
+        assert!(style.len() <= LONGEST_STYLE + 8);
     }
     #[test]
     fn reads_events_and_ignores_chat() {
@@ -1041,7 +1123,7 @@ done
             first.kill(1).unwrap();
             // What it leaves: here a crash, which must be told once.
             let mut last = Console::beginning(4, 10);
-            last.print("bye".to_string());
+            last.print("bye".to_string(), None);
             last.end = Some(End {
                 at: 5,
                 asked: false,

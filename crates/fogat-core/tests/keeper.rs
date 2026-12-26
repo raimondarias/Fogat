@@ -58,6 +58,7 @@ fn outlives_fogat() {
     std::fs::write(dir.join("server.jar"), "").unwrap();
     let script = r#"#!/bin/sh
 echo '[00:00:00 INFO]: Done (1.0s)! For help, type "help"'
+printf '\033[33;1m[00:00:00 WARN]: careful\033[m\n'
 n=0
 (while sleep 0.05; do n=$((n+1)); echo "tick $n"; echo "$n" > ticks; done) &
 while read -r line; do
@@ -87,6 +88,10 @@ done
     assert!(alive(pid) && second.status(7).ready);
     let before = second.history(7);
     assert!(before.len() > 5, "what it said meanwhile is there");
+    let careful = before.iter().find(|l| l.text.ends_with("careful")).unwrap();
+    assert_eq!(careful.text, "[00:00:00 WARN]: careful");
+    let styled = careful.styled.as_deref();
+    assert_eq!(styled, Some("\u{1b}[33;1m[00:00:00 WARN]: careful"));
     until("it goes on", || second.history(7).len() > before.len() + 5);
     let lines = second.history(7);
     assert!(lines.windows(2).all(|w| w[1].seq == w[0].seq + 1));

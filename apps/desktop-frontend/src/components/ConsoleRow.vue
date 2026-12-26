@@ -9,7 +9,8 @@ import {
 } from '@orbiont/assets';
 import { computed, ref } from 'vue';
 
-import type { Entry } from '../consoleLog';
+import { coloursOf, highlight, looksOf } from '../ansi';
+import { piecesOf, type Entry } from '../consoleLog';
 import { t, tn } from '../i18n';
 
 const props = defineProps<{ entry: Entry; query: string; marked: boolean }>();
@@ -40,20 +41,7 @@ const showDetails = computed(
     (props.query !== '' && props.entry.details.some((line) => line.toLowerCase().includes(props.query))),
 );
 
-/** Splits a text so that what is searched can be highlighted. */
-function parts(text: string): { text: string; hit: boolean }[] {
-  if (!props.query) return [{ text, hit: false }];
-  const found: { text: string; hit: boolean }[] = [];
-  const lower = text.toLowerCase();
-  let from = 0;
-  for (let at = lower.indexOf(props.query); at >= 0; at = lower.indexOf(props.query, from)) {
-    if (at > from) found.push({ text: text.slice(from, at), hit: false });
-    from = at + props.query.length;
-    found.push({ text: text.slice(at, from), hit: true });
-  }
-  if (from < text.length) found.push({ text: text.slice(from), hit: false });
-  return found;
-}
+const pieces = computed(() => highlight(piecesOf(props.entry), props.query));
 </script>
 
 <template>
@@ -64,10 +52,13 @@ function parts(text: string): { text: string; hit: boolean }[] {
       <span v-if="look.label" class="sr-only">{{ look.label }}:</span>
     </span>
     <div class="min-w-0 flex-1">
-      <span v-if="entry.source" class="source" :class="tone">{{ entry.source }}</span>
-      <template v-for="(part, index) in parts(entry.message)" :key="index">
-        <mark v-if="part.hit">{{ part.text }}</mark><template v-else>{{ part.text }}</template>
-      </template>
+      <component
+        :is="part.hit ? 'mark' : 'span'"
+        v-for="(part, index) in pieces"
+        :key="index"
+        :class="[looksOf(part), 'source' in part && ['source', tone]]"
+        :style="coloursOf(part)"
+      >{{ part.text }}</component>
       <template v-if="entry.details.length">
         <button type="button" class="details-button" :aria-expanded="showDetails" @click="opened = !showDetails">
           <ChevronRightIcon class="size-icon-sm transition-transform" :class="showDetails ? 'rotate-90' : ''" aria-hidden="true" />
@@ -75,7 +66,7 @@ function parts(text: string): { text: string; hit: boolean }[] {
         </button>
         <div v-if="showDetails" class="details">
           <p v-for="(line, index) in entry.details" :key="index" class="m-0">
-            <template v-for="(part, at) in parts(line)" :key="at">
+            <template v-for="(part, at) in highlight([{ text: line }], query)" :key="at">
               <mark v-if="part.hit">{{ part.text }}</mark><template v-else>{{ part.text }}</template>
             </template>
           </p>
@@ -113,8 +104,31 @@ function parts(text: string): { text: string; hit: boolean }[] {
   align-items: center;
 }
 .source {
-  margin-right: 0.5rem;
   font-weight: 510;
+}
+.painted {
+  color: var(--on-dark);
+}
+:root[data-theme='light'] .painted {
+  color: var(--on-light);
+}
+.bold {
+  font-weight: 650;
+}
+.dim {
+  opacity: 0.7;
+}
+.italic {
+  font-style: italic;
+}
+.underline {
+  text-decoration: underline;
+}
+.strike {
+  text-decoration: line-through;
+}
+.underline.strike {
+  text-decoration: underline line-through;
 }
 .tone-0 {
   color: var(--color-blue);
@@ -189,9 +203,9 @@ function parts(text: string): { text: string; hit: boolean }[] {
   color: var(--color-text-default);
   font-size: 0.75rem;
 }
-mark {
+.line mark {
   border-radius: 2px;
-  background: #ffb020;
+  background: #ffb020 !important;
   color: #15171b;
 }
 </style>

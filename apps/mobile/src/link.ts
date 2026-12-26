@@ -54,6 +54,8 @@ export interface Line {
   seq: number;
   run: number;
   text: string;
+  /** The same with the server's colours. An older Fogat does not say it. */
+  styled?: string;
 }
 export interface Usage {
   at: number;

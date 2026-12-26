@@ -1,8 +1,11 @@
 /**
  * Reads what a Minecraft server prints: level, origin and kind of each message,
- * the stack traces under their error, and the known problems among them.
- * No imports, so its test runs without a browser.
+ * the stack traces under their error, and the known problems among them. The
+ * message itself is never rewritten: it is shown as the server says it.
+ * It imports nothing that needs a browser, so its test runs without one.
  */
+import { cut, isStyled, plain, readSpans, type Span } from './ansi.ts';
+
 export type Level = 'error' | 'warn' | 'info' | 'debug';
 export type Kind = 'join' | 'leave' | 'chat' | 'ready' | 'text';
 export type Filter = 'error' | 'warn' | 'players' | 'info';
@@ -11,6 +14,8 @@ export interface RawLine {
   seq: number;
   run: number;
   text: string;
+  /** The same with the server's colours, when it gives any. */
+  styled?: string;
 }
 
 export interface Entry {
@@ -21,6 +26,10 @@ export interface Entry {
   /** Plugin, mod or player that speaks, when the message says so. */
   source: string;
   message: string;
+  /** The message in pieces of the same look. */
+  spans: Span[];
+  /** The server chose its colours: Fogat adds none. */
+  styled: boolean;
   raw: string;
   /** Lines that belong to this one, such as a stack trace. */
   details: string[];
@@ -41,77 +50,64 @@ const NAMES = Object.keys(LEVELS).join('|');
 const SHORT = new RegExp(`^\\[(\\d\\d:\\d\\d:\\d\\d) (${NAMES})\\]: ?(.*)$`);
 /** The rest: `[12:00:00] [Server thread/WARN] [mod/]: text`, NeoForge with its date. */
 const LONG = new RegExp(
-  `^\\[(?:\\S+ )?(\\d\\d:\\d\\d:\\d\\d)(?:\\.\\d+)?\\] \\[.*?/(${NAMES})\\](?: \\[([^\\]]*)\\])?: ?(.*)$`,
+  `^\\[(?:\\S+ )?(\\d\\d:\\d\\d:\\d\\d)(?:\\.\\d+)?\\] \\[.*?/(${NAMES})\\](?:: ?| (?=\\[))(.*)$`,
 );
 /** Bedrock: `[2026-12-25 07:37:41:454 INFO] text` */
 const BEDROCK = new RegExp(`^(?:NO LOG FILE! - )?\\[\\d{4}-\\d\\d-\\d\\d (\\d\\d:\\d\\d:\\d\\d):\\d+ (${NAMES})\\] ?(.*)$`);
-// eslint-disable-next-line no-control-regex
-const COLOURS = /\u001b\[[0-9;]*[A-Za-z]|§[0-9a-fk-orx]/gi;
 /** Lines that only make sense after the previous one. */
-const TRACE = /^(\s+at |\s*\.\.\. \d+ (more|common)|\s*(Caused by|Suppressed):|\t|\s+[-|\\+] |(?:[\w$]+\.)+[\w$]*(Exception|Error)\b)/;
+const TRACE = /^(\s+at |\s*\.\.\. \d+ (more|common)|\s*(Caused by|Suppressed):|\t|\s+[-+] |(?:[\w$]+\.)+[\w$]*(Exception|Error)\b)/;
 const JAVA_ERROR = /^(Error: |Exception in thread|(?:[\w$]+\.)+[\w$]*(Exception|Error)\b|Unrecognized VM option|Invalid maximum heap size)/;
 
-function kindOf(message: string): { kind: Kind; source?: string; message?: string } {
-  const chat = /^(?:\[Not Secure\] )?(?:<([^>]{1,40})>|\[(Server|Rcon)\]) (.*)$/.exec(message);
-  if (chat) return { kind: 'chat', source: chat[1] ?? chat[2], message: chat[3] };
+function kindOf(message: string): { kind: Kind; source?: string } {
+  const chat = /^(?:\[Not Secure\] )?(?:<([^>]{1,40})>|\[(Server|Rcon)\]) /.exec(message);
+  if (chat) return { kind: 'chat', source: chat[1] ?? chat[2] };
   if (/^\S{1,32} joined the game$/.test(message)) return { kind: 'join' };
   if (/^\S{1,32} left the game$/.test(message)) return { kind: 'leave' };
   if (/^Player connected: .+, xuid: \d+/.test(message)) return { kind: 'join' };
   if (/^Player disconnected: .+, xuid: \d+/.test(message)) return { kind: 'leave' };
   if (/^Done \([\d.,]+ ?m?s\)!|^Server started\.$/.test(message)) return { kind: 'ready' };
-  return { kind: 'text' };
+  // `[Plugin] text` in Paper and `(mod) text` in Fabric.
+  const tagged = /^(?:\[([A-Za-z][^\]]{0,90})\]|\(([A-Za-z][^)]{0,90})\))/.exec(message);
+  return { kind: 'text', source: tagged?.[1] ?? tagged?.[2] };
 }
 
-/** `net.minecraft.server.Main` is just `Main`: the rest only takes up space. */
-function shortName(name: string): string {
-  return /^[a-z][\w$]*(\.[\w$]+){2,}$/.test(name) ? name.slice(name.lastIndexOf('.') + 1) : name;
-}
-
+/** NeoForge says which part of it speaks before the message. */
+const LOGGER = /^\[[^\]/]*\/[^\]]*\]: ?/;
 /** Paper adds it to what the game itself says since Minecraft 26. */
 const SYSTEM = /^System chat: /;
 
-function read(line: RawLine): Entry | null {
-  const raw = line.text.replace(COLOURS, '');
-  const short = SHORT.exec(raw) ?? BEDROCK.exec(raw);
-  const long = short ? null : LONG.exec(raw);
-  const [time, name, said] = short
-    ? [short[1], short[2], short[3]]
-    : long
-      ? [long[1], long[2], long[4]]
-      : [];
-  if (time === undefined || name === undefined || said === undefined) return null;
-  const text = said.replace(SYSTEM, '');
-  const found = kindOf(text);
-  const entry: Entry = {
-    seq: line.seq,
+function read(seq: number, raw: string, all: Span[]): Entry | null {
+  const found = SHORT.exec(raw) ?? BEDROCK.exec(raw) ?? LONG.exec(raw);
+  const [, time, name, message] = found ?? [];
+  if (time === undefined || name === undefined || message === undefined) return null;
+  // What it is comes from the message alone; what is shown, from all of it.
+  const said = message.replace(LOGGER, '').replace(SYSTEM, '');
+  const { kind, source } = kindOf(said);
+  const spans = cut(all, raw.length - message.length);
+  return {
+    seq,
     level: LEVELS[name] ?? 'info',
-    kind: found.kind,
+    kind,
     time,
-    source: found.source ?? '',
-    message: found.message ?? text,
+    source: source ?? '',
+    message,
+    spans,
+    styled: isStyled(spans),
     raw,
     details: [],
   };
-  if (found.kind === 'text') {
-    // `[Plugin] text` in Paper and `(mod) text` in Fabric.
-    const tagged = /^(?:\[([A-Za-z][\w .$+-]{1,90})\]|\(([A-Za-z][\w .$+/-]{1,90})\)):? (.+)$/.exec(text);
-    if (tagged) {
-      entry.source = shortName(tagged[1] ?? tagged[2] ?? '');
-      entry.message = tagged[3] ?? '';
-    }
-  }
-  return entry;
 }
 
 /** Adds new lines to the ones already read. Returns the same list, longer. */
 export function append(entries: Entry[], lines: RawLine[]): Entry[] {
   for (const line of lines) {
-    const entry = read(line);
+    const spans = readSpans(line.styled ?? line.text);
+    const raw = plain(spans);
+    const entry = read(line.seq, raw, spans);
     if (entry) {
       entries.push(entry);
       continue;
     }
-    const raw = line.text.replace(COLOURS, '');
     if (!raw.trim()) continue;
     const last = entries.at(-1);
     if (last && (TRACE.test(raw) || (last.level === 'error' && last.time))) {
@@ -126,11 +122,25 @@ export function append(entries: Entry[], lines: RawLine[]): Entry[] {
       time: '',
       source: '',
       message: raw,
+      spans,
+      styled: isStyled(spans),
       raw,
       details: [],
     });
   }
   return entries;
+}
+
+/** What to draw: when the server gives no colours, who speaks is told apart. */
+export function piecesOf(entry: Entry): (Span & { source?: boolean })[] {
+  const at = entry.source && !entry.styled ? entry.message.indexOf(entry.source) : -1;
+  if (at < 0) return entry.spans;
+  const end = at + entry.source.length;
+  return [
+    ...cut(entry.spans, 0, at),
+    ...cut(entry.spans, at, end).map((span) => ({ ...span, source: true })),
+    ...cut(entry.spans, end),
+  ];
 }
 
 export function filterOf(entry: Entry): Filter {

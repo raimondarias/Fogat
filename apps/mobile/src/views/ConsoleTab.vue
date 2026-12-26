@@ -2,7 +2,8 @@
 import { ArrowDown, SendHorizontal } from 'lucide-vue-next';
 import { nextTick, onMounted, onUnmounted, ref, shallowRef } from 'vue';
 
-import { append, type Entry } from '../../../desktop-frontend/src/consoleLog';
+import { coloursOf, looksOf } from '../../../desktop-frontend/src/ansi';
+import { append, piecesOf, type Entry } from '../../../desktop-frontend/src/consoleLog';
 import { run } from '../feedback';
 import { t } from '../i18n';
 import { ask, can, link, onConsole, onWelcome, type Line, type Server } from '../link';
@@ -61,7 +62,7 @@ async function send() {
       <p v-if="!entries.length" class="soft">{{ t('console.empty') }}</p>
       <div v-for="(e, i) in entries" :key="`${e.seq}-${i}`" class="line" :class="[e.level, e.kind]">
         <span v-if="e.time" class="time">{{ e.time.slice(0, 5) }}</span>
-        <span class="said"><b v-if="e.source">{{ e.source }}: </b>{{ e.message }}<template v-if="e.details.length"><br /><span class="soft">{{ e.details.slice(0, 6).join('\n') }}</span></template></span>
+        <span class="said"><span v-for="(part, n) in piecesOf(e)" :key="n" :class="[looksOf(part), { who: 'source' in part }]" :style="coloursOf(part)">{{ part.text }}</span><template v-if="e.details.length"><br /><span class="soft">{{ e.details.slice(0, 6).join('\n') }}</span></template></span>
       </div>
     </div>
     <Transition name="up"><button v-if="!atEnd" type="button" class="button end" :aria-label="t('console.end')" @click="toEnd"><ArrowDown :size="20" aria-hidden="true" /></button></Transition>
@@ -126,10 +127,6 @@ async function send() {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
-.said b {
-  font-weight: 500;
-  color: var(--strong);
-}
 .error .said {
   color: var(--bad);
 }
@@ -143,6 +140,33 @@ async function send() {
 .leave .said,
 .debug .said {
   color: var(--soft);
+}
+.who {
+  font-weight: 500;
+  color: var(--strong);
+}
+.said .painted {
+  color: var(--on-dark);
+}
+@media (prefers-color-scheme: light) {
+  .said .painted {
+    color: var(--on-light);
+  }
+}
+.bold {
+  font-weight: 700;
+}
+.dim {
+  opacity: 0.7;
+}
+.italic {
+  font-style: italic;
+}
+.underline {
+  text-decoration: underline;
+}
+.strike {
+  text-decoration: line-through;
 }
 .write {
   gap: 0.5rem;
