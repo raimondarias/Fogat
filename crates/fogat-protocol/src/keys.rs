@@ -72,6 +72,8 @@ pub fn connection_text(exporter: &[u8]) -> Vec<u8> {
 pub struct Pass {
     pub device: String,
     pub names: Vec<String>,
+    #[serde(default)]
+    pub ports: Vec<crate::ports::Port>,
     pub expires: u64,
 }
 
@@ -110,6 +112,7 @@ mod tests {
         let pass = Pass {
             device: other.public(),
             names: vec!["mine".into()],
+            ports: Vec::new(),
             expires: 100,
         };
         let text = pass.seal(&issuer).unwrap();
@@ -124,6 +127,14 @@ mod tests {
             Pass::open(&format!("{body}.{signature}"), &issuer.public(), 99),
             None
         );
+    }
+
+    /// Passes and lists from before the ports keep working, both ways.
+    #[test]
+    fn older_passes_have_no_ports() {
+        let old: Pass =
+            serde_json::from_str(r#"{"device":"a","names":["b"],"expires":1}"#).unwrap();
+        assert!(old.ports.is_empty());
     }
 
     #[test]

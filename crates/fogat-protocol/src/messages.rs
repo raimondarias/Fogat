@@ -1,5 +1,6 @@
 //! Messages between Fogat and an edge server: a length and JSON.
 
+use crate::ports::Opening;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use std::io::{Error, ErrorKind, Result};
 use std::net::IpAddr;
@@ -20,7 +21,14 @@ pub enum ToEdge {
     /// A newer pass, before the current one ends or after the names change.
     Renew { pass: String },
     /// The names whose servers are running now; replaces the previous list.
-    Active { names: Vec<String> },
+    Active {
+        names: Vec<String>,
+        /// Those of them with a map to show.
+        #[serde(default)]
+        maps: Vec<String>,
+        #[serde(default)]
+        ports: Vec<Opening>,
+    },
 }
 
 #[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -53,6 +61,28 @@ pub enum Open {
         id: String,
         offer: String,
     },
+    /// A connection to one of the PC's own ports, as in `Java`.
+    Port {
+        port: u16,
+        player: IpAddr,
+    },
+    /// A file of the map. It answers with `MapReply` and then the file.
+    Map {
+        name: String,
+        path: String,
+        /// Whether it may come compressed.
+        gzip: bool,
+        /// The version the browser already has.
+        etag: Option<String>,
+    },
+}
+
+#[derive(Debug, Default, Serialize, Deserialize)]
+pub struct MapReply {
+    pub status: u16,
+    pub length: Option<u64>,
+    pub gzip: bool,
+    pub etag: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -92,13 +122,17 @@ mod tests {
             &mut wire,
             &ToEdge::Active {
                 names: vec!["mine".into()],
+                maps: Vec::new(),
+                ports: Vec::new(),
             },
         )
         .await
         .unwrap();
         assert!(
-            matches!(read(&mut wire.as_slice()).await.unwrap(), ToEdge::Active { names } if names == ["mine"])
+            matches!(read(&mut wire.as_slice()).await.unwrap(), ToEdge::Active { names, .. } if names == ["mine"])
         );
+        let old = br#"{"Active":{"names":["mine"]}}"#;
+        assert!(serde_json::from_slice::<ToEdge>(old).is_ok());
         assert!(read::<ToEdge>(&mut [0xff_u8; 8].as_slice()).await.is_err());
     }
 }

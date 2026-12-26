@@ -9,7 +9,8 @@ use crate::{fail, KeyStore, SystemKeyStore, TunnelError};
 use bytes::Bytes;
 use fogat_protocol::frames::{self, Joiner};
 use fogat_protocol::keys::{self, Key};
-use fogat_protocol::messages::{self, FromEdge, Open, Refusal, Reply, ToEdge};
+use fogat_protocol::messages::{self, FromEdge, MapReply, Open, Refusal, Reply, ToEdge};
+use fogat_protocol::ports::{self, Opening, Port};
 use fogat_protocol::{names, sdp, stun};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -174,6 +175,8 @@ struct Known {
     regions: Vec<Region>,
     account: Option<Account>,
     #[serde(default)]
+    ports: Vec<Port>,
+    #[serde(default)]
     discord: bool,
 }
 
@@ -184,6 +187,8 @@ pub struct Overview {
     pub names: Vec<Name>,
     pub regions: Vec<Region>,
     pub limit: usize,
+    /// Ports of their own that the names have.
+    pub ports: Vec<Port>,
     pub account: Option<Account>,
     /// Whether the service can sign in with Discord.
     pub discord: bool,
@@ -197,6 +202,18 @@ pub struct Target {
     pub java: Option<u16>,
     pub bedrock: Option<u16>,
     pub blocked: Vec<IpAddr>,
+    /// Where its web map answers.
+    pub map: Option<u16>,
+    pub ports: Vec<Forward>,
+}
+
+/// One of the name's own ports and where it leads in this PC.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Forward {
+    pub public: u16,
+    pub local: u16,
+    pub tcp: bool,
+    pub udp: bool,
 }
 
 pub struct XeroTunnel {
@@ -208,6 +225,8 @@ struct Inner {
     store: Arc<dyn KeyStore>,
     key: tokio::sync::Mutex<Option<Arc<Key>>>,
     http: reqwest::Client,
+    /// For the web maps of this PC.
+    local: reqwest::Client,
     /// Only for tests, where there is no real certificate.
     root: Option<Vec<u8>>,
     known: Mutex<Option<Known>>,
@@ -243,12 +262,24 @@ impl XeroTunnel {
             .https_only(base.starts_with("https://"))
             .build()
             .unwrap_or_default();
+        let local = reqwest::Client::builder()
+            .no_proxy()
+            // Compressed files travel as they are
+            .no_gzip()
+            .no_brotli()
+            .no_deflate()
+            .no_zstd()
+            .redirect(reqwest::redirect::Policy::none())
+            .timeout(Duration::from_secs(120))
+            .build()
+            .unwrap_or_default();
         Self {
             inner: Arc::new(Inner {
                 base: base.to_string(),
                 store,
                 key: Default::default(),
                 http,
+                local,
                 root,
                 known: Default::default(),
                 targets: watch::Sender::new(HashMap::new()),
@@ -293,6 +324,26 @@ impl XeroTunnel {
         let body = serde_json::json!({ "name": name });
         self.inner
             .ask(reqwest::Method::DELETE, "/v1/names", Some(body))
+            .await
+            .map(|_| ())
+    }
+
+    /// Takes a port of the Internet for `name`, always the same from then on.
+    pub async fn add_port(&self, name: &str) -> Result<u16, TunnelError> {
+        let body = serde_json::json!({ "name": name });
+        let answer = self
+            .inner
+            .ask(reqwest::Method::POST, "/v1/ports", Some(body))
+            .await?;
+        let port = answer["port"].as_u64().and_then(|p| u16::try_from(p).ok());
+        port.filter(|p| ports::RANGE.contains(p))
+            .ok_or_else(|| fail(UNREACHABLE))
+    }
+
+    pub async fn remove_port(&self, port: u16) -> Result<(), TunnelError> {
+        let body = serde_json::json!({ "port": port });
+        self.inner
+            .ask(reqwest::Method::DELETE, "/v1/ports", Some(body))
             .await
             .map(|_| ())
     }
@@ -636,6 +687,8 @@ impl Inner {
             "discord-taken" => "That Discord is linked to another account, or this account already has a different one.",
             "discord-only" => "Create a password before unlinking Discord: it is how you sign in.",
             "discord-other" => "That is not the Discord linked to this account.",
+            "ports" => "This server already has 3 additional ports. Remove one first.",
+            "no-ports" => "There are no free ports right now. Try again later.",
             "missing" => "This address no longer belongs to this PC. Choose another one.",
             "slow" => "Too many attempts. Wait a while and try again.",
             "clock" => "The clock of this PC is wrong. Set the right time and try again.",
@@ -662,6 +715,7 @@ impl Inner {
                 names: a.names.clone(),
                 regions: a.regions.clone(),
                 limit: names::PER_DEVICE,
+                ports: a.ports.clone(),
                 account: a.account.clone(),
                 discord: a.discord,
                 device,
@@ -691,6 +745,27 @@ impl Inner {
 
     fn target(&self, name: &str) -> Option<Target> {
         self.targets.borrow().get(name).cloned()
+    }
+
+    /// Where one of the additional ports leads, if a running server has it.
+    fn forward(&self, public: u16) -> Option<(Forward, Vec<IpAddr>)> {
+        self.targets.borrow().values().find_map(|t| {
+            let f = t.ports.iter().find(|f| f.public == public)?;
+            Some((*f, t.blocked.clone()))
+        })
+    }
+
+    /// What some running servers have to show besides the game.
+    fn extras(&self, names: &[String]) -> (Vec<String>, Vec<Opening>) {
+        let targets = self.targets.borrow();
+        let all = || names.iter().filter_map(|n| Some((n, targets.get(n)?)));
+        let maps = all().filter(|(_, t)| t.map.is_some());
+        let open = all().flat_map(|(_, t)| &t.ports).map(|f| Opening {
+            port: f.public,
+            tcp: f.tcp,
+            udp: f.udp,
+        });
+        (maps.map(|(n, _)| n.clone()).collect(), open.collect())
     }
 }
 
@@ -799,7 +874,13 @@ async fn connection(inner: &Arc<Inner>, region: &Region) -> Result<(), Failure> 
             let active = inner.active(&region.id);
             let last = active.is_empty();
             messages::write(&mut to, &ToEdge::Renew { pass: inner.pass() }).await?;
-            messages::write(&mut to, &ToEdge::Active { names: active }).await?;
+            let (maps, ports) = inner.extras(&active);
+            let active = ToEdge::Active {
+                names: active,
+                maps,
+                ports,
+            };
+            messages::write(&mut to, &active).await?;
             if last {
                 return Ok(());
             }
@@ -829,7 +910,7 @@ async fn connection(inner: &Arc<Inner>, region: &Region) -> Result<(), Failure> 
     let done: Result<(), Failure> = tokio::select! {
         r = control => r,
         r = streams => r,
-        r = game_packets(&c, &sessions) => r,
+        r = game_packets(inner, &c, &sessions) => r,
     };
     c.close(0u8.into(), b"");
     done
@@ -853,14 +934,23 @@ async fn visitor(
             let port = welcome(&name, Some(player))
                 .and_then(|t| t.java)
                 .ok_or("closed")?;
-            let mut server = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).await?;
-            server.set_nodelay(true)?;
-            let (mut r, mut w) = server.split();
-            tokio::select! {
-                r = tokio::io::copy(&mut from, &mut w) => { r?; }
-                r = tokio::io::copy(&mut r, &mut to) => { r?; let _ = to.finish(); let _ = to.stopped().await; }
+            return joined(port, to, from).await;
+        }
+        Open::Port { port, player } => {
+            let (forward, blocked) = inner.forward(port).ok_or("closed")?;
+            if !forward.tcp || blocked.contains(&player.to_canonical()) {
+                return Err("closed".into());
             }
-            return Ok(());
+            return joined(forward.local, to, from).await;
+        }
+        Open::Map {
+            name,
+            path,
+            gzip,
+            etag,
+        } => {
+            let port = welcome(&name, None).and_then(|t| t.map).ok_or("closed")?;
+            return map_file(&inner.local, port, &path, gzip, etag, to).await;
         }
         Open::BedrockStatus { name } => {
             let port = welcome(&name, None)
@@ -915,6 +1005,60 @@ async fn visitor(
     Ok(())
 }
 
+/// Joins a visitor with a port of this PC until either leaves.
+async fn joined(
+    port: u16,
+    mut to: quinn::SendStream,
+    mut from: quinn::RecvStream,
+) -> Result<(), Failure> {
+    let mut server = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).await?;
+    server.set_nodelay(true)?;
+    let (mut r, mut w) = server.split();
+    tokio::select! {
+        r = tokio::io::copy(&mut from, &mut w) => { r?; }
+        r = tokio::io::copy(&mut r, &mut to) => { r?; let _ = to.finish(); let _ = to.stopped().await; }
+    }
+    Ok(())
+}
+
+/// Reads a file of the server's web map, and nothing else: no form is ever
+/// sent and no redirection followed.
+async fn map_file(
+    http: &reqwest::Client,
+    port: u16,
+    path: &str,
+    gzip: bool,
+    etag: Option<String>,
+    mut to: quinn::SendStream,
+) -> Result<(), Failure> {
+    let mut url = reqwest::Url::parse(&format!("http://127.0.0.1:{port}/"))?;
+    url.set_path(path);
+    let mut request = http.get(url);
+    if gzip {
+        request = request.header("accept-encoding", "gzip");
+    }
+    if let Some(etag) = etag {
+        request = request.header("if-none-match", etag);
+    }
+    let mut answer = request.send().await?;
+    let get = |k: &str| Some(answer.headers().get(k)?.to_str().ok()?.to_string());
+    let reply = MapReply {
+        status: answer.status().as_u16(),
+        length: answer.content_length(),
+        gzip: get("content-encoding").as_deref() == Some("gzip"),
+        etag: get("etag"),
+    };
+    messages::write(&mut to, &reply).await?;
+    if reply.status == 200 {
+        while let Some(part) = answer.chunk().await? {
+            to.write_all(&part).await?;
+        }
+    }
+    to.finish()?;
+    let _ = to.stopped().await;
+    Ok(())
+}
+
 async fn local_request(port: u16, request: &str) -> Result<Reply, Failure> {
     let mut s = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).await?;
     s.write_all(request.as_bytes()).await?;
@@ -944,7 +1088,11 @@ impl Drop for Flow {
 }
 
 /// Each player's path has its own local socket, so the server tells them apart.
-async fn game_packets(c: &quinn::Connection, sessions: &Sessions) -> Result<(), Failure> {
+async fn game_packets(
+    inner: &Inner,
+    c: &quinn::Connection,
+    sessions: &Sessions,
+) -> Result<(), Failure> {
     let mut parts = Joiner::default();
     let mut flows: HashMap<u32, Flow> = HashMap::new();
     let mut swept = Instant::now();
@@ -952,12 +1100,24 @@ async fn game_packets(c: &quinn::Connection, sessions: &Sessions) -> Result<(), 
         let Some((id, data)) = parts.add(c.read_datagram().await?) else {
             continue;
         };
+        let own = (id & ports::FLOW != 0).then(|| ports::unmark(&data));
+        let (data, port) = match own {
+            None => (&data[..], None),
+            Some(Some((port, data))) => (data, Some(port)),
+            Some(None) => continue,
+        };
         if swept.elapsed() > FLOW_IDLE {
             flows.retain(|_, f| f.last.elapsed() < FLOW_IDLE);
             swept = Instant::now();
         }
         if !flows.contains_key(&id) && flows.len() < FLOWS {
-            let to = stun::server_ufrag(&data).and_then(|u| lock(sessions).get(u).map(|s| s.0));
+            let to = match port {
+                Some(port) => inner
+                    .forward(port)
+                    .filter(|(f, _)| f.udp)
+                    .map(|(f, _)| (Ipv4Addr::LOCALHOST, f.local).into()),
+                None => stun::server_ufrag(data).and_then(|u| lock(sessions).get(u).map(|s| s.0)),
+            };
             if let Some(to) = to {
                 if let Ok(flow) = open_flow(c.clone(), id, to).await {
                     flows.insert(id, flow);
@@ -966,7 +1126,7 @@ async fn game_packets(c: &quinn::Connection, sessions: &Sessions) -> Result<(), 
         }
         if let Some(f) = flows.get_mut(&id) {
             f.last = Instant::now();
-            let _ = f.socket.send(&data).await;
+            let _ = f.socket.send(data).await;
         }
     }
 }

@@ -27,13 +27,13 @@ fn target_of(state: &AppState, record: &ServerRecord) -> Option<Target> {
         return Some(Target {
             java: None,
             bedrock: Some(properties::server_port(&dir)),
-            blocked: Vec::new(),
+            ..Target::default()
         });
     }
     Some(Target {
         java: Some(properties::server_port(&dir)),
         bedrock: geyser::bedrock_port(&dir),
-        blocked: Vec::new(),
+        ..Target::default()
     })
 }
 
