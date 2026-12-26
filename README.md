@@ -2,6 +2,9 @@
 <h1 align="center">Fogat</h1>
 <p align="center">Create and manage Minecraft servers on your own computer, and control them from your phone.<br>By <a href="https://www.xerohost.net">XeroHost</a>.</p>
 
+<p align="center"><a href="docs/video/fogat.mp4"><img src="docs/video/preview.webp" width="800" alt="Fogat in one minute: create a server, invite friends and control it from the phone"></a></p>
+<p align="center"><a href="docs/video/fogat.mp4"><b>▶ Watch the video, with sound (1 min)</b></a></p>
+
 > **Beta.** Keep copies of the worlds you care about, and tell us what goes wrong in
 > [Issues](https://github.com/raimondarias/Fogat/issues).
 
