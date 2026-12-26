@@ -4,7 +4,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
 import * as api from '../api';
 import type { NewSoftware, OldFiles, ServerRecord } from '../api';
-import { isBedrock } from '../composables/serverTabs';
+import { isBedrock, isSoulshale } from '../composables/serverTabs';
 import { useVersions } from '../composables/versions';
 import { t, type TextKey } from '../i18n';
 import EulaCheckbox from './EulaCheckbox.vue';
@@ -133,6 +133,7 @@ onMounted(async () => {
 
           <div v-else-if="step === 1" class="max-w-lg">
             <h3 tabindex="-1" class="panel-title">{{ t('software.versionTitle', { kind }) }}</h3>
+            <Notice v-if="isSoulshale(kind)" kind="warning" class="mt-4">{{ t('soulshale.notice') }}</Notice>
             <label for="software-version" class="field-label mt-4">{{ t('create.version') }}</label>
             <VersionField
               id="software-version"

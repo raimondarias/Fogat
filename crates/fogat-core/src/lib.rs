@@ -33,6 +33,7 @@ pub mod schedules;
 pub mod skins;
 pub mod sleep;
 pub mod software;
+pub mod soulshale;
 pub mod startup;
 pub mod system;
 pub mod trash;
@@ -47,7 +48,15 @@ use std::collections::HashMap;
 use std::fmt;
 use std::path::{Path, PathBuf};
 pub const SERVER_KINDS: &[&str] = &[
-    "Vanilla", "Paper", "Purpur", "Fabric", "Forge", "NeoForge", "Quilt", "Bedrock",
+    "Vanilla",
+    "Paper",
+    "Purpur",
+    "Fabric",
+    "Forge",
+    "NeoForge",
+    "Quilt",
+    "Soulshale",
+    "Bedrock",
 ];
 
 pub const LANGUAGES: &[&str] = &["en", "es", "pt", "fr", "de", "it"];

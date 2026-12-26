@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { isBedrock } from '../composables/serverTabs';
+import { isBedrock, isSoulshale } from '../composables/serverTabs';
 import { t, tBackend, type TextKey } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
 import PixelBanner from './PixelBanner.vue';
@@ -32,7 +32,13 @@ const groups: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
       { name: 'Quilt', text: 'kind.quilt' },
     ],
   },
-  { title: 'create.groupVanilla', kinds: [{ name: 'Vanilla', text: 'kind.vanilla' }] },
+  {
+    title: 'create.groupVanilla',
+    kinds: [
+      { name: 'Vanilla', text: 'kind.vanilla' },
+      { name: 'Soulshale', text: 'kind.soulshale' },
+    ],
+  },
   { title: 'create.groupBedrock', kinds: [{ name: 'Bedrock', text: 'kind.bedrock' }] },
 ];
 </script>
@@ -63,6 +69,9 @@ const groups: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
             </span>
             <span v-else-if="option.name === 'Paper'" class="rounded-md bg-surface-5 px-1.5 py-0.5 text-xs font-semibold">
               {{ t('create.recommended') }}
+            </span>
+            <span v-else-if="isSoulshale(option.name)" class="rounded-md bg-highlight-orange px-1.5 py-0.5 text-xs font-semibold text-orange">
+              {{ t('create.experimental') }}
             </span>
           </span>
           <span class="mt-0.5 block text-sm leading-snug text-secondary">{{ t(option.text) }}</span>

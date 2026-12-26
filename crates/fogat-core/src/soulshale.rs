@@ -1,0 +1,284 @@
+//! Soulshale: a Java Edition server written in Rust by its own project
+//! (Apache 2.0). It is one program that needs no Java, reads the same files as
+//! the official server and is still a beta.
+
+use crate::content::Staging;
+use crate::downloads::{download_file, http_client_with_timeout};
+use crate::mcjars::ProgressCallback;
+use crate::{properties, CoreError};
+use serde::Deserialize;
+use std::path::Path;
+
+pub const KIND: &str = "Soulshale";
+/// Fogat's name for it, the same after every update.
+const PROGRAM: &str = if cfg!(windows) {
+    "soulshale.exe"
+} else {
+    "soulshale"
+};
+const RELEASES: &str = "https://api.github.com/repos/hthoene/soulshale/releases?per_page=100";
+const DOWNLOADS: &str = "https://github.com/hthoene/soulshale/releases/download/";
+const SETTINGS: &str = "soulshale.toml";
+/// The worlds stay in Minecraft's own format: its own one is smaller, but
+/// neither Fogat nor the game nor other servers could open it. Its plugins,
+/// which make it download more programs, are off until someone wants them.
+const FIRST_SETTINGS: &str = "\
+profile = \"balanced\"
+
+[storage]
+world-format = \"anvil\"
+
+[plugins]
+enabled = false
+";
+
+/// Whether this program is it, and not a Java.
+pub(crate) fn is_program(path: &Path) -> bool {
+    path.file_name().is_some_and(|name| name == PROGRAM)
+}
+
+/// The program of a server that has it.
+pub fn program(server_dir: &Path) -> Option<&'static str> {
+    server_dir.join(PROGRAM).is_file().then_some(PROGRAM)
+}
+
+/// How its files for this PC end.
+fn platform() -> Option<&'static str> {
+    Some(match (std::env::consts::OS, std::env::consts::ARCH) {
+        ("windows", "x86_64") => "windows-x86_64.exe",
+        ("macos", "x86_64") => "macos-x86_64",
+        ("macos", "aarch64") => "macos-aarch64",
+        ("linux", "x86_64") => "linux-x86_64",
+        ("linux", "aarch64") => "linux-aarch64",
+        _ => return None,
+    })
+}
+
+/// Why this PC cannot run it, if it cannot.
+pub fn problem() -> Option<&'static str> {
+    platform()
+        .is_none()
+        .then_some("Soulshale does not work on the processor of this PC.")
+}
+
+#[derive(Deserialize)]
+struct Release {
+    tag_name: String,
+    #[serde(default)]
+    draft: bool,
+    assets: Vec<Asset>,
+}
+
+#[derive(Deserialize)]
+struct Asset {
+    name: String,
+    size: u64,
+    browser_download_url: String,
+    /// `sha256:…`, computed by GitHub.
+    digest: Option<String>,
+}
+
+/// What has to be downloaded for one version of Minecraft.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Build {
+    minecraft: String,
+    /// Its own version, such as `0.1.0-beta.39`.
+    version: String,
+    url: String,
+    size: u64,
+    sha256: String,
+}
+
+fn no_answer(err: impl std::fmt::Display) -> CoreError {
+    CoreError::message(format!("Could not find Soulshale on GitHub: {err}"))
+}
+
+/// The newest build of every version of Minecraft, in the order they came out.
+/// Tags are `v0.1.0-beta.39+mc26.4.1`; the ones for testing are `dev-…`.
+fn builds_in(releases: Vec<Release>, platform: &str) -> Vec<Build> {
+    let mut builds: Vec<Build> = Vec::new();
+    for release in releases.into_iter().filter(|r| !r.draft) {
+        let Some((version, minecraft)) = release
+            .tag_name
+            .strip_prefix('v')
+            .and_then(|tag| tag.split_once("+mc"))
+        else {
+            continue;
+        };
+        let valid = |text: &str| {
+            !text.is_empty()
+                && text
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-'))
+        };
+        if !valid(version)
+            || !valid(minecraft)
+            || builds.iter().any(|build| build.minecraft == minecraft)
+        {
+            continue;
+        }
+        let name = format!("soulshale-{version}-mc{minecraft}-{platform}");
+        let Some(asset) = release.assets.into_iter().find(|asset| asset.name == name) else {
+            continue;
+        };
+        // Without its hash it is not downloaded.
+        let sha256 = asset
+            .digest
+            .as_deref()
+            .and_then(|digest| digest.strip_prefix("sha256:"))
+            .filter(|hash| hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit()));
+        if let (Some(sha256), true) = (sha256, asset.browser_download_url.starts_with(DOWNLOADS)) {
+            builds.push(Build {
+                minecraft: minecraft.to_string(),
+                version: version.to_string(),
+                url: asset.browser_download_url,
+                size: asset.size,
+                sha256: sha256.to_ascii_lowercase(),
+            });
+        }
+    }
+    builds
+}
+
+fn builds() -> Result<Vec<Build>, CoreError> {
+    let platform =
+        platform().ok_or_else(|| CoreError::message(problem().unwrap_or_default().to_string()))?;
+    let releases: Vec<Release> = http_client_with_timeout(30)?
+        .get(RELEASES)
+        .header("Accept", "application/vnd.github+json")
+        .send()
+        .and_then(|r| r.error_for_status())
+        .and_then(|r| r.json())
+        .map_err(no_answer)?;
+    let builds = builds_in(releases, platform);
+    if builds.is_empty() {
+        return Err(no_answer("-"));
+    }
+    Ok(builds)
+}
+
+/// The versions of Minecraft it has, newest first.
+pub fn versions() -> Result<Vec<String>, CoreError> {
+    Ok(builds()?.into_iter().map(|build| build.minecraft).collect())
+}
+
+/// Installs or updates it. Returns its program.
+pub fn install(
+    server_dir: &Path,
+    minecraft: &str,
+    progress: ProgressCallback<'_>,
+) -> Result<String, CoreError> {
+    progress("Looking for Soulshale…".to_string());
+    let build = builds()?
+        .into_iter()
+        .find(|build| build.minecraft == minecraft)
+        .ok_or_else(|| {
+            CoreError::message(format!(
+                "Soulshale is not available for Minecraft {minecraft}."
+            ))
+        })?;
+    let staging = Staging::new(server_dir)?;
+    let new = staging.path.join(PROGRAM);
+    progress(format!("Downloading Soulshale {}…", build.version));
+    download_file(
+        &build.url,
+        &new,
+        build.size,
+        Some(&build.sha256),
+        None,
+        None,
+        progress,
+    )?;
+    let not_ready =
+        |err: std::io::Error| CoreError::message(format!("Could not prepare the server: {err}"));
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&new, std::fs::Permissions::from_mode(0o755))
+            .map_err(not_ready)?;
+    }
+    if !server_dir.join(SETTINGS).exists() {
+        properties::write_atomically(server_dir, SETTINGS, FIRST_SETTINGS)?;
+    }
+    if properties::eula_accepted(server_dir).is_none() {
+        properties::write_eula(server_dir, false)?;
+    }
+    std::fs::rename(&new, server_dir.join(PROGRAM)).map_err(not_ready)?;
+    Ok(PROGRAM.to_string())
+}
+
+/// Another software takes its place: its program would only confuse.
+pub fn leave(server_dir: &Path) {
+    let _ = std::fs::remove_file(server_dir.join(PROGRAM));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn release(tag: &str, digest: Option<&str>, host: &str) -> Release {
+        let version = tag.trim_start_matches('v').replace("+mc", "-mc");
+        Release {
+            tag_name: tag.to_string(),
+            draft: false,
+            assets: ["linux-x86_64.tar.xz", "linux-x86_64-gnu", "linux-x86_64"]
+                .map(|end| Asset {
+                    name: format!("soulshale-{version}-{end}"),
+                    size: 5,
+                    browser_download_url: format!("{host}{tag}/{end}"),
+                    digest: digest.map(str::to_string),
+                })
+                .into(),
+        }
+    }
+
+    #[test]
+    fn takes_the_newest_build_of_each_minecraft() {
+        let good = format!("sha256:{}", "a".repeat(64));
+        let good = Some(good.as_str());
+        let found = builds_in(
+            vec![
+                release("dev-20261226-0000", good, DOWNLOADS),
+                release("v0.1.0-beta.40+mc26.4.1", None, DOWNLOADS),
+                release("v0.1.0-beta.39+mc26.4.1", good, DOWNLOADS),
+                release("v0.1.0-beta.38+mc26.4.1", good, DOWNLOADS),
+                release("v0.1.0-beta.34+mc26.4", good, DOWNLOADS),
+                release("v0.1.0-beta.20+mc26.3", good, "https://example.com/"),
+                release("v0.1.0-beta.19+mc../..", good, DOWNLOADS),
+            ],
+            "linux-x86_64",
+        );
+        let found: Vec<_> = found
+            .iter()
+            .map(|b| (b.minecraft.as_str(), b.version.as_str(), b.url.as_str()))
+            .collect();
+        assert_eq!(found.len(), 2, "{found:?}");
+        assert_eq!((found[0].0, found[0].1), ("26.4.1", "0.1.0-beta.39"));
+        assert!(found[0].2.ends_with("/linux-x86_64"));
+        assert_eq!((found[1].0, found[1].1), ("26.4", "0.1.0-beta.34"));
+        assert!(builds_in(vec![release("v1+mc1", good, DOWNLOADS)], "windows").is_empty());
+    }
+
+    /// Downloads the real one: `cargo test -- --ignored installs_the_real`.
+    #[test]
+    #[ignore = "uses the network"]
+    fn installs_the_real_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let version = versions().unwrap().remove(0);
+        std::fs::write(dir.path().join("eula.txt"), "eula=true\n").unwrap();
+        let name = install(dir.path(), &version, &mut |_| {}).unwrap();
+        assert_eq!(program(dir.path()), Some(name.as_str()));
+        let said = std::process::Command::new(dir.path().join(&name))
+            .arg("version")
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&said.stdout).into_owned();
+        assert!(said.contains(&version), "{said}");
+        assert_eq!(properties::eula_accepted(dir.path()), Some(true));
+        // An update leaves the person's settings alone.
+        std::fs::write(dir.path().join(SETTINGS), "mine = 1\n").unwrap();
+        install(dir.path(), &version, &mut |_| {}).unwrap();
+        let settings = std::fs::read_to_string(dir.path().join(SETTINGS)).unwrap();
+        assert_eq!(settings, "mine = 1\n");
+    }
+}

@@ -3,6 +3,7 @@
 
 use super::*;
 use fogat_core::hosting::{Contents, Existing, HostedServer, Move, Moved, Panel};
+use fogat_core::soulshale;
 use fogat_tunnel::{KeyStore, SystemKeyStore};
 
 const KEY: SystemKeyStore = SystemKeyStore("xerohost-panel");
@@ -109,6 +110,12 @@ pub async fn hosting_move(
         let dir = server_dir(state, server_id)?;
         if record.kind == "Bedrock" {
             return Err("Only Java servers can be moved to XeroHost for now.".to_string());
+        }
+        if record.kind == soulshale::KIND {
+            return Err(
+                "Soulshale servers cannot be moved to XeroHost yet: change the software first."
+                    .to_string(),
+            );
         }
         if properties::eula_accepted(&dir) != Some(true) {
             return Err("Accept the Minecraft EULA before starting the server.".to_string());

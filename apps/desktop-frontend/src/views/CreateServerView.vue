@@ -6,13 +6,14 @@ import { useRouter } from 'vue-router';
 import * as api from '../api';
 import EulaCheckbox from '../components/EulaCheckbox.vue';
 import ModpackBrowser from '../components/ModpackBrowser.vue';
+import Notice from '../components/Notice.vue';
 import PixelBanner from '../components/PixelBanner.vue';
 import RamSelect from '../components/RamSelect.vue';
 import SoftwareCards from '../components/SoftwareCards.vue';
 import VersionField from '../components/VersionField.vue';
 import { loadMemory } from '../composables/memory';
 import { refreshServers, run, setUp } from '../composables/servers';
-import { isBedrock } from '../composables/serverTabs';
+import { isBedrock, isNative, isSoulshale } from '../composables/serverTabs';
 import { useVersions } from '../composables/versions';
 import { t } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
@@ -38,6 +39,7 @@ const acceptsEula = ref(false);
 /** Why the official Bedrock server cannot run on this PC. */
 const bedrockProblem = ref<string | null>(null);
 const bedrock = computed(() => isBedrock(kind.value));
+const native = computed(() => isNative(kind.value));
 const submitted = ref(false);
 const creating = ref(false);
 const heading = ref<HTMLElement | null>(null);
@@ -138,6 +140,7 @@ onMounted(async () => {
       <span class="pt-6">{{ pack ? pack.info.name : t('create.detailsTitle', { kind }) }}</span>
     </h1>
     <form class="mt-6 flex max-w-lg flex-col gap-6" novalidate @submit.prevent="submit">
+      <Notice v-if="isSoulshale(kind)" kind="warning">{{ t('soulshale.notice') }}</Notice>
       <div>
         <label for="field-name" class="field-label">{{ t('create.name') }}</label>
         <Input
@@ -168,7 +171,7 @@ onMounted(async () => {
           @retry="loadVersions"
         />
       </div>
-      <div v-if="!bedrock">
+      <div v-if="!native">
         <label for="field-ram" class="field-label">{{ t('create.ram') }}</label>
         <RamSelect id="field-ram" v-model="ramMb" />
         <p v-if="submitted && errors.ram" class="field-error" role="alert">{{ errors.ram }}</p>

@@ -473,6 +473,9 @@ pub fn loaders_for_kind(kind: &str) -> Result<(&'static str, Vec<&'static str>),
         "Vanilla" => Err(CoreError::message(
             "Vanilla servers cannot load mods or plugins. Create a Paper, Fabric or other loader server first.".to_string(),
         )),
+        crate::soulshale::KIND => Err(CoreError::message(
+            "Fogat cannot install plugins on Soulshale servers yet.".to_string(),
+        )),
         other => Err(CoreError::message(format!("Unknown server type: {other}"))),
     }
 }

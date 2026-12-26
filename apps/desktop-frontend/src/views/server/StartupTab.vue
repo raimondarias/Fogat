@@ -12,7 +12,7 @@ import Switch from '../../components/Switch.vue';
 import { guardUnsaved } from '../../composables/feedback';
 import { loadMemory, memory } from '../../composables/memory';
 import { copyText, refreshServers, run, useServer } from '../../composables/servers';
-import { isBedrock } from '../../composables/serverTabs';
+import { isBedrock, isNative } from '../../composables/serverTabs';
 import { openSettings, settingsSection } from '../../composables/settingsWindow';
 import { t, tn } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
@@ -21,7 +21,9 @@ import Input from '@fogat/ui/components/base/inputs/Input.vue';
 const props = defineProps<{ serverId: number }>();
 const { record, state } = useServer(() => props.serverId);
 
-/** Bedrock's server has no Java nor memory to choose. */
+/** Bedrock's server and Soulshale have no Java nor memory to choose. */
+const native = computed(() => isNative(record.value?.kind));
+/** Sleeping needs a server that speaks Java Edition. */
 const bedrock = computed(() => isBedrock(record.value?.kind));
 
 type Form = Startup & { ramMb: number | undefined };
@@ -58,7 +60,7 @@ let round = 0;
 watch(
   form,
   async (value) => {
-    if (bedrock.value || !value?.ramMb || value.ramMb < 512) return;
+    if (native.value || !value?.ramMb || value.ramMb < 512) return;
     const { ramMb, ...startup } = value;
     const mine = ++round;
     try {
@@ -252,7 +254,7 @@ onMounted(() => {
   <form v-else class="flex flex-col gap-4" novalidate @submit.prevent="save">
     <Notice v-if="state?.running">{{ t('startup.nextStart') }}</Notice>
 
-    <template v-if="!bedrock">
+    <template v-if="!native">
     <section class="panel">
       <div class="flex items-start gap-4">
         <div class="min-w-0 flex-1">
@@ -344,7 +346,7 @@ onMounted(() => {
       </div>
     </section>
 
-    <section v-if="!bedrock" class="panel">
+    <section v-if="!native" class="panel">
       <h3 class="panel-title">{{ t('startup.advanced') }}</h3>
       <p class="m-0 mt-1 text-secondary">{{ t('startup.advancedText') }}</p>
       <div class="mt-4 grid grid-cols-2 gap-x-6">

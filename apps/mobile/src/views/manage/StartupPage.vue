@@ -11,8 +11,10 @@ import Waiting from './Waiting.vue';
 
 const props = defineProps<{ server: Server }>();
 const { data, failed, load } = useAnswer<StartupInfo>(() => ({ do: 'startup', server: props.server.id }));
-/** Bedrock's server has no Java nor memory to choose. */
+/** Sleeping needs a server that speaks Java Edition. */
 const bedrock = computed(() => props.server.kind.toLowerCase().includes('bedrock'));
+/** Bedrock's server and Soulshale have no Java nor memory to choose. */
+const native = computed(() => bedrock.value || props.server.kind === 'Soulshale');
 
 const pick = ({ ramMb, preset, cpuCores, reserveRam, autoStart, restartOnCrash, sleepAfter }: Startup): Startup => ({
   ramMb,
@@ -67,7 +69,7 @@ function undo() {
   <Waiting v-if="!form" :failed="failed" @retry="load" />
   <div v-else class="stack">
     <p v-if="server.running" class="card">{{ s('startup.nextStart') }}</p>
-    <template v-if="!bedrock">
+    <template v-if="!native">
       <section class="card stack">
         <div>
           <label for="ram" class="label">{{ s('create.ram') }}</label>

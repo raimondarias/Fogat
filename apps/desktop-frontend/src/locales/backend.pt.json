@@ -393,5 +393,13 @@
   "Use only letters without accents, numbers and symbols in the name.": "Use apenas letras sem acentos, números e símbolos no nome.",
   "This server is already installed.": "Este servidor já está instalado.",
   "That way of closing is not valid.": "Essa forma de fechar não é válida.",
-  "The server could not be forced to stop.": "Não foi possível forçar a parada do servidor."
+  "The server could not be forced to stop.": "Não foi possível forçar a parada do servidor.",
+  "Soulshale does not work on the processor of this PC.": "O Soulshale não funciona no processador deste PC.",
+  "Could not find Soulshale on GitHub: {}": "Não foi possível encontrar o Soulshale no GitHub: {}",
+  "Looking for Soulshale…": "Procurando o Soulshale…",
+  "Downloading Soulshale {}…": "Baixando o Soulshale {}…",
+  "Soulshale is not available for Minecraft {}.": "O Soulshale não está disponível para o Minecraft {}.",
+  "Fogat cannot install plugins on Soulshale servers yet.": "O Fogat ainda não pode instalar plugins em servidores Soulshale.",
+  "The server's program is missing; install it again.": "O programa do servidor está faltando; instale-o novamente.",
+  "Soulshale servers cannot be moved to XeroHost yet: change the software first.": "Os servidores Soulshale ainda não podem ser movidos para o XeroHost: mude antes o software."
 }

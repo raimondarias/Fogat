@@ -36,6 +36,10 @@ export const usesPlugins = (kind: string) => kind === 'Paper' || kind === 'Purpu
 
 /** Mojang's own server for Bedrock. */
 export const isBedrock = (kind?: string) => kind === 'Bedrock';
+/** A server written in Rust by its own project, still a beta. */
+export const isSoulshale = (kind?: string) => kind === 'Soulshale';
+/** One program, no Java: no memory nor JVM options to choose. */
+export const isNative = (kind?: string) => isBedrock(kind) || isSoulshale(kind);
 
 export function tabOf(value: unknown): ServerTab {
   return SERVER_TABS.find((name) => name === value) ?? 'console';

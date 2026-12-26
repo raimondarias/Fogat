@@ -4,12 +4,13 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import { serverUsage, type ServerUsage, type UsageSample } from '../api';
 import { useServer } from '../composables/servers';
+import { isNative } from '../composables/serverTabs';
 import { formatSize, formatUptime, locale, t, tn } from '../i18n';
 import Sparkline from './Sparkline.vue';
 
 /** How the running server is doing, at a glance. */
 const props = defineProps<{ serverId: number }>();
-const { state } = useServer(() => props.serverId);
+const { record, state } = useServer(() => props.serverId);
 
 const usage = ref<ServerUsage | null>(null);
 const now = ref(Date.now() / 1000);
@@ -62,7 +63,7 @@ const charts = computed(() => {
       id: 'memory',
       icon: MemoryStickIcon,
       label: t('usage.memory'),
-      hint: t('usage.memoryHint'),
+      hint: isNative(record.value?.kind) ? undefined : t('usage.memoryHint'),
       read: (sample: UsageSample) => sample.memoryMb,
       format: size,
       detail: usage.value?.memoryLimitMb ? t('usage.of', { total: size(usage.value.memoryLimitMb) }) : '',

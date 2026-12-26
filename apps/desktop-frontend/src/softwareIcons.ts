@@ -5,6 +5,7 @@ import neoforgeIcon from './assets/software/neoforge.png';
 import paperIcon from './assets/software/paper.png';
 import purpurIcon from './assets/software/purpur.png';
 import quiltIcon from './assets/software/quilt.png';
+import soulshaleIcon from './assets/software/soulshale.svg?url';
 import vanillaIcon from './assets/software/vanilla.png';
 
 const icons: Record<string, string> = {
@@ -16,6 +17,7 @@ const icons: Record<string, string> = {
   Forge: forgeIcon,
   NeoForge: neoforgeIcon,
   Quilt: quiltIcon,
+  Soulshale: soulshaleIcon,
 };
 
 /** Local software icon (from mcjars.app type icons) shown beside its name. */

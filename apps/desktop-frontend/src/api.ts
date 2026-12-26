@@ -228,6 +228,7 @@ export type PlayerList = 'whitelist' | 'ops' | 'bannedPlayers' | 'bannedIps';
 /** Server types offered by the create form (proper names, not translated). */
 export const SERVER_KINDS = [
   'Vanilla',
+  'Soulshale',
   'Bedrock',
   'Paper',
   'Purpur',
@@ -333,7 +334,7 @@ export function openLogsFolder(): Promise<void> {
   return invoke('open_logs_dir');
 }
 
-export function openLink(link: 'eula' | 'privacy' | 'playit' | 'xerohost' | 'xerohostPanel' | 'xerohostKey'): Promise<void> {
+export function openLink(link: 'eula' | 'privacy' | 'playit' | 'xerohost' | 'xerohostPanel' | 'xerohostKey' | 'horizon'): Promise<void> {
   return invoke('open_link', { link });
 }
 

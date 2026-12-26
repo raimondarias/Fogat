@@ -17,6 +17,7 @@ use fogat_core::properties;
 use fogat_core::schedules::{Action, Moment, Plan, Schedule};
 use fogat_core::sleep::Sleepers;
 use fogat_core::software;
+use fogat_core::soulshale;
 use fogat_core::startup::{self, Startup};
 use fogat_core::system;
 use fogat_core::trash as bin;
@@ -282,6 +283,9 @@ fn prune_every_server(state: &AppState, limits: backups::Limits) {
 fn versions_of(kind: &str) -> Result<Vec<String>, fogat_core::CoreError> {
     if kind == bds::KIND {
         return Ok(vec![bds::latest()?.0]);
+    }
+    if kind == soulshale::KIND {
+        return soulshale::versions();
     }
     mcjars::list_versions(kind)
 }
@@ -619,6 +623,22 @@ async fn install_files(
         .map_err(report)?
         .map_err(|err: fogat_core::CoreError| report(err));
     }
+    if kind == soulshale::KIND {
+        let (dir, version) = (dir.to_path_buf(), version.to_string());
+        let mut progress = progress_for(app.clone(), server_id);
+        return tauri::async_runtime::spawn_blocking(move || {
+            let program = soulshale::install(&dir, &version, &mut progress)?;
+            progress("Installation finished.".to_string());
+            Ok(Installed {
+                program,
+                java: None,
+                version,
+            })
+        })
+        .await
+        .map_err(report)?
+        .map_err(|err: fogat_core::CoreError| report(err));
+    }
     let installed_version = version.to_string();
     let managed_base = state.app_data.join("jdks");
     let version_for_java = version.to_string();
@@ -639,6 +659,7 @@ async fn install_files(
             let java_bin = java::ensure_java(major, &base, configured.as_deref(), &mut progress)
                 .map_err(report)?;
             downloads::execute_steps(&build.installation, &dir, &mut progress).map_err(report)?;
+            soulshale::leave(&dir);
             let jar = importer::detect_jar(&dir)
                 .ok_or_else(|| "Installation finished without finding server.jar.".to_string())?;
             if properties::eula_accepted(&dir).is_none() {
@@ -979,6 +1000,18 @@ fn resolve_start(state: &AppState, record: &ServerRecord) -> Result<Launch, Stri
             return Err(problem.to_string());
         }
         let program = dir.join(bds::program(&dir).unwrap_or("bedrock_server"));
+        return Ok(Launch {
+            dir,
+            jar: program.clone(),
+            java: program,
+            arguments: Vec::new(),
+        });
+    }
+    if record.kind == soulshale::KIND {
+        let program = dir.join(
+            soulshale::program(&dir)
+                .ok_or_else(|| "The server's program is missing; install it again.".to_string())?,
+        );
         return Ok(Launch {
             dir,
             jar: program.clone(),
@@ -1347,6 +1380,7 @@ fn open_link(link: String) -> Result<(), String> {
         "eula" => "https://aka.ms/MinecraftEULA",
         "privacy" => "https://go.microsoft.com/fwlink/?LinkId=521839",
         "playit" => "https://playit.gg/account",
+        "horizon" => "https://playhorizon.dev/download",
         "xerohost" => "https://www.xerohost.net",
         "xerohostPanel" => fogat_core::hosting::PANEL,
         "xerohostKey" => "https://panel.xerohost.net/account/api",
@@ -1526,7 +1560,7 @@ async fn import_server(
     .await
     .map_err(report)??;
     let jar_name = importer::detect_jar(&dest);
-    let java_major = if input.kind == bds::KIND {
+    let java_major = if matches!(input.kind.as_str(), bds::KIND | soulshale::KIND) {
         None
     } else {
         tauri::async_runtime::spawn_blocking(move || mcjars::required_java(&version_for_java).ok())

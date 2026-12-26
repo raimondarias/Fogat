@@ -10,7 +10,7 @@ import RamSelect from '../components/RamSelect.vue';
 import { loadMemory } from '../composables/memory';
 import Select from '../components/Select.vue';
 import { refreshServers, run } from '../composables/servers';
-import { isBedrock } from '../composables/serverTabs';
+import { isNative } from '../composables/serverTabs';
 import { t } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
@@ -107,7 +107,7 @@ onMounted(async () => {
         <Input id="import-version" v-model="version" wrapper-class="w-full" placeholder="1.21.4" />
       </div>
     </div>
-    <div v-if="!isBedrock(kind)">
+    <div v-if="!isNative(kind)">
       <label for="import-ram" class="field-label">{{ t('create.ram') }}</label>
       <RamSelect id="import-ram" v-model="ramMb" />
     </div>

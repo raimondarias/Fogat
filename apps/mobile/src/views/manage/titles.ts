@@ -13,5 +13,5 @@ export const pagesOf = (server: Server): Page[] =>
   PAGES.filter((page) => {
     if (page === 'files') return link.features >= 3;
     if (page !== 'content' && page !== 'worlds') return true;
-    return link.features >= 2 && (page === 'worlds' || (server.kind !== 'Vanilla' && server.kind !== 'Bedrock'));
+    return link.features >= 2 && (page === 'worlds' || !['Vanilla', 'Soulshale', 'Bedrock'].includes(server.kind));
   });

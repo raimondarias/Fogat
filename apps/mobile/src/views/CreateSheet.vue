@@ -29,6 +29,8 @@ watch(locale, prepare, { immediate: true });
 
 const kind = ref('');
 const bedrock = computed(() => kind.value === 'Bedrock');
+/** One program, no Java: no memory to choose. */
+const native = computed(() => bedrock.value || kind.value === 'Soulshale');
 const name = ref('');
 const version = ref('');
 const ramMb = ref(2048);
@@ -92,7 +94,7 @@ async function create() {
             <span class="scene"><Scene :of="one" /></span>
             <span class="row below">
               <span class="grow">
-                <span class="title">{{ one }}</span>
+                <span class="title">{{ one }}<span v-if="one === 'Soulshale'" class="small badge">{{ s('create.experimental') }}</span></span>
                 <span class="soft small line">{{ s(`kind.${one.toLowerCase()}`) }}</span>
                 <span v-if="one === 'Bedrock' && data.bedrockProblem" class="small line warn">{{ problem(data.bedrockProblem) }}</span>
               </span>
@@ -104,6 +106,7 @@ async function create() {
     </div>
     <form v-else ref="top" class="stack" @submit.prevent="create">
       <button type="button" class="button start" :disabled="creating" @click="back"><ArrowLeft :size="20" aria-hidden="true" />{{ s('create.changeKind') }}</button>
+      <p v-if="kind === 'Soulshale'" class="card warn">{{ s('soulshale.notice') }}</p>
       <div>
         <label for="new-name" class="label">{{ s('create.name') }}</label>
         <input id="new-name" v-model="name" class="field" type="text" maxlength="60" autocomplete="off" :placeholder="s('create.namePlaceholder')" />
@@ -120,7 +123,7 @@ async function create() {
         </select>
         <p class="soft small hint">{{ s(bedrock ? 'create.versionBedrock' : 'create.versionHint') }}</p>
       </div>
-      <div v-if="!bedrock">
+      <div v-if="!native">
         <label for="new-ram" class="label">{{ s('create.ram') }}</label>
         <select id="new-ram" v-model="ramMb" class="field">
           <option v-for="mb in sizes" :key="mb" :value="mb">{{ formatSize(mb * 1024 ** 2) }}</option>
@@ -163,6 +166,13 @@ async function create() {
 }
 .line {
   display: block;
+}
+.badge {
+  margin-left: 0.5rem;
+  border: 1px solid currentcolor;
+  border-radius: 0.375rem;
+  padding: 0 0.375rem;
+  color: var(--warn);
 }
 .warn {
   color: var(--warn);

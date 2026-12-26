@@ -8,7 +8,7 @@
 //! that changes on every start. Without the secret, nothing is said nor heard.
 
 use crate::processes::{Console, ConsoleLine, End};
-use crate::{bds, CoreError};
+use crate::{bds, soulshale, CoreError};
 use serde::{Deserialize, Serialize};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Ipv4Addr, Shutdown, SocketAddr, TcpListener, TcpStream};
@@ -482,7 +482,10 @@ const COLOURS: [&str; 3] = [
 fn command_for(order: &Order) -> Command {
     let bedrock = bds::is_bedrock(&order.dir);
     let mut command = Command::new(&order.java);
-    if !bedrock {
+    if soulshale::is_program(&order.java) {
+        // The same question, asked its way.
+        command.env("SOULSHALE_COLOR", "always");
+    } else if !bedrock {
         // First: whoever sets them in their own options has the last word.
         command.args(COLOURS);
     }

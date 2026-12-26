@@ -14,6 +14,7 @@ export type Scene =
   | 'Quilt'
   | 'Vanilla'
   | 'Bedrock'
+  | 'Soulshale'
   | 'modpack'
   | 'welcome';
 
@@ -82,7 +83,12 @@ function plane(paint: Paint, x: number, y: number) {
   paint(x + 5, y + 4, 2, 1, '#a9bfd8');
 }
 
-export function fire(paint: Paint, x: number, y: number, frame: number) {
+/** Flame from the outside in, its logs and its sparks. */
+export const SOUL_FIRE = ['#1f7a7a', '#3fd0c9', '#c8fbf4', '#4a5369', '#2d3344'] as const;
+const WOOD_FIRE = ['#ff6b1a', '#ffb020', '#fff0a8', '#6b4326', '#4a2d19'] as const;
+
+export function fire(paint: Paint, x: number, y: number, frame: number, colors: readonly [string, string, string, string, string] = WOOD_FIRE) {
+  const [outer, middle, core, log, under] = colors;
   const heights = [
     [3, 6, 9, 7, 4],
     [4, 8, 7, 9, 3],
@@ -90,16 +96,16 @@ export function fire(paint: Paint, x: number, y: number, frame: number) {
     [4, 6, 8, 8, 2],
   ][frame % 4] as number[];
   heights.forEach((h, i) => {
-    paint(x + i * 2, y - h, 2, h, '#ff6b1a');
-    if (h > 4) paint(x + i * 2, y - h + 3, 2, h - 3, '#ffb020');
-    if (h > 7) paint(x + i * 2, y - h + 6, 2, h - 6, '#fff0a8');
+    paint(x + i * 2, y - h, 2, h, outer);
+    if (h > 4) paint(x + i * 2, y - h + 3, 2, h - 3, middle);
+    if (h > 7) paint(x + i * 2, y - h + 6, 2, h - 6, core);
   });
-  paint(x - 2, y, 14, 2, '#6b4326');
-  paint(x, y + 1, 10, 2, '#4a2d19');
+  paint(x - 2, y, 14, 2, log);
+  paint(x, y + 1, 10, 2, under);
   // Sparks rise and start again.
   for (let i = 0; i < 4; i++) {
     const rise = (frame * 2 + i * 6) % 22;
-    paint(x + 1 + ((i * 5 + frame) % 9), y - 10 - rise, 1, 1, i % 2 ? '#ffb020' : '#ff6b1a');
+    paint(x + 1 + ((i * 5 + frame) % 9), y - 10 - rise, 1, 1, i % 2 ? middle : outer);
   }
 }
 
@@ -140,6 +146,22 @@ const scenes: Record<Scene, (paint: Paint, frame: number) => void> = {
     paint(52, 43, 30, 5, '#ff6b1a');
     paint(54, 43, 18, 1, '#ffb020');
     for (let x = 0; x < SCENE_WIDTH; x += 10) paint(x + ((x / 10) % 3), 45, 6, 3, '#1b1f27');
+  },
+  Soulshale(paint, frame) {
+    // A valley of slate, cut in layers, with blue-green fires.
+    sky(paint, ['#0b1417', '#0f1d21', '#14282c', '#1a3437', '#214143']);
+    stars(paint, 18, '#7fc9c2', 29);
+    for (const [x, y, w] of [[0, 14, 34], [34, 24, 14], [108, 22, 16], [124, 10, 36]] as const) {
+      paint(x, y, w, SCENE_HEIGHT - y, '#2b3242');
+      for (let row = y; row < SCENE_HEIGHT; row += 5) {
+        paint(x, row, w, 1, '#4a5369');
+        for (let at = x + (row % 7); at < x + w - 2; at += 11) paint(at, row + 1, 1, 4, '#1d222e');
+      }
+    }
+    hills(paint, 40, 2, 2.6, '#56607a', '#353d50');
+    for (let x = 6; x < SCENE_WIDTH; x += 17) paint(x, 44 + (x % 3), 7, 1, '#232938');
+    fire(paint, 58, 40, frame, SOUL_FIRE);
+    fire(paint, 92, 43, frame + 2, SOUL_FIRE);
   },
   Paper(paint) {
     sky(paint, ['#2f6db5', '#4384ca', '#5e9cdb', '#80b5e8', '#a9d0f3']);

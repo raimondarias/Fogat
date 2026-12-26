@@ -22,6 +22,7 @@ import Toggle from '../../components/Toggle.vue';
 import TabBar from '../../components/TabBar.vue';
 import { confirm } from '../../composables/feedback';
 import { installModpack, refreshStates, run, useServer } from '../../composables/servers';
+import { isSoulshale } from '../../composables/serverTabs';
 import { projectIcons } from '../../composables/projectIcons';
 import { runTask } from '../../composables/tasks';
 import { formatSize, t, tn } from '../../i18n';
@@ -41,6 +42,7 @@ const loading = ref(true);
 const working = ref<string | null>(null);
 
 const vanilla = computed(() => record.value?.kind === 'Vanilla');
+const soulshale = computed(() => isSoulshale(record.value?.kind));
 const plugins = computed(() => record.value?.kind === 'Paper' || record.value?.kind === 'Purpur');
 const locked = computed(
   () => Boolean(state.value?.running || state.value?.busy) || working.value !== null,
@@ -178,9 +180,9 @@ onMounted(loadInstalled);
 </script>
 
 <template>
-  <div v-if="vanilla" class="max-w-xl">
-    <h2 class="panel-title">{{ t('content.vanillaTitle') }}</h2>
-    <p class="m-0 mt-1 leading-relaxed text-secondary">{{ t('content.vanillaText') }}</p>
+  <div v-if="vanilla || soulshale" class="max-w-xl">
+    <h2 class="panel-title">{{ t(soulshale ? 'content.soulshaleTitle' : 'content.vanillaTitle') }}</h2>
+    <p class="m-0 mt-1 leading-relaxed text-secondary">{{ t(soulshale ? 'content.soulshaleText' : 'content.vanillaText') }}</p>
   </div>
 
   <template v-else>

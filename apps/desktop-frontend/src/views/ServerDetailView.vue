@@ -16,7 +16,7 @@ import EulaCheckbox from '../components/EulaCheckbox.vue';
 import Notice from '../components/Notice.vue';
 import TabBar from '../components/TabBar.vue';
 import StatusBadge from '../components/StatusBadge.vue';
-import { CONFIG_TABS, isBedrock, isConfigTab, menuLook, tabLook, tabOf, type ServerTab } from '../composables/serverTabs';
+import { CONFIG_TABS, isBedrock, isConfigTab, isNative, isSoulshale, menuLook, tabLook, tabOf, type ServerTab } from '../composables/serverTabs';
 import { confirm } from '../composables/feedback';
 import {
   forceStop,
@@ -54,6 +54,7 @@ const id = computed(() => Number(route.params.id));
 const { record, state, status } = useServer(() => id.value);
 const acceptsEula = ref(false);
 const bedrock = computed(() => isBedrock(record.value?.kind));
+const native = computed(() => isNative(record.value?.kind));
 /** Bedrock's licence has to be accepted before downloading it. */
 const needsLicence = computed(() => bedrock.value && state.value?.eula !== true);
 const slowStop = computed(() => Boolean(state.value?.running && slowStops.value[id.value]));
@@ -136,7 +137,7 @@ async function onInstall() {
         <p class="m-0 mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-secondary">
           <StatusBadge :status="status" class="text-primary" aria-live="polite" />
           <span>{{ record.kind }} {{ record.version }}</span>
-          <span v-if="!bedrock">{{ formatRam(record.ramMb) }}</span>
+          <span v-if="!native">{{ formatRam(record.ramMb) }}</span>
         </p>
       </div>
       <div class="flex flex-wrap gap-2">
@@ -181,7 +182,7 @@ async function onInstall() {
     <section v-if="!state.installed" class="panel mt-8 max-w-xl">
       <h2 class="panel-title">{{ t('install.title') }}</h2>
       <p class="m-0 mt-1 leading-relaxed text-secondary">
-        {{ t(bedrock ? 'install.textBedrock' : 'install.text', { kind: record.kind, version: record.version }) }}
+        {{ t(bedrock ? 'install.textBedrock' : isSoulshale(record.kind) ? 'install.textSoulshale' : 'install.text', { kind: record.kind, version: record.version }) }}
       </p>
       <template v-if="needsLicence">
         <EulaCheckbox v-model="acceptsEula" bedrock class="mt-4" />

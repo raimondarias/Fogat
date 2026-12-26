@@ -17,7 +17,7 @@ import {
   run,
   useServer,
 } from '../../composables/servers';
-import { isBedrock } from '../../composables/serverTabs';
+import { isBedrock, isNative, isSoulshale } from '../../composables/serverTabs';
 import { t } from '../../i18n';
 import { softwareIcon } from '../../softwareIcons';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
@@ -164,9 +164,9 @@ watch(() => `${record.value?.kind} ${record.value?.version}`, () => void loadVer
   <section class="panel mt-4 flex flex-wrap items-center gap-4">
     <div class="min-w-64 flex-1">
       <h2 class="panel-title">{{ t('hosting.title') }}</h2>
-      <p class="m-0 mt-1 text-secondary">{{ t(isBedrock(record?.kind) ? 'hosting.bedrock' : 'hosting.text') }}</p>
+      <p class="m-0 mt-1 text-secondary">{{ t(isBedrock(record?.kind) ? 'hosting.bedrock' : isSoulshale(record?.kind) ? 'hosting.soulshale' : 'hosting.text') }}</p>
     </div>
-    <Button :disabled="isBedrock(record?.kind) || !state?.installed || (state?.busy && !moving)" @click="openHosting">
+    <Button :disabled="isNative(record?.kind) || !state?.installed || (state?.busy && !moving)" @click="openHosting">
       {{ t(moving ? 'hosting.see' : 'hosting.open') }}
     </Button>
   </section>

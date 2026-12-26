@@ -1540,5 +1540,14 @@
   "phones.deed.createServerEula": "Crear servidor y aceptar el EULA de Minecraft",
   "phones.deed.installServer": "Instalar servidor",
   "phones.deed.installServerEula": "Instalar servidor y aceptar el EULA de Minecraft",
-  "phones.deed.acceptEula": "Aceptar el EULA de Minecraft"
+  "phones.deed.acceptEula": "Aceptar el EULA de Minecraft",
+  "create.experimental": "Experimental",
+  "kind.soulshale": "Un servidor nuevo escrito en Rust. No necesita Java.",
+  "soulshale.notice": "Soulshale es una versión beta de otro proyecto. Todavía no admite plugins ni mods en Fogat. Conserva copias de tus mundos.",
+  "content.soulshaleTitle": "Soulshale todavía no usa plugins ni mods en Fogat",
+  "content.soulshaleText": "Para añadirlos, cambia el software a Paper para plugins, o a Fabric o NeoForge para mods.",
+  "hosting.soulshale": "Todavía no está disponible para servidores Soulshale. Cambia antes el software.",
+  "install.textSoulshale": "Fogat descargará el servidor {kind} {version}.",
+  "friends.horizon": "Entra con Minecraft o con Horizon, un cliente también escrito en Rust.",
+  "friends.horizonLink": "Descargar Horizon"
 }

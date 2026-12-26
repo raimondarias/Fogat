@@ -10,7 +10,7 @@ import PublicAddress from '../../components/PublicAddress.vue';
 import Notice from '../../components/Notice.vue';
 import { confirm } from '../../composables/feedback';
 import { refreshStates, run, useServer } from '../../composables/servers';
-import { isBedrock } from '../../composables/serverTabs';
+import { isBedrock, isSoulshale } from '../../composables/serverTabs';
 import { t } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
@@ -166,6 +166,10 @@ onUnmounted(() => {
       <h3 class="m-0 mb-2 mt-5 text-sm font-semibold text-contrast">{{ t('friends.samePc') }}</h3>
       <CopyField :value="withPort('localhost')" />
     </template>
+    <p v-if="isSoulshale(record?.kind)" class="m-0 mt-5 text-sm leading-relaxed text-secondary">
+      {{ t('friends.horizon') }}
+      <button type="button" class="link-button" @click="run(() => api.openLink('horizon'))">{{ t('friends.horizonLink') }}</button>
+    </p>
   </section>
 
   <details v-if="!bedrock" class="panel mt-4" :open="state?.tunnelEnabled">
