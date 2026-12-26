@@ -407,5 +407,14 @@
   "This plugin only works on Soulshale servers.": "Este plugin solo funciona en servidores Soulshale.",
   "Could not read {}: {}": "No se pudo leer {}: {}",
   "The server's program is missing; install it again.": "Falta el programa del servidor; vuelve a instalarlo.",
-  "Soulshale servers cannot be moved to XeroHost yet: change the software first.": "Los servidores Soulshale todavía no se pueden mover a XeroHost: cambia antes el software."
+  "Soulshale servers cannot be moved to XeroHost yet: change the software first.": "Los servidores Soulshale todavía no se pueden mover a XeroHost: cambia antes el software.",
+  "That is not the address of a Discord webhook.": "Esa no es la dirección de un webhook de Discord.",
+  "The Discord webhook no longer exists. Create a new one and paste its address.": "El webhook de Discord ya no existe. Crea uno nuevo y pega su dirección.",
+  "Could not reach Discord: {}": "No se pudo conectar con Discord: {}",
+  "Discord did not accept the message (error {}).": "Discord no aceptó el mensaje (error {}).",
+  "Paste the address of a Discord webhook first.": "Primero pega la dirección de un webhook de Discord.",
+  "Copying the server… {}%": "Copiando el servidor… {}%",
+  "There is no free port on this PC.": "No hay ningún puerto libre en este PC.",
+  "This server already has 3 additional ports. Remove one first.": "Este servidor ya tiene 3 puertos adicionales. Quita uno antes.",
+  "There are no free ports right now. Try again later.": "Ahora mismo no quedan puertos libres. Inténtalo más tarde."
 }

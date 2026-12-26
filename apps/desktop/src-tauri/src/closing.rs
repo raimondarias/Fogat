@@ -129,6 +129,7 @@ fn stop(app: &AppHandle) -> bool {
                 std::thread::sleep(Duration::from_millis(200));
             }
         }
+        super::discord::flush(&app);
         app.exit(0);
     });
     true

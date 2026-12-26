@@ -1309,3 +1309,58 @@ export function remoteSetRole(device: number, role: PhoneRole): Promise<void> {
 export function remoteRemove(device: number): Promise<void> {
   return invoke('remote_remove', { device });
 }
+
+export interface DiscordEvents {
+  started: boolean;
+  stopped: boolean;
+  crashed: boolean;
+  joined: boolean;
+  left: boolean;
+}
+
+/** `connected` is all the interface knows of the webhook's address. */
+export interface DiscordStatus {
+  connected: boolean;
+  events: DiscordEvents;
+  error: string | null;
+}
+
+/** The messages in the language of the app, with `{server}` and `{player}`. */
+export interface DiscordTexts {
+  started: string;
+  stopped: string;
+  crashed: string;
+  restarting: string;
+  gaveUp: string;
+  joined: string;
+  left: string;
+  test: string;
+}
+
+export function discordState(serverId: number): Promise<DiscordStatus> {
+  return invoke<DiscordStatus>('discord_state', { serverId });
+}
+
+export function discordSave(serverId: number, events: DiscordEvents): Promise<void> {
+  return invoke('discord_save', { serverId, events });
+}
+
+export function discordTexts(texts: DiscordTexts): Promise<void> {
+  return invoke('discord_texts', { texts });
+}
+
+export function discordSetAddress(serverId: number, address: string): Promise<void> {
+  return invoke('discord_set_address', { serverId, address });
+}
+
+export function discordRemoveAddress(serverId: number): Promise<void> {
+  return invoke('discord_remove_address', { serverId });
+}
+
+export function discordTest(serverId: number): Promise<void> {
+  return invoke('discord_test', { serverId });
+}
+
+export function duplicateServer(serverId: number, name: string): Promise<ServerRecord> {
+  return invoke<ServerRecord>('duplicate_server', { serverId, name });
+}

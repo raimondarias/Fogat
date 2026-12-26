@@ -93,7 +93,30 @@ pub fn is_enabled(server_dir: &Path) -> bool {
         })
 }
 
-fn configured_port(server_dir: &Path) -> Option<u16> {
+/// Moves Geyser to another port, whether it is on or off.
+pub(crate) fn move_port(server_dir: &Path, port: u16) -> Result<(), CoreError> {
+    for parent in ["plugins", "config"] {
+        let Ok(entries) = std::fs::read_dir(server_dir.join(parent)) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            if !entry.file_name().to_string_lossy().starts_with("Geyser-") {
+                continue;
+            }
+            let folder = entry.path();
+            let Ok(config) = std::fs::read_to_string(folder.join("config.yml")) else {
+                continue;
+            };
+            if port_in(&config).is_some() {
+                let config = with_port(&config, port);
+                properties::write_atomically(&folder, "config.yml", &config)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn configured_port(server_dir: &Path) -> Option<u16> {
     let found = ["plugins", "config"].iter().find_map(|parent| {
         let entries = std::fs::read_dir(server_dir.join(parent)).ok()?;
         entries.flatten().find_map(|e| {

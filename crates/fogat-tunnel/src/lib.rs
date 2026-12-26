@@ -106,29 +106,58 @@ static VAULT: vault::Vault<Keyring> = vault::Vault::new(Keyring);
 
 use vault::Items as _;
 
+fn load_secret(name: &str) -> Result<Option<String>, TunnelError> {
+    if TOGETHER {
+        VAULT.load(name)
+    } else {
+        Keyring.get(name)
+    }
+}
+
+fn save_secret(name: &str, value: &str) -> Result<(), TunnelError> {
+    if TOGETHER {
+        VAULT.save(name, value)
+    } else {
+        Keyring.set(name, value)
+    }
+}
+
+fn clear_secret(name: &str) -> Result<(), TunnelError> {
+    if TOGETHER {
+        VAULT.clear(name)
+    } else {
+        Keyring.delete(name)
+    }
+}
+
 impl KeyStore for SystemKeyStore {
     fn load(&self) -> Result<Option<String>, TunnelError> {
-        if TOGETHER {
-            VAULT.load(self.0)
-        } else {
-            Keyring.get(self.0)
-        }
+        load_secret(self.0)
     }
 
     fn save(&self, key: &str) -> Result<(), TunnelError> {
-        if TOGETHER {
-            VAULT.save(self.0, key)
-        } else {
-            Keyring.set(self.0, key)
-        }
+        save_secret(self.0, key)
     }
 
     fn clear(&self) -> Result<(), TunnelError> {
-        if TOGETHER {
-            VAULT.clear(self.0)
-        } else {
-            Keyring.delete(self.0)
-        }
+        clear_secret(self.0)
+    }
+}
+
+/// Like [`SystemKeyStore`], for a name only known while running.
+pub struct NamedKeyStore(pub String);
+
+impl KeyStore for NamedKeyStore {
+    fn load(&self) -> Result<Option<String>, TunnelError> {
+        load_secret(&self.0)
+    }
+
+    fn save(&self, key: &str) -> Result<(), TunnelError> {
+        save_secret(&self.0, key)
+    }
+
+    fn clear(&self) -> Result<(), TunnelError> {
+        clear_secret(&self.0)
     }
 }
 

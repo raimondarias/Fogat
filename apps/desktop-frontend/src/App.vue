@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { listen } from '@tauri-apps/api/event';
 import { BoxImportIcon, DownloadIcon, MessageIcon, PlusIcon, ServerStackIcon, SettingsIcon, SpinnerIcon } from '@orbiont/assets';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute } from 'vue-router';
 
-import { errorMessage, forceExit, getSettings } from './api';
+import { discordTexts, errorMessage, forceExit, getSettings } from './api';
 import { applySettings, rememberedLocale } from './applySettings';
 import BuilderScene from './components/BuilderScene.vue';
 import CloseWindow from './components/CloseWindow.vue';
@@ -26,7 +26,7 @@ import { TAB_GROUPS, menuLook, menuOf, tabOf } from './composables/serverTabs';
 import { refreshServers, servers, startServerUpdates, states, statusOf } from './composables/servers';
 import { collapsed, watchWindowButtons } from './composables/shell';
 import { newVersion, watchUpdates } from './composables/updates';
-import { setLocale, t } from './i18n';
+import { locale, setLocale, t } from './i18n';
 import { finishLoading, loadingAt } from './loading';
 import { softwareIcon } from './softwareIcons';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
@@ -58,10 +58,26 @@ function onClosing(state: 'ask' | 'stopping' | 'slow' | 'open') {
   if (state !== 'ask') closing.value = state === 'open' ? null : state;
 }
 
+/** The core writes to Discord by itself, in the language of the app. */
+function sendDiscordTexts() {
+  void discordTexts({
+    started: t('discordNotices.message.started'),
+    stopped: t('discordNotices.message.stopped'),
+    crashed: t('discordNotices.message.crashed'),
+    restarting: t('discordNotices.message.restarting'),
+    gaveUp: t('discordNotices.message.gaveUp'),
+    joined: t('discordNotices.message.joined'),
+    left: t('discordNotices.message.left'),
+    test: t('discordNotices.message.test'),
+  }).catch(() => {});
+}
+watch(locale, sendDiscordTexts);
+
 async function loadSettings() {
   settingsError.value = '';
   try {
     applySettings(await getSettings());
+    sendDiscordTexts();
   } catch (error) {
     settingsError.value = t('app.settingsError', { error: errorMessage(error) });
   } finally {

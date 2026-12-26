@@ -3,9 +3,11 @@ import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import * as api from '../../api';
+import DuplicateWindow from '../../components/DuplicateWindow.vue';
 import HostingWindow from '../../components/HostingWindow.vue';
 import SaveBar from '../../components/SaveBar.vue';
 import Select from '../../components/Select.vue';
+import ServerDiscord from '../../components/ServerDiscord.vue';
 import SoftwareWindow from '../../components/SoftwareWindow.vue';
 import StopFirst from '../../components/StopFirst.vue';
 import { confirm, guardUnsaved } from '../../composables/feedback';
@@ -104,6 +106,9 @@ function openHosting() {
   hosting.value = true;
 }
 
+// Duplicate
+const duplicating = ref(false);
+
 // Delete
 async function remove() {
   const current = record.value;
@@ -171,6 +176,20 @@ watch(() => `${record.value?.kind} ${record.value?.version}`, () => void loadVer
     </Button>
   </section>
 
+  <ServerDiscord :server-id="serverId" />
+
+  <section class="panel mt-4 flex flex-wrap items-center gap-4">
+    <div class="min-w-64 flex-1">
+      <h2 class="panel-title">{{ t('duplicate.section') }}</h2>
+      <p id="duplicate-hint" class="m-0 mt-1 text-secondary">
+        {{ t(state?.running ? 'duplicate.stopFirst' : 'duplicate.hint') }}
+      </p>
+    </div>
+    <Button :disabled="locked || !state?.installed" aria-describedby="duplicate-hint" @click="duplicating = true">
+      {{ t('duplicate.button') }}
+    </Button>
+  </section>
+
   <section class="panel mt-4 flex flex-wrap items-center gap-4">
     <div class="min-w-64 flex-1">
       <h2 class="panel-title">{{ t('delete.section') }}</h2>
@@ -178,6 +197,7 @@ watch(() => `${record.value?.kind} ${record.value?.version}`, () => void loadVer
     </div>
     <Button type="outlined" color="red" :disabled="locked" @click="remove">{{ t('delete.button') }}</Button>
   </section>
+  <DuplicateWindow v-if="duplicating && record" :server="record" @close="duplicating = false" />
   <SoftwareWindow v-if="choosingSoftware && record" :server="record" @change="applySoftware" @close="choosingSoftware = false" />
   <HostingWindow v-if="hosting && record" :server="record" @close="hosting = false" />
   <SaveBar :shown="dirty" :saving="saving" :disabled="!valid" @save="saveGeneral" @reset="reset" />

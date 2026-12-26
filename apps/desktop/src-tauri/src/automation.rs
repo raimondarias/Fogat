@@ -2,6 +2,7 @@
 //! start again the ones that crash, and the scheduled tasks and backups.
 
 use super::*;
+use fogat_core::discord::Happening;
 use fogat_remote::messages::NoticeKind;
 
 /// More than this many crashes in `RECOVERY_WINDOW` seconds and it stays off:
@@ -34,6 +35,13 @@ fn tell(app: &AppHandle, server_id: i64, notice: Notice, error: Option<String>) 
         Notice::GaveUp | Notice::AutoStartFailed => NoticeKind::GaveUp,
     };
     remote::notify(app, Some(server_id), kind);
+    match notice {
+        Notice::Crashed => discord::tell(app, server_id, Happening::Crashed),
+        Notice::Restarting => discord::tell(app, server_id, Happening::Restarting),
+        Notice::GaveUp => discord::tell(app, server_id, Happening::GaveUp),
+        // It never came on, so it did not crash.
+        Notice::AutoStartFailed => {}
+    }
     let event = NoticeEvent {
         server_id,
         notice,

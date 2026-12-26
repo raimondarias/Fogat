@@ -40,6 +40,8 @@ mod automation;
 mod awake;
 mod bedrock;
 mod closing;
+mod discord;
+mod duplicate;
 mod hosting;
 mod people;
 mod public;
@@ -64,6 +66,7 @@ struct AppState {
     /// Fogat is being replaced by its new version: the servers stay on.
     leaving: AtomicBool,
     sleepers: Sleepers,
+    discord: discord::Discord,
 }
 
 /// Keeps a server reserved while one task works on its files. Released on drop.
@@ -488,6 +491,7 @@ fn delete_server(
     }
     public::forget(&state, server_id);
     bedrock::forget(&state, server_id);
+    discord::forget(&state, server_id);
     with_db(&state, |db| db.delete_server(server_id))
 }
 
@@ -2906,6 +2910,7 @@ fn main() {
                 closing: AtomicBool::new(false),
                 leaving: AtomicBool::new(false),
                 sleepers: Sleepers::new(Arc::new(move |id| sleeping::wake(&for_waking, id))),
+                discord: discord::Discord::default(),
             });
             closing::setup_menu(app.handle())?;
             if let Err(err) = closing::setup_tray(app.handle()) {
@@ -2928,6 +2933,8 @@ fn main() {
             if servers.iter().any(|s| tunnel_enabled(&state, s.id)) {
                 connect_tunnel(app.handle().clone());
             }
+            // Before anything starts a server: what is on now is not news.
+            discord::begin(app.handle());
             automation::begin(app.handle());
             awake::begin(app.handle());
             sleeping::begin(app.handle());
@@ -3006,6 +3013,13 @@ fn main() {
             remote::remote_set_role,
             remote::remote_remove,
             app_icon::set_app_icon,
+            discord::discord_state,
+            discord::discord_save,
+            discord::discord_texts,
+            discord::discord_set_address,
+            discord::discord_remove_address,
+            discord::discord_test,
+            duplicate::duplicate_server,
             closing::force_exit,
             closing::close_app,
             list_servers,

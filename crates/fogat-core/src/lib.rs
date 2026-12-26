@@ -6,6 +6,7 @@ pub mod addons;
 pub mod backups;
 pub mod bds;
 pub mod content;
+pub mod discord;
 pub mod downloads;
 pub mod files;
 pub mod gamerules;
@@ -402,6 +403,25 @@ impl Database {
             .ok_or_else(|| message_text("That server was not found."))
     }
 
+    /// Gives a copy of a server what the original has here: startup options,
+    /// content list and scheduled tasks, which stay off. No public address.
+    pub fn copy_server_setup(&self, from: i64, to: i64, now: i64) -> Result<(), CoreError> {
+        for key in ["startup", "first_kind"] {
+            if let Some(value) = self.get_meta(&format!("{key}_{from}"))? {
+                self.set_meta(&format!("{key}_{to}"), &value)?;
+            }
+        }
+        for installed in self.list_installed_mods(from)? {
+            self.add_installed_mod(to, &installed)?;
+        }
+        for schedule in self.schedules(Some(from))? {
+            let mut plan = schedule.plan;
+            plan.enabled = false;
+            self.save_schedule(to, None, &plan, now)?;
+        }
+        Ok(())
+    }
+
     /// Forgets a server and its content list. Does not touch its files.
     pub fn delete_server(&self, id: i64) -> Result<(), CoreError> {
         let tx = self.connection.unchecked_transaction()?;
@@ -416,6 +436,7 @@ impl Database {
             "tunnel",
             "public",
             "first_kind",
+            "discord",
         ] {
             tx.execute(
                 "DELETE FROM settings WHERE key = ?1",
@@ -967,6 +988,35 @@ mod tests {
         assert!(db.list_servers().unwrap().is_empty());
         assert!(db.list_installed_mods(id).unwrap().is_empty());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_copy_gets_the_setup_with_tasks_off() {
+        let db = temp_database();
+        let from = db.create_server(&sample_input("A")).unwrap().id;
+        let to = db.create_server(&sample_input("B")).unwrap().id;
+        db.set_meta(&format!("startup_{from}"), "{}").unwrap();
+        db.set_meta(&format!("public_{from}"), "name").unwrap();
+        db.set_meta(&format!("tunnel_{from}"), "1").unwrap();
+        db.set_meta(&format!("discord_{from}"), "{}").unwrap();
+        let plan = schedules::Plan {
+            action: schedules::Action::Restart,
+            when: schedules::When::Every { minutes: 60 },
+            command: String::new(),
+            warning: String::new(),
+            enabled: true,
+        };
+        db.save_schedule(from, None, &plan, 1).unwrap();
+        db.copy_server_setup(from, to, 5).unwrap();
+        let copied = db.schedules(Some(to)).unwrap();
+        assert_eq!(copied.len(), 1);
+        assert!(!copied[0].plan.enabled);
+        assert!(db.schedules(Some(from)).unwrap()[0].plan.enabled);
+        let meta = |key: &str| db.get_meta(&format!("{key}_{to}")).unwrap();
+        assert!(meta("startup").is_some());
+        assert!(["public", "tunnel", "discord"]
+            .iter()
+            .all(|key| meta(key).is_none()));
     }
 
     #[test]

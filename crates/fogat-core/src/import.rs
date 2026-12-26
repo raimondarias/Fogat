@@ -1,6 +1,9 @@
-//! Import an existing server by copying its folder, without touching the original.
+//! Import an existing server, or duplicate one of Fogat's, by copying its
+//! folder without touching the original.
 
-use crate::CoreError;
+use crate::backups::BACKUPS_DIR;
+use crate::mcjars::ProgressCallback;
+use crate::{bds, geyser, own, properties, CoreError};
 use std::path::{Path, PathBuf};
 
 fn slug(name: &str) -> String {
@@ -21,10 +24,61 @@ fn slug(name: &str) -> String {
     }
 }
 
+/// What is left behind, by the path inside the server folder.
+type Skip = dyn Fn(&Path) -> bool;
+
 /// Copies `source` into `base` under a unique name derived from
 /// `base_name`. Does not modify the original. Must be called from a
 /// blocking thread (the disk copy can take a while).
 pub fn import_folder(source: &Path, base: &Path, base_name: &str) -> Result<PathBuf, CoreError> {
+    // Logs add nothing to the imported server and are usually large.
+    copy_server(
+        source,
+        base,
+        base_name,
+        &|path| path == Path::new("logs"),
+        &mut |_| {},
+    )
+}
+
+/// What belongs to the history of a server, or to what is running now.
+fn not_duplicated(path: &Path) -> bool {
+    let at_root = [
+        BACKUPS_DIR,
+        "logs",
+        "crash-reports",
+        own::EDITS,
+        own::STAGING,
+        own::TRASH,
+    ];
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    at_root
+        .iter()
+        .chain(own::OLD_FOLDERS)
+        .any(|skipped| path == Path::new(skipped))
+        || name == "session.lock"
+        || [".pid", ".part", ".tmp-fogat"]
+            .iter()
+            .any(|end| name.ends_with(end))
+}
+
+/// Like `import_folder`, for a second copy of a server of Fogat.
+pub fn duplicate_folder(
+    source: &Path,
+    base: &Path,
+    name: &str,
+    progress: ProgressCallback<'_>,
+) -> Result<PathBuf, CoreError> {
+    copy_server(source, base, name, &not_duplicated, progress)
+}
+
+fn copy_server(
+    source: &Path,
+    base: &Path,
+    base_name: &str,
+    skip: &Skip,
+    progress: ProgressCallback<'_>,
+) -> Result<PathBuf, CoreError> {
     if !source.is_dir() {
         return Err(CoreError::message(format!(
             "The server folder does not exist or is not a folder: {}",
@@ -36,12 +90,6 @@ pub fn import_folder(source: &Path, base: &Path, base_name: &str) -> Result<Path
     let canonical_source = source
         .canonicalize()
         .map_err(|err| CoreError::message(format!("Failed to read the specified folder: {err}")))?;
-    let mut destination = base.join(slug(base_name));
-    let mut suffix = 2;
-    while destination.exists() {
-        destination = base.join(format!("{}-{suffix}", slug(base_name)));
-        suffix += 1;
-    }
     let canonical_base = base
         .canonicalize()
         .map_err(|err| CoreError::message(format!("Failed to create the servers folder: {err}")))?;
@@ -50,7 +98,21 @@ pub fn import_folder(source: &Path, base: &Path, base_name: &str) -> Result<Path
             "The destination folder ends up inside the folder you want to import.".to_string(),
         ));
     }
-    if let Err(err) = copy_recursively(&canonical_source, &destination, true) {
+    let mut files = Vec::new();
+    list_files(&canonical_source, Path::new(""), skip, &mut files)?;
+    let mut destination = base.join(slug(base_name));
+    let mut suffix = 2;
+    // Creating it says whether it is ours, so only ours is ever removed.
+    while let Err(err) = std::fs::create_dir(&destination) {
+        if err.kind() != std::io::ErrorKind::AlreadyExists {
+            return Err(CoreError::message(format!(
+                "Failed to create the destination folder: {err}"
+            )));
+        }
+        destination = base.join(format!("{}-{suffix}", slug(base_name)));
+        suffix += 1;
+    }
+    if let Err(err) = copy_files(&canonical_source, &destination, &files, progress) {
         // Fogat just created this folder: do not leave half a copy behind.
         let _ = std::fs::remove_dir_all(&destination);
         return Err(err);
@@ -58,33 +120,122 @@ pub fn import_folder(source: &Path, base: &Path, base_name: &str) -> Result<Path
     Ok(destination)
 }
 
-fn copy_recursively(source: &Path, destination: &Path, is_root: bool) -> Result<(), CoreError> {
-    std::fs::create_dir_all(destination).map_err(|err| {
-        CoreError::message(format!("Failed to create the destination folder: {err}"))
-    })?;
-    let entries = std::fs::read_dir(source)
+/// Every folder and file to copy, each folder before what is inside.
+fn list_files(
+    source: &Path,
+    relative: &Path,
+    skip: &Skip,
+    found: &mut Vec<(PathBuf, bool)>,
+) -> Result<(), CoreError> {
+    let entries = std::fs::read_dir(source.join(relative))
         .map_err(|err| CoreError::message(format!("Failed to read a server folder: {err}")))?;
     for entry in entries {
         let entry = entry
             .map_err(|err| CoreError::message(format!("Failed to read a server folder: {err}")))?;
-        let path = entry.path();
-        let name = entry.file_name();
-        // Logs add nothing to the imported server and are usually large.
-        if is_root && name == "logs" {
+        let path = relative.join(entry.file_name());
+        if skip(&path) {
             continue;
         }
-        let entry_destination = destination.join(&name);
         let file_type = entry
             .file_type()
             .map_err(|err| CoreError::message(format!("Failed to read a server file: {err}")))?;
         if file_type.is_dir() {
-            copy_recursively(&path, &entry_destination, false)?;
+            found.push((path.clone(), true));
+            list_files(source, &path, skip, found)?;
         } else if file_type.is_file() {
-            std::fs::copy(&path, &entry_destination).map_err(|err| {
-                CoreError::message(format!("Failed to copy {}: {err}", path.display()))
-            })?;
+            found.push((path, false));
         }
         // Symbolic links and other special types are deliberately skipped.
+    }
+    Ok(())
+}
+
+fn copy_files(
+    source: &Path,
+    destination: &Path,
+    files: &[(PathBuf, bool)],
+    progress: ProgressCallback<'_>,
+) -> Result<(), CoreError> {
+    let mut shown = None;
+    for (done, (path, is_folder)) in files.iter().enumerate() {
+        let percent = done * 100 / files.len();
+        if shown != Some(percent) {
+            shown = Some(percent);
+            progress(format!("Copying the server… {percent}%"));
+        }
+        if *is_folder {
+            std::fs::create_dir_all(destination.join(path)).map_err(|err| {
+                CoreError::message(format!("Failed to create the destination folder: {err}"))
+            })?;
+        } else {
+            std::fs::copy(source.join(path), destination.join(path)).map_err(|err| {
+                CoreError::message(format!(
+                    "Failed to copy {}: {err}",
+                    source.join(path).display()
+                ))
+            })?;
+        }
+    }
+    Ok(())
+}
+
+/// A port that a server uses only if its settings turn it on.
+fn optional_ports() -> [(&'static str, &'static str, u16); 2] {
+    [
+        ("enable-query", "query.port", properties::DEFAULT_PORT),
+        ("enable-rcon", "rcon.port", 25575),
+    ]
+}
+
+/// Every port a server takes for something.
+pub fn own_ports(dir: &Path) -> Vec<u16> {
+    let map = properties::read_properties(dir).unwrap_or_default();
+    let number = |key: &str| map.get(key).and_then(|v| v.parse::<u16>().ok());
+    let mut ports = vec![properties::server_port(dir)];
+    ports.extend(geyser::bedrock_port(dir));
+    ports.extend(number("server-portv6"));
+    for (switch, key, default) in optional_ports() {
+        if map.get(switch).is_some_and(|v| v == "true") {
+            ports.push(number(key).unwrap_or(default));
+        }
+    }
+    ports
+}
+
+/// Moves a copy to ports that none of the `used` ones are.
+pub fn give_own_ports(dir: &Path, mut used: Vec<u16>) -> Result<(), CoreError> {
+    let mut free = |first: u16| {
+        let port = (first..=u16::MAX)
+            .find(|port| !used.contains(port))
+            .ok_or_else(|| CoreError::message("There is no free port on this PC.".into()))?;
+        used.push(port);
+        Ok::<_, CoreError>(port)
+    };
+    let mut map = properties::read_properties(dir)?;
+    let first = if bds::is_bedrock(dir) {
+        bds::DEFAULT_PORT
+    } else {
+        properties::DEFAULT_PORT
+    };
+    let port = free(first)?;
+    map.insert("server-port".into(), port.to_string());
+    if map.contains_key("server-portv6") {
+        map.insert("server-portv6".into(), free(first)?.to_string());
+    }
+    for (switch, key, default) in optional_ports() {
+        if map.get(switch).is_some_and(|v| v == "true") {
+            // Query is UDP, so it can share the number of the game, as usual.
+            let own = if key == "query.port" {
+                port
+            } else {
+                free(default)?
+            };
+            map.insert(key.into(), own.to_string());
+        }
+    }
+    properties::write_properties(dir, &map)?;
+    if geyser::configured_port(dir).is_some() {
+        geyser::move_port(dir, free(bds::DEFAULT_PORT)?)?;
     }
     Ok(())
 }
@@ -215,6 +366,111 @@ mod tests {
         assert_eq!(info.version.as_deref(), Some("1.21.4"));
         assert!(info.looks_like_server);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn write(dir: &Path, path: &str, text: &str) {
+        std::fs::create_dir_all(dir.join(path).parent().unwrap()).unwrap();
+        std::fs::write(dir.join(path), text).unwrap();
+    }
+
+    #[test]
+    fn a_duplicate_takes_the_server_and_not_its_history() {
+        let root = tempfile::tempdir().unwrap();
+        let source = root.path().join("source");
+        let kept = [
+            "world/region/r.0.0.mca",
+            "plugins/a.jar",
+            "mods/b.jar",
+            "server-icon.png",
+            "whitelist.json",
+            ".fogat/manifest.json",
+            "config/logs/keep.txt",
+        ];
+        let left = [
+            "backups/a.zip",
+            "logs/latest.log",
+            "crash-reports/c.txt",
+            "world/session.lock",
+            "server.pid",
+            "config.yml.tmp-fogat",
+            "plugins/x.part",
+            ".fogat/edits/a.bak",
+            ".fogat/trash/t",
+            ".fogat/staging/s",
+        ];
+        for path in kept.iter().chain(&left) {
+            write(&source, path, path);
+        }
+        #[cfg(unix)]
+        {
+            write(root.path(), "outside/secret", "x");
+            std::os::unix::fs::symlink(root.path().join("outside"), source.join("linked")).unwrap();
+            std::os::unix::fs::symlink(root.path().join("outside/secret"), source.join("file"))
+                .unwrap();
+        }
+        let base = root.path().join("servers");
+        std::fs::create_dir_all(base.join("copy")).unwrap();
+        let mut told = Vec::new();
+        let copy = duplicate_folder(&source, &base, "Copy", &mut |text| told.push(text)).unwrap();
+        assert_eq!(copy, base.join("copy-2"));
+        assert!(!told.is_empty());
+        for path in kept {
+            assert_eq!(std::fs::read_to_string(copy.join(path)).unwrap(), path);
+        }
+        for path in left.iter().chain(&["linked", "file"]) {
+            assert!(!copy.join(path).exists(), "{path}");
+            assert!(
+                std::fs::symlink_metadata(copy.join(path)).is_err(),
+                "{path}"
+            );
+        }
+        assert!(source.join("backups/a.zip").is_file());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_copy_that_fails_leaves_nothing_of_its_own() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = tempfile::tempdir().unwrap();
+        let source = root.path().join("source");
+        write(&source, "a", "a");
+        write(&source, "z/locked", "z");
+        let locked = source.join("z/locked");
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
+        // Root reads it anyway, and then there is nothing to see.
+        if std::fs::read(&locked).is_ok() {
+            return;
+        }
+        let base = root.path().join("servers");
+        write(&base, "copy/mine", "1");
+        assert!(duplicate_folder(&source, &base, "Copy", &mut |_| {}).is_err());
+        let left: Vec<_> = std::fs::read_dir(&base).unwrap().flatten().collect();
+        assert_eq!(left.len(), 1, "{left:?}");
+        assert!(base.join("copy/mine").is_file());
+    }
+
+    #[test]
+    fn a_duplicate_gets_ports_of_its_own() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path();
+        write(
+            dir,
+            "server.properties",
+            "server-port=25565\nenable-rcon=true\nrcon.port=25575\nenable-query=true\nquery.port=25565\nmotd=Hi\n",
+        );
+        let geyser_config = "bedrock:\n  port: 19132\njava:\n  port: 25565\n";
+        write(dir, "plugins/Geyser-Spigot/config.yml", geyser_config);
+        write(dir, "plugins/Geyser-Spigot.jar", "");
+        let used = own_ports(dir);
+        assert_eq!(used, [25565, 19132, 25565, 25575]);
+        give_own_ports(dir, used.clone()).unwrap();
+        let map = properties::read_properties(dir).unwrap();
+        assert_eq!(map["server-port"], "25566");
+        assert_eq!(map["query.port"], "25566");
+        assert_eq!(map["rcon.port"], "25576");
+        assert_eq!(map["motd"], "Hi");
+        assert_eq!(geyser::bedrock_port(dir), Some(19133));
+        assert!(own_ports(dir).iter().all(|port| !used.contains(port)));
     }
 
     #[test]
