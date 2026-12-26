@@ -62,7 +62,7 @@ const looks: Record<ServerTab, { label: TextKey; icon: Component }> = {
 
 export function tabLook(tab: ServerTab, kind: string): { label: TextKey; icon: Component } {
   if (tab === 'content' && isBedrock(kind)) return { ...looks.content, label: 'tabs.addons' };
-  return tab === 'content' && usesPlugins(kind)
+  return tab === 'content' && (usesPlugins(kind) || isSoulshale(kind))
     ? { ...looks.content, label: 'tabs.plugins' }
     : looks[tab];
 }

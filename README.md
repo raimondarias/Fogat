@@ -10,7 +10,7 @@
 
 ## What it does
 
-- **Java and Bedrock servers:** Paper, Purpur, Vanilla, Fabric, Quilt, Forge, NeoForge, the official Bedrock server, and Soulshale (experimental). Java is installed for you.
+- **Java and Bedrock servers:** Paper, Purpur, Vanilla, Fabric, Quilt, Forge, NeoForge, the official Bedrock server, and Soulshale (experimental, from 0.3.0). Java is installed for you.
 - **Mods, plugins, modpacks, data packs and add-ons**, with their updates.
 - **Players:** who is on, what they carry, bans, whitelist and operators.
 - **Worlds, files, game rules and properties**, with an editor for every settings file.
