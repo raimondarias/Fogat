@@ -1,6 +1,6 @@
 [package]
 name = "fogat-desktop"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2021"
 
 # What the system shows as the name of the app (the Dock, for example).
