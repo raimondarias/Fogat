@@ -21,6 +21,7 @@ const groups: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
     kinds: [
       { name: 'Paper', text: 'kind.paper' },
       { name: 'Purpur', text: 'kind.purpur' },
+      { name: 'Soulshale', text: 'kind.soulshale' },
     ],
   },
   {
@@ -34,10 +35,7 @@ const groups: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
   },
   {
     title: 'create.groupVanilla',
-    kinds: [
-      { name: 'Vanilla', text: 'kind.vanilla' },
-      { name: 'Soulshale', text: 'kind.soulshale' },
-    ],
+    kinds: [{ name: 'Vanilla', text: 'kind.vanilla' }],
   },
   { title: 'create.groupBedrock', kinds: [{ name: 'Bedrock', text: 'kind.bedrock' }] },
 ];
