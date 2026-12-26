@@ -36,6 +36,8 @@ pub async fn add_addons(
     require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let (dir, world) = place_of(&state, server_id)?;
+    let sources = paths.iter().map(PathBuf::from).collect();
+    metrics::require_room(&app, server_id, sources).await?;
     blocking(app, move |_| {
         let mut added = 0;
         for path in paths {

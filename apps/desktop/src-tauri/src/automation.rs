@@ -69,13 +69,17 @@ pub fn begin(app: &AppHandle) {
         if let Err(err) = state.usage.sample(&running) {
             logs::error(&err.to_string());
         }
+        metrics::collect(state, &running);
         for id in state.processes.new_crashes() {
             on_crash(app, state, id);
         }
     });
     every(app, Duration::from_secs(20), run_due_schedules);
-    every(app, Duration::from_secs(60), |_, state| {
-        run_scheduled_backups(state)
+    every(app, Duration::from_secs(60), run_scheduled_backups);
+    // Its own thread: one folder at a time, and never in anyone's way.
+    every(app, Duration::from_secs(1), metrics::measure_next);
+    every(app, Duration::from_secs(3600), |_, state| {
+        metrics::prune(state)
     });
     every(app, Duration::from_secs(30), |_, state| {
         people::lift_ended_bans(state)
@@ -89,6 +93,7 @@ pub fn begin(app: &AppHandle) {
             // Before any server starts: its files may have to move.
             tidy_own_files(&state);
             empty_old_trash(&state);
+            metrics::prune(&state);
             start_with_fogat(&app, &state);
         }
     });
@@ -262,6 +267,11 @@ fn act(app: &AppHandle, state: &AppState, schedule: &Schedule) -> Result<(), Str
         }
         Action::Backup => {
             let _guard = reserve(state, id)?;
+            if let Err(err) = metrics::require_storage(state, id, 0) {
+                metrics::backup_skipped(app, state, id);
+                return Err(err);
+            }
+            metrics::backup_fits(state, id);
             let settings = with_db(state, |db| db.get_settings())?;
             let dir = dir_of(&record_of(state, id)?, &settings);
             let manifest = with_db(state, |db| db.manifest(id))?;

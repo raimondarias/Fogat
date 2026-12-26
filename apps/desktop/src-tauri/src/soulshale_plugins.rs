@@ -49,6 +49,13 @@ pub async fn install(
     };
     let dir = server_dir(state, server_id)?;
     let installed = with_db(state, |db| db.list_installed_mods(server_id))?;
+    let project = Some(project_id.as_str());
+    if !installed
+        .iter()
+        .any(|row| row.project_id.as_deref() == project)
+    {
+        metrics::require_room(app, server_id, Vec::new()).await?;
+    }
     let mut progress = progress_for(app.clone(), server_id);
     let outcome = tauri::async_runtime::spawn_blocking(move || {
         plugins::install(&dir, &project_id, wanted, &installed, &mut progress)

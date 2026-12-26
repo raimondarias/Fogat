@@ -507,6 +507,51 @@ export function serverUsage(serverId: number): Promise<ServerUsage | null> {
   return invoke<ServerUsage | null>('server_usage', { serverId });
 }
 
+export type MetricRange = '1h' | '24h' | '7d' | '30d';
+
+export interface Measure {
+  avg: number;
+  max: number;
+}
+
+export interface MetricValues {
+  /** Minutes with data: how long the server was on. */
+  minutes: number;
+  cpu: Measure;
+  /** In MB. */
+  memory: Measure;
+  players: Measure;
+  /** In MB. */
+  storage: Measure | null;
+}
+
+export interface MetricHistory {
+  from: number;
+  to: number;
+  /** Seconds each point covers. A missing point is a gap. */
+  stretch: number;
+  points: (MetricValues & { at: number })[];
+  summary: MetricValues | null;
+}
+
+export function metricsHistory(serverId: number, range: MetricRange): Promise<MetricHistory> {
+  return invoke<MetricHistory>('metrics_history', { serverId, range });
+}
+
+export interface StorageStatus {
+  bytes: number | null;
+  limitGb: number | null;
+}
+
+/** With `refresh`, an old measure is taken again in the background. */
+export function storageStatus(serverId: number, refresh = false): Promise<StorageStatus> {
+  return invoke<StorageStatus>('storage_status', { serverId, refresh });
+}
+
+export function setStorageLimit(serverId: number, limitGb: number | null): Promise<void> {
+  return invoke<void>('set_storage_limit', { serverId, limitGb });
+}
+
 export type ScheduleAction = 'restart' | 'start' | 'stop' | 'backup' | 'command';
 
 export type ScheduleWhen =
@@ -1363,4 +1408,59 @@ export function discordTest(serverId: number): Promise<void> {
 
 export function duplicateServer(serverId: number, name: string): Promise<ServerRecord> {
   return invoke<ServerRecord>('duplicate_server', { serverId, name });
+}
+
+export type MapKind = 'blueMap' | 'dynmap';
+
+export interface NetworkPort {
+  /** Its number on the Internet, always the same. */
+  public: number;
+  /** Where it leads in this PC; nothing while nobody has said it. */
+  local: number | null;
+  tcp: boolean;
+  udp: boolean;
+  label: string;
+  voice: boolean;
+}
+
+export interface Network {
+  name: string | null;
+  map: { kind: MapKind; port: number; needsConsent: boolean } | null;
+  shared: boolean;
+  ports: NetworkPort[];
+  limit: number;
+  /** The voice chat's port, when it is installed. */
+  voice: number | null;
+}
+
+/** Without `public` it takes a new one. */
+export type NetworkPortInput = Omit<NetworkPort, 'public' | 'local'> & { public: number | null; local: number };
+
+export function networkState(serverId: number): Promise<Network> {
+  return invoke<Network>('network_state', { serverId });
+}
+
+export function networkSavePort(serverId: number, port: NetworkPortInput): Promise<void> {
+  return invoke('network_save_port', { serverId, port });
+}
+
+export function networkRemovePort(serverId: number, publicPort: number): Promise<void> {
+  return invoke('network_remove_port', { serverId, public: publicPort });
+}
+
+/** The maps that fit the server's version. */
+export function networkMaps(serverId: number): Promise<MapKind[]> {
+  return invoke<MapKind[]>('network_maps', { serverId });
+}
+
+export function networkShareMap(serverId: number, install: MapKind | null, consent: boolean): Promise<void> {
+  return invoke('network_share_map', { serverId, install, consent });
+}
+
+export function networkHideMap(serverId: number): Promise<void> {
+  return invoke('network_hide_map', { serverId });
+}
+
+export function networkOpenMap(serverId: number, shared: boolean): Promise<void> {
+  return invoke('network_open_map', { serverId, shared });
 }

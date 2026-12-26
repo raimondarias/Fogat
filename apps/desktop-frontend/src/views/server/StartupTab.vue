@@ -14,7 +14,7 @@ import { loadMemory, memory } from '../../composables/memory';
 import { copyText, refreshServers, run, useServer } from '../../composables/servers';
 import { isBedrock, isNative } from '../../composables/serverTabs';
 import { openSettings, settingsSection } from '../../composables/settingsWindow';
-import { t, tn } from '../../i18n';
+import { formatSize, t, tn } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
@@ -31,8 +31,25 @@ const form = ref<Form | null>(null);
 const saved = ref('');
 const recommended = ref<number | null>(null);
 const failed = ref('');
-const dirty = computed(() => form.value !== null && JSON.stringify(form.value) !== saved.value);
+// Storage limit, in GB; empty for none. Saved apart from the start options.
+const limit = ref('');
+const savedLimit = ref('');
+const used = ref<number | null>(null);
+const limitValid = computed(() => /^([1-9]\d{0,4}|100000)?$/.test(limit.value.trim()));
+const startupDirty = computed(() => form.value !== null && JSON.stringify(form.value) !== saved.value);
+const limitDirty = computed(() => limit.value.trim() !== savedLimit.value);
+const dirty = computed(() => startupDirty.value || limitDirty.value);
 guardUnsaved(() => dirty.value);
+
+async function loadStorage() {
+  try {
+    const status = await api.storageStatus(props.serverId);
+    used.value = status.bytes;
+    savedLimit.value = limit.value = String(status.limitGb ?? '');
+  } catch {
+    // The limit stays as it was: nothing is saved unless it is changed.
+  }
+}
 
 async function load() {
   failed.value = '';
@@ -48,6 +65,7 @@ async function load() {
 function reset() {
   editing.value = false;
   draftError.value = '';
+  limit.value = savedLimit.value;
   form.value = JSON.parse(saved.value) as Form;
 }
 
@@ -150,13 +168,24 @@ const pieces = computed(() =>
 );
 
 const saving = ref(false);
-const valid = computed(() => Boolean(form.value?.ramMb && form.value.ramMb >= 512 && !error.value && !draftError.value));
+const startupValid = computed(() => Boolean(form.value?.ramMb && form.value.ramMb >= 512 && !error.value && !draftError.value));
+const valid = computed(() => limitValid.value && (!startupDirty.value || startupValid.value));
 async function save() {
   // Saved with the keyboard right after writing.
   if (editing.value && !(await readDraft())) return;
   if (!form.value?.ramMb || !valid.value) return;
   saving.value = true;
   editing.value = false;
+  if (limitDirty.value) {
+    const text = limit.value.trim();
+    if (await run(() => api.setStorageLimit(props.serverId, text ? Number(text) : null), t('settings.saved'))) {
+      savedLimit.value = text;
+    }
+  }
+  if (!startupDirty.value) {
+    saving.value = false;
+    return;
+  }
   // Players read them in the language of whoever turned it on.
   if (form.value.sleepAfter) form.value.sleepTexts = sleepTexts();
   const { ramMb, ...startup } = form.value;
@@ -242,6 +271,7 @@ onMounted(() => {
   void load();
   void loadJavas();
   void loadMemory();
+  void loadStorage();
 });
 </script>
 
@@ -334,6 +364,18 @@ onMounted(() => {
       </div>
     </fieldset>
     </template>
+
+    <section class="panel">
+      <h3 class="panel-title">{{ t('metrics.storage') }}</h3>
+      <div class="mt-4 max-w-sm">
+        <label for="start-storage" class="field-label">{{ t('storage.limit') }}</label>
+        <Input id="start-storage" v-model="limit" wrapper-class="w-full" inputmode="numeric" autocomplete="off" :placeholder="t('metrics.noLimit')" :error="!limitValid" aria-describedby="start-storage-help" />
+        <p v-if="!limitValid" class="field-error" role="alert">{{ t('storage.invalid') }}</p>
+      </div>
+      <p id="start-storage-help" class="field-hint">
+        <template v-if="used !== null">{{ t('storage.used', { size: formatSize(used) }) }} </template>{{ t('storage.hint') }}
+      </p>
+    </section>
 
     <section class="panel">
       <h3 class="panel-title">{{ t('startup.auto') }}</h3>

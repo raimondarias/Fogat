@@ -61,6 +61,10 @@ pub async fn bedrock_enable(
     }
     let mut progress = progress_for(app.clone(), server_id);
     blocking(app, move |state| {
+        // Updating what is there needs no room.
+        if !geyser::is_enabled(&dir) {
+            metrics::require_storage(state, server_id, 0)?;
+        }
         let servers = with_db(state, |db| db.list_servers())?;
         let mut taken = Vec::new();
         for server in &servers {

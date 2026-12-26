@@ -18,9 +18,11 @@ pub mod java;
 pub mod keeper;
 pub mod logs;
 pub mod mcjars;
+pub mod metrics;
 pub mod moderation;
 pub mod modrinth;
 mod nbt;
+pub mod network;
 pub mod own;
 mod picture;
 pub mod playerdata;
@@ -37,6 +39,7 @@ pub mod software;
 pub mod soulshale;
 pub mod soulshale_plugins;
 pub mod startup;
+pub mod storage;
 pub mod system;
 pub mod trash;
 pub mod usage;
@@ -297,6 +300,7 @@ impl Database {
             );",
         )?;
         connection.execute_batch(remote::TABLES)?;
+        connection.execute_batch(metrics::TABLES)?;
         migrate_columns(&connection)?;
         Ok(Self {
             connection,
@@ -406,7 +410,7 @@ impl Database {
     /// Gives a copy of a server what the original has here: startup options,
     /// content list and scheduled tasks, which stay off. No public address.
     pub fn copy_server_setup(&self, from: i64, to: i64, now: i64) -> Result<(), CoreError> {
-        for key in ["startup", "first_kind"] {
+        for key in ["startup", "first_kind", "storage_limit"] {
             if let Some(value) = self.get_meta(&format!("{key}_{from}"))? {
                 self.set_meta(&format!("{key}_{to}"), &value)?;
             }
@@ -430,6 +434,7 @@ impl Database {
             params![id],
         )?;
         tx.execute("DELETE FROM schedules WHERE server_id = ?1", params![id])?;
+        tx.execute("DELETE FROM metrics WHERE server_id = ?1", params![id])?;
         for key in [
             "last_scheduled",
             "startup",
@@ -437,6 +442,10 @@ impl Database {
             "public",
             "first_kind",
             "discord",
+            "network",
+            "storage_limit",
+            "storage_size",
+            "storage_warned",
         ] {
             tx.execute(
                 "DELETE FROM settings WHERE key = ?1",
@@ -999,6 +1008,7 @@ mod tests {
         db.set_meta(&format!("public_{from}"), "name").unwrap();
         db.set_meta(&format!("tunnel_{from}"), "1").unwrap();
         db.set_meta(&format!("discord_{from}"), "{}").unwrap();
+        db.set_storage_limit(from, Some(7)).unwrap();
         let plan = schedules::Plan {
             action: schedules::Action::Restart,
             when: schedules::When::Every { minutes: 60 },
@@ -1014,6 +1024,7 @@ mod tests {
         assert!(db.schedules(Some(from)).unwrap()[0].plan.enabled);
         let meta = |key: &str| db.get_meta(&format!("{key}_{to}")).unwrap();
         assert!(meta("startup").is_some());
+        assert_eq!(db.storage_limit(to).unwrap(), Some(7));
         assert!(["public", "tunnel", "discord"]
             .iter()
             .all(|key| meta(key).is_none()));

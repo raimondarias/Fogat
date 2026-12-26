@@ -9,7 +9,7 @@ import {
 import { computed, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 
-import { acceptEula, openServerFolder } from '../api';
+import { acceptEula, openServerFolder, storageStatus } from '../api';
 import InstallScreen from '../components/InstallScreen.vue';
 import PixelBanner from '../components/PixelBanner.vue';
 import EulaCheckbox from '../components/EulaCheckbox.vue';
@@ -41,7 +41,9 @@ import FriendsTab from './server/FriendsTab.vue';
 import WorldsTab from './server/WorldsTab.vue';
 import FilesTab from './server/FilesTab.vue';
 import GamerulesTab from './server/GamerulesTab.vue';
+import MetricsTab from './server/MetricsTab.vue';
 import PropertiesTab from './server/PropertiesTab.vue';
+import NetworkTab from './server/NetworkTab.vue';
 import PlayersTab from './server/PlayersTab.vue';
 import SchedulesTab from './server/SchedulesTab.vue';
 import StartupTab from './server/StartupTab.vue';
@@ -65,6 +67,7 @@ const component = computed(
   () =>
     ({
       console: ConsoleTab,
+      metrics: MetricsTab,
       players: PlayersTab,
       content: bedrock.value ? AddonsTab : ContentTab,
       worlds: WorldsTab,
@@ -76,6 +79,7 @@ const component = computed(
       friends: FriendsTab,
       settings: SettingsTab,
       gamerules: GamerulesTab,
+      network: NetworkTab,
     })[tab.value],
 );
 
@@ -91,6 +95,15 @@ const openConfig = (value: ServerTab) => router.push({ query: { tab: value } });
 watch(id, () => {
   acceptsEula.value = false;
 });
+
+// The pages that show how much the folder takes ask for a recent measure.
+watch(
+  [id, tab],
+  () => {
+    if (tab.value === 'metrics' || isConfigTab(tab.value)) void storageStatus(id.value, true).catch(() => {});
+  },
+  { immediate: true },
+);
 
 async function onForceStop() {
   const { confirmed } = await confirm({

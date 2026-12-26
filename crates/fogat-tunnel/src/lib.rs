@@ -5,6 +5,8 @@
 //! The agent key lives only in the system's secure storage. It is never
 //! logged, returned to the interface or written to Fogat's database.
 
+pub use fogat_protocol::{names, ports};
+
 pub mod browser;
 mod vault;
 pub mod xero;

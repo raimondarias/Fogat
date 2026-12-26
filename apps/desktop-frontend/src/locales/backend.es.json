@@ -416,5 +416,16 @@
   "Copying the server… {}%": "Copiando el servidor… {}%",
   "There is no free port on this PC.": "No hay ningún puerto libre en este PC.",
   "This server already has 3 additional ports. Remove one first.": "Este servidor ya tiene 3 puertos adicionales. Quita uno antes.",
-  "There are no free ports right now. Try again later.": "Ahora mismo no quedan puertos libres. Inténtalo más tarde."
+  "There are no free ports right now. Try again later.": "Ahora mismo no quedan puertos libres. Inténtalo más tarde.",
+  "This server has reached its storage limit of {} GB. Free some space, or raise the limit in its configuration.": "Este servidor ha alcanzado su límite de almacenamiento de {} GB. Libera espacio o sube el límite en su configuración.",
+  "The storage limit must be between 1 and {} GB.": "El límite de almacenamiento debe estar entre 1 y {} GB.",
+  "This server has no web map installed.": "Este servidor no tiene ningún mapa web instalado.",
+  "Start the server once so that Dynmap creates its settings.": "Arranca el servidor una vez para que Dynmap cree su configuración.",
+  "This server has no voice chat installed.": "Este servidor no tiene ningún chat de voz instalado.",
+  "Choose TCP, UDP or both.": "Elige TCP, UDP o ambos.",
+  "That port cannot be opened to the Internet: it belongs to the system, a database or remote control.": "Ese puerto no se puede abrir a Internet: es del sistema, de una base de datos o de control remoto.",
+  "That is the port of the game, which is already open.": "Ese es el puerto del juego, que ya está abierto.",
+  "Give the server a public address first.": "Primero dale una dirección pública al servidor.",
+  "That port no longer belongs to this server.": "Ese puerto ya no pertenece a este servidor.",
+  "BlueMap cannot draw the map without Minecraft's textures.": "BlueMap no puede dibujar el mapa sin las texturas de Minecraft."
 }

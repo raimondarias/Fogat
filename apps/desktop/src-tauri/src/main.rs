@@ -43,6 +43,8 @@ mod closing;
 mod discord;
 mod duplicate;
 mod hosting;
+mod metrics;
+mod network;
 mod people;
 mod public;
 mod remote;
@@ -60,6 +62,7 @@ struct AppState {
     /// Addresses under xero.lol, Fogat's own network.
     public: XeroTunnel,
     usage: UsageMonitor,
+    metrics: metrics::Monitor,
     /// When each server was started again after closing by itself.
     recoveries: Mutex<HashMap<i64, Vec<i64>>>,
     closing: AtomicBool,
@@ -1125,7 +1128,14 @@ async fn launch(app: &AppHandle, state: &AppState, record: &ServerRecord) -> Res
     let settings = with_db(state, |db| db.get_settings())?;
     // Asleep, Fogat has its port.
     state.sleepers.rouse(record.id);
-    check_can_start(state, record, &dir_of(record, &settings))?;
+    let dir = dir_of(record, &settings);
+    check_can_start(state, record, &dir)?;
+    let (handle, settling) = (app.clone(), record.clone());
+    let _ = blocking(handle, move |state| {
+        network::settle(state, &settling, &dir);
+        Ok(())
+    })
+    .await;
     let start = resolve_start(state, record)?;
     let processes = state.processes.clone();
     let server_id = record.id;
@@ -1647,6 +1657,7 @@ async fn create_backup(
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
+    metrics::require_room(&app, server_id, Vec::new()).await?;
     backup_now(
         &state,
         server_id,
@@ -1818,6 +1829,28 @@ async fn install_mod(
     install_content(&app, &state, server_id, &project_id, version_id).await
 }
 
+/// An update of something installed always goes through; something new needs
+/// room. Not for the async runtime.
+fn require_room_for_new(
+    state: &AppState,
+    server_id: i64,
+    version: &modrinth::VersionInfo,
+    extension: &str,
+    installed: &[InstalledModRecord],
+) -> Result<(), String> {
+    let project = Some(version.project_id.as_str());
+    if installed
+        .iter()
+        .any(|row| row.project_id.as_deref() == project)
+    {
+        return Ok(());
+    }
+    let size = version
+        .file_ending_in(extension)
+        .map_or(0, |file| file.size);
+    metrics::require_storage(state, server_id, size)
+}
+
 /// Installs a version (the newest compatible one by default).
 async fn install_content(
     app: &AppHandle,
@@ -1854,6 +1887,11 @@ async fn install_content(
     .await
     .map_err(report)?
     .map_err(report)?;
+    let (wanted, rows, handle) = (version.clone(), installed.clone(), app.clone());
+    blocking(handle, move |state| {
+        require_room_for_new(state, server_id, &wanted, ".jar", &rows)
+    })
+    .await?;
     let mut progress = progress_for(app.clone(), server_id);
     let outcome = tauri::async_runtime::spawn_blocking(move || {
         content::install_version(
@@ -2082,8 +2120,9 @@ async fn import_mrpack(
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
-    let mut progress = progress_for(app, server_id);
     let path = PathBuf::from(mrpack_path);
+    metrics::require_room(&app, server_id, vec![path.clone()]).await?;
+    let mut progress = progress_for(app, server_id);
     let downloaded_by_fogat = path.starts_with(modpacks_dir(&state)).then(|| path.clone());
     let outcome = tauri::async_runtime::spawn_blocking(move || {
         content::import_mrpack(&dir, &record.kind, &record.version, &path, &mut progress)
@@ -2159,6 +2198,7 @@ fn set_mod_enabled(
 
 #[tauri::command]
 async fn add_local_mods(
+    app: AppHandle,
     state: State<'_, AppState>,
     server_id: i64,
     paths: Vec<String>,
@@ -2168,6 +2208,8 @@ async fn add_local_mods(
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
+    let sources = paths.iter().map(PathBuf::from).collect();
+    metrics::require_room(&app, server_id, sources).await?;
     let files = tauri::async_runtime::spawn_blocking(move || {
         let sources: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
         content::add_local(&dir, &record.kind, &sources).map_err(report)
@@ -2408,6 +2450,7 @@ fn read_clipboard() -> Result<String, String> {
 
 #[tauri::command]
 async fn upload_files(
+    app: AppHandle,
     state: State<'_, AppState>,
     server_id: i64,
     folder: String,
@@ -2416,8 +2459,9 @@ async fn upload_files(
     require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let dir = server_dir(&state, server_id)?;
+    let sources: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
+    metrics::require_room(&app, server_id, sources.clone()).await?;
     tauri::async_runtime::spawn_blocking(move || {
-        let sources: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
         files::upload(&dir, &folder, &sources).map_err(report)
     })
     .await
@@ -2446,6 +2490,7 @@ async fn install_world(
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
+    metrics::require_room(&app, server_id, vec![PathBuf::from(&path)]).await?;
     let mut progress = progress_for(app, server_id);
     tauri::async_runtime::spawn_blocking(move || {
         let source = Path::new(&path);
@@ -2567,9 +2612,11 @@ async fn install_datapack(
     let dir = dir_of(&record, &settings);
     let installed = known_datapacks(&state, server_id, &world)?;
     let dest = worlds::datapacks_dir(&dir, &world).map_err(report)?;
-    let mut progress = progress_for(app, server_id);
+    let mut progress = progress_for(app.clone(), server_id);
     let outcome = tauri::async_runtime::spawn_blocking(move || {
         let version = modrinth::version_by_id(&version_id)?;
+        require_room_for_new(&app.state(), server_id, &version, ".zip", &installed)
+            .map_err(fogat_core::CoreError::message)?;
         let game = &record.version;
         content::install_datapack(&dir, dest, &version, game, &installed, &mut progress)
     })
@@ -2594,6 +2641,7 @@ async fn install_datapack(
 
 #[tauri::command]
 async fn add_datapacks(
+    app: AppHandle,
     state: State<'_, AppState>,
     server_id: i64,
     world: String,
@@ -2614,6 +2662,7 @@ async fn add_datapacks(
             title: None,
         })
         .collect();
+    metrics::require_room(&app, server_id, sources.clone()).await?;
     let added = tauri::async_runtime::spawn_blocking(move || {
         worlds::add_datapacks(&dir, &world, &sources).map_err(report)
     })
@@ -2770,7 +2819,7 @@ async fn tunnel_disable(state: State<'_, AppState>, server_id: i64) -> Result<()
 }
 
 /// Scheduled backups, also with the server running.
-fn run_scheduled_backups(state: &AppState) {
+fn run_scheduled_backups(app: &AppHandle, state: &AppState) {
     let Ok(settings) = with_db(state, |db| db.get_settings()) else {
         return;
     };
@@ -2799,6 +2848,14 @@ fn run_scheduled_backups(state: &AppState) {
         let Ok(_guard) = reserve(state, record.id) else {
             continue;
         };
+        if metrics::require_storage(state, record.id, 0).is_err() {
+            metrics::backup_skipped(app, state, record.id);
+            // Tried again in ten minutes, without measuring every round.
+            let again = now - settings.backups_interval_hours.saturating_mul(3600) + 600;
+            let _ = with_db(state, |db| db.set_meta(&key, &again.to_string()));
+            continue;
+        }
+        metrics::backup_fits(state, record.id);
         let dir = dir_of(record, &settings);
         let result = with_db(state, |db| db.manifest(record.id)).and_then(|manifest| {
             make_backup(
@@ -2906,6 +2963,7 @@ fn main() {
                 tunnel: TunnelManager::default(),
                 public: XeroTunnel::default(),
                 usage: UsageMonitor::default(),
+                metrics: metrics::Monitor::default(),
                 recoveries: Mutex::default(),
                 closing: AtomicBool::new(false),
                 leaving: AtomicBool::new(false),
@@ -3020,6 +3078,13 @@ fn main() {
             discord::discord_remove_address,
             discord::discord_test,
             duplicate::duplicate_server,
+            network::network_state,
+            network::network_save_port,
+            network::network_remove_port,
+            network::network_maps,
+            network::network_share_map,
+            network::network_hide_map,
+            network::network_open_map,
             closing::force_exit,
             closing::close_app,
             list_servers,
@@ -3042,6 +3107,9 @@ fn main() {
             read_startup_command,
             save_startup,
             server_usage,
+            metrics::metrics_history,
+            metrics::storage_status,
+            metrics::set_storage_limit,
             list_schedules,
             save_schedule,
             delete_schedule,

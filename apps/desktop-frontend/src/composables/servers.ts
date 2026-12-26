@@ -51,6 +51,12 @@ export async function startServerUpdates(): Promise<void> {
     progress.value[payload.serverId] = payload.message;
   });
   await listen<Parameters<typeof onNotice>[0]>('server-notice', ({ payload }) => onNotice(payload));
+  await listen<Parameters<typeof onStorageNotice>[0]>('storage-notice', ({ payload }) => onStorageNotice(payload));
+}
+
+function onStorageNotice({ serverId, kind, limitGb }: { serverId: number; kind: 'near' | 'backupSkipped'; limitGb: number }) {
+  const name = servers.value.find((server) => server.id === serverId)?.name ?? '';
+  toast('error', t(kind === 'near' ? 'storage.nearNotice' : 'storage.backupSkipped', { name, limit: limitGb }));
 }
 
 type NoticeKind = 'crashed' | 'restarting' | 'gaveUp' | 'autoStartFailed';

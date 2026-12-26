@@ -1,8 +1,10 @@
 import {
   ArchiveIcon,
   CalendarIcon,
+  ChartLineIcon,
   FileCogIcon,
   FolderIcon,
+  GlobeIcon,
   HeartHandshakeIcon,
   PackageClosedIcon,
   RocketIcon,
@@ -19,12 +21,12 @@ import type { TextKey } from '../i18n';
 
 /** Sections of a server, by what they are for. The first group has no heading. */
 export const TAB_GROUPS = [
-  { id: 'nav-main', label: 'nav.group.main', title: null, tabs: ['console', 'players', 'friends'] },
+  { id: 'nav-main', label: 'nav.group.main', title: null, tabs: ['console', 'metrics', 'players', 'friends'] },
   { id: 'nav-content', label: 'nav.group.content', title: 'nav.group.content', tabs: ['files', 'content', 'worlds'] },
   { id: 'nav-care', label: 'nav.group.care', title: 'nav.group.care', tabs: ['backups', 'schedules', 'settings'] },
 ] as const;
 /** Pages behind the one "Configuration" entry of the menu, which links to the first. */
-export const CONFIG_TABS = ['settings', 'startup', 'properties', 'gamerules'] as const;
+export const CONFIG_TABS = ['settings', 'startup', 'properties', 'gamerules', 'network'] as const;
 export const SERVER_TABS = [...new Set([...TAB_GROUPS.flatMap((group) => [...group.tabs]), ...CONFIG_TABS])];
 export type ServerTab = (typeof SERVER_TABS)[number];
 
@@ -47,6 +49,7 @@ export function tabOf(value: unknown): ServerTab {
 
 const looks: Record<ServerTab, { label: TextKey; icon: Component }> = {
   console: { label: 'tabs.console', icon: TerminalSquareIcon },
+  metrics: { label: 'tabs.metrics', icon: ChartLineIcon },
   players: { label: 'tabs.players', icon: UsersIcon },
   content: { label: 'tabs.mods', icon: PackageClosedIcon },
   worlds: { label: 'tabs.worlds', icon: WorldIcon },
@@ -58,6 +61,7 @@ const looks: Record<ServerTab, { label: TextKey; icon: Component }> = {
   friends: { label: 'tabs.friends', icon: HeartHandshakeIcon },
   settings: { label: 'tabs.settings', icon: ServerIcon },
   gamerules: { label: 'tabs.gamerules', icon: ScrollTextIcon },
+  network: { label: 'tabs.network', icon: GlobeIcon },
 };
 
 export function tabLook(tab: ServerTab, kind: string): { label: TextKey; icon: Component } {

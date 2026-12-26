@@ -4,6 +4,7 @@ import ArchiveIcon from './icons/archive.svg?component';
 import ArrowLeftIcon from './icons/arrow-left.svg?component';
 import BoxImportIcon from './icons/box-import.svg?component';
 import CalendarIcon from './icons/calendar.svg?component';
+import ChartLineIcon from './icons/chart-line.svg?component';
 import ClockIcon from './icons/clock.svg?component';
 import CpuIcon from './icons/cpu.svg?component';
 import MemoryStickIcon from './icons/memory-stick.svg?component';
@@ -143,6 +144,7 @@ export {
   SaveIcon,
   SearchIcon,
   CalendarIcon,
+  ChartLineIcon,
   ClockIcon,
   CpuIcon,
   MemoryStickIcon,

@@ -210,6 +210,7 @@ fn put(
     title: String,
     installed: &[InstalledModRecord],
 ) -> Result<(), String> {
+    require_room_for_new(state, record.id, version, ".jar", installed)?;
     let outcome = content::install_version(
         dir,
         &record.kind,
