@@ -435,5 +435,13 @@
   "The server stopped while it was being measured.": "計測中にサーバーが停止しました。",
   "This server is already being measured.": "このサーバーはすでに計測中です。",
   "This server has no spark that Fogat can use.": "このサーバーにはFogatが使えるsparkがありません。",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock版は最新バージョンのみ提供しています。移行するには「バージョンを変更」を使ってください。"
+  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock版は最新バージョンのみ提供しています。移行するには「バージョンを変更」を使ってください。",
+  "The previous version of {} is no longer there.": "{}の以前のバージョンはもうありません。",
+  "The last update was left halfway. Start the server to finish it.": "前回の更新が途中で止まっています。サーバーを起動して完了させてください。",
+  "The check was cancelled.": "確認はキャンセルされました。",
+  "The server has been starting for 20 minutes and has not opened.": "サーバーは20分間起動処理中のままで、開きませんでした。",
+  "Going back to the previous versions…": "以前のバージョンに戻しています…",
+  "{} could not be updated: {}": "{}を更新できませんでした：{}",
+  "Opening the server to check the updates…": "更新を確認するためにサーバーを起動しています…",
+  "It did not open. Looking for the cause, attempt {}…": "起動しませんでした。原因を調べています（{}回目）…"
 }

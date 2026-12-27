@@ -435,5 +435,13 @@
   "The server stopped while it was being measured.": "Сервер остановился во время измерения.",
   "This server is already being measured.": "Этот сервер уже измеряется.",
   "This server has no spark that Fogat can use.": "На этом сервере нет spark, который мог бы использовать Fogat.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock предлагает только самую новую версию. Используйте «Сменить версию», чтобы перейти на неё."
+  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock предлагает только самую новую версию. Используйте «Сменить версию», чтобы перейти на неё.",
+  "The previous version of {} is no longer there.": "Предыдущей версии {} больше нет.",
+  "The last update was left halfway. Start the server to finish it.": "Последнее обновление не было завершено. Запустите сервер, чтобы завершить его.",
+  "The check was cancelled.": "Проверка отменена.",
+  "The server has been starting for 20 minutes and has not opened.": "Сервер запускается уже 20 минут и так и не открылся.",
+  "Going back to the previous versions…": "Возврат к предыдущим версиям…",
+  "{} could not be updated: {}": "Не удалось обновить {}: {}",
+  "Opening the server to check the updates…": "Запуск сервера для проверки обновлений…",
+  "It did not open. Looking for the cause, attempt {}…": "Он не запустился. Поиск причины, попытка {}…"
 }

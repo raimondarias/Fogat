@@ -435,5 +435,13 @@
   "The server stopped while it was being measured.": "Server berhenti saat sedang diukur.",
   "This server is already being measured.": "Server ini sedang diukur.",
   "This server has no spark that Fogat can use.": "Server ini tidak memiliki spark yang dapat digunakan Fogat.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock hanya menyediakan versi terbarunya. Gunakan “Ganti versi” untuk berpindah ke sana."
+  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock hanya menyediakan versi terbarunya. Gunakan “Ganti versi” untuk berpindah ke sana.",
+  "The previous version of {} is no longer there.": "Versi sebelumnya dari {} sudah tidak ada.",
+  "The last update was left halfway. Start the server to finish it.": "Pembaruan terakhir terhenti di tengah jalan. Nyalakan server untuk menyelesaikannya.",
+  "The check was cancelled.": "Pemeriksaan dibatalkan.",
+  "The server has been starting for 20 minutes and has not opened.": "Server sudah 20 menit mencoba menyala dan belum juga terbuka.",
+  "Going back to the previous versions…": "Kembali ke versi sebelumnya…",
+  "{} could not be updated: {}": "{} tidak dapat diperbarui: {}",
+  "Opening the server to check the updates…": "Menyalakan server untuk memeriksa pembaruan…",
+  "It did not open. Looking for the cause, attempt {}…": "Server tidak menyala. Mencari penyebabnya, percobaan {}…"
 }

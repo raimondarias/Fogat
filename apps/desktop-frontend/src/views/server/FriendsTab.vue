@@ -6,6 +6,7 @@ import * as api from '../../api';
 import BedrockAddress from '../../components/BedrockAddress.vue';
 import BedrockPlayers from '../../components/BedrockPlayers.vue';
 import CopyField from '../../components/CopyField.vue';
+import InviteFriends from '../../components/InviteFriends.vue';
 import PublicAddress from '../../components/PublicAddress.vue';
 import Notice from '../../components/Notice.vue';
 import { confirm } from '../../composables/feedback';
@@ -146,6 +147,8 @@ onUnmounted(() => {
   <Notice v-if="!state?.ready && !state?.asleep" class="mb-5">{{ t('friends.notRunning') }}</Notice>
 
   <PublicAddress v-model:address="publicAddress" :server-id="serverId" />
+
+  <InviteFriends :server-id="serverId" :address="publicAddress" :other="tunnel?.address ?? null" />
 
   <BedrockPlayers v-if="!bedrock" v-model:port="bedrockPort" :server-id="serverId" :address="publicAddress" :lan-ip="lanIp" />
 

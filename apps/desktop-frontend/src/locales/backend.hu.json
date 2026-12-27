@@ -435,5 +435,13 @@
   "The server stopped while it was being measured.": "A szerver leállt a mérés közben.",
   "This server is already being measured.": "Ennek a szervernek már folyik a mérése.",
   "This server has no spark that Fogat can use.": "Ennek a szerveren nincs olyan spark, amelyet a Fogat használhatna.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "A Bedrock csak a legújabb verzióját kínálja. A „Verzió módosítása” használatával válts át rá."
+  "Bedrock only offers its newest version. Use “Change version” to move to it.": "A Bedrock csak a legújabb verzióját kínálja. A „Verzió módosítása” használatával válts át rá.",
+  "The previous version of {} is no longer there.": "A(z) {} előző verziója már nincs meg.",
+  "The last update was left halfway. Start the server to finish it.": "A legutóbbi frissítés félbemaradt. Indítsd el a szervert a befejezéséhez.",
+  "The check was cancelled.": "Az ellenőrzést megszakították.",
+  "The server has been starting for 20 minutes and has not opened.": "A szerver 20 perce indul, és még nem nyílt meg.",
+  "Going back to the previous versions…": "Visszaállás az előző verziókra…",
+  "{} could not be updated: {}": "A(z) {} frissítése nem sikerült: {}",
+  "Opening the server to check the updates…": "Szerver indítása a frissítések ellenőrzéséhez…",
+  "It did not open. Looking for the cause, attempt {}…": "Nem indult el. Az ok keresése, {}. kísérlet…"
 }

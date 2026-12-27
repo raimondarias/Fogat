@@ -8,6 +8,7 @@ use crate::browser::{Door, Page};
 use crate::{fail, KeyStore, SystemKeyStore, TunnelError};
 use bytes::Bytes;
 use fogat_protocol::frames::{self, Joiner};
+use fogat_protocol::invite::Invitation;
 use fogat_protocol::keys::{self, Key};
 use fogat_protocol::messages::{self, FromEdge, MapReply, Open, Refusal, Reply, ToEdge};
 use fogat_protocol::ports::{self, Opening, Port};
@@ -220,6 +221,9 @@ pub struct XeroTunnel {
     inner: Arc<Inner>,
 }
 
+/// Says what to share of the server that has a name, if it is shared.
+type Inviter = Arc<dyn Fn(&str) -> Option<Invitation> + Send + Sync>;
+
 struct Inner {
     base: String,
     store: Arc<dyn KeyStore>,
@@ -231,6 +235,7 @@ struct Inner {
     root: Option<Vec<u8>>,
     known: Mutex<Option<Known>>,
     targets: watch::Sender<HashMap<String, Target>>,
+    inviter: Mutex<Option<Inviter>>,
     online: Mutex<HashSet<String>>,
     running: Mutex<HashSet<String>>,
     last_error: Mutex<Option<String>>,
@@ -283,6 +288,7 @@ impl XeroTunnel {
                 root,
                 known: Default::default(),
                 targets: watch::Sender::new(HashMap::new()),
+                inviter: Default::default(),
                 online: Default::default(),
                 running: Default::default(),
                 last_error: Default::default(),
@@ -290,6 +296,14 @@ impl XeroTunnel {
                 cancel: Default::default(),
             }),
         }
+    }
+
+    /// Who to ask when somebody opens an invitation.
+    pub fn invite_with(
+        &self,
+        inviter: impl Fn(&str) -> Option<Invitation> + Send + Sync + 'static,
+    ) {
+        *lock(&self.inner.inviter) = Some(Arc::new(inviter));
     }
 
     /// The PC's names and the places to choose from.
@@ -962,6 +976,25 @@ async fn visitor(
         } => {
             let port = welcome(&name, None).and_then(|t| t.map).ok_or("closed")?;
             return map_file(&inner.local, port, &path, gzip, etag, to).await;
+        }
+        Open::Invite { name } => {
+            welcome(&name, None).ok_or("closed")?;
+            let inviter = lock(&inner.inviter).clone();
+            let found = tokio::task::spawn_blocking(move || inviter.and_then(|ask| ask(&name)));
+            let reply = match found.await?.and_then(Invitation::tidy) {
+                Some(invitation) => Reply {
+                    status: 200,
+                    body: serde_json::to_string(&invitation)?,
+                },
+                None => Reply {
+                    status: 404,
+                    body: String::new(),
+                },
+            };
+            messages::write(&mut to, &reply).await?;
+            to.finish()?;
+            let _ = to.stopped().await;
+            return Ok(());
         }
         Open::BedrockStatus { name } => {
             let port = welcome(&name, None)

@@ -7,8 +7,10 @@ pub const DIR: &str = ".fogat";
 pub const EDITS: &str = ".fogat/edits";
 pub const STAGING: &str = ".fogat/staging";
 pub const TRASH: &str = ".fogat/trash";
+/// What there was before an update that is being tried.
+pub const UPDATE: &str = ".fogat/update";
 /// What a backup leaves out, and a restore carries over.
-pub(crate) const NOT_IN_BACKUPS: &[&str] = &[EDITS, STAGING, TRASH];
+pub(crate) const NOT_IN_BACKUPS: &[&str] = &[EDITS, STAGING, TRASH, UPDATE];
 
 pub(crate) const MANIFEST: &str = "manifest.json";
 /// Packs that came with a Bedrock server.

@@ -435,5 +435,13 @@
   "The server stopped while it was being measured.": "Serverul s-a oprit în timp ce era măsurat.",
   "This server is already being measured.": "Acest server este deja măsurat.",
   "This server has no spark that Fogat can use.": "Acest server nu are un spark pe care Fogat să îl poată folosi.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock oferă doar cea mai nouă versiune. Folosește „Schimbă versiunea” pentru a trece la ea."
+  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock oferă doar cea mai nouă versiune. Folosește „Schimbă versiunea” pentru a trece la ea.",
+  "The previous version of {} is no longer there.": "Versiunea anterioară pentru {} nu mai există.",
+  "The last update was left halfway. Start the server to finish it.": "Ultima actualizare a rămas neterminată. Pornește serverul pentru a o finaliza.",
+  "The check was cancelled.": "Verificarea a fost anulată.",
+  "The server has been starting for 20 minutes and has not opened.": "Serverul pornește de 20 de minute și nu s-a deschis.",
+  "Going back to the previous versions…": "Se revine la versiunile anterioare…",
+  "{} could not be updated: {}": "{} nu a putut fi actualizat: {}",
+  "Opening the server to check the updates…": "Se pornește serverul pentru a verifica actualizările…",
+  "It did not open. Looking for the cause, attempt {}…": "Nu a pornit. Se caută cauza, încercarea {}…"
 }

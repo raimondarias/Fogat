@@ -435,5 +435,13 @@
   "The server stopped while it was being measured.": "Server se zastavil během měření.",
   "This server is already being measured.": "Tento server se už měří.",
   "This server has no spark that Fogat can use.": "Tento server nemá spark, který by Fogat mohl použít.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock nabízí jen svou nejnovější verzi. Pro přechod na ni použijte „Změnit verzi“."
+  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock nabízí jen svou nejnovější verzi. Pro přechod na ni použijte „Změnit verzi“.",
+  "The previous version of {} is no longer there.": "Předchozí verze {} už tam není.",
+  "The last update was left halfway. Start the server to finish it.": "Poslední aktualizace zůstala nedokončená. Spusťte server, aby se dokončila.",
+  "The check was cancelled.": "Ověření bylo zrušeno.",
+  "The server has been starting for 20 minutes and has not opened.": "Server se spouští už 20 minut a stále nenaběhl.",
+  "Going back to the previous versions…": "Návrat k předchozím verzím…",
+  "{} could not be updated: {}": "{} se nepodařilo aktualizovat: {}",
+  "Opening the server to check the updates…": "Spouštění serveru pro ověření aktualizací…",
+  "It did not open. Looking for the cause, attempt {}…": "Nespustil se. Hledání příčiny, pokus {}…"
 }

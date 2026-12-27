@@ -435,5 +435,13 @@
   "The server stopped while it was being measured.": "측정하는 동안 서버가 중지되었습니다.",
   "This server is already being measured.": "이 서버는 이미 측정 중입니다.",
   "This server has no spark that Fogat can use.": "이 서버에는 Fogat이 사용할 수 있는 spark가 없습니다.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock은 최신 버전만 제공합니다. “버전 변경”을 사용해 그 버전으로 옮기세요."
+  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock은 최신 버전만 제공합니다. “버전 변경”을 사용해 그 버전으로 옮기세요.",
+  "The previous version of {} is no longer there.": "{}의 이전 버전이 더 이상 없습니다.",
+  "The last update was left halfway. Start the server to finish it.": "마지막 업데이트가 중간에 멈췄습니다. 서버를 시작해 마무리하세요.",
+  "The check was cancelled.": "확인이 취소되었습니다.",
+  "The server has been starting for 20 minutes and has not opened.": "서버가 20분째 시작 중이며 아직 열리지 않았습니다.",
+  "Going back to the previous versions…": "이전 버전으로 되돌리는 중…",
+  "{} could not be updated: {}": "{} 업데이트 실패: {}",
+  "Opening the server to check the updates…": "업데이트를 확인하기 위해 서버를 여는 중…",
+  "It did not open. Looking for the cause, attempt {}…": "서버가 열리지 않았습니다. 원인을 찾는 중, {}번째 시도…"
 }

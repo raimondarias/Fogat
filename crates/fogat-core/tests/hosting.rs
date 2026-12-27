@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 const KEY: &str = "ptlc_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
@@ -16,6 +16,11 @@ struct Fake {
     asked: Mutex<Vec<String>>,
     on: AtomicBool,
     fail_unpacking: AtomicBool,
+    /// Uploads that are cut before the next one arrives.
+    cuts: AtomicUsize,
+    breaks_on_start: AtomicBool,
+    /// It was asked to start and has not been looked at yet.
+    started: AtomicBool,
     disk: u64,
 }
 
@@ -28,6 +33,9 @@ fn fake(disk: u64) -> (tempfile::TempDir, Arc<Fake>) {
         asked: Mutex::default(),
         on: AtomicBool::new(true),
         fail_unpacking: AtomicBool::new(false),
+        cuts: AtomicUsize::new(0),
+        breaks_on_start: AtomicBool::new(false),
+        started: AtomicBool::new(false),
         disk,
     });
     let shared = Arc::clone(&fake);
@@ -68,6 +76,14 @@ fn serve(fake: &Fake, mut stream: TcpStream) {
     // The node knows its own signed address and must not see the key.
     let (code, answer) = if asked.starts_with("POST /node") {
         assert!(!allowed, "the key went to the node");
+        let cut = |n: usize| n.checked_sub(1);
+        if fake
+            .cuts
+            .try_update(Ordering::SeqCst, Ordering::SeqCst, cut)
+            .is_ok()
+        {
+            return;
+        }
         store(fake, &body);
         (200, Value::Null)
     } else if !allowed {
@@ -136,6 +152,8 @@ fn answer(fake: &Fake, asked: &str, body: &Value) -> (u16, Value) {
         "GET ~/resources" => {
             let state = if fake.on.load(Ordering::SeqCst) {
                 "running"
+            } else if fake.started.swap(false, Ordering::SeqCst) {
+                "starting"
             } else {
                 "offline"
             };
@@ -145,7 +163,10 @@ fn answer(fake: &Fake, asked: &str, body: &Value) -> (u16, Value) {
             )
         }
         "POST ~/power" => {
-            fake.on.store(body["signal"] == "start", Ordering::SeqCst);
+            let on = body["signal"] == "start" && !fake.breaks_on_start.load(Ordering::SeqCst);
+            fake.on.store(on, Ordering::SeqCst);
+            fake.started
+                .store(body["signal"] == "start", Ordering::SeqCst);
             done
         }
         "GET ~/minecraft-versions/builds?fork=paper&minecraftVersion=1.21.4" => (
@@ -300,6 +321,7 @@ fn the_server_moves_and_nothing_is_lost() {
     let (moved, told) = send(&fake, here.path(), false);
     let moved = moved.unwrap();
     assert_eq!(moved.server.address, "play.example.com:25570");
+    assert!(moved.open);
     let there = &fake.root;
     assert_eq!(read(there, "world/level.dat"), "my world");
     assert_eq!(read(there, "server.jar"), "new");
@@ -386,6 +408,29 @@ fn a_failure_or_a_cancel_leaves_the_hosting_as_it_was() {
     let (result, _) = send(&fake, here.path(), true);
     assert!(result.unwrap_err().starts_with("Cancelled"));
     untouched(&fake);
+}
+
+#[test]
+fn a_cut_upload_is_sent_again() {
+    let (_keep, fake) = fake(0);
+    let here = both(&fake);
+    fake.cuts.store(1, Ordering::SeqCst);
+    let (moved, _) = send(&fake, here.path(), false);
+    assert!(moved.unwrap().open);
+    assert_eq!(read(&fake.root, "world/level.dat"), "my world");
+}
+
+#[test]
+fn what_it_had_stays_if_the_new_one_does_not_open() {
+    let (_keep, fake) = fake(0);
+    let here = both(&fake);
+    fake.breaks_on_start.store(true, Ordering::SeqCst);
+    let (moved, _) = send_and(&fake, here.path(), false, Existing::Erase);
+    let moved = moved.unwrap();
+    assert!(!moved.open);
+    let kept = moved.kept.unwrap();
+    let theirs = read(&fake.root, &format!("{kept}/world/level.dat"));
+    assert_eq!(theirs, "their world");
 }
 
 #[test]

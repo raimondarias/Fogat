@@ -435,5 +435,13 @@
   "The server stopped while it was being measured.": "Servern stoppades medan den mättes.",
   "This server is already being measured.": "Den här servern mäts redan.",
   "This server has no spark that Fogat can use.": "Den här servern har ingen spark som Fogat kan använda.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock erbjuder bara sin nyaste version. Använd ”Byt version” för att byta till den."
+  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock erbjuder bara sin nyaste version. Använd ”Byt version” för att byta till den.",
+  "The previous version of {} is no longer there.": "Den tidigare versionen av {} finns inte längre kvar.",
+  "The last update was left halfway. Start the server to finish it.": "Den senaste uppdateringen blev inte klar. Starta servern för att slutföra den.",
+  "The check was cancelled.": "Kontrollen avbröts.",
+  "The server has been starting for 20 minutes and has not opened.": "Servern har försökt starta i 20 minuter och har inte öppnat.",
+  "Going back to the previous versions…": "Går tillbaka till de tidigare versionerna…",
+  "{} could not be updated: {}": "{} kunde inte uppdateras: {}",
+  "Opening the server to check the updates…": "Startar servern för att kontrollera uppdateringarna…",
+  "It did not open. Looking for the cause, attempt {}…": "Den startade inte. Söker efter orsaken, försök {}…"
 }

@@ -435,5 +435,13 @@
   "The server stopped while it was being measured.": "Ölçülürken sunucu durdu.",
   "This server is already being measured.": "Bu sunucu zaten ölçülüyor.",
   "This server has no spark that Fogat can use.": "Bu sunucuda Fogat'ın kullanabileceği bir spark yok.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock yalnızca en yeni sürümünü sunar. Ona geçmek için “Sürümü değiştir” seçeneğini kullanın."
+  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock yalnızca en yeni sürümünü sunar. Ona geçmek için “Sürümü değiştir” seçeneğini kullanın.",
+  "The previous version of {} is no longer there.": "{} için önceki sürüm artık yok.",
+  "The last update was left halfway. Start the server to finish it.": "Son güncelleme yarım kaldı. Tamamlamak için sunucuyu başlatın.",
+  "The check was cancelled.": "Denetim iptal edildi.",
+  "The server has been starting for 20 minutes and has not opened.": "Sunucu 20 dakikadır başlatılıyor ve hâlâ açılmadı.",
+  "Going back to the previous versions…": "Önceki sürümlere dönülüyor…",
+  "{} could not be updated: {}": "{} güncellenemedi: {}",
+  "Opening the server to check the updates…": "Güncellemeleri denetlemek için sunucu başlatılıyor…",
+  "It did not open. Looking for the cause, attempt {}…": "Açılmadı. Neden aranıyor, {}. deneme…"
 }

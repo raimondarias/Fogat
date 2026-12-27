@@ -435,5 +435,13 @@
   "The server stopped while it was being measured.": "测量时服务器停止了。",
   "This server is already being measured.": "此服务器正在测量中。",
   "This server has no spark that Fogat can use.": "此服务器没有 Fogat 可用的 spark。",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "基岩版只提供最新版本。请使用“更改版本”切换过去。"
+  "Bedrock only offers its newest version. Use “Change version” to move to it.": "基岩版只提供最新版本。请使用“更改版本”切换过去。",
+  "The previous version of {} is no longer there.": "{} 的旧版本已不存在。",
+  "The last update was left halfway. Start the server to finish it.": "上次更新未完成。请启动服务器以完成更新。",
+  "The check was cancelled.": "检查已取消。",
+  "The server has been starting for 20 minutes and has not opened.": "服务器启动了 20 分钟仍未开启。",
+  "Going back to the previous versions…": "正在退回之前的版本…",
+  "{} could not be updated: {}": "{} 更新失败：{}",
+  "Opening the server to check the updates…": "正在启动服务器以检查更新…",
+  "It did not open. Looking for the cause, attempt {}…": "服务器未能启动。正在查找原因，第 {} 次尝试…"
 }

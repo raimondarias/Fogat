@@ -344,6 +344,13 @@ const PROVIDERS: &[&str] = &[
     r"Failed to create mod instance\. ModID: ([\w-]+)",
     r"from mod ([\w-]+)",
 ];
+/// Who asks for something that is not there.
+const NEEDING: &[&str] = &[
+    r"HARD_DEP\w* ([\w-]+) \S+ \{depends",
+    r"Mod '[^']*' \(([\w-]+)\) \S+ requires",
+    r"Requested by: '([\w-]+)'",
+    r"Mod (\S+) requires \S+ \S+ or above",
+];
 const NEEDED: &[&str] = &[
     r"requires (?:any version|version [^\n]*?) of (?:mod )?'?([\w-]+)'?, which is missing",
     r"- Install ([\w-]+), ",
@@ -482,6 +489,40 @@ pub fn is_the_missing_one(path: &Path, missing: &Missing) -> bool {
         .any(|id| id.eq_ignore_ascii_case(&missing.id))
 }
 
+/// Plugins that could not load, in a server that opens all the same.
+const NOT_LOADED: &[&str] = &[
+    r"Could not load (?:plugin )?'?(?:plugins[\\/])?([^'\\/\n]+?\.jar)",
+    r"Error occurred while enabling (\S+)",
+    r"Error initializing plugin '?([^'\s]+)",
+];
+
+/// Files that are on and that the console of a server says did not load.
+pub fn not_loaded(dir: &Path, console: &str) -> Vec<String> {
+    files_called(dir, &all(console, NOT_LOADED))
+}
+
+/// Files that are on and that a server that did not open points to. Some may
+/// only have been passing by.
+pub fn pointed_at(dir: &Path, console: &str) -> Vec<String> {
+    let mut names = all(console, NOT_LOADED);
+    for patterns in [OTHER_VERSION, CONFLICTS, PROVIDERS, NEEDING] {
+        names.extend(all(console, patterns));
+    }
+    names.extend(suspects(dir, console));
+    files_called(dir, &names)
+}
+
+fn files_called(dir: &Path, names: &[String]) -> Vec<String> {
+    let mut files: Vec<String> = contents(dir)
+        .into_iter()
+        .filter(|one| content::is_enabled(&one.file))
+        .filter(|one| names.iter().any(|name| is_called(one, name)))
+        .map(|one| one.file)
+        .collect();
+    files.sort();
+    files
+}
+
 // ---- The report that Minecraft leaves when it breaks ----
 
 fn newest_report(dir: &Path) -> Option<PathBuf> {
@@ -569,6 +610,24 @@ mod tests {
         Some(Repair::Disable {
             files: vec![file.into()],
         })
+    }
+
+    #[test]
+    fn says_what_did_not_load_and_who_is_named() {
+        let temp = tempfile::tempdir().unwrap();
+        let dir = temp.path();
+        jar(dir, "plugins/Shop-2.jar", "plugin.yml", "name: Shop\n");
+        jar(dir, "plugins/Homes.jar", "plugin.yml", "name: Homes\n");
+        jar(dir, "mods/a.jar", "fabric.mod.json", r#"{"id":"alpha"}"#);
+        jar(dir, "mods/b.jar", "fabric.mod.json", r#"{"id":"beta"}"#);
+        let console =
+            "[Server thread/ERROR]: Error occurred while enabling Shop v2 (Is it up to date?)\n\
+            [ERROR]: Could not load 'plugins/Homes.jar' in folder 'plugins'\n<Alex> Shop";
+        assert_eq!(not_loaded(dir, console), ["Homes.jar", "Shop-2.jar"]);
+        assert!(not_loaded(dir, "Enabling Shop v2").is_empty());
+        let console = "Mod 'Beta' (beta) 2.0.0 requires any version of other, which is missing!";
+        assert_eq!(pointed_at(dir, console), ["b.jar"]);
+        assert!(pointed_at(dir, "Loading alpha").is_empty());
     }
 
     #[test]

@@ -125,7 +125,7 @@ fn tend(app: &AppHandle, state: &AppState, idle: &mut Idle) {
     }
 }
 
-fn lay_down(state: &AppState, id: i64, dir: &Path, texts: sleep::SleepTexts) {
+pub fn lay_down(state: &AppState, id: i64, dir: &Path, texts: sleep::SleepTexts) {
     if let Err(err) = state.sleepers.lay_down(id, dir, texts) {
         logs::error(&err.to_string());
     }

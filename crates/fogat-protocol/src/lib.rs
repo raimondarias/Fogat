@@ -2,6 +2,7 @@
 //! on the person's PC; the servers live in their own repository.
 
 pub mod frames;
+pub mod invite;
 pub mod keys;
 pub mod messages;
 pub mod names;

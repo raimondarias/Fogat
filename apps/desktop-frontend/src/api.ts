@@ -207,6 +207,8 @@ export interface ServerState {
   asleep: boolean;
   /** A backup, installation or similar is using the server's files. */
   busy: boolean;
+  /** Its updates are being checked, which can be cancelled. */
+  checking: boolean;
   dirPath: string;
   port: number;
   maxPlayers: number | null;
@@ -766,6 +768,45 @@ export function updateMod(serverId: number, fileName: string): Promise<void> {
   return invoke('update_mod', { serverId, fileName });
 }
 
+export interface UpdateReport {
+  updated: string[];
+  /** The server does not open with them, so they stay as they were. */
+  held: string[];
+  /** Also as they were: finding out was taking too long. */
+  unsure: string[];
+  /** It did not open before updating either; nothing was changed. */
+  brokenBefore: boolean;
+  /** Why it cannot be opened to check; nothing was changed. */
+  cannotCheck: string | null;
+}
+
+/** Updates, opens the server and takes back what does not let it open. */
+export function updateChecked(serverId: number, fileNames: string[], backup: boolean): Promise<UpdateReport> {
+  return invoke<UpdateReport>('update_checked', { serverId, fileNames, backup });
+}
+
+export function cancelUpdate(serverId: number): Promise<void> {
+  return invoke('cancel_update', { serverId });
+}
+
+export interface Invitation {
+  /** Nothing until it is shared, or without any address. */
+  link: string | null;
+  /** It always shows what the server has now, while it is on. */
+  live: boolean;
+  mods: number;
+  /** Mods that are not on Modrinth. */
+  others: string[];
+}
+
+export function getInvitation(serverId: number, address: string | null): Promise<Invitation> {
+  return invoke<Invitation>('get_invitation', { serverId, address });
+}
+
+export function shareInvitation(serverId: number, shared: boolean): Promise<void> {
+  return invoke('share_invitation', { serverId, shared });
+}
+
 export function removeMod(serverId: number, fileName: string): Promise<void> {
   return invoke('remove_mod', { serverId, fileName });
 }
@@ -1144,7 +1185,7 @@ export function hostingMove(
   serverId: number,
   target: string,
   existing: ExistingFiles,
-): Promise<{ server: HostedServer; kept: string | null }> {
+): Promise<{ server: HostedServer; kept: string | null; open: boolean }> {
   return invoke('hosting_move', { serverId, target, existing });
 }
 

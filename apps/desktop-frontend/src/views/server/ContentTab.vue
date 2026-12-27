@@ -13,7 +13,7 @@ import { open } from '@tauri-apps/plugin-dialog';
 import { computed, onMounted, ref, watch } from 'vue';
 
 import * as api from '../../api';
-import type { ContentVersion, InstalledModView, ProjectSummary, SoulshaleDownloadKind, SoulshalePlugin } from '../../api';
+import type { ContentVersion, InstalledModView, ProjectSummary, SoulshaleDownloadKind, SoulshalePlugin, UpdateReport } from '../../api';
 import ContentBrowser from '../../components/ContentBrowser.vue';
 import ModpackBrowser from '../../components/ModpackBrowser.vue';
 import Notice from '../../components/Notice.vue';
@@ -26,8 +26,8 @@ import { confirm } from '../../composables/feedback';
 import { installModpack, refreshStates, run, useServer } from '../../composables/servers';
 import { isSoulshale } from '../../composables/serverTabs';
 import { projectIcons } from '../../composables/projectIcons';
-import { runTask } from '../../composables/tasks';
-import { formatSize, t, tn } from '../../i18n';
+import { runTask, useProgress } from '../../composables/tasks';
+import { formatSize, t, tBackend, tn } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
@@ -150,14 +150,70 @@ async function remove(item: InstalledModView) {
   );
 }
 
-async function update(item: InstalledModView) {
-  if (!(await accepted([typeOf(item.fileName)]))) return;
+// Updates: checked by opening the server, unless it cannot be done
+const cancelling = ref(false);
+const { step } = useProgress(() => props.serverId);
+const updating = computed(() => Boolean(state.value?.checking));
+/** They stop the server by themselves, so it may be on. */
+const updateLocked = computed(() => Boolean(state.value?.busy) || working.value !== null);
+
+async function updateChecked(key: string, items: InstalledModView[], shown: { title: string; icon?: string | null }) {
+  const names = items.map((item) => item.fileName);
+  if (!names.length || !(await accepted(names.map(typeOf)))) return;
+  const { confirmed, option } = await confirm({
+    title: tn('content.checkTitle', names.length),
+    text: [t('content.checkText'), state.value?.running ? t('content.checkRunning') : ''].filter(Boolean).join(' '),
+    option: t('content.checkBackup'),
+    confirmLabel: t('content.checkUpdate'),
+  });
+  if (!confirmed) return;
+  cancelling.value = false;
+  let report: UpdateReport | null = null;
+  setTimeout(refreshStates, 500);
   await task(
-    item.fileName,
-    { title: nameOf(item), icon: iconOf(item), done: () => t('content.updated', { name: nameOf(item) }) },
-    () => api.updateMod(props.serverId, item.fileName),
+    key,
+    {
+      ...shown,
+      done: () => {
+        if (!report || report.brokenBefore || report.cannotCheck) return t('content.uncheckedTitle');
+        if (report.held.length || report.unsure.length) return t('content.heldTitle');
+        return report.updated.length ? tn('content.checkedAll', report.updated.length) : t('content.checkedNone');
+      },
+    },
+    async () => (report = await api.updateChecked(props.serverId, names, option)),
+  );
+  if (report) await explain(report, names, key, shown);
+}
+
+async function explain(report: UpdateReport, names: string[], key: string, shown: { title: string; icon?: string | null }) {
+  undone.value = { held: report.held, unsure: report.unsure };
+  if (!report.brokenBefore && !report.cannotCheck) return;
+  const { confirmed } = await confirm({
+    title: t('content.uncheckedTitle'),
+    text: report.cannotCheck
+      ? t('content.cannotCheck', { reason: tBackend(report.cannotCheck) })
+      : t('content.brokenBefore'),
+    confirmLabel: t('content.uncheckedUpdate'),
+  });
+  if (!confirmed) return;
+  let count = 0;
+  await task(
+    key,
+    { ...shown, done: () => tn('content.updatedAll', count) },
+    async () => (count = await api.updateAllMods(props.serverId, names)),
   );
 }
+
+/** What the last update took back, until the next one. */
+const undone = ref<{ held: string[]; unsure: string[] }>({ held: [], unsure: [] });
+
+async function cancelCheck() {
+  cancelling.value = true;
+  await run(() => api.cancelUpdate(props.serverId));
+}
+
+const update = (item: InstalledModView) =>
+  updateChecked(item.fileName, [item], { title: nameOf(item), icon: iconOf(item) });
 
 async function setEnabled(item: InstalledModView, enabled: boolean) {
   if (enabled && !(await accepted([typeOf(item.fileName)], t('content.turnOn')))) return;
@@ -218,16 +274,8 @@ const shown = computed(() => {
   );
 });
 
-async function updateAll() {
-  let count = 0;
-  const names = updatable.value.map((item) => item.fileName);
-  if (!(await accepted(names.map(typeOf)))) return;
-  await task(
-    'all',
-    { title: t('content.updateAll', { count: names.length }), done: () => tn('content.updatedAll', count) },
-    async () => (count = await api.updateAllMods(props.serverId, names)),
-  );
-}
+const updateAll = () =>
+  updateChecked('all', updatable.value, { title: t('content.updateAll', { count: updatable.value.length }) });
 
 async function addFiles() {
   const title = t(soulshale.value ? 'content.addPlugin' : 'content.addFile');
@@ -273,7 +321,7 @@ onMounted(loadInstalled);
   </div>
 
   <template v-else>
-    <StopFirst v-if="state?.running" :server-id="serverId" :text="t('content.stopFirst')" class="mb-5" />
+    <StopFirst v-if="state?.running && !updating" :server-id="serverId" :text="t('content.stopFirst')" class="mb-5" />
     <Notice v-if="soulshale && !loading && !pluginsOn && enabledTypes.size" kind="warning" class="mb-5">
       <strong class="text-contrast">{{ t('content.pluginsOffTitle') }}</strong>
       <p class="m-0">{{ t('content.pluginsOffText') }}</p>
@@ -282,6 +330,20 @@ onMounted(loadInstalled);
           {{ t('content.turnOnPlugins') }}
         </Button>
       </template>
+    </Notice>
+    <Notice v-if="updating" class="mb-5">
+      <strong class="text-contrast">{{ t('content.checking') }}</strong>
+      <p class="m-0" aria-live="polite">{{ step }}</p>
+      <template #actions>
+        <Button :disabled="cancelling" @click="cancelCheck">
+          {{ t(cancelling ? 'content.checkCancelling' : 'content.checkCancel') }}
+        </Button>
+      </template>
+    </Notice>
+    <Notice v-else-if="undone.held.length || undone.unsure.length" kind="warning" class="mb-5">
+      <strong class="text-contrast">{{ t('content.heldTitle') }}</strong>
+      <p v-if="undone.held.length" class="m-0">{{ t('content.held', { names: undone.held.join(', ') }) }}</p>
+      <p v-if="undone.unsure.length" class="m-0">{{ t('content.unsure', { names: undone.unsure.join(', ') }) }}</p>
     </Notice>
     <TabBar v-model="section" :tabs="sections" :label="t(soulshale ? 'tabs.plugins' : 'content.label')" class="mb-4 self-start" />
 
@@ -307,7 +369,7 @@ onMounted(loadInstalled);
           :aria-label="t('content.filter')"
           :placeholder="t('content.filter')"
         />
-        <Button v-if="updatable.length" type="colored" :loading="working === 'all'" :disabled="locked" @click="updateAll">
+        <Button v-if="updatable.length" type="colored" :loading="working === 'all'" :disabled="updateLocked" @click="updateAll">
           <RefreshCwIcon aria-hidden="true" /> {{ t('content.updateAll', { count: updatable.length }) }}
         </Button>
         <Button v-if="unknown" :loading="working === 'identify'" :disabled="locked" :title="t('content.identifyHint')" @click="identify">
@@ -343,7 +405,7 @@ onMounted(loadInstalled);
           </span>
           <Button
             v-if="updates[item.fileName]"
-            :disabled="locked"
+            :disabled="updateLocked"
             @click="update(item)"
           >
             <DownloadIcon aria-hidden="true" /> {{ t('content.updateTo', { version: updates[item.fileName] ?? '' }) }}

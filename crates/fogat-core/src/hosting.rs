@@ -22,6 +22,14 @@ pub const PANEL: &str = "https://panel.xerohost.net";
 const ARRIVING: &str = "fogat-upload";
 /// What the hosting had, with the date behind.
 const BEFORE: &str = "before-fogat-";
+/// The first start of a big server takes a while.
+const OPENING: Duration = Duration::from_secs(6 * 60);
+/// Waits before sending a part again when the connection is cut.
+const AGAIN: [Duration; 3] = [
+    Duration::from_secs(2),
+    Duration::from_secs(10),
+    Duration::from_secs(30),
+];
 /// Hostings and what stands before them refuse files over 100 MB.
 const PART: u64 = 90 * 1024 * 1024;
 /// At the root of a server: made again by its software, or only for this PC.
@@ -71,6 +79,8 @@ pub struct Moved {
     pub server: HostedServer,
     /// The folder there with what it had, unless it was deleted.
     pub kept: Option<String>,
+    /// Whether it was seen to open there.
+    pub open: bool,
 }
 
 /// What to do with the files the hosting has.
@@ -272,17 +282,38 @@ impl Panel {
                 ))
             })?
         };
-        // Last of all: until here it was the way back. If it cannot be deleted,
-        // it stays and the person is told where.
-        let erased = had
-            && what.existing != Existing::Keep
-            && self.remove(id, std::slice::from_ref(&kept)).is_ok();
         progress("Starting it on XeroHost…".into());
         self.post(&path_of(id, "/power")?, json!({ "signal": "start" }))?;
+        let open = self.opens(id, cancel);
+        // Last of all: until here it was the way back. If it does not open or it
+        // cannot be deleted, it stays and the person is told where.
+        let erased = had
+            && open
+            && what.existing != Existing::Keep
+            && self.remove(id, std::slice::from_ref(&kept)).is_ok();
         Ok(Moved {
             server,
             kept: (had && !erased).then_some(kept),
+            open,
         })
+    }
+
+    /// Waits until the server there has loaded its world. The files are already
+    /// in their place, so nothing here is a failure of the move.
+    fn opens(&self, id: &str, cancel: &AtomicBool) -> bool {
+        let from = Instant::now();
+        let mut began = false;
+        while from.elapsed() < OPENING && !cancel.load(Ordering::SeqCst) {
+            match self.state(id).unwrap_or_default().as_str() {
+                "running" => return true,
+                "starting" => began = true,
+                // It takes a moment to begin; after that, it closed by itself.
+                "offline" if began || from.elapsed() > Duration::from_secs(30) => return false,
+                _ => {}
+            }
+            std::thread::sleep(Duration::from_secs(3));
+        }
+        false
     }
 
     /// Returns whether the hosting had something, now in `kept`.
@@ -580,6 +611,7 @@ impl Panel {
         Ok(packed)
     }
 
+    /// A cut in the middle of a long upload does not lose what is already there.
     fn upload(
         &self,
         id: &str,
@@ -588,6 +620,32 @@ impl Panel {
         cancel: &Arc<AtomicBool>,
         told: &mut dyn FnMut(f64),
     ) -> Result<(), CoreError> {
+        for wait in AGAIN {
+            match self.upload_once(id, path, name, cancel, told) {
+                Err(Cut::Connection(err)) => crate::logs::error(&err.to_string()),
+                Err(Cut::Final(err)) => return Err(err),
+                Ok(()) => return Ok(()),
+            }
+            let from = Instant::now();
+            while from.elapsed() < wait {
+                stop_if(cancel)?;
+                std::thread::sleep(Duration::from_millis(200));
+            }
+        }
+        self.upload_once(id, path, name, cancel, told)
+            .map_err(|cut| match cut {
+                Cut::Connection(err) | Cut::Final(err) => err,
+            })
+    }
+
+    fn upload_once(
+        &self,
+        id: &str,
+        path: &Path,
+        name: &str,
+        cancel: &Arc<AtomicBool>,
+        told: &mut dyn FnMut(f64),
+    ) -> Result<(), Cut> {
         let answer = self.get(&path_of(id, "/files/upload")?)?;
         let address = inside(&answer)["url"].as_str().unwrap_or_default();
         let mut address = reqwest::Url::parse(address)
@@ -619,13 +677,32 @@ impl Panel {
         stop_if(cancel)?;
         let answer = answer
             .map_err(|_| message_text("The upload to XeroHost was cut off."))?
-            .map_err(unreachable)?;
+            .map_err(|err| Cut::Connection(unreachable(err)))?;
         if answer.status().as_u16() == 413 {
-            return Err(message_text(
+            return Err(Cut::Final(message_text(
                 "XeroHost does not accept files that big. Look for very large ones in the server.",
-            ));
+            )));
         }
-        understood(answer).map(|_| ())
+        let its_fault = answer.status().is_server_error();
+        understood(answer).map(|_| ()).map_err(|err| {
+            if its_fault {
+                Cut::Connection(err)
+            } else {
+                Cut::Final(err)
+            }
+        })
+    }
+}
+
+/// Why an upload failed: only the first is worth trying again.
+enum Cut {
+    Connection(CoreError),
+    Final(CoreError),
+}
+
+impl From<CoreError> for Cut {
+    fn from(err: CoreError) -> Self {
+        Self::Final(err)
     }
 }
 

@@ -75,6 +75,11 @@ pub enum Open {
         /// The version the browser already has.
         etag: Option<String>,
     },
+    /// What a friend needs to join. It answers with `Reply`, 404 if it is not
+    /// shared.
+    Invite {
+        name: String,
+    },
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]

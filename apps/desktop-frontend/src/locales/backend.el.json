@@ -435,5 +435,13 @@
   "The server stopped while it was being measured.": "Ο διακομιστής σταμάτησε όσο μετριόταν.",
   "This server is already being measured.": "Αυτός ο διακομιστής μετριέται ήδη.",
   "This server has no spark that Fogat can use.": "Αυτός ο διακομιστής δεν έχει spark που μπορεί να χρησιμοποιήσει το Fogat.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Το Bedrock προσφέρει μόνο την πιο πρόσφατη έκδοσή του. Χρησιμοποιήστε την «Αλλαγή έκδοσης» για να περάσετε σε αυτήν."
+  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Το Bedrock προσφέρει μόνο την πιο πρόσφατη έκδοσή του. Χρησιμοποιήστε την «Αλλαγή έκδοσης» για να περάσετε σε αυτήν.",
+  "The previous version of {} is no longer there.": "Η προηγούμενη έκδοση του {} δεν υπάρχει πια.",
+  "The last update was left halfway. Start the server to finish it.": "Η τελευταία ενημέρωση έμεινε στη μέση. Ξεκινήστε τον διακομιστή για να ολοκληρωθεί.",
+  "The check was cancelled.": "Ο έλεγχος ακυρώθηκε.",
+  "The server has been starting for 20 minutes and has not opened.": "Ο διακομιστής ξεκινά εδώ και 20 λεπτά και δεν έχει ανοίξει.",
+  "Going back to the previous versions…": "Επιστροφή στις προηγούμενες εκδόσεις…",
+  "{} could not be updated: {}": "Δεν ήταν δυνατή η ενημέρωση του {}: {}",
+  "Opening the server to check the updates…": "Άνοιγμα του διακομιστή για έλεγχο των ενημερώσεων…",
+  "It did not open. Looking for the cause, attempt {}…": "Δεν άνοιξε. Αναζήτηση της αιτίας, προσπάθεια {}…"
 }

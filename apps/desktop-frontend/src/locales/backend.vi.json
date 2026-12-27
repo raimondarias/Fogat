@@ -435,5 +435,13 @@
   "The server stopped while it was being measured.": "Máy chủ đã dừng trong lúc đo.",
   "This server is already being measured.": "Máy chủ này đang được đo rồi.",
   "This server has no spark that Fogat can use.": "Máy chủ này không có spark mà Fogat dùng được.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock chỉ cung cấp phiên bản mới nhất. Dùng “Đổi phiên bản” để chuyển sang."
+  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock chỉ cung cấp phiên bản mới nhất. Dùng “Đổi phiên bản” để chuyển sang.",
+  "The previous version of {} is no longer there.": "Phiên bản trước của {} không còn nữa.",
+  "The last update was left halfway. Start the server to finish it.": "Lần cập nhật trước còn dang dở. Khởi động máy chủ để hoàn tất.",
+  "The check was cancelled.": "Đã hủy kiểm tra.",
+  "The server has been starting for 20 minutes and has not opened.": "Máy chủ đã khởi động 20 phút mà vẫn chưa mở.",
+  "Going back to the previous versions…": "Đang quay về các phiên bản trước…",
+  "{} could not be updated: {}": "Không thể cập nhật {}: {}",
+  "Opening the server to check the updates…": "Đang mở máy chủ để kiểm tra bản cập nhật…",
+  "It did not open. Looking for the cause, attempt {}…": "Máy chủ không mở được. Đang tìm nguyên nhân, lần thử {}…"
 }

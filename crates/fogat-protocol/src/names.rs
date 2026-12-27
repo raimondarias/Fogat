@@ -27,6 +27,8 @@ const RESERVED: &[&str] = &[
     "gru",
     "help",
     "imap",
+    "invite",
+    "join",
     "login",
     "mail",
     "mia",

@@ -435,5 +435,13 @@
   "The server stopped while it was being measured.": "توقف الخادم أثناء القياس.",
   "This server is already being measured.": "هذا الخادم قيد القياس بالفعل.",
   "This server has no spark that Fogat can use.": "لا يوجد في هذا الخادم spark يمكن لـ Fogat استخدامه.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "لا يقدّم Bedrock سوى أحدث إصدار له. استخدم «تغيير الإصدار» للانتقال إليه."
+  "Bedrock only offers its newest version. Use “Change version” to move to it.": "لا يقدّم Bedrock سوى أحدث إصدار له. استخدم «تغيير الإصدار» للانتقال إليه.",
+  "The previous version of {} is no longer there.": "لم يعد الإصدار السابق من {} موجودًا.",
+  "The last update was left halfway. Start the server to finish it.": "بقي التحديث الأخير غير مكتمل. شغّل الخادم لإكماله.",
+  "The check was cancelled.": "أُلغي التحقق.",
+  "The server has been starting for 20 minutes and has not opened.": "الخادم يبدأ منذ 20 دقيقة ولم يعمل بعد.",
+  "Going back to the previous versions…": "جارٍ العودة إلى الإصدارات السابقة…",
+  "{} could not be updated: {}": "تعذّر تحديث {}: {}",
+  "Opening the server to check the updates…": "جارٍ تشغيل الخادم للتحقق من التحديثات…",
+  "It did not open. Looking for the cause, attempt {}…": "لم يعمل. جارٍ البحث عن السبب، المحاولة {}…"
 }

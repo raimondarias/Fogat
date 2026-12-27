@@ -86,13 +86,16 @@ function compare(language, where, en, texts) {
 }
 
 const en = json('en.json');
+const invitations = join(root, 'apps/join/locales');
+const enJoin = JSON.parse(readFileSync(join(invitations, 'en.json'), 'utf8'));
 const enMobile = JSON.parse(readFileSync(join(mobile, 'en.json'), 'utf8'));
 for (const language of languages) {
-  let backend, texts, phone;
+  let backend, texts, phone, invitation;
   try {
     backend = json(`backend.${language}.json`);
     texts = json(`${language}.json`);
     phone = JSON.parse(readFileSync(join(mobile, `${language}.json`), 'utf8'));
+    invitation = JSON.parse(readFileSync(join(invitations, `${language}.json`), 'utf8'));
   } catch (error) {
     problems.push(`${language}, cannot be read: ${error.message}`);
     continue;
@@ -106,6 +109,7 @@ for (const language of languages) {
   }
   compare(language, '', en, texts);
   compare(language, ' on the phone', enMobile, phone);
+  compare(language, ' in the invitation', enJoin, invitation);
 }
 
 // The three places that list the languages have to agree with the files.
@@ -113,6 +117,7 @@ const lists = {
   'fogat-core': [readFileSync(join(root, 'crates/fogat-core/src/lib.rs'), 'utf8').match(/LANGUAGES: &\[&str\] = &\[([^\]]*)\]/)?.[1] ?? '', /"([\w-]+)"/g],
   'languages.ts': [readFileSync(join(root, 'apps/desktop-frontend/src/languages.ts'), 'utf8'), /value: '([\w-]+)'/g],
   'the phone': [readFileSync(join(root, 'apps/mobile/src/languages.ts'), 'utf8'), /value: '([\w-]+)'/g],
+  'the invitation': [readFileSync(join(root, 'apps/join/page.js'), 'utf8').match(/LANGUAGES = \[([^\]]*)\]/)?.[1] ?? '', /'([\w-]+)'/g],
   'the notices of the phone': [readFileSync(join(root, 'apps/mobile/src/notices.ts'), 'utf8'), /^ {2}'?([\w-]+)'?: \{$/gm],
 };
 const all = ['en', ...languages];
@@ -130,5 +135,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `Texts complete in ${all.length} languages: ${Object.keys(en).length} of the interface, ${found.size} of the core and ${Object.keys(enMobile).length} of the phone.`,
+  `Texts complete in ${all.length} languages: ${Object.keys(en).length} of the interface, ${found.size} of the core, ${Object.keys(enMobile).length} of the phone and ${Object.keys(enJoin).length} of the invitation.`,
 );

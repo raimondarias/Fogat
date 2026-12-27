@@ -435,5 +435,13 @@
   "The server stopped while it was being measured.": "Il server si è fermato durante la misurazione.",
   "This server is already being measured.": "Questo server è già in fase di misurazione.",
   "This server has no spark that Fogat can use.": "Questo server non ha uno spark che Fogat possa usare.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock offre solo la versione più recente. Usa «Cambia versione» per passare a quella."
+  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock offre solo la versione più recente. Usa «Cambia versione» per passare a quella.",
+  "The previous version of {} is no longer there.": "La versione precedente di {} non c’è più.",
+  "The last update was left halfway. Start the server to finish it.": "L’ultimo aggiornamento è rimasto a metà. Avvia il server per completarlo.",
+  "The check was cancelled.": "Il controllo è stato annullato.",
+  "The server has been starting for 20 minutes and has not opened.": "Il server è in avvio da 20 minuti e non si è aperto.",
+  "Going back to the previous versions…": "Ritorno alle versioni precedenti…",
+  "{} could not be updated: {}": "Impossibile aggiornare {}: {}",
+  "Opening the server to check the updates…": "Apertura del server per controllare gli aggiornamenti…",
+  "It did not open. Looking for the cause, attempt {}…": "Non si è aperto. Ricerca della causa, tentativo {}…"
 }

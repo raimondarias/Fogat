@@ -14,6 +14,7 @@ pub mod gamerules;
 pub mod geyser;
 pub mod hosting;
 pub mod import;
+pub mod invite;
 pub mod items;
 pub mod java;
 pub mod keeper;
@@ -43,6 +44,7 @@ pub mod startup;
 pub mod storage;
 pub mod system;
 pub mod trash;
+pub mod trial;
 pub mod usage;
 pub mod worlds;
 

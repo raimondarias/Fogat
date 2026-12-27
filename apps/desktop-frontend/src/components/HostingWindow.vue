@@ -123,7 +123,8 @@ const size = (mb: number) => (mb ? formatSize(mb * 1024 * 1024) : t('hosting.unl
 
       <template v-else-if="move?.state === 'done'">
         <p class="m-0 text-lg font-semibold text-contrast">{{ t('hosting.done') }}</p>
-        <p class="m-0 mb-3 mt-1 text-secondary">{{ t('hosting.doneText') }}</p>
+        <Notice v-if="!move.open" kind="warning" class="mt-3">{{ t('hosting.notOpen') }}</Notice>
+        <p class="m-0 mb-3 mt-3 text-secondary">{{ t(move.open ? 'hosting.doneOpen' : 'hosting.address') }}</p>
         <CopyField :value="move.target.address" primary />
         <Notice class="mt-4">{{ t('hosting.doneLocal') }}</Notice>
         <Notice v-if="move.kept" class="mt-3">{{ t('hosting.kept', { folder: move.kept }) }}</Notice>

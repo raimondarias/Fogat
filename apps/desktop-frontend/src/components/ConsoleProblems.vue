@@ -7,9 +7,11 @@ import { useRouter } from 'vue-router';
 import { findRepairs, type Repair } from '../api';
 import { confirm } from '../composables/feedback';
 import { pending, repair as applyRepair, useServer } from '../composables/servers';
+import { useServerActions } from '../composables/serverActions';
 import type { Problem, ProblemId } from '../consoleLog';
 import { openSettings } from '../composables/settingsWindow';
 import { formatRam, t, type TextKey } from '../i18n';
+import HostingWindow from './HostingWindow.vue';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 /** What the console says, explained: what happened, how to fix it and where. */
@@ -17,6 +19,7 @@ const props = defineProps<{ serverId: number; problems: Problem[] }>();
 defineEmits<{ dismiss: [problem: Problem]; show: [problem: Problem] }>();
 const router = useRouter();
 const { state } = useServer(() => props.serverId);
+const { record, hostingBlocked, hosting, openHosting } = useServerActions(() => props.serverId);
 
 function goTo(to: RouteLocationRaw | (() => void)) {
   if (typeof to === 'function') to();
@@ -48,6 +51,8 @@ const FIX: Partial<Record<ProblemId, { label: TextKey; to: RouteLocationRaw | ((
 };
 
 // What Fogat can do by itself, asked when the problems change.
+/** The problems that were already asked about. */
+const looked = ref('');
 const repairs = ref<Partial<Record<ProblemId, Repair>>>({});
 let wait: ReturnType<typeof setTimeout> | undefined;
 let round = 0;
@@ -60,7 +65,9 @@ watch(
     wait = setTimeout(async () => {
       const list = props.problems.map(({ id, subject, java, text }) => ({ id, subject, java, text }));
       const found = list.length ? await findRepairs(props.serverId, list).catch(() => []) : [];
-      if (mine === round) repairs.value = Object.fromEntries(found.map((f) => [f.id, f.repair]));
+      if (mine !== round) return;
+      repairs.value = Object.fromEntries(found.map((f) => [f.id, f.repair]));
+      looked.value = list.map((p) => p.id).join();
     }, 600);
   },
   { immediate: true },
@@ -69,6 +76,13 @@ onBeforeUnmount(() => {
   clearTimeout(wait);
   round++;
 });
+
+/** Only when this PC cannot do more for it. */
+const outgrown = (problem: Problem) =>
+  problem.id === 'memory' &&
+  looked.value.split(',').includes('memory') &&
+  !repairs.value.memory &&
+  !hostingBlocked.value;
 
 function details(repair: Repair): string {
   switch (repair.action) {
@@ -136,6 +150,10 @@ function text(problem: Problem): string {
           <span v-if="problem.count > 1" class="text-sm font-medium text-primary">×{{ problem.count }}</span>
         </h3>
         <p class="m-0 mt-0.5 leading-relaxed">{{ text(problem) }}</p>
+        <p v-if="outgrown(problem)" class="m-0 mt-1 leading-relaxed">
+          {{ t('hosting.suggest') }}
+          <button type="button" class="link-button" @click="openHosting">{{ t('hosting.open') }}</button>
+        </p>
       </div>
       <div class="flex flex-wrap items-center justify-end gap-1">
         <Button type="quiet" @click="$emit('show', problem)">{{ t('problem.show') }}</Button>
@@ -165,5 +183,6 @@ function text(problem: Problem): string {
     <button v-if="problems.length > 1" type="button" class="link-button self-start" :aria-expanded="open" @click="open = !open">
       {{ open ? t('problem.less') : t('problem.more', { count: problems.length - 1 }) }}
     </button>
+    <HostingWindow v-if="hosting && record" :server="record" @close="hosting = false" />
   </section>
 </template>

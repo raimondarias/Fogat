@@ -92,6 +92,7 @@ pub fn begin(app: &AppHandle) {
         if let Some(state) = app.try_state::<AppState>() {
             // Before any server starts: its files may have to move.
             tidy_own_files(&state);
+            trying::resume(&app, &state);
             empty_old_trash(&state);
             metrics::prune(&state);
             start_with_fogat(&app, &state);
@@ -171,6 +172,13 @@ fn start_with_fogat(app: &AppHandle, state: &AppState) {
 }
 
 fn on_crash(app: &AppHandle, state: &AppState, server_id: i64) {
+    // It was opened to see whether it would: what follows is decided there.
+    if state
+        .trials
+        .explains(server_id, state.processes.status(server_id).crashed_at)
+    {
+        return;
+    }
     logs::error("A server closed by itself.");
     if state.closing.load(Ordering::SeqCst) {
         return;

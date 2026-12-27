@@ -44,6 +44,7 @@ mod diagnosis;
 mod discord;
 mod duplicate;
 mod hosting;
+mod inviting;
 mod metrics;
 mod network;
 mod people;
@@ -52,6 +53,7 @@ mod remote;
 mod repairs;
 mod sleeping;
 mod soulshale_plugins;
+mod trying;
 mod updates;
 
 struct AppState {
@@ -67,6 +69,8 @@ struct AppState {
     diagnosis: diagnosis::Desk,
     /// When each server was started again after closing by itself.
     recoveries: Mutex<HashMap<i64, Vec<i64>>>,
+    /// Servers that are opening only to check their updates.
+    trials: trying::Trials,
     closing: AtomicBool,
     /// Fogat is being replaced by its new version: the servers stay on.
     leaving: AtomicBool,
@@ -155,6 +159,8 @@ struct ServerState {
     /// Off until someone wants to come in.
     asleep: bool,
     busy: bool,
+    /// Its updates are being checked, which can be cancelled.
+    checking: bool,
     dir_path: String,
     port: u16,
     max_players: Option<u32>,
@@ -176,6 +182,7 @@ fn state_of(state: &AppState, record: &ServerRecord, settings: &Settings) -> Ser
             .lock()
             .map(|b| b.contains(&record.id))
             .unwrap_or(false),
+        checking: state.trials.is_on(record.id),
         dir_path: dir.to_string_lossy().to_string(),
         port: properties::server_port(&dir),
         max_players: map.get("max-players").and_then(|v| v.parse().ok()),
@@ -495,6 +502,7 @@ fn delete_server(
         move_to_trash(&dir)?;
     }
     public::forget(&state, server_id);
+    inviting::forget(&state, server_id);
     bedrock::forget(&state, server_id);
     discord::forget(&state, server_id);
     with_db(&state, |db| db.delete_server(server_id))
@@ -1174,6 +1182,9 @@ async fn launch(app: &AppHandle, state: &AppState, record: &ServerRecord) -> Res
     // Asleep, Fogat has its port.
     state.sleepers.rouse(record.id);
     let dir = dir_of(record, &settings);
+    if !state.trials.is_on(record.id) {
+        trying::undo_left(state, record, &dir)?;
+    }
     check_can_start(state, record, &dir)?;
     network::before_start(app, state, record.id).await;
     let (handle, settling) = (app.clone(), record.clone());
@@ -1213,6 +1224,7 @@ async fn stop_server(
     // Stopping mid-backup would change the files being copied. Forcing is the
     // person's explicit way out.
     let _guard = if force {
+        state.trials.cancel(server_id);
         None
     } else {
         Some(reserve(&state, server_id)?)
@@ -2992,6 +3004,7 @@ fn main() {
                 metrics: metrics::Monitor::default(),
                 diagnosis: diagnosis::Desk::default(),
                 recoveries: Mutex::default(),
+                trials: trying::Trials::default(),
                 closing: AtomicBool::new(false),
                 leaving: AtomicBool::new(false),
                 sleepers: Sleepers::new(Arc::new(move |id| sleeping::wake(&for_waking, id))),
@@ -3023,6 +3036,7 @@ fn main() {
             automation::begin(app.handle());
             awake::begin(app.handle());
             sleeping::begin(app.handle());
+            inviting::begin(app.handle());
             public::begin(app.handle());
             remote::begin(app.handle());
             Ok(())
@@ -3076,6 +3090,10 @@ fn main() {
             hosting::hosting_move,
             repairs::find_repairs,
             repairs::apply_repair,
+            trying::update_checked,
+            trying::cancel_update,
+            inviting::get_invitation,
+            inviting::share_invitation,
             bedrock::bedrock_has_update,
             bedrock::bedrock_enable,
             bedrock::bedrock_disable,
