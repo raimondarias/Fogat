@@ -117,7 +117,7 @@ onMounted(async () => {
   <div class="frame flex h-screen flex-col overflow-hidden bg-surface-3 text-primary" :class="collapsed ? 'frame-narrow' : ''" :inert="closing !== null || modalOpen">
     <TopBar :server="openServer" />
     <div class="flex min-h-0 flex-1">
-      <aside class="sidebar flex shrink-0 flex-col p-2 pt-0" :class="collapsed ? 'nav-narrow' : ''">
+      <aside class="sidebar flex shrink-0 flex-col p-2 pt-0" :class="collapsed ? 'nav-narrow' : ''" :style="{ '--nav-links': newVersion ? 12 : 11 }">
         <Transition name="menu" mode="out-in">
           <nav v-if="openServer" key="server" class="flex min-h-0 flex-1 flex-col" :aria-label="openServer.name">
             <ServerSwitcher :server="openServer" :compact="collapsed" class="mb-1 mt-2 short:mt-0" />
