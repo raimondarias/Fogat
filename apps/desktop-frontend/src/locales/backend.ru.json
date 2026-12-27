@@ -442,5 +442,14 @@
   "Going back to the previous versions…": "Возврат к предыдущим версиям…",
   "{} could not be updated: {}": "Не удалось обновить {}: {}",
   "Opening the server to check the updates…": "Запуск сервера для проверки обновлений…",
-  "It did not open. Looking for the cause, attempt {}…": "Он не запустился. Поиск причины, попытка {}…"
+  "It did not open. Looking for the cause, attempt {}…": "Он не запустился. Поиск причины, попытка {}…",
+  "A picture of the page is missing: {}": "Отсутствует изображение страницы: {}",
+  "Could not save the page: {}": "Не удалось сохранить страницу: {}",
+  "Could not remove the page: {}": "Не удалось удалить страницу: {}",
+  "The picture is too large.": "Изображение слишком большое.",
+  "The picture has to be a PNG or a JPEG.": "Изображение должно быть в формате PNG или JPEG.",
+  "There are too many pictures. Save the page and try again.": "Слишком много изображений. Сохраните страницу и попробуйте снова.",
+  "Could not save the picture: {}": "Не удалось сохранить изображение: {}",
+  "The picture could not be read.": "Не удалось прочитать изображение.",
+  "Could not create the folder: {}": "Не удалось создать папку: {}"
 }

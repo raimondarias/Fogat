@@ -80,6 +80,11 @@ pub enum Open {
     Invite {
         name: String,
     },
+    /// A picture of its page. It answers with `MapReply` and then the picture.
+    InviteImage {
+        name: String,
+        image: String,
+    },
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]

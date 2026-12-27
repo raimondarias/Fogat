@@ -39,5 +39,12 @@
   "orbiontText": "Orbiont este un launcher de Minecraft. Îți arată de ce are nevoie serverul, instalează totul și intră în locul tău.",
   "orbiontOpen": "Deschide cu Orbiont",
   "orbiontGet": "Descarcă Orbiont",
-  "byHand": "Sau fă-o manual"
+  "byHand": "Sau fă-o manual",
+  "players": "Jucători online",
+  "mapTitle": "Hartă în timp real",
+  "mapShow": "Arată harta",
+  "mapOpen": "Deschide în altă filă",
+  "rulesTitle": "Reguli",
+  "faqTitle": "Întrebări frecvente",
+  "picture": "Imagine {number}"
 }

@@ -39,5 +39,12 @@
   "orbiontText": "Az Orbiont egy Minecraft-launcher. Megmutatja, mire van szüksége a szervernek, telepíti, és csatlakozik helyetted.",
   "orbiontOpen": "Megnyitás Orbionttal",
   "orbiontGet": "Orbiont letöltése",
-  "byHand": "Vagy csináld meg kézzel"
+  "byHand": "Vagy csináld meg kézzel",
+  "players": "Online játékosok",
+  "mapTitle": "Élő térkép",
+  "mapShow": "Térkép megjelenítése",
+  "mapOpen": "Megnyitás új lapon",
+  "rulesTitle": "Szabályok",
+  "faqTitle": "Gyakori kérdések",
+  "picture": "{number}. kép"
 }

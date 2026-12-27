@@ -39,5 +39,12 @@
   "orbiontText": "Orbiont adalah launcher Minecraft. Orbiont menampilkan apa yang dibutuhkan server, memasangnya, lalu bergabung untuk Anda.",
   "orbiontOpen": "Buka dengan Orbiont",
   "orbiontGet": "Unduh Orbiont",
-  "byHand": "Atau lakukan sendiri"
+  "byHand": "Atau lakukan sendiri",
+  "players": "Pemain online",
+  "mapTitle": "Peta langsung",
+  "mapShow": "Tampilkan peta",
+  "mapOpen": "Buka di tab lain",
+  "rulesTitle": "Aturan",
+  "faqTitle": "Pertanyaan umum",
+  "picture": "Gambar {number}"
 }

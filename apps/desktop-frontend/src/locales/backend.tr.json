@@ -442,5 +442,14 @@
   "Going back to the previous versions…": "Önceki sürümlere dönülüyor…",
   "{} could not be updated: {}": "{} güncellenemedi: {}",
   "Opening the server to check the updates…": "Güncellemeleri denetlemek için sunucu başlatılıyor…",
-  "It did not open. Looking for the cause, attempt {}…": "Açılmadı. Neden aranıyor, {}. deneme…"
+  "It did not open. Looking for the cause, attempt {}…": "Açılmadı. Neden aranıyor, {}. deneme…",
+  "A picture of the page is missing: {}": "Sayfanın bir görseli eksik: {}",
+  "Could not save the page: {}": "Sayfa kaydedilemedi: {}",
+  "Could not remove the page: {}": "Sayfa kaldırılamadı: {}",
+  "The picture is too large.": "Görsel çok büyük.",
+  "The picture has to be a PNG or a JPEG.": "Görsel PNG veya JPEG olmalıdır.",
+  "There are too many pictures. Save the page and try again.": "Çok fazla görsel var. Sayfayı kaydedip tekrar deneyin.",
+  "Could not save the picture: {}": "Görsel kaydedilemedi: {}",
+  "The picture could not be read.": "Görsel okunamadı.",
+  "Could not create the folder: {}": "Klasör oluşturulamadı: {}"
 }

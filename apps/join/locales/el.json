@@ -39,5 +39,12 @@
   "orbiontText": "Το Orbiont είναι ένας launcher για το Minecraft. Σας δείχνει τι χρειάζεται ο διακομιστής, το εγκαθιστά και συνδέεται για εσάς.",
   "orbiontOpen": "Άνοιγμα με το Orbiont",
   "orbiontGet": "Λήψη του Orbiont",
-  "byHand": "Ή κάντε το μόνοι σας"
+  "byHand": "Ή κάντε το μόνοι σας",
+  "players": "Συνδεδεμένοι παίκτες",
+  "mapTitle": "Ζωντανός χάρτης",
+  "mapShow": "Εμφάνιση χάρτη",
+  "mapOpen": "Άνοιγμα σε άλλη καρτέλα",
+  "rulesTitle": "Κανόνες",
+  "faqTitle": "Συχνές ερωτήσεις",
+  "picture": "Εικόνα {number}"
 }

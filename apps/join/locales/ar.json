@@ -39,5 +39,12 @@
   "orbiontText": "Orbiont هو مشغّل للعبة Minecraft. يعرض لك ما يحتاجه الخادم ويثبّته وينضم نيابةً عنك.",
   "orbiontOpen": "فتح باستخدام Orbiont",
   "orbiontGet": "الحصول على Orbiont",
-  "byHand": "أو قم بذلك بنفسك"
+  "byHand": "أو قم بذلك بنفسك",
+  "players": "اللاعبون المتصلون",
+  "mapTitle": "خريطة مباشرة",
+  "mapShow": "عرض الخريطة",
+  "mapOpen": "فتح في علامة تبويب أخرى",
+  "rulesTitle": "القواعد",
+  "faqTitle": "الأسئلة الشائعة",
+  "picture": "صورة {number}"
 }

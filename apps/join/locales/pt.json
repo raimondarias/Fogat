@@ -39,5 +39,12 @@
   "orbiontText": "O Orbiont é um launcher de Minecraft. Ele mostra o que o servidor precisa, instala e entra por você.",
   "orbiontOpen": "Abrir com o Orbiont",
   "orbiontGet": "Baixar o Orbiont",
-  "byHand": "Ou faça manualmente"
+  "byHand": "Ou faça manualmente",
+  "players": "Jogadores online",
+  "mapTitle": "Mapa ao vivo",
+  "mapShow": "Ver o mapa",
+  "mapOpen": "Abrir em outra aba",
+  "rulesTitle": "Regras",
+  "faqTitle": "Perguntas frequentes",
+  "picture": "Imagem {number}"
 }

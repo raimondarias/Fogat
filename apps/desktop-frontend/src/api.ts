@@ -3,6 +3,8 @@ import { invoke } from '@tauri-apps/api/core';
 import { tBackend } from './i18n';
 import type { MetricRow } from './metrics';
 
+import type { PageDesign } from './pageDesign';
+
 export interface ServerRecord {
   id: number;
   name: string;
@@ -787,6 +789,35 @@ export function updateChecked(serverId: number, fileNames: string[], backup: boo
 
 export function cancelUpdate(serverId: number): Promise<void> {
   return invoke('cancel_update', { serverId });
+}
+
+/** What the invitation page would say now. Its address may be an example. */
+export interface PageInvitation {
+  name: string;
+  kind: string;
+  version: string;
+  mods: string[];
+  others: string[];
+  map?: boolean;
+  java: string | null;
+  bedrock: string | null;
+}
+
+export function getPage(serverId: number): Promise<{ design: PageDesign | null; invitation: PageInvitation }> {
+  return invoke('get_page', { serverId });
+}
+
+/** Without a design, the page has the usual look again. */
+export function savePage(serverId: number, design: PageDesign | null): Promise<PageDesign | null> {
+  return invoke('save_page', { serverId, design });
+}
+
+export function addPageImage(serverId: number, data: string): Promise<string> {
+  return invoke('add_page_image', { serverId, data });
+}
+
+export function pageImage(serverId: number, name: string): Promise<string> {
+  return invoke('page_image', { serverId, name });
 }
 
 export interface Invitation {

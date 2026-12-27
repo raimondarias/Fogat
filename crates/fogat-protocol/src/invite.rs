@@ -3,6 +3,7 @@
 //! Anybody can change their own Fogat, so nothing here is trusted: whoever
 //! receives one tidies it, and the page only ever shows it as text.
 
+use crate::design::{self, Design};
 use serde::{Deserialize, Serialize};
 
 /// The page, below the domain. It is static: it asks for the rest.
@@ -38,17 +39,30 @@ pub struct Invitation {
     pub mods: Vec<String>,
     /// The ones that are not there, by name: they cannot be downloaded.
     pub others: Vec<String>,
+    /// How its owner wants the page to look; nothing for the usual one.
+    #[serde(
+        deserialize_with = "design::lenient",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub design: Option<Design>,
+    /// Who is playing now, only if the page shows it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub players: Option<Players>,
+    /// Whether there is a web map at `/map/`.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub map: bool,
 }
 
-/// Without line breaks, marks that change the direction of the text or others
-/// that are not seen.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Players {
+    pub online: u32,
+    /// Nothing when it is not known.
+    #[serde(default)]
+    pub most: Option<u32>,
+}
+
 fn text(raw: &str) -> String {
-    let seen = |c: &char| {
-        !c.is_control()
-            && !matches!(*c, '\u{ad}' | '\u{61c}' | '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}')
-    };
-    let clean: String = raw.chars().filter(seen).take(LONGEST_TEXT).collect();
-    clean.trim().to_string()
+    design::clean(raw, LONGEST_TEXT, false)
 }
 
 fn is_version(raw: &str) -> bool {
@@ -87,6 +101,7 @@ impl Invitation {
             *other = text(other);
         }
         self.others.retain(|other| !other.is_empty());
+        self.design = self.design.map(Design::tidy);
         Some(self)
     }
 }
@@ -106,6 +121,7 @@ mod tests {
             bedrock: Some("javascript:alert(1)//".into()),
             mods: vec!["AANobbMI".into(), "../../x".into(), "".into()],
             others: vec!["\u{200b}".into(), "x".repeat(300)],
+            ..Invitation::default()
         };
         let clean = raw.clone().tidy().unwrap();
         assert_eq!(clean.name, "My server");
@@ -119,5 +135,20 @@ mod tests {
             ..raw
         };
         assert_eq!(other.tidy(), None);
+    }
+
+    #[test]
+    fn a_design_from_the_future_does_not_spoil_the_invitation() {
+        let raw =
+            r#"{"kind":"Paper","version":"1.21.1","java":"a.xero.lol","design":{"blocks":7}}"#;
+        let clean = serde_json::from_str::<Invitation>(raw)
+            .unwrap()
+            .tidy()
+            .unwrap();
+        assert_eq!(clean.design, None);
+        assert_eq!(clean.java.as_deref(), Some("a.xero.lol"));
+        // Older pages and launchers get what they always got.
+        let text = serde_json::to_string(&clean).unwrap();
+        assert!(!text.contains("design") && !text.contains("map") && !text.contains("players"));
     }
 }

@@ -442,5 +442,14 @@
   "Going back to the previous versions…": "이전 버전으로 되돌리는 중…",
   "{} could not be updated: {}": "{} 업데이트 실패: {}",
   "Opening the server to check the updates…": "업데이트를 확인하기 위해 서버를 여는 중…",
-  "It did not open. Looking for the cause, attempt {}…": "서버가 열리지 않았습니다. 원인을 찾는 중, {}번째 시도…"
+  "It did not open. Looking for the cause, attempt {}…": "서버가 열리지 않았습니다. 원인을 찾는 중, {}번째 시도…",
+  "A picture of the page is missing: {}": "페이지의 이미지가 없습니다: {}",
+  "Could not save the page: {}": "페이지를 저장할 수 없습니다: {}",
+  "Could not remove the page: {}": "페이지를 삭제할 수 없습니다: {}",
+  "The picture is too large.": "이미지가 너무 큽니다.",
+  "The picture has to be a PNG or a JPEG.": "이미지는 PNG 또는 JPEG여야 합니다.",
+  "There are too many pictures. Save the page and try again.": "이미지가 너무 많습니다. 페이지를 저장하고 다시 시도하세요.",
+  "Could not save the picture: {}": "이미지를 저장할 수 없습니다: {}",
+  "The picture could not be read.": "이미지를 읽을 수 없습니다.",
+  "Could not create the folder: {}": "폴더를 만들 수 없습니다: {}"
 }

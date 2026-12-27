@@ -442,5 +442,14 @@
   "Going back to the previous versions…": "Se revine la versiunile anterioare…",
   "{} could not be updated: {}": "{} nu a putut fi actualizat: {}",
   "Opening the server to check the updates…": "Se pornește serverul pentru a verifica actualizările…",
-  "It did not open. Looking for the cause, attempt {}…": "Nu a pornit. Se caută cauza, încercarea {}…"
+  "It did not open. Looking for the cause, attempt {}…": "Nu a pornit. Se caută cauza, încercarea {}…",
+  "A picture of the page is missing: {}": "Lipsește o imagine a paginii: {}",
+  "Could not save the page: {}": "Nu s-a putut salva pagina: {}",
+  "Could not remove the page: {}": "Nu s-a putut elimina pagina: {}",
+  "The picture is too large.": "Imaginea este prea mare.",
+  "The picture has to be a PNG or a JPEG.": "Imaginea trebuie să fie PNG sau JPEG.",
+  "There are too many pictures. Save the page and try again.": "Sunt prea multe imagini. Salvează pagina și încearcă din nou.",
+  "Could not save the picture: {}": "Nu s-a putut salva imaginea: {}",
+  "The picture could not be read.": "Imaginea nu a putut fi citită.",
+  "Could not create the folder: {}": "Nu s-a putut crea folderul: {}"
 }

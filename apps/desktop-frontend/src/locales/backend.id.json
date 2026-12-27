@@ -442,5 +442,14 @@
   "Going back to the previous versions…": "Kembali ke versi sebelumnya…",
   "{} could not be updated: {}": "{} tidak dapat diperbarui: {}",
   "Opening the server to check the updates…": "Menyalakan server untuk memeriksa pembaruan…",
-  "It did not open. Looking for the cause, attempt {}…": "Server tidak menyala. Mencari penyebabnya, percobaan {}…"
+  "It did not open. Looking for the cause, attempt {}…": "Server tidak menyala. Mencari penyebabnya, percobaan {}…",
+  "A picture of the page is missing: {}": "Sebuah gambar halaman hilang: {}",
+  "Could not save the page: {}": "Tidak dapat menyimpan halaman: {}",
+  "Could not remove the page: {}": "Tidak dapat menghapus halaman: {}",
+  "The picture is too large.": "Gambar terlalu besar.",
+  "The picture has to be a PNG or a JPEG.": "Gambar harus berupa PNG atau JPEG.",
+  "There are too many pictures. Save the page and try again.": "Gambar terlalu banyak. Simpan halaman lalu coba lagi.",
+  "Could not save the picture: {}": "Tidak dapat menyimpan gambar: {}",
+  "The picture could not be read.": "Gambar tidak dapat dibaca.",
+  "Could not create the folder: {}": "Tidak dapat membuat folder: {}"
 }

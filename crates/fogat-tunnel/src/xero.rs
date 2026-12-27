@@ -223,6 +223,7 @@ pub struct XeroTunnel {
 
 /// Says what to share of the server that has a name, if it is shared.
 type Inviter = Arc<dyn Fn(&str) -> Option<Invitation> + Send + Sync>;
+type Pictures = Arc<dyn Fn(&str, &str) -> Option<Vec<u8>> + Send + Sync>;
 
 struct Inner {
     base: String,
@@ -236,6 +237,7 @@ struct Inner {
     known: Mutex<Option<Known>>,
     targets: watch::Sender<HashMap<String, Target>>,
     inviter: Mutex<Option<Inviter>>,
+    pictures: Mutex<Option<Pictures>>,
     online: Mutex<HashSet<String>>,
     running: Mutex<HashSet<String>>,
     last_error: Mutex<Option<String>>,
@@ -289,6 +291,7 @@ impl XeroTunnel {
                 known: Default::default(),
                 targets: watch::Sender::new(HashMap::new()),
                 inviter: Default::default(),
+                pictures: Default::default(),
                 online: Default::default(),
                 running: Default::default(),
                 last_error: Default::default(),
@@ -304,6 +307,14 @@ impl XeroTunnel {
         inviter: impl Fn(&str) -> Option<Invitation> + Send + Sync + 'static,
     ) {
         *lock(&self.inner.inviter) = Some(Arc::new(inviter));
+    }
+
+    /// Who has the pictures of those invitations: the name and which one.
+    pub fn pictures_with(
+        &self,
+        pictures: impl Fn(&str, &str) -> Option<Vec<u8>> + Send + Sync + 'static,
+    ) {
+        *lock(&self.inner.pictures) = Some(Arc::new(pictures));
     }
 
     /// The PC's names and the places to choose from.
@@ -992,6 +1003,23 @@ async fn visitor(
                 },
             };
             messages::write(&mut to, &reply).await?;
+            to.finish()?;
+            let _ = to.stopped().await;
+            return Ok(());
+        }
+        Open::InviteImage { name, image } => {
+            welcome(&name, None).ok_or("closed")?;
+            let pictures = lock(&inner.pictures).clone();
+            let found =
+                tokio::task::spawn_blocking(move || pictures.and_then(|ask| ask(&name, &image)));
+            let found = found.await?;
+            let reply = MapReply {
+                status: if found.is_some() { 200 } else { 404 },
+                length: found.as_ref().map(|bytes| bytes.len() as u64),
+                ..MapReply::default()
+            };
+            messages::write(&mut to, &reply).await?;
+            to.write_all(&found.unwrap_or_default()).await?;
             to.finish()?;
             let _ = to.stopped().await;
             return Ok(());

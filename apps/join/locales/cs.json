@@ -39,5 +39,12 @@
   "orbiontText": "Orbiont je launcher pro Minecraft. Ukáže vám, co server potřebuje, nainstaluje to a připojí se za vás.",
   "orbiontOpen": "Otevřít v Orbiont",
   "orbiontGet": "Stáhnout Orbiont",
-  "byHand": "Nebo to udělejte ručně"
+  "byHand": "Nebo to udělejte ručně",
+  "players": "Hráči online",
+  "mapTitle": "Živá mapa",
+  "mapShow": "Zobrazit mapu",
+  "mapOpen": "Otevřít na nové kartě",
+  "rulesTitle": "Pravidla",
+  "faqTitle": "Časté dotazy",
+  "picture": "Obrázek {number}"
 }

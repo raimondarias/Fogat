@@ -108,6 +108,15 @@
   .field-error {
     @apply m-0 mt-1.5 text-sm text-red;
   }
+  /* Several lines of text. */
+  .area {
+    @apply box-border block w-full resize-y rounded-xl border border-solid border-surface-5 bg-surface-4 px-3 py-2.5 text-contrast;
+    font: inherit;
+  }
+  .area:focus-visible {
+    outline: none;
+    border-color: var(--color-brand);
+  }
   .link-button {
     @apply cursor-pointer rounded border-0 bg-transparent p-0 font-medium text-secondary underline underline-offset-2 hover:text-contrast;
   }

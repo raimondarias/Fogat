@@ -442,5 +442,14 @@
   "Going back to the previous versions…": "Návrat k předchozím verzím…",
   "{} could not be updated: {}": "{} se nepodařilo aktualizovat: {}",
   "Opening the server to check the updates…": "Spouštění serveru pro ověření aktualizací…",
-  "It did not open. Looking for the cause, attempt {}…": "Nespustil se. Hledání příčiny, pokus {}…"
+  "It did not open. Looking for the cause, attempt {}…": "Nespustil se. Hledání příčiny, pokus {}…",
+  "A picture of the page is missing: {}": "Chybí obrázek stránky: {}",
+  "Could not save the page: {}": "Stránku se nepodařilo uložit: {}",
+  "Could not remove the page: {}": "Stránku se nepodařilo odebrat: {}",
+  "The picture is too large.": "Obrázek je příliš velký.",
+  "The picture has to be a PNG or a JPEG.": "Obrázek musí být PNG nebo JPEG.",
+  "There are too many pictures. Save the page and try again.": "Obrázků je příliš mnoho. Uložte stránku a zkuste to znovu.",
+  "Could not save the picture: {}": "Obrázek se nepodařilo uložit: {}",
+  "The picture could not be read.": "Obrázek se nepodařilo přečíst.",
+  "Could not create the folder: {}": "Složku se nepodařilo vytvořit: {}"
 }

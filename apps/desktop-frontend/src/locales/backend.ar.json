@@ -442,5 +442,14 @@
   "Going back to the previous versions…": "جارٍ العودة إلى الإصدارات السابقة…",
   "{} could not be updated: {}": "تعذّر تحديث {}: {}",
   "Opening the server to check the updates…": "جارٍ تشغيل الخادم للتحقق من التحديثات…",
-  "It did not open. Looking for the cause, attempt {}…": "لم يعمل. جارٍ البحث عن السبب، المحاولة {}…"
+  "It did not open. Looking for the cause, attempt {}…": "لم يعمل. جارٍ البحث عن السبب، المحاولة {}…",
+  "A picture of the page is missing: {}": "إحدى صور الصفحة مفقودة: {}",
+  "Could not save the page: {}": "تعذّر حفظ الصفحة: {}",
+  "Could not remove the page: {}": "تعذّرت إزالة الصفحة: {}",
+  "The picture is too large.": "الصورة كبيرة جدًا.",
+  "The picture has to be a PNG or a JPEG.": "يجب أن تكون الصورة بصيغة PNG أو JPEG.",
+  "There are too many pictures. Save the page and try again.": "هناك صور كثيرة جدًا. احفظ الصفحة وحاول مرة أخرى.",
+  "Could not save the picture: {}": "تعذّر حفظ الصورة: {}",
+  "The picture could not be read.": "تعذّرت قراءة الصورة.",
+  "Could not create the folder: {}": "تعذّر إنشاء المجلد: {}"
 }

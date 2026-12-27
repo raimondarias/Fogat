@@ -442,5 +442,14 @@
   "Going back to the previous versions…": "Повернення до попередніх версій…",
   "{} could not be updated: {}": "Не вдалося оновити {}: {}",
   "Opening the server to check the updates…": "Запуск сервера для перевірки оновлень…",
-  "It did not open. Looking for the cause, attempt {}…": "Він не запустився. Пошук причини, спроба {}…"
+  "It did not open. Looking for the cause, attempt {}…": "Він не запустився. Пошук причини, спроба {}…",
+  "A picture of the page is missing: {}": "Бракує зображення сторінки: {}",
+  "Could not save the page: {}": "Не вдалося зберегти сторінку: {}",
+  "Could not remove the page: {}": "Не вдалося вилучити сторінку: {}",
+  "The picture is too large.": "Зображення завелике.",
+  "The picture has to be a PNG or a JPEG.": "Зображення має бути у форматі PNG або JPEG.",
+  "There are too many pictures. Save the page and try again.": "Забагато зображень. Збережіть сторінку та спробуйте ще раз.",
+  "Could not save the picture: {}": "Не вдалося зберегти зображення: {}",
+  "The picture could not be read.": "Не вдалося прочитати зображення.",
+  "Could not create the folder: {}": "Не вдалося створити папку: {}"
 }

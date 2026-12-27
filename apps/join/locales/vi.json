@@ -39,5 +39,12 @@
   "orbiontText": "Orbiont là một launcher Minecraft. Nó cho bạn biết máy chủ cần gì, cài đặt và tham gia giúp bạn.",
   "orbiontOpen": "Mở bằng Orbiont",
   "orbiontGet": "Tải Orbiont",
-  "byHand": "Hoặc tự làm"
+  "byHand": "Hoặc tự làm",
+  "players": "Người chơi đang trực tuyến",
+  "mapTitle": "Bản đồ trực tiếp",
+  "mapShow": "Hiện bản đồ",
+  "mapOpen": "Mở trong thẻ khác",
+  "rulesTitle": "Luật chơi",
+  "faqTitle": "Câu hỏi thường gặp",
+  "picture": "Ảnh {number}"
 }

@@ -442,5 +442,14 @@
   "Going back to the previous versions…": "Zurück zu den vorherigen Versionen…",
   "{} could not be updated: {}": "{} konnte nicht aktualisiert werden: {}",
   "Opening the server to check the updates…": "Server wird gestartet, um die Updates zu prüfen…",
-  "It did not open. Looking for the cause, attempt {}…": "Er ist nicht gestartet. Ursache wird gesucht, Versuch {}…"
+  "It did not open. Looking for the cause, attempt {}…": "Er ist nicht gestartet. Ursache wird gesucht, Versuch {}…",
+  "A picture of the page is missing: {}": "Ein Bild der Seite fehlt: {}",
+  "Could not save the page: {}": "Die Seite konnte nicht gespeichert werden: {}",
+  "Could not remove the page: {}": "Die Seite konnte nicht entfernt werden: {}",
+  "The picture is too large.": "Das Bild ist zu groß.",
+  "The picture has to be a PNG or a JPEG.": "Das Bild muss ein PNG oder JPEG sein.",
+  "There are too many pictures. Save the page and try again.": "Es gibt zu viele Bilder. Speichere die Seite und versuche es erneut.",
+  "Could not save the picture: {}": "Das Bild konnte nicht gespeichert werden: {}",
+  "The picture could not be read.": "Das Bild konnte nicht gelesen werden.",
+  "Could not create the folder: {}": "Der Ordner konnte nicht erstellt werden: {}"
 }

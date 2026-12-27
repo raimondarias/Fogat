@@ -442,5 +442,14 @@
   "Going back to the previous versions…": "Đang quay về các phiên bản trước…",
   "{} could not be updated: {}": "Không thể cập nhật {}: {}",
   "Opening the server to check the updates…": "Đang mở máy chủ để kiểm tra bản cập nhật…",
-  "It did not open. Looking for the cause, attempt {}…": "Máy chủ không mở được. Đang tìm nguyên nhân, lần thử {}…"
+  "It did not open. Looking for the cause, attempt {}…": "Máy chủ không mở được. Đang tìm nguyên nhân, lần thử {}…",
+  "A picture of the page is missing: {}": "Thiếu một ảnh của trang: {}",
+  "Could not save the page: {}": "Không thể lưu trang: {}",
+  "Could not remove the page: {}": "Không thể gỡ trang: {}",
+  "The picture is too large.": "Ảnh quá lớn.",
+  "The picture has to be a PNG or a JPEG.": "Ảnh phải là PNG hoặc JPEG.",
+  "There are too many pictures. Save the page and try again.": "Có quá nhiều ảnh. Hãy lưu trang rồi thử lại.",
+  "Could not save the picture: {}": "Không thể lưu ảnh: {}",
+  "The picture could not be read.": "Không đọc được ảnh.",
+  "Could not create the folder: {}": "Không thể tạo thư mục: {}"
 }

@@ -39,5 +39,12 @@
   "orbiontText": "Orbiont är en launcher för Minecraft. Den visar vad servern behöver, installerar det och går med åt dig.",
   "orbiontOpen": "Öppna med Orbiont",
   "orbiontGet": "Hämta Orbiont",
-  "byHand": "Eller gör det själv"
+  "byHand": "Eller gör det själv",
+  "players": "Spelare online",
+  "mapTitle": "Livekarta",
+  "mapShow": "Visa kartan",
+  "mapOpen": "Öppna i en annan flik",
+  "rulesTitle": "Regler",
+  "faqTitle": "Vanliga frågor",
+  "picture": "Bild {number}"
 }

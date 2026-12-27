@@ -442,5 +442,14 @@
   "Going back to the previous versions…": "Terug naar de vorige versies…",
   "{} could not be updated: {}": "{} kon niet worden bijgewerkt: {}",
   "Opening the server to check the updates…": "Server starten om de updates te controleren…",
-  "It did not open. Looking for the cause, attempt {}…": "Hij is niet gestart. Oorzaak zoeken, poging {}…"
+  "It did not open. Looking for the cause, attempt {}…": "Hij is niet gestart. Oorzaak zoeken, poging {}…",
+  "A picture of the page is missing: {}": "Er ontbreekt een afbeelding van de pagina: {}",
+  "Could not save the page: {}": "Kon de pagina niet opslaan: {}",
+  "Could not remove the page: {}": "Kon de pagina niet verwijderen: {}",
+  "The picture is too large.": "De afbeelding is te groot.",
+  "The picture has to be a PNG or a JPEG.": "De afbeelding moet een PNG of JPEG zijn.",
+  "There are too many pictures. Save the page and try again.": "Er zijn te veel afbeeldingen. Sla de pagina op en probeer het opnieuw.",
+  "Could not save the picture: {}": "Kon de afbeelding niet opslaan: {}",
+  "The picture could not be read.": "De afbeelding kon niet worden gelezen.",
+  "Could not create the folder: {}": "Kon de map niet maken: {}"
 }

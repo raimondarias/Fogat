@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { ask, bedrockLink, canPack, fileName, lookUp, makePack, orbiontLink, packIndex, readLink, tidy } from '../invite.js';
+import { ask, bedrockLink, canPack, contrast, fileName, inks, lookUp, makePack, nameOf, onColor, orbiontLink, packIndex, readLink, tidy, tidyDesign } from '../invite.js';
 
 const invitation = {
   name: 'Los panas ñ 🎮',
@@ -21,7 +21,9 @@ const encoded = (value) => `#=${Buffer.from(JSON.stringify(value)).toString('bas
 
 test('a link carries a name or the whole invitation', () => {
   assert.deepEqual(readLink('#my-server'), { name: 'my-server' });
-  assert.deepEqual(readLink(encoded(invitation)), { invitation });
+  const plain = { ...invitation, design: null, players: null, map: false };
+  assert.deepEqual(readLink(encoded(invitation)), { invitation: plain });
+  assert.deepEqual(readLink(encoded({ ...invitation, map: true, design: { title: 'x' }, players: { online: 1 } })), { invitation: plain });
   for (const bad of ['', '#', '#a', '#UPPER', '#evil.com/x', '#-abc', '#=', '#=%%%', '#=e30', encoded({ ...invitation, kind: 'Bank' })]) {
     assert.equal(readLink(bad), null, bad);
   }
@@ -46,12 +48,12 @@ test('what does not have the right form does not pass', () => {
 
 test('says when a server is off', async () => {
   const answering = (status, body) => async (url) => {
-    assert.equal(url, 'https://mine.xero.lol/invite.json');
+    assert.equal(url, '/invite.json');
     return new Response(body, { status });
   };
-  assert.equal(await ask('mine', answering(404, '')), null);
-  assert.equal((await ask('mine', answering(200, JSON.stringify(invitation)))).name, invitation.name);
-  await assert.rejects(ask('mine', answering(502, '')));
+  assert.equal(await ask(answering(404, '')), null);
+  assert.equal((await ask(answering(200, JSON.stringify(invitation)))).name, invitation.name);
+  await assert.rejects(ask(answering(502, '')));
 });
 
 const file = (name, url = `https://cdn.modrinth.com/data/a/versions/b/${name}`) => ({
@@ -99,11 +101,59 @@ test('names of files, and links for Bedrock', () => {
 });
 
 test('Orbiont gets the same link, if it can do something with it', () => {
-  assert.equal(orbiontLink(invitation, '#mine'), 'orbiont://join/mine');
-  const whole = encoded(invitation);
-  assert.equal(orbiontLink(invitation, whole), `orbiont://join/${whole.slice(1)}`);
-  assert.equal(orbiontLink({ ...invitation, java: null }, '#mine'), null);
-  assert.equal(orbiontLink({ ...invitation, loader: null }, '#mine'), null);
-  assert.equal(orbiontLink({ ...invitation, kind: 'Paper', loader: null }, '#mine'), 'orbiont://join/mine');
-  assert.equal(orbiontLink(invitation, `#=${'a'.repeat(1800)}`), null);
+  assert.equal(orbiontLink(invitation, 'mine'), 'orbiont://join/mine');
+  const whole = encoded(invitation).slice(1);
+  assert.equal(orbiontLink(invitation, whole), `orbiont://join/${whole}`);
+  assert.equal(orbiontLink({ ...invitation, java: null }, 'mine'), null);
+  assert.equal(orbiontLink({ ...invitation, loader: null }, 'mine'), null);
+  assert.equal(orbiontLink({ ...invitation, kind: 'Paper', loader: null }, 'mine'), 'orbiont://join/mine');
+  assert.equal(orbiontLink(invitation, `=${'a'.repeat(1800)}`), null);
+});
+
+test('a server is known by the address of its page', () => {
+  assert.equal(nameOf('rustserver.xero.lol'), 'rustserver');
+  for (const other of ['join.xero.lol', 'xero.lol', 'a.b.xero.lol', 'xero.lol.evil.example', 'evilxero.lol', 'localhost', '-abc.xero.lol']) assert.equal(nameOf(other), null, other);
+});
+
+const IMAGE = '0123456789abcdef0123456789abcdef.png';
+
+test('a design is only colours, texts, pictures and secure links', () => {
+  const clean = tidyDesign({
+    background: 'url(x)',
+    accent: '#00ffAA',
+    font: 'x;}',
+    banner: 'https://evil.example/x.png',
+    logo: IMAGE,
+    title: 'a\u202eb',
+    intro: 'one\ntwo\u202e',
+    blocks: [
+      { kind: 'html', text: '<script>' },
+      { kind: 'constructor' },
+      null,
+      { kind: 'gallery', images: [IMAGE, '../x.png', 'welcome'] },
+      { kind: 'links', links: [{ label: 'x', url: 'javascript:alert(1)' }, { label: 'Bank', url: 'https://bank.example@evil.example/' }, { label: 'Discord', url: 'https://discord.gg/abc' }, null] },
+    ],
+  });
+  assert.deepEqual([clean.background, clean.accent, clean.font, clean.banner, clean.logo], ['#15171b', '#00ffAA', 'system', null, IMAGE]);
+  assert.deepEqual([clean.title, clean.intro], ['ab', 'one\ntwo']);
+  assert.deepEqual(clean.blocks, [
+    { kind: 'gallery', title: '', images: [IMAGE] },
+    { kind: 'links', title: '', links: [{ url: 'https://discord.gg/abc', host: 'discord.gg', label: 'Discord' }] },
+    { kind: 'join' },
+  ]);
+  assert.equal(tidyDesign('x'), null);
+});
+
+test('texts can be read over any colour', () => {
+  const steps = ['00', '33', '66', '77', '80', '99', 'cc', 'ff'];
+  for (const r of steps) {
+    for (const g of steps) {
+      for (const b of steps) {
+        const back = `#${r}${g}${b}`;
+        const { strong, soft, text, link } = inks(back, '#ff6b1a');
+        for (const ink of [strong, soft, text, link]) assert.ok(contrast(ink, back) >= 4.3, `${ink} on ${back}`);
+        assert.ok(contrast(onColor(back), back) >= 4.3, back);
+      }
+    }
+  }
 });

@@ -39,5 +39,12 @@
   "orbiontText": "Orbiont は Minecraft のランチャーです。サーバーに必要なものを表示し、インストールして参加まで行います。",
   "orbiontOpen": "Orbiont で開く",
   "orbiontGet": "Orbiont を入手",
-  "byHand": "または自分で設定する"
+  "byHand": "または自分で設定する",
+  "players": "オンラインのプレイヤー",
+  "mapTitle": "ライブマップ",
+  "mapShow": "マップを表示",
+  "mapOpen": "別のタブで開く",
+  "rulesTitle": "ルール",
+  "faqTitle": "よくある質問",
+  "picture": "画像{number}"
 }

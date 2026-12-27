@@ -26,6 +26,7 @@ pub mod modrinth;
 mod nbt;
 pub mod network;
 pub mod own;
+pub mod page;
 mod picture;
 pub mod playerdata;
 pub mod players;

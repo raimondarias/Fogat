@@ -442,5 +442,14 @@
   "Going back to the previous versions…": "Visszaállás az előző verziókra…",
   "{} could not be updated: {}": "A(z) {} frissítése nem sikerült: {}",
   "Opening the server to check the updates…": "Szerver indítása a frissítések ellenőrzéséhez…",
-  "It did not open. Looking for the cause, attempt {}…": "Nem indult el. Az ok keresése, {}. kísérlet…"
+  "It did not open. Looking for the cause, attempt {}…": "Nem indult el. Az ok keresése, {}. kísérlet…",
+  "A picture of the page is missing: {}": "Az oldal egyik képe hiányzik: {}",
+  "Could not save the page: {}": "Nem sikerült menteni az oldalt: {}",
+  "Could not remove the page: {}": "Nem sikerült eltávolítani az oldalt: {}",
+  "The picture is too large.": "A kép túl nagy.",
+  "The picture has to be a PNG or a JPEG.": "A képnek PNG vagy JPEG formátumúnak kell lennie.",
+  "There are too many pictures. Save the page and try again.": "Túl sok a kép. Mentsd az oldalt, és próbáld újra.",
+  "Could not save the picture: {}": "Nem sikerült menteni a képet: {}",
+  "The picture could not be read.": "A képet nem sikerült beolvasni.",
+  "Could not create the folder: {}": "Nem sikerült létrehozni a mappát: {}"
 }

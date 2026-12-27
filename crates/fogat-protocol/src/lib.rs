@@ -1,6 +1,7 @@
 //! What Fogat and the xero.lol servers say to each other. Fogat runs this code
 //! on the person's PC; the servers live in their own repository.
 
+pub mod design;
 pub mod frames;
 pub mod invite;
 pub mod keys;

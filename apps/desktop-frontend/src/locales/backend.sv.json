@@ -442,5 +442,14 @@
   "Going back to the previous versions…": "Går tillbaka till de tidigare versionerna…",
   "{} could not be updated: {}": "{} kunde inte uppdateras: {}",
   "Opening the server to check the updates…": "Startar servern för att kontrollera uppdateringarna…",
-  "It did not open. Looking for the cause, attempt {}…": "Den startade inte. Söker efter orsaken, försök {}…"
+  "It did not open. Looking for the cause, attempt {}…": "Den startade inte. Söker efter orsaken, försök {}…",
+  "A picture of the page is missing: {}": "En bild på sidan saknas: {}",
+  "Could not save the page: {}": "Kunde inte spara sidan: {}",
+  "Could not remove the page: {}": "Kunde inte ta bort sidan: {}",
+  "The picture is too large.": "Bilden är för stor.",
+  "The picture has to be a PNG or a JPEG.": "Bilden måste vara en PNG eller JPEG.",
+  "There are too many pictures. Save the page and try again.": "Det finns för många bilder. Spara sidan och försök igen.",
+  "Could not save the picture: {}": "Kunde inte spara bilden: {}",
+  "The picture could not be read.": "Det gick inte att läsa bilden.",
+  "Could not create the folder: {}": "Kunde inte skapa mappen: {}"
 }

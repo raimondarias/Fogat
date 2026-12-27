@@ -39,5 +39,12 @@
   "orbiontText": "Orbiont는 Minecraft 런처입니다. 서버에 필요한 것을 보여 주고 설치한 뒤 대신 접속합니다.",
   "orbiontOpen": "Orbiont로 열기",
   "orbiontGet": "Orbiont 받기",
-  "byHand": "또는 직접 하기"
+  "byHand": "또는 직접 하기",
+  "players": "접속 중인 플레이어",
+  "mapTitle": "실시간 지도",
+  "mapShow": "지도 보기",
+  "mapOpen": "다른 탭에서 열기",
+  "rulesTitle": "규칙",
+  "faqTitle": "자주 묻는 질문",
+  "picture": "이미지 {number}"
 }

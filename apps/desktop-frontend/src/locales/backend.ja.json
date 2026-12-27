@@ -442,5 +442,14 @@
   "Going back to the previous versions…": "以前のバージョンに戻しています…",
   "{} could not be updated: {}": "{}を更新できませんでした：{}",
   "Opening the server to check the updates…": "更新を確認するためにサーバーを起動しています…",
-  "It did not open. Looking for the cause, attempt {}…": "起動しませんでした。原因を調べています（{}回目）…"
+  "It did not open. Looking for the cause, attempt {}…": "起動しませんでした。原因を調べています（{}回目）…",
+  "A picture of the page is missing: {}": "ページの画像が見つかりません：{}",
+  "Could not save the page: {}": "ページを保存できませんでした：{}",
+  "Could not remove the page: {}": "ページを削除できませんでした：{}",
+  "The picture is too large.": "画像が大きすぎます。",
+  "The picture has to be a PNG or a JPEG.": "画像はPNGかJPEGにしてください。",
+  "There are too many pictures. Save the page and try again.": "画像が多すぎます。ページを保存してからもう一度お試しください。",
+  "Could not save the picture: {}": "画像を保存できませんでした：{}",
+  "The picture could not be read.": "画像を読み込めませんでした。",
+  "Could not create the folder: {}": "フォルダーを作成できませんでした：{}"
 }

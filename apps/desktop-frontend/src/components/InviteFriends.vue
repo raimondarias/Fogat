@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { UsersIcon } from '@orbiont/assets';
+import { PaletteIcon, UsersIcon } from '@orbiont/assets';
 import { computed, ref, watch } from 'vue';
 
 import * as api from '../api';
@@ -7,6 +7,7 @@ import { run, useServer } from '../composables/servers';
 import { isBedrock } from '../composables/serverTabs';
 import { t, tn } from '../i18n';
 import CopyField from './CopyField.vue';
+import PageDesigner from './PageDesigner.vue';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 /** `address` is the one under xero.lol; `other`, the one from playit.gg. */
@@ -15,6 +16,7 @@ const { record } = useServer(() => props.serverId);
 
 const invitation = ref<api.Invitation | null>(null);
 const working = ref(false);
+const designing = ref(false);
 const modded = computed(() => Boolean(invitation.value?.mods || invitation.value?.others.length));
 const possible = computed(() => Boolean(props.address || (props.other && !isBedrock(record.value?.kind))));
 
@@ -58,9 +60,11 @@ async function share(shared: boolean) {
       <p v-if="invitation.others.length" class="m-0 mt-2 break-words text-sm text-secondary">
         {{ t('invite.others', { names: invitation.others.join(', ') }) }}
       </p>
-      <Button v-if="invitation.live && invitation.link" class="mt-4" :disabled="working" @click="share(false)">
-        {{ t('invite.stop') }}
-      </Button>
+      <div v-if="invitation.live" class="mt-4 flex flex-wrap gap-2">
+        <Button :title="t('design.text')" @click="designing = true"><PaletteIcon aria-hidden="true" /> {{ t('design.open') }}</Button>
+        <Button v-if="invitation.link" :disabled="working" @click="share(false)">{{ t('invite.stop') }}</Button>
+      </div>
     </template>
   </section>
+  <PageDesigner v-if="designing" :server-id="serverId" @close="designing = false" />
 </template>

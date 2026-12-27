@@ -442,5 +442,14 @@
   "Going back to the previous versions…": "正在退回先前的版本…",
   "{} could not be updated: {}": "{} 更新失敗：{}",
   "Opening the server to check the updates…": "正在啟動伺服器以檢查更新…",
-  "It did not open. Looking for the cause, attempt {}…": "伺服器未能啟動。正在尋找原因，第 {} 次嘗試…"
+  "It did not open. Looking for the cause, attempt {}…": "伺服器未能啟動。正在尋找原因，第 {} 次嘗試…",
+  "A picture of the page is missing: {}": "缺少頁面中的一張圖片：{}",
+  "Could not save the page: {}": "無法儲存頁面：{}",
+  "Could not remove the page: {}": "無法移除頁面：{}",
+  "The picture is too large.": "圖片過大。",
+  "The picture has to be a PNG or a JPEG.": "圖片必須是 PNG 或 JPEG。",
+  "There are too many pictures. Save the page and try again.": "圖片太多了。請儲存頁面後再試一次。",
+  "Could not save the picture: {}": "無法儲存圖片：{}",
+  "The picture could not be read.": "無法讀取圖片。",
+  "Could not create the folder: {}": "無法建立資料夾：{}"
 }

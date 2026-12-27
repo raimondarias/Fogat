@@ -39,5 +39,12 @@
   "orbiontText": "Orbiont 是一款 Minecraft 啟動器。它會顯示伺服器需要什麼，幫你安裝並加入。",
   "orbiontOpen": "用 Orbiont 開啟",
   "orbiontGet": "取得 Orbiont",
-  "byHand": "或自行操作"
+  "byHand": "或自行操作",
+  "players": "線上玩家",
+  "mapTitle": "即時地圖",
+  "mapShow": "顯示地圖",
+  "mapOpen": "在新分頁中開啟",
+  "rulesTitle": "規則",
+  "faqTitle": "常見問題",
+  "picture": "圖片 {number}"
 }

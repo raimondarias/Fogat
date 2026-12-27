@@ -1,4 +1,6 @@
-:root {
+/* `.invite` is the whole page: Fogat shows it too, smaller, while it is
+   designed. A design changes the colours; the page decides the rest. */
+.invite {
   color-scheme: dark;
   --back: #15171b;
   --card: #1d2026;
@@ -12,10 +14,18 @@
   --on-brand: #15171b;
   --warn: #ffb020;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --corner: 16px;
+  --corner-in: 12px;
   line-height: 1.5;
+  container-type: inline-size;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--back);
+  color: var(--text);
 }
 @media (prefers-color-scheme: light) {
-  :root {
+  .invite:not(.designed) {
     color-scheme: light;
     --back: #f3f4f6;
     --card: #ffffff;
@@ -32,17 +42,81 @@
   box-sizing: border-box;
 }
 body {
+  margin: 0;
+}
+main,
+footer {
+  width: 100%;
+  max-width: 42.5rem;
   margin: 0 auto;
-  max-width: 40rem;
-  min-height: 100vh;
-  padding: clamp(1.5rem, 6vw, 4rem) 1.25rem 2rem;
-  display: flex;
-  flex-direction: column;
-  background: var(--back);
-  color: var(--text);
+  padding: 0 1.25rem;
 }
 main {
   flex: 1;
+  padding-top: clamp(1.5rem, 6cqi, 4rem);
+}
+.banner {
+  display: block;
+  width: 100%;
+  max-width: 64rem;
+  height: clamp(9rem, 28cqi, 18rem);
+  margin: 0 auto;
+  object-fit: cover;
+}
+.scene {
+  object-position: center 72%;
+  image-rendering: pixelated;
+}
+.logo {
+  display: block;
+  max-width: 100%;
+  width: 6rem;
+  height: 6rem;
+  margin-bottom: 1rem;
+  border-radius: var(--corner);
+  object-fit: contain;
+}
+.banner + main {
+  padding-top: 2rem;
+}
+.banner + main .logo {
+  position: relative;
+  margin-top: -5rem;
+}
+.centered header {
+  text-align: center;
+}
+.centered .logo {
+  margin-inline: auto;
+}
+.with-backdrop {
+  background:
+    linear-gradient(color-mix(in srgb, var(--back) 80%, transparent) 0 0),
+    var(--backdrop) center / cover fixed,
+    var(--back);
+}
+.scene-backdrop {
+  image-rendering: pixelated;
+}
+.invite img:not(.scene) {
+  image-rendering: auto;
+}
+.font-rounded {
+  font-family: ui-rounded, 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Quicksand, Nunito, 'Arial Rounded MT Bold', system-ui, sans-serif;
+}
+.font-serif {
+  font-family: ui-serif, Georgia, Cambria, 'Times New Roman', serif;
+}
+.font-mono {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+}
+.corners-square {
+  --corner: 0px;
+  --corner-in: 0px;
+}
+.corners-round {
+  --corner: 28px;
+  --corner-in: 999px;
 }
 h1,
 h2,
@@ -54,7 +128,7 @@ h3 {
   overflow-wrap: anywhere;
 }
 h1 {
-  font-size: clamp(1.75rem, 7vw, 2.5rem);
+  font-size: clamp(1.75rem, 7cqi, 2.5rem);
 }
 h2 {
   font-size: 1.2rem;
@@ -75,19 +149,44 @@ p {
   color: var(--soft);
 }
 .steps {
-  margin: 2rem 0 0;
+  margin: 1rem 0 0;
   padding: 0;
   display: grid;
   gap: 1rem;
   list-style: none;
   counter-reset: step;
 }
-.steps > li {
-  counter-increment: step;
+header + .join > .steps:first-child {
+  margin-top: 2rem;
+}
+.steps > li,
+.card {
   padding: 1.25rem;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--corner);
   background: var(--card);
+  color: var(--text);
+}
+/* The card may be light over a dark page, or the other way round. */
+.designed .steps > li,
+.designed .card {
+  --back: var(--card-raised);
+  --strong: var(--card-strong);
+  --soft: var(--card-soft);
+  --text: var(--card-text);
+  --line: var(--card-line);
+  --raised: var(--card-raised);
+  --link: var(--card-link);
+}
+.steps > li {
+  counter-increment: step;
+}
+.card {
+  margin-top: 1rem;
+}
+header + .card,
+header + .join > .orbiont {
+  margin-top: 2rem;
 }
 .steps > li > h2::before {
   content: counter(step) '. ';
@@ -96,13 +195,6 @@ p {
 /* With only one there is nothing to count. */
 .steps > li:only-child > h2::before {
   content: none;
-}
-.orbiont {
-  margin-top: 2rem;
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--card);
 }
 .actions {
   display: flex;
@@ -122,7 +214,7 @@ button,
   min-height: 2.75rem;
   padding: 0.55rem 1.1rem;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--corner-in);
   background: var(--raised);
   color: var(--strong);
   font: inherit;
@@ -169,7 +261,7 @@ button:hover,
   gap: 0.25rem 0.75rem;
   margin-top: 0.75rem;
   padding: 0.5rem 0.5rem 0.5rem 1rem;
-  border-radius: 14px;
+  border-radius: var(--corner-in);
   background: var(--back);
 }
 .field code {
@@ -220,13 +312,102 @@ summary {
   border-radius: 6px;
   background: var(--raised);
 }
+/* Over whatever the page has behind, it can always be read. */
 footer {
+  max-width: none;
   margin-top: 2.5rem;
+  padding-block: 1rem 1.5rem;
+  background: var(--back);
   color: var(--soft);
   font-size: 0.9rem;
 }
+footer > * {
+  display: block;
+  max-width: 40rem;
+  margin: 0 auto;
+}
 footer a {
   color: var(--link);
+}
+summary,
+.written,
+.rules li {
+  overflow-wrap: anywhere;
+}
+.written {
+  white-space: pre-line;
+}
+.rules {
+  margin: 0.75rem 0 0;
+  padding-inline-start: 1.5rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.rules li::marker {
+  color: var(--link);
+  font-weight: 600;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem;
+}
+h2 + .gallery,
+h2 + .links {
+  margin-top: 1rem;
+}
+.gallery a {
+  display: block;
+}
+.gallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: min(var(--corner-in), 12px);
+  object-fit: cover;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.link {
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.link small {
+  display: block;
+  color: var(--soft);
+  font-weight: 400;
+}
+.players {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--strong);
+  font-weight: 600;
+}
+.players .what {
+  flex: 1;
+}
+.players .count {
+  font-variant-numeric: tabular-nums;
+}
+.dot {
+  flex: none;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: #22c55e;
+}
+.map {
+  display: block;
+  width: 100%;
+  height: 26rem;
+  margin-top: 1rem;
+  border: 0;
+  border-radius: min(var(--corner), 16px);
 }
 @media (prefers-reduced-motion: no-preference) {
   button,

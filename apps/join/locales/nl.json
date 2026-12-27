@@ -39,5 +39,12 @@
   "orbiontText": "Orbiont is een Minecraft-launcher. Hij laat zien wat de server nodig heeft, installeert het en neemt voor je deel.",
   "orbiontOpen": "Openen met Orbiont",
   "orbiontGet": "Orbiont downloaden",
-  "byHand": "Of doe het zelf"
+  "byHand": "Of doe het zelf",
+  "players": "Spelers online",
+  "mapTitle": "Live kaart",
+  "mapShow": "Kaart tonen",
+  "mapOpen": "In een ander tabblad openen",
+  "rulesTitle": "Regels",
+  "faqTitle": "Veelgestelde vragen",
+  "picture": "Afbeelding {number}"
 }

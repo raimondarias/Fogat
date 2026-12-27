@@ -31,26 +31,121 @@ export function tidy(raw) {
     bedrock: address(raw.bedrock),
     mods: [...new Set(list(raw.mods, modId))],
     others: list(raw.others, text),
+    design: tidyDesign(raw.design),
+    players: Number.isInteger(raw.players?.online) ? { online: raw.players.online, most: Number.isInteger(raw.players.most) ? raw.players.most : null } : null,
+    map: raw.map === true,
   };
+}
+
+const color = like(/^#[0-9a-f]{6}$/i);
+const image = like(/^[0-9a-f]{32}\.(?:png|jpg)$/);
+const long = (raw) => (typeof raw === 'string' ? raw.replace(unseen, (one) => (one === '\n' ? one : '')).slice(0, 2000).trim() : '');
+const secure = (raw) => {
+  try {
+    const url = new URL(raw);
+    return url.protocol === 'https:' && !url.username && !url.password ? url : null;
+  } catch {
+    return null;
+  }
+};
+export const SCENES = ['welcome', 'vanilla', 'paper', 'purpur', 'fabric', 'quilt', 'forge', 'neoforge', 'soulshale', 'bedrock', 'modpack'];
+const picture = (raw) => (SCENES.includes(raw) ? raw : image(raw));
+
+const BLOCKS = {
+  join: () => ({}),
+  players: () => ({}),
+  map: () => ({}),
+  text: (raw) => ({ text: long(raw.text) }),
+  rules: (raw) => ({ items: list(raw.items, long) }),
+  gallery: (raw) => ({ images: list(raw.images, image) }),
+  links: (raw) => ({
+    links: list(raw.links, (one) => {
+      const url = secure(one?.url);
+      return url && { url: url.href, host: url.host, label: text(one.label) || url.host };
+    }),
+  }),
+  faq: (raw) => ({ items: list(raw.items, (one) => one && text(one.question) && { question: long(one.question), answer: long(one.answer) }) }),
+};
+
+/** How its owner wants the page to look. The edge already checked it: this is in case it did not. */
+export function tidyDesign(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const blocks = list(raw.blocks, (one) => (Object.hasOwn(BLOCKS, one?.kind) ? { kind: one.kind, title: text(one.title), ...BLOCKS[one.kind](one) } : null));
+  if (!blocks.some((one) => one.kind === 'join')) blocks.push({ kind: 'join' });
+  return {
+    background: color(raw.background) ?? '#15171b',
+    card: color(raw.card) ?? '#1d2026',
+    accent: color(raw.accent) ?? '#ff6b1a',
+    font: ['rounded', 'serif', 'mono'].includes(raw.font) ? raw.font : 'system',
+    corners: ['square', 'round'].includes(raw.corners) ? raw.corners : 'soft',
+    centered: raw.centered === true,
+    backdrop: picture(raw.backdrop),
+    banner: picture(raw.banner),
+    logo: image(raw.logo),
+    title: text(raw.title),
+    intro: long(raw.intro),
+    blocks,
+  };
+}
+
+const parts = (hex) => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
+const light = (hex) => {
+  const [r, g, b] = parts(hex).map((one) => (one / 255 <= 0.04045 ? one / 255 / 12.92 : ((one / 255 + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+/** From 1, the same, to 21, black on white. 4.5 can be read. */
+export const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+const mix = (a, b, much) => {
+  const other = parts(b);
+  return `#${parts(a).map((one, i) => Math.round(one + (other[i] - one) * much).toString(16).padStart(2, '0')).join('')}`;
+};
+
+/** Colours of the texts over another one: whatever is chosen, it can be read. */
+export function inks(back, accent) {
+  const strong = contrast(back, '#ffffff') >= contrast(back, '#101216') ? '#ffffff' : '#101216';
+  let soft = strong;
+  for (const much of [0.4, 0.3, 0.2, 0.1]) {
+    soft = mix(strong, back, much);
+    if (contrast(soft, back) >= 4.5) break;
+    soft = strong;
+  }
+  return {
+    strong,
+    soft,
+    text: contrast(mix(strong, back, 0.12), back) >= 4.5 ? mix(strong, back, 0.12) : strong,
+    line: mix(back, strong, 0.14),
+    raised: mix(back, strong, 0.1),
+    link: contrast(accent, back) >= 4.5 ? accent : strong,
+  };
+}
+export const onColor = (hex) => (contrast(hex, '#ffffff') >= contrast(hex, '#101216') ? '#ffffff' : '#101216');
+
+const isName = (raw) => /^[a-z0-9](?:[a-z0-9-]{1,22})[a-z0-9]$/.test(raw);
+
+/** The server whose address this page was opened with. */
+export function nameOf(host) {
+  const name = host.toLowerCase().endsWith(`.${DOMAIN}`) ? host.toLowerCase().slice(0, -DOMAIN.length - 1) : '';
+  return isName(name) && name !== 'join' ? name : null;
 }
 
 /** What follows `#`: a name under xero.lol, or the invitation itself. */
 export function readLink(hash) {
   const said = hash.replace(/^#/, '');
-  if (/^[a-z0-9](?:[a-z0-9-]{1,22})[a-z0-9]$/.test(said)) return { name: said };
+  if (isName(said)) return { name: said };
   if (!said.startsWith('=')) return null;
   try {
     const bytes = Uint8Array.from(atob(said.slice(1).replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
     const invitation = tidy(JSON.parse(new TextDecoder().decode(bytes)));
-    return invitation && { invitation };
+    // A design has pictures, which only a server with a name of its own has.
+    return invitation && { invitation: { ...invitation, design: null, players: null, map: false } };
   } catch {
     return null;
   }
 }
 
 /** `null` when its server is off or does not share an invitation. */
-export async function ask(name, get = fetch) {
-  const answer = await get(`https://${name}.${DOMAIN}/invite.json`, { credentials: 'omit', cache: 'no-store' });
+export async function ask(get = fetch) {
+  const answer = await get('/invite.json', { credentials: 'omit', cache: 'no-store' });
   if (answer.status === 404) return null;
   if (!answer.ok) throw new Error(`status ${answer.status}`);
   return tidy(await answer.json());
@@ -96,8 +191,7 @@ export const canPack = (invitation) => Boolean(LOADERS[invitation.kind] && invit
  * Opens the invitation in Orbiont, which asks before installing anything. The
  * same link that this page got; nothing when it could not do anything with it.
  */
-export function orbiontLink(invitation, hash) {
-  const said = hash.replace(/^#/, '');
+export function orbiontLink(invitation, said) {
   // Windows cuts very long links.
   const fits = said && said.length <= 1800;
   const able = invitation.java && (!LOADERS[invitation.kind] || invitation.loader);

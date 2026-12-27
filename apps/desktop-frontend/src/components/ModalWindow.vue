@@ -6,7 +6,7 @@ import { useModal } from '../composables/modal';
 import { t } from '../i18n';
 
 /** Window over the page. Look adapted from Orbiont's NewModal.vue. */
-defineProps<{ title: string; large?: boolean }>();
+defineProps<{ title: string; large?: boolean; full?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 const id = useId();
 const panel = ref<HTMLElement | null>(null);
@@ -32,7 +32,7 @@ onMounted(async () => {
         :aria-labelledby="id"
         tabindex="-1"
         class="panel-window flex max-h-full w-full flex-col overflow-hidden rounded-3xl border border-solid border-surface-5 bg-surface-1 text-primary shadow-2xl focus:outline-none"
-        :class="large ? 'h-[44rem] max-w-5xl' : 'max-w-2xl'"
+        :class="full ? 'h-full max-w-[96rem]' : large ? 'h-[44rem] max-w-5xl' : 'max-w-2xl'"
       >
         <header class="flex items-center gap-3 border-0 border-b border-solid border-surface-5 bg-surface-3 py-4 ps-6 pe-4">
           <slot name="icon" />

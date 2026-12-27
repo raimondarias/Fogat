@@ -39,5 +39,12 @@
   "orbiontText": "Orbiont bir Minecraft başlatıcısıdır. Sunucunun neye ihtiyacı olduğunu gösterir, bunları yükler ve sizin yerinize katılır.",
   "orbiontOpen": "Orbiont ile aç",
   "orbiontGet": "Orbiont'u indir",
-  "byHand": "Ya da kendiniz yapın"
+  "byHand": "Ya da kendiniz yapın",
+  "players": "Çevrimiçi oyuncular",
+  "mapTitle": "Canlı harita",
+  "mapShow": "Haritayı göster",
+  "mapOpen": "Başka sekmede aç",
+  "rulesTitle": "Kurallar",
+  "faqTitle": "Sık sorulan sorular",
+  "picture": "Görsel {number}"
 }

@@ -88,7 +88,7 @@ async function send() {
         <textarea
           id="feedback-message"
           v-model="text"
-          class="message"
+          class="area"
           rows="5"
           :placeholder="t(`feedback.placeholder.${kind}`)"
           :readonly="sending"
@@ -144,22 +144,3 @@ async function send() {
     </form>
   </ModalWindow>
 </template>
-
-<style scoped>
-.message {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  resize: vertical;
-  border: 1px solid var(--surface-5);
-  border-radius: 0.75rem;
-  background: var(--surface-4);
-  padding: 0.625rem 0.75rem;
-  color: var(--color-text-primary);
-  font: inherit;
-}
-.message:focus-visible {
-  outline: none;
-  border-color: var(--color-brand);
-}
-</style>

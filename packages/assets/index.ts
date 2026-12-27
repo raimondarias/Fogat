@@ -46,6 +46,12 @@ import PaletteIcon from './icons/palette.svg?component';
 import PanelLeftIcon from './icons/panel-left.svg?component';
 import PencilIcon from './icons/pencil.svg?component';
 import PlayIcon from './icons/play.svg?component';
+import ImageIcon from './icons/image.svg?component';
+import ImagesIcon from './icons/images.svg?component';
+import LinkIcon from './icons/link.svg?component';
+import ListOrderedIcon from './icons/list-ordered.svg?component';
+import MonitorIcon from './icons/monitor.svg?component';
+import TypeIcon from './icons/type.svg?component';
 import PlusIcon from './icons/plus.svg?component';
 import RefreshCwIcon from './icons/refresh-cw.svg?component';
 import SaveIcon from './icons/save.svg?component';
@@ -142,6 +148,12 @@ export {
   PanelLeftIcon,
   PencilIcon,
   PlayIcon,
+  ImageIcon,
+  ImagesIcon,
+  LinkIcon,
+  ListOrderedIcon,
+  MonitorIcon,
+  TypeIcon,
   PlusIcon,
   RefreshCwIcon,
   SaveIcon,

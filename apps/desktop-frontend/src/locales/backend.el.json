@@ -442,5 +442,14 @@
   "Going back to the previous versions…": "Επιστροφή στις προηγούμενες εκδόσεις…",
   "{} could not be updated: {}": "Δεν ήταν δυνατή η ενημέρωση του {}: {}",
   "Opening the server to check the updates…": "Άνοιγμα του διακομιστή για έλεγχο των ενημερώσεων…",
-  "It did not open. Looking for the cause, attempt {}…": "Δεν άνοιξε. Αναζήτηση της αιτίας, προσπάθεια {}…"
+  "It did not open. Looking for the cause, attempt {}…": "Δεν άνοιξε. Αναζήτηση της αιτίας, προσπάθεια {}…",
+  "A picture of the page is missing: {}": "Λείπει μια εικόνα της σελίδας: {}",
+  "Could not save the page: {}": "Δεν ήταν δυνατή η αποθήκευση της σελίδας: {}",
+  "Could not remove the page: {}": "Δεν ήταν δυνατή η αφαίρεση της σελίδας: {}",
+  "The picture is too large.": "Η εικόνα είναι πολύ μεγάλη.",
+  "The picture has to be a PNG or a JPEG.": "Η εικόνα πρέπει να είναι PNG ή JPEG.",
+  "There are too many pictures. Save the page and try again.": "Υπάρχουν πάρα πολλές εικόνες. Αποθηκεύστε τη σελίδα και δοκιμάστε ξανά.",
+  "Could not save the picture: {}": "Δεν ήταν δυνατή η αποθήκευση της εικόνας: {}",
+  "The picture could not be read.": "Δεν ήταν δυνατή η ανάγνωση της εικόνας.",
+  "Could not create the folder: {}": "Δεν ήταν δυνατή η δημιουργία του φακέλου: {}"
 }
