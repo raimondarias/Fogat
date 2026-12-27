@@ -61,19 +61,19 @@ const running = computed(() => servers.value.filter((server) => states.value[ser
         :aria-expanded="!collapsed"
         @click="collapsed = !collapsed"
       >
-        <PanelLeftIcon class="size-icon-sm" aria-hidden="true" />
+        <PanelLeftIcon class="flip size-icon-sm" aria-hidden="true" />
       </button>
       <button type="button" class="bar-button" :disabled="!can.back" :aria-label="t('nav.goBack')" :title="t('nav.goBack')" @click="router.back()">
-        <ChevronLeftIcon class="size-icon-sm" aria-hidden="true" />
+        <ChevronLeftIcon class="flip size-icon-sm" aria-hidden="true" />
       </button>
       <button type="button" class="bar-button" :disabled="!can.forward" :aria-label="t('nav.goForward')" :title="t('nav.goForward')" @click="router.forward()">
-        <ChevronRightIcon class="size-icon-sm" aria-hidden="true" />
+        <ChevronRightIcon class="flip size-icon-sm" aria-hidden="true" />
       </button>
     </div>
     <nav data-tauri-drag-region class="min-w-0 flex-1" :aria-label="t('nav.path')">
       <ol data-tauri-drag-region class="m-0 flex min-w-0 list-none items-center gap-1.5 p-0">
         <li v-for="(crumb, index) in crumbs" :key="index" data-tauri-drag-region class="flex items-center gap-1.5" :class="crumb.image ? 'min-w-0' : 'shrink-0'">
-          <ChevronRightIcon v-if="index" class="pointer-events-none size-icon-sm shrink-0" aria-hidden="true" />
+          <ChevronRightIcon v-if="index" class="flip pointer-events-none size-icon-sm shrink-0" aria-hidden="true" />
           <component
             :is="index < crumbs.length - 1 && crumb.to ? RouterLink : 'span'"
             :to="index < crumbs.length - 1 ? crumb.to : undefined"
@@ -84,7 +84,7 @@ const running = computed(() => servers.value.filter((server) => states.value[ser
           >
             <img v-if="crumb.image" :src="crumb.image" alt="" class="pointer-events-none size-5 shrink-0 object-contain" />
             <component :is="crumb.icon" v-else-if="crumb.icon" class="pointer-events-none size-icon-sm shrink-0" aria-hidden="true" />
-            <span class="pointer-events-none truncate">{{ crumb.label }}</span>
+            <span class="pointer-events-none truncate" dir="auto">{{ crumb.label }}</span>
           </component>
         </li>
       </ol>
@@ -106,6 +106,10 @@ const running = computed(() => servers.value.filter((server) => states.value[ser
 }
 .brand-wide.brand-mac {
   min-width: calc(var(--sidebar) - 88px);
+}
+/* The buttons of the window stay on the left, at the other end of the bar. */
+[dir='rtl'] .brand-wide.brand-mac {
+  min-width: calc(var(--sidebar) - 1rem);
 }
 .bar-button {
   display: inline-flex;

@@ -21,7 +21,7 @@ const Pieces: FunctionalComponent<{ content: Inline[] }> = ({ content }) =>
       <h5 v-if="block.type === 'heading'" class="m-0 text-base font-semibold text-contrast" :class="index ? 'mt-2' : ''">
         <Pieces :content="block.content" />
       </h5>
-      <ul v-else-if="block.type === 'list'" class="m-0 flex list-disc flex-col gap-1 pl-5">
+      <ul v-else-if="block.type === 'list'" class="m-0 flex list-disc flex-col gap-1 ps-5">
         <li v-for="(item, at) in block.items" :key="at"><Pieces :content="item" /></li>
       </ul>
       <p v-else class="m-0"><Pieces :content="block.content" /></p>

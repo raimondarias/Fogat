@@ -62,7 +62,7 @@ async function start(server: Server) {
     <div class="head">
       <h1>
         <button type="button" class="pc" @click="$emit('pcs')">
-          <span class="cut">{{ link.pc }}</span>
+          <span class="cut" dir="auto">{{ link.pc }}</span>
           <ChevronsUpDown :size="20" class="soft" aria-hidden="true" />
           <span class="sr">{{ t('pcs.change') }}</span>
         </button>
@@ -88,7 +88,7 @@ async function start(server: Server) {
         <div class="scene"><Scene :of="server.kind" :alive="server.running" /></div>
         <div class="row below">
           <span class="grow">
-            <button type="button" class="name cut" @click="openServer(server.id)">{{ server.name }}</button>
+            <button type="button" class="name cut" @click="openServer(server.id)" dir="auto">{{ server.name }}</button>
             <span class="soft small line"><span class="dot" :class="statusOf(server).look" /> <span class="cut">{{ t(statusOf(server).text) }} · {{ server.kind }} {{ server.version }}</span></span>
           </span>
           <span v-if="server.ready" class="people"><Users :size="16" aria-hidden="true" /> {{ server.players.length }}<template v-if="server.maxPlayers">/{{ server.maxPlayers }}</template><span class="sr"> {{ t('tab.players') }}</span></span>
@@ -119,7 +119,8 @@ async function start(server: Server) {
   justify-content: space-between;
   max-width: 40rem;
   margin: 0 auto;
-  padding: calc(0.5rem + env(safe-area-inset-top)) 0.5rem 0.25rem 1rem;
+  padding-block: calc(0.5rem + env(safe-area-inset-top)) 0.25rem;
+  padding-inline: 1rem 0.5rem;
 }
 .gear svg {
   transition: transform 0.6s var(--spring);
@@ -135,7 +136,7 @@ async function start(server: Server) {
   min-height: 2.75rem;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
 }
 .sums {
   gap: 0.5rem;
@@ -172,7 +173,8 @@ async function start(server: Server) {
 }
 .below {
   min-height: 4.5rem;
-  padding: 0.75rem 0.875rem 0.875rem 1rem;
+  padding-block: 0.75rem 0.875rem;
+  padding-inline: 1rem 0.875rem;
 }
 .name {
   display: block;
@@ -180,7 +182,7 @@ async function start(server: Server) {
   color: var(--strong);
   font-weight: 600;
   font-size: 1.125rem;
-  text-align: left;
+  text-align: start;
 }
 /* The whole card opens it. */
 .name::after {
@@ -229,6 +231,7 @@ async function start(server: Server) {
 }
 .close {
   align-self: flex-start;
-  margin: -0.5rem -0.5rem 0 0;
+  margin-block-start: -0.5rem;
+  margin-inline-end: -0.5rem;
 }
 </style>

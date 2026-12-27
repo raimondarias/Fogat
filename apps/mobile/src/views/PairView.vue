@@ -129,7 +129,7 @@ async function go() {
 .art {
   width: 100vw;
   height: calc(11rem + env(safe-area-inset-top));
-  margin-left: calc(50% - 50vw);
+  margin-inline-start: calc(50% - 50vw);
   overflow: hidden;
 }
 .big {

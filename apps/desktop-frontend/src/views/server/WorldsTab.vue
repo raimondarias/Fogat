@@ -208,7 +208,7 @@ async function removePack(pack: DatapackView) {
       <li v-for="item in worlds" :key="item.name" class="row">
         <div class="min-w-48 flex-1">
           <p class="m-0 flex flex-wrap items-center gap-2 break-all font-semibold text-contrast">
-            {{ item.name }}
+            <bdi>{{ item.name }}</bdi>
             <span v-if="item.active" class="rounded-md bg-brand-highlight px-1.5 text-xs font-bold leading-5 text-contrast">
               {{ t('worlds.inUse') }}
             </span>

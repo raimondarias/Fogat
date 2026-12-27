@@ -96,7 +96,7 @@ async function remove(addon: Addon) {
         @update:model-value="toggle(addon, $event)"
       />
       <span class="min-w-48 flex-1">
-        <span class="block break-words font-semibold" :class="addon.active ? 'text-contrast' : 'text-secondary'">
+        <span class="block break-words font-semibold" :class="addon.active ? 'text-contrast' : 'text-secondary'" dir="auto">
           {{ addon.name }}
         </span>
         <span class="block text-sm text-secondary">

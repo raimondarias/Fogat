@@ -98,7 +98,7 @@ onUnmounted(() => clearInterval(timer));
 .task {
   display: flex;
   align-items: center;
-  padding-right: 1rem;
+  padding-inline-end: 1rem;
 }
 .brand {
   color: var(--brand);

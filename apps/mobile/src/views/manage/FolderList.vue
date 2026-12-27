@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue';
 
 import Sheet from '../../components/Sheet.vue';
 import { confirm, run } from '../../feedback';
-import { formatDate, formatSize, s, t } from '../../i18n';
+import { formatDate, formatSize, isolated, s, t } from '../../i18n';
 import { ask, link, type FileEntry, type Folder, type Server } from '../../link';
 import { openFile, openFolder } from '../../route';
 import { useAnswer } from './load';
@@ -28,7 +28,7 @@ const shown = computed(() => {
   return all.filter((one) => one.name.toLowerCase().includes(text));
 });
 /** Most settings weigh far less than a megabyte. */
-const size = (bytes: number) => (bytes < 1024 ** 2 ? `${Math.ceil(bytes / 1024)} KB` : formatSize(bytes));
+const size = (bytes: number) => (bytes < 1024 ** 2 ? isolated(`${Math.ceil(bytes / 1024)} KB`) : formatSize(bytes));
 const onlyPc = (one: FileEntry) => !one.isDir && one.reach === 'name';
 const renamable = (one: FileEntry) => !one.isDir && one.reach === 'write';
 function open(one: FileEntry) {
@@ -95,7 +95,7 @@ async function create() {
           <button type="button" class="crumb" :aria-current="parts.length ? undefined : 'page'" :disabled="!parts.length" @click="up(parts.length)">{{ s('files.root') }}</button>
         </li>
         <li v-for="(part, i) in parts" :key="i">
-          <ChevronRight :size="16" class="soft" aria-hidden="true" />
+          <ChevronRight :size="16" class="soft flip" aria-hidden="true" />
           <button type="button" class="crumb" :aria-current="i === parts.length - 1 ? 'page' : undefined" :disabled="i === parts.length - 1" @click="up(parts.length - 1 - i)">{{ part }}</button>
         </li>
       </ol>
@@ -114,14 +114,14 @@ async function create() {
             <Lock v-else-if="onlyPc(one)" :size="20" aria-hidden="true" />
             <FileText v-else :size="20" class="soft" aria-hidden="true" />
             <span class="grow">
-              <span class="name">{{ one.name }}</span>
+              <span class="name" dir="auto">{{ one.name }}</span>
               <span class="soft small line">
                 <template v-if="!one.isDir">{{ size(one.sizeBytes) }}<template v-if="one.modified"> · </template></template>
                 <template v-if="one.modified">{{ formatDate(one.modified) }}</template>
               </span>
               <span v-if="onlyPc(one)" class="sr">{{ t('files.onlyPc') }}</span>
             </span>
-            <ChevronRight v-if="one.isDir" :size="18" class="soft" aria-hidden="true" />
+            <ChevronRight v-if="one.isDir" :size="18" class="soft flip" aria-hidden="true" />
           </component>
           <button v-if="renamable(one) || one.removable" type="button" class="icon" :aria-label="s('files.actions', { name: one.name })" @click="menu(one)"><EllipsisVertical :size="20" aria-hidden="true" /></button>
         </li>
@@ -183,7 +183,7 @@ async function create() {
 .file-row {
   display: flex;
   align-items: center;
-  padding-right: 0.25rem;
+  padding-inline-end: 0.25rem;
 }
 .brand {
   color: var(--brand);

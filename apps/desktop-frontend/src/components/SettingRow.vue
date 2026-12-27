@@ -94,7 +94,8 @@ const error = computed(() => {
 }
 .setting::before {
   position: absolute;
-  inset: 0.875rem auto 0.875rem -0.75rem;
+  inset-block: 0.875rem;
+  inset-inline-start: -0.75rem;
   width: 3px;
   border-radius: 3px;
   background: var(--color-brand);

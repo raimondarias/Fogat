@@ -23,7 +23,7 @@ const items = computed<(number | 'gap')[]>(() => {
 <template>
   <nav v-if="count > 1" class="flex items-center gap-1" :aria-label="label">
     <button type="button" class="page-button" :disabled="page <= 1" :aria-label="t('browse.previous')" :title="t('browse.previous')" @click="page--">
-      <ChevronLeftIcon class="size-icon-sm" aria-hidden="true" />
+      <ChevronLeftIcon class="flip size-icon-sm" aria-hidden="true" />
     </button>
     <template v-for="(item, index) in items" :key="index">
       <span v-if="item === 'gap'" class="px-1 text-secondary" aria-hidden="true">…</span>
@@ -39,7 +39,7 @@ const items = computed<(number | 'gap')[]>(() => {
       </button>
     </template>
     <button type="button" class="page-button" :disabled="page >= count" :aria-label="t('browse.next')" :title="t('browse.next')" @click="page++">
-      <ChevronRightIcon class="size-icon-sm" aria-hidden="true" />
+      <ChevronRightIcon class="flip size-icon-sm" aria-hidden="true" />
     </button>
   </nav>
 </template>

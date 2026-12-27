@@ -42,7 +42,7 @@ onUnmounted(() => unlisten?.());
       </div>
       <PhoneRoles v-model="role" />
       <div class="flex flex-wrap items-center justify-end gap-2">
-        <p v-if="all.length > 1" class="m-0 mr-auto text-sm text-secondary">{{ t('phones.more', { count: all.length - 1 }) }}</p>
+        <p v-if="all.length > 1" class="m-0 me-auto text-sm text-secondary">{{ t('phones.more', { count: all.length - 1 }) }}</p>
         <Button :disabled="working" @click="decide(null)">{{ t('phones.refuse') }}</Button>
         <Button type="colored" :disabled="!role || working" @click="role && decide(role)">{{ t('phones.accept') }}</Button>
       </div>

@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 
 import { loadMemory, memory } from '../composables/memory';
-import { formatRam, locale, t } from '../i18n';
+import { formatLocale, formatRam, t } from '../i18n';
 import Select from './Select.vue';
 import UnitSwitch from './UnitSwitch.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
@@ -43,7 +43,7 @@ const toMb = (amount: number, from: Unit) => Math.round(from === 'GB' ? amount *
 const inGb = (mb: number) => Math.round((mb / 1024) * 100) / 100;
 function written(mb: number | undefined, as: Unit): string {
   if (mb === undefined) return '';
-  return as === 'MB' ? String(mb) : String(inGb(mb)).replace('.', locale.value === 'en' ? '.' : ',');
+  return as === 'MB' ? String(mb) : inGb(mb).toLocaleString(formatLocale.value, { useGrouping: false });
 }
 
 const unit = ref<Unit>('GB');
@@ -90,7 +90,7 @@ function choose(value: string) {
       v-if="choice === CUSTOM"
       :id="id ? `${id}-custom` : undefined"
       :model-value="text"
-      wrapper-class="mt-2 w-full !pr-1"
+      wrapper-class="mt-2 w-full !pe-1"
       :inputmode="unit === 'GB' ? 'decimal' : 'numeric'"
       autocomplete="off"
       :placeholder="unit === 'GB' ? written(1536, 'GB') : '1536'"

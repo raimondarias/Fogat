@@ -171,7 +171,7 @@ onUnmounted(() => {
     <!-- One piece: filters, what the server says and what is sent to it. -->
     <div class="console flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-solid border-surface-5">
     <div class="flex flex-wrap items-center gap-2 border-0 border-b border-solid border-surface-5 bg-surface-2 px-3 py-2">
-      <FilterPills v-model="filters" :options="pills" :label="t('console.filters')" class="mr-auto" />
+      <FilterPills v-model="filters" :options="pills" :label="t('console.filters')" class="me-auto" />
       <div class="flex min-w-[13rem] max-w-64 flex-1 items-center gap-2">
       <Input
         v-model="query"
@@ -203,17 +203,17 @@ onUnmounted(() => {
         :aria-label="t('tabs.console')"
         @scroll.passive="onScroll"
       >
-        <p v-if="!visible.length" class="m-0 px-4 py-1 font-sans text-base text-secondary">
+        <p v-if="!visible.length" dir="auto" class="m-0 px-4 py-1 font-sans text-base text-secondary">
           <template v-if="entries.length">{{ t('console.noResults') }}</template>
           <template v-else>{{ state?.running ? t('console.waiting') : t('console.empty') }}</template>
         </p>
         <ConsoleRow v-for="entry in visible" :key="entry.seq" :entry="entry" :query="words" :marked="entry.seq === marked" />
       </div>
-      <Button v-if="!following" class="!absolute bottom-3 right-5" @click="jumpToEnd">
+      <Button v-if="!following" class="!absolute bottom-3 end-5" @click="jumpToEnd">
         {{ t('console.latest') }}
       </Button>
     </div>
-    <form class="prompt flex items-center gap-2 border-0 border-t border-solid border-surface-5 bg-surface-2 py-2 pl-4 pr-2" @submit.prevent="send">
+    <form dir="ltr" class="prompt flex items-center gap-2 border-0 border-t border-solid border-surface-5 bg-surface-2 py-2 ps-4 pe-2" @submit.prevent="send">
       <ChevronRightIcon class="size-icon-sm shrink-0" :class="state?.running ? 'text-brand' : 'text-secondary'" aria-hidden="true" />
       <input
         v-model="command"

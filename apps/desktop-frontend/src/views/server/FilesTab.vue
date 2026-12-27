@@ -288,11 +288,11 @@ onMounted(() => {
           <HomeIcon class="size-icon-sm" aria-hidden="true" />
         </button>
         <template v-for="(crumb, index) in crumbs" :key="crumb.path">
-          <ChevronRightIcon v-if="index" class="size-icon-sm shrink-0 text-secondary" aria-hidden="true" />
-          <span v-if="index === crumbs.length - 1" class="break-all px-2 font-semibold text-contrast" aria-current="page">
+          <ChevronRightIcon v-if="index" class="flip size-icon-sm shrink-0 text-secondary" aria-hidden="true" />
+          <span v-if="index === crumbs.length - 1" class="break-all px-2 font-semibold text-contrast" aria-current="page" dir="auto">
             {{ crumb.name }}
           </span>
-          <button v-else type="button" class="crumb" @click="go({ folder: crumb.path })">{{ crumb.name }}</button>
+          <button v-else type="button" class="crumb" @click="go({ folder: crumb.path })" dir="auto">{{ crumb.name }}</button>
         </template>
       </nav>
       <div v-if="opened" class="flex items-center gap-1">
@@ -302,7 +302,7 @@ onMounted(() => {
         <button type="button" class="icon-button !size-9" :aria-label="wide ? t('common.shrink') : t('common.expand')" :title="wide ? t('common.shrink') : t('common.expand')" @click="wide = !wide">
           <component :is="wide ? ContractIcon : ExpandIcon" class="size-icon-sm" aria-hidden="true" />
         </button>
-        <Button class="ml-1" @click="closeFile">{{ t('common.close') }}</Button>
+        <Button class="ms-1" @click="closeFile">{{ t('common.close') }}</Button>
       </div>
       <div v-else-if="!filePath" class="flex items-center gap-2">
         <Input v-model="query" type="search" clearable :clear-label="t('common.clear')" :icon="SearchIcon" wrapper-class="w-56" :aria-label="t('files.search')" :placeholder="t('common.search')" />
@@ -373,7 +373,7 @@ onMounted(() => {
             />
             <button type="button" class="file-open" @click.stop="openEntry(entry)">
               <component :is="iconOf(entry)" class="size-icon-sm shrink-0" :class="entry.isDir ? 'text-orange' : 'text-secondary'" aria-hidden="true" />
-              <span class="min-w-0 truncate">{{ entry.name }}</span>
+              <span class="min-w-0 truncate" dir="auto">{{ entry.name }}</span>
             </button>
             <span class="w-24 shrink-0 text-sm text-secondary">{{ entry.isDir ? '—' : formatSize(entry.sizeBytes) }}</span>
             <span class="w-36 shrink-0 text-sm text-secondary max-lg:hidden">
@@ -457,7 +457,7 @@ onMounted(() => {
   padding: 0;
   font: inherit;
   font-weight: 510;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .sort:hover {
@@ -477,7 +477,7 @@ onMounted(() => {
   color: var(--color-text-primary);
   font: inherit;
   font-weight: 450;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .home-button {
@@ -486,7 +486,7 @@ onMounted(() => {
   height: 2.25rem;
   align-items: center;
   justify-content: center;
-  margin-right: 0.5rem;
+  margin-inline-end: 0.5rem;
   border: 0;
   border-radius: 0.75rem;
   background: var(--surface-4);

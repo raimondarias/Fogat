@@ -83,7 +83,7 @@ function playersText(id: number): string {
         </span>
         <h2 class="m-0 mt-2 truncate text-lg font-bold">
           <!-- The link covers the whole card; the buttons stay above it. -->
-          <RouterLink :to="`/server/${server.id}`" class="row-link text-contrast no-underline">
+          <RouterLink :to="`/server/${server.id}`" class="row-link text-contrast no-underline" dir="auto">
             {{ server.name }}
           </RouterLink>
         </h2>
@@ -91,7 +91,7 @@ function playersText(id: number): string {
         <div class="mt-3 flex min-h-9 items-center gap-3">
           <div class="min-w-0 flex-1">
             <StatusBadge :status="statusOf(server.id)" />
-            <p v-if="playersText(server.id)" class="m-0 pl-4 text-sm text-secondary">{{ playersText(server.id) }}</p>
+            <p v-if="playersText(server.id)" class="m-0 ps-4 text-sm text-secondary">{{ playersText(server.id) }}</p>
           </div>
           <div class="relative flex shrink-0 gap-2">
             <Button
@@ -128,6 +128,9 @@ function playersText(id: number): string {
   padding: 1.5rem 1.75rem;
   /* Keeps the text readable over the art. */
   background: linear-gradient(90deg, rgb(15 20 36 / 0.88) 30%, rgb(15 20 36 / 0) 72%);
+}
+[dir='rtl'] .welcome-text {
+  background: linear-gradient(-90deg, rgb(15 20 36 / 0.88) 30%, rgb(15 20 36 / 0) 72%);
 }
 .welcome-large {
   min-height: 24rem;

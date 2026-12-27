@@ -180,7 +180,7 @@ onMounted(async () => {
                   <input v-model="eraseBackups" type="checkbox" class="check mt-[3px]" />
                   <span>{{ t('software.eraseBackups', { count: deletable }) }}</span>
                 </label>
-                <p class="m-0 ml-7 mt-1 text-sm text-secondary">{{ t('software.lockedStay') }}</p>
+                <p class="m-0 ms-7 mt-1 text-sm text-secondary">{{ t('software.lockedStay') }}</p>
               </div>
               <label class="flex cursor-pointer items-start gap-3">
                 <input v-model="understood" type="checkbox" class="check mt-[3px]" required />
@@ -189,7 +189,7 @@ onMounted(async () => {
             </div>
             <div v-if="files && files !== 'keep'" class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4">
               <EulaCheckbox v-model="acceptsEula" :bedrock="bedrock" />
-              <p class="m-0 ml-7 mt-2 text-sm text-secondary">{{ t(bedrock ? 'eula.first' : 'software.eulaLater') }}</p>
+              <p class="m-0 ms-7 mt-2 text-sm text-secondary">{{ t(bedrock ? 'eula.first' : 'software.eulaLater') }}</p>
             </div>
           </div>
         </div>
@@ -197,7 +197,7 @@ onMounted(async () => {
     </div>
 
     <footer class="flex justify-end gap-2 border-0 border-t border-solid border-surface-5 px-6 py-4">
-      <Button v-if="step" class="mr-auto" @click="go(step - 1)">{{ t('software.back') }}</Button>
+      <Button v-if="step" class="me-auto" @click="go(step - 1)">{{ t('software.back') }}</Button>
       <Button type="colored" :color="step === 2 && files === 'erase' ? 'red' : 'brand'" :disabled="!complete" @click="submit">
         {{ t(step === 2 ? 'software.change' : 'software.next') }}
       </Button>
@@ -245,10 +245,10 @@ onMounted(async () => {
 }
 .forward-enter-from,
 .back-leave-to {
-  transform: translateX(100%);
+  transform: translateX(calc(var(--way) * 100%));
 }
 .forward-leave-to,
 .back-enter-from {
-  transform: translateX(-100%);
+  transform: translateX(calc(var(--way) * -100%));
 }
 </style>

@@ -173,7 +173,7 @@ onMounted(load);
           <PlayerFace :name="player.name" :uuid="player.uuid" :online="isOnline(player.name)" />
           <span class="min-w-0 flex-1">
             <span class="flex flex-wrap items-center gap-x-2 font-semibold text-contrast">
-              <span class="break-all">{{ player.name }}</span>
+              <span class="break-all" dir="auto">{{ player.name }}</span>
               <span v-if="player.op" class="badge text-orange">
                 <CrownIcon class="size-3.5" aria-hidden="true" /> {{ t('players.isOp') }}
               </span>
@@ -201,11 +201,11 @@ onMounted(load);
             :title="t('players.kick')"
             @click="kick(player.name)"
           >
-            <LogOutIcon class="size-icon-sm" aria-hidden="true" />
+            <LogOutIcon class="flip size-icon-sm" aria-hidden="true" />
           </button>
         </template>
         <button type="button" class="icon-button !size-9" tabindex="-1" aria-hidden="true" @click="selected = player">
-          <ChevronRightIcon class="size-icon-sm" />
+          <ChevronRightIcon class="flip size-icon-sm" />
         </button>
       </li>
     </ul>
@@ -243,7 +243,7 @@ onMounted(load);
   align-items: center;
   gap: 0.25rem;
   border-radius: 0.75rem;
-  padding-right: 0.25rem;
+  padding-inline-end: 0.25rem;
   transition: background-color 0.12s;
 }
 .player:hover {
@@ -261,7 +261,7 @@ onMounted(load);
   padding: 0.5rem 0.75rem;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .badge {

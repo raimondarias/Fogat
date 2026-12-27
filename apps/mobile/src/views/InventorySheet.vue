@@ -159,22 +159,22 @@ async function take() {
         <template v-if="part === 'inventory'">
           <section>
             <h3 class="label">{{ s('players.equipment') }}</h3>
-            <div class="slots">
+            <div dir="ltr" class="slots">
               <ItemSlot v-for="place in WORN" :key="place" v-bind="slotProps(state.equipment[place])" :place="s(`players.place.${place}`)" @open="open(state.equipment[place], place, 0)" />
               <ItemSlot class="off" v-bind="slotProps(state.equipment.offhand)" :place="s('players.place.offhand')" @open="open(state.equipment.offhand, 'offhand', 0)" />
             </div>
           </section>
           <section>
             <h3 class="label">{{ s('players.inventory') }}</h3>
-            <div class="slots">
+            <div dir="ltr" class="slots">
               <ItemSlot v-for="slot in range(9, 27)" :key="slot" v-bind="slotProps(at(state.inventory, slot))" @open="open(at(state.inventory, slot), 'inventory', slot)" />
             </div>
-            <div class="slots bar">
+            <div dir="ltr" class="slots bar">
               <ItemSlot v-for="slot in range(0, 9)" :key="slot" v-bind="slotProps(at(state.inventory, slot))" @open="open(at(state.inventory, slot), 'inventory', slot)" />
             </div>
           </section>
         </template>
-        <div v-else class="slots">
+        <div v-else dir="ltr" class="slots">
           <ItemSlot v-for="slot in range(0, 27)" :key="slot" v-bind="slotProps(at(state.enderChest, slot))" @open="open(at(state.enderChest, slot), 'ender', slot)" />
         </div>
       </template>

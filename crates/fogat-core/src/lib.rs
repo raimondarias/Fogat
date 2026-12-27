@@ -65,7 +65,10 @@ pub const SERVER_KINDS: &[&str] = &[
     "Bedrock",
 ];
 
-pub const LANGUAGES: &[&str] = &["en", "es", "pt", "fr", "de", "it"];
+pub const LANGUAGES: &[&str] = &[
+    "en", "es", "pt", "fr", "de", "it", "nl", "sv", "pl", "cs", "ro", "hu", "el", "ru", "uk", "tr",
+    "ar", "id", "vi", "zh", "zh-TW", "ja", "ko",
+];
 pub const THEMES: &[&str] = &["dark", "light", "black", "system"];
 pub const DENSITIES: &[&str] = &["comfortable", "compact"];
 pub const INTERFACE_SIZES: &[&str] = &["normal", "small", "large"];

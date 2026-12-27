@@ -191,7 +191,7 @@ const size = (mb: number) => (mb ? formatSize(mb * 1024 * 1024) : t('hosting.unl
               <span class="flex items-center gap-3">
                 <span class="choice-mark shrink-0" aria-hidden="true" />
                 <span class="min-w-0 flex-1">
-                  <span class="block break-words font-semibold text-contrast">{{ one.name }}</span>
+                  <span class="block break-words font-semibold text-contrast" dir="auto">{{ one.name }}</span>
                   <span class="block break-words text-sm text-secondary">
                     {{ [one.software, one.address].filter(Boolean).join(' · ') }}
                   </span>

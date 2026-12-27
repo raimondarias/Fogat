@@ -19,7 +19,7 @@ const { step, percent } = useProgress(() => props.task.serverId);
     <div class="flex items-center gap-3">
       <span class="relative shrink-0">
         <ProjectIcon :url="task.icon" class="size-11" />
-        <span v-if="task.state !== 'running'" class="absolute -bottom-1.5 -right-1.5 flex rounded-full bg-surface-3 p-0.5">
+        <span v-if="task.state !== 'running'" class="absolute -bottom-1.5 -end-1.5 flex rounded-full bg-surface-3 p-0.5">
           <component
             :is="task.state === 'done' ? CheckCircleIcon : TriangleAlertIcon"
             class="size-icon-sm"

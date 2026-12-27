@@ -294,7 +294,7 @@ onMounted(loadInstalled);
         <Button type="colored" class="mt-4" @click="section = soulshale ? 'soulshale' : 'browse'">
           <SearchIcon aria-hidden="true" /> {{ t('content.browse') }}
         </Button>
-        <Button class="ml-2 mt-4" :disabled="locked" @click="addFiles">
+        <Button class="ms-2 mt-4" :disabled="locked" @click="addFiles">
           <PlusIcon aria-hidden="true" /> {{ t(soulshale ? 'content.addPlugin' : 'content.addFile') }}
         </Button>
       </div>
@@ -333,7 +333,7 @@ onMounted(loadInstalled);
             </span>
             <span
               v-if="soulshale && typeOf(item.fileName)"
-              class="mr-2 inline-block rounded-md bg-surface-4 px-1.5 py-0.5 text-xs font-semibold text-secondary"
+              class="me-2 inline-block rounded-md bg-surface-4 px-1.5 py-0.5 text-xs font-semibold text-secondary"
             >
               {{ t(TYPE_LABELS[typeOf(item.fileName)!]) }}
             </span>

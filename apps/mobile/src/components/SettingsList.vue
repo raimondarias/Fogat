@@ -126,11 +126,11 @@ async function save() {
 }
 .search svg {
   position: absolute;
-  left: 0.875rem;
+  inset-inline-start: 0.875rem;
   top: 0.875rem;
 }
 .search .field {
-  padding-left: 2.75rem;
+  padding-inline-start: 2.75rem;
 }
 .group {
   display: flex;

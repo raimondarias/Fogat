@@ -26,7 +26,7 @@ defineProps<{ disabled?: boolean }>();
   content: '';
   position: absolute;
   top: 0.1875rem;
-  left: 0.1875rem;
+  inset-inline-start: 0.1875rem;
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 1rem;
@@ -37,13 +37,13 @@ defineProps<{ disabled?: boolean }>();
   background: var(--brand);
 }
 .switch:checked::before {
-  transform: translateX(1.25rem);
+  transform: translateX(calc(var(--way) * 1.25rem));
 }
 .switch:active:not(:disabled)::before {
   width: 1.75rem;
 }
 .switch:checked:active:not(:disabled)::before {
-  transform: translateX(1rem);
+  transform: translateX(calc(var(--way) * 1rem));
 }
 .switch:disabled {
   opacity: 0.45;

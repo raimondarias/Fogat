@@ -56,11 +56,11 @@ async function remove({ name }: World) {
           <LoaderCircle v-if="working === one.name" :size="20" class="spin brand" aria-hidden="true" />
           <Globe v-else :size="20" class="brand" aria-hidden="true" />
           <span class="grow">
-            <span class="name">{{ one.name }}</span>
+            <span class="name" dir="auto">{{ one.name }}</span>
             <span v-if="one.active" class="tag used">{{ s('worlds.inUse') }}</span>
             <span class="soft small line">{{ details(one) }}</span>
           </span>
-          <ChevronRight :size="18" class="soft" aria-hidden="true" />
+          <ChevronRight :size="18" class="soft flip" aria-hidden="true" />
         </button>
       </li>
     </ul>
@@ -73,7 +73,7 @@ async function remove({ name }: World) {
 <style scoped>
 .world {
   width: 100%;
-  text-align: left;
+  text-align: start;
 }
 .brand {
   color: var(--brand);

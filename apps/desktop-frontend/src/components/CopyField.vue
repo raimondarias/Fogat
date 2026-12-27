@@ -9,7 +9,7 @@ defineProps<{ value: string; primary?: boolean }>();
 </script>
 
 <template>
-  <div class="flex items-center gap-2 rounded-xl border border-solid border-surface-5 bg-surface-1 p-1.5 pl-4">
+  <div class="flex items-center gap-2 rounded-xl border border-solid border-surface-5 bg-surface-1 p-1.5 ps-4">
     <code class="min-w-0 flex-1 select-all truncate font-mono text-base text-contrast">{{ value }}</code>
     <Button
       :type="primary ? 'colored' : 'base'"

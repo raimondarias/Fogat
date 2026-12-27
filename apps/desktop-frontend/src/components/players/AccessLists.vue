@@ -120,7 +120,7 @@ watch(current, () => {
         <PlayerFace v-else :name="entry.name" :uuid="uuidOf(entry)" :size="32" />
         <span class="min-w-0 flex-1 break-words font-medium text-contrast">
           {{ entry.name }}
-          <span v-if="entry.reason" class="block text-sm font-normal text-secondary">{{ entry.reason }}</span>
+          <span v-if="entry.reason" class="block text-sm font-normal text-secondary" dir="auto">{{ entry.reason }}</span>
           <span v-if="untilOf(entry)" class="block text-sm font-normal text-secondary">
             {{ t('players.bannedUntil', { date: formatMoment(untilOf(entry)!) }) }}
           </span>

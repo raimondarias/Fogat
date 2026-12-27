@@ -4,7 +4,7 @@ import { computed } from 'vue';
 
 import type { KnownPlayer, PlayerList, PlayerState } from '../../api';
 import { copyText } from '../../composables/servers';
-import { formatNumber, formatPlayed, locale, t, type TextKey } from '../../i18n';
+import { formatNumber, formatPlayed, formatLocale, t, type TextKey } from '../../i18n';
 import ProgressBar from '../ProgressBar.vue';
 import Switch from '../Switch.vue';
 import StatIcons from './StatIcons.vue';
@@ -42,7 +42,7 @@ const deeds = computed(() => {
   const far =
     done.metres < 1000
       ? `${done.metres} m`
-      : `${(done.metres / 1000).toLocaleString(locale.value, { maximumFractionDigits: 1 })} km`;
+      : `${(done.metres / 1000).toLocaleString(formatLocale.value, { maximumFractionDigits: 1 })} km`;
   return [
     ['players.playedLabel', formatPlayed(done.playedMinutes)],
     ['players.deaths', count(done.deaths)],

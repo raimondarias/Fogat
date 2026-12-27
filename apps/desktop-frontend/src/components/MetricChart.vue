@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
-import { locale, t } from '../i18n';
+import { formatLocale, t } from '../i18n';
 import type { MetricRange, Place } from '../metrics';
 
 /** One measure over time: the average as a line, the peak as a soft band. */
@@ -78,7 +78,7 @@ const timeTicks = computed(() => {
   }[props.range];
   // From midnight, so that the marks fall on round hours.
   date.setMinutes(Math.ceil((date.getHours() * 60 + date.getMinutes()) / every) * every - date.getHours() * 60, 0, 0);
-  const style = new Intl.DateTimeFormat(locale.value, { hour: 'numeric', minute: '2-digit' });
+  const style = new Intl.DateTimeFormat(formatLocale.value, { hour: 'numeric', minute: '2-digit' });
   const ticks: { at: number; text: string }[] = [];
   while (date.getTime() / 1000 < props.to) {
     ticks.push({ at: date.getTime() / 1000, text: style.format(date) });
@@ -88,7 +88,7 @@ const timeTicks = computed(() => {
 });
 
 const moment = (time: number) =>
-  new Intl.DateTimeFormat(locale.value, {
+  new Intl.DateTimeFormat(formatLocale.value, {
     day: 'numeric',
     month: 'short',
     hour: 'numeric',
@@ -150,7 +150,8 @@ function onKey(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div ref="root" class="relative">
+  <!-- Time runs to the right in every language. -->
+  <div ref="root" dir="ltr" class="relative">
     <div
       class="plot"
       tabindex="0"

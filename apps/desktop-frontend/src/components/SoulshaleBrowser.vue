@@ -119,16 +119,16 @@ const preparing = (one: SoulshalePlugin, kind: SoulshaleDownloadKind) =>
       <li v-for="one in shown" :key="one.projectId" class="panel flex flex-wrap items-start gap-4 !p-4">
         <ProjectIcon :url="one.iconUrl" class="size-20" />
         <div class="min-w-48 flex-1">
-          <h3 class="m-0 break-words text-lg font-bold leading-snug text-contrast">{{ one.title }}</h3>
+          <h3 class="m-0 break-words text-lg font-bold leading-snug text-contrast" dir="auto">{{ one.title }}</h3>
           <button
             type="button"
-            class="m-0 inline-flex cursor-pointer items-center gap-1 break-all border-0 bg-transparent p-0 text-left text-sm text-secondary underline hover:text-contrast"
+            class="m-0 inline-flex cursor-pointer items-center gap-1 break-all border-0 bg-transparent p-0 text-start text-sm text-secondary underline hover:text-contrast"
             :aria-label="t('content.openPage', { name: one.title })"
             @click="run(() => api.openSoulshalePlugin(one.projectId))"
           >
             {{ one.repo }} <ExternalIcon class="size-3.5 shrink-0" aria-hidden="true" />
           </button>
-          <p class="m-0 mt-1 line-clamp-2 leading-snug">{{ one.description }}</p>
+          <p class="m-0 mt-1 line-clamp-2 leading-snug" dir="auto">{{ one.description }}</p>
           <ul class="m-0 mt-2 flex list-none flex-wrap items-center gap-2 p-0 text-sm text-secondary">
             <li>{{ t('content.version', { version: one.version }) }}</li>
             <li

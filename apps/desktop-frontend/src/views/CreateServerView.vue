@@ -121,7 +121,7 @@ onMounted(async () => {
 
   <template v-else-if="step === 'modpack'">
     <button type="button" class="link-button inline-flex items-center gap-1.5 self-start" @click="go('kind')">
-      <ArrowLeftIcon class="size-icon-sm" aria-hidden="true" /> {{ t('create.changeKind') }}
+      <ArrowLeftIcon class="flip size-icon-sm" aria-hidden="true" /> {{ t('create.changeKind') }}
     </button>
     <h1 ref="heading" tabindex="-1" class="page-title mb-1 mt-3">{{ t('create.modpackTitle') }}</h1>
     <p class="m-0 mb-5 text-secondary">{{ t('create.modpackPick') }}</p>
@@ -130,7 +130,7 @@ onMounted(async () => {
 
   <template v-else>
     <button type="button" class="link-button inline-flex items-center gap-1.5 self-start" @click="go(pack ? 'modpack' : 'kind')">
-      <ArrowLeftIcon class="size-icon-sm" aria-hidden="true" /> {{ pack ? t('create.changePack') : t('create.changeKind') }}
+      <ArrowLeftIcon class="flip size-icon-sm" aria-hidden="true" /> {{ pack ? t('create.changePack') : t('create.changeKind') }}
     </button>
     <div class="banner mt-3 h-28 shrink-0 rounded-2xl">
       <PixelBanner :scene="pack ? 'modpack' : kind" class="absolute inset-0" />
@@ -179,8 +179,8 @@ onMounted(async () => {
       </div>
       <div class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4">
         <EulaCheckbox v-model="acceptsEula" :bedrock="bedrock" />
-        <p v-if="submitted && errors.eula" class="field-error ml-7" role="alert">{{ errors.eula }}</p>
-        <p v-else class="m-0 ml-7 mt-2 text-sm text-secondary">{{ t(bedrock ? 'eula.first' : 'create.eulaHint') }}</p>
+        <p v-if="submitted && errors.eula" class="field-error ms-7" role="alert">{{ errors.eula }}</p>
+        <p v-else class="m-0 ms-7 mt-2 text-sm text-secondary">{{ t(bedrock ? 'eula.first' : 'create.eulaHint') }}</p>
       </div>
       <div>
         <Button type="colored" size="lg" native-type="submit" :loading="creating" :disabled="loadingVersions">
@@ -197,7 +197,7 @@ onMounted(async () => {
   padding: 0;
   color: var(--color-text-default);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .modpack-card > * {

@@ -106,13 +106,13 @@ function close() {
               <component :is="can('moderate') ? 'button' : 'div'" type="button" class="item row" @click="can('moderate') && (chosen = p)">
                 <span class="face" :class="p.online ? 'here' : ''" :style="{ '--hue': hue(p.name) }" aria-hidden="true">{{ p.name.replace(/^\./, '').charAt(0).toUpperCase() }}</span>
                 <span class="grow">
-                  <span class="name cut">{{ p.name }}</span>
+                  <span class="name cut" dir="auto">{{ p.name }}</span>
                   <span v-if="!p.online && p.lastSeen" class="soft small">{{ formatDate(p.lastSeen) }}</span>
                   <span v-else-if="p.playedMinutes" class="soft small">{{ formatTime(p.playedMinutes * 60) }}</span>
                 </span>
                 <span v-if="p.banned" class="tag bad">{{ t('player.isBanned') }}</span>
                 <span v-else-if="p.op" class="tag">{{ t('player.isOp') }}</span>
-                <ChevronRight v-if="can('moderate')" :size="18" class="soft" aria-hidden="true" />
+                <ChevronRight v-if="can('moderate')" :size="18" class="soft flip" aria-hidden="true" />
               </component>
             </li>
           </TransitionGroup>
@@ -142,7 +142,7 @@ function close() {
         <button v-if="link.features >= 3 && !bedrock" type="button" class="deed" :disabled="link.phase !== 'online'" @click="look(chosen.name)"><Backpack :size="22" aria-hidden="true" />{{ t('inventory.title') }}</button>
         <template v-if="chosen.online">
           <button type="button" class="deed" :disabled="!ready" @click="writing = true"><MessageCircle :size="22" aria-hidden="true" />{{ t('player.message') }}</button>
-          <button type="button" class="deed" :disabled="!ready" @click="sure('kick', chosen)"><LogOut :size="22" aria-hidden="true" />{{ t('player.kick') }}</button>
+          <button type="button" class="deed" :disabled="!ready" @click="sure('kick', chosen)"><LogOut class="flip" :size="22" aria-hidden="true" />{{ t('player.kick') }}</button>
         </template>
         <button v-if="chosen.whitelisted" type="button" class="deed" :disabled="!ready" @click="act('disallow', chosen.name, 'player.disallowDone')"><UserMinus :size="22" aria-hidden="true" />{{ t('player.disallow') }}</button>
         <button v-else type="button" class="deed" :disabled="!ready" @click="act('allow', chosen.name, 'player.allowDone')"><UserCheck :size="22" aria-hidden="true" />{{ t('player.allow') }}</button>
@@ -184,7 +184,7 @@ function close() {
 .here::after {
   content: '';
   position: absolute;
-  right: -0.1875rem;
+  inset-inline-end: -0.1875rem;
   bottom: -0.1875rem;
   width: 0.75rem;
   height: 0.75rem;
@@ -200,7 +200,7 @@ function close() {
 .who-enter-from,
 .who-leave-to {
   opacity: 0;
-  transform: translateX(-16px);
+  transform: translateX(calc(var(--way) * -16px));
 }
 .deeds {
   display: grid;
@@ -220,7 +220,7 @@ function close() {
   color: var(--strong);
   font-weight: 500;
   line-height: 1.25;
-  text-align: left;
+  text-align: start;
   transition: transform 0.35s var(--spring), opacity 0.2s;
 }
 .deed:active:not(:disabled) {

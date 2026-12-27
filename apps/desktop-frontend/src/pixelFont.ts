@@ -39,6 +39,9 @@ const MARKS: Record<string, [number, number[]]> = {
 const signs = (text: string) => [...text.toUpperCase().replaceAll('’', "'").normalize('NFD')];
 const widthOf = (sign: string) => SIGNS[sign]?.[0] ?? 5;
 
+/** Whether it has every letter of a text: it knows no Greek, Cyrillic, Arabic or Asian ones. */
+export const canDraw = (text: string): boolean => signs(text).every((sign) => sign in LETTERS || sign in SIGNS || sign in MARKS);
+
 export function pixelWidth(text: string): number {
   return signs(text).reduce((sum, sign) => sum + (sign in MARKS ? 0 : widthOf(sign) + 1), -1);
 }

@@ -1,6 +1,8 @@
 <script setup lang="ts" generic="T extends string">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue';
 
+import { rtl } from '../i18n';
+
 /** Look adapted from Orbiont's NavTabs.vue. Accessible: arrow keys, Home and End move between them. */
 const props = defineProps<{
   modelValue: T;
@@ -46,9 +48,10 @@ watch(
 async function onKeydown(event: KeyboardEvent) {
   const index = props.tabs.findIndex((tab) => tab.value === props.modelValue);
   const last = props.tabs.length - 1;
+  const [back, ahead] = [index === 0 ? last : index - 1, index === last ? 0 : index + 1];
   const next = {
-    ArrowRight: index === last ? 0 : index + 1,
-    ArrowLeft: index === 0 ? last : index - 1,
+    ArrowRight: rtl.value ? back : ahead,
+    ArrowLeft: rtl.value ? ahead : back,
     Home: 0,
     End: last,
   }[event.key];
@@ -83,7 +86,7 @@ async function onKeydown(event: KeyboardEvent) {
     >
       <component :is="tab.icon" v-if="tab.icon" class="size-icon-sm shrink-0" aria-hidden="true" />
       {{ tab.label }}
-      <span v-if="tab.count" class="-ml-1 font-medium opacity-70">{{ tab.count }}</span>
+      <span v-if="tab.count" class="-ms-1 font-medium opacity-70">{{ tab.count }}</span>
     </button>
   </div>
 </template>

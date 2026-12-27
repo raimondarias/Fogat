@@ -11,7 +11,7 @@ import TaskCard from './TaskCard.vue';
   <TransitionGroup
     tag="div"
     name="toast"
-    class="notices pointer-events-none fixed top-6 right-6 z-50 flex w-96 max-w-[calc(100vw-3rem)] flex-col gap-2"
+    class="notices pointer-events-none fixed top-6 end-6 z-50 flex w-96 max-w-[calc(100vw-3rem)] flex-col gap-2"
     aria-live="polite"
   >
     <TaskCard v-for="task in tasks" :key="`task-${task.id}`" :task="task" class="pointer-events-auto" />
@@ -47,6 +47,6 @@ import TaskCard from './TaskCard.vue';
 .toast-enter-from,
 .toast-leave-to {
   opacity: 0;
-  transform: translateX(24px);
+  transform: translateX(calc(var(--way) * 24px));
 }
 </style>

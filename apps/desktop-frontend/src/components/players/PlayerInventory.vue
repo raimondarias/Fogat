@@ -5,7 +5,7 @@ import { computed, ref, shallowRef, watch } from 'vue';
 import type { EquipmentPlace, Item, ItemPlace, PlayerState } from '../../api';
 import { useItems } from '../../composables/items';
 import { confirm } from '../../composables/feedback';
-import { formatDate, locale, t, type TextKey } from '../../i18n';
+import { formatDate, locale, rtl, t, type TextKey } from '../../i18n';
 import ContextMenu, { type ContextItem } from '../ContextMenu.vue';
 import ModalWindow from '../ModalWindow.vue';
 import ProgressBar from '../ProgressBar.vue';
@@ -76,7 +76,7 @@ function openMenu(button: HTMLElement, item: Item, place: ItemPlace, slot: numbe
   from = button;
   menu.value = actions;
   const rect = button.getBoundingClientRect();
-  menuAt.value = { x: rect.left, y: rect.bottom + 4 };
+  menuAt.value = { x: rtl.value ? rect.right : rect.left, y: rect.bottom + 4 };
 }
 
 function closeMenu(dismissed: boolean) {
@@ -122,7 +122,7 @@ async function take(item: Item, place: ItemPlace, slot: number) {
     <template v-else-if="state">
       <section>
         <h3 class="title">{{ t('players.equipment') }}</h3>
-        <div class="slots">
+        <div dir="ltr" class="slots">
           <ItemSlot
             v-for="place in WORN"
             :key="place"
@@ -142,7 +142,7 @@ async function take(item: Item, place: ItemPlace, slot: number) {
       </section>
       <section>
         <h3 class="title">{{ t('players.inventory') }}</h3>
-        <div class="slots">
+        <div dir="ltr" class="slots">
           <ItemSlot
             v-for="slot in range(9, 27)"
             :key="slot"
@@ -151,7 +151,7 @@ async function take(item: Item, place: ItemPlace, slot: number) {
             @open="openMenu($event, at(state!.inventory, slot)!, 'inventory', slot)"
           />
         </div>
-        <div class="slots mt-3">
+        <div dir="ltr" class="slots mt-3">
           <ItemSlot
             v-for="slot in range(0, 9)"
             :key="slot"
@@ -164,7 +164,7 @@ async function take(item: Item, place: ItemPlace, slot: number) {
       </section>
       <section>
         <h3 class="title">{{ t('players.enderChest') }}</h3>
-        <div class="slots">
+        <div dir="ltr" class="slots">
           <ItemSlot
             v-for="slot in range(0, 27)"
             :key="slot"
@@ -180,7 +180,7 @@ async function take(item: Item, place: ItemPlace, slot: number) {
 
     <ModalWindow v-if="box" :title="box.name ?? items.name(box.id)" @close="boxes = []">
       <div class="overflow-y-auto p-6">
-        <div class="slots">
+        <div dir="ltr" class="slots">
           <ItemSlot
             v-for="slot in boxSlots"
             :key="`${boxes.length}-${slot}`"

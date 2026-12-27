@@ -25,13 +25,13 @@ async function leave() {
     </div>
     <div class="row">
       <label for="language" class="grow">{{ t('settings.language') }}</label>
-      <select id="language" class="field language" :value="locale" @change="setLocale(($event.target as HTMLSelectElement).value as Locale)">
+      <select id="language" class="field language" :value="locale" @change="run(() => setLocale(($event.target as HTMLSelectElement).value as Locale))">
         <option v-for="l in LANGUAGES" :key="l.value" :value="l.value">{{ l.label }}</option>
       </select>
     </div>
     <div class="row">
       <div class="grow">
-        <p class="cut">{{ link.pc }}</p>
+        <p class="cut" dir="auto">{{ link.pc }}</p>
         <p class="soft small">{{ t(`role.${link.role}`) }}</p>
       </div>
       <button type="button" class="button danger" @click="leave">{{ t('settings.leave') }}</button>

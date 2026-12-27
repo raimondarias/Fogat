@@ -82,7 +82,7 @@ function changeUnit(value: string) {
       v-if="custom"
       :id="`${id}-custom`"
       :model-value="text"
-      wrapper-class="mt-2 w-full !pr-1"
+      wrapper-class="mt-2 w-full !pe-1"
       inputmode="numeric"
       autocomplete="off"
       :error="modelValue === undefined"

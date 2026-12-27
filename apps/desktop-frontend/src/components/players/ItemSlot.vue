@@ -89,10 +89,10 @@ function onClick() {
         :id="id"
         ref="panel"
         role="tooltip"
-        class="pointer-events-none fixed z-50 max-w-xs overflow-hidden rounded-xl border border-solid border-surface-5 bg-surface-4 px-3 py-2 text-left text-sm text-primary shadow-2xl"
+        class="pointer-events-none fixed z-50 max-w-xs overflow-hidden rounded-xl border border-solid border-surface-5 bg-surface-4 px-3 py-2 text-start text-sm text-primary shadow-2xl"
         :style="style"
       >
-        <span v-if="item.name" class="block break-words text-base italic text-contrast">{{ item.name }}</span>
+        <span v-if="item.name" class="block break-words text-base italic text-contrast" dir="auto">{{ item.name }}</span>
         <span class="block font-semibold capitalize text-contrast">{{ name }}</span>
         <span v-for="one in item.enchantments" :key="one.id" class="block text-purple">
           {{ items.enchantment(one.id) }} {{ roman(one.level) }}

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import { openLink } from '../api';
 import { calm } from '../composables/appearance';
 import { run } from '../composables/servers';
 import { locale, t } from '../i18n';
+import { canDraw } from '../pixelFont';
 import { drawXeroHost, MARK_HEIGHT, MARK_PATH, MARK_WIDTH, XERO_HEIGHT, XERO_LOW_HEIGHT } from '../xeroHostScene';
 
 /** Who makes Fogat, and where a server can be on all day. */
@@ -12,6 +13,8 @@ const props = defineProps<{ compact?: boolean }>();
 const button = ref<HTMLElement | null>(null);
 const canvas = ref<HTMLCanvasElement | null>(null);
 const low = matchMedia('(max-height: 720px)');
+/** In pixels when its letters exist; otherwise the page writes them. */
+const drawn = computed(() => canDraw(t('xero.world') + t('xero.awake')));
 let timer: ReturnType<typeof setInterval> | undefined;
 let frame = 0;
 
@@ -28,7 +31,7 @@ function draw() {
     element.style.width = `${width * 2}px`;
     element.style.height = `${height * 2}px`;
   }
-  drawXeroHost(context, [t('xero.world'), t('xero.awake')], frame, calm.value);
+  drawXeroHost(context, drawn.value ? [t('xero.world'), t('xero.awake')] : null, frame, calm.value);
 }
 
 function restart() {
@@ -70,11 +73,32 @@ onBeforeUnmount(() => {
       <path fill="#ff0000" :d="MARK_PATH" />
     </svg>
     <canvas v-else ref="canvas" aria-hidden="true" />
+    <span v-if="!compact && !drawn" class="says" aria-hidden="true">{{ t('xero.world') }}<span>{{ t('xero.awake') }}</span></span>
   </button>
 </template>
 
 <style scoped>
+.says {
+  position: absolute;
+  inset: auto 0 0.75rem;
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.25rem;
+  text-align: center;
+}
+.says > span {
+  display: block;
+  color: #ff4a40;
+}
+/* The low drawing has no room for them. */
+@media (max-height: 720px) {
+  .says {
+    display: none;
+  }
+}
 .xero {
+  position: relative;
   display: block;
   width: 100%;
   border: 0;

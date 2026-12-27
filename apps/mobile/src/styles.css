@@ -143,7 +143,7 @@ svg {
   min-height: 3.75rem;
   padding: 0.625rem 1rem;
   color: inherit;
-  text-align: left;
+  text-align: start;
 }
 button {
   border: 0;
@@ -325,6 +325,34 @@ button.item:active:not(:disabled) {
   opacity: 0;
   transform: translateY(-8px);
 }
+/* Arabic goes from right to left. What moves sideways multiplies by this. */
+:root {
+  --way: 1;
+}
+[dir='rtl'] {
+  --way: -1;
+}
+[dir='rtl'] .flip {
+  transform: scaleX(-1);
+}
+[dir='rtl'] :is(code, pre, .mono) {
+  direction: ltr;
+  text-align: right;
+  unicode-bidi: isolate;
+}
+/* What people write goes in the direction of its own letters. */
+[dir='rtl'] :is(input, textarea) {
+  text-align: right;
+  unicode-bidi: plaintext;
+}
+[dir='rtl'] [dir='auto'] {
+  text-align: right;
+}
+[dir='rtl'] [dir='ltr'],
+[dir='rtl'] [dir='ltr'] :is(input, textarea) {
+  --way: 1;
+  text-align: left;
+}
 /* From one tab to the next, to the side it is on. */
 .ahead-leave-active,
 .behind-leave-active {
@@ -337,12 +365,12 @@ button.item:active:not(:disabled) {
 .ahead-enter-from,
 .behind-leave-to {
   opacity: 0;
-  transform: translateX(32px);
+  transform: translateX(calc(var(--way) * 32px));
 }
 .ahead-leave-to,
 .behind-enter-from {
   opacity: 0;
-  transform: translateX(-32px);
+  transform: translateX(calc(var(--way) * -32px));
 }
 /* Panels from the bottom. */
 .sheet-enter-active {

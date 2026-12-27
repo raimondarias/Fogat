@@ -124,7 +124,7 @@ onUnmounted(() => {
       <ul v-if="overview.phones.length" class="m-0 mt-2 list-none p-0">
         <li v-for="phone in overview.phones" :key="phone.id" class="row">
           <div class="min-w-40 flex-1">
-            <p class="m-0 break-words font-semibold text-contrast">{{ phone.name }}</p>
+            <p class="m-0 break-words font-semibold text-contrast" dir="auto">{{ phone.name }}</p>
             <p class="m-0 text-sm text-secondary">
               {{ phone.connected ? t('phones.connected') : phone.lastSeen ? t('phones.seen', { date: when(phone.lastSeen) }) : t('phones.never') }}
             </p>

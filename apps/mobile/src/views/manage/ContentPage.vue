@@ -142,7 +142,7 @@ async function remove(item: Installed) {
 .content-row {
   display: flex;
   align-items: center;
-  padding-right: 1rem;
+  padding-inline-end: 1rem;
 }
 .busy {
   width: 2.5rem;

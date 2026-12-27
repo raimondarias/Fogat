@@ -188,7 +188,7 @@ onUnmounted(() => clearInterval(timer));
   font-size: 0.9375rem;
   font-weight: 510;
   line-height: 1.3;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition:
     background-color 0.12s,

@@ -39,7 +39,7 @@ a {
   display: flex;
   align-items: center;
   min-height: 2.75rem;
-  margin-left: 2.25rem;
+  margin-inline-start: 2.25rem;
   color: var(--text);
   text-decoration: underline;
 }

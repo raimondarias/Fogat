@@ -5,7 +5,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import * as api from '../api';
 import { confirm, toast } from '../composables/feedback';
 import { copyText, run } from '../composables/servers';
-import { locale, t } from '../i18n';
+import { formatLocale, t } from '../i18n';
 import DiscordButton from './DiscordButton.vue';
 import Notice from './Notice.vue';
 import TabBar from './TabBar.vue';
@@ -45,7 +45,7 @@ const ready = computed(
     (way.value === 'login' || repeat.value === password.value) &&
     (way.value !== 'recover' || Boolean(code.value.trim())),
 );
-const when = (seconds: number) => new Date(seconds * 1000).toLocaleDateString(locale.value, { dateStyle: 'medium' });
+const when = (seconds: number) => new Date(seconds * 1000).toLocaleDateString(formatLocale.value, { dateStyle: 'medium' });
 
 function forget() {
   password.value = '';

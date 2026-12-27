@@ -98,14 +98,14 @@ async function create() {
                 <span class="soft small line">{{ s(`kind.${one.toLowerCase()}`) }}</span>
                 <span v-if="one === 'Bedrock' && data.bedrockProblem" class="small line warn">{{ problem(data.bedrockProblem) }}</span>
               </span>
-              <ChevronRight :size="18" class="soft" aria-hidden="true" />
+              <ChevronRight :size="18" class="soft flip" aria-hidden="true" />
             </span>
           </button>
         </li>
       </ul>
     </div>
     <form v-else ref="top" class="stack" @submit.prevent="create">
-      <button type="button" class="button start" :disabled="creating" @click="back"><ArrowLeft :size="20" aria-hidden="true" />{{ s('create.changeKind') }}</button>
+      <button type="button" class="button start" :disabled="creating" @click="back"><ArrowLeft class="flip" :size="20" aria-hidden="true" />{{ s('create.changeKind') }}</button>
       <p v-if="kind === 'Soulshale'" class="card warn">{{ s('soulshale.notice') }}</p>
       <div>
         <label for="new-name" class="label">{{ s('create.name') }}</label>
@@ -147,7 +147,7 @@ async function create() {
   border-radius: 1.25rem;
   background: var(--card);
   overflow: hidden;
-  text-align: left;
+  text-align: start;
 }
 .kind:disabled .scene {
   opacity: 0.45;
@@ -168,7 +168,7 @@ async function create() {
   display: block;
 }
 .badge {
-  margin-left: 0.5rem;
+  margin-inline-start: 0.5rem;
   border: 1px solid currentcolor;
   border-radius: 0.375rem;
   padding: 0 0.375rem;

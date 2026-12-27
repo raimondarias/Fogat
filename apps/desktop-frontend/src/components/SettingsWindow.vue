@@ -20,7 +20,7 @@ import { ORIGINAL_LOOK, type Look } from '../composables/appearance';
 import { guardUnsaved } from '../composables/feedback';
 import { run } from '../composables/servers';
 import { rememberedClose, SETTINGS_GROUPS, settingsSection } from '../composables/settingsWindow';
-import { t, tBackend, tn } from '../i18n';
+import { isolated, t, tBackend, tn } from '../i18n';
 import { LANGUAGES } from '../languages';
 import PhoneIcon from '../assets/phone.svg';
 import AccountSettings from './AccountSettings.vue';
@@ -76,7 +76,7 @@ const intervalUnits = computed(() => [
 const keptOptions = computed(() => [3, 5, 7].map((count) => ({ value: count, label: tn('backups.total', count) })));
 const limitOptions = computed(() =>
   choices([1024, 2048, 5120, 10240, 0], limit.value, (mb) =>
-    mb === 0 ? t('settings.limitNone') : mb % 1024 ? `${mb} MB` : `${mb / 1024} GB`,
+    mb === 0 ? t('settings.limitNone') : isolated(mb % 1024 ? `${mb} MB` : `${mb / 1024} GB`),
   ),
 );
 
@@ -200,7 +200,7 @@ onUnmounted(() => unlisten?.());
   <ModalWindow :title="t('settings.title')" large @close="close">
     <div class="flex min-h-0 flex-1">
       <!-- The same measures as the sidebar of the window behind. -->
-      <div class="settings-nav flex shrink-0 flex-col border-0 border-r border-solid border-surface-5 bg-surface-3 p-2 pt-0">
+      <div class="settings-nav flex shrink-0 flex-col border-0 border-e border-solid border-surface-5 bg-surface-3 p-2 pt-0">
         <nav class="min-h-0 flex-1 overflow-y-auto" :aria-label="t('settings.title')">
           <section v-for="group in SETTINGS_GROUPS" :key="group.title" class="flex flex-col gap-0.5" :aria-labelledby="group.title">
             <h3 :id="group.title" class="nav-heading truncate">{{ t(group.title) }}</h3>

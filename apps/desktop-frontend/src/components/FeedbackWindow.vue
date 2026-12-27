@@ -96,7 +96,7 @@ async function send() {
         />
         <p
           id="feedback-count"
-          class="m-0 mt-1 text-right text-sm"
+          class="m-0 mt-1 text-end text-sm"
           :class="length > api.FEEDBACK_MOST ? 'text-red' : 'text-secondary'"
         >
           {{
@@ -115,8 +115,8 @@ async function send() {
           <p class="m-0 min-w-52 flex-1 text-sm text-secondary">{{ t('feedback.attachHint', { files: api.FEEDBACK_FILES }) }}</p>
         </div>
         <ul v-if="files.length" class="m-0 mt-3 flex list-none flex-col gap-2 p-0" :aria-label="t('feedback.files')">
-          <li v-for="file in files" :key="file.path" class="flex items-center gap-3 rounded-xl border border-solid border-surface-5 bg-surface-2 py-1.5 pl-3 pr-1.5">
-            <span class="min-w-0 flex-1 truncate text-contrast">{{ file.name }}</span>
+          <li v-for="file in files" :key="file.path" class="flex items-center gap-3 rounded-xl border border-solid border-surface-5 bg-surface-2 py-1.5 ps-3 pe-1.5">
+            <span class="min-w-0 flex-1 truncate text-contrast" dir="auto">{{ file.name }}</span>
             <span class="shrink-0 text-sm text-secondary">{{ formatSize(file.size) }}</span>
             <button
               type="button"

@@ -14,7 +14,7 @@ import {
 } from '../api';
 import { copyText, useServer } from '../composables/servers';
 import type { ServerTab } from '../composables/serverTabs';
-import { formatTime, locale, t, type TextKey } from '../i18n';
+import { comma, formatTime, formatLocale, t, type TextKey } from '../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Notice from './Notice.vue';
 import ProgressBar from './ProgressBar.vue';
@@ -111,7 +111,7 @@ const percent = computed(() =>
 const report = computed(() => (measuring.value ? null : (data.value?.last ?? null)));
 
 const number = (value: number, decimals = 1) =>
-  new Intl.NumberFormat(locale.value, { maximumFractionDigits: decimals }).format(value);
+  new Intl.NumberFormat(formatLocale.value, { maximumFractionDigits: decimals }).format(value);
 
 const VERDICTS = {
   good: { icon: CheckCircleIcon, color: 'text-green', text: 'diagnosis.good' },
@@ -267,7 +267,7 @@ const bars = computed(() => {
       <template v-if="causes.length || report.verdict !== 'good'">
         <h4 class="m-0 mt-5 text-sm font-bold text-contrast">{{ t('diagnosis.causes') }}</h4>
         <p v-if="!causes.length" class="m-0 mt-2 text-secondary">{{ t('diagnosis.noCause') }}</p>
-        <ol v-else class="m-0 mt-2 flex list-decimal flex-col gap-4 pl-5">
+        <ol v-else class="m-0 mt-2 flex list-decimal flex-col gap-4 ps-5">
           <li v-for="(cause, index) in causes" :key="index">
             <p class="m-0 font-semibold text-contrast">{{ cause.title }}</p>
             <p class="m-0 mt-0.5 text-primary">{{ cause.text }}</p>
@@ -279,7 +279,7 @@ const bars = computed(() => {
                     {{ t('diagnosis.crowd', { count: number(crowd.count), x: crowd.x, z: crowd.z, world: crowd.world }) }}
                   </p>
                   <p class="m-0 text-sm text-secondary">
-                    {{ crowd.most.map(([name, count]) => `${readable(name)} (${number(count)})`).join(', ') }}
+                    {{ crowd.most.map(([name, count]) => `${readable(name)} (${number(count)})`).join(comma) }}
                   </p>
                 </div>
                 <Button

@@ -87,7 +87,7 @@ const groups: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
   padding: 0;
   color: var(--color-text-default);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .kind-card:disabled {

@@ -76,7 +76,7 @@ watch(locale, sendDiscordTexts);
 async function loadSettings() {
   settingsError.value = '';
   try {
-    applySettings(await getSettings());
+    await applySettings(await getSettings());
     sendDiscordTexts();
   } catch (error) {
     settingsError.value = t('app.settingsError', { error: errorMessage(error) });
@@ -97,9 +97,9 @@ async function onForceExit() {
 }
 
 onMounted(async () => {
-  setLocale(rememberedLocale());
   // Before anything slow: the window can be closed while it is loading.
   void listen<Parameters<typeof onClosing>[0]>('app-closing', ({ payload }) => onClosing(payload));
+  await setLocale(rememberedLocale());
   loadingAt(50, t('loading.settings'));
   await loadSettings();
   loadingAt(75, t('loading.servers'), calm.value);
@@ -170,8 +170,8 @@ onMounted(async () => {
                 <li v-for="server in servers" :key="server.id">
                   <RouterLink :to="`/server/${server.id}`" class="nav-link" :title="server.name">
                     <img :src="softwareIcon(server.kind)" alt="" class="size-icon shrink-0 object-contain" />
-                    <span :class="collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'">{{ server.name }}</span>
-                    <StatusBadge :status="statusOf(server.id)" dot-only :class="collapsed ? 'absolute bottom-1.5 right-2' : ''" />
+                    <span :class="collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'" dir="auto">{{ server.name }}</span>
+                    <StatusBadge :status="statusOf(server.id)" dot-only :class="collapsed ? 'absolute bottom-1.5 end-2' : ''" />
                   </RouterLink>
                 </li>
               </ul>
@@ -202,7 +202,7 @@ onMounted(async () => {
 
       <div class="page-frame min-w-0 flex-1 overflow-hidden bg-surface-1">
         <main class="relative h-full overflow-y-scroll">
-          <div class="mx-auto flex min-h-full max-w-6xl flex-col py-6 pl-7 pr-4 short:py-4">
+          <div class="mx-auto flex min-h-full max-w-6xl flex-col py-6 ps-7 pe-4 short:py-4">
             <Notice v-if="settingsError" kind="error" class="mb-6">
               {{ settingsError }}
               <template #actions>
@@ -260,8 +260,9 @@ onMounted(async () => {
 }
 .page-frame {
   border: solid var(--surface-5);
-  border-width: 1px 0 0 1px;
-  border-top-left-radius: 1.25rem;
+  border-width: 1px 0 0;
+  border-inline-start-width: 1px;
+  border-start-start-radius: 1.25rem;
 }
 .count {
   border-radius: 999px;
@@ -283,10 +284,10 @@ onMounted(async () => {
 }
 .menu-enter-from {
   opacity: 0;
-  transform: translateX(10px);
+  transform: translateX(calc(var(--way) * 10px));
 }
 .menu-leave-to {
   opacity: 0;
-  transform: translateX(-10px);
+  transform: translateX(calc(var(--way) * -10px));
 }
 </style>

@@ -43,12 +43,15 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     (async () => {
       const notice = event.data?.json() as NoticeInfo;
-      const [title, body] = noticeText(notice, (await read<string>('language').catch(() => undefined)) ?? 'en');
+      const lang = (await read<string>('language').catch(() => undefined)) ?? 'en';
+      const [title, body] = noticeText(notice, lang);
       const { all } = await links().catch(() => ({ all: [] }));
       const from = all.length > 1 ? all.find((one) => one.room === room)?.pcName : undefined;
       await self.registration.showNotification(title, {
         body: from ? `${from}: ${body}` : body,
         icon: '/icon-192.png',
+        lang,
+        dir: lang === 'ar' ? 'rtl' : 'ltr',
         tag: `${notice.kind}-${notice.server}`,
       });
     })(),

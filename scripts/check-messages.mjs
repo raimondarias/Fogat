@@ -45,29 +45,90 @@ if (process.argv.includes('--list')) {
 }
 
 const problems = [];
-const languages = readdirSync(locales)
-  .filter((name) => /^\w+\.json$/.test(name) && name !== 'en.json')
-  .map((name) => name.replace('.json', ''));
+const mobile = join(root, 'apps/mobile/src/locales');
+const languagesIn = (dir) =>
+  readdirSync(dir)
+    .filter((name) => /^[\w-]+\.json$/.test(name))
+    .map((name) => name.replace('.json', ''))
+    .sort();
+const languages = languagesIn(locales).filter((language) => language !== 'en');
+
+// Beyond `.one` and `.other`, which every language has.
+const FORMS = {
+  ar: ['zero', 'two', 'few', 'many'],
+  cs: ['few'],
+  pl: ['few', 'many'],
+  ro: ['few'],
+  ru: ['few', 'many'],
+  uk: ['few', 'many'],
+};
+
 const holes = (text) => text.split('{}').length;
 const names = (text) => (text.match(/\{\w+\}/g) ?? []).sort().join();
+/** The direction of each text is decided by the page. */
+const marks = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
+
+function compare(language, where, en, texts) {
+  const say = (what, key) => problems.push(`${language}${where}, ${what}: ${key}`);
+  const plurals = Object.keys(en).flatMap((key) => (key.endsWith('.one') ? [key.slice(0, -4)] : []));
+  const extra = new Map(plurals.flatMap((base) => (FORMS[language] ?? []).map((form) => [`${base}.${form}`, `${base}.other`])));
+  for (const key of new Set([...Object.keys(en), ...extra.keys(), ...Object.keys(texts)])) {
+    const source = en[key] ?? en[extra.get(key)];
+    if (source === undefined) say('no longer used', key);
+    else if (!texts[key]) say('missing', key);
+    else {
+      // "Two servers" may say it without the number.
+      const wordy = /\.(zero|two)$/.test(key) && extra.has(key) && !texts[key].includes('{count}');
+      if (names(source) !== names(wordy ? `${texts[key]}{count}` : texts[key])) say('different variables', key);
+      if (marks.test(texts[key])) say('has marks of direction', key);
+    }
+  }
+}
+
 const en = json('en.json');
+const enMobile = JSON.parse(readFileSync(join(mobile, 'en.json'), 'utf8'));
 for (const language of languages) {
-  const backend = json(`backend.${language}.json`);
+  let backend, texts, phone;
+  try {
+    backend = json(`backend.${language}.json`);
+    texts = json(`${language}.json`);
+    phone = JSON.parse(readFileSync(join(mobile, `${language}.json`), 'utf8'));
+  } catch (error) {
+    problems.push(`${language}, cannot be read: ${error.message}`);
+    continue;
+  }
   for (const text of found) if (!(text in backend)) problems.push(`${language}, not translated: ${text}`);
   for (const [text, translated] of Object.entries(backend)) {
     if (!found.has(text)) problems.push(`${language}, no longer used: ${text}`);
+    if (!translated) problems.push(`${language}, empty: ${text}`);
     if (holes(text) !== holes(translated)) problems.push(`${language}, different variables: ${text}`);
+    if (marks.test(translated)) problems.push(`${language}, has marks of direction: ${text}`);
   }
-  const texts = json(`${language}.json`);
-  for (const key of new Set([...Object.keys(en), ...Object.keys(texts)])) {
-    if (!(key in en) || !texts[key]) problems.push(`${language}, missing: ${key}`);
-    else if (names(en[key]) !== names(texts[key])) problems.push(`${language}, different variables: ${key}`);
-  }
+  compare(language, '', en, texts);
+  compare(language, ' on the phone', enMobile, phone);
 }
+
+// The three places that list the languages have to agree with the files.
+const lists = {
+  'fogat-core': [readFileSync(join(root, 'crates/fogat-core/src/lib.rs'), 'utf8').match(/LANGUAGES: &\[&str\] = &\[([^\]]*)\]/)?.[1] ?? '', /"([\w-]+)"/g],
+  'languages.ts': [readFileSync(join(root, 'apps/desktop-frontend/src/languages.ts'), 'utf8'), /value: '([\w-]+)'/g],
+  'the phone': [readFileSync(join(root, 'apps/mobile/src/languages.ts'), 'utf8'), /value: '([\w-]+)'/g],
+  'the notices of the phone': [readFileSync(join(root, 'apps/mobile/src/notices.ts'), 'utf8'), /^ {2}'?([\w-]+)'?: \{$/gm],
+};
+const all = ['en', ...languages];
+const unwritten = new Set();
+for (const [place, [text, pattern]] of Object.entries(lists)) {
+  const listed = [...text.matchAll(pattern)].map(([, code]) => code);
+  for (const code of all) if (!listed.includes(code)) problems.push(`${code}, not in the list of ${place}`);
+  for (const code of listed) if (!all.includes(code)) unwritten.add(code);
+}
+
+if (unwritten.size) problems.push(`In the lists but without texts: ${[...unwritten].join(', ')}`);
+
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
 console.log(
-  `Texts complete in ${languages.length + 1} languages: ${Object.keys(en).length} of the interface and ${found.size} of the core.`,
+  `Texts complete in ${all.length} languages: ${Object.keys(en).length} of the interface, ${found.size} of the core and ${Object.keys(enMobile).length} of the phone.`,
 );

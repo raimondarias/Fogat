@@ -34,11 +34,11 @@ function go(to: string) {
       <span class="sr-only">{{ t('nav.switch') }}:<template v-if="compact"> {{ server.name }}</template></span>
       <span class="relative flex shrink-0">
         <img :src="softwareIcon(server.kind)" alt="" class="size-8 object-contain" />
-        <StatusBadge v-if="compact" :status="statusOf(server.id)" dot-only class="absolute -bottom-0.5 -right-0.5 rounded-full border-2 border-solid border-surface-3" />
+        <StatusBadge v-if="compact" :status="statusOf(server.id)" dot-only class="absolute -bottom-0.5 -end-0.5 rounded-full border-2 border-solid border-surface-3" />
       </span>
       <template v-if="!compact">
         <span class="min-w-0 flex-1">
-          <span class="block truncate text-[0.9375rem] font-bold leading-5 text-contrast">{{ server.name }}</span>
+          <span class="block truncate text-[0.9375rem] font-bold leading-5 text-contrast" dir="auto">{{ server.name }}</span>
           <StatusBadge :status="statusOf(server.id)" class="!gap-1.5 !text-[0.8125rem] leading-4 text-secondary" />
         </span>
         <ChevronDownIcon class="size-icon-sm shrink-0 transition-transform duration-150" :class="open ? 'rotate-180' : ''" aria-hidden="true" />
@@ -70,7 +70,7 @@ function go(to: string) {
             @click="go(`/server/${other.id}`)"
           >
             <img :src="softwareIcon(other.kind)" alt="" class="size-icon shrink-0 object-contain" />
-            <span class="min-w-0 flex-1 truncate">{{ other.name }}</span>
+            <span class="min-w-0 flex-1 truncate" dir="auto">{{ other.name }}</span>
             <CheckIcon v-if="other.id === server.id" class="size-icon-sm shrink-0" aria-hidden="true" />
             <StatusBadge :status="statusOf(other.id)" dot-only />
           </button>
@@ -97,7 +97,7 @@ function go(to: string) {
   padding: 0 0.625rem;
   color: var(--color-text-default);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition: background-color 0.12s;
 }

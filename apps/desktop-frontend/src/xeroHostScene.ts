@@ -206,7 +206,8 @@ function bite(erase: (x: number, y: number, w: number, h: number) => void, width
 /** `still` is for whoever prefers no movement: everything in its place. */
 export function drawXeroHost(
   context: CanvasRenderingContext2D,
-  says: readonly [string, string],
+  /** Nothing when the page writes it over the drawing. */
+  says: readonly [string, string] | null,
   frame: number,
   still = false,
 ): void {
@@ -235,8 +236,10 @@ export function drawXeroHost(
   if (height > XERO_LOW_HEIGHT) {
     paint(0, 69, width, height - 69, DARK);
     for (let x = 0; x < width; x += 2) paint(x, 68, 1, 1, DARK);
-    centered(paint, says[0], middle, 72, '#ffffff');
-    centered(paint, says[1], middle, 82, '#ff4a40');
+    if (says) {
+      centered(paint, says[0], middle, 72, '#ffffff');
+      centered(paint, says[1], middle, 82, '#ff4a40');
+    }
   }
   bite((x, y, w, h) => context.clearRect(x, y, w, h), width, height);
 }

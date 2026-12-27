@@ -130,7 +130,7 @@ const label = computed(() => {
     <ul class="list">
       <li v-if="server.address">
         <button type="button" class="item row" @click="copy(server.address)">
-          <span class="grow"><span class="soft small">{{ t('info.address') }}</span><br /><span class="cut">{{ server.address }}</span></span>
+          <span class="grow"><span class="soft small">{{ t('info.address') }}</span><br /><bdi class="cut">{{ server.address }}</bdi></span>
           <Copy :size="20" class="soft" :aria-label="t('common.copy')" />
         </button>
       </li>

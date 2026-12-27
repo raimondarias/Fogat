@@ -1,5 +1,7 @@
 import { onBeforeUnmount, ref, watch, type Ref } from 'vue';
 
+import { rtl } from '../i18n';
+
 const GAP = 8;
 const MARGIN = 8;
 
@@ -35,13 +37,15 @@ export function usePopup(
     const above = from.top - gap - MARGIN;
     const up = below < height && above > below;
     const width = options.matchWidth ? from.width : panel.value.offsetWidth;
-    const left = options.alignEnd ? from.right - width : from.left;
+    // The start is on the right in Arabic.
+    const toRight = Boolean(options.alignEnd) !== rtl.value;
+    const left = toRight ? from.right - width : from.left;
     style.value = {
       left: `${Math.max(MARGIN, Math.min(left, window.innerWidth - width - MARGIN))}px`,
       ...(up ? { bottom: `${window.innerHeight - from.top + gap}px` } : { top: `${from.bottom + gap}px` }),
       ...(options.matchWidth ? { width: `${width}px` } : {}),
       maxHeight: `${Math.min(limit, up ? above : below)}px`,
-      transformOrigin: `${options.alignEnd ? 'right' : 'center'} ${up ? 'bottom' : 'top'}`,
+      transformOrigin: `${options.alignEnd ? (toRight ? 'right' : 'left') : 'center'} ${up ? 'bottom' : 'top'}`,
     };
   }
 

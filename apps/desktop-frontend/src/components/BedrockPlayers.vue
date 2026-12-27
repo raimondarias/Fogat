@@ -103,7 +103,7 @@ watch(() => props.serverId, load);
           <p class="field-hint">{{ t(address ? 'bedrock.howTo' : 'bedrock.onlyLan') }}</p>
         </template>
         <Notice v-else-if="!status.port" kind="warning" class="mt-4">{{ t('bedrock.noPort') }}</Notice>
-        <ul class="m-0 mt-4 list-disc pl-5 text-sm leading-relaxed text-secondary">
+        <ul class="m-0 mt-4 list-disc ps-5 text-sm leading-relaxed text-secondary">
           <li>{{ t('bedrock.names') }}</li>
           <li>{{ t('bedrock.update') }}</li>
         </ul>

@@ -164,8 +164,8 @@ watch(
         alt=""
         class="size-5 shrink-0 rounded-[4px] object-contain"
       />
-      <span class="min-w-0 flex-1 truncate text-left">
-        <span v-if="prefix" class="font-medium text-secondary">{{ prefix }}: </span>{{ selected?.label ?? '' }}
+      <span class="min-w-0 flex-1 truncate text-start">
+        <span v-if="prefix" class="font-medium text-secondary">{{ prefix }}: </span><bdi>{{ selected?.label ?? '' }}</bdi>
       </span>
       <ChevronDownIcon
         class="size-icon-sm shrink-0 text-secondary transition-transform duration-150"
@@ -201,7 +201,7 @@ watch(
             @mousemove="highlighted = index"
           >
             <img v-if="option.icon" :src="option.icon" alt="" class="size-5 shrink-0 rounded-[4px] object-contain" />
-            <span class="min-w-0 flex-1 truncate">{{ option.label }}</span>
+            <span class="min-w-0 flex-1 truncate" dir="auto">{{ option.label }}</span>
             <CheckIcon v-if="option.value === modelValue" class="size-icon-sm shrink-0" aria-hidden="true" />
           </div>
         </div>

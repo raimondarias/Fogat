@@ -13,7 +13,7 @@ defineProps<{ shown: boolean; label: string }>();
         <div
           role="toolbar"
           :aria-label="label"
-          class="pointer-events-auto flex flex-wrap items-center gap-2 rounded-[20px] border border-solid border-surface-5 bg-surface-3 py-2.5 pl-5 pr-3 shadow-[0_1px_3px_rgba(0,0,0,0.3),0_10px_28px_rgba(0,0,0,0.3)]"
+          class="pointer-events-auto flex flex-wrap items-center gap-2 rounded-[20px] border border-solid border-surface-5 bg-surface-3 py-2.5 ps-5 pe-3 shadow-[0_1px_3px_rgba(0,0,0,0.3),0_10px_28px_rgba(0,0,0,0.3)]"
         >
           <slot />
         </div>

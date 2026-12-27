@@ -30,7 +30,7 @@ function go(room: string) {
         <button type="button" class="pc row" :aria-current="pc.room === link.room" @click="go(pc.room)">
           <span class="dot" :class="look(pc.room).on ? 'on' : ''" />
           <span class="grow">
-            <span class="name cut">{{ pc.name }}</span>
+            <span class="name cut" dir="auto">{{ pc.name }}</span>
             <span class="soft small line">{{ t(look(pc.room).text) }}</span>
           </span>
           <Check v-if="pc.room === link.room" :size="20" class="mark" aria-hidden="true" />
@@ -48,7 +48,7 @@ function go(room: string) {
   padding: 0.75rem 1rem;
   border: 1px solid var(--line);
   border-radius: 1rem;
-  text-align: left;
+  text-align: start;
 }
 .pc[aria-current='true'] {
   background: var(--raised);

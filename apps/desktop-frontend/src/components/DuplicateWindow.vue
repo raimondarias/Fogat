@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router';
 
 import * as api from '../api';
 import { progress, refreshServers, run } from '../composables/servers';
-import { t, tBackend } from '../i18n';
+import { bare, t, tBackend } from '../i18n';
 import ModalWindow from './ModalWindow.vue';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
@@ -13,7 +13,7 @@ const props = defineProps<{ server: api.ServerRecord }>();
 const emit = defineEmits<{ close: [] }>();
 const router = useRouter();
 
-const name = ref(t('duplicate.defaultName', { name: props.server.name }).slice(0, 60));
+const name = ref(bare(t('duplicate.defaultName', { name: props.server.name })).slice(0, 60));
 const copying = ref(false);
 const source = props.server.id;
 

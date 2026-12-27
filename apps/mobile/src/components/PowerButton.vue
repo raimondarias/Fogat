@@ -129,7 +129,7 @@ circle {
   opacity: 0.5;
 }
 .nudge {
-  margin-left: 0.25rem;
+  margin-inline-start: 0.25rem;
 }
 .turn-enter-active,
 .turn-leave-active {

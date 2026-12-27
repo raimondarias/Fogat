@@ -5,7 +5,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import ProjectIcon from '../../components/ProjectIcon.vue';
 import Sheet from '../../components/Sheet.vue';
 import { toast } from '../../feedback';
-import { locale, problem, s, t } from '../../i18n';
+import { formatLocale, problem, s, t } from '../../i18n';
 import { ask, type ContentKind, type Project, type SearchPage, type Version, type Versions } from '../../link';
 
 /** Looks on Modrinth for something to add: plugins and mods, or datapacks for a world. */
@@ -107,8 +107,8 @@ async function install(version: string | null) {
   installing.value = null;
 }
 
-const short = (value: number) => new Intl.NumberFormat(locale.value, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
-const day = (value: string) => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' }).format(new Date(value));
+const short = (value: number) => new Intl.NumberFormat(formatLocale.value, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+const day = (value: string) => new Intl.DateTimeFormat(formatLocale.value, { dateStyle: 'medium' }).format(new Date(value));
 const games = (list: string[]) => (list.length > 3 ? `${list[0]} – ${list.at(-1)}` : list.join(', '));
 const typeName = (type: string) => (type === 'beta' || type === 'alpha' ? s(`versions.${type}`) : t('browse.release'));
 </script>
@@ -127,9 +127,9 @@ const typeName = (type: string) => (type === 'beta' || type === 'alpha' ? s(`ver
           <button type="button" class="item row hit" @click="open(project, $event)">
             <ProjectIcon :url="project.iconUrl" />
             <span class="grow">
-              <span class="title">{{ project.title }}</span>
+              <span class="title" dir="auto">{{ project.title }}</span>
               <span class="soft small line">{{ s('browse.by', { author: project.author }) }}</span>
-              <span class="small about">{{ project.description }}</span>
+              <span class="small about" dir="auto">{{ project.description }}</span>
               <span class="soft small meta">
                 <Download :size="14" aria-hidden="true" /><span class="sr">{{ s('browse.sort.downloads') }}</span>{{ short(project.downloads) }}
                 <span v-if="installed.includes(project.projectId)" class="tag has"><Check :size="14" aria-hidden="true" />{{ s('content.isInstalled') }}</span>
@@ -150,15 +150,15 @@ const typeName = (type: string) => (type === 'beta' || type === 'alpha' ? s(`ver
     </div>
 
     <div v-if="chosen" class="stack">
-      <button ref="back" type="button" class="button start" @click="close"><ArrowLeft :size="20" aria-hidden="true" />{{ t('common.back') }}</button>
+      <button ref="back" type="button" class="button start" @click="close"><ArrowLeft class="flip" :size="20" aria-hidden="true" />{{ t('common.back') }}</button>
       <div class="row hit">
         <ProjectIcon :url="chosen.iconUrl" />
         <div class="grow">
-          <h3>{{ chosen.title }}</h3>
+          <h3 dir="auto">{{ chosen.title }}</h3>
           <p class="soft small">{{ s('browse.by', { author: chosen.author }) }}</p>
         </div>
       </div>
-      <p>{{ chosen.description }}</p>
+      <p dir="auto">{{ chosen.description }}</p>
       <p v-if="installed.includes(chosen.projectId)" class="tag has start" role="status"><Check :size="14" aria-hidden="true" />{{ s('content.isInstalled') }}</p>
       <p v-if="refused" class="card wrong" role="alert">{{ refused }}</p>
       <div v-if="problemText" class="card stack">
@@ -224,7 +224,7 @@ const typeName = (type: string) => (type === 'beta' || type === 'alpha' ? s(`ver
   color: var(--good);
 }
 .meta .has {
-  margin-left: 0.5rem;
+  margin-inline-start: 0.5rem;
 }
 .start {
   align-self: flex-start;

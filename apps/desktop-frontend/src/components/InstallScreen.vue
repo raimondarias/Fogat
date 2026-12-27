@@ -131,7 +131,7 @@ onBeforeUnmount(() => {
 .leave {
   position: absolute;
   top: 1rem;
-  right: 1.25rem;
+  inset-inline-end: 1.25rem;
   display: inline-flex;
   width: 2.75rem;
   height: 2.75rem;
@@ -165,7 +165,7 @@ onBeforeUnmount(() => {
 }
 @keyframes slide {
   to {
-    transform: translateX(186%);
+    transform: translateX(calc(var(--way) * 186%));
   }
 }
 </style>

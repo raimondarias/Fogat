@@ -35,10 +35,10 @@ defineProps<{ progress?: string | null }>();
 }
 @keyframes slide {
   from {
-    transform: translateX(-100%);
+    transform: translateX(calc(var(--way) * -100%));
   }
   to {
-    transform: translateX(250%);
+    transform: translateX(calc(var(--way) * 250%));
   }
 }
 </style>

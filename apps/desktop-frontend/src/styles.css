@@ -10,6 +10,40 @@
   outline: none !important;
 }
 
+/* Arabic goes from right to left. What moves sideways multiplies by this. */
+:root {
+  --way: 1;
+}
+[dir='rtl'] {
+  --way: -1;
+}
+@layer base {
+  /* Arrows that say where something is. */
+  [dir='rtl'] .flip {
+    --tw-scale-x: -1;
+    transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) scaleX(-1);
+  }
+  /* Code, paths, addresses and commands keep their order, on the side of the rest. */
+  [dir='rtl'] :is(code, pre, kbd, .font-mono) {
+    direction: ltr;
+    text-align: right;
+    unicode-bidi: isolate;
+  }
+  /* What people write goes in the direction of its own letters. */
+  [dir='rtl'] :is(input, textarea) {
+    text-align: right;
+    unicode-bidi: plaintext;
+  }
+  [dir='rtl'] [dir='auto'] {
+    text-align: right;
+  }
+  [dir='rtl'] [dir='ltr'],
+  [dir='rtl'] [dir='ltr'] :is(input, code, pre, .font-mono) {
+    --way: 1;
+    text-align: left;
+  }
+}
+
 /* Keyboard focus is a thin line everywhere. In the base layer, so that a
    field can trade it for its own border. */
 @layer base {
@@ -22,7 +56,7 @@
 @layer components {
   /* Side menus. The current one has a soft background of the chosen color. */
   .nav-link {
-    @apply relative flex w-full cursor-pointer items-center isolate gap-3 rounded-xl border-0 bg-transparent px-3 text-left text-base font-semibold leading-5 text-contrast no-underline transition-colors duration-100 hover:bg-surface-4 hover:text-contrast;
+    @apply relative flex w-full cursor-pointer items-center isolate gap-3 rounded-xl border-0 bg-transparent px-3 text-start text-base font-semibold leading-5 text-contrast no-underline transition-colors duration-100 hover:bg-surface-4 hover:text-contrast;
     /* As tall as Orbiont's; less only when those of a server, with the 92 px
        of whoever builds under them, would not fit. */
     height: clamp(1.95rem, calc((100vh - 14.75rem - 96px) / var(--nav-links, 11)), 2.75rem);
@@ -386,7 +420,7 @@ body {
   color: inherit;
   font: inherit;
   font-weight: 510;
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
   cursor: pointer;
 }

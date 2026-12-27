@@ -60,13 +60,13 @@ async function send() {
   <div class="console" :class="{ typing, reads: !can('admin') }">
     <div ref="box" class="lines" role="log" :aria-label="t('tab.console')" tabindex="0" @scroll.passive="onScroll">
       <p v-if="!entries.length" class="soft">{{ t('console.empty') }}</p>
-      <div v-for="(e, i) in entries" :key="`${e.seq}-${i}`" class="line" :class="[e.level, e.kind]">
+      <div v-for="(e, i) in entries" dir="ltr" :key="`${e.seq}-${i}`" class="line" :class="[e.level, e.kind]">
         <span v-if="e.time" class="time">{{ e.time.slice(0, 5) }}</span>
         <span class="said"><span v-for="(part, n) in piecesOf(e)" :key="n" :class="[looksOf(part), { who: 'source' in part }]" :style="coloursOf(part)">{{ part.text }}</span><template v-if="e.details.length"><br /><span class="soft">{{ e.details.slice(0, 6).join('\n') }}</span></template></span>
       </div>
     </div>
     <Transition name="up"><button v-if="!atEnd" type="button" class="button end" :aria-label="t('console.end')" @click="toEnd"><ArrowDown :size="20" aria-hidden="true" /></button></Transition>
-    <form v-if="can('admin')" class="row write" @submit.prevent="send">
+    <form v-if="can('admin')" dir="ltr" class="row write" @submit.prevent="send">
       <input
         v-model="text"
         class="field mono"
@@ -200,7 +200,7 @@ async function send() {
 }
 .end {
   position: absolute;
-  right: 1rem;
+  inset-inline-end: 1rem;
   bottom: calc(var(--dock) + 4.5rem);
   width: 2.75rem;
   min-height: 2.75rem;

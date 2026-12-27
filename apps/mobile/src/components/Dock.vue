@@ -15,7 +15,7 @@ function go(id: T) {
 
 <template>
   <nav class="dock" :class="{ hidden }" :aria-label="label" :inert="hidden">
-    <span class="mark" aria-hidden="true" :style="{ width: `calc((100% - 0.75rem) / ${items.length})`, transform: `translateX(${items.findIndex((i) => i.id === now) * 100}%)` }"><span /></span>
+    <span class="mark" aria-hidden="true" :style="{ width: `calc((100% - 0.75rem) / ${items.length})`, transform: `translateX(calc(var(--way) * ${items.findIndex((i) => i.id === now) * 100}%))` }"><span /></span>
     <button v-for="item in items" :key="item.id" type="button" class="to" :class="item.id === now ? 'now' : ''" :aria-current="item.id === now ? 'page' : undefined" @click="go(item.id)">
       <span class="drawing">
         <component :is="item.icon" :size="22" :stroke-width="item.id === now ? 2.25 : 2" aria-hidden="true" />
@@ -33,7 +33,7 @@ function go(id: T) {
   left: 50%;
   bottom: calc(0.75rem + env(safe-area-inset-bottom));
   display: flex;
-  width: min(27rem, calc(100% - 2rem));
+  width: min(27rem, calc(100% - 1rem));
   padding: 0.375rem;
   border: 1px solid var(--line);
   border-radius: 1.75rem;
@@ -51,7 +51,8 @@ function go(id: T) {
 }
 .mark {
   position: absolute;
-  inset: 0.375rem auto 0.375rem 0.375rem;
+  inset-block: 0.375rem;
+  inset-inline-start: 0.375rem;
   transition: transform 0.45s var(--spring);
 }
 .mark span {
@@ -68,7 +69,7 @@ function go(id: T) {
   flex-direction: column;
   align-items: center;
   gap: 0.1875rem;
-  padding: 0.5rem 0.25rem;
+  padding: 0.5rem 0.0625rem;
   color: var(--soft);
   font-size: 0.75rem;
   line-height: 1.2;
@@ -76,6 +77,12 @@ function go(id: T) {
 }
 .word {
   max-width: 100%;
+  letter-spacing: -0.01em;
+}
+@media (max-width: 380px) {
+  .word {
+    font-size: 0.65rem;
+  }
 }
 .drawing {
   position: relative;
@@ -96,7 +103,7 @@ function go(id: T) {
 .count {
   position: absolute;
   top: -0.375rem;
-  left: 0.9rem;
+  inset-inline-start: 0.9rem;
   min-width: 1.0625rem;
   padding: 0 0.25rem;
   border-radius: 1rem;

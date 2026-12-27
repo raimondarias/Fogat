@@ -363,7 +363,7 @@ onMounted(() => {
 
     <template v-if="!native">
     <fieldset class="panel m-0 min-w-0">
-      <legend class="panel-title float-left w-full p-0">{{ t('startup.preset') }}</legend>
+      <legend class="panel-title float-start w-full p-0">{{ t('startup.preset') }}</legend>
       <p class="m-0 clear-both pt-1 text-secondary">{{ t('startup.presetText') }}</p>
       <div class="presets mt-4">
         <label v-for="preset in presets" :key="preset" class="choice" :class="preset === 'custom' ? 'col-span-full' : ''">

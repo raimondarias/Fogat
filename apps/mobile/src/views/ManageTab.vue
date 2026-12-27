@@ -59,7 +59,7 @@ watch(locale, prepare, { immediate: true });
             <span class="name">{{ pageTitle(name, server) }}</span>
             <span class="soft small about">{{ t(`manage.${name}`) }}</span>
           </span>
-          <ChevronRight :size="18" class="soft" aria-hidden="true" />
+          <ChevronRight :size="18" class="soft flip" aria-hidden="true" />
         </button>
       </li>
     </ul>

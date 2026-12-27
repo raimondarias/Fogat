@@ -62,7 +62,7 @@ async function choose(choice: 'background' | 'stop') {
             <span class="block text-sm text-secondary">{{ t('close.alwaysHint') }}</span>
           </span>
         </label>
-        <Button class="ml-auto" :disabled="working" @click="emit('close')">{{ t('common.cancel') }}</Button>
+        <Button class="ms-auto" :disabled="working" @click="emit('close')">{{ t('common.cancel') }}</Button>
       </div>
     </div>
   </ModalWindow>
@@ -80,7 +80,7 @@ async function choose(choice: 'background' | 'stop') {
   padding: 0.875rem 1rem;
   color: var(--color-text-default);
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition:
     border-color 0.15s,

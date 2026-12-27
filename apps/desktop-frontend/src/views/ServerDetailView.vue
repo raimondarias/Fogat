@@ -147,7 +147,7 @@ async function onInstall() {
       <div class="relative flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 short:py-2">
       <img :src="softwareIcon(record.kind)" alt="" class="-mt-9 size-16 shrink-0 self-start rounded-2xl bg-surface-2 object-contain p-1.5 short:-mt-6 short:size-14" />
       <div class="min-w-48 flex-1">
-        <h1 class="page-title !text-xl">{{ record.name }}</h1>
+        <h1 class="page-title !text-xl" dir="auto">{{ record.name }}</h1>
         <p class="m-0 mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-secondary">
           <StatusBadge :status="status" class="text-primary" aria-live="polite" />
           <span>{{ record.kind }} {{ record.version }}</span>
@@ -200,7 +200,7 @@ async function onInstall() {
       </p>
       <template v-if="needsLicence">
         <EulaCheckbox v-model="acceptsEula" bedrock class="mt-4" />
-        <p class="m-0 ml-7 mt-2 text-sm text-secondary">{{ t('eula.first') }}</p>
+        <p class="m-0 ms-7 mt-2 text-sm text-secondary">{{ t('eula.first') }}</p>
       </template>
       <Button
         type="colored"

@@ -229,14 +229,14 @@ defineExpose({ openFind });
     <Transition name="page">
       <div
         v-if="finding"
-        class="find absolute right-4 top-3 z-10 flex flex-col gap-1.5 rounded-2xl border border-solid border-surface-5 bg-surface-3 p-1.5 shadow-2xl"
+        class="find absolute end-4 top-3 z-10 flex flex-col gap-1.5 rounded-2xl border border-solid border-surface-5 bg-surface-3 p-1.5 shadow-2xl"
         role="search"
         :aria-label="t('files.find')"
         @keydown.escape.stop="closeFind"
       >
         <div class="flex items-center gap-1">
           <button type="button" class="icon-button" :disabled="readonly" :aria-label="t('files.replace')" :title="t('files.replace')" :aria-expanded="replacing" @click="replacing = !replacing">
-            <ChevronRightIcon class="size-icon-sm transition-transform" :class="replacing ? 'rotate-90' : ''" aria-hidden="true" />
+            <ChevronRightIcon class="size-icon-sm flip transition-transform" :class="replacing ? 'rotate-90 rtl:-rotate-90' : ''" aria-hidden="true" />
           </button>
           <Input
             v-model="needle"
@@ -262,7 +262,7 @@ defineExpose({ openFind });
             <XIcon class="size-icon-sm" aria-hidden="true" />
           </button>
         </div>
-        <div v-if="replacing" class="flex items-center gap-1.5 pl-8">
+        <div v-if="replacing" class="flex items-center gap-1.5 ps-8">
           <Input
             v-model="replacement"
             size="small"

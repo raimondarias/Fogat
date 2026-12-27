@@ -124,7 +124,7 @@ async function banIp() {
       <h3 class="panel-title mb-3">{{ t('players.danger') }}</h3>
       <p v-if="player.banned" class="m-0 mb-3">
         <span class="block font-semibold text-red">{{ banLabel(player) }}</span>
-        <span v-if="player.banReason" class="block break-words text-sm text-secondary">{{ player.banReason }}</span>
+        <span v-if="player.banReason" class="block break-words text-sm text-secondary" dir="auto">{{ player.banReason }}</span>
       </p>
       <div class="flex flex-wrap gap-2">
         <Button type="outlined" color="red" :disabled="off" @click="kick(player.name)">{{ t('players.kick') }}</Button>

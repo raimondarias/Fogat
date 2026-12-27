@@ -35,7 +35,7 @@ const id = useId();
   font: inherit;
   font-size: 1rem;
   font-weight: 590;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 </style>

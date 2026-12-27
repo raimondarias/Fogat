@@ -64,7 +64,7 @@ function choose(item: ContextItem) {
             @click="choose(item)"
           >
             <component :is="item.icon" class="size-icon-sm shrink-0" aria-hidden="true" /> {{ item.label }}
-            <span v-if="item.shortcut" class="ml-auto pl-4 text-sm text-primary" aria-hidden="true">{{ item.shortcut }}</span>
+            <span v-if="item.shortcut" class="ms-auto ps-4 text-sm text-primary" aria-hidden="true">{{ item.shortcut }}</span>
           </button>
         </template>
       </div>

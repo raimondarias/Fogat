@@ -38,7 +38,7 @@ const skin = useSkin(() => ({ name: props.name, uuid: props.uuid }));
 }
 .dot {
   position: absolute;
-  right: -0.2rem;
+  inset-inline-end: -0.2rem;
   bottom: -0.2rem;
   width: 0.7rem;
   height: 0.7rem;

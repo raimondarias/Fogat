@@ -1,5 +1,7 @@
 import { nextTick, onUnmounted, ref } from 'vue';
 
+import { rtl } from './i18n';
+
 const less = matchMedia('(prefers-reduced-motion: reduce)');
 /** Whether the phone asks for as little movement as possible. */
 export const calm = () => less.matches;
@@ -65,7 +67,7 @@ export function sideways(on: { move: (dx: number) => void; end: (way: -1 | 0 | 1
     touchend(event: TouchEvent) {
       if (!from) return finish(0);
       const fast = Math.abs(dx) / Math.max(event.timeStamp - from.at, 1) > 0.45;
-      finish(sure && (Math.abs(dx) > innerWidth * 0.28 || (fast && Math.abs(dx) > 36)) ? (dx < 0 ? 1 : -1) : 0);
+      finish(sure && (Math.abs(dx) > innerWidth * 0.28 || (fast && Math.abs(dx) > 36)) ? (dx < 0 !== rtl.value ? 1 : -1) : 0);
     },
     touchcancel: () => finish(0),
   };

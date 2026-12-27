@@ -74,12 +74,12 @@ function detail({ action, detail: text }: Deed): string {
         </template>
         <span class="min-w-0 flex-1 break-words">
           <span class="block">
-            <span v-if="!player" class="mr-1.5 font-semibold text-contrast">{{ deed.player }}</span>
+            <span v-if="!player" class="me-1.5 font-semibold text-contrast" dir="auto">{{ deed.player }}</span>
             <span :class="player ? 'font-semibold text-contrast' : ''">{{ sentence(deed) }}</span>
           </span>
           <span v-if="detail(deed)" class="block text-sm text-secondary">{{ detail(deed) }}</span>
         </span>
-        <span class="shrink-0 text-right text-sm text-secondary">
+        <span class="shrink-0 text-end text-sm text-secondary">
           <span class="block">{{ formatMoment(deed.at) }}</span>
           <span v-if="deed.by" class="block">{{ t('history.by', { device: deed.by }) }}</span>
         </span>

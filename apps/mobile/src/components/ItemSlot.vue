@@ -56,7 +56,7 @@ const left = computed(() => {
 }
 .amount {
   position: absolute;
-  right: 1px;
+  inset-inline-end: 1px;
   bottom: 0;
   padding: 0 1px;
   border-radius: 0.25rem;

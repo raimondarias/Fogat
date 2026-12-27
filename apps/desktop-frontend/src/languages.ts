@@ -1,17 +1,30 @@
-import flagDe from './assets/flags/de.svg?url';
-import flagEn from './assets/flags/en.svg?url';
-import flagEs from './assets/flags/es.svg?url';
-import flagFr from './assets/flags/fr.svg?url';
-import flagIt from './assets/flags/it.svg?url';
-import flagPt from './assets/flags/pt.svg?url';
+const flags = import.meta.glob<string>('./assets/flags/*.svg', { query: '?url', import: 'default', eager: true });
 
 /** Each language by its own name. A new one also needs `locales/<code>.json`,
- * `locales/backend.<code>.json` and its code in `LANGUAGES` of fogat-core. */
+ * `locales/backend.<code>.json`, its flag, its texts in the phone app and its
+ * code in `LANGUAGES` of fogat-core. `check:messages` says what is missing. */
 export const LANGUAGES = [
-  { value: 'en', label: 'English', icon: flagEn },
-  { value: 'es', label: 'Español', icon: flagEs },
-  { value: 'pt', label: 'Português (Brasil)', icon: flagPt },
-  { value: 'fr', label: 'Français', icon: flagFr },
-  { value: 'de', label: 'Deutsch', icon: flagDe },
-  { value: 'it', label: 'Italiano', icon: flagIt },
-];
+  { value: 'en', label: 'English' },
+  { value: 'es', label: 'Español' },
+  { value: 'pt', label: 'Português (Brasil)' },
+  { value: 'fr', label: 'Français' },
+  { value: 'de', label: 'Deutsch' },
+  { value: 'it', label: 'Italiano' },
+  { value: 'nl', label: 'Nederlands' },
+  { value: 'sv', label: 'Svenska' },
+  { value: 'pl', label: 'Polski' },
+  { value: 'cs', label: 'Čeština' },
+  { value: 'ro', label: 'Română' },
+  { value: 'hu', label: 'Magyar' },
+  { value: 'el', label: 'Ελληνικά' },
+  { value: 'ru', label: 'Русский' },
+  { value: 'uk', label: 'Українська' },
+  { value: 'tr', label: 'Türkçe' },
+  { value: 'ar', label: 'العربية' },
+  { value: 'id', label: 'Bahasa Indonesia' },
+  { value: 'vi', label: 'Tiếng Việt' },
+  { value: 'zh', label: '简体中文' },
+  { value: 'zh-TW', label: '繁體中文（台灣）' },
+  { value: 'ja', label: '日本語' },
+  { value: 'ko', label: '한국어' },
+].map((language) => ({ ...language, icon: flags[`./assets/flags/${language.value}.svg`] }));

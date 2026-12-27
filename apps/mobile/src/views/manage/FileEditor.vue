@@ -48,10 +48,10 @@ function undo() {
 <template>
   <Waiting v-if="saved === null" :failed="failed" @retry="load" />
   <div v-else class="stack">
-    <h2 class="path">{{ path }}</h2>
+    <h2 class="path" dir="ltr">{{ path }}</h2>
     <p v-if="!data?.editable" class="card small">{{ t('files.readOnly') }}</p>
     <p v-if="tooBig" class="card small wrong" role="alert">{{ t('files.tooBig') }}</p>
-    <textarea v-model="draft" class="field text" wrap="off" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" :readonly="!data?.editable || saving" :aria-label="path" />
+    <textarea v-model="draft" class="field text" dir="ltr" wrap="off" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" :readonly="!data?.editable || saving" :aria-label="path" />
     <SaveBar :shown="dirty" :saving="saving" :disabled="tooBig || link.phase !== 'online'" @save="save" @undo="undo" />
   </div>
 </template>

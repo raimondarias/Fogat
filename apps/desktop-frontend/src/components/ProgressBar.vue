@@ -29,7 +29,7 @@ defineProps<{ percent: number | null; label: string }>();
 }
 @keyframes slide {
   to {
-    transform: translateX(186%);
+    transform: translateX(calc(var(--way) * 186%));
   }
 }
 </style>

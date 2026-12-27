@@ -45,7 +45,7 @@ const pieces = computed(() => highlight(piecesOf(props.entry), props.query));
 </script>
 
 <template>
-  <div class="line" :class="[look.row, { 'is-marked': marked }]" :data-seq="entry.seq">
+  <div dir="ltr" class="line" :class="[look.row, { 'is-marked': marked }]" :data-seq="entry.seq">
     <span class="time">{{ entry.time }}</span>
     <span class="mark">
       <component :is="look.icon" v-if="look.icon" class="size-icon-sm" aria-hidden="true" />

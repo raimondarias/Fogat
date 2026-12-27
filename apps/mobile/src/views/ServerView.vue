@@ -4,7 +4,7 @@ import { computed, nextTick, ref } from 'vue';
 
 import Dock from '../components/Dock.vue';
 import Scene from '../components/Scene.vue';
-import { t } from '../i18n';
+import { rtl, t } from '../i18n';
 import { can, link, type Server } from '../link';
 import { buzz, calm, sideways, useKeyboard } from '../motion';
 import { closePage, leaveServer, openTab, route, unsaved, type Tab } from '../route';
@@ -52,7 +52,7 @@ const sliding = ref(false);
 const slide = sideways({
   move(dx) {
     if (page.value) return;
-    const next = tabs.value[tabs.value.indexOf(tab.value) + (dx < 0 ? 1 : -1)];
+    const next = tabs.value[tabs.value.indexOf(tab.value) + (dx < 0 !== rtl.value ? 1 : -1)];
     sliding.value = true;
     // Harder to move when there is nothing on that side.
     slid.value = calm() ? 0 : dx * (next ? 0.55 : 0.14);
@@ -73,9 +73,9 @@ const slide = sideways({
     <header class="bar" :class="tab === 'status' ? 'tall' : ''" :style="{ viewTransitionName: `server-${server.id}` }">
       <div class="scene" aria-hidden="true"><Scene :of="server.kind" :alive="server.running" /></div>
       <div class="who">
-        <button type="button" class="icon back" :aria-label="t('common.back')" @click="page ? closePage() : leaveServer()"><ArrowLeft :size="22" aria-hidden="true" /></button>
+        <button type="button" class="icon back" :aria-label="t('common.back')" @click="page ? closePage() : leaveServer()"><ArrowLeft class="flip" :size="22" aria-hidden="true" /></button>
         <div class="grow">
-          <h1 class="name cut">{{ (page && pageTitle(page, server)) || server.name }}</h1>
+          <h1 class="name cut" dir="auto">{{ (page && pageTitle(page, server)) || server.name }}</h1>
           <p class="row small soft state" aria-live="polite"><span class="dot" :class="status.look" /> <span class="cut">{{ page ? server.name : t(status.text) }}</span></p>
         </div>
       </div>
@@ -130,13 +130,14 @@ const slide = sideways({
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.5rem 1rem 0.5rem 0.375rem;
+  padding-block: 0.5rem;
+  padding-inline: 0.375rem 1rem;
 }
 .back:active svg {
-  transform: translateX(-3px);
+  translate: calc(var(--way) * -3px);
 }
 .back svg {
-  transition: transform 0.3s var(--spring);
+  transition: translate 0.3s var(--spring);
 }
 .name {
   font-size: 1.125rem;

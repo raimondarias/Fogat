@@ -28,7 +28,7 @@ defineEmits<{ toggle: [] }>();
   font: inherit;
   font-size: 0.9375rem;
   font-weight: 510;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .filter-option:hover {

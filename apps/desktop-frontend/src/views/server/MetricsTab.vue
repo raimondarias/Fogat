@@ -10,7 +10,7 @@ import SlowCheck from '../../components/SlowCheck.vue';
 import TabBar from '../../components/TabBar.vue';
 import { useServer } from '../../composables/servers';
 import { isNative } from '../../composables/serverTabs';
-import { formatSize, formatUptime, locale, t, tn } from '../../i18n';
+import { formatSize, formatUptime, formatLocale, t, tn } from '../../i18n';
 import { PERIODS, merge, secondsOn, seriesOf, windowOf, type Measure, type MetricRange, type MetricRow } from '../../metrics';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
@@ -78,9 +78,9 @@ onUnmounted(() => {
 });
 
 const percent = (value: number) =>
-  new Intl.NumberFormat(locale.value, { style: 'percent', maximumFractionDigits: value < 10 ? 1 : 0 }).format(value / 100);
+  new Intl.NumberFormat(formatLocale.value, { style: 'percent', maximumFractionDigits: value < 10 ? 1 : 0 }).format(value / 100);
 const size = (mb: number) => formatSize(mb * 1024 ** 2);
-const count = (value: number) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(value);
+const count = (value: number) => new Intl.NumberFormat(formatLocale.value, { maximumFractionDigits: 1 }).format(value);
 
 const last = computed(() => info.value?.current);
 const storage = computed(() => info.value?.storage);

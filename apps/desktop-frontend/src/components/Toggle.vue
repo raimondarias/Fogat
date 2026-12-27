@@ -21,8 +21,8 @@ const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
       aria-hidden="true"
     >
       <span
-        class="absolute left-1 top-1 size-4 rounded-full transition-transform"
-        :class="modelValue ? 'translate-x-4 bg-[--color-accent-contrast]' : 'bg-secondary group-hover:bg-contrast'"
+        class="absolute start-1 top-1 size-4 rounded-full transition-transform"
+        :class="modelValue ? 'translate-x-4 rtl:-translate-x-4 bg-[--color-accent-contrast]' : 'bg-secondary group-hover:bg-contrast'"
       />
     </span>
   </button>

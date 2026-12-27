@@ -9,7 +9,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
     role="switch"
     :aria-checked="modelValue"
     :disabled="disabled"
-    class="group flex w-full cursor-pointer items-center gap-4 border-0 bg-transparent p-0 text-left text-base text-primary focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+    class="group flex w-full cursor-pointer items-center gap-4 border-0 bg-transparent p-0 text-start text-base text-primary focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
     @click="emit('update:modelValue', !modelValue)"
   >
     <span class="min-w-0 flex-1">
@@ -22,8 +22,8 @@ const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
       aria-hidden="true"
     >
       <span
-        class="absolute left-1 top-1 size-4 rounded-full transition-transform"
-        :class="modelValue ? 'translate-x-4 bg-[--color-accent-contrast]' : 'bg-secondary group-hover:bg-contrast'"
+        class="absolute start-1 top-1 size-4 rounded-full transition-transform"
+        :class="modelValue ? 'translate-x-4 rtl:-translate-x-4 bg-[--color-accent-contrast]' : 'bg-secondary group-hover:bg-contrast'"
       />
     </span>
   </button>

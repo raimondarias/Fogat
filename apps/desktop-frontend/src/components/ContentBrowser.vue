@@ -6,7 +6,7 @@ import * as api from '../api';
 import type { ContentKind, ContentVersion, ProjectSummary } from '../api';
 import { CATEGORIES, PAGE_SIZES, useBrowse } from '../composables/browse';
 import { isSoulshale, usesPlugins } from '../composables/serverTabs';
-import { formatDate, formatNumber, t, type TextKey } from '../i18n';
+import { formatDate, formatLocale, formatNumber, t, type TextKey } from '../i18n';
 import FilterGroup from './FilterGroup.vue';
 import FilterOption from './FilterOption.vue';
 import Notice from './Notice.vue';
@@ -163,7 +163,7 @@ onMounted(async () => {
       <ListFilterIcon aria-hidden="true" />
       {{ active ? t('browse.filtersActive', { count: active }) : t('browse.filters') }}
     </Button>
-    <PageButtons v-model="page" :count="pages" :label="t('browse.pages')" class="ml-auto" />
+    <PageButtons v-model="page" :count="pages" :label="t('browse.pages')" class="ms-auto" />
   </div>
 
   <div class="mt-4 flex items-start gap-5 max-lg:flex-col">
@@ -220,7 +220,7 @@ onMounted(async () => {
 
     <div class="min-w-0 flex-1 max-lg:w-full">
       <p v-if="!error" class="m-0 mb-2 text-sm text-secondary" aria-live="polite">
-        {{ searching && !results.length ? t('common.loading') : total ? t('browse.total', { count: total.toLocaleString() }) : t('browse.none') }}
+        {{ searching && !results.length ? t('common.loading') : total ? t('browse.total', { count: total.toLocaleString(formatLocale) }) : t('browse.none') }}
       </p>
       <Notice v-if="error" kind="error">
         {{ error }}
@@ -231,10 +231,10 @@ onMounted(async () => {
           <ProjectIcon :url="project.iconUrl" class="project-icon size-20" />
           <div class="project-text min-w-0">
             <h3 class="m-0 break-words text-lg font-bold leading-snug text-contrast">
-              {{ project.title }}
+              <bdi>{{ project.title }}</bdi>
               <span v-if="project.author" class="text-base font-medium text-secondary">{{ t('browse.by', { author: project.author }) }}</span>
             </h3>
-            <p class="m-0 mt-1 line-clamp-2 leading-snug">{{ project.description }}</p>
+            <p class="m-0 mt-1 line-clamp-2 leading-snug" dir="auto">{{ project.description }}</p>
           </div>
           <Button
             class="project-action justify-self-end"
