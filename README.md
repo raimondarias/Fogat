@@ -13,13 +13,15 @@ https://github.com/user-attachments/assets/9358c621-5c93-483f-a70a-c87d8884577a
 ## What it does
 
 - **Java and Bedrock servers:** Paper, Purpur, Vanilla, Fabric, Quilt, Forge, NeoForge, the official Bedrock server, and Soulshale (experimental). Java is installed for you.
-- **Mods, plugins, modpacks, data packs and add-ons**, with their updates.
+- **Mods, plugins, modpacks, data packs and add-ons.** After an update, Fogat checks that the server still opens and undoes what breaks it.
 - **Players:** who is on, what they carry, bans, whitelist and operators.
 - **Worlds, files, game rules and properties**, with an editor for every settings file.
 - **Backups and scheduled tasks.**
 - **A public address** under `xero.lol`, or through playit.gg, without opening ports.
+- **Invitations:** a page of your own design where friends get the address, the version and the mods.
 - **Your phone as a remote control**, end-to-end encrypted. Your computer checks every permission.
 - **Crashes explained**, with a button that fixes the usual ones.
+- **23 languages.**
 
 ## Install
 

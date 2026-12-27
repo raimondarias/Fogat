@@ -14,8 +14,8 @@ android {
         applicationId = "net.xerohost.fogat"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.4.0"
+        versionCode = 6
+        versionName = "0.5.0"
         manifestPlaceholders["site"] = site
         resValue("string", "site_url", "https://$site/")
         // Proves to the site that the app is ours; the site says the same back.
