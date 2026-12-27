@@ -32,7 +32,11 @@ use tokio::sync::Mutex;
 use tokio_util::sync::CancellationToken;
 
 const API_BASE: &str = "https://api.playit.gg";
-const KEYRING_SERVICE: &str = "net.xerohost.fogat";
+const KEYRING_SERVICE: &str = match option_env!("FOGAT_TEST_APP") {
+    // Built by scripts/test-app.sh: it never sees the keys of the installed one.
+    Some(_) => "net.xerohost.fogat.test",
+    None => "net.xerohost.fogat",
+};
 const PLAYIT_KEY: &str = "playit-agent";
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -6,7 +6,7 @@ import * as api from '../api';
 import { confirm } from '../composables/feedback';
 import { DOMAIN, NEAREST, useRegions } from '../composables/publicAddress';
 import { run, useServer } from '../composables/servers';
-import { isBedrock } from '../composables/serverTabs';
+import { isBedrock, isSoulshale } from '../composables/serverTabs';
 import { openSettings, settingsSection } from '../composables/settingsWindow';
 import { t, tBackend } from '../i18n';
 import BedrockAddress from './BedrockAddress.vue';
@@ -47,6 +47,13 @@ const free = computed(
       .filter((n) => n !== status.value?.name && !status.value?.used.includes(n)) ?? [],
 );
 const { nearest, regionOptions } = useRegions(overview, pings);
+/** Who can join with the address. */
+const editions = computed(() => {
+  const kind = record.value?.kind;
+  if (isBedrock(kind)) return t('public.bedrockOnly');
+  if (!isSoulshale(kind)) return t(status.value?.bedrock ? 'public.both' : 'public.javaOnly');
+  return status.value?.bedrock ? `${t('public.both')} ${t('public.bedrockPort', { port: BEDROCK_PORT })}` : '';
+});
 const live = computed(() => {
   if (state.value?.asleep) return t('public.asleep');
   if (!state.value?.running) return t('public.sleeping');
@@ -125,6 +132,9 @@ onUnmounted(() => {
   <section class="panel">
     <h2 class="panel-title">{{ t('friends.internetTitle') }}</h2>
     <p class="m-0 mt-1 max-w-2xl leading-relaxed text-secondary">{{ t('public.text') }}</p>
+    <p v-if="isSoulshale(record?.kind) && status?.bedrock" class="m-0 mt-2 max-w-2xl leading-relaxed text-secondary">
+      {{ t('public.twoEditions') }}
+    </p>
 
     <Notice v-if="error" kind="error" class="mt-4">
       {{ error }}
@@ -145,7 +155,7 @@ onUnmounted(() => {
         />
         {{ live }}
       </p>
-      <p class="m-0 mt-1 text-sm text-secondary">{{ t(isBedrock(record?.kind) ? 'public.bedrockOnly' : status.bedrock ? 'public.both' : 'public.javaOnly') }}</p>
+      <p v-if="editions" class="m-0 mt-1 text-sm text-secondary">{{ editions }}</p>
       <div v-if="overview" class="mt-4 flex flex-wrap gap-2">
         <Button :disabled="working" @click="edit">{{ t('public.change') }}</Button>
         <Button :disabled="working" @click="release">{{ t('friends.disable') }}</Button>

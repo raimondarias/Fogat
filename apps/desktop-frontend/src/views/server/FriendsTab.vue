@@ -19,6 +19,8 @@ const props = defineProps<{ serverId: number }>();
 const { record, state } = useServer(() => props.serverId);
 
 const bedrock = computed(() => isBedrock(record.value?.kind));
+/** Takes Bedrock players by itself, with nothing to install. */
+const soulshale = computed(() => isSoulshale(record.value?.kind));
 
 const lanIp = ref<string | null>(null);
 const publicAddress = ref<string | null>(null);
@@ -130,6 +132,7 @@ async function unlink() {
 
 onMounted(async () => {
   void load();
+  if (soulshale.value) void run(async () => (bedrockPort.value = (await api.bedrockStatus(props.serverId)).port));
   try {
     lanIp.value = await api.localAddress();
   } catch {
@@ -150,7 +153,7 @@ onUnmounted(() => {
 
   <InviteFriends :server-id="serverId" :address="publicAddress" :other="tunnel?.address ?? null" />
 
-  <BedrockPlayers v-if="!bedrock" v-model:port="bedrockPort" :server-id="serverId" :address="publicAddress" :lan-ip="lanIp" />
+  <BedrockPlayers v-if="!bedrock && !soulshale" v-model:port="bedrockPort" :server-id="serverId" :address="publicAddress" :lan-ip="lanIp" />
 
   <section class="panel mt-4">
     <h2 class="panel-title">{{ t('friends.lanTitle') }}</h2>
@@ -159,9 +162,13 @@ onUnmounted(() => {
     <template v-else-if="lanIp && lanAddress">
       <h3 v-if="bedrockPort" class="m-0 mb-2 text-sm font-semibold text-contrast">{{ t('friends.java') }}</h3>
       <CopyField :value="lanAddress" />
-      <template v-if="bedrockPort && publicAddress">
+      <template v-if="bedrockPort && (publicAddress || soulshale)">
         <h3 class="m-0 mb-2 mt-5 text-sm font-semibold text-contrast">{{ t('friends.bedrock') }}</h3>
         <BedrockAddress :host="lanIp" :port="bedrockPort" />
+        <p v-if="soulshale" class="field-hint">
+          <template v-if="bedrockPort === state?.port">{{ t('friends.samePort', { port: bedrockPort }) }}</template>
+          {{ t('bedrock.names') }}
+        </p>
       </template>
     </template>
     <p v-else class="m-0 text-secondary">{{ t('friends.noNetwork') }}</p>
@@ -169,7 +176,7 @@ onUnmounted(() => {
       <h3 class="m-0 mb-2 mt-5 text-sm font-semibold text-contrast">{{ t('friends.samePc') }}</h3>
       <CopyField :value="withPort('localhost')" />
     </template>
-    <p v-if="isSoulshale(record?.kind)" class="m-0 mt-5 text-sm leading-relaxed text-secondary">
+    <p v-if="soulshale" class="m-0 mt-5 text-sm leading-relaxed text-secondary">
       {{ t('friends.horizon') }}
       <button type="button" class="link-button" @click="run(() => api.openLink('horizon'))">{{ t('friends.horizonLink') }}</button>
     </p>

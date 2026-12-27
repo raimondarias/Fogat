@@ -5,6 +5,7 @@
 use crate::content::Staging;
 use crate::downloads::{download_file, http_client_with_timeout};
 use crate::mcjars::ProgressCallback;
+use crate::soulshale_plugins::settings;
 use crate::{properties, CoreError};
 use serde::Deserialize;
 use std::path::Path;
@@ -311,6 +312,69 @@ pub(crate) fn voice_on_game_port(text: &str) -> String {
     lines.join("\n") + "\n"
 }
 
+// ---- Bedrock players: the server takes them itself, and is asked to ----
+
+/// What its settings say about Bedrock players: whether they may join, where,
+/// and whether there is a limit for each address. Nothing when they do not say.
+fn bedrock_settings(server_dir: &Path) -> (Option<bool>, Option<u16>, bool) {
+    let Ok(settings) = settings(server_dir) else {
+        return (None, None, false);
+    };
+    let of = |key: &str| settings.get("bedrock").and_then(|table| table.get(key));
+    let port = of("port").and_then(|port| u16::try_from(port.as_integer()?).ok());
+    let limits = of("max-connections-per-ip").is_some();
+    (of("enabled").and_then(|on| on.as_bool()), port, limits)
+}
+
+/// Where it waits for Bedrock players: at the port of Java, unless its
+/// settings say something else.
+pub(crate) fn bedrock_port(server_dir: &Path) -> Option<u16> {
+    match bedrock_settings(server_dir) {
+        (Some(false), ..) => None,
+        (_, Some(port), _) => Some(port),
+        _ => Some(properties::server_port(server_dir)),
+    }
+}
+
+/// What it is told when it starts. A variable wins over the settings, so
+/// there are only those of what the settings do not say.
+pub(crate) fn environment(server_dir: &Path) -> Vec<(&'static str, String)> {
+    let mut all = Vec::new();
+    let (on, port, limits) = bedrock_settings(server_dir);
+    if on == Some(false) {
+        return all;
+    }
+    if on.is_none() {
+        all.push(("SOULSHALE_BEDROCK__ENABLED", "true".to_string()));
+    }
+    if port.is_none() {
+        let port = properties::server_port(server_dir);
+        all.push(("SOULSHALE_BEDROCK__PORT", port.to_string()));
+    }
+    // Those who come through a public address share the one of this PC, and
+    // the usual 8 would be everybody. Fogat's network has its own limits.
+    if !limits {
+        all.push((
+            "SOULSHALE_BEDROCK__MAX_CONNECTIONS_PER_IP",
+            "200".to_string(),
+        ));
+    }
+    all
+}
+
+/// The same in a hosting, which only opens the port of the game. The voice
+/// chat takes it when there is one, and then there is no room for Bedrock.
+pub(crate) fn settings_there(server_dir: &Path, port: u16) -> Result<String, CoreError> {
+    let mut settings = settings(server_dir)?;
+    let on = bedrock_port(server_dir).is_some() && !server_dir.join(VOICE).is_file();
+    let bedrock = settings
+        .entry("bedrock")
+        .or_insert_with(|| toml_edit::Item::Table(toml_edit::Table::new()));
+    bedrock["enabled"] = toml_edit::value(on);
+    bedrock["port"] = toml_edit::value(i64::from(port));
+    Ok(settings.to_string())
+}
+
 /// Another software takes its place: its program would only confuse.
 pub fn leave(server_dir: &Path) {
     let _ = std::fs::remove_file(server_dir.join(PROGRAM));
@@ -426,5 +490,54 @@ mod tests {
         install(dir.path(), &version, &mut |_| {}).unwrap();
         let settings = std::fs::read_to_string(dir.path().join(SETTINGS)).unwrap();
         assert_eq!(settings, "mine = 1\n");
+    }
+
+    #[test]
+    fn bedrock_players_join_through_the_port_of_java() {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
+        std::fs::write(dir.join(PROGRAM), "").unwrap();
+        std::fs::write(dir.join("server.properties"), "server-port=25570\n").unwrap();
+        let on = ("SOULSHALE_BEDROCK__ENABLED", "true".to_string());
+        let at = |port: &str| ("SOULSHALE_BEDROCK__PORT", port.to_string());
+
+        std::fs::write(dir.join(SETTINGS), FIRST_SETTINGS).unwrap();
+        assert_eq!(crate::geyser::bedrock_port(dir), Some(25570));
+        let many = (
+            "SOULSHALE_BEDROCK__MAX_CONNECTIONS_PER_IP",
+            "200".to_string(),
+        );
+        assert_eq!(environment(dir), [on.clone(), at("25570"), many]);
+
+        // Whoever chose something keeps it.
+        std::fs::write(
+            dir.join(SETTINGS),
+            "[bedrock]\nport = 19140\nmax-connections-per-ip = 3\n",
+        )
+        .unwrap();
+        assert_eq!(crate::geyser::bedrock_port(dir), Some(19140));
+        assert_eq!(environment(dir), [on]);
+        std::fs::write(dir.join(SETTINGS), "[bedrock]\nenabled = false\n").unwrap();
+        assert_eq!(crate::geyser::bedrock_port(dir), None);
+        assert!(environment(dir).is_empty());
+        assert!(settings_there(dir, 30000)
+            .unwrap()
+            .contains("enabled = false"));
+    }
+
+    #[test]
+    fn in_a_hosting_bedrock_gives_way_to_the_voice_chat() {
+        let dir = tempfile::tempdir().unwrap();
+        let dir = dir.path();
+        std::fs::write(dir.join(SETTINGS), "# mine\nprofile = \"vanilla\"\n").unwrap();
+        let there = settings_there(dir, 30000).unwrap();
+        assert!(there.starts_with("# mine\nprofile = \"vanilla\"\n"));
+        assert!(there.contains("[bedrock]\nenabled = true\nport = 30000\n"));
+
+        std::fs::create_dir_all(dir.join(VOICE).parent().unwrap()).unwrap();
+        std::fs::write(dir.join(VOICE), "port = 24454\n").unwrap();
+        assert!(settings_there(dir, 30000)
+            .unwrap()
+            .contains("enabled = false"));
     }
 }

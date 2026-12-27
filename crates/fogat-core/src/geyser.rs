@@ -5,7 +5,7 @@ use crate::content::{self, InstallOutcome};
 use crate::downloads::{download_file, http_client_with_timeout};
 use crate::mcjars::ProgressCallback;
 use crate::modrinth::{self, VersionInfo};
-use crate::{properties, CoreError, InstalledModRecord};
+use crate::{properties, soulshale, CoreError, InstalledModRecord};
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -127,8 +127,12 @@ pub(crate) fn configured_port(server_dir: &Path) -> Option<u16> {
     port_in(&found)
 }
 
-/// The port where Geyser waits for Bedrock players, when the server has it.
+/// The port where a Java server waits for Bedrock players, when it takes them:
+/// with Geyser, or by itself.
 pub fn bedrock_port(server_dir: &Path) -> Option<u16> {
+    if soulshale::program(server_dir).is_some() {
+        return soulshale::bedrock_port(server_dir);
+    }
     configured_port(server_dir).filter(|_| is_enabled(server_dir))
 }
 

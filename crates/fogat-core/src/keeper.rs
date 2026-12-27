@@ -485,6 +485,7 @@ fn command_for(order: &Order) -> Command {
     if soulshale::is_program(&order.java) {
         // The same question, asked its way.
         command.env("SOULSHALE_COLOR", "always");
+        command.envs(soulshale::environment(&order.dir));
     } else if !bedrock {
         // First: whoever sets them in their own options has the last word.
         command.args(COLOURS);

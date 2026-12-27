@@ -75,7 +75,7 @@ fn unreadable(err: impl std::fmt::Display) -> CoreError {
     CoreError::message(format!("Could not read {SETTINGS}: {err}"))
 }
 
-fn settings(server_dir: &Path) -> Result<toml_edit::DocumentMut, CoreError> {
+pub(crate) fn settings(server_dir: &Path) -> Result<toml_edit::DocumentMut, CoreError> {
     match std::fs::read_to_string(server_dir.join(SETTINGS)) {
         Ok(text) => text.parse().map_err(unreadable),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(Default::default()),

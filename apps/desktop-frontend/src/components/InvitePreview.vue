@@ -5,7 +5,7 @@ import type { PageInvitation } from '../api';
 import { locale, rtl } from '../i18n';
 import type { PageDesign } from '../pageDesign';
 import { tidy } from '../../../join/invite.js';
-import pageStyle from '../../../join/style.css?raw';
+import pageStyle from '../../../join/style.css?url&no-inline';
 import { showInvitation, translator, type Translate } from '../../../join/view.js';
 
 /** The real invitation page, drawn by its own code, only to be looked at. */
@@ -47,8 +47,11 @@ watch(() => [props.invitation, props.design, props.pictures, translate.value], l
 onMounted(() => {
   const shadow = host.value?.attachShadow({ mode: 'open' });
   if (!shadow) return;
-  const style = document.createElement('style');
-  style.textContent = `${pageStyle}\n:host { display: block; height: 100%; } .invite { min-height: 100%; }`;
+  // From a file: the installed app blocks the styles written while it runs.
+  const style = document.createElement('link');
+  style.rel = 'stylesheet';
+  style.href = pageStyle;
+  page.style.minHeight = '100%';
   // Nothing here can be used: neither its links nor its buttons.
   page.inert = true;
   shadow.append(style, page);
@@ -58,5 +61,5 @@ onBeforeUnmount(() => cancelAnimationFrame(waiting));
 </script>
 
 <template>
-  <div ref="host" role="img" :aria-label="label" />
+  <div ref="host" class="block h-full" role="img" :aria-label="label" />
 </template>

@@ -1017,6 +1017,9 @@ fn for_there(dir: &Path, file: &Sent, port: u16) -> Result<Option<String>, CoreE
         let text = std::fs::read_to_string(&file.path).map_err(unreadable)?;
         return Ok(Some(geyser::with_port(&text, port)));
     }
+    if file.name == soulshale::SETTINGS {
+        return soulshale::settings_there(dir, port).map(Some);
+    }
     if soulshale::is_voice(&file.name) {
         let text = std::fs::read_to_string(&file.path).map_err(unreadable)?;
         return Ok(Some(soulshale::voice_on_game_port(&text)));

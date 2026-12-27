@@ -14,14 +14,14 @@ use fogat_protocol::messages::{self, FromEdge, MapReply, Open, Refusal, Reply, T
 use fogat_protocol::ports::{self, Opening, Port};
 use fogat_protocol::{names, sdp, stun};
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::atomic::{AtomicU16, Ordering::Relaxed};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpStream, UdpSocket};
-use tokio::sync::{watch, Notify};
+use tokio::sync::{watch, Notify, Semaphore};
 
 const BASE: &str = "https://auth.xero.lol";
 const KEY_NAME: &str = "xero-device";
@@ -1132,6 +1132,14 @@ async fn map_file(
 }
 
 async fn local_request(port: u16, request: &str) -> Result<Reply, Failure> {
+    // To the server, everybody who comes through here is this PC, and
+    // Soulshale drops the third request of the same address.
+    static TURNS: Mutex<BTreeMap<u16, Arc<Semaphore>>> = Mutex::new(BTreeMap::new());
+    let turns = lock(&TURNS)
+        .entry(port)
+        .or_insert_with(|| Arc::new(Semaphore::new(2)))
+        .clone();
+    let _turn = turns.acquire_owned().await?;
     let mut s = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).await?;
     s.write_all(request.as_bytes()).await?;
     let mut b = Vec::new();
