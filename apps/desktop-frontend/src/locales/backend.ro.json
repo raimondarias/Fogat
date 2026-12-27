@@ -407,7 +407,6 @@
   "This plugin only works on Soulshale servers.": "Acest plugin funcționează doar pe serverele Soulshale.",
   "Could not read {}: {}": "Nu s-a putut citi {}: {}",
   "The server's program is missing; install it again.": "Programul serverului lipsește; instalează-l din nou.",
-  "Soulshale servers cannot be moved to XeroHost yet: change the software first.": "Serverele Soulshale nu pot fi mutate încă pe XeroHost: schimbă mai întâi software-ul.",
   "That is not the address of a Discord webhook.": "Aceea nu este adresa unui webhook Discord.",
   "The Discord webhook no longer exists. Create a new one and paste its address.": "Webhook-ul Discord nu mai există. Creează unul nou și lipește-i adresa.",
   "Could not reach Discord: {}": "Nu s-a putut contacta Discord: {}",

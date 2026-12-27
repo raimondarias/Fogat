@@ -7,7 +7,7 @@ import { t } from '../i18n';
 import { confirm, leaveDiscarding } from './feedback';
 import { moves } from './hosting';
 import { refreshServers, run, useServer } from './servers';
-import { isNative, isSoulshale } from './serverTabs';
+import { isBedrock } from './serverTabs';
 
 /** What can be done with a whole server, from its menu and from its settings. */
 export function useServerActions(serverId: () => number) {
@@ -27,7 +27,7 @@ export function useServerActions(serverId: () => number) {
   });
   const hostingBlocked = computed<TextKey | undefined>(() => {
     const kind = record.value?.kind;
-    if (isNative(kind)) return isSoulshale(kind) ? 'hosting.soulshale' : 'hosting.bedrock';
+    if (isBedrock(kind)) return 'hosting.bedrock';
     if (!state.value?.installed) return 'serverMenu.notInstalled';
     return state.value.busy && !moving.value ? 'serverMenu.busy' : undefined;
   });

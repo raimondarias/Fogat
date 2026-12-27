@@ -1622,7 +1622,6 @@
   "soulshaleCategory.protection": "Защита",
   "soulshaleCategory.utilities": "Утилиты",
   "soulshaleCategory.worlds": "Миры",
-  "hosting.soulshale": "Пока недоступно для серверов Soulshale. Сначала смените ядро.",
   "install.textSoulshale": "Fogat скачает сервер {kind} {version}.",
   "friends.horizon": "Заходите через Minecraft или Horizon — клиент, тоже написанный на Rust.",
   "friends.horizonLink": "Скачать Horizon",

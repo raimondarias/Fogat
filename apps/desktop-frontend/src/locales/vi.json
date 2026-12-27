@@ -1584,7 +1584,6 @@
   "soulshaleCategory.protection": "Bảo vệ",
   "soulshaleCategory.utilities": "Tiện ích",
   "soulshaleCategory.worlds": "Thế giới",
-  "hosting.soulshale": "Chưa khả dụng cho máy chủ Soulshale. Hãy đổi phần mềm trước.",
   "install.textSoulshale": "Fogat sẽ tải máy chủ {kind} {version}.",
   "friends.horizon": "Vào bằng Minecraft hoặc Horizon, một trình khách cũng viết bằng Rust.",
   "friends.horizonLink": "Tải Horizon",

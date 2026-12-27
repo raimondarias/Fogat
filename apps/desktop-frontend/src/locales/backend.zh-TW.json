@@ -407,7 +407,6 @@
   "This plugin only works on Soulshale servers.": "此外掛只能在 Soulshale 伺服器上運作。",
   "Could not read {}: {}": "無法讀取 {}：{}",
   "The server's program is missing; install it again.": "缺少伺服器程式；請重新安裝。",
-  "Soulshale servers cannot be moved to XeroHost yet: change the software first.": "Soulshale 伺服器尚無法遷移至 XeroHost：請先變更軟體。",
   "That is not the address of a Discord webhook.": "那不是 Discord Webhook 的位址。",
   "The Discord webhook no longer exists. Create a new one and paste its address.": "Discord Webhook 已不存在。請建立新的並貼上其位址。",
   "Could not reach Discord: {}": "無法連線至 Discord：{}",

@@ -407,7 +407,6 @@
   "This plugin only works on Soulshale servers.": "Этот плагин работает только на серверах Soulshale.",
   "Could not read {}: {}": "Не удалось прочитать {}: {}",
   "The server's program is missing; install it again.": "Ядро сервера отсутствует; установите его снова.",
-  "Soulshale servers cannot be moved to XeroHost yet: change the software first.": "Серверы Soulshale пока нельзя перенести на XeroHost: сначала смените ядро.",
   "That is not the address of a Discord webhook.": "Это не адрес вебхука Discord.",
   "The Discord webhook no longer exists. Create a new one and paste its address.": "Вебхук Discord больше не существует. Создайте новый и вставьте его адрес.",
   "Could not reach Discord: {}": "Не удалось связаться с Discord: {}",

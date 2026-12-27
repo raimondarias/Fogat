@@ -12,7 +12,7 @@ import StopFirst from '../../components/StopFirst.vue';
 import { confirm, guardUnsaved } from '../../composables/feedback';
 import { renameServer, useServerActions } from '../../composables/serverActions';
 import { changeSoftware, changeVersion, reinstall } from '../../composables/servers';
-import { isBedrock, isSoulshale } from '../../composables/serverTabs';
+import { isBedrock } from '../../composables/serverTabs';
 import { t } from '../../i18n';
 import { softwareIcon } from '../../softwareIcons';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
@@ -140,7 +140,7 @@ watch(() => `${record.value?.kind} ${record.value?.version}`, () => void loadVer
   <section class="panel mt-4 flex flex-wrap items-center gap-4">
     <div class="min-w-64 flex-1">
       <h2 class="panel-title">{{ t('hosting.title') }}</h2>
-      <p class="m-0 mt-1 text-secondary">{{ t(isBedrock(record?.kind) ? 'hosting.bedrock' : isSoulshale(record?.kind) ? 'hosting.soulshale' : 'hosting.text') }}</p>
+      <p class="m-0 mt-1 text-secondary">{{ t(isBedrock(record?.kind) ? 'hosting.bedrock' : 'hosting.text') }}</p>
     </div>
     <Button :disabled="Boolean(hostingBlocked)" @click="openHosting">
       {{ t(moving ? 'hosting.see' : 'hosting.open') }}

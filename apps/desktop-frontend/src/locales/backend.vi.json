@@ -407,7 +407,6 @@
   "This plugin only works on Soulshale servers.": "Plugin này chỉ chạy trên máy chủ Soulshale.",
   "Could not read {}: {}": "Không thể đọc {}: {}",
   "The server's program is missing; install it again.": "Thiếu chương trình của máy chủ; hãy cài đặt lại.",
-  "Soulshale servers cannot be moved to XeroHost yet: change the software first.": "Chưa thể chuyển máy chủ Soulshale lên XeroHost: hãy đổi phần mềm trước.",
   "That is not the address of a Discord webhook.": "Đó không phải địa chỉ webhook của Discord.",
   "The Discord webhook no longer exists. Create a new one and paste its address.": "Webhook Discord không còn tồn tại. Hãy tạo cái mới và dán địa chỉ của nó.",
   "Could not reach Discord: {}": "Không thể kết nối tới Discord: {}",

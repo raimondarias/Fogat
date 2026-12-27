@@ -6,7 +6,7 @@
 //! what it had, which is kept in another folder.
 
 use crate::mcjars::ProgressCallback;
-use crate::{backups, content, geyser, message_text, properties, CoreError};
+use crate::{backups, content, geyser, message_text, properties, soulshale, CoreError};
 use reqwest::blocking::{multipart, Client, RequestBuilder, Response};
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
@@ -30,6 +30,8 @@ const AGAIN: [Duration; 3] = [
     Duration::from_secs(10),
     Duration::from_secs(30),
 ];
+/// The setting of a server there with the jar it starts.
+const JAR_SETTING: &str = "SERVER_JARFILE";
 /// Hostings and what stands before them refuse files over 100 MB.
 const PART: u64 = 90 * 1024 * 1024;
 /// At the root of a server: made again by its software, or only for this PC.
@@ -103,6 +105,17 @@ pub struct Move<'a> {
     pub version: &'a str,
     pub now: i64,
     pub existing: Existing,
+}
+
+/// The software when the hosting does not have it to install: it goes with
+/// the files, as a jar.
+struct Brought {
+    /// What the server there starts.
+    name: String,
+    /// The setting with that name has to change.
+    rename: bool,
+    /// Its command does not start that jar: the one it should have.
+    command: Option<String>,
 }
 
 pub struct Panel {
@@ -242,9 +255,30 @@ impl Panel {
         let server = self.server(id)?;
         let fork = what.kind.to_ascii_lowercase();
         progress("Looking at the server on XeroHost…".into());
-        let mut build = self.build_of(id, &fork, what.version)?;
+        let mut build = if what.kind == soulshale::KIND {
+            Build {
+                id: 0,
+                // Its own does not matter; this one, for the plugins in Java.
+                java: 25,
+                image: None,
+                brought: Some(self.jar_of(id)?),
+            }
+        } else {
+            self.build_of(id, &fork, what.version)?
+        };
         build.image = self.image_for(id, build.java)?;
-        let files = files_to_send(what.dir)?;
+        let mut files = files_to_send(what.dir)?;
+        let staging = content::Staging::new(what.dir)?;
+        if let Some(brought) = &build.brought {
+            let path = staging.path.join("software.jar");
+            soulshale::for_hosting(what.dir, what.version, &path, progress)?;
+            stop_if(cancel)?;
+            files.push(Sent {
+                size: path.metadata().map_err(unreadable)?.len(),
+                path,
+                name: brought.name.clone(),
+            });
+        }
         let total: u64 = files.iter().map(|f| f.size).sum();
         self.check_room(&server, total)?;
         self.stop(id, progress)?;
@@ -255,7 +289,16 @@ impl Panel {
             json!({ "root": "/", "name": ARRIVING }),
         )?;
         let replace = what.existing == Existing::Replace;
-        let sent = self.send_files(id, &server, what.dir, &files, !replace, cancel, progress);
+        let sent = self.send_files(
+            id,
+            &server,
+            what.dir,
+            &staging.path,
+            &files,
+            !replace,
+            cancel,
+            progress,
+        );
         let packed = match sent {
             Ok(packed) => packed,
             Err(err) => {
@@ -484,6 +527,7 @@ impl Panel {
                     id: id.as_u64().or_else(|| id.as_str()?.parse().ok())?,
                     java: build["javaVersion"].as_u64().unwrap_or_default(),
                     image: None,
+                    brought: None,
                 })
             })
             .ok_or_else(|| {
@@ -494,6 +538,82 @@ impl Panel {
     }
 
     fn install(&self, id: &str, fork: &str, build: &Build) -> Result<(), CoreError> {
+        match &build.brought {
+            Some(brought) => self.prepare_for(id, brought)?,
+            None => self.install_theirs(id, fork, build)?,
+        }
+        if let Some(image) = &build.image {
+            self.call(
+                Method::PUT,
+                &path_of(id, "/settings/docker-image")?,
+                Some(json!({ "docker_image": image })),
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Which jar the server there starts, and what has to change for it to
+    /// start one that is only a file.
+    fn jar_of(&self, id: &str) -> Result<Brought, CoreError> {
+        let startup = self.get(&path_of(id, "/startup")?)?;
+        let variable = startup["data"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(inside)
+            .find(|one| one["env_variable"].as_str() == Some(JAR_SETTING))
+            .ok_or_else(|| {
+                message_text("That XeroHost server cannot be used now. Look at it in the panel.")
+            })?;
+        let now = variable["server_value"].as_str().unwrap_or_default();
+        let plain = now.len() > 4
+            && now.ends_with(".jar")
+            && !now.starts_with('.')
+            && now
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'));
+        let meta = &startup["meta"];
+        let starts_it = |command: &&str| command.contains(&format!("-jar {{{{{JAR_SETTING}}}}}"));
+        let command = match meta["raw_startup_command"].as_str() {
+            Some(command) if starts_it(&command) => None,
+            _ => Some(
+                meta["egg_startup_command"]
+                    .as_str()
+                    .filter(starts_it)
+                    .ok_or_else(|| {
+                        message_text(
+                            "That XeroHost server cannot be used now. Look at it in the panel.",
+                        )
+                    })?
+                    .to_string(),
+            ),
+        };
+        Ok(Brought {
+            name: if plain { now } else { "server.jar" }.to_string(),
+            rename: !plain,
+            command,
+        })
+    }
+
+    fn prepare_for(&self, id: &str, brought: &Brought) -> Result<(), CoreError> {
+        if brought.rename {
+            self.call(
+                Method::PUT,
+                &path_of(id, "/startup/variable")?,
+                Some(json!({ "key": JAR_SETTING, "value": brought.name })),
+            )?;
+        }
+        if let Some(command) = &brought.command {
+            self.call(
+                Method::PUT,
+                &path_of(id, "/startup")?,
+                Some(json!({ "startup": command })),
+            )?;
+        }
+        Ok(())
+    }
+
+    fn install_theirs(&self, id: &str, fork: &str, build: &Build) -> Result<(), CoreError> {
         // The licence goes in the person's own files, if they accepted it.
         self.post(
             &path_of(id, "/minecraft-versions/install")?,
@@ -524,13 +644,6 @@ impl Panel {
                     "XeroHost is taking too long to install the software.",
                 ));
             }
-        }
-        if let Some(image) = &build.image {
-            self.call(
-                Method::PUT,
-                &path_of(id, "/settings/docker-image")?,
-                Some(json!({ "docker_image": image })),
-            )?;
         }
         Ok(())
     }
@@ -577,12 +690,12 @@ impl Panel {
         id: &str,
         server: &HostedServer,
         dir: &Path,
+        staging: &Path,
         files: &[Sent],
         unpack: bool,
         cancel: &Arc<AtomicBool>,
         progress: ProgressCallback<'_>,
     ) -> Result<Vec<String>, CoreError> {
-        let staging = content::Staging::new(dir)?;
         let total: u64 = files.iter().map(|f| f.size).sum::<u64>().max(1);
         let mut done = 0;
         let mut packed = Vec::new();
@@ -590,7 +703,7 @@ impl Panel {
             stop_if(cancel)?;
             let size: u64 = part.iter().map(|f| f.size).sum();
             let name = format!("fogat-{}.zip", number + 1);
-            let path = staging.path.join(&name);
+            let path = staging.join(&name);
             pack(dir, part, server.port, &path)?;
             self.upload(id, &path, &name, cancel, &mut |sent| {
                 let now = done + (size as f64 * sent) as u64;
@@ -711,6 +824,7 @@ struct Build {
     java: u64,
     /// The one with its Java, when the server has another now.
     image: Option<String>,
+    brought: Option<Brought>,
 }
 
 /// Panels wrap what they say in `attributes`.
@@ -835,7 +949,7 @@ fn files_to_send(dir: &Path) -> Result<Vec<Sent>, CoreError> {
         let root = name.split('/').next().unwrap_or_default();
         // The programs of the server are the ones at its root.
         let program = root == name && name.to_ascii_lowercase().ends_with(".jar");
-        if program || LEFT_HERE.contains(&root) {
+        if program || LEFT_HERE.contains(&root) || soulshale::only_here(&name) {
             continue;
         }
         let size = path.metadata().map_err(unreadable)?.len();
@@ -902,6 +1016,10 @@ fn for_there(dir: &Path, file: &Sent, port: u16) -> Result<Option<String>, CoreE
     if geyser::is_config(&file.name) {
         let text = std::fs::read_to_string(&file.path).map_err(unreadable)?;
         return Ok(Some(geyser::with_port(&text, port)));
+    }
+    if soulshale::is_voice(&file.name) {
+        let text = std::fs::read_to_string(&file.path).map_err(unreadable)?;
+        return Ok(Some(soulshale::voice_on_game_port(&text)));
     }
     Ok(None)
 }

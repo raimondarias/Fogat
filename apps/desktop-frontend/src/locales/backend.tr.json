@@ -407,7 +407,6 @@
   "This plugin only works on Soulshale servers.": "Bu eklenti yalnızca Soulshale sunucularında çalışır.",
   "Could not read {}: {}": "{} okunamadı: {}",
   "The server's program is missing; install it again.": "Sunucunun programı eksik; yeniden yükleyin.",
-  "Soulshale servers cannot be moved to XeroHost yet: change the software first.": "Soulshale sunucuları henüz XeroHost'a taşınamaz: önce yazılımı değiştirin.",
   "That is not the address of a Discord webhook.": "Bu bir Discord webhook adresi değil.",
   "The Discord webhook no longer exists. Create a new one and paste its address.": "Discord webhook'u artık yok. Yeni bir tane oluşturup adresini yapıştırın.",
   "Could not reach Discord: {}": "Discord'a ulaşılamadı: {}",

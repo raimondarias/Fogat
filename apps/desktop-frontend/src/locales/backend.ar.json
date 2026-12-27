@@ -407,7 +407,6 @@
   "This plugin only works on Soulshale servers.": "هذه الإضافة تعمل فقط على خوادم Soulshale.",
   "Could not read {}: {}": "تعذّرت قراءة {}: {}",
   "The server's program is missing; install it again.": "برنامج الخادم مفقود؛ ثبّته مجددًا.",
-  "Soulshale servers cannot be moved to XeroHost yet: change the software first.": "لا يمكن نقل خوادم Soulshale إلى XeroHost بعد: غيّر البرنامج أولًا.",
   "That is not the address of a Discord webhook.": "هذا ليس عنوان Webhook خاص بـ Discord.",
   "The Discord webhook no longer exists. Create a new one and paste its address.": "لم يعد webhook الخاص بـ Discord موجودًا. أنشئ واحدًا جديدًا والصق عنوانه.",
   "Could not reach Discord: {}": "تعذّر الوصول إلى Discord: {}",

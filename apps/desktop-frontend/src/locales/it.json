@@ -1584,7 +1584,6 @@
   "soulshaleCategory.protection": "Protezione",
   "soulshaleCategory.utilities": "Utilità",
   "soulshaleCategory.worlds": "Mondi",
-  "hosting.soulshale": "Non ancora disponibile per i server Soulshale. Cambia prima il software.",
   "install.textSoulshale": "Fogat scaricherà il server {kind} {version}.",
   "friends.horizon": "Entra con Minecraft o con Horizon, un client anch’esso scritto in Rust.",
   "friends.horizonLink": "Scarica Horizon",

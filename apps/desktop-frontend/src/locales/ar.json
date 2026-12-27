@@ -1660,7 +1660,6 @@
   "soulshaleCategory.protection": "الحماية",
   "soulshaleCategory.utilities": "الأدوات",
   "soulshaleCategory.worlds": "العوالم",
-  "hosting.soulshale": "غير متاح لخوادم Soulshale بعد. غيّر البرنامج أولًا.",
   "install.textSoulshale": "سينزّل Fogat خادم {kind} {version}.",
   "friends.horizon": "انضم عبر Minecraft أو عبر Horizon، وهو عميل مكتوب بـ Rust أيضًا.",
   "friends.horizonLink": "تنزيل Horizon",

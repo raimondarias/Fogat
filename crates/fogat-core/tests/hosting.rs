@@ -189,12 +189,32 @@ fn answer(fake: &Fake, asked: &str, body: &Value) -> (u16, Value) {
         ),
         "GET ~/startup" => (
             200,
-            json!({ "meta": { "docker_images": {
-            "Java 21 Graal": "java:21g", "Java 21 Temurin": "java:21", "Java 17": "java:17"
-        } } }),
+            json!({
+                "data": [{ "attributes": {
+                    "env_variable": "SERVER_JARFILE", "server_value": "libraries/forge.jar"
+                } }],
+                "meta": {
+                    "raw_startup_command": "./run.sh",
+                    "egg_startup_command": "java -jar {{SERVER_JARFILE}}",
+                    "docker_images": {
+                        "Java 21 Graal": "java:21g", "Java 21 Temurin": "java:21",
+                        "Java 17": "java:17", "Java 25": "java:25"
+                    }
+                }
+            }),
         ),
+        "PUT ~/startup" => {
+            assert_eq!(body["startup"], "java -jar {{SERVER_JARFILE}}");
+            done
+        }
+        "PUT ~/startup/variable" => {
+            assert_eq!(body["key"], "SERVER_JARFILE");
+            assert_eq!(body["value"], "server.jar");
+            done
+        }
         "PUT ~/settings/docker-image" => {
-            assert_eq!(body["docker_image"], "java:21");
+            let image = body["docker_image"].as_str().unwrap();
+            assert!(["java:21", "java:25"].contains(&image), "{image}");
             done
         }
         "GET ~/files/upload" => (
@@ -288,19 +308,26 @@ fn send(fake: &Fake, dir: &Path, cancel: bool) -> Sent {
 }
 
 fn send_and(fake: &Fake, dir: &Path, cancel: bool, existing: Existing) -> Sent {
+    send_what(
+        fake,
+        cancel,
+        &Move {
+            dir,
+            kind: "Paper",
+            version: "1.21.4",
+            now: 1_735_000_000,
+            existing,
+        },
+    )
+}
+
+fn send_what(fake: &Fake, cancel: bool, what: &Move<'_>) -> Sent {
     let mut told = Vec::new();
-    let what = Move {
-        dir,
-        kind: "Paper",
-        version: "1.21.4",
-        now: 1_735_000_000,
-        existing,
-    };
     let result = Panel::at(&fake.base, KEY)
         .unwrap()
         .receive(
             "abc123",
-            &what,
+            what,
             &Arc::new(AtomicBool::new(cancel)),
             &mut |m| told.push(m),
         )
@@ -461,4 +488,55 @@ fn keys_and_servers() {
         .contains("does not accept"));
     assert!(Panel::new("short").is_err());
     assert!(Panel::new("ptlc_with a space in the middle").is_err());
+}
+
+/// Downloads the real one twice: for this PC and for the hosting.
+#[test]
+#[ignore = "uses the network"]
+fn soulshale_takes_its_own_program() {
+    use fogat_core::soulshale;
+    let here = tempfile::tempdir().unwrap();
+    let dir = here.path();
+    let version = soulshale::versions().unwrap().remove(0);
+    let program = soulshale::install(dir, &version, &mut |_| {}).unwrap();
+    put(dir, "world/level.dat", "my world");
+    put(dir, "plugins/wasm/plugin.toml", "of this PC");
+    put(dir, "plugins/wasm/libsoulshale_wasm.dylib", "of this PC");
+    put(dir, "plugins/wasm/permissions.toml", "mine");
+    put(dir, "plugins/soulshale-voice/config.toml", "port = 27957\n");
+    for existing in [Existing::Keep, Existing::Replace] {
+        let (_keep, fake) = fake(0);
+        put(&fake.root, "world/level.dat", "their world");
+        put(&fake.root, "server.jar", "their jar");
+        let what = Move {
+            dir,
+            kind: soulshale::KIND,
+            version: &version,
+            now: 1_735_000_000,
+            existing,
+        };
+        let moved = send_what(&fake, false, &what).0.unwrap();
+        assert!(moved.open);
+        let there = &fake.root;
+        let jar = std::fs::read(there.join("server.jar")).unwrap();
+        assert!(jar.starts_with(b"PK") && jar.len() > 10_000_000);
+        assert_eq!(read(there, "world/level.dat"), "my world");
+        assert_eq!(read(there, "plugins/wasm/permissions.toml"), "mine");
+        assert_eq!(
+            read(there, "plugins/soulshale-voice/config.toml"),
+            "port = -1\n"
+        );
+        assert!(there.join("soulshale.toml").exists());
+        for left in [
+            program.as_str(),
+            "plugins/wasm/plugin.toml",
+            "plugins/wasm/libsoulshale_wasm.dylib",
+            "fogat-upload",
+        ] {
+            assert!(!there.join(left).exists(), "{left}");
+        }
+        let asked = fake.asked.lock().unwrap().join("\n");
+        assert!(asked.contains("/startup/variable") && !asked.contains("minecraft-versions"));
+    }
+    assert!(dir.join(program).is_file() && !dir.join("server.jar").exists());
 }

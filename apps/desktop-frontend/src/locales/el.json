@@ -1584,7 +1584,6 @@
   "soulshaleCategory.protection": "Προστασία",
   "soulshaleCategory.utilities": "Εργαλεία",
   "soulshaleCategory.worlds": "Κόσμοι",
-  "hosting.soulshale": "Δεν είναι ακόμη διαθέσιμο για διακομιστές Soulshale. Αλλάξτε πρώτα το λογισμικό.",
   "install.textSoulshale": "Το Fogat θα κατεβάσει τον διακομιστή {kind} {version}.",
   "friends.horizon": "Συνδεθείτε με το Minecraft ή με το Horizon, έναν πελάτη γραμμένο επίσης σε Rust.",
   "friends.horizonLink": "Λήψη Horizon",

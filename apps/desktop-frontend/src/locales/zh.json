@@ -1584,7 +1584,6 @@
   "soulshaleCategory.protection": "保护",
   "soulshaleCategory.utilities": "实用工具",
   "soulshaleCategory.worlds": "世界",
-  "hosting.soulshale": "暂不适用于 Soulshale 服务器。请先更改软件。",
   "install.textSoulshale": "Fogat 将下载 {kind} {version} 服务器。",
   "friends.horizon": "使用 Minecraft 或 Horizon（同样用 Rust 编写的客户端）加入。",
   "friends.horizonLink": "下载 Horizon",

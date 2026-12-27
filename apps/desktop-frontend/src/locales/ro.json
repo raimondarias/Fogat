@@ -1603,7 +1603,6 @@
   "soulshaleCategory.protection": "Protecție",
   "soulshaleCategory.utilities": "Utilitare",
   "soulshaleCategory.worlds": "Lumi",
-  "hosting.soulshale": "Încă nu este disponibil pentru serverele Soulshale. Schimbă mai întâi software-ul.",
   "install.textSoulshale": "Fogat va descărca serverul {kind} {version}.",
   "friends.horizon": "Alătură-te cu Minecraft sau cu Horizon, un client scris și el în Rust.",
   "friends.horizonLink": "Descarcă Horizon",

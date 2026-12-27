@@ -43,6 +43,14 @@ pub fn program(server_dir: &Path) -> Option<&'static str> {
     server_dir.join(PROGRAM).is_file().then_some(PROGRAM)
 }
 
+/// The one for hostings, which know how to start a jar: it is a small Java
+/// program with the real one inside. Theirs are all of this kind.
+const HOSTING: &str = "linux-x86_64.jar";
+/// What loads the plugins that are not its own. It is of one system and is
+/// downloaded again where it is missing.
+const LOADERS: [&str; 2] = ["plugins/wasm", "plugins/openbukkit"];
+const VOICE: &str = "plugins/soulshale-voice/config.toml";
+
 /// How its files for this PC end.
 fn platform() -> Option<&'static str> {
     Some(match (std::env::consts::OS, std::env::consts::ARCH) {
@@ -97,9 +105,10 @@ fn no_answer(err: impl std::fmt::Display) -> CoreError {
 
 /// The newest build of every version of Minecraft, in the order they came out.
 /// Tags are `v0.1.0-beta.39+mc26.4.1`; the ones for testing are `dev-…`.
-fn builds_in(releases: Vec<Release>, platform: &str) -> Vec<Build> {
+/// With `only`, the ones of that version of its own.
+fn builds_in(releases: &[Release], platform: &str, only: Option<&str>) -> Vec<Build> {
     let mut builds: Vec<Build> = Vec::new();
-    for release in releases.into_iter().filter(|r| !r.draft) {
+    for release in releases.iter().filter(|r| !r.draft) {
         let Some((version, minecraft)) = release
             .tag_name
             .strip_prefix('v')
@@ -115,12 +124,13 @@ fn builds_in(releases: Vec<Release>, platform: &str) -> Vec<Build> {
         };
         if !valid(version)
             || !valid(minecraft)
+            || only.is_some_and(|only| only != version)
             || builds.iter().any(|build| build.minecraft == minecraft)
         {
             continue;
         }
         let name = format!("soulshale-{version}-mc{minecraft}-{platform}");
-        let Some(asset) = release.assets.into_iter().find(|asset| asset.name == name) else {
+        let Some(asset) = release.assets.iter().find(|asset| asset.name == name) else {
             continue;
         };
         // Without its hash it is not downloaded.
@@ -133,7 +143,7 @@ fn builds_in(releases: Vec<Release>, platform: &str) -> Vec<Build> {
             builds.push(Build {
                 minecraft: minecraft.to_string(),
                 version: version.to_string(),
-                url: asset.browser_download_url,
+                url: asset.browser_download_url.clone(),
                 size: asset.size,
                 sha256: sha256.to_ascii_lowercase(),
             });
@@ -142,17 +152,20 @@ fn builds_in(releases: Vec<Release>, platform: &str) -> Vec<Build> {
     builds
 }
 
-fn builds() -> Result<Vec<Build>, CoreError> {
-    let platform =
-        platform().ok_or_else(|| CoreError::message(problem().unwrap_or_default().to_string()))?;
-    let releases: Vec<Release> = http_client_with_timeout(30)?
+fn releases() -> Result<Vec<Release>, CoreError> {
+    http_client_with_timeout(30)?
         .get(RELEASES)
         .header("Accept", "application/vnd.github+json")
         .send()
         .and_then(|r| r.error_for_status())
         .and_then(|r| r.json())
-        .map_err(no_answer)?;
-    let builds = builds_in(releases, platform);
+        .map_err(no_answer)
+}
+
+fn builds() -> Result<Vec<Build>, CoreError> {
+    let platform =
+        platform().ok_or_else(|| CoreError::message(problem().unwrap_or_default().to_string()))?;
+    let builds = builds_in(&releases()?, platform, None);
     if builds.is_empty() {
         return Err(no_answer("-"));
     }
@@ -174,11 +187,7 @@ pub fn install(
     let build = builds()?
         .into_iter()
         .find(|build| build.minecraft == minecraft)
-        .ok_or_else(|| {
-            CoreError::message(format!(
-                "Soulshale is not available for Minecraft {minecraft}."
-            ))
-        })?;
+        .ok_or_else(|| not_for(minecraft))?;
     let staging = Staging::new(server_dir)?;
     let new = staging.path.join(PROGRAM);
     progress(format!("Downloading Soulshale {}…", build.version));
@@ -207,6 +216,99 @@ pub fn install(
     }
     std::fs::rename(&new, server_dir.join(PROGRAM)).map_err(not_ready)?;
     Ok(PROGRAM.to_string())
+}
+
+fn not_for(minecraft: &str) -> CoreError {
+    CoreError::message(format!(
+        "Soulshale is not available for Minecraft {minecraft}."
+    ))
+}
+
+/// The version of its own that a server has, such as `0.1.0-beta.40`.
+fn own_version(server_dir: &Path) -> Option<String> {
+    let mut command = std::process::Command::new(server_dir.join(program(server_dir)?));
+    command.arg("version").current_dir(server_dir);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    version_said(&String::from_utf8_lossy(&command.output().ok()?.stdout))
+}
+
+fn version_said(said: &str) -> Option<String> {
+    let rest = said.trim_start().strip_prefix("Soulshale ")?;
+    rest.split_whitespace().next().map(str::to_string)
+}
+
+/// Downloads to `jar` the one for a hosting. It is the same version that is
+/// here, because some plugins are made for only one; or else the newest.
+pub(crate) fn for_hosting(
+    server_dir: &Path,
+    minecraft: &str,
+    jar: &Path,
+    progress: ProgressCallback<'_>,
+) -> Result<(), CoreError> {
+    progress("Looking for Soulshale…".to_string());
+    let releases = releases()?;
+    let find = |only: Option<&str>| {
+        builds_in(&releases, HOSTING, only)
+            .into_iter()
+            .find(|build| build.minecraft == minecraft)
+    };
+    let build = own_version(server_dir)
+        .and_then(|version| find(Some(&version)))
+        .or_else(|| find(None))
+        .ok_or_else(|| not_for(minecraft))?;
+    progress(format!("Downloading Soulshale {}…", build.version));
+    download_file(
+        &build.url,
+        jar,
+        build.size,
+        Some(&build.sha256),
+        None,
+        None,
+        progress,
+    )
+}
+
+/// Whether a file, named from the folder of the server, only works on this PC.
+pub(crate) fn only_here(name: &str) -> bool {
+    if name == PROGRAM || name.starts_with(".soulshale/") {
+        return true;
+    }
+    name.rsplit_once('/').is_some_and(|(folder, file)| {
+        LOADERS.contains(&folder)
+            && (file == "plugin.toml"
+                || [".dylib", ".so", ".dll"]
+                    .iter()
+                    .any(|end| file.ends_with(end)))
+    })
+}
+
+pub(crate) fn is_voice(name: &str) -> bool {
+    name == VOICE
+}
+
+/// Its voice chat through the port of the game, the only one a hosting opens.
+pub(crate) fn voice_on_game_port(text: &str) -> String {
+    let mut done = false;
+    let lines: Vec<&str> = text
+        .lines()
+        .map(|line| {
+            let port = line
+                .split_once('=')
+                .is_some_and(|(key, _)| key.trim() == "port");
+            if port && !done {
+                done = true;
+                "port = -1"
+            } else {
+                line
+            }
+        })
+        .collect();
+    lines.join("\n") + "\n"
 }
 
 /// Another software takes its place: its program would only confuse.
@@ -238,18 +340,19 @@ mod tests {
     fn takes_the_newest_build_of_each_minecraft() {
         let good = format!("sha256:{}", "a".repeat(64));
         let good = Some(good.as_str());
-        let found = builds_in(
-            vec![
-                release("dev-20261226-0000", good, DOWNLOADS),
-                release("v0.1.0-beta.40+mc26.4.1", None, DOWNLOADS),
-                release("v0.1.0-beta.39+mc26.4.1", good, DOWNLOADS),
-                release("v0.1.0-beta.38+mc26.4.1", good, DOWNLOADS),
-                release("v0.1.0-beta.34+mc26.4", good, DOWNLOADS),
-                release("v0.1.0-beta.20+mc26.3", good, "https://example.com/"),
-                release("v0.1.0-beta.19+mc../..", good, DOWNLOADS),
-            ],
-            "linux-x86_64",
-        );
+        let all = [
+            release("dev-20261226-0000", good, DOWNLOADS),
+            release("v0.1.0-beta.40+mc26.4.1", None, DOWNLOADS),
+            release("v0.1.0-beta.39+mc26.4.1", good, DOWNLOADS),
+            release("v0.1.0-beta.38+mc26.4.1", good, DOWNLOADS),
+            release("v0.1.0-beta.34+mc26.4", good, DOWNLOADS),
+            release("v0.1.0-beta.20+mc26.3", good, "https://example.com/"),
+            release("v0.1.0-beta.19+mc../..", good, DOWNLOADS),
+        ];
+        let old = builds_in(&all, "linux-x86_64", Some("0.1.0-beta.38"));
+        assert_eq!(old.len(), 1);
+        assert_eq!(old[0].version, "0.1.0-beta.38");
+        let found = builds_in(&all, "linux-x86_64", None);
         let found: Vec<_> = found
             .iter()
             .map(|b| (b.minecraft.as_str(), b.version.as_str(), b.url.as_str()))
@@ -258,7 +361,48 @@ mod tests {
         assert_eq!((found[0].0, found[0].1), ("26.4.1", "0.1.0-beta.39"));
         assert!(found[0].2.ends_with("/linux-x86_64"));
         assert_eq!((found[1].0, found[1].1), ("26.4", "0.1.0-beta.34"));
-        assert!(builds_in(vec![release("v1+mc1", good, DOWNLOADS)], "windows").is_empty());
+        assert!(builds_in(&[release("v1+mc1", good, DOWNLOADS)], "windows", None).is_empty());
+    }
+
+    #[test]
+    fn a_hosting_gets_what_works_there() {
+        assert_eq!(
+            version_said("Soulshale 0.1.0-beta.40 (Minecraft 26.4.1, 57dfab0)\nby").as_deref(),
+            Some("0.1.0-beta.40")
+        );
+        assert_eq!(version_said("error"), None);
+        for mine in [
+            PROGRAM,
+            ".soulshale/bin/a",
+            "plugins/wasm/plugin.toml",
+            "plugins/wasm/libsoulshale_wasm.dylib",
+        ] {
+            assert!(only_here(mine), "{mine}");
+        }
+        for sent in [
+            "soulshale.toml",
+            "plugins/a.soul",
+            "plugins/wasm/a.wasm",
+            "plugins/wasm/permissions.toml",
+            "plugins/wasm/files.toml",
+            "plugins/other/plugin.toml",
+        ] {
+            assert!(!only_here(sent), "{sent}");
+        }
+        assert_eq!(
+            voice_on_game_port("# port = 1\nport = 27957\n[x]\nport = 5\n"),
+            "# port = 1\nport = -1\n[x]\nport = 5\n"
+        );
+    }
+
+    #[test]
+    #[ignore = "uses the network"]
+    fn downloads_the_one_for_hostings() {
+        let dir = tempfile::tempdir().unwrap();
+        let version = versions().unwrap().remove(0);
+        let jar = dir.path().join("server.jar");
+        for_hosting(dir.path(), &version, &jar, &mut |_| {}).unwrap();
+        assert!(std::fs::read(&jar).unwrap().starts_with(b"PK"));
     }
 
     /// Downloads the real one: `cargo test -- --ignored installs_the_real`.

@@ -407,7 +407,6 @@
   "This plugin only works on Soulshale servers.": "Αυτό το πρόσθετο λειτουργεί μόνο σε διακομιστές Soulshale.",
   "Could not read {}: {}": "Δεν ήταν δυνατή η ανάγνωση {}: {}",
   "The server's program is missing; install it again.": "Λείπει το πρόγραμμα του διακομιστή· εγκαταστήστε το ξανά.",
-  "Soulshale servers cannot be moved to XeroHost yet: change the software first.": "Οι διακομιστές Soulshale δεν μπορούν ακόμη να μεταφερθούν στο XeroHost: αλλάξτε πρώτα το λογισμικό.",
   "That is not the address of a Discord webhook.": "Αυτή δεν είναι η διεύθυνση ενός webhook του Discord.",
   "The Discord webhook no longer exists. Create a new one and paste its address.": "Το webhook του Discord δεν υπάρχει πλέον. Δημιουργήστε ένα νέο και επικολλήστε τη διεύθυνσή του.",
   "Could not reach Discord: {}": "Δεν ήταν δυνατή η σύνδεση με το Discord: {}",

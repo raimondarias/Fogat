@@ -407,7 +407,6 @@
   "This plugin only works on Soulshale servers.": "Tento plugin funguje jen na serverech Soulshale.",
   "Could not read {}: {}": "Nepodařilo se načíst {}: {}",
   "The server's program is missing; install it again.": "Chybí program serveru; nainstalujte ho znovu.",
-  "Soulshale servers cannot be moved to XeroHost yet: change the software first.": "Servery Soulshale zatím nelze přesunout na XeroHost: nejprve změňte software.",
   "That is not the address of a Discord webhook.": "To není adresa webhooku Discordu.",
   "The Discord webhook no longer exists. Create a new one and paste its address.": "Webhook Discordu už neexistuje. Vytvořte nový a vložte jeho adresu.",
   "Could not reach Discord: {}": "Nepodařilo se spojit s Discordem: {}",

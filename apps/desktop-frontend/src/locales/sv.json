@@ -1584,7 +1584,6 @@
   "soulshaleCategory.protection": "Skydd",
   "soulshaleCategory.utilities": "Verktyg",
   "soulshaleCategory.worlds": "Världar",
-  "hosting.soulshale": "Inte tillgängligt för Soulshale-servrar än. Byt programvara först.",
   "install.textSoulshale": "Fogat laddar ner {kind} {version}-servern.",
   "friends.horizon": "Anslut med Minecraft eller med Horizon, en klient som också är skriven i Rust.",
   "friends.horizonLink": "Ladda ner Horizon",

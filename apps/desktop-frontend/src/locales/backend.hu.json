@@ -407,7 +407,6 @@
   "This plugin only works on Soulshale servers.": "Ez a plugin csak Soulshale szervereken működik.",
   "Could not read {}: {}": "Nem sikerült beolvasni ezt: {}: {}",
   "The server's program is missing; install it again.": "A szerver programja hiányzik; telepítsd újra.",
-  "Soulshale servers cannot be moved to XeroHost yet: change the software first.": "A Soulshale szerverek még nem költöztethetők a XeroHostra: előbb módosítsd a szoftvert.",
   "That is not the address of a Discord webhook.": "Ez nem egy Discord webhook címe.",
   "The Discord webhook no longer exists. Create a new one and paste its address.": "A Discord webhook már nem létezik. Hozz létre újat, és illeszd be a címét.",
   "Could not reach Discord: {}": "Nem sikerült elérni a Discordot: {}",
