@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GlobeIcon } from '@orbiont/assets';
+import { GlobeIcon, LockIcon } from '@orbiont/assets';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import * as api from '../api';
@@ -195,8 +195,15 @@ onUnmounted(() => {
       </div>
     </form>
 
-    <button type="button" class="link-button mt-4" aria-haspopup="dialog" @click="openSettings('addresses')">
-      {{ t('addresses.manage') }}
-    </button>
+    <p class="m-0 mt-5 flex max-w-2xl gap-2 text-sm leading-relaxed text-secondary">
+      <LockIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      {{ t('public.safe') }}
+    </p>
+    <div class="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+      <button type="button" class="link-button" @click="run(() => api.openLink('edge'))">{{ t('public.code') }}</button>
+      <button type="button" class="link-button" aria-haspopup="dialog" @click="openSettings('addresses')">
+        {{ t('addresses.manage') }}
+      </button>
+    </div>
   </section>
 </template>

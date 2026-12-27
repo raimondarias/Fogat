@@ -79,7 +79,8 @@ fn by_name(relative: &str) -> Reach {
     let secret = SECRETS.iter().any(|word| name.contains(word));
     let elsewhere = parts.is_empty() && ELSEWHERE.contains(&name);
     let top = parts.first().copied().unwrap_or_default();
-    if hidden || secret || elsewhere || PROGRAMS.contains(&top) {
+    // On Windows `run.bat:a.txt` is a part of `run.bat`.
+    if hidden || secret || elsewhere || path.contains(':') || PROGRAMS.contains(&top) {
         return Reach::Name;
     }
     if extension == "log" {
@@ -294,6 +295,7 @@ mod tests {
             ("logs/a.txt", Reach::Read),
             ("run.sh", Reach::Name),
             ("run.bat", Reach::Name),
+            ("run.bat:a.txt", Reach::Name),
             ("server.jar", Reach::Name),
             ("Server.Properties", Reach::Name),
             ("eula.txt", Reach::Name),

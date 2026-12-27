@@ -1741,5 +1741,7 @@
   "reinstall.title": "Reinstallare {kind} {version}?",
   "reinstall.text": "Viene scaricata la build più recente di questa versione, che sostituisce il programma del server. Il mondo, la configurazione e i plugin o le mod restano invariati.",
   "reinstall.doing": "Reinstallazione di {name}",
-  "reinstall.done": "Software reinstallato."
+  "reinstall.done": "Software reinstallato.",
+  "public.safe": "Nessuna porta viene aperta sul router e il tuo IP non viene mostrato. Chi usa questo indirizzo raggiunge solo questo server Minecraft, non il tuo PC.",
+  "public.code": "Come funziona e il codice"
 }

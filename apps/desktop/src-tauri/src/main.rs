@@ -1420,6 +1420,7 @@ fn open_link(link: String) -> Result<(), String> {
         "privacy" => "https://go.microsoft.com/fwlink/?LinkId=521839",
         "playit" => "https://playit.gg/account",
         "horizon" => "https://playhorizon.dev/download",
+        "edge" => "https://github.com/raimondarias/fogat-edge",
         "xerohost" => "https://www.xerohost.net",
         "xerohostPanel" => fogat_core::hosting::PANEL,
         "xerohostKey" => "https://panel.xerohost.net/account/api",

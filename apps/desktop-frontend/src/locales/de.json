@@ -1741,5 +1741,7 @@
   "reinstall.title": "{kind} {version} neu installieren?",
   "reinstall.text": "Der neueste Build dieser Version wird heruntergeladen und ersetzt das Serverprogramm. Welt, Einstellungen und Plugins oder Mods bleiben unverändert.",
   "reinstall.doing": "{name} wird neu installiert",
-  "reinstall.done": "Software neu installiert."
+  "reinstall.done": "Software neu installiert.",
+  "public.safe": "Auf deinem Router wird kein Port geöffnet und deine IP wird nicht angezeigt. Diese Adresse führt nur zu diesem Minecraft-Server, nicht zu deinem PC.",
+  "public.code": "Funktionsweise und Quellcode"
 }
