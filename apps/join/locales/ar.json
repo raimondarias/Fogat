@@ -34,5 +34,10 @@
   "failedTitle": "تعذّر تحميل الدعوة",
   "failedText": "تحقق من اتصالك وحاول مرة أخرى.",
   "note": "يختار صاحب الخادم اسمه وتعديلاته. لا تطلب هذه الصفحة كلمات مرور أبدًا.",
-  "madeWith": "صُنع باستخدام Fogat"
+  "madeWith": "صُنع باستخدام Fogat",
+  "orbiontTitle": "انضم باستخدام Orbiont",
+  "orbiontText": "Orbiont هو مشغّل للعبة Minecraft. يعرض لك ما يحتاجه الخادم ويثبّته وينضم نيابةً عنك.",
+  "orbiontOpen": "فتح باستخدام Orbiont",
+  "orbiontGet": "الحصول على Orbiont",
+  "byHand": "أو قم بذلك بنفسك"
 }

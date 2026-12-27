@@ -34,5 +34,10 @@
   "failedTitle": "无法加载邀请",
   "failedText": "请检查网络连接后重试。",
   "note": "服务器名称和模组由其主人决定。本页面绝不会索要密码。",
-  "madeWith": "由 Fogat 制作"
+  "madeWith": "由 Fogat 制作",
+  "orbiontTitle": "使用 Orbiont 加入",
+  "orbiontText": "Orbiont 是一款 Minecraft 启动器。它会显示服务器需要什么，帮你安装并加入。",
+  "orbiontOpen": "用 Orbiont 打开",
+  "orbiontGet": "获取 Orbiont",
+  "byHand": "或者自己动手"
 }

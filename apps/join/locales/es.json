@@ -34,5 +34,10 @@
   "failedTitle": "No se pudo cargar la invitación",
   "failedText": "Revisa tu conexión y vuelve a intentarlo.",
   "note": "El dueño del servidor elige su nombre y sus mods. Esta página nunca pide contraseñas.",
-  "madeWith": "Hecho con Fogat"
+  "madeWith": "Hecho con Fogat",
+  "orbiontTitle": "Entra con Orbiont",
+  "orbiontText": "Orbiont es un launcher de Minecraft. Te muestra lo que necesita el servidor, lo instala y entra por ti.",
+  "orbiontOpen": "Abrir con Orbiont",
+  "orbiontGet": "Descargar Orbiont",
+  "byHand": "O hazlo a mano"
 }

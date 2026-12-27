@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { ask, bedrockLink, canPack, fileName, lookUp, makePack, packIndex, readLink, tidy } from '../invite.js';
+import { ask, bedrockLink, canPack, fileName, lookUp, makePack, orbiontLink, packIndex, readLink, tidy } from '../invite.js';
 
 const invitation = {
   name: 'Los panas ñ 🎮',
@@ -96,4 +96,14 @@ test('names of files, and links for Bedrock', () => {
   assert.equal(fileName('...'), 'Fogat.mrpack');
   assert.equal(bedrockLink('a|b & c', 'x.xero.lol:19132'), 'minecraft://?addExternalServer=a%20b%20%26%20c|x.xero.lol:19132');
   assert.ok(canPack(invitation) && !canPack({ ...invitation, loader: null }) && !canPack({ ...invitation, kind: 'Paper' }));
+});
+
+test('Orbiont gets the same link, if it can do something with it', () => {
+  assert.equal(orbiontLink(invitation, '#mine'), 'orbiont://join/mine');
+  const whole = encoded(invitation);
+  assert.equal(orbiontLink(invitation, whole), `orbiont://join/${whole.slice(1)}`);
+  assert.equal(orbiontLink({ ...invitation, java: null }, '#mine'), null);
+  assert.equal(orbiontLink({ ...invitation, loader: null }, '#mine'), null);
+  assert.equal(orbiontLink({ ...invitation, kind: 'Paper', loader: null }, '#mine'), 'orbiont://join/mine');
+  assert.equal(orbiontLink(invitation, `#=${'a'.repeat(1800)}`), null);
 });

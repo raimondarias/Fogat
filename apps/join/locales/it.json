@@ -34,5 +34,10 @@
   "failedTitle": "Impossibile caricare l’invito",
   "failedText": "Controlla la connessione e riprova.",
   "note": "Il proprietario del server ne sceglie il nome e le mod. Questa pagina non chiede mai password.",
-  "madeWith": "Creato con Fogat"
+  "madeWith": "Creato con Fogat",
+  "orbiontTitle": "Entra con Orbiont",
+  "orbiontText": "Orbiont è un launcher di Minecraft. Ti mostra cosa serve al server, lo installa ed entra per te.",
+  "orbiontOpen": "Apri con Orbiont",
+  "orbiontGet": "Scarica Orbiont",
+  "byHand": "Oppure fai da te"
 }

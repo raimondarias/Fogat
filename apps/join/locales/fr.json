@@ -34,5 +34,10 @@
   "failedTitle": "Impossible de charger l’invitation",
   "failedText": "Vérifiez votre connexion et réessayez.",
   "note": "Le propriétaire du serveur choisit son nom et ses mods. Cette page ne demande jamais de mot de passe.",
-  "madeWith": "Créé avec Fogat"
+  "madeWith": "Créé avec Fogat",
+  "orbiontTitle": "Rejoindre avec Orbiont",
+  "orbiontText": "Orbiont est un launcher Minecraft. Il vous montre ce dont le serveur a besoin, l’installe et s’y connecte pour vous.",
+  "orbiontOpen": "Ouvrir avec Orbiont",
+  "orbiontGet": "Télécharger Orbiont",
+  "byHand": "Ou faites-le vous-même"
 }

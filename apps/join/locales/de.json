@@ -34,5 +34,10 @@
   "failedTitle": "Die Einladung konnte nicht geladen werden",
   "failedText": "Prüfe deine Verbindung und versuche es erneut.",
   "note": "Der Besitzer des Servers wählt dessen Namen und Mods. Diese Seite fragt nie nach Passwörtern.",
-  "madeWith": "Erstellt mit Fogat"
+  "madeWith": "Erstellt mit Fogat",
+  "orbiontTitle": "Mit Orbiont beitreten",
+  "orbiontText": "Orbiont ist ein Minecraft-Launcher. Er zeigt dir, was der Server braucht, installiert es und tritt für dich bei.",
+  "orbiontOpen": "Mit Orbiont öffnen",
+  "orbiontGet": "Orbiont herunterladen",
+  "byHand": "Oder mach es selbst"
 }

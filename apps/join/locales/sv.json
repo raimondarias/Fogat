@@ -34,5 +34,10 @@
   "failedTitle": "Inbjudan kunde inte läsas in",
   "failedText": "Kontrollera din anslutning och försök igen.",
   "note": "Serverns ägare väljer dess namn och moddar. Den här sidan ber aldrig om lösenord.",
-  "madeWith": "Skapad med Fogat"
+  "madeWith": "Skapad med Fogat",
+  "orbiontTitle": "Gå med via Orbiont",
+  "orbiontText": "Orbiont är en launcher för Minecraft. Den visar vad servern behöver, installerar det och går med åt dig.",
+  "orbiontOpen": "Öppna med Orbiont",
+  "orbiontGet": "Hämta Orbiont",
+  "byHand": "Eller gör det själv"
 }

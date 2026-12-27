@@ -1,4 +1,4 @@
-import { ask, bedrockLink, bedrockParts, canPack, DOMAIN, fileName, lookUp, makePack, readLink } from './invite.js';
+import { ask, bedrockLink, bedrockParts, canPack, DOMAIN, fileName, lookUp, makePack, orbiontLink, readLink } from './invite.js';
 
 export const LANGUAGES = ['en', 'es', 'pt', 'fr', 'de', 'it', 'nl', 'sv', 'pl', 'cs', 'ro', 'hu', 'el', 'ru', 'uk', 'tr', 'ar', 'id', 'vi', 'zh', 'zh-TW', 'ja', 'ko'];
 const TRADITIONAL = /^zh-(?:tw|hk|mo|hant)/i;
@@ -11,6 +11,8 @@ function language() {
   }
   return 'en';
 }
+
+const ORBIONT = 'https://github.com/XeroHost/orbiont/releases/latest';
 
 let words = {};
 const t = (key, values = {}) => (words[key] ?? key).replace(/\{(\w+)\}/g, (whole, name) => values[name] ?? whole);
@@ -97,6 +99,21 @@ function modsStep(invitation) {
   return el('li', {}, el('h2', {}, t('modsTitle')), body);
 }
 
+/** The launcher that does every step by itself. */
+function orbiontBox(invitation) {
+  const link = orbiontLink(invitation, location.hash);
+  return (
+    link &&
+    el(
+      'section',
+      { class: 'orbiont' },
+      el('h2', {}, t('orbiontTitle')),
+      el('p', {}, t('orbiontText')),
+      el('div', { class: 'actions' }, el('a', { class: 'button main', href: link }, t('orbiontOpen')), el('a', { class: 'button', href: ORBIONT, target: '_blank', rel: 'noreferrer' }, t('orbiontGet'))),
+    )
+  );
+}
+
 function joinStep({ name, java, bedrock }) {
   const parts = [];
   if (java) {
@@ -119,9 +136,12 @@ function invited(invitation) {
   const { name, kind, version, java, mods, others } = invitation;
   document.title = name ? t('title', { name }) : t('untitled');
   const modded = mods.length > 0 || others.length > 0;
+  const orbiont = orbiontBox(invitation);
   show(
     el('h1', { dir: 'auto' }, document.title),
     el('p', { class: 'lead' }, kind === 'Bedrock' ? t('aboutBedrock', { version }) : t('about', { kind, version })),
+    orbiont,
+    orbiont && el('h2', { class: 'by-hand' }, t('byHand')),
     el(
       'ol',
       { class: 'steps' },

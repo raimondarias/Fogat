@@ -34,5 +34,10 @@
   "failedTitle": "無法載入邀請",
   "failedText": "請檢查網路連線後再試一次。",
   "note": "伺服器名稱和模組由主人決定。本頁面絕不會要求密碼。",
-  "madeWith": "以 Fogat 製作"
+  "madeWith": "以 Fogat 製作",
+  "orbiontTitle": "使用 Orbiont 加入",
+  "orbiontText": "Orbiont 是一款 Minecraft 啟動器。它會顯示伺服器需要什麼，幫你安裝並加入。",
+  "orbiontOpen": "用 Orbiont 開啟",
+  "orbiontGet": "取得 Orbiont",
+  "byHand": "或自行操作"
 }

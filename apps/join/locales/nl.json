@@ -34,5 +34,10 @@
   "failedTitle": "De uitnodiging kon niet worden geladen",
   "failedText": "Controleer je verbinding en probeer het opnieuw.",
   "note": "De eigenaar van de server kiest de naam en de mods. Deze pagina vraagt nooit om wachtwoorden.",
-  "madeWith": "Gemaakt met Fogat"
+  "madeWith": "Gemaakt met Fogat",
+  "orbiontTitle": "Deelnemen met Orbiont",
+  "orbiontText": "Orbiont is een Minecraft-launcher. Hij laat zien wat de server nodig heeft, installeert het en neemt voor je deel.",
+  "orbiontOpen": "Openen met Orbiont",
+  "orbiontGet": "Orbiont downloaden",
+  "byHand": "Of doe het zelf"
 }

@@ -34,5 +34,10 @@
   "failedTitle": "Nie udało się wczytać zaproszenia",
   "failedText": "Sprawdź połączenie i spróbuj ponownie.",
   "note": "Właściciel serwera wybiera jego nazwę i mody. Ta strona nigdy nie prosi o hasła.",
-  "madeWith": "Utworzono w Fogat"
+  "madeWith": "Utworzono w Fogat",
+  "orbiontTitle": "Dołącz przez Orbiont",
+  "orbiontText": "Orbiont to launcher do Minecraft. Pokazuje, czego wymaga serwer, instaluje to i dołącza za ciebie.",
+  "orbiontOpen": "Otwórz w Orbiont",
+  "orbiontGet": "Pobierz Orbiont",
+  "byHand": "Albo zrób to ręcznie"
 }

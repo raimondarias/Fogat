@@ -92,6 +92,18 @@ export async function lookUp(ids, get = fetch) {
 
 export const canPack = (invitation) => Boolean(LOADERS[invitation.kind] && invitation.loader);
 
+/**
+ * Opens the invitation in Orbiont, which asks before installing anything. The
+ * same link that this page got; nothing when it could not do anything with it.
+ */
+export function orbiontLink(invitation, hash) {
+  const said = hash.replace(/^#/, '');
+  // Windows cuts very long links.
+  const fits = said && said.length <= 1800;
+  const able = invitation.java && (!LOADERS[invitation.kind] || invitation.loader);
+  return fits && able ? `orbiont://join/${said}` : null;
+}
+
 /** The `modrinth.index.json` that launchers read. */
 export function packIndex(invitation, mods) {
   return {

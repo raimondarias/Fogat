@@ -34,5 +34,10 @@
   "failedTitle": "招待を読み込めませんでした",
   "failedText": "接続を確認して、もう一度お試しください。",
   "note": "サーバー名とMODは持ち主が決めています。このページでパスワードを求めることはありません。",
-  "madeWith": "Fogatで作成"
+  "madeWith": "Fogatで作成",
+  "orbiontTitle": "Orbiont で参加",
+  "orbiontText": "Orbiont は Minecraft のランチャーです。サーバーに必要なものを表示し、インストールして参加まで行います。",
+  "orbiontOpen": "Orbiont で開く",
+  "orbiontGet": "Orbiont を入手",
+  "byHand": "または自分で設定する"
 }

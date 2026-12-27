@@ -34,5 +34,10 @@
   "failedTitle": "Không thể tải lời mời",
   "failedText": "Kiểm tra kết nối và thử lại.",
   "note": "Chủ máy chủ chọn tên và mod của máy chủ. Trang này không bao giờ hỏi mật khẩu.",
-  "madeWith": "Được tạo bằng Fogat"
+  "madeWith": "Được tạo bằng Fogat",
+  "orbiontTitle": "Tham gia bằng Orbiont",
+  "orbiontText": "Orbiont là một launcher Minecraft. Nó cho bạn biết máy chủ cần gì, cài đặt và tham gia giúp bạn.",
+  "orbiontOpen": "Mở bằng Orbiont",
+  "orbiontGet": "Tải Orbiont",
+  "byHand": "Hoặc tự làm"
 }

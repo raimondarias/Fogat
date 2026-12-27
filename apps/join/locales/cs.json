@@ -34,5 +34,10 @@
   "failedTitle": "Pozvánku se nepodařilo načíst",
   "failedText": "Zkontrolujte připojení a zkuste to znovu.",
   "note": "Název serveru a mody volí jeho majitel. Tato stránka nikdy nežádá o hesla.",
-  "madeWith": "Vytvořeno ve Fogat"
+  "madeWith": "Vytvořeno ve Fogat",
+  "orbiontTitle": "Připojte se přes Orbiont",
+  "orbiontText": "Orbiont je launcher pro Minecraft. Ukáže vám, co server potřebuje, nainstaluje to a připojí se za vás.",
+  "orbiontOpen": "Otevřít v Orbiont",
+  "orbiontGet": "Stáhnout Orbiont",
+  "byHand": "Nebo to udělejte ručně"
 }

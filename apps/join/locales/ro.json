@@ -34,5 +34,10 @@
   "failedTitle": "Invitația nu a putut fi încărcată",
   "failedText": "Verifică-ți conexiunea și încearcă din nou.",
   "note": "Proprietarul serverului îi alege numele și modurile. Această pagină nu cere niciodată parole.",
-  "madeWith": "Creat cu Fogat"
+  "madeWith": "Creat cu Fogat",
+  "orbiontTitle": "Intră cu Orbiont",
+  "orbiontText": "Orbiont este un launcher de Minecraft. Îți arată de ce are nevoie serverul, instalează totul și intră în locul tău.",
+  "orbiontOpen": "Deschide cu Orbiont",
+  "orbiontGet": "Descarcă Orbiont",
+  "byHand": "Sau fă-o manual"
 }

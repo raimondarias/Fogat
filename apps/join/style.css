@@ -97,6 +97,25 @@ p {
 .steps > li:only-child > h2::before {
   content: none;
 }
+.orbiont {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.by-hand {
+  margin-top: 2rem;
+}
+.by-hand + .steps {
+  margin-top: 1rem;
+}
 button,
 .button {
   display: inline-block;
@@ -122,6 +141,22 @@ button:hover,
 }
 .button {
   margin-top: 0.75rem;
+}
+.actions .button {
+  margin-top: 0;
+}
+/* Orbiont is only for computers, where it goes first. */
+@media (hover: hover), (pointer: fine) {
+  .orbiont ~ .steps .main {
+    background: var(--raised);
+    color: var(--strong);
+  }
+}
+@media (hover: none) and (pointer: coarse) {
+  .orbiont,
+  .by-hand {
+    display: none;
+  }
 }
 :focus-visible {
   outline: 3px solid var(--link);

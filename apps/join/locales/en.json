@@ -34,5 +34,10 @@
   "failedTitle": "The invitation could not be loaded",
   "failedText": "Check your connection and try again.",
   "note": "The owner of the server chooses its name and mods. This page never asks for passwords.",
-  "madeWith": "Made with Fogat"
+  "madeWith": "Made with Fogat",
+  "orbiontTitle": "Join with Orbiont",
+  "orbiontText": "Orbiont is a Minecraft launcher. It shows you what the server needs, installs it and joins for you.",
+  "orbiontOpen": "Open with Orbiont",
+  "orbiontGet": "Get Orbiont",
+  "byHand": "Or do it yourself"
 }

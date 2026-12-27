@@ -34,5 +34,10 @@
   "failedTitle": "A meghívót nem sikerült betölteni",
   "failedText": "Ellenőrizd a kapcsolatot, és próbáld újra.",
   "note": "A szerver nevét és modjait a tulajdonosa választja. Ez az oldal soha nem kér jelszót.",
-  "madeWith": "Fogattal készült"
+  "madeWith": "Fogattal készült",
+  "orbiontTitle": "Csatlakozás Orbionttal",
+  "orbiontText": "Az Orbiont egy Minecraft-launcher. Megmutatja, mire van szüksége a szervernek, telepíti, és csatlakozik helyetted.",
+  "orbiontOpen": "Megnyitás Orbionttal",
+  "orbiontGet": "Orbiont letöltése",
+  "byHand": "Vagy csináld meg kézzel"
 }

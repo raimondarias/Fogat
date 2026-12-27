@@ -34,5 +34,10 @@
   "failedTitle": "Undangan tidak dapat dimuat",
   "failedText": "Periksa koneksi Anda dan coba lagi.",
   "note": "Nama dan mod server dipilih oleh pemiliknya. Halaman ini tidak pernah meminta kata sandi.",
-  "madeWith": "Dibuat dengan Fogat"
+  "madeWith": "Dibuat dengan Fogat",
+  "orbiontTitle": "Gabung dengan Orbiont",
+  "orbiontText": "Orbiont adalah launcher Minecraft. Orbiont menampilkan apa yang dibutuhkan server, memasangnya, lalu bergabung untuk Anda.",
+  "orbiontOpen": "Buka dengan Orbiont",
+  "orbiontGet": "Unduh Orbiont",
+  "byHand": "Atau lakukan sendiri"
 }
