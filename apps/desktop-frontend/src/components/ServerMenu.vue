@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { CopyIcon, MoreVerticalIcon, PencilIcon, TrashIcon, UploadIcon } from '@orbiont/assets';
+import { CopyIcon, HeartHandshakeIcon, MoreVerticalIcon, PencilIcon, TrashIcon, UploadIcon } from '@orbiont/assets';
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { useServerActions } from '../composables/serverActions';
 import { t, type TextKey } from '../i18n';
@@ -14,9 +15,12 @@ const props = defineProps<{ serverId: number }>();
 const { record, moving, duplicateBlocked, deleteBlocked, hostingBlocked, duplicating, hosting, openHosting, remove } =
   useServerActions(() => props.serverId);
 const renaming = ref(false);
+const router = useRouter();
+const invite = () => void router.push({ path: `/server/${props.serverId}`, query: { tab: 'friends' } });
 
 const blocked = (why: TextKey | undefined) => ({ disabled: why !== undefined, title: why && t(why) });
 const items = computed<MenuItem[]>(() => [
+  { label: t('invite.title'), icon: HeartHandshakeIcon, action: invite },
   { label: t('serverMenu.rename'), icon: PencilIcon, action: () => (renaming.value = true) },
   { label: t('duplicate.button'), icon: CopyIcon, action: () => (duplicating.value = true), ...blocked(duplicateBlocked.value) },
   { label: t(moving.value ? 'hosting.see' : 'hosting.title'), icon: UploadIcon, action: openHosting, ...blocked(hostingBlocked.value) },
