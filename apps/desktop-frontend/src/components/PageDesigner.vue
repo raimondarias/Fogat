@@ -106,14 +106,14 @@ const radius = { square: '0', soft: '0.5rem', round: '1rem' };
       <div class="relative flex w-[25rem] shrink-0 flex-col border-0 border-e border-solid border-surface-5">
         <TabBar
           v-model="section"
-          class="mx-5 mt-4"
+          class="mx-5 mb-2 mt-4"
           :label="t('design.title')"
           :tabs="[
             { value: 'look', label: t('design.appearance'), icon: PaletteIcon },
             { value: 'content', label: t('design.content'), icon: ListOrderedIcon },
           ]"
         />
-        <div v-if="invitation" class="min-h-0 flex-1 overflow-y-auto p-5 pb-28" role="tabpanel">
+        <div v-if="invitation" :key="section" class="min-h-0 flex-1 overflow-y-auto p-5 pb-36 pt-3" role="tabpanel">
           <div v-if="section === 'look'" class="flex flex-col gap-7">
             <fieldset class="m-0 min-w-0 border-0 p-0">
               <legend class="field-label !mb-0 p-0">{{ t('design.templates') }}</legend>
@@ -166,6 +166,7 @@ const radius = { square: '0', soft: '0.5rem', round: '1rem' };
             <ChoiceCards
               v-model="design.corners"
               :label="t('design.corners')"
+              :columns="2"
               :options="[
                 { value: 'square', label: t('design.corners.square') },
                 { value: 'soft', label: t('design.corners.soft') },
@@ -199,7 +200,7 @@ const radius = { square: '0', soft: '0.5rem', round: '1rem' };
             <p class="m-0 text-sm text-secondary">{{ t('design.mark') }}</p>
           </div>
         </div>
-        <SaveBar :shown="dirty" :saving="saving" @save="save" @reset="reset" />
+        <SaveBar class="mx-4" narrow :shown="dirty" :saving="saving" @save="save" @reset="reset" />
       </div>
 
       <section class="flex min-w-0 flex-1 flex-col bg-surface-2" :aria-label="t('design.preview')">
@@ -230,9 +231,12 @@ const radius = { square: '0', soft: '0.5rem', round: '1rem' };
 </template>
 
 <style scoped>
+/* Safari does not stretch what a button has inside unless it is told. */
 .template {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  text-align: center;
   gap: 0.375rem;
   border: 0;
   border-radius: 0.75rem;
@@ -246,6 +250,7 @@ const radius = { square: '0', soft: '0.5rem', round: '1rem' };
 .sample {
   position: relative;
   display: block;
+  width: 100%;
   height: 4rem;
   overflow: hidden;
   border: 1px solid var(--surface-5);

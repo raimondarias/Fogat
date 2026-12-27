@@ -215,7 +215,7 @@ async function addPictures(block: PageBlock & { kind: 'gallery' }, event: Event)
       </li>
     </ul>
     <div class="mt-3">
-      <MenuButton v-if="blocks.length < MOST_BLOCKS" :label="t('design.add')" :items="additions">
+      <MenuButton v-if="blocks.length < MOST_BLOCKS" align-start :label="t('design.add')" :items="additions">
         <PlusIcon aria-hidden="true" /> {{ t('design.add') }}
       </MenuButton>
       <p v-else class="m-0 text-sm text-secondary">{{ t('design.full', { count: MOST_BLOCKS }) }}</p>

@@ -22,6 +22,7 @@ onMounted(async () => {
   <Teleport to="body">
     <div
       class="backdrop fixed inset-0 z-30 flex items-center justify-center p-6"
+      :class="full ? '!pt-14' : ''"
       :inert="!isTop"
       @pointerdown.self="emit('close')"
     >

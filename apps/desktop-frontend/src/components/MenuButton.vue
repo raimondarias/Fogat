@@ -17,9 +17,9 @@ export interface MenuItem {
 }
 
 /** Button that opens a list of actions. Look adapted from Orbiont's menus. */
-const props = defineProps<{ label: string; items: MenuItem[]; quiet?: boolean; boxed?: boolean; disabled?: boolean }>();
+const props = defineProps<{ label: string; items: MenuItem[]; quiet?: boolean; boxed?: boolean; disabled?: boolean; alignStart?: boolean }>();
 
-const { root, panel, open, style, toggle, close, onKeydown } = useMenu({ alignEnd: true });
+const { root, panel, open, style, toggle, close, onKeydown } = useMenu({ alignEnd: !props.alignStart });
 
 function choose(item: MenuItem) {
   close();
