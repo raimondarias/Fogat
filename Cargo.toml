@@ -7,6 +7,7 @@ members = ["crates/fogat-core", "crates/fogat-protocol", "crates/fogat-tunnel", 
 [profile.dev.package]
 miniz_oxide = { opt-level = 3 }
 flate2 = { opt-level = 3 }
+zlib-rs = { opt-level = 3 }
 zip = { opt-level = 3 }
 crc32fast = { opt-level = 3 }
 sha1 = { opt-level = 3 }

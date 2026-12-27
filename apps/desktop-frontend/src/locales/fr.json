@@ -1693,11 +1693,11 @@
   "network.protocolHint": "Les pages web utilisent TCP et la voix généralement UDP.",
   "network.both": "Les deux",
   "network.warning": "N'importe qui sur Internet peut atteindre ce port tant que le serveur est allumé. N'ouvrez que ce que vous connaissez.",
-  "diagnosis.title": "Pourquoi est-ce lent ?",
+  "diagnosis.title": "Diagnostic",
   "diagnosis.intro": "Mesure le serveur pendant une minute et explique ce qui le ralentit. Les données ne quittent pas votre PC.",
   "diagnosis.analyse": "Analyser",
   "diagnosis.startFirst": "Démarrez le serveur pour l’analyser.",
-  "diagnosis.unavailable": "« Pourquoi est-ce lent ? » n’est pas disponible avec le logiciel de ce serveur.",
+  "diagnosis.unavailable": "Le diagnostic n’est pas disponible avec le logiciel de ce serveur.",
   "diagnosis.needsSpark": "Pour mesurer le serveur, il faut le mod spark. Il est gratuit et s’installe seulement sur le serveur : les joueurs n’ont rien à installer.",
   "diagnosis.stopToInstall": "Arrêtez le serveur pour installer spark.",
   "diagnosis.install": "Installer spark",
@@ -1736,5 +1736,10 @@
   "diagnosis.memory.todo": "Donnez plus de RAM au serveur.",
   "diagnosis.computer.title": "Le PC est occupé",
   "diagnosis.computer.text": "D’autres programmes utilisent {others} % du processeur du PC.",
-  "diagnosis.computer.todo": "Fermez les programmes que vous n’utilisez pas."
+  "diagnosis.computer.todo": "Fermez les programmes que vous n’utilisez pas.",
+  "reinstall.button": "Réinstaller",
+  "reinstall.title": "Réinstaller {kind} {version} ?",
+  "reinstall.text": "Le build le plus récent de cette version est téléchargé et remplace le programme du serveur. Le monde, la configuration et les plugins ou mods restent inchangés.",
+  "reinstall.doing": "Réinstallation de {name}",
+  "reinstall.done": "Logiciel réinstallé."
 }

@@ -9,7 +9,7 @@ import { toast } from './feedback';
 export type Status = 'notInstalled' | 'needsEula' | 'stopped' | 'asleep' | 'starting' | 'running' | 'stopping' | 'installing';
 
 /** What the person asked for and has not finished yet, per server. */
-type Action = 'install' | 'start' | 'stop' | 'restart' | 'version' | 'software' | 'modpack';
+type Action = 'install' | 'start' | 'stop' | 'restart' | 'version' | 'reinstall' | 'software' | 'modpack';
 
 export const servers = ref<ServerRecord[]>([]);
 export const states = ref<Record<number, ServerState>>({});
@@ -79,7 +79,7 @@ export function useServer(id: () => number) {
 export function statusOf(id: number): Status {
   const state = states.value[id];
   const action = pending.value[id];
-  if (action === 'install' || action === 'version' || action === 'software' || action === 'modpack') return 'installing';
+  if (action === 'install' || action === 'version' || action === 'reinstall' || action === 'software' || action === 'modpack') return 'installing';
   if (!state?.installed) return state?.busy ? 'installing' : 'notInstalled';
   if (state.running) {
     if (action === 'stop' || action === 'restart') return 'stopping';
@@ -172,6 +172,10 @@ export const forceStop = (id: number) => track(id, 'stop', () => api.stopServer(
 export const restart = (id: number) => track(id, 'restart', () => api.restartServer(id));
 export const changeVersion = (id: number, version: string, keepBackup: boolean) =>
   track(id, 'version', () => api.changeVersion(id, version, keepBackup));
+
+export const reinstall = async (id: number) => {
+  if (await track(id, 'reinstall', () => api.reinstallServer(id))) toast('success', t('reinstall.done'));
+};
 
 export const changeSoftware = async (id: number, wanted: api.NewSoftware) => {
   if (await track(id, 'software', () => api.changeSoftware(id, wanted))) toast('success', t('software.done'));

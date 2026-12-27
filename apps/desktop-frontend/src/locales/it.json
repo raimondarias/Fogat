@@ -1693,11 +1693,11 @@
   "network.protocolHint": "Le pagine web usano TCP e la voce di solito UDP.",
   "network.both": "Entrambi",
   "network.warning": "Chiunque su Internet può raggiungere questa porta mentre il server è acceso. Apri solo ciò che conosci.",
-  "diagnosis.title": "Perché è lento?",
+  "diagnosis.title": "Diagnosi",
   "diagnosis.intro": "Misura il server per un minuto e spiega che cosa lo rallenta. I dati non escono dal tuo PC.",
   "diagnosis.analyse": "Analizza",
   "diagnosis.startFirst": "Avvia il server per analizzarlo.",
-  "diagnosis.unavailable": "«Perché è lento?» non è disponibile con il software di questo server.",
+  "diagnosis.unavailable": "La diagnosi non è disponibile con il software di questo server.",
   "diagnosis.needsSpark": "Per misurare il server serve la mod spark. È gratuita e va solo sul server: i giocatori non devono installare nulla.",
   "diagnosis.stopToInstall": "Ferma il server per installare spark.",
   "diagnosis.install": "Installa spark",
@@ -1736,5 +1736,10 @@
   "diagnosis.memory.todo": "Assegna più RAM al server.",
   "diagnosis.computer.title": "Il PC è occupato",
   "diagnosis.computer.text": "Altri programmi usano il {others} % del processore del PC.",
-  "diagnosis.computer.todo": "Chiudi i programmi che non stai usando."
+  "diagnosis.computer.todo": "Chiudi i programmi che non stai usando.",
+  "reinstall.button": "Reinstalla",
+  "reinstall.title": "Reinstallare {kind} {version}?",
+  "reinstall.text": "Viene scaricata la build più recente di questa versione, che sostituisce il programma del server. Il mondo, la configurazione e i plugin o le mod restano invariati.",
+  "reinstall.doing": "Reinstallazione di {name}",
+  "reinstall.done": "Software reinstallato."
 }

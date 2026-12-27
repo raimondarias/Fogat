@@ -434,5 +434,6 @@
   "The files are too large: 8 MB at most between all of them.": "Les fichiers sont trop volumineux : 8 Mo au maximum au total.",
   "The server stopped while it was being measured.": "Le serveur s’est arrêté pendant la mesure.",
   "This server is already being measured.": "Ce serveur est déjà en cours de mesure.",
-  "This server has no spark that Fogat can use.": "Ce serveur n’a pas de version de spark utilisable par Fogat."
+  "This server has no spark that Fogat can use.": "Ce serveur n’a pas de version de spark utilisable par Fogat.",
+  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock ne propose que sa version la plus récente. Utilisez « Changer de version » pour y passer."
 }

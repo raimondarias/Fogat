@@ -262,6 +262,9 @@ pub fn create_backup_of(
                 } else {
                     zip::CompressionMethod::Deflated
                 })
+                // Almost three times as fast as the usual level, for a
+                // little more space: worlds come compressed already.
+                .compression_level((!packed).then_some(1))
                 .large_file(true);
             // Without this, a program copied and brought back cannot be run.
             #[cfg(unix)]

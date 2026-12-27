@@ -755,6 +755,49 @@ async fn change_version(
     }
 }
 
+/// Settings of the person that an installation brings again.
+const THEIRS: &str = "user_jvm_args.txt";
+
+/// Puts the newest build of the same version in place of the program. Nothing
+/// else changes, so there is no backup: if the download fails, the program is
+/// still the one it had.
+#[tauri::command]
+async fn reinstall_server(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    server_id: i64,
+) -> Result<ServerRecord, String> {
+    require_stopped(&state, server_id)?;
+    let _guard = reserve(&state, server_id)?;
+    let record = record_of(&state, server_id)?;
+    let settings = with_db(&state, |db| db.get_settings())?;
+    let dir = dir_of(&record, &settings);
+    if !record.installed || !dir.is_dir() {
+        return Err("Install the server first.".to_string());
+    }
+    if record.kind == bds::KIND {
+        // Only its newest version can be downloaded, and it changes the world.
+        let version = record.version.clone();
+        let known = blocking(app.clone(), |_| versions_of(bds::KIND).map_err(report)).await?;
+        if !known.contains(&version) {
+            return Err(
+                "Bedrock only offers its newest version. Use “Change version” to move to it."
+                    .to_string(),
+            );
+        }
+    }
+    let theirs = std::fs::read(dir.join(THEIRS)).ok();
+    let done = install_files(&app, &state, server_id, &record.kind, &record.version, &dir).await;
+    if let Some(theirs) = theirs {
+        std::fs::write(dir.join(THEIRS), theirs)
+            .map_err(|err| report(format!("Failed to write the file: {err}")))?;
+    }
+    let done = done?;
+    with_db(&state, |db| {
+        db.set_server_version(server_id, &done.version, Some(&done.program), done.java)
+    })
+}
+
 /// Puts back what a failed installation left half done.
 async fn undo_with(dir: &Path, backup: String, then_delete: bool) -> Result<(), String> {
     let dir = dir.to_path_buf();
@@ -2997,6 +3040,7 @@ fn main() {
             rename_server,
             delete_server,
             change_version,
+            reinstall_server,
             change_software,
             open_logs_dir,
             open_link,

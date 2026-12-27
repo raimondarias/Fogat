@@ -339,6 +339,11 @@ export function deleteServer(serverId: number, deleteFiles: boolean): Promise<vo
   return invoke('delete_server', { serverId, deleteFiles });
 }
 
+/** Downloads the newest build of the version it has; nothing else changes. */
+export function reinstallServer(serverId: number): Promise<ServerRecord> {
+  return invoke<ServerRecord>('reinstall_server', { serverId });
+}
+
 export function changeVersion(serverId: number, version: string, keepBackup: boolean): Promise<ServerRecord> {
   return invoke<ServerRecord>('change_version', { serverId, version, keepBackup });
 }

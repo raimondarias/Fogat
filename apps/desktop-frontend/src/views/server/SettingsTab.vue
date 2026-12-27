@@ -11,7 +11,7 @@ import SoftwareWindow from '../../components/SoftwareWindow.vue';
 import StopFirst from '../../components/StopFirst.vue';
 import { confirm, guardUnsaved } from '../../composables/feedback';
 import { renameServer, useServerActions } from '../../composables/serverActions';
-import { changeSoftware, changeVersion } from '../../composables/servers';
+import { changeSoftware, changeVersion, reinstall } from '../../composables/servers';
 import { isBedrock, isSoulshale } from '../../composables/serverTabs';
 import { t } from '../../i18n';
 import { softwareIcon } from '../../softwareIcons';
@@ -83,6 +83,17 @@ async function applyVersion() {
   if (confirmed) await changeVersion(props.serverId, version.value, option);
 }
 
+async function applyReinstall() {
+  const current = record.value;
+  if (!current) return;
+  const { confirmed } = await confirm({
+    title: t('reinstall.title', { kind: current.kind, version: current.version }),
+    text: t('reinstall.text'),
+    confirmLabel: t('reinstall.button'),
+  });
+  if (confirmed) await reinstall(props.serverId);
+}
+
 // Software
 const choosingSoftware = ref(false);
 function applySoftware(wanted: api.NewSoftware) {
@@ -107,6 +118,7 @@ watch(() => `${record.value?.kind} ${record.value?.version}`, () => void loadVer
     <div v-if="record" class="mt-3 flex flex-wrap items-center gap-3">
       <img :src="softwareIcon(record.kind)" alt="" class="size-10 object-contain" />
       <p class="m-0 min-w-40 flex-1 font-semibold text-contrast">{{ record.kind }} {{ record.version }}</p>
+      <Button :disabled="locked" @click="applyReinstall">{{ t('reinstall.button') }}</Button>
       <Button :disabled="locked" @click="choosingSoftware = true">{{ t('software.title') }}</Button>
     </div>
     <h3 class="m-0 mt-5 text-base font-semibold text-contrast">{{ t('version.section') }}</h3>

@@ -19,6 +19,7 @@ useModal(() => emit('leave'));
 const title = computed(() => {
   const action = pending.value[props.server.id];
   if (action === 'version') return t('install.changing', { name: props.server.name });
+  if (action === 'reinstall') return t('reinstall.doing', { name: props.server.name });
   if (action === 'software') return t('install.software', { name: props.server.name });
   if (action === 'modpack') return t('install.modpack', { name: props.server.name });
   return t('install.installing', { name: props.server.name });
