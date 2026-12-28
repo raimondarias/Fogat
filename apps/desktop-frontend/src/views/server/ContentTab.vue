@@ -24,7 +24,7 @@ import Toggle from '../../components/Toggle.vue';
 import TabBar from '../../components/TabBar.vue';
 import { confirm } from '../../composables/feedback';
 import { installModpack, refreshStates, run, useServer } from '../../composables/servers';
-import { isSoulshale } from '../../composables/serverTabs';
+import { isSoulshale, usesPlugins } from '../../composables/serverTabs';
 import { projectIcons } from '../../composables/projectIcons';
 import { runTask, useProgress } from '../../composables/tasks';
 import { formatSize, t, tBackend, tn } from '../../i18n';
@@ -45,7 +45,7 @@ const working = ref<string | null>(null);
 
 const vanilla = computed(() => record.value?.kind === 'Vanilla');
 const soulshale = computed(() => isSoulshale(record.value?.kind));
-const plugins = computed(() => record.value?.kind === 'Paper' || record.value?.kind === 'Purpur');
+const plugins = computed(() => usesPlugins(record.value?.kind ?? ''));
 const locked = computed(
   () => Boolean(state.value?.running || state.value?.busy) || working.value !== null,
 );

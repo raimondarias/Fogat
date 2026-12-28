@@ -18,7 +18,10 @@ const name = useId();
 const working = ref(false);
 /** Still there after choosing another one, until the window closes. */
 const mine = ref(SCENES.includes(model.value) ? '' : model.value);
-const own = computed(() => (model.value && !SCENES.includes(model.value) ? model.value : mine.value));
+const own = computed(() => {
+  const candidate = model.value && !SCENES.includes(model.value) ? model.value : mine.value;
+  return candidate && candidate in props.pictures ? candidate : '';
+});
 
 async function pick(event: Event) {
   const input = event.target as HTMLInputElement;

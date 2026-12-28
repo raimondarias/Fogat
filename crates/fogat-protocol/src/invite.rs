@@ -15,6 +15,11 @@ const KINDS: &[&str] = &[
     "Vanilla",
     "Paper",
     "Purpur",
+    "Leaf",
+    "Arclight",
+    "Spigot",
+    "Folia",
+    "Sponge",
     "Fabric",
     "Quilt",
     "Forge",
@@ -135,6 +140,14 @@ mod tests {
             ..raw
         };
         assert_eq!(other.tidy(), None);
+        for kind in ["Leaf", "Arclight", "Spigot", "Folia", "Sponge"] {
+            let one = Invitation {
+                kind: kind.into(),
+                version: "1.21.4".into(),
+                ..Invitation::default()
+            };
+            assert!(one.tidy().is_some(), "{kind}");
+        }
     }
 
     #[test]

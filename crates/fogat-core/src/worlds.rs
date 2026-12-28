@@ -304,7 +304,10 @@ pub fn install_world(
         if world == &unpacked || !dimension.is_dir() {
             continue;
         }
-        if matches!(kind, "Paper" | "Purpur") {
+        if matches!(
+            kind,
+            "Paper" | "Purpur" | "Leaf" | "Spigot" | "Folia" | "Arclight"
+        ) {
             let _ = std::fs::remove_file(dimension.join("session.lock"));
             move_into(&dimension, &server_dir.join(format!("{name}{suffix}")))?;
         } else if dimension.join(inner).is_dir() && !world.join(inner).exists() {
@@ -520,6 +523,32 @@ mod tests {
         );
         assert!(server_dir.join("w 2/DIM-1/region/a.mca").is_file());
         assert!(!server_dir.join("w 2_nether").exists());
+        std::fs::remove_dir_all(&base).unwrap();
+    }
+
+    #[test]
+    fn bukkit_forks_keep_dimensions_beside_their_world() {
+        let base = server("bukkit-dims");
+        let server_dir = base.join("server");
+        zip_with(
+            &base.join("w.zip"),
+            &["w/level.dat", "w_nether/DIM-1/region/a.mca"],
+        );
+        for (index, kind) in ["Leaf", "Spigot", "Folia", "Arclight"].iter().enumerate() {
+            let name = install(&base, kind, &base.join("w.zip")).unwrap();
+            let expected = if index == 0 {
+                "w".to_string()
+            } else {
+                format!("w {}", index + 1)
+            };
+            assert_eq!(name, expected, "{kind}");
+            assert!(
+                server_dir
+                    .join(format!("{name}_nether/DIM-1/region/a.mca"))
+                    .is_file(),
+                "{kind}"
+            );
+        }
         std::fs::remove_dir_all(&base).unwrap();
     }
 

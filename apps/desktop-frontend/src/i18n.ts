@@ -1,6 +1,7 @@
 import { computed, ref, shallowRef } from 'vue';
 
 import en from './locales/en.json';
+import { maskSensitive, streamerMode } from './composables/privacy';
 
 export type TextKey = keyof typeof en;
 /** Every text that has a `.one` and a `.other`. */
@@ -45,7 +46,10 @@ export const isolated = (text: string): string => (rtl.value && /[A-Za-z]/.test(
 export const bare = (text: string): string => text.replace(/[\u2068\u2069]/g, '');
 
 function fill(text: string, params: Record<string, string | number>): string {
-  for (const [name, value] of Object.entries(params)) text = text.replaceAll(`{${name}}`, isolated(String(value)));
+  for (const [name, value] of Object.entries(params)) {
+    const shown = streamerMode.value ? maskSensitive(String(value)) : String(value);
+    text = text.replaceAll(`{${name}}`, isolated(shown));
+  }
   return text;
 }
 

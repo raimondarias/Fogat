@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { isBedrock, isSoulshale } from '../composables/serverTabs';
+import { isBedrock, isExperimental } from '../composables/serverTabs';
 import { t, tBackend, type TextKey } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
 import PixelBanner from './PixelBanner.vue';
@@ -20,7 +20,12 @@ const groups: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
     title: 'create.groupPlugins',
     kinds: [
       { name: 'Paper', text: 'kind.paper' },
+      { name: 'Leaf', text: 'kind.leaf' },
       { name: 'Purpur', text: 'kind.purpur' },
+      { name: 'Spigot', text: 'kind.spigot' },
+      { name: 'Folia', text: 'kind.folia' },
+      { name: 'Arclight', text: 'kind.arclight' },
+      { name: 'Sponge', text: 'kind.sponge' },
       { name: 'Soulshale', text: 'kind.soulshale' },
     ],
   },
@@ -68,7 +73,7 @@ const groups: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
             <span v-else-if="option.name === 'Paper'" class="rounded-md bg-surface-5 px-1.5 py-0.5 text-xs font-semibold">
               {{ t('create.recommended') }}
             </span>
-            <span v-else-if="isSoulshale(option.name)" class="rounded-md bg-highlight-orange px-1.5 py-0.5 text-xs font-semibold text-orange">
+            <span v-else-if="isExperimental(option.name)" class="rounded-md bg-highlight-orange px-1.5 py-0.5 text-xs font-semibold text-orange">
               {{ t('create.experimental') }}
             </span>
           </span>

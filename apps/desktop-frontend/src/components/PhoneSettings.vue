@@ -5,6 +5,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import * as api from '../api';
 import { confirm } from '../composables/feedback';
+import { privateValue, streamerMode } from '../composables/privacy';
 import { copyText, run } from '../composables/servers';
 import { formatDate, t, tBackend, type TextKey } from '../i18n';
 import Notice from './Notice.vue';
@@ -95,9 +96,10 @@ onUnmounted(() => {
 
     <section v-if="adding" class="flex flex-wrap items-start gap-6">
       <div class="w-72 shrink-0">
-        <QrCode v-if="link && left" :text="link" :label="t('phones.qr')" />
-        <div v-else class="flex aspect-square items-center justify-center rounded-2xl bg-surface-3">
-          <Button v-if="link" @click="renew">{{ t('phones.renew') }}</Button>
+        <QrCode v-if="link && left && !streamerMode" :text="link" :label="t('phones.qr')" />
+        <div v-else class="flex aspect-square items-center justify-center rounded-2xl bg-surface-3 p-4 text-center text-secondary">
+          <span v-if="streamerMode">{{ t('privacy.qrHidden') }}</span>
+          <Button v-else-if="link" @click="renew">{{ t('phones.renew') }}</Button>
         </div>
       </div>
       <div class="flex min-w-64 flex-1 flex-col gap-3">
@@ -124,7 +126,7 @@ onUnmounted(() => {
       <ul v-if="overview.phones.length" class="m-0 mt-2 list-none p-0">
         <li v-for="phone in overview.phones" :key="phone.id" class="row">
           <div class="min-w-40 flex-1">
-            <p class="m-0 break-words font-semibold text-contrast" dir="auto">{{ phone.name }}</p>
+            <p class="m-0 break-words font-semibold text-contrast" dir="auto">{{ privateValue(phone.name) }}</p>
             <p class="m-0 text-sm text-secondary">
               {{ phone.connected ? t('phones.connected') : phone.lastSeen ? t('phones.seen', { date: when(phone.lastSeen) }) : t('phones.never') }}
             </p>
@@ -132,7 +134,7 @@ onUnmounted(() => {
           <div class="w-44">
             <Select :model-value="phone.role" :options="roles" :aria-label="`${t('phones.roleLabel')}: ${phone.name}`" @update:model-value="setRole(phone, $event)" />
           </div>
-          <Button :aria-label="`${t('phones.remove')}: ${phone.name}`" @click="remove(phone)">{{ t('phones.remove') }}</Button>
+          <Button :aria-label="`${t('phones.remove')}: ${privateValue(phone.name)}`" @click="remove(phone)">{{ t('phones.remove') }}</Button>
         </li>
       </ul>
       <p v-if="overview.phones.length && !overview.online" class="m-0 mt-3 text-sm text-secondary" aria-live="polite">{{ t('phones.offline') }}</p>
@@ -144,8 +146,8 @@ onUnmounted(() => {
         <li v-for="(deed, i) in overview.log" :key="`${deed.at}-${i}`" class="flex flex-wrap gap-x-3 py-1.5 text-sm">
           <span class="text-secondary">{{ when(deed.at) }}</span>
           <span class="min-w-0 flex-1 break-words">
-            {{ deed.device }} · {{ t(`phones.deed.${deed.action}` as TextKey) }}<template v-if="deed.detail"> · {{ deed.detail }}</template>
-            <span class="text-secondary"> · {{ deed.server }}</span>
+            {{ privateValue(deed.device) }} · {{ t(`phones.deed.${deed.action}` as TextKey) }}<template v-if="deed.detail"> · {{ privateValue(deed.detail) }}</template>
+            <span class="text-secondary"> · {{ privateValue(deed.server) }}</span>
             <span v-if="!deed.ok" class="text-red"> · {{ t('phones.failed') }}</span>
           </span>
         </li>

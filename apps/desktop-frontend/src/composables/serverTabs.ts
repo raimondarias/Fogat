@@ -34,12 +34,15 @@ export const isConfigTab = (tab: ServerTab) => (CONFIG_TABS as readonly ServerTa
 /** Menu entry under which a tab is. */
 export const menuOf = (tab: ServerTab): ServerTab => (isConfigTab(tab) ? 'settings' : tab);
 
-export const usesPlugins = (kind: string) => kind === 'Paper' || kind === 'Purpur';
+const PLUGIN_KINDS = ['Paper', 'Purpur', 'Leaf', 'Arclight', 'Spigot', 'Folia', 'Sponge', 'Soulshale'];
+export const usesPlugins = (kind: string) => PLUGIN_KINDS.includes(kind);
 
 /** Mojang's own server for Bedrock. */
 export const isBedrock = (kind?: string) => kind === 'Bedrock';
 /** A server written in Rust by its own project, still a beta. */
 export const isSoulshale = (kind?: string) => kind === 'Soulshale';
+/** New engines whose rough edges are still being found. */
+export const isExperimental = (kind?: string) => kind === 'Soulshale' || kind === 'Arclight' || kind === 'Folia' || kind === 'Sponge';
 /** One program, no Java: no memory nor JVM options to choose. */
 export const isNative = (kind?: string) => isBedrock(kind) || isSoulshale(kind);
 

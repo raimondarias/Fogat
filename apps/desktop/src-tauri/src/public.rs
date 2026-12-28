@@ -172,6 +172,7 @@ pub async fn public_release(state: State<'_, AppState>, server_id: i64) -> Resul
     }
     state.public.stop(&name);
     forget(&state, server_id);
+    inviting::unshare(&state, server_id);
     Ok(())
 }
 
@@ -227,6 +228,7 @@ pub async fn public_assign(
     }
     if let Some(old) = before {
         forget(&state, old);
+        inviting::unshare(&state, old);
     }
     // It opens again by itself, now towards the other server.
     state.public.stop(&name);
@@ -242,9 +244,11 @@ pub async fn public_assign(
 /// Gives the name back: anybody can take it afterwards.
 #[tauri::command]
 pub async fn public_delete(state: State<'_, AppState>, name: String) -> Result<(), String> {
+    let holder = holders(&state)?.get(&name).copied();
     state.public.release(&name).await.map_err(report)?;
-    if let Some(id) = holders(&state)?.get(&name) {
-        forget(&state, *id);
+    if let Some(id) = holder {
+        forget(&state, id);
+        inviting::unshare(&state, id);
     }
     Ok(())
 }

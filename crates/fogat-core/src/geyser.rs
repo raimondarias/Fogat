@@ -29,7 +29,7 @@ struct Platform {
 
 fn platform(kind: &str) -> Option<Platform> {
     Some(match kind {
-        "Paper" | "Purpur" => Platform {
+        "Paper" | "Purpur" | "Leaf" | "Spigot" => Platform {
             folder: "plugins",
             config: "plugins/Geyser-Spigot",
             loader: "paper",
@@ -83,7 +83,7 @@ fn files_of(server_dir: &Path, folder: &str, start: &str) -> Vec<String> {
 }
 
 pub fn is_enabled(server_dir: &Path) -> bool {
-    ["Paper", "Fabric", "NeoForge"]
+    ["Paper", "Leaf", "Spigot", "Fabric", "NeoForge"]
         .iter()
         .filter_map(|kind| platform(kind))
         .any(|p| {
@@ -677,7 +677,27 @@ mod tests {
         assert!(problem("Forge", "26.4.1").is_some());
         assert!(problem("Paper", "26w14a").is_some());
         for version in ["1.20.5", "1.21", "26.4.1"] {
-            assert_eq!(problem("Purpur", version), None);
+            for kind in ["Paper", "Purpur", "Leaf", "Spigot", "Fabric", "NeoForge"] {
+                assert_eq!(problem(kind, version), None, "{kind} {version}");
+            }
+        }
+        for kind in ["Folia", "Arclight", "Sponge", "Vanilla"] {
+            assert!(problem(kind, "1.21.4").is_some(), "{kind}");
+        }
+    }
+
+    #[test]
+    fn leaf_and_spigot_use_the_spigot_geyser_plugin() {
+        for kind in ["Paper", "Purpur", "Leaf", "Spigot"] {
+            let found = platform(kind).unwrap();
+            assert_eq!(found.loader, "paper", "{kind}");
+            assert_eq!(found.folder, "plugins", "{kind}");
+            assert_eq!(found.config, "plugins/Geyser-Spigot", "{kind}");
+            assert_eq!(found.geyser, "geyser-spigot", "{kind}");
+            assert_eq!(found.floodgate, "floodgate-spigot", "{kind}");
+        }
+        for kind in ["Folia", "Arclight", "Sponge"] {
+            assert!(platform(kind).is_none(), "{kind}");
         }
     }
 

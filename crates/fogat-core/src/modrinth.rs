@@ -460,13 +460,17 @@ pub fn project_title(project_id: &str) -> Option<String> {
 }
 
 /// Target folder inside the server and accepted Modrinth loaders for a kind.
-/// Paper/Purpur servers also accept Spigot/Bukkit plugins, and Quilt accepts
-/// Fabric mods.
+/// Paper forks also accept Spigot/Bukkit plugins, and Quilt accepts Fabric
+/// mods. Sponge plugins live in `mods` and use the `sponge` loader.
 pub fn loaders_for_kind(kind: &str) -> Result<(&'static str, Vec<&'static str>), CoreError> {
     match kind {
         // Soulshale runs many of the plugins of Paper, with a Java of its own.
         "Paper" | crate::soulshale::KIND => Ok(("plugins", vec!["paper", "spigot", "bukkit"])),
         "Purpur" => Ok(("plugins", vec!["purpur", "paper", "spigot", "bukkit"])),
+        "Leaf" | "Arclight" => Ok(("plugins", vec!["paper", "spigot", "bukkit"])),
+        "Spigot" => Ok(("plugins", vec!["spigot", "bukkit"])),
+        "Folia" => Ok(("plugins", vec!["folia"])),
+        "Sponge" => Ok(("mods", vec!["sponge"])),
         "Fabric" => Ok(("mods", vec!["fabric"])),
         "Forge" => Ok(("mods", vec!["forge"])),
         "NeoForge" => Ok(("mods", vec!["neoforge"])),
@@ -481,6 +485,19 @@ pub fn loaders_for_kind(kind: &str) -> Result<(&'static str, Vec<&'static str>),
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn engines_use_their_own_folder_and_loaders() {
+        for (kind, folder, loaders) in [
+            ("Leaf", "plugins", vec!["paper", "spigot", "bukkit"]),
+            ("Spigot", "plugins", vec!["spigot", "bukkit"]),
+            ("Folia", "plugins", vec!["folia"]),
+            ("Arclight", "plugins", vec!["paper", "spigot", "bukkit"]),
+            ("Sponge", "mods", vec!["sponge"]),
+        ] {
+            assert_eq!(loaders_for_kind(kind).unwrap(), (folder, loaders), "{kind}");
+        }
+    }
 
     #[test]
     fn filters_become_facets() {

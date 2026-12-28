@@ -3,7 +3,7 @@ import { ArchiveIcon, CoffeeIcon, DownloadIcon, FolderIcon, FolderOpenIcon, Glob
 import { getVersion } from '@tauri-apps/api/app';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { open } from '@tauri-apps/plugin-dialog';
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import {
   getSettings,
@@ -18,8 +18,10 @@ import {
 import { applySettings } from '../applySettings';
 import { ORIGINAL_LOOK, type Look } from '../composables/appearance';
 import { guardUnsaved } from '../composables/feedback';
+import { maskSensitive } from '../composables/privacy';
 import { run } from '../composables/servers';
 import { rememberedClose, SETTINGS_GROUPS, settingsSection } from '../composables/settingsWindow';
+import { applyTourSettings, openWelcomeTour } from '../composables/welcomeTour';
 import { isolated, t, tBackend, tn } from '../i18n';
 import { LANGUAGES } from '../languages';
 import PhoneIcon from '../assets/phone.svg';
@@ -31,6 +33,7 @@ import NumberChoice from './NumberChoice.vue';
 import PhoneSettings from './PhoneSettings.vue';
 import SaveBar from './SaveBar.vue';
 import Select from './Select.vue';
+import Switch from './Switch.vue';
 import UpdateSettings from './UpdateSettings.vue';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
@@ -55,6 +58,9 @@ const kept = ref<number | undefined>(3);
 const limit = ref('2048');
 const trashDays = ref('3');
 const closeAction = ref('ask');
+const welcomeTour = ref<Settings['welcomeTour']>('pending');
+const simpleMode = ref(false);
+const streamerMode = ref(false);
 const loading = ref(true);
 const saving = ref(false);
 
@@ -103,6 +109,9 @@ const draft = computed<Settings>(() => ({
   backupsLimitMb: Number(limit.value),
   trashDays: Number(trashDays.value),
   closeAction: closeAction.value,
+  welcomeTour: welcomeTour.value,
+  simpleMode: simpleMode.value,
+  streamerMode: streamerMode.value,
 }));
 const dirty = computed(
   () =>
@@ -113,6 +122,13 @@ const invalid = computed(() => interval.value === undefined || kept.value === un
 const { canLeave } = guardUnsaved(() => dirty.value);
 async function close() {
   if (await canLeave()) settingsSection.value = null;
+}
+
+async function replayTour() {
+  if (!(await canLeave())) return;
+  settingsSection.value = null;
+  await nextTick();
+  openWelcomeTour();
 }
 
 function show(settings: Settings) {
@@ -126,6 +142,10 @@ function show(settings: Settings) {
   limit.value = String(settings.backupsLimitMb);
   trashDays.value = String(settings.trashDays);
   closeAction.value = settings.closeAction;
+  welcomeTour.value = settings.welcomeTour;
+  simpleMode.value = settings.simpleMode;
+  streamerMode.value = settings.streamerMode;
+  applyTourSettings(settings);
 }
 const reset = () => saved.value && show(saved.value);
 
@@ -136,8 +156,8 @@ watch(rememberedClose, (choice) => {
   closeAction.value = choice;
 });
 
-// Language and appearance are seen before saving them; leaving puts them back.
-watch([language, look], () => saved.value && applySettings(draft.value));
+// Language, appearance and privacy are seen before saving them; leaving puts them back.
+watch([language, look, streamerMode], () => saved.value && applySettings(draft.value));
 onUnmounted(() => saved.value && applySettings(saved.value));
 
 const loadSettings = () =>
@@ -233,6 +253,8 @@ onUnmounted(() => unlisten?.());
             <Select id="field-close" v-model="closeAction" :options="closeOptions" />
             <p class="field-hint">{{ t('settings.closeActionHint') }}</p>
           </div>
+          <Switch v-model="simpleMode" :label="t('settings.simpleMode')" :hint="t('settings.simpleModeHint')" />
+          <Switch v-model="streamerMode" :label="t('privacy.streamer')" :hint="t('privacy.streamerHint')" />
           <AppearanceSettings v-model="look" />
         </section>
 
@@ -275,7 +297,7 @@ onUnmounted(() => unlisten?.());
           <h3 class="panel-title">{{ t('settings.serversDir') }}</h3>
           <p class="m-0 mt-1 text-secondary">{{ t('settings.serversDirHint') }}</p>
           <div class="mt-4 flex flex-wrap items-center gap-3">
-            <span class="min-w-0 flex-1 break-all">{{ serversDir }}</span>
+            <span class="min-w-0 flex-1 break-all">{{ maskSensitive(serversDir) }}</span>
             <Button @click="browseServersDir">
               <FolderOpenIcon aria-hidden="true" /> {{ t('settings.change') }}
             </Button>
@@ -296,7 +318,7 @@ onUnmounted(() => unlisten?.());
                 <p class="m-0 break-all text-sm text-secondary" aria-live="polite">
                   <template v-if="installingJava === java.major">{{ tBackend(javaProgress) || t('java.installing') }}</template>
                   <template v-else-if="!java.resolvedPath">{{ t('java.missing') }}</template>
-                  <template v-else>{{ java.managed ? t('java.managed') : java.resolvedPath }}</template>
+                  <template v-else>{{ java.managed ? t('java.managed') : maskSensitive(java.resolvedPath) }}</template>
                 </p>
               </div>
               <Button v-if="!java.resolvedPath" :disabled="installingJava !== null" @click="installJavaNow(java.major)">
@@ -321,6 +343,13 @@ onUnmounted(() => unlisten?.());
 
         <section v-else class="flex max-w-xl flex-col gap-5">
           <UpdateSettings :version="version" />
+          <div class="flex flex-wrap items-center gap-4 border-0 border-t border-solid border-surface-5 pt-5">
+            <div class="min-w-64 flex-1">
+              <h3 class="panel-title">{{ t('tour.replayTitle') }}</h3>
+              <p class="m-0 mt-1 text-secondary">{{ t('tour.replayText') }}</p>
+            </div>
+            <Button @click="replayTour">{{ t('tour.replay') }}</Button>
+          </div>
           <div class="flex flex-wrap items-center gap-4 border-0 border-t border-solid border-surface-5 pt-5">
             <div class="min-w-64 flex-1">
               <h3 class="panel-title">{{ t('settings.logs') }}</h3>

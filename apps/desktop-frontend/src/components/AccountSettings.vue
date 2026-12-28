@@ -4,6 +4,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import * as api from '../api';
 import { confirm, toast } from '../composables/feedback';
+import { privateValue } from '../composables/privacy';
 import { copyText, run } from '../composables/servers';
 import { formatLocale, t } from '../i18n';
 import DiscordButton from './DiscordButton.vue';
@@ -199,7 +200,7 @@ onUnmounted(() => {
     <h3 class="panel-title">{{ t('account.codesTitle') }}</h3>
     <p class="m-0 mt-1 leading-relaxed text-secondary">{{ t('account.codesText') }}</p>
     <ul class="m-0 my-4 grid list-none grid-cols-2 gap-2 p-0">
-      <li v-for="c in codes" :key="c" class="select-all rounded-xl bg-surface-3 px-4 py-2.5 text-center font-mono text-contrast">{{ c }}</li>
+      <li v-for="c in codes" :key="c" class="select-all rounded-xl bg-surface-3 px-4 py-2.5 text-center font-mono text-contrast">{{ privateValue(c) }}</li>
     </ul>
     <div class="flex flex-wrap gap-2">
       <Button @click="copyText(codes.join('\n'))"><CopyIcon aria-hidden="true" /> {{ t('account.copyAll') }}</Button>
@@ -216,7 +217,7 @@ onUnmounted(() => {
   <section v-else-if="number" class="max-w-xl" aria-live="polite">
     <h3 class="panel-title">{{ t('account.waitingTitle') }}</h3>
     <p class="m-0 mt-1 leading-relaxed text-secondary">{{ t('account.waitingText') }}</p>
-    <p class="m-0 my-5 text-5xl font-bold tabular-nums text-contrast">{{ number }}</p>
+    <p class="m-0 my-5 text-5xl font-bold tabular-nums text-contrast">{{ privateValue(number) }}</p>
     <Button @click="number = null">{{ t('common.cancel') }}</Button>
   </section>
 
@@ -283,15 +284,15 @@ onUnmounted(() => {
   <div v-else class="flex max-w-xl flex-col gap-7">
     <div class="flex flex-wrap items-center gap-3">
       <div class="min-w-0 flex-1">
-        <h3 class="panel-title break-words">{{ account.username }}</h3>
+        <h3 class="panel-title break-words">{{ privateValue(account.username) }}</h3>
         <p class="m-0 text-secondary">{{ t('public.count', { used: overview.names.length, limit: overview.limit }) }}</p>
       </div>
       <Button :disabled="working" @click="unlink(overview.device)">{{ t('account.signOut') }}</Button>
     </div>
 
     <Notice v-for="w in account.waiting" :key="w.id" kind="warning">
-      <p class="m-0 font-semibold text-contrast">{{ t('account.askedTitle', { device: w.label }) }}</p>
-      <p class="m-0 mt-1">{{ t('account.askedText', { number: w.number }) }}</p>
+      <p class="m-0 font-semibold text-contrast">{{ t('account.askedTitle', { device: privateValue(w.label) }) }}</p>
+      <p class="m-0 mt-1">{{ t('account.askedText', { number: privateValue(w.number) }) }}</p>
       <template #actions>
         <Button :disabled="working" @click="send({ kind: 'decide', id: w.id, approve: false })">{{ t('account.reject') }}</Button>
         <Button type="colored" :disabled="working" @click="send({ kind: 'decide', id: w.id, approve: true })">{{ t('account.approve') }}</Button>
@@ -304,11 +305,11 @@ onUnmounted(() => {
         <li v-for="d in account.devices" :key="d.id" class="row">
           <div class="min-w-40 flex-1">
             <p class="m-0 font-semibold text-contrast">
-              {{ d.label }}<template v-if="d.id === overview.device"> · {{ t('account.thisDevice') }}</template>
+              {{ privateValue(d.label) }}<template v-if="d.id === overview.device"> · {{ t('account.thisDevice') }}</template>
             </p>
             <p class="m-0 text-sm text-secondary">{{ when(d.added) }}</p>
           </div>
-          <Button v-if="d.id !== overview.device" :disabled="working" :aria-label="`${t('account.remove')}: ${d.label}, ${when(d.added)}`" @click="unlink(d.id)">
+          <Button v-if="d.id !== overview.device" :disabled="working" :aria-label="`${t('account.remove')}: ${privateValue(d.label)}, ${when(d.added)}`" @click="unlink(d.id)">
             {{ t('account.remove') }}
           </Button>
         </li>
@@ -320,7 +321,7 @@ onUnmounted(() => {
       <p class="m-0 mt-1 text-secondary">{{ t('account.codesLeft', { count: account.codes }) }}</p>
       <div v-if="(overview.discord || account.discord) && !change" class="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-solid border-surface-5 bg-surface-2 p-4">
         <div class="min-w-48 flex-1">
-          <p class="m-0 break-words font-semibold text-contrast">Discord<template v-if="account.discord"> · {{ account.discord }}</template></p>
+          <p class="m-0 break-words font-semibold text-contrast">Discord<template v-if="account.discord"> · {{ privateValue(account.discord) }}</template></p>
           <p class="m-0 mt-0.5 text-sm text-secondary">{{ t(account.discord ? 'discord.linkedText' : 'discord.linkText') }}</p>
         </div>
         <Button v-if="account.discord" @click="change = 'unlink'">{{ t('discord.unlink') }}</Button>

@@ -8,6 +8,11 @@ export const SCENE_HEIGHT = 48;
 export type Scene =
   | 'Paper'
   | 'Purpur'
+  | 'Leaf'
+  | 'Arclight'
+  | 'Spigot'
+  | 'Folia'
+  | 'Sponge'
   | 'Fabric'
   | 'NeoForge'
   | 'Forge'
@@ -189,6 +194,145 @@ const scenes: Record<Scene, (paint: Paint, frame: number) => void> = {
       for (let y = SCENE_HEIGHT - h + 5; y < 44; y += 6) paint(x + 4, y, 2, 3, '#ffd98a');
     }
     hills(paint, 43, 2, 1, '#6c3da3', '#452570');
+  },
+  Leaf(paint, frame) {
+    // A forest morning with falling leaves.
+    sky(paint, ['#2e7f72', '#3e9684', '#58ab96', '#7cc0a6', '#a8d6bd']);
+    cloud(paint, 14, 8, '#e8f7ee');
+    cloud(paint, 94, 12, '#dff3e8');
+    hills(paint, 32, 4, 1.5, '#4f9c6a', '#3a7d55');
+    hills(paint, 40, 2, 3.2, '#6ab77e', '#4a8f62');
+    tree(paint, 20, 20, '#2f7a4a', '#5fb36f');
+    tree(paint, 56, 18, '#2c7043', '#54a767');
+    tree(paint, 118, 22, '#2f7a4a', '#5fb36f');
+    tree(paint, 138, 24, '#28633b', '#4b9a5c');
+    for (const [x, y, color] of [
+      [44, 14, '#d6f5b0'],
+      [86, 22, '#b6e88d'],
+      [106, 10, '#d6f5b0'],
+      [10, 30, '#b6e88d'],
+      [150, 18, '#d6f5b0'],
+    ] as const) {
+      paint(x, y, 2, 1, color);
+    }
+    for (let i = 0; i < 5; i++) {
+      const x = (24 + i * 29 + ((frame + i * 7) % 11)) % SCENE_WIDTH;
+      const y = 8 + ((i * 13 + frame) % 22);
+      paint(x, y, 2, 1, '#d9f2a8');
+    }
+  },
+  Arclight(paint, frame) {
+    // An arch of golden and cyan light between dusk hills.
+    sky(paint, ['#1a1433', '#2b1d4a', '#442a66', '#6a3e7d', '#9b5f8f']);
+    stars(paint, 28, '#f3d7ff');
+    hills(paint, 34, 4, 2.2, '#5a4070', '#3d2b52');
+    paint(62, 24, 36, 16, '#101226');
+    paint(64, 26, 32, 12, '#1d2c4a');
+    for (let y = 28; y < 38; y += 4) {
+      paint(64 + ((y + frame) % 3) * 4, y, 4, 2, '#ffb020');
+    }
+    paint(58, 20, 44, 2, '#ff8a2a');
+    paint(56, 22, 48, 2, '#ffd27a');
+    paint(58, 24, 4, 18, '#3b2b5e');
+    paint(98, 24, 4, 18, '#3b2b5e');
+    paint(64, 26, 32, 2, '#3fc3c9');
+    paint(72, 34, 8, 2, '#ffd27a');
+    hills(paint, 42, 2, 4.2, '#2b2144', '#1d1630');
+    fire(paint, 24, 42, frame, ['#ffb020', '#ffd27a', '#fff0c2', '#5b3d25', '#3b2b5e']);
+  },
+  Spigot(paint) {
+    // A harbour workshop with a barrel and its tap.
+    sky(paint, ['#1c2a3a', '#263c52', '#33546f', '#4c7591', '#7ba7bd']);
+    cloud(paint, 10, 8, '#b9d6e3');
+    cloud(paint, 108, 6, '#cfe4ed');
+    hills(paint, 34, 3, 1.2, '#3f6670', '#2a4a55');
+    paint(0, 40, SCENE_WIDTH, 8, '#2b3340');
+    paint(0, 40, SCENE_WIDTH, 2, '#445160');
+    for (let x = 8; x < SCENE_WIDTH; x += 22) paint(x, 42, 2, 6, '#20262f');
+    paint(60, 24, 28, 18, '#7a4d2b');
+    paint(60, 24, 28, 3, '#9c673a');
+    paint(60, 34, 28, 2, '#4f301a');
+    paint(64, 27, 20, 12, '#8a5a33');
+    paint(60, 24, 3, 18, '#5e3a20');
+    paint(85, 24, 3, 18, '#5e3a20');
+    paint(84, 30, 8, 3, '#c98b3f');
+    paint(90, 30, 3, 6, '#c98b3f');
+    paint(90, 36, 2, 4, '#7fe1e6');
+    paint(88, 40, 6, 1, '#7fe1e6');
+    paint(18, 30, 14, 12, '#5a4632');
+    paint(18, 30, 14, 2, '#7a6045');
+    paint(24, 30, 2, 12, '#3b2d20');
+    paint(112, 32, 18, 10, '#4a3a2a');
+    paint(112, 32, 18, 2, '#6d5740');
+    paint(40, 26, 2, 3, '#ffb020');
+    paint(104, 24, 2, 3, '#ffb020');
+  },
+  Folia(paint, frame) {
+    // Patchwork fields split into regions, under a windmill and bright sky.
+    sky(paint, ['#2a6f97', '#3b8bb8', '#5aaed3', '#87cfe8', '#c0ebf5']);
+    paint(124, 6, 10, 10, '#fff1b8');
+    paint(126, 8, 6, 6, '#ffe27a');
+    cloud(paint, 16, 6, '#f3fbff');
+    cloud(paint, 86, 10, '#e8f6ff');
+    hills(paint, 30, 4, 0.8, '#4e9a7f', '#3b7a67');
+    const fields = ['#7dbf6a', '#e0b85a', '#6aa98c', '#c98f5a', '#87b86a', '#d6a55c'];
+    const next = random(41);
+    for (let y = 38; y < SCENE_HEIGHT; y += 5) {
+      for (let x = 0; x < SCENE_WIDTH; x += 20) {
+        const color = fields[Math.floor(next() * fields.length)] as string;
+        paint(x, y, 20, 5, color);
+        paint(x, y, 20, 1, '#ffffff33');
+        paint(x, y + 4, 20, 1, '#00000022');
+      }
+    }
+    for (let x = 20; x < SCENE_WIDTH; x += 40) paint(x, 36, 1, 12, '#ffffff55');
+    paint(72, 24, 3, 14, '#5b3d25');
+    paint(70, 22, 7, 2, '#f3f0e4');
+    paint(66, 20, 5, 2, '#f3f0e4');
+    paint(76, 24, 5, 2, '#f3f0e4');
+    paint(70, 26, 4, 5, '#e8e2d0');
+    paint(73, 26, 1, 5, '#ffffff');
+    for (let i = 0; i < 6; i++) {
+      const x = (8 + i * 27 + ((frame + i) % 9)) % SCENE_WIDTH;
+      paint(x, 8 + ((i * 5) % 12), 2, 1, '#ffffffcc');
+    }
+  },
+  Sponge(paint, frame) {
+    // A porous yellow rock in a clear lagoon with rising bubbles.
+    sky(paint, ['#0f3b4a', '#14566a', '#1d7489', '#2a94a6', '#43b3bd']);
+    for (let y = 4; y < 26; y += 7) {
+      paint(0, y, SCENE_WIDTH, 1, '#7fe0e6');
+      paint((y * 7) % 30, y + 2, 40, 1, '#9ef0ee');
+    }
+    hills(paint, 38, 2, 2.8, '#d9b85a', '#b8933f');
+    paint(0, 44, SCENE_WIDTH, 4, '#0c2630');
+    paint(54, 24, 44, 22, '#e8c34a');
+    paint(54, 24, 44, 3, '#ffe27a');
+    paint(54, 43, 44, 3, '#b8902d');
+    for (const [x, y, w, h] of [
+      [60, 29, 5, 4],
+      [70, 27, 4, 4],
+      [79, 31, 6, 5],
+      [88, 28, 4, 3],
+      [66, 36, 4, 5],
+      [78, 38, 5, 3],
+      [89, 37, 4, 4],
+      [58, 36, 3, 3],
+    ] as const) {
+      paint(x, y, w, h, '#b08a2a');
+      paint(x, y, w, 1, '#8e6c1c');
+    }
+    for (let i = 0; i < 7; i++) {
+      const x = 12 + i * 21 + ((i * 7) % 5);
+      const y = 36 - ((frame * 2 + i * 9) % 30);
+      paint(x, Math.max(4, y), 2, 2, '#b9f7fb');
+    }
+    paint(18, 38, 3, 8, '#ff8a6a');
+    paint(15, 40, 3, 3, '#ff8a6a');
+    paint(21, 42, 3, 3, '#ff8a6a');
+    paint(118, 37, 3, 9, '#7fd6c2');
+    paint(115, 40, 3, 3, '#7fd6c2');
+    paint(121, 38, 3, 3, '#7fd6c2');
   },
   Fabric(paint) {
     sky(paint, ['#cdb691', '#d7c3a1', '#e1d0b2', '#eadcc3', '#f1e7d4']);

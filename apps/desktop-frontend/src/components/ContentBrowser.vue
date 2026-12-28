@@ -5,7 +5,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import * as api from '../api';
 import type { ContentKind, ContentVersion, ProjectSummary } from '../api';
 import { CATEGORIES, PAGE_SIZES, useBrowse } from '../composables/browse';
-import { isSoulshale, usesPlugins } from '../composables/serverTabs';
+import { usesPlugins } from '../composables/serverTabs';
 import { formatDate, formatLocale, formatNumber, t, type TextKey } from '../i18n';
 import FilterGroup from './FilterGroup.vue';
 import FilterOption from './FilterOption.vue';
@@ -14,6 +14,7 @@ import PageButtons from './PageButtons.vue';
 import ProjectIcon from './ProjectIcon.vue';
 import Select from './Select.vue';
 import Switch from './Switch.vue';
+import TabBar from './TabBar.vue';
 import VersionsWindow from './VersionsWindow.vue';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
@@ -37,12 +38,18 @@ const props = defineProps<{
 const emit = defineEmits<{ choose: [project: ProjectSummary, version: ContentVersion] }>();
 
 const hideInstalled = ref(false);
-const { filters, page, pages, pageSize, results, total, searching, error, search } = useBrowse({
+const { filters, provider, page, pages, pageSize, results, total, searching, error, search } = useBrowse({
   serverId: () => props.serverId,
   kind: props.kind,
   gameVersion: props.gameVersion ?? null,
   hide: () => (hideInstalled.value ? (props.installed ?? []) : []),
 });
+/** Data packs only exist on Modrinth. */
+const providers = computed(() => [
+  { value: 'modrinth' as const, label: t('browse.sourceModrinth') },
+  ...(props.kind === 'datapack' ? [] : [{ value: 'curseforge' as const, label: t('browse.sourceCurseforge') }]),
+]);
+const fromCurseforge = computed(() => provider.value === 'curseforge');
 
 const top = ref<HTMLElement | null>(null);
 watch(page, () => {
@@ -53,6 +60,11 @@ watch(page, () => {
 const LOADERS: Record<string, string[]> = {
   Paper: ['paper', 'spigot', 'bukkit'],
   Purpur: ['purpur', 'paper', 'spigot', 'bukkit'],
+  Leaf: ['paper', 'spigot', 'bukkit'],
+  Spigot: ['spigot', 'bukkit'],
+  Folia: ['folia'],
+  Arclight: ['paper', 'spigot', 'bukkit'],
+  Sponge: ['sponge'],
   Soulshale: ['paper', 'spigot', 'bukkit'],
   Quilt: ['quilt', 'fabric'],
 };
@@ -62,6 +74,8 @@ const LOADER_NAMES: Record<string, string> = {
   spigot: 'Spigot',
   bukkit: 'Bukkit',
   purpur: 'Purpur',
+  folia: 'Folia',
+  sponge: 'Sponge',
   quilt: 'Quilt',
   fabric: 'Fabric',
   forge: 'Forge',
@@ -72,7 +86,7 @@ const loaders = computed(() => {
   if (props.serverId === null) return ['fabric', 'neoforge', 'forge', 'quilt'];
   return LOADERS[props.serverKind ?? ''] ?? [];
 });
-const plugins = computed(() => usesPlugins(props.serverKind ?? '') || isSoulshale(props.serverKind));
+const plugins = computed(() => usesPlugins(props.serverKind ?? ''));
 const categories = computed(() => CATEGORIES[props.kind === 'modpack' ? 'modpack' : 'mod']);
 /** What a project says it is, as short labels: what it does first, then its loaders. */
 function tagsOf(project: ProjectSummary): string[] {
@@ -98,16 +112,19 @@ const versionOptions = computed(() => {
   ];
 });
 const sortOptions = computed(() =>
-  api.SORTS.map((sort) => ({ value: sort, label: t(`browse.sort.${sort}`) })),
+  api.SORTS.filter((sort) => !(fromCurseforge.value && sort === 'follows')).map((sort) => ({
+    value: sort,
+    label: t(`browse.sort.${sort}`),
+  })),
 );
 const sizeOptions = PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }));
 
 const active = computed(
   () =>
-    filters.categories.length +
+    (fromCurseforge.value ? 0 : filters.categories.length) +
     filters.loaders.length +
-    (filters.side ? 1 : 0) +
-    (hideInstalled.value ? 1 : 0) +
+    (!fromCurseforge.value && filters.side ? 1 : 0) +
+    (!fromCurseforge.value && hideInstalled.value ? 1 : 0) +
     (filters.gameVersion !== (props.gameVersion ?? null) ? 1 : 0),
 );
 function clear() {
@@ -149,6 +166,14 @@ onMounted(async () => {
     />
     <slot name="actions" />
   </div>
+  <TabBar
+    v-if="providers.length > 1"
+    v-model="provider"
+    :tabs="providers"
+    :label="t('browse.source')"
+    class="mt-3 self-start"
+    compact
+  />
   <div class="mt-3 flex flex-wrap items-center gap-2">
     <Select v-model="filters.sort" class="w-60" :options="sortOptions" :prefix="t('browse.sortBy')" :aria-label="t('browse.sortBy')" />
     <Select
@@ -172,7 +197,7 @@ onMounted(async () => {
       :class="showFilters ? '' : 'max-lg:hidden'"
       :aria-label="t('browse.filters')"
     >
-      <div v-if="installed && kind !== 'modpack'" class="border-0 border-b border-solid border-surface-5 py-3">
+      <div v-if="installed && kind !== 'modpack' && !fromCurseforge" class="border-0 border-b border-solid border-surface-5 py-3">
         <Switch v-model="hideInstalled" :label="t('browse.hideInstalled')" />
       </div>
       <FilterGroup :title="t('browse.gameVersion')">
@@ -183,7 +208,7 @@ onMounted(async () => {
           @update:model-value="filters.gameVersion = $event === ANY ? null : $event"
         />
       </FilterGroup>
-      <FilterGroup :title="t('browse.category')" :count="filters.categories.length">
+      <FilterGroup v-if="!fromCurseforge" :title="t('browse.category')" :count="filters.categories.length">
         <div class="flex flex-col gap-0.5 max-lg:grid max-lg:grid-cols-3">
           <FilterOption
             v-for="category in categories"
@@ -195,7 +220,7 @@ onMounted(async () => {
           />
         </div>
       </FilterGroup>
-      <FilterGroup v-if="kind !== 'datapack' && !plugins" :title="t('browse.side')" :count="filters.side ? 1 : 0">
+      <FilterGroup v-if="kind !== 'datapack' && !plugins && !fromCurseforge" :title="t('browse.side')" :count="filters.side ? 1 : 0">
         <FilterOption
           v-for="side in sides"
           :key="side"
@@ -261,7 +286,7 @@ onMounted(async () => {
               <DownloadIcon class="size-icon-sm" aria-hidden="true" />
               <span class="sr-only">{{ t('browse.sort.downloads') }}</span>{{ formatNumber(project.downloads) }}
             </span>
-            <span class="inline-flex items-center gap-1.5">
+            <span v-if="!fromCurseforge" class="inline-flex items-center gap-1.5">
               <HeartIcon class="size-icon-sm" aria-hidden="true" />
               <span class="sr-only">{{ t('browse.sort.follows') }}</span>{{ formatNumber(project.follows) }}
             </span>

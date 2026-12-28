@@ -4,6 +4,7 @@ import { computed, onMounted, ref } from 'vue';
 
 import * as api from '../api';
 import { confirm } from '../composables/feedback';
+import { privateValue } from '../composables/privacy';
 import { DOMAIN, NEAREST, useRegions } from '../composables/publicAddress';
 import { copyText, run, servers, states } from '../composables/servers';
 import { openSettings } from '../composables/settingsWindow';
@@ -150,7 +151,7 @@ onMounted(load);
         <li v-for="item in overview.names" :key="item.name" class="row">
           <div class="min-w-48 flex-1">
             <div class="flex items-center gap-1.5">
-              <h3 class="m-0 min-w-0 break-all text-base font-semibold text-contrast">{{ host(item.name) }}</h3>
+              <h3 class="m-0 min-w-0 break-all text-base font-semibold text-contrast">{{ privateValue(host(item.name)) }}</h3>
               <Button
                 icon-only size="xs"
                 :aria-label="`${t('common.copy')}: ${host(item.name)}`"

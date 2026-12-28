@@ -292,10 +292,16 @@ pub fn inspect_folder(dir: &Path) -> Result<FolderInfo, CoreError> {
         Some(crate::bds::KIND)
     } else if crate::soulshale::program(dir).is_some() {
         Some(crate::soulshale::KIND)
+    } else if has("config/sponge") {
+        Some("Sponge")
+    } else if has("config/leaf-global.yml") {
+        Some("Leaf")
     } else if has("purpur.yml") {
         Some("Purpur")
     } else if has("config/paper-global.yml") || has("paper.yml") {
         Some("Paper")
+    } else if has("spigot.yml") {
+        Some("Spigot")
     } else if has("libraries/net/neoforged") {
         Some("NeoForge")
     } else if has("libraries/net/minecraftforge") {
@@ -366,6 +372,37 @@ mod tests {
         assert_eq!(info.version.as_deref(), Some("1.21.4"));
         assert!(info.looks_like_server);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn recognises_the_new_engines_without_confusing_paper() {
+        let root = tempfile::tempdir().unwrap();
+        let cases: [(&str, &[(&str, &str)]); 5] = [
+            (
+                "Leaf",
+                &[
+                    ("config/leaf-global.yml", ""),
+                    ("config/paper-global.yml", ""),
+                ],
+            ),
+            ("Sponge", &[("config/sponge/sponge.conf", "")]),
+            ("Spigot", &[("spigot.yml", "")]),
+            (
+                "Paper",
+                &[("config/paper-global.yml", ""), ("spigot.yml", "")],
+            ),
+            ("Purpur", &[("purpur.yml", ""), ("spigot.yml", "")]),
+        ];
+        for (expected, files) in cases {
+            let dir = root.path().join(expected);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("server.jar"), "").unwrap();
+            for (path, text) in files {
+                write(&dir, path, text);
+            }
+            let info = inspect_folder(&dir).unwrap();
+            assert_eq!(info.kind.as_deref(), Some(expected), "{expected}");
+        }
     }
 
     fn write(dir: &Path, path: &str, text: &str) {

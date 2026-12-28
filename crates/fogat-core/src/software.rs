@@ -146,5 +146,11 @@ mod tests {
         assert!(can_share_files("Bedrock", "Bedrock"));
         assert!(!can_share_files("Paper", "Bedrock"));
         assert!(!can_share_files("Bedrock", "Vanilla"));
+        for kind in ["Leaf", "Arclight", "Spigot", "Folia", "Sponge"] {
+            assert!(can_share_files("Paper", kind), "{kind}");
+            assert!(can_share_files(kind, "Paper"), "{kind}");
+            assert!(!can_share_files(kind, "Bedrock"), "{kind}");
+            assert!(!can_share_files("Bedrock", kind), "{kind}");
+        }
     }
 }

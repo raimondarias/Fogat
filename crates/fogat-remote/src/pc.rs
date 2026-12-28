@@ -493,14 +493,6 @@ impl Inner {
         };
         let caller = noise::answer(&keys.noise, &keys.room(), code.as_ref(), &first)
             .map_err(|_| "refused")?;
-        if pairing {
-            // It works once, whatever is decided next.
-            let mut kept = lock(&self.code);
-            if kept.as_ref().map(|c| c.code) != code {
-                return Err("used".into());
-            }
-            *kept = None;
-        }
         let mut line = Line {
             wire,
             session: caller.session,
@@ -511,6 +503,15 @@ impl Inner {
         match line.read(timeout(PATIENCE, from.recv()).await?.ok_or("left")?)? {
             Some(Up::Hello) => {}
             _ => return Err("no greeting".into()),
+        }
+        if pairing {
+            // Only now that the caller decrypted with the code's key is it
+            // spent. A first message without the code cannot burn it.
+            let mut kept = lock(&self.code);
+            if kept.as_ref().map(|c| c.code) != code {
+                return Err("used".into());
+            }
+            *kept = None;
         }
         let device = if pairing {
             self.approve(&mut line, &mut from, clean(&caller.name), key)
@@ -668,7 +669,18 @@ impl Inner {
 
 /// Letters only, and not many: it goes on the PC's screen.
 fn clean(name: &str) -> String {
-    let name: String = name.chars().filter(|c| !c.is_control()).take(40).collect();
+    let hidden = |c: char| {
+        c.is_control()
+            || matches!(
+                c,
+                '\u{00AD}'
+                    | '\u{200B}'..='\u{200F}'
+                    | '\u{202A}'..='\u{202E}'
+                    | '\u{2060}'..='\u{206F}'
+                    | '\u{FEFF}'
+            )
+    };
+    let name: String = name.chars().filter(|c| !hidden(*c)).take(40).collect();
     if name.trim().is_empty() {
         "?".to_string()
     } else {

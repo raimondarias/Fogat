@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fogat — Servidores de Minecraft en tu PC, controlados desde el móvil</title>
+  <meta name="description" content="Fogat es una app de escritorio gratuita y de código abierto que crea y gestiona servidores de Minecraft Java y Bedrock en tu PC, con control remoto cifrado de extremo a extremo desde el móvil.">
+  <meta name="theme-color" content="#15171b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://fogat.xero.lol/es/">
+  <link rel="alternate" hreflang="en" href="https://fogat.xero.lol/">
+  <link rel="alternate" hreflang="es" href="https://fogat.xero.lol/es/">
+  <link rel="alternate" hreflang="x-default" href="https://fogat.xero.lol/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fogat">
+  <meta property="og:title" content="Fogat — Servidores de Minecraft en tu PC">
+  <meta property="og:description" content="Crea y gestiona servidores de Minecraft Java y Bedrock en tu PC, compártelos sin abrir puertos y contrólalos desde el móvil.">
+  <meta property="og:url" content="https://fogat.xero.lol/es/">
+  <meta property="og:image" content="https://fogat.xero.lol/assets/preview.webp">
+  <meta property="og:image:alt" content="Vista previa animada en pixel art de Fogat creando un servidor de Minecraft en unos clics, con el logotipo de Fogat sobre una hoguera nocturna">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="../assets/symbol.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="../assets/icon-512.png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./"><img src="../assets/logo-on-dark.svg" alt="Fogat — inicio" width="70" height="30"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+        <span class="nav-toggle-label">Menú</span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Principal">
+        <ul>
+          <li><a href="#funciones">Funciones</a></li>
+          <li><a href="#como-funciona">Cómo funciona</a></li>
+          <li><a href="#descargar">Descargar</a></li>
+          <li><a href="#movil">Móvil</a></li>
+          <li><a href="#seguridad">Seguridad</a></li>
+          <li><a href="#preguntas">Preguntas</a></li>
+          <li><a href="docs/">Docs</a></li>
+        </ul>
+        <div class="header-actions">
+          <nav class="lang-switch" aria-label="Idioma">
+            <a href="../" lang="en" hreflang="en">EN</a>
+            <a href="./" lang="es" hreflang="es" aria-current="true">ES</a>
+          </nav>
+          <a class="btn btn-primary btn-small" href="https://github.com/raimondarias/Fogat/releases/latest">Descargar</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Gratis y de código abierto · GPL-3.0 · Beta</p>
+          <h1 id="hero-title">Tus propios servidores de Minecraft, en tu propio PC.</h1>
+          <p class="lead">Fogat crea y cuida servidores de Java y Bedrock en tu PC. Comparte una dirección pública sin abrir puertos, invita a tus amigos con un solo enlace y contrólalo todo desde el móvil, cifrado de extremo a extremo.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/raimondarias/Fogat/releases/latest">Descargar Fogat</a>
+            <a class="btn btn-secondary" href="docs/">Leer la documentación</a>
+          </div>
+          <ul class="hero-points">
+            <li>Windows, macOS, Linux y Android</li>
+            <li>iPhone e iPad con app.xero.lol</li>
+            <li>23 idiomas</li>
+          </ul>
+        </div>
+        <figure class="hero-media">
+          <div class="window">
+            <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+            <img src="../assets/preview.webp" data-animated data-still="../assets/preview-still.jpg" width="960" height="540" alt="Vista previa animada en pixel art: el logotipo de Fogat sobre una hoguera nocturna y una pantalla de Fogat donde se crea un servidor de Minecraft en unos clics.">
+          </div>
+          <figcaption>
+            <span>Demo:</span>
+            <a href="https://youtu.be/fJLvh1xHWJw">Ver en YouTube</a>
+            <a href="https://github.com/raimondarias/Fogat/blob/main/docs/video/fogat.mp4">Descargar el video (MP4)</a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="funciones" class="section section-alt" aria-labelledby="funciones-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="funciones-title">Todo lo que necesita un servidor pequeño</h2>
+          <p>Desde la primera descarga hasta la centésima copia de seguridad, Fogat se encarga de la parte engorrosa para que tú juegues.</p>
+        </div>
+
+        <ul class="cards">
+          <li class="card">
+            <h3>Motores de Java y Bedrock</h3>
+            <p>Paper, Purpur, Leaf, Spigot, Folia, Vanilla, Fabric, Quilt, Forge, NeoForge, Arclight, Sponge y el servidor oficial de Bedrock, además del experimental Soulshale. Los servidores de Java también pueden abrir la puerta a jugadores de Bedrock con Geyser y Floodgate.</p>
+          </li>
+          <li class="card">
+            <h3>Mods, plugins y modpacks</h3>
+            <p>Busca, instala y actualiza mods, plugins, data packs y modpacks con las dependencias resueltas automáticamente. Modrinth y CurseForge vienen integrados: CurseForge a través del catálogo propio de Fogat, para que la clave API nunca llegue a tu PC.</p>
+          </li>
+          <li class="card">
+            <h3>Copias de seguridad y deshacer</h3>
+            <p>Copias manuales y programadas, papelera para archivos borrados y restauración con un clic. Después de una actualización, Fogat comprueba que el servidor sigue abriendo y deshace lo que lo rompe.</p>
+          </li>
+          <li class="card">
+            <h3>Una dirección pública, sin puertos</h3>
+            <p>Comparte tu servidor como <code>nombre.xero.lol</code> o mediante playit.gg. Tus amigos entran desde cualquier lugar y tú no tienes que tocar el router.</p>
+          </li>
+          <li class="card">
+            <h3>Tu móvil como mando a distancia</h3>
+            <p>Enciende, apaga y lee la consola desde <code>app.xero.lol</code>. Cifrado de extremo a extremo con Noise entre tu móvil y tu PC, y cada permiso se comprueba en tu PC.</p>
+          </li>
+          <li class="card">
+            <h3>Invitaciones con un clic</h3>
+            <p>Una página con tus propios colores, la dirección, la versión y los mods. Tus amigos abren el enlace en Orbiont, que instala exactamente lo necesario y entra por ellos; o añaden el servidor a mano.</p>
+          </li>
+          <li class="card">
+            <h3>Fallos explicados y con solución</h3>
+            <p>Cuando un servidor no arranca o se cierra de golpe, Fogat lee el registro, explica las causas habituales con palabras claras y ofrece un botón para arreglarlas.</p>
+          </li>
+          <li class="card">
+            <h3>23 idiomas</h3>
+            <p>Usa Fogat en inglés, español o cualquiera de los otros 21 idiomas. La interfaz y sus mensajes están traducidos.</p>
+          </li>
+          <li class="card">
+            <h3>Código abierto, GPL-3.0</h3>
+            <p>Fogat, junto con el edge y el relay de xero.lol que dan vida a sus direcciones y al control remoto, son públicos bajo GPL-3.0. Lee el código, compílalo o cámbialo.</p>
+          </li>
+        </ul>
+
+        <div class="roadmap">
+          <div>
+            <h3>Novedades de esta beta <span class="badge badge-now">Recién añadido</span></h3>
+            <p>Fogat está en beta activa. Estas funciones ya están en la compilación actual:</p>
+            <ul class="check-list">
+              <li>CurseForge junto a Modrinth, con descargas a través del catálogo de Fogat</li>
+              <li>Más motores: Leaf, Spigot, Folia, Arclight y Sponge (Endstone llegará más adelante)</li>
+              <li>Modo streamer y de privacidad para compartir tu pantalla</li>
+              <li>Guía de inicio de 3 minutos y una interfaz sencilla para principiantes</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Servidores locales sin límite <span class="badge badge-now">Disponible</span></h3>
+            <p>No existe la regla de un servidor por PC: crea tantos servidores locales como aguante tu hardware.</p>
+            <p>El único límite está en las direcciones públicas: <strong>3 subdominios xero.lol por cuenta</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="como-funciona" class="section" aria-labelledby="como-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="como-title">Cómo funciona</h2>
+          <p>Tres pasos desde un PC vacío hasta tus amigos explorando tu mundo.</p>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>Instala Fogat</h3>
+            <p>Descarga el instalador para Windows, macOS o Linux, o usa la app del móvil. Las copias instaladas se mantienen actualizadas y Fogat descarga el Java adecuado automáticamente la primera vez que un servidor lo necesita.</p>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>Crea tu servidor</h3>
+            <p>Elige Java o Bedrock y un motor. Fogat te sugiere cuánta RAM darle y tú lees y aceptas el EULA de Minecraft. Una guía de inicio de 3 minutos te acompaña paso a paso, o puedes saltarla y explorar por tu cuenta.</p>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>Invita a tus amigos</h3>
+            <p>Enciende el servidor, activa una dirección pública xero.lol (o playit.gg) y comparte tu enlace de invitación. Tus amigos entran con Orbiont en un clic o añaden la dirección a mano.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="descargar" class="section section-alt" aria-labelledby="descargar-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="descargar-title">Descarga Fogat</h2>
+          <p>Gratis y de código abierto, para todos los escritorios y móviles. Beta actual: 0.5.1.</p>
+        </div>
+
+        <div class="download-top">
+          <a class="btn btn-primary" href="https://github.com/raimondarias/Fogat/releases/latest">Descargar la última versión</a>
+          <p>Todos los archivos y <code>SHA256SUMS.txt</code> están en <a href="https://github.com/raimondarias/Fogat/releases">GitHub Releases</a>.</p>
+        </div>
+
+        <p class="scroll-hint">Desliza la tabla hacia los lados para ver todas las columnas.</p>
+        <div class="table-scroll" role="region" aria-label="Opciones de descarga por plataforma" tabindex="0">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Plataforma</th>
+                <th scope="col">Sistema</th>
+                <th scope="col">Archivo</th>
+                <th scope="col">Primera vez</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Windows</th>
+                <td>Windows 10 y 11</td>
+                <td><code>windows_x64-setup.exe</code></td>
+                <td>Aún no está firmado con un certificado: en el aviso de SmartScreen elige <strong>Más información</strong> y luego <strong>Ejecutar de todas formas</strong>.</td>
+              </tr>
+              <tr>
+                <th scope="row">macOS</th>
+                <td>Apple silicon e Intel (universal)</td>
+                <td><code>macos_universal.dmg</code></td>
+                <td>Aún no está notarizado: ábrelo una vez, ve a <strong>Ajustes del Sistema → Privacidad y seguridad</strong> y elige <strong>Abrir de todos modos</strong>.</td>
+              </tr>
+              <tr>
+                <th scope="row">Linux</th>
+                <td>Debian, Ubuntu</td>
+                <td><code>linux_amd64.deb</code></td>
+                <td>Instálalo con tu gestor de paquetes, por ejemplo <code>sudo apt install ./linux_amd64.deb</code>.</td>
+              </tr>
+              <tr>
+                <th scope="row">Linux</th>
+                <td>Fedora, openSUSE</td>
+                <td><code>linux_x86_64.rpm</code></td>
+                <td>Instálalo con tu gestor de paquetes, por ejemplo <code>sudo dnf install ./linux_x86_64.rpm</code>.</td>
+              </tr>
+              <tr>
+                <th scope="row">Linux</th>
+                <td>Otras distribuciones</td>
+                <td><code>linux_x86_64.AppImage</code></td>
+                <td>Dale permiso de ejecución (<code>chmod +x</code>) y ejecútalo.</td>
+              </tr>
+              <tr>
+                <th scope="row">Android</th>
+                <td>Android 7 o posterior</td>
+                <td><code>android.apk</code></td>
+                <td>Permite que tu navegador instale aplicaciones.</td>
+              </tr>
+              <tr>
+                <th scope="row">iPhone / iPad</th>
+                <td>iOS y iPadOS</td>
+                <td><code>ios_unsigned.ipa</code> o <code>app.xero.lol</code></td>
+                <td>El IPA no está firmado y necesita una herramienta que lo firme con tu propia cuenta de Apple. Si no, abre <a href="https://app.xero.lol">app.xero.lol</a> y añádelo a la pantalla de inicio: las notificaciones también funcionan ahí.</td>
+              </tr>
+              <tr>
+                <th scope="row">Sumas de verificación</th>
+                <td>Todas las descargas</td>
+                <td><code>SHA256SUMS.txt</code></td>
+                <td>Compara tu descarga con los hashes SHA-256 publicados con la versión.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-warn" role="note">
+          <p class="callout-title">Fogat está en beta <span class="badge">0.5.1</span></p>
+          <p>Fogat se puede usar a diario, pero sigue en beta y sus instaladores <strong>aún no están firmados ni notarizados</strong>. Es normal ver un aviso la primera vez que lo abres:</p>
+          <ul>
+            <li><strong>Windows 10/11:</strong> SmartScreen dice «Windows protegió tu PC». Elige <strong>Más información</strong> → <strong>Ejecutar de todas formas</strong>.</li>
+            <li><strong>macOS:</strong> Gatekeeper bloquea el primer arranque. Abre la app una vez, ve a <strong>Ajustes del Sistema → Privacidad y seguridad</strong> y elige <strong>Abrir de todos modos</strong>.</li>
+          </ul>
+          <p>Las copias instaladas se actualizan solas. Guarda copias de los mundos que te importen y cuéntanos qué falla en <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="movil" class="section" aria-labelledby="movil-title">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">Control desde el móvil</p>
+          <h2 id="movil-title">Tu servidor, en el bolsillo.</h2>
+          <p class="lead">Abre <a href="https://app.xero.lol">app.xero.lol</a> en Android o iPhone, o instala el APK de Android. Empareja el móvil una vez con un código QR de Fogat en tu PC y tu servidor te acompaña estés donde estés.</p>
+          <ol class="mini-steps">
+            <li>En tu PC, abre <strong>Ajustes → Móvil</strong> y muestra el código QR.</li>
+            <li>Escanéalo con <a href="https://app.xero.lol">app.xero.lol</a> o pega el enlace, y ponle nombre a tu móvil.</li>
+            <li>Comprueba que el número coincide y acepta el móvil en tu PC.</li>
+          </ol>
+          <div class="download-top">
+            <a class="btn btn-primary" href="https://app.xero.lol">Abrir app.xero.lol</a>
+            <a class="btn btn-secondary" href="docs/#app-movil">Guía de la app móvil</a>
+          </div>
+          <div class="docs-cta">
+            <span>¿Usas iPhone o iPad? Añade primero app.xero.lol a la pantalla de inicio y empareja desde ahí para recibir notificaciones.</span>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <h3>Lo que puedes hacer</h3>
+            <ul class="check-list">
+              <li>Ver qué servidores están encendidos y cuánta CPU y RAM usan</li>
+              <li>Encender, apagar y reiniciar servidores</li>
+              <li>Leer la consola en directo y enviar comandos</li>
+              <li>Permitir, expulsar, bloquear y ascender jugadores</li>
+              <li>Crear, restaurar y bloquear copias de seguridad</li>
+              <li>Recibir avisos cuando un servidor se cierra solo o a tu PC le falta RAM</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Privado por diseño</h3>
+            <p>Tu móvil y tu PC hablan mediante el protocolo Noise, cifrado de extremo a extremo. El relay solo reenvía bytes cifrados y nunca ve tu consola, tus archivos ni tus mundos. Cada móvil tiene su propio nivel de permiso —ver, moderar o administrar— que se comprueba en tu PC en cada mensaje, y revocar un móvil le corta el acceso al instante.</p>
+            <p>Tu PC tiene que estar encendido con Fogat abierto; Fogat no puede encenderla.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="seguridad" class="section section-alt" aria-labelledby="seguridad-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="seguridad-title">Abierto, cifrado y comprobado en tu PC</h2>
+          <p>Fogat está pensado para que un relay gratuito nunca tenga que merecer tu confianza.</p>
+        </div>
+
+        <ul class="cards">
+          <li class="card">
+            <h3>El relay solo reenvía bytes cifrados</h3>
+            <p>Móvil y PC hablan con Noise de extremo a extremo. El relay ve identificadores, tamaños y horas, no tu consola, tus archivos, tus mundos ni tus ajustes, y no guarda nada.</p>
+          </li>
+          <li class="card">
+            <h3>Los permisos se comprueban en tu PC</h3>
+            <p>Ni el móvil ni el relay deciden qué está permitido. Fogat en tu PC valida cada mensaje con el nivel de permiso de ese móvil antes de hacer nada.</p>
+          </li>
+          <li class="card">
+            <h3>Nunca una terminal del sistema</h3>
+            <p>El control remoto da acceso a la consola de Minecraft y a acciones concretas del servidor. Nunca abre un shell ni una terminal en tu PC.</p>
+          </li>
+          <li class="card">
+            <h3>Sin puertos abiertos en el router</h3>
+            <p>Con una dirección xero.lol, tu PC hace una sola conexión saliente. Los jugadores llegan a tu servidor de Minecraft y a nada más: ni a tus archivos, ni a tu red, ni a otro programa. ¿Prefieres otra ruta? Usa playit.gg, abre un puerto tú mismo o quédate en tu red local.</p>
+          </li>
+          <li class="card">
+            <h3>El EULA lo aceptas tú, siempre</h3>
+            <p>Fogat nunca acepta por ti el EULA de Minecraft ni la licencia del servidor oficial de Bedrock. Lo lees y lo confirmas tú antes de que un servidor pueda arrancar.</p>
+          </li>
+          <li class="card">
+            <h3>Código abierto hasta el edge</h3>
+            <p>Fogat es GPL-3.0. El código que hay detrás de xero.lol —edge, cuentas y relay— también es público, en <a href="https://github.com/raimondarias/fogat-edge">fogat-edge</a>, para que compruebes qué hace con tu conexión.</p>
+          </li>
+        </ul>
+
+        <div class="callout" role="note">
+          <p class="callout-title">La letra pequeña, sin adornos</p>
+          <ul>
+            <li>Minecraft Java solo cifra el tráfico de los jugadores con el modo online activado. Si lo desactivas, quien transporte la conexión —también el edge de xero.lol— podría leerlo. Mantén el modo online activado.</li>
+            <li>Los mapas web, los puertos extra y las páginas de invitación públicas pasan por el edge y se pueden ver allí. No pongas secretos en una invitación pública.</li>
+            <li>La app del móvil se sirve desde <code>app.xero.lol</code>, y las versiones de Android e iPhone abren esa misma dirección. Quien controlara ese servidor web podría servir otra página. Siempre puedes revocar un móvil en Fogat, que lo deja fuera al instante.</li>
+            <li>Si prefieres no depender de XeroHost en absoluto, Fogat también funciona con playit.gg, con un puerto que abras tú o solo en casa.</li>
+          </ul>
+          <p><a href="docs/#seguridad-privacidad">Seguridad y privacidad en la documentación</a> · <a href="https://github.com/raimondarias/fogat-edge#readme">Leer el README de fogat-edge</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="preguntas" class="section" aria-labelledby="preguntas-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="preguntas-title">Preguntas frecuentes</h2>
+        </div>
+        <div class="faq">
+          <details class="faq-item">
+            <summary>¿Fogat es de verdad gratis?</summary>
+            <div class="faq-body">
+              <p>Sí. Fogat es software libre bajo GPL-3.0. El alojamiento opcional XeroHost 24/7 es un servicio aparte por si algún día quieres un servidor de Java en línea con tu PC apagado; no lo necesitas para usar Fogat.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Necesito una cuenta?</summary>
+            <div class="faq-body">
+              <p>No. Los servidores locales, el juego en red local y playit.gg funcionan sin ninguna cuenta de Fogat. Una dirección pública xero.lol necesita una cuenta opcional (con inicio de sesión por Discord) para que el subdominio sea tuyo y puedas gestionarlo.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Hay que abrir puertos en el router?</summary>
+            <div class="faq-body">
+              <p>Ni tú ni tus amigos. Una dirección xero.lol o un túnel de playit.gg funcionan con una conexión saliente, así que tu router sigue cerrado. Solo jugar en tu red local necesita que el cortafuegos permita Fogat y el puerto de Minecraft.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Tiene que estar encendido mi PC?</summary>
+            <div class="faq-body">
+              <p>Sí para un servidor que corre en tu PC y para el control desde el móvil. Si quieres un servidor de Java en línea las 24 horas, Fogat puede subir una copia a un servidor de XeroHost y conservar tu copia local en tu PC.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Acepta Fogat el EULA de Minecraft por mí?</summary>
+            <div class="faq-body">
+              <p>Nunca. Fogat se detiene y te pide que leas y aceptes tú el EULA de Minecraft antes de que arranque un servidor. El servidor oficial de Bedrock pide su licencia del mismo modo antes de descargarse.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Por qué Windows y macOS avisan del instalador?</summary>
+            <div class="faq-body">
+              <p>Porque Fogat está en beta y sus instaladores aún no están firmados ni notarizados con un certificado de pago. En Windows elige <strong>Más información</strong> → <strong>Ejecutar de todas formas</strong>. En macOS abre la app una vez, ve a <strong>Ajustes del Sistema → Privacidad y seguridad</strong> y elige <strong>Abrir de todos modos</strong>.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Qué software de Java y Bedrock puedo usar?</summary>
+            <div class="faq-body">
+              <p>Paper, Purpur, Leaf, Spigot, Folia, Vanilla, Fabric, Quilt, Forge, NeoForge, Arclight, Sponge, el servidor oficial de Bedrock y el experimental Soulshale. Los servidores de Java compatibles también aceptan jugadores de Bedrock con el interruptor de Geyser y Floodgate.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Pueden entrar jugadores de Bedrock en un servidor de Java?</summary>
+            <div class="faq-body">
+              <p>Sí, en los servidores de Java compatibles. Activa «Jugadores de Bedrock» en la pestaña Amigos: Fogat instala Geyser y Floodgate, elige un puerto y te muestra qué compartir. Los nombres de Bedrock aparecen con un punto delante, como <code>.Nombre</code>.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cuántos servidores puedo crear?</summary>
+            <div class="faq-body">
+              <p>Tantos servidores locales como aguante tu PC; no hay límite de servidores por PC. El único límite de la cuenta es de <strong>3 subdominios públicos xero.lol por cuenta</strong>.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Mi PC queda expuesta a internet?</summary>
+            <div class="faq-body">
+              <p>Solo tu servidor de Minecraft —y cualquier puerto extra, mapa web o página de invitación que actives a propósito— se puede alcanzar por tu dirección pública. Nada más de tu PC. Usa la lista blanca y mantén el modo online si solo deben entrar tus amigos.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Funciona Fogat sin internet?</summary>
+            <div class="faq-body">
+              <p>Los servidores locales y el juego en red local funcionan una vez descargados el software del servidor y Java. Descargar motores, Java y mods, las direcciones públicas, el control desde el móvil y las invitaciones necesitan conexión a internet.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Dónde informo de un error o de un problema de seguridad?</summary>
+            <div class="faq-body">
+              <p>Los errores y las ideas van a <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>. Si encuentras un problema de seguridad en xero.lol, envíalo en privado mediante los <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">avisos de seguridad de fogat-edge</a>.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="../assets/logo-on-dark.svg" alt="Fogat" width="70" height="30">
+          <p>Servidores de Minecraft en tu propio PC, con control cifrado de extremo a extremo desde tu móvil. Hecho por XeroHost.</p>
+          <p><a href="../" lang="en" hreflang="en">English</a> · <a href="./" lang="es" hreflang="es">Español</a></p>
+        </div>
+        <div class="footer-col">
+          <h2 class="footer-title">Fogat</h2>
+          <ul>
+            <li><a href="#funciones">Funciones</a></li>
+            <li><a href="#como-funciona">Cómo funciona</a></li>
+            <li><a href="#descargar">Descargar</a></li>
+            <li><a href="docs/">Documentación</a></li>
+            <li><a href="#preguntas">Preguntas frecuentes</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 class="footer-title">Código abierto</h2>
+          <ul>
+            <li><a href="https://github.com/raimondarias/Fogat">Repositorio en GitHub</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/releases">Versiones</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/issues">Incidencias</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">Licencia GPL-3.0</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">Avisos de terceros</a></li>
+            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge (xero.lol)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 class="footer-title">XeroHost</h2>
+          <ul>
+            <li><a href="https://www.xerohost.net">xerohost.net</a></li>
+            <li><a href="https://panel.xerohost.net">Panel de XeroHost</a></li>
+            <li><a href="docs/#xerohost-24-7">Alojamiento XeroHost 24/7</a></li>
+            <li><a href="https://app.xero.lol">app.xero.lol</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>Fogat no es un producto oficial de Minecraft. No está aprobado por Mojang ni asociado con Mojang o Microsoft.</p>
+        <p>© 2026 XeroHost. Fogat es software libre publicado bajo GPL-3.0.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

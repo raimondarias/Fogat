@@ -20,6 +20,11 @@ pub const SCENES: &[&str] = &[
     "vanilla",
     "paper",
     "purpur",
+    "leaf",
+    "arclight",
+    "spigot",
+    "folia",
+    "sponge",
     "fabric",
     "quilt",
     "forge",
@@ -418,6 +423,14 @@ mod tests {
         );
         assert_eq!((design.backdrop.as_str(), design.logo.as_str()), ("", ""));
         assert_eq!(design.banner, "welcome");
+        for scene in ["leaf", "arclight", "spigot", "folia", "sponge"] {
+            let one = Design {
+                banner: scene.into(),
+                ..Design::default()
+            }
+            .tidy();
+            assert_eq!(one.banner, scene);
+        }
         assert_eq!(
             (design.title.as_str(), design.intro.as_str()),
             ("ab", "one\ntwo")

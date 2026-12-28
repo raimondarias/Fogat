@@ -312,6 +312,9 @@ pub fn config_files(server_dir: &Path) -> Vec<String> {
     [
         "config/paper-global.yml",
         "config/paper-world-defaults.yml",
+        "config/leaf-global.yml",
+        "config/sponge/sponge.conf",
+        "config/sponge/global.conf",
         "paper.yml",
         "purpur.yml",
         "spigot.yml",
@@ -438,6 +441,24 @@ mod tests {
         assert_eq!(
             config_files(&dir),
             ["spigot.yml", "world/serverconfig/forge-server.toml"]
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn new_engine_settings_are_listed_when_present() {
+        let dir = server("new-configs");
+        std::fs::create_dir_all(dir.join("config/sponge")).unwrap();
+        std::fs::write(dir.join("config/leaf-global.yml"), "").unwrap();
+        std::fs::write(dir.join("config/sponge/sponge.conf"), "").unwrap();
+        std::fs::write(dir.join("config/sponge/global.conf"), "").unwrap();
+        assert_eq!(
+            config_files(&dir),
+            [
+                "config/leaf-global.yml",
+                "config/sponge/sponge.conf",
+                "config/sponge/global.conf"
+            ]
         );
         std::fs::remove_dir_all(&dir).unwrap();
     }

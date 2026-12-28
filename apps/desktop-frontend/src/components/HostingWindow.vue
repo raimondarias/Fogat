@@ -5,6 +5,7 @@ import * as api from '../api';
 import type { HostedServer, ServerRecord } from '../api';
 import { confirm } from '../composables/feedback';
 import { moves, moveToXeroHost } from '../composables/hosting';
+import { maskSensitive } from '../composables/privacy';
 import { run } from '../composables/servers';
 import { useProgress } from '../composables/tasks';
 import { formatSize, t } from '../i18n';
@@ -127,7 +128,7 @@ const size = (mb: number) => (mb ? formatSize(mb * 1024 * 1024) : t('hosting.unl
         <p class="m-0 mb-3 mt-3 text-secondary">{{ t(move.open ? 'hosting.doneOpen' : 'hosting.address') }}</p>
         <CopyField :value="move.target.address" primary />
         <Notice class="mt-4">{{ t('hosting.doneLocal') }}</Notice>
-        <Notice v-if="move.kept" class="mt-3">{{ t('hosting.kept', { folder: move.kept }) }}</Notice>
+        <Notice v-if="move.kept" class="mt-3">{{ t('hosting.kept', { folder: maskSensitive(move.kept) }) }}</Notice>
         <Button class="mt-5" @click="run(() => api.openLink('xerohostPanel'))">{{ t('hosting.panel') }}</Button>
       </template>
 

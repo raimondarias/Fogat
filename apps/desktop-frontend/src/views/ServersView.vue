@@ -57,10 +57,10 @@ function playersText(id: number): string {
         {{ !loaded ? t('common.loading') : servers.length ? summary : t('servers.emptyHint') }}
       </p>
       <div class="mt-4 flex flex-wrap gap-2">
-        <Button type="colored" @click="router.push('/create')">
+        <Button type="colored" data-tour="welcome-create" @click="router.push('/create')">
           <PlusIcon aria-hidden="true" /> {{ t('servers.create') }}
         </Button>
-        <Button @click="router.push('/import')">
+        <Button data-tour="welcome-import" @click="router.push('/import')">
           <BoxImportIcon aria-hidden="true" /> {{ t('servers.import') }}
         </Button>
       </div>

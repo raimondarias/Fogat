@@ -105,10 +105,22 @@ pub fn icons(project_ids: &[String]) -> Result<HashMap<String, String>, String> 
                 .filter_map(|one| Some((one.project_id, one.icon_url?))),
         );
     }
-    match modrinth::project_icons(&others) {
-        Ok(found) => icons.extend(found),
-        Err(err) if icons.is_empty() => return Err(report(err)),
-        Err(_) => {}
+    let (curse, others): (Vec<String>, Vec<String>) = others
+        .into_iter()
+        .partition(|id| fogat_core::curseforge::is_curseforge(id));
+    if !curse.is_empty() {
+        match catalog().and_then(|catalog| catalog.icons(&curse).map_err(report)) {
+            Ok(found) => icons.extend(found),
+            Err(err) if icons.is_empty() && others.is_empty() => return Err(err),
+            Err(_) => {}
+        }
+    }
+    if !others.is_empty() {
+        match modrinth::project_icons(&others) {
+            Ok(found) => icons.extend(found),
+            Err(err) if icons.is_empty() => return Err(report(err)),
+            Err(_) => {}
+        }
     }
     Ok(icons)
 }

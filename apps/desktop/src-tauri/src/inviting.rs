@@ -29,6 +29,11 @@ pub fn forget(state: &AppState, server_id: i64) {
     if let Err(err) = page::forget(&page_dir(state, server_id)) {
         eprintln!("The page of server {server_id} was not removed: {err}");
     }
+    unshare(state, server_id);
+}
+
+/// Stops sharing the page without losing its design.
+pub fn unshare(state: &AppState, server_id: i64) {
     let _ = with_db(state, |db| db.set_meta(&key(server_id), ""));
 }
 
@@ -132,14 +137,16 @@ pub async fn get_invitation(
         let (mods, others) = (invitation.mods.len(), invitation.others.clone());
         let name = public::name_of(state, server_id);
         let live = name.is_some();
+        let shared = is_shared(state, server_id);
         let link = match name {
-            Some(name) => is_shared(state, server_id).then(|| invite::live_link(&name)),
-            None => address.and_then(|address| {
+            Some(name) => shared.then(|| invite::live_link(&name)),
+            None if shared => address.and_then(|address| {
                 // That address only takes to the Java server.
                 invitation.java = Some(address);
                 invitation.bedrock = None;
                 invite::whole_link(&invitation.tidy()?)
             }),
+            None => None,
         };
         Ok(InvitationView {
             link,

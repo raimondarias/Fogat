@@ -1,8 +1,18 @@
 <script setup lang="ts">
 import { listen } from '@tauri-apps/api/event';
-import { BoxImportIcon, DownloadIcon, MessageIcon, PlusIcon, ServerStackIcon, SettingsIcon, SpinnerIcon } from '@orbiont/assets';
-import { computed, onMounted, ref, watch } from 'vue';
-import { RouterLink, RouterView, useRoute } from 'vue-router';
+import {
+  BoxImportIcon,
+  DownloadIcon,
+  MessageIcon,
+  PlusIcon,
+  ServerStackIcon,
+  SettingsIcon,
+  SlidersHorizontalIcon,
+  SparklesIcon,
+  SpinnerIcon,
+} from '@orbiont/assets';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 
 import { discordTexts, errorMessage, forceExit, getSettings } from './api';
 import { applySettings, rememberedLocale } from './applySettings';
@@ -17,21 +27,25 @@ import SettingsWindow from './components/SettingsWindow.vue';
 import StatusBadge from './components/StatusBadge.vue';
 import Toasts from './components/Toasts.vue';
 import TopBar from './components/TopBar.vue';
+import WelcomeTour from './components/WelcomeTour.vue';
 import XeroHostBanner from './components/XeroHostBanner.vue';
 import { calm } from './composables/appearance';
 import { confirm } from './composables/feedback';
 import { modalOpen } from './composables/modal';
 import { openSettings, settingsSection } from './composables/settingsWindow';
 import { TAB_GROUPS, menuLook, menuOf, tabOf } from './composables/serverTabs';
-import { refreshServers, servers, startServerUpdates, states, statusOf } from './composables/servers';
+import { loadError, refreshServers, servers, startServerUpdates, states, statusOf } from './composables/servers';
 import { collapsed, watchWindowButtons } from './composables/shell';
 import { newVersion, watchUpdates } from './composables/updates';
+import { applyTourSettings, autoStartWelcomeTour, simpleMode, toggleSimpleMode } from './composables/welcomeTour';
 import { locale, setLocale, t } from './i18n';
 import { finishLoading, loadingAt } from './loading';
 import { softwareIcon } from './softwareIcons';
+import { isTabVisible, visibleTabGroups as filterTabGroups } from './welcomeTour';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 const route = useRoute();
+const router = useRouter();
 /** Inside a server, the sidebar becomes its menu. */
 const openServer = computed(() =>
   route.name === 'server-detail'
@@ -41,12 +55,15 @@ const openServer = computed(() =>
 const openTab = computed(() => menuOf(tabOf(route.query.tab)));
 
 const mainLinks = [
-  { to: '/', label: 'nav.servers', icon: ServerStackIcon },
-  { to: '/create', label: 'nav.create', icon: PlusIcon },
-  { to: '/import', label: 'nav.import', icon: BoxImportIcon },
+  { to: '/', label: 'nav.servers', icon: ServerStackIcon, tour: 'nav-servers' },
+  { to: '/create', label: 'nav.create', icon: PlusIcon, tour: 'nav-create' },
+  { to: '/import', label: 'nav.import', icon: BoxImportIcon, tour: 'nav-import' },
 ] as const;
+const sidebarGroups = computed(() => filterTabGroups(TAB_GROUPS, simpleMode.value));
+const simpleToggleLabel = computed(() => t(simpleMode.value ? 'nav.showAllOptions' : 'settings.simpleMode'));
 
 const ready = ref(false);
+const loadingDone = ref(false);
 const feedbackOpen = ref(false);
 const settingsError = ref('');
 const closing = ref<'stopping' | 'slow' | null>(null);
@@ -56,6 +73,42 @@ const askingClose = ref(false);
 function onClosing(state: 'ask' | 'stopping' | 'slow' | 'open') {
   askingClose.value = state === 'ask';
   if (state !== 'ask') closing.value = state === 'open' ? null : state;
+}
+
+autoStartWelcomeTour(
+  ready,
+  loadingDone,
+  () => closing.value !== null || askingClose.value || Boolean(settingsError.value) || Boolean(loadError.value),
+);
+
+// A hidden section in simple mode goes back to the console.
+watch(
+  [simpleMode, () => route.fullPath],
+  () => {
+    if (!simpleMode.value || route.name !== 'server-detail') return;
+    if (isTabVisible(tabOf(route.query.tab), true)) return;
+    void router.replace({ path: route.path, query: { ...route.query, tab: 'console' } });
+  },
+  { immediate: true },
+);
+
+// Lets the stylesheet hide the advanced configuration tabs of a server.
+watch(
+  simpleMode,
+  (on) => document.documentElement.toggleAttribute('data-simple', on),
+  { immediate: true },
+);
+
+// With only one tab on screen, arrows must not move to a hidden one.
+function isConfigTablist(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest("section[aria-labelledby^='section-'] > [role='tablist']") !== null;
+}
+function onSimpleKeydown(event: KeyboardEvent): void {
+  if (!simpleMode.value) return;
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+  if (!isConfigTablist(document.activeElement)) return;
+  event.preventDefault();
+  event.stopPropagation();
 }
 
 /** The core writes to Discord by itself, in the language of the app. */
@@ -76,7 +129,9 @@ watch(locale, sendDiscordTexts);
 async function loadSettings() {
   settingsError.value = '';
   try {
-    await applySettings(await getSettings());
+    const settings = await getSettings();
+    applyTourSettings(settings);
+    await applySettings(settings);
     sendDiscordTexts();
   } catch (error) {
     settingsError.value = t('app.settingsError', { error: errorMessage(error) });
@@ -97,6 +152,7 @@ async function onForceExit() {
 }
 
 onMounted(async () => {
+  window.addEventListener('keydown', onSimpleKeydown, true);
   // Before anything slow: the window can be closed while it is loading.
   void listen<Parameters<typeof onClosing>[0]>('app-closing', ({ payload }) => onClosing(payload));
   await setLocale(rememberedLocale());
@@ -105,10 +161,16 @@ onMounted(async () => {
   loadingAt(75, t('loading.servers'), calm.value);
   // The page is shown with its servers in it; a slow disk does not hold it.
   await Promise.race([refreshServers(), new Promise((resolve) => setTimeout(resolve, 5000))]);
-  void finishLoading(t('loading.ready'), calm.value);
+  void finishLoading(t('loading.ready'), calm.value).then(() => {
+    loadingDone.value = true;
+  });
   void startServerUpdates();
   void watchWindowButtons();
   void watchUpdates();
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onSimpleKeydown, true);
 });
 </script>
 
@@ -117,13 +179,13 @@ onMounted(async () => {
   <div class="frame flex h-screen flex-col overflow-hidden bg-surface-3 text-primary" :class="collapsed ? 'frame-narrow' : ''" :inert="closing !== null || modalOpen">
     <TopBar :server="openServer" />
     <div class="flex min-h-0 flex-1">
-      <aside class="sidebar flex shrink-0 flex-col p-2 pt-0" :class="collapsed ? 'nav-narrow' : ''" :style="{ '--nav-links': newVersion ? 12 : 11 }">
+      <aside class="sidebar flex shrink-0 flex-col p-2 pt-0" :class="collapsed ? 'nav-narrow' : ''" :style="{ '--nav-links': newVersion ? 13 : 12 }">
         <Transition name="menu" mode="out-in">
           <nav v-if="openServer" key="server" class="flex min-h-0 flex-1 flex-col" :aria-label="openServer.name">
             <ServerSwitcher :server="openServer" :compact="collapsed" class="mb-1 mt-2 short:mt-0" />
             <div v-if="states[openServer.id]?.installed" class="min-h-0 overflow-y-auto">
               <section
-                v-for="group in TAB_GROUPS"
+                v-for="group in sidebarGroups"
                 :key="group.id"
                 :aria-labelledby="group.title ? group.id : undefined"
                 :aria-label="group.title ? undefined : t(group.label)"
@@ -136,6 +198,7 @@ onMounted(async () => {
                       class="nav-link"
                       :class="tab === openTab ? 'nav-current' : ''"
                       :aria-current="tab === openTab ? 'page' : undefined"
+                      :data-tour="`tab-${tab}`"
                       :title="collapsed ? t(menuLook(tab, openServer.kind).label) : undefined"
                     >
                       <component :is="menuLook(tab, openServer.kind).icon" class="size-icon shrink-0" aria-hidden="true" />
@@ -157,6 +220,7 @@ onMounted(async () => {
                   :to="item.to"
                   class="nav-link"
                   :class="route.path === item.to ? 'nav-current' : ''"
+                  :data-tour="item.tour"
                   :title="collapsed ? t(item.label) : undefined"
                 >
                   <component :is="item.icon" class="size-icon shrink-0" aria-hidden="true" />
@@ -184,12 +248,23 @@ onMounted(async () => {
             <DownloadIcon class="size-icon shrink-0 text-brand" aria-hidden="true" />
             <span :class="collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'">{{ t('updates.available', { version: newVersion.version }) }}</span>
           </button>
+          <button
+            type="button"
+            class="nav-link mb-1"
+            data-tour="simple-toggle"
+            :title="simpleToggleLabel"
+            :aria-label="simpleToggleLabel"
+            @click="toggleSimpleMode"
+          >
+            <component :is="simpleMode ? SlidersHorizontalIcon : SparklesIcon" class="size-icon shrink-0" aria-hidden="true" />
+            <span :class="collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'">{{ simpleToggleLabel }}</span>
+          </button>
           <!-- Folded, the two are one above the other. -->
           <div class="flex gap-1" :class="collapsed ? 'flex-col' : ''">
             <button v-if="collapsed" type="button" class="nav-link" aria-haspopup="dialog" :title="t('feedback.title')" :aria-label="t('feedback.title')" @click="feedbackOpen = true">
               <MessageIcon class="size-icon shrink-0" aria-hidden="true" />
             </button>
-            <button type="button" class="nav-link min-w-0" :class="collapsed ? '' : 'flex-1'" aria-haspopup="dialog" :title="collapsed ? t('nav.settings') : undefined" @click="openSettings()">
+            <button type="button" class="nav-link min-w-0" data-tour="nav-settings" :class="collapsed ? '' : 'flex-1'" aria-haspopup="dialog" :title="collapsed ? t('nav.settings') : undefined" @click="openSettings()">
               <SettingsIcon class="size-icon shrink-0" aria-hidden="true" />
               <span :class="collapsed ? 'sr-only' : ''">{{ t('nav.settings') }}</span>
             </button>
@@ -246,6 +321,7 @@ onMounted(async () => {
   <FeedbackWindow v-if="feedbackOpen" @close="feedbackOpen = false" />
   <PhoneAsking />
   <CloseWindow v-if="askingClose" @close="askingClose = false" />
+  <WelcomeTour />
   <Toasts />
   <ConfirmDialog />
 </template>

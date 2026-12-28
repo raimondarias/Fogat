@@ -31,6 +31,8 @@ const kind = ref('');
 const bedrock = computed(() => kind.value === 'Bedrock');
 /** One program, no Java: no memory to choose. */
 const native = computed(() => bedrock.value || kind.value === 'Soulshale');
+/** New engines whose rough edges are still being found. */
+const isExperimental = (one: string) => ['Soulshale', 'Arclight', 'Folia', 'Sponge'].includes(one);
 const name = ref('');
 const version = ref('');
 const ramMb = ref(2048);
@@ -94,7 +96,7 @@ async function create() {
             <span class="scene"><Scene :of="one" /></span>
             <span class="row below">
               <span class="grow">
-                <span class="title">{{ one }}<span v-if="one === 'Soulshale'" class="small badge">{{ s('create.experimental') }}</span></span>
+                <span class="title">{{ one }}<span v-if="isExperimental(one)" class="small badge">{{ s('create.experimental') }}</span></span>
                 <span class="soft small line">{{ s(`kind.${one.toLowerCase()}`) }}</span>
                 <span v-if="one === 'Bedrock' && data.bedrockProblem" class="small line warn">{{ problem(data.bedrockProblem) }}</span>
               </span>

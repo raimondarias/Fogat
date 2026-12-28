@@ -6,6 +6,7 @@ pub mod addons;
 pub mod backups;
 pub mod bds;
 pub mod content;
+pub mod curseforge;
 pub mod diagnosis;
 pub mod discord;
 pub mod downloads;
@@ -60,6 +61,11 @@ pub const SERVER_KINDS: &[&str] = &[
     "Vanilla",
     "Paper",
     "Purpur",
+    "Leaf",
+    "Arclight",
+    "Spigot",
+    "Folia",
+    "Sponge",
     "Fabric",
     "Forge",
     "NeoForge",
@@ -76,6 +82,8 @@ pub const THEMES: &[&str] = &["dark", "light", "black", "system"];
 pub const DENSITIES: &[&str] = &["comfortable", "compact"];
 pub const INTERFACE_SIZES: &[&str] = &["normal", "small", "large"];
 pub const CLOSE_ACTIONS: &[&str] = &["ask", "background", "stop"];
+/// Whether the welcome tour has not been seen, was finished, or was skipped.
+pub const WELCOME_TOURS: &[&str] = &["pending", "done", "skipped"];
 const DEFAULT_ACCENT: &str = "fogat";
 
 /// A name of the palette, which belongs to the interface, or `#rrggbb`.
@@ -201,6 +209,12 @@ pub struct Settings {
     pub backups_limit_mb: i64,
     /// Days that deleted files stay in the trash; 0 for until it is emptied.
     pub trash_days: i64,
+    /// `pending`, `done` or `skipped`: the guided welcome for new people.
+    pub welcome_tour: String,
+    /// Fewer options on screen, for someone who has never run a server.
+    pub simple_mode: bool,
+    /// Hides addresses, paths and accounts on screen while streaming.
+    pub streamer_mode: bool,
 }
 
 impl Settings {
@@ -647,6 +661,9 @@ impl Database {
         let density = one_of("density", DENSITIES);
         let interface_size = one_of("interface_size", INTERFACE_SIZES);
         let close_action = one_of("close_action", CLOSE_ACTIONS);
+        let welcome_tour = one_of("welcome_tour", WELCOME_TOURS);
+        let simple_mode = map.get("simple_mode").is_some_and(|v| v == "true");
+        let streamer_mode = map.get("streamer_mode").is_some_and(|v| v == "true");
         let accent = map
             .get("accent")
             .filter(|v| is_accent(v))
@@ -690,6 +707,9 @@ impl Database {
             backups_kept,
             backups_limit_mb,
             trash_days,
+            welcome_tour,
+            simple_mode,
+            streamer_mode,
         })
     }
 
@@ -708,6 +728,9 @@ impl Database {
         }
         if !CLOSE_ACTIONS.contains(&settings.close_action.as_str()) {
             return Err(message_text("That way of closing is not valid."));
+        }
+        if !WELCOME_TOURS.contains(&settings.welcome_tour.as_str()) {
+            return Err(message_text("That welcome tour state is not valid."));
         }
         let servers_dir = settings.servers_dir.trim();
         if servers_dir.is_empty() {
@@ -746,6 +769,23 @@ impl Database {
             ("backups_kept", kept.as_str()),
             ("backups_limit_mb", limit.as_str()),
             ("trash_days", trash_days.as_str()),
+            ("welcome_tour", settings.welcome_tour.as_str()),
+            (
+                "simple_mode",
+                if settings.simple_mode {
+                    "true"
+                } else {
+                    "false"
+                },
+            ),
+            (
+                "streamer_mode",
+                if settings.streamer_mode {
+                    "true"
+                } else {
+                    "false"
+                },
+            ),
         ] {
             self.connection.execute(
                 "INSERT INTO settings (key, value) VALUES (?1, ?2)
@@ -1048,6 +1088,11 @@ mod tests {
         bad = sample_input("x");
         bad.kind = "Invented".to_string();
         assert!(db.create_server(&bad).is_err());
+        for kind in ["Leaf", "Arclight", "Spigot", "Folia", "Sponge"] {
+            let mut good = sample_input("x");
+            good.kind = kind.to_string();
+            assert!(validate_new(&good).is_ok(), "{kind}");
+        }
         bad = sample_input("x");
         bad.version = "  ".to_string();
         assert!(db.create_server(&bad).is_err());
@@ -1084,6 +1129,9 @@ mod tests {
                 backups_kept: 5,
                 backups_limit_mb: 1024,
                 trash_days: 0,
+                welcome_tour: "done".to_string(),
+                simple_mode: true,
+                streamer_mode: true,
             })
             .unwrap();
         assert_eq!(saved.language, "es");
@@ -1094,6 +1142,7 @@ mod tests {
             |s: &mut Settings| s.density = "tiny".to_string(),
             |s: &mut Settings| s.trash_days = -1,
             |s: &mut Settings| s.close_action = "kill".to_string(),
+            |s: &mut Settings| s.welcome_tour = "never".to_string(),
         ] {
             let mut invalid = saved.clone();
             change(&mut invalid);

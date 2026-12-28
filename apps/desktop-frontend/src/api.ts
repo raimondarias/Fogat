@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 
+import { maskSensitive } from './composables/privacy';
 import { tBackend } from './i18n';
 import type { MetricRow } from './metrics';
 
@@ -43,6 +44,12 @@ export interface Settings {
   trashDays: number;
   /** When the window is closed with servers on: `ask`, `background` or `stop`. */
   closeAction: string;
+  /** `pending`, `done` or `skipped`: the guided welcome for new people. */
+  welcomeTour: 'pending' | 'done' | 'skipped';
+  /** Fewer options on screen for someone who has never run a server. */
+  simpleMode: boolean;
+  /** Masks addresses, paths and accounts on screen while streaming. */
+  streamerMode: boolean;
 }
 
 /** Icon of the app in the Dock or taskbar, while it is open. */
@@ -257,6 +264,11 @@ export const SERVER_KINDS = [
   'Bedrock',
   'Paper',
   'Purpur',
+  'Leaf',
+  'Arclight',
+  'Spigot',
+  'Folia',
+  'Sponge',
   'Fabric',
   'Forge',
   'NeoForge',
@@ -277,6 +289,10 @@ export function getSettings(): Promise<Settings> {
 
 export function saveSettings(settings: Settings): Promise<Settings> {
   return invoke<Settings>('save_settings', { settings });
+}
+
+export function setWelcomeTour(value: Settings['welcomeTour']): Promise<Settings> {
+  return invoke<Settings>('set_welcome_tour', { value });
 }
 
 export function listVersions(kind: string): Promise<string[]> {
@@ -679,12 +695,15 @@ export function changeSoftware(serverId: number, wanted: NewSoftware): Promise<S
 }
 
 /** Without a server, everything a new one could use. */
+export type ContentProvider = 'modrinth' | 'curseforge';
+
 export function searchContent(
   serverId: number | null,
   kind: ContentKind,
   filters: ContentFilters,
+  provider: ContentProvider = 'modrinth',
 ): Promise<SearchPage> {
-  return invoke<SearchPage>('search_content', { serverId, kind, filters });
+  return invoke<SearchPage>('search_content', { serverId, kind, filters, provider });
 }
 
 export function listContentVersions(
@@ -1074,9 +1093,10 @@ export function itemList(serverId: number): Promise<{ id: string; name: string }
 
 /** Turns any invoke rejection into a readable message in the current language. */
 export function errorMessage(error: unknown): string {
-  if (typeof error === 'string' && error.trim()) return tBackend(error);
-  if (error instanceof Error && error.message) return tBackend(error.message);
-  return String(error);
+  let text = String(error);
+  if (typeof error === 'string' && error.trim()) text = tBackend(error);
+  else if (error instanceof Error && error.message) text = tBackend(error.message);
+  return maskSensitive(text);
 }
 
 export interface PublicRegion {

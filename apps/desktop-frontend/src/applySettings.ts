@@ -1,5 +1,6 @@
 import type { Settings } from './api';
 import { applyAppearance, calm } from './composables/appearance';
+import { applyStreamer } from './composables/privacy';
 import { setLocale } from './i18n';
 
 /** `es-MX` is `es`, and the Chinese of Taiwan and Hong Kong is not that of China. */
@@ -16,6 +17,7 @@ export function rememberedLocale(): string {
 /** Applies saved language and appearance to the current UI. */
 export function applySettings(settings: Settings): Promise<void> {
   applyAppearance(settings);
+  applyStreamer(settings.streamerMode);
   localStorage.setItem('fogat-language', settings.language);
   localStorage.setItem('fogat-calm', String(calm.value));
   return setLocale(settings.language);

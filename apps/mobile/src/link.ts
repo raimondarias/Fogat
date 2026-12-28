@@ -387,7 +387,11 @@ class Line_ {
   }
 }
 
-const url = () => `${location.protocol === 'http:' ? 'ws' : 'wss'}://${location.host}/relay/phone`;
+const url = () => {
+  const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  const scheme = location.protocol === 'https:' || !local ? 'wss' : 'ws';
+  return `${scheme}://${location.host}/relay/phone`;
+};
 
 let saved: store.Link | undefined;
 let line: Line_ | null = null;

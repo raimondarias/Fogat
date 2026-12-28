@@ -7,7 +7,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import { drawScene, SCENE_HEIGHT, SCENE_WIDTH } from '../apps/desktop-frontend/src/pixelScenes.ts';
 import { SCENES } from '../apps/join/invite.js';
 
-const NAMES = ['welcome', 'Vanilla', 'Paper', 'Purpur', 'Fabric', 'Quilt', 'Forge', 'NeoForge', 'Soulshale', 'Bedrock', 'modpack'];
+const NAMES = ['welcome', 'Vanilla', 'Paper', 'Purpur', 'Leaf', 'Arclight', 'Spigot', 'Folia', 'Sponge', 'Fabric', 'Quilt', 'Forge', 'NeoForge', 'Soulshale', 'Bedrock', 'modpack'];
 const folder = new URL('../apps/join/scenes/', import.meta.url);
 mkdirSync(folder, { recursive: true });
 

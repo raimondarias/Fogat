@@ -11,6 +11,7 @@ import Select from '../../components/Select.vue';
 import Switch from '../../components/Switch.vue';
 import { guardUnsaved } from '../../composables/feedback';
 import { loadMemory, memory } from '../../composables/memory';
+import { streamerMode } from '../../composables/privacy';
 import { copyText, refreshServers, run, useServer } from '../../composables/servers';
 import { isBedrock, isNative } from '../../composables/serverTabs';
 import { openSettings, settingsSection } from '../../composables/settingsWindow';
@@ -317,7 +318,8 @@ onMounted(() => {
         @keydown.esc.stop.prevent="cancelEditing"
       />
       <code v-else class="command mt-4" :class="error ? 'opacity-50' : ''">
-        <template v-for="(piece, index) in pieces" :key="index"><span :class="`is-${piece.kind}`">{{ piece.text }}</span>{{ ' ' }}</template>
+        <span v-if="streamerMode">{{ t('privacy.hidden') }}</span>
+        <template v-else v-for="(piece, index) in pieces" :key="index"><span :class="`is-${piece.kind}`">{{ piece.text }}</span>{{ ' ' }}</template>
       </code>
       <p v-if="draftError || error" id="start-command-help" class="field-error" role="alert">{{ draftError || error }}</p>
       <p v-else-if="editing" id="start-command-help" class="field-hint">{{ t('startup.commandHint') }}</p>

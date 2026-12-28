@@ -1,7 +1,7 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 
 import * as api from '../api';
-import type { ContentFilters, ContentKind, ProjectSummary } from '../api';
+import type { ContentFilters, ContentKind, ContentProvider, ProjectSummary } from '../api';
 
 export const PAGE_SIZES = [10, 20, 50, 100];
 /** Kept while Fogat is open: nobody wants to choose it again on each tab. */
@@ -59,6 +59,7 @@ export function useBrowse(options: {
     side: null as ContentFilters['side'],
     sort: 'relevance' as ContentFilters['sort'],
   });
+  const provider = ref<ContentProvider>('modrinth');
   const page = ref(1);
   const results = ref<ProjectSummary[]>([]);
   const total = ref(0);
@@ -74,12 +75,19 @@ export function useBrowse(options: {
     searching.value = true;
     error.value = '';
     try {
-      const found = await api.searchContent(options.serverId(), options.kind, {
-        ...filters,
-        hide: options.hide(),
-        limit: pageSize.value,
-        offset: (page.value - 1) * pageSize.value,
-      });
+      const found = await api.searchContent(
+        options.serverId(),
+        options.kind,
+        {
+          ...filters,
+          categories: provider.value === 'curseforge' ? [] : filters.categories,
+          side: provider.value === 'curseforge' ? null : filters.side,
+          hide: provider.value === 'curseforge' ? [] : options.hide(),
+          limit: pageSize.value,
+          offset: (page.value - 1) * pageSize.value,
+        },
+        provider.value,
+      );
       if (id !== last) return;
       results.value = found.hits;
       total.value = found.total;
@@ -103,14 +111,20 @@ export function useBrowse(options: {
     },
   );
   watch(
-    () => [filters.categories, filters.loaders, filters.gameVersion, filters.side, filters.sort, pageSize.value, options.hide().join()],
+    () => [provider.value, filters.categories, filters.loaders, filters.gameVersion, filters.side, filters.sort, pageSize.value, options.hide().join()],
     restart,
   );
+  watch(provider, (source) => {
+    if (source !== 'curseforge') return;
+    filters.categories = [];
+    filters.side = null;
+    if (filters.sort === 'follows') filters.sort = 'downloads';
+  });
   watch(page, search);
   void search();
   onBeforeUnmount(() => {
     clearTimeout(timer);
     last++;
   });
-  return { filters, page, pages, pageSize, results, total, searching, error, search };
+  return { filters, provider, page, pages, pageSize, results, total, searching, error, search };
 }

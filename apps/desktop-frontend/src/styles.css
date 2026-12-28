@@ -160,6 +160,11 @@
   }
 }
 
+/* Simple interface: the configuration of a server keeps only its General tab. */
+:root[data-simple] section[aria-labelledby^='section-'] > [role='tablist'] > .tab:nth-of-type(n + 2) {
+  display: none;
+}
+
 @keyframes appear {
   from {
     opacity: 0;

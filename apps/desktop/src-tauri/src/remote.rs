@@ -641,7 +641,7 @@ async fn act(app: &AppHandle, who: Device, request: Request) -> Result<Value, St
                 ..Filters::default()
             };
             Ok(json!(
-                search_content(app.clone(), Some(server), kind_of(kind), filters).await?
+                search_content(app.clone(), Some(server), kind_of(kind), filters, None).await?
             ))
         }
         Request::Versions {

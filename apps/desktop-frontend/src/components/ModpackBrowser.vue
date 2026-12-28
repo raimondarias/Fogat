@@ -35,7 +35,7 @@ async function pickFile() {
   const path = await open({
     multiple: false,
     title: t('content.modpackPick'),
-    filters: [{ name: 'Modrinth (.mrpack)', extensions: ['mrpack'] }],
+    filters: [{ name: 'Modpack (.mrpack, .zip)', extensions: ['mrpack', 'zip'] }],
   });
   if (typeof path !== 'string') return;
   working.value = 'file';

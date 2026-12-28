@@ -11,6 +11,7 @@ import { computed, ref } from 'vue';
 
 import { coloursOf, highlight, looksOf } from '../ansi';
 import { piecesOf, type Entry } from '../consoleLog';
+import { maskSensitive } from '../composables/privacy';
 import { t, tn } from '../i18n';
 
 const props = defineProps<{ entry: Entry; query: string; marked: boolean }>();
@@ -58,7 +59,7 @@ const pieces = computed(() => highlight(piecesOf(props.entry), props.query));
         :key="index"
         :class="[looksOf(part), 'source' in part && ['source', tone]]"
         :style="coloursOf(part)"
-      >{{ part.text }}</component>
+      >{{ maskSensitive(part.text) }}</component>
       <template v-if="entry.details.length">
         <button type="button" class="details-button" :aria-expanded="showDetails" @click="opened = !showDetails">
           <ChevronRightIcon class="size-icon-sm transition-transform" :class="showDetails ? 'rotate-90' : ''" aria-hidden="true" />
@@ -67,7 +68,7 @@ const pieces = computed(() => highlight(piecesOf(props.entry), props.query));
         <div v-if="showDetails" class="details">
           <p v-for="(line, index) in entry.details" :key="index" class="m-0">
             <template v-for="(part, at) in highlight([{ text: line }], query)" :key="at">
-              <mark v-if="part.hit">{{ part.text }}</mark><template v-else>{{ part.text }}</template>
+              <mark v-if="part.hit">{{ maskSensitive(part.text) }}</mark><template v-else>{{ maskSensitive(part.text) }}</template>
             </template>
           </p>
         </div>

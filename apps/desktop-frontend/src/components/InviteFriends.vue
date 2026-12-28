@@ -60,6 +60,7 @@ async function share(shared: boolean) {
       <p v-if="invitation.others.length" class="m-0 mt-2 break-words text-sm text-secondary">
         {{ t('invite.others', { names: invitation.others.join(', ') }) }}
       </p>
+
       <div v-if="invitation.live" class="mt-4 flex flex-wrap gap-2">
         <Button :title="t('design.text')" @click="designing = true"><PaletteIcon aria-hidden="true" /> {{ t('design.open') }}</Button>
         <Button v-if="invitation.link" :disabled="working" @click="share(false)">{{ t('invite.stop') }}</Button>

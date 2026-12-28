@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { ask, bedrockLink, canPack, contrast, fileName, inks, lookUp, makePack, nameOf, onColor, orbiontLink, packIndex, readLink, tidy, tidyDesign } from '../invite.js';
+import { ask, bedrockLink, canPack, contrast, fileName, inks, lookUp, makePack, nameOf, onColor, orbiontLink, packIndex, readLink, SCENES, tidy, tidyDesign } from '../invite.js';
 
 const invitation = {
   name: 'Los panas ñ 🎮',
@@ -26,6 +26,18 @@ test('a link carries a name or the whole invitation', () => {
   assert.deepEqual(readLink(encoded({ ...invitation, map: true, design: { title: 'x' }, players: { online: 1 } })), { invitation: plain });
   for (const bad of ['', '#', '#a', '#UPPER', '#evil.com/x', '#-abc', '#=', '#=%%%', '#=e30', encoded({ ...invitation, kind: 'Bank' })]) {
     assert.equal(readLink(bad), null, bad);
+  }
+});
+
+test('new server engines and their scenes are accepted', () => {
+  for (const kind of ['Leaf', 'Arclight', 'Spigot', 'Folia', 'Sponge']) {
+    assert.equal(tidy({ ...invitation, kind }).kind, kind);
+    assert.deepEqual(readLink(encoded({ ...invitation, kind })).invitation.kind, kind);
+  }
+  for (const scene of ['leaf', 'arclight', 'spigot', 'folia', 'sponge']) {
+    assert.ok(SCENES.includes(scene), scene);
+    assert.equal(tidyDesign({ backdrop: scene, banner: scene }).backdrop, scene);
+    assert.equal(tidyDesign({ backdrop: scene, banner: scene }).banner, scene);
   }
 });
 

@@ -3,12 +3,14 @@
 //! verified in a staging folder first and only moved into the server when
 //! nothing failed, so a broken download never leaves a half-made change.
 
+use crate::curseforge::Catalog;
 use crate::downloads::{download_file, safe_path, unzip_to};
 use crate::mcjars::ProgressCallback;
 use crate::modrinth::{self, VersionInfo};
 use crate::{CoreError, InstalledModRecord};
 use serde_json::Value;
 use std::collections::{HashSet, VecDeque};
+use std::io::Read as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Mutex;
@@ -164,6 +166,104 @@ pub fn install_version(
     };
     let outcome =
         install_with_dependencies(&target, version, game_version, title, installed, progress)?;
+    if soulshale {
+        crate::soulshale_plugins::turn_on(server_dir)?;
+    }
+    Ok(outcome)
+}
+
+fn cf_fits(version: &VersionInfo, game_version: &str, loaders: &[&str]) -> bool {
+    let mc = version.game_versions.is_empty()
+        || version.game_versions.iter().any(|one| one == game_version);
+    let loader = version.loaders.is_empty()
+        || version.loaders.iter().any(|one| {
+            loaders
+                .iter()
+                .any(|wanted| wanted.eq_ignore_ascii_case(one))
+        });
+    mc && loader
+}
+
+/// Installs a CurseForge mod or plugin plus its required dependencies, all
+/// downloaded through Fogat's catalog.
+#[allow(clippy::too_many_arguments)]
+pub fn install_curseforge(
+    catalog: &Catalog,
+    server_dir: &Path,
+    kind: &str,
+    version: &VersionInfo,
+    game_version: &str,
+    title: Option<String>,
+    installed: &[InstalledModRecord],
+    progress: ProgressCallback<'_>,
+) -> Result<InstallOutcome, CoreError> {
+    let (folder, loaders) = modrinth::loaders_for_kind(kind)?;
+    let soulshale = kind == crate::soulshale::KIND;
+    if soulshale {
+        crate::soulshale_plugins::are_on(server_dir)?;
+    }
+    let target = Target {
+        server_dir,
+        dest_dir: server_dir.join(folder),
+        loaders: &loaders,
+        extension: ".jar",
+    };
+    let dest_dir = &target.dest_dir;
+    let staging = Staging::new(server_dir)?;
+    let mut files: Vec<InstalledModRecord> = Vec::new();
+    let mut seen: HashSet<String> = HashSet::new();
+    let mut queue: std::collections::VecDeque<(VersionInfo, Option<String>)> =
+        std::collections::VecDeque::new();
+    seen.insert(version.project_id.clone());
+    queue.push_back((version.clone(), title));
+    while let Some((current, title)) = queue.pop_front() {
+        let file = current.file_ending_in(target.extension)?;
+        let name = plain_name(&file.filename)?;
+        progress(format!("Downloading {name}…"));
+        catalog.download(
+            &file.url,
+            &staging.path.join(name),
+            file.size,
+            file.hashes.sha1.as_deref(),
+            &mut *progress,
+        )?;
+        files.push(InstalledModRecord {
+            file_name: name.to_string(),
+            project_id: Some(current.project_id.clone()),
+            version_id: Some(current.id.clone()),
+            title: title.or_else(|| catalog.project_title(&current.project_id)),
+        });
+        for dep in &current.dependencies {
+            if dep.dependency_type != "required" {
+                continue;
+            }
+            let Some(project_id) = dep.project_id.clone() else {
+                continue;
+            };
+            if !seen.insert(project_id.clone())
+                || dependency_is_covered(&project_id, None, dest_dir, installed)
+            {
+                continue;
+            }
+            let list = catalog.versions(&project_id, Some(game_version), target.loaders, None)?;
+            let fits = |one: &VersionInfo| {
+                one.file_ending_in(target.extension).is_ok()
+                    && cf_fits(one, game_version, target.loaders)
+            };
+            let chosen = list
+                .iter()
+                .position(|one| fits(one) && one.version_type == "release")
+                .or_else(|| list.iter().position(fits))
+                .and_then(|index| list.into_iter().nth(index))
+                .ok_or_else(|| {
+                    CoreError::message(format!(
+                        "A required dependency ({project_id}) has no version for Minecraft {game_version}."
+                    ))
+                })?;
+            queue.push_back((chosen, None));
+        }
+    }
+    let outcome = commit(&staging.path, dest_dir, files, installed)?;
     if soulshale {
         crate::soulshale_plugins::turn_on(server_dir)?;
     }
@@ -572,6 +672,331 @@ fn download_all(files: &[PackFile<'_>], progress: ProgressCallback<'_>) -> Resul
     })
 }
 
+fn limited_text(path: &Path, cap: u64) -> Result<String, CoreError> {
+    std::fs::read_to_string(path)
+        .map_err(|err| CoreError::message(format!("Could not read {}: {err}", path.display())))
+        .and_then(|text| {
+            if text.len() as u64 > cap {
+                Err(CoreError::message(
+                    "The modpack file is too large.".to_string(),
+                ))
+            } else {
+                Ok(text)
+            }
+        })
+}
+
+fn zip_entry_text(path: &Path, wanted: &str, cap: u64) -> Result<Option<String>, CoreError> {
+    let file = std::fs::File::open(path)
+        .map_err(|err| CoreError::message(format!("Could not read the modpack: {err}")))?;
+    let mut zip = zip::ZipArchive::new(file)
+        .map_err(|err| CoreError::message(format!("The modpack is not a valid archive: {err}")))?;
+    let Ok(entry) = zip.by_name(wanted) else {
+        return Ok(None);
+    };
+    let mut text = String::new();
+    std::io::Read::take(entry, cap)
+        .read_to_string(&mut text)
+        .map_err(|err| CoreError::message(format!("Could not read {wanted}: {err}")))?;
+    Ok(Some(text))
+}
+
+fn cf_loader_kind(manifest: &Value) -> Option<&'static str> {
+    let loaders = manifest
+        .get("minecraft")
+        .and_then(|mc| mc.get("modLoaders"))
+        .and_then(|v| v.as_array())?;
+    let chosen = loaders
+        .iter()
+        .find(|one| one.get("primary").and_then(|v| v.as_bool()) == Some(true))
+        .or_else(|| loaders.first())?;
+    let id = chosen.get("id")?.as_str()?.to_ascii_lowercase();
+    let prefix = id.split(['-', '_']).next().unwrap_or_default();
+    match prefix {
+        "forge" => Some("Forge"),
+        "fabric" | "fabricloader" => Some("Fabric"),
+        "quilt" => Some("Quilt"),
+        "neoforge" => Some("NeoForge"),
+        _ => None,
+    }
+}
+
+fn cf_loader_id(manifest: &Value) -> Option<String> {
+    let loaders = manifest
+        .get("minecraft")
+        .and_then(|mc| mc.get("modLoaders"))
+        .and_then(|v| v.as_array())?;
+    let chosen = loaders
+        .iter()
+        .find(|one| one.get("primary").and_then(|v| v.as_bool()) == Some(true))
+        .or_else(|| loaders.first())?;
+    chosen.get("id").and_then(|v| v.as_str()).map(String::from)
+}
+
+/// Reads a CurseForge modpack's `manifest.json`.
+fn inspect_cfpack(path: &Path) -> Result<PackInfo, CoreError> {
+    let text = zip_entry_text(path, "manifest.json", 32 * 1024 * 1024)?.ok_or_else(|| {
+        CoreError::message("This modpack has no readable manifest.json.".to_string())
+    })?;
+    let manifest: Value = serde_json::from_str(&text)
+        .map_err(|err| CoreError::message(format!("The modpack manifest is not valid: {err}")))?;
+    if manifest.get("manifestType").and_then(|v| v.as_str()) != Some("minecraftModpack") {
+        return Err(CoreError::message(
+            "This file is not a CurseForge modpack.".to_string(),
+        ));
+    }
+    let version = manifest
+        .get("minecraft")
+        .and_then(|mc| mc.get("version"))
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| {
+            CoreError::message("This modpack does not say which Minecraft version it needs.".into())
+        })?;
+    let kind = cf_loader_kind(&manifest).unwrap_or("Vanilla");
+    Ok(PackInfo {
+        name: manifest
+            .get("name")
+            .and_then(|v| v.as_str())
+            .unwrap_or_default()
+            .trim()
+            .chars()
+            .take(60)
+            .collect(),
+        kind: kind.to_string(),
+        version: version.to_string(),
+    })
+}
+
+/// Reads either a Modrinth `.mrpack` or a CurseForge `.zip` modpack.
+pub fn inspect_pack(path: &Path) -> Result<PackInfo, CoreError> {
+    if zip_entry_text(path, "modrinth.index.json", 32 * 1024 * 1024)?.is_some() {
+        return inspect_mrpack(path);
+    }
+    if zip_entry_text(path, "manifest.json", 32 * 1024 * 1024)?.is_some() {
+        return inspect_cfpack(path);
+    }
+    Err(CoreError::message(
+        "This file is not a modpack Fogat understands.".to_string(),
+    ))
+}
+
+fn check_cf_compatible(manifest: &Value, kind: &str, game_version: &str) -> Result<(), CoreError> {
+    let wanted = manifest
+        .get("minecraft")
+        .and_then(|mc| mc.get("version"))
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| {
+            CoreError::message("This modpack does not say which Minecraft version it needs.".into())
+        })?;
+    if wanted != game_version {
+        return Err(CoreError::message(format!(
+            "This modpack needs Minecraft {wanted}, but the server uses {game_version}."
+        )));
+    }
+    if cf_loader_id(manifest).is_some() {
+        let detected = cf_loader_kind(manifest).ok_or_else(|| {
+            CoreError::message("This modpack needs a loader that Fogat does not know.".to_string())
+        })?;
+        let accepted: &[&str] = match detected {
+            "Fabric" => &["Fabric", "Quilt"],
+            "Quilt" => &["Quilt"],
+            "Forge" => &["Forge"],
+            "NeoForge" => &["NeoForge"],
+            _ => &[],
+        };
+        if !accepted.contains(&kind) {
+            return Err(CoreError::message(format!(
+                "This modpack needs {detected}, but the server uses {kind}."
+            )));
+        }
+    }
+    Ok(())
+}
+
+fn apply_override_folders(
+    server_dir: &Path,
+    sources: &[PathBuf],
+    progress: ProgressCallback<'_>,
+) -> Result<(), CoreError> {
+    let mut moves: Vec<(PathBuf, PathBuf)> = Vec::new();
+    for source in sources {
+        if !source.is_dir() {
+            continue;
+        }
+        let mut files = Vec::new();
+        walk_files(source, &mut files)?;
+        for file in files {
+            let Ok(rel) = file.strip_prefix(source) else {
+                continue;
+            };
+            // Accepting the EULA is up to the person, never to a modpack.
+            if rel == Path::new("eula.txt") {
+                continue;
+            }
+            let dest = safe_path(server_dir, &rel.to_string_lossy())?;
+            moves.push((file, dest));
+        }
+    }
+    progress("Applying the modpack…".to_string());
+    for (source, dest) in moves {
+        move_into(&source, &dest)?;
+    }
+    Ok(())
+}
+
+/// Imports a CurseForge modpack zip: checks compatibility, downloads each file
+/// (and required dependencies) through Fogat's catalog and applies overrides.
+pub fn import_cfpack(
+    catalog: &Catalog,
+    server_dir: &Path,
+    kind: &str,
+    game_version: &str,
+    zip_path: &Path,
+    installed: &[InstalledModRecord],
+    progress: ProgressCallback<'_>,
+) -> Result<MrpackOutcome, CoreError> {
+    if !zip_path.is_file() {
+        return Err(CoreError::message(format!(
+            "The modpack file does not exist: {}",
+            zip_path.display()
+        )));
+    }
+    let staging = Staging::new(server_dir)?;
+    let unpacked = staging.path.join("pack");
+    let ready = staging.path.join("ready");
+    progress("Unpacking the modpack…".to_string());
+    unzip_to(zip_path, &unpacked)?;
+    let manifest_text = limited_text(&unpacked.join("manifest.json"), 32 * 1024 * 1024)?;
+    let manifest: Value = serde_json::from_str(&manifest_text)
+        .map_err(|err| CoreError::message(format!("The modpack manifest is not valid: {err}")))?;
+    if manifest.get("manifestType").and_then(|v| v.as_str()) != Some("minecraftModpack") {
+        return Err(CoreError::message(
+            "This file is not a CurseForge modpack.".to_string(),
+        ));
+    }
+    check_cf_compatible(&manifest, kind, game_version)?;
+    let (folder, loaders) = modrinth::loaders_for_kind(kind)?;
+    let dest_dir = server_dir.join(folder);
+    let mut outcome = MrpackOutcome {
+        downloaded: 0,
+        skipped: 0,
+        files: Vec::new(),
+    };
+    let mut seen: HashSet<String> = HashSet::new();
+    let mut queue: std::collections::VecDeque<VersionInfo> = std::collections::VecDeque::new();
+    let entries = manifest
+        .get("files")
+        .and_then(|v| v.as_array())
+        .cloned()
+        .unwrap_or_default();
+    for entry in entries {
+        let project = entry
+            .get("projectID")
+            .and_then(|v| v.as_u64())
+            .and_then(|v| u32::try_from(v).ok());
+        let file = entry
+            .get("fileID")
+            .and_then(|v| v.as_u64())
+            .and_then(|v| u32::try_from(v).ok());
+        let (Some(project), Some(file)) = (project, file) else {
+            continue;
+        };
+        let project_id = crate::curseforge::project_id(project);
+        if !seen.insert(project_id.clone()) {
+            continue;
+        }
+        let version_id = crate::curseforge::version_id(project, file);
+        let version = catalog.file(&project_id, &version_id)?;
+        queue.push_back(version);
+    }
+    while let Some(current) = queue.pop_front() {
+        let file = current.file_ending_in(".jar")?;
+        let name = plain_name(&file.filename)?;
+        progress(format!("Downloading {name}…"));
+        catalog.download(
+            &file.url,
+            &ready.join(folder).join(name),
+            file.size,
+            file.hashes.sha1.as_deref(),
+            &mut *progress,
+        )?;
+        outcome.downloaded += 1;
+        outcome.files.push(InstalledModRecord {
+            file_name: name.to_string(),
+            project_id: Some(current.project_id.clone()),
+            version_id: Some(current.id.clone()),
+            title: catalog.project_title(&current.project_id),
+        });
+        for dep in &current.dependencies {
+            if dep.dependency_type != "required" {
+                continue;
+            }
+            let Some(dep_project) = dep.project_id.clone() else {
+                continue;
+            };
+            if !seen.insert(dep_project.clone())
+                || dependency_is_covered(&dep_project, None, &dest_dir, installed)
+            {
+                continue;
+            }
+            let versions = catalog.versions(&dep_project, Some(game_version), &loaders, None)?;
+            let Some(dep_version) = versions
+                .iter()
+                .find(|one| cf_fits(one, game_version, &loaders) && one.version_type == "release")
+                .or_else(|| {
+                    versions
+                        .iter()
+                        .find(|one| cf_fits(one, game_version, &loaders))
+                })
+                .filter(|one| one.file_ending_in(".jar").is_ok())
+                .cloned()
+            else {
+                continue;
+            };
+            queue.push_back(dep_version);
+        }
+    }
+    let overrides_name = manifest
+        .get("overrides")
+        .and_then(|v| v.as_str())
+        .filter(|name| !name.is_empty())
+        .unwrap_or("overrides");
+    let overrides = safe_path(&unpacked, overrides_name)?;
+    let server_overrides = unpacked.join("server-overrides");
+    apply_override_folders(server_dir, &[ready, overrides, server_overrides], progress)?;
+    Ok(outcome)
+}
+
+/// Imports a modpack zip: `modrinth.index.json` for `.mrpack` or CurseForge's
+/// `manifest.json`. If any file fails, the server is left as it was.
+pub fn import_modpack(
+    catalog: &Catalog,
+    server_dir: &Path,
+    kind: &str,
+    game_version: &str,
+    path: &Path,
+    installed: &[InstalledModRecord],
+    progress: ProgressCallback<'_>,
+) -> Result<MrpackOutcome, CoreError> {
+    if zip_entry_text(path, "modrinth.index.json", 32 * 1024 * 1024)?.is_some() {
+        import_mrpack(server_dir, kind, game_version, path, progress)
+    } else if zip_entry_text(path, "manifest.json", 32 * 1024 * 1024)?.is_some() {
+        import_cfpack(
+            catalog,
+            server_dir,
+            kind,
+            game_version,
+            path,
+            installed,
+            progress,
+        )
+    } else {
+        Err(CoreError::message(
+            "This file is not a modpack Fogat understands.".to_string(),
+        ))
+    }
+}
+
 /// Imports a `.mrpack`: checks that it fits the server, downloads every
 /// server file from its index (verifying hashes) and applies its overrides.
 /// If any file fails, the server is left as it was.
@@ -653,33 +1078,15 @@ pub fn import_mrpack(
     }
 
     // server-overrides go last: they win over overrides.
-    let mut moves: Vec<(PathBuf, PathBuf)> = Vec::new();
-    for source in [
-        ready,
-        unpacked.join("overrides"),
-        unpacked.join("server-overrides"),
-    ] {
-        if !source.is_dir() {
-            continue;
-        }
-        let mut files = Vec::new();
-        walk_files(&source, &mut files)?;
-        for file in files {
-            let Ok(rel) = file.strip_prefix(&source) else {
-                continue;
-            };
-            // Accepting the EULA is up to the person, never to a modpack.
-            if rel == Path::new("eula.txt") {
-                continue;
-            }
-            let dest = safe_path(server_dir, &rel.to_string_lossy())?;
-            moves.push((file, dest));
-        }
-    }
-    progress("Applying the modpack…".to_string());
-    for (source, dest) in moves {
-        move_into(&source, &dest)?;
-    }
+    apply_override_folders(
+        server_dir,
+        &[
+            ready,
+            unpacked.join("overrides"),
+            unpacked.join("server-overrides"),
+        ],
+        progress,
+    )?;
     Ok(outcome)
 }
 

@@ -94,19 +94,20 @@ pub fn invitation(dir: &Path, about: &About<'_>, rows: &[InstalledModRecord]) ->
     files.sort();
     for file in files {
         let row = rows.iter().find(|row| row.file_name == file);
+        let lower = file.to_lowercase();
+        let skipped = OF_THE_SERVER.iter().any(|name| lower.starts_with(name))
+            || is_for_servers(&dir.join("mods").join(&file));
+        if skipped {
+            continue;
+        }
         let version = row.and_then(|row| row.version_id.clone());
         if let Some(id) = version.filter(|id| is_mod_id(id)) {
             invitation.mods.push(id);
             continue;
         }
-        let lower = file.to_lowercase();
-        let skipped = OF_THE_SERVER.iter().any(|name| lower.starts_with(name))
-            || is_for_servers(&dir.join("mods").join(&file));
-        if !skipped {
-            let title = row.and_then(|row| row.title.clone());
-            let name = file.strip_suffix(".jar").unwrap_or(&file).to_string();
-            invitation.others.push(title.unwrap_or(name));
-        }
+        let title = row.and_then(|row| row.title.clone());
+        let name = file.strip_suffix(".jar").unwrap_or(&file).to_string();
+        invitation.others.push(title.unwrap_or(name));
     }
     invitation
 }

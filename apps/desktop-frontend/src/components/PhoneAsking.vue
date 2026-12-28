@@ -3,6 +3,7 @@ import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import { remoteDecide, remoteOverview, type AskingPhone, type PhoneRole } from '../api';
+import { privateValue } from '../composables/privacy';
 import { run } from '../composables/servers';
 import { t } from '../i18n';
 import ModalWindow from './ModalWindow.vue';
@@ -34,11 +35,11 @@ onUnmounted(() => unlisten?.());
 </script>
 
 <template>
-  <ModalWindow v-if="now" :key="now.id" :title="t('phones.askTitle', { name: now.name })" @close="decide(null)">
+  <ModalWindow v-if="now" :key="now.id" :title="t('phones.askTitle', { name: privateValue(now.name) })" @close="decide(null)">
     <div class="flex flex-col gap-5 overflow-y-auto p-6">
       <div>
         <p class="m-0 leading-relaxed">{{ t('phones.askText') }}</p>
-        <p class="m-0 mt-3 text-4xl font-bold tabular-nums text-contrast">{{ now.number }}</p>
+        <p class="m-0 mt-3 text-4xl font-bold tabular-nums text-contrast">{{ privateValue(now.number) }}</p>
       </div>
       <PhoneRoles v-model="role" />
       <div class="flex flex-wrap items-center justify-end gap-2">

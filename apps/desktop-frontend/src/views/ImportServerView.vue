@@ -8,6 +8,7 @@ import * as api from '../api';
 import Notice from '../components/Notice.vue';
 import RamSelect from '../components/RamSelect.vue';
 import { loadMemory } from '../composables/memory';
+import { maskSensitive } from '../composables/privacy';
 import Select from '../components/Select.vue';
 import { refreshServers, run } from '../composables/servers';
 import { isNative } from '../composables/serverTabs';
@@ -87,7 +88,7 @@ onMounted(async () => {
     <Button :type="info ? 'base' : 'colored'" size="lg" :disabled="importing" @click="pick">
       <FolderOpenIcon aria-hidden="true" /> {{ info ? t('import.pickOther') : t('import.pick') }}
     </Button>
-    <span v-if="path" class="min-w-0 flex-1 break-all text-sm text-secondary" dir="auto">{{ path }}</span>
+    <span v-if="path" class="min-w-0 flex-1 break-all text-sm text-secondary" dir="auto">{{ maskSensitive(path) }}</span>
   </div>
 
   <form v-if="info" class="mt-6 flex max-w-lg flex-col gap-6" novalidate @submit.prevent="submit">

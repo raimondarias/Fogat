@@ -1,6 +1,7 @@
 use fogat_core::backups::{self, BackupInfo};
 use fogat_core::bds;
 use fogat_core::content;
+use fogat_core::curseforge::{self, Catalog};
 use fogat_core::downloads;
 use fogat_core::files;
 use fogat_core::gamerules::{self, GameRules};
@@ -24,8 +25,9 @@ use fogat_core::trash as bin;
 use fogat_core::usage::UsageMonitor;
 use fogat_core::worlds;
 use fogat_core::{Database, InstalledModRecord, NewServer, ServerRecord, Settings};
+use fogat_protocol::keys;
 use fogat_tunnel::xero::XeroTunnel;
-use fogat_tunnel::{Claim, ClaimStatus, TunnelInfo, TunnelManager};
+use fogat_tunnel::{Claim, ClaimStatus, KeyStore, SystemKeyStore, TunnelInfo, TunnelManager};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -250,6 +252,20 @@ fn create_server(state: State<'_, AppState>, input: NewServer) -> Result<ServerR
 #[tauri::command]
 fn get_settings(state: State<'_, AppState>) -> Result<Settings, String> {
     with_db(&state, |db| db.get_settings())
+}
+
+/// Remembers that the welcome tour was finished or skipped without having to
+/// rewrite the whole settings object from the interface.
+#[tauri::command]
+fn set_welcome_tour(state: State<'_, AppState>, value: String) -> Result<Settings, String> {
+    if !fogat_core::WELCOME_TOURS.contains(&value.as_str()) {
+        return Err("That welcome tour state is not valid.".to_string());
+    }
+    with_db(&state, |db| {
+        let mut settings = db.get_settings()?;
+        settings.welcome_tour = value;
+        db.save_settings(&settings)
+    })
 }
 
 #[tauri::command]
@@ -1763,6 +1779,24 @@ fn lock_backup(
     backups::lock_backup(&server_dir(&state, server_id)?, &file_name, locked).map_err(report)
 }
 
+/// The PC's key for signed requests to Fogat's catalog. It is the same key of
+/// its public addresses, created the first time and kept in secure storage.
+fn catalog() -> Result<Catalog, String> {
+    let store = SystemKeyStore("xero-device");
+    let text = match store.load().map_err(report)? {
+        Some(text) => text,
+        None => {
+            let text = keys::Key::generate()
+                .ok_or_else(|| report("The system's secure storage is not available."))?;
+            store.save(&text).map_err(report)?;
+            text
+        }
+    };
+    let key = keys::Key::from_text(&text)
+        .ok_or_else(|| report("The saved key of this PC is not valid."))?;
+    Catalog::new(key).map_err(report)
+}
+
 /// Without a server, everything a new one could use.
 #[tauri::command]
 async fn search_content(
@@ -1770,6 +1804,7 @@ async fn search_content(
     server_id: Option<i64>,
     kind: ContentKind,
     mut filters: Filters,
+    provider: Option<String>,
 ) -> Result<SearchPage, String> {
     blocking(app, move |state| {
         let fitting = loaders_for(state, server_id, kind)?;
@@ -1777,6 +1812,17 @@ async fn search_content(
         filters.loaders.retain(|l| fitting.contains(&l.as_str()));
         if filters.loaders.is_empty() && kind != ContentKind::Datapack && server_id.is_some() {
             filters.loaders = fitting.iter().map(|l| l.to_string()).collect();
+        }
+        if provider.as_deref() == Some("curseforge") {
+            let plugin = match server_id {
+                Some(id) => {
+                    let (folder, _) =
+                        modrinth::loaders_for_kind(&record_of(state, id)?.kind).map_err(report)?;
+                    folder == "plugins"
+                }
+                None => false,
+            };
+            return catalog()?.search(kind, plugin, &filters).map_err(report);
         }
         modrinth::search(kind, &filters).map_err(report)
     })
@@ -1821,6 +1867,51 @@ async fn list_content_versions(
 ) -> Result<Vec<VersionSummary>, String> {
     blocking(app, move |state| {
         let loaders = loaders_for(state, server_id, kind)?;
+        if curseforge::is_curseforge(&project_id) {
+            if kind == ContentKind::Datapack {
+                return Err(report("CurseForge does not have data packs."));
+            }
+            let extension = match kind {
+                ContentKind::Mod => ".jar",
+                ContentKind::Modpack => ".zip",
+                ContentKind::Datapack => ".zip",
+            };
+            let game_version = match server_id {
+                Some(id) => Some(record_of(state, id)?.version),
+                None => None,
+            };
+            let filter_loaders: Vec<&str> = if kind == ContentKind::Modpack {
+                Vec::new()
+            } else {
+                loaders.clone()
+            };
+            let versions = catalog()?
+                .versions(&project_id, game_version.as_deref(), &filter_loaders, None)
+                .map_err(report)?;
+            return Ok(versions
+                .into_iter()
+                .filter(|version| {
+                    version.loaders.is_empty()
+                        || version
+                            .loaders
+                            .iter()
+                            .any(|l| filter_loaders.contains(&l.as_str()))
+                })
+                .filter_map(|version| {
+                    let size = version.file_ending_in(extension).ok()?.size;
+                    Some(VersionSummary {
+                        id: version.id,
+                        version_number: version.version_number,
+                        version_type: version.version_type,
+                        game_versions: version.game_versions,
+                        loaders: version.loaders,
+                        date_published: version.date_published,
+                        downloads: version.downloads,
+                        size,
+                    })
+                })
+                .collect());
+        }
         let extension = match kind {
             ContentKind::Mod => ".jar",
             ContentKind::Modpack => ".mrpack",
@@ -1888,6 +1979,96 @@ fn require_room_for_new(
     metrics::require_storage(state, server_id, size)
 }
 
+fn cf_version_fits(version: &modrinth::VersionInfo, game_version: &str, loaders: &[&str]) -> bool {
+    let mc = version.game_versions.is_empty()
+        || version.game_versions.iter().any(|one| one == game_version);
+    let loader = version.loaders.is_empty()
+        || version.loaders.iter().any(|one| {
+            loaders
+                .iter()
+                .any(|wanted| wanted.eq_ignore_ascii_case(one))
+        });
+    mc && loader
+}
+
+/// Installs a CurseForge mod, plugin or modpack file through Fogat's catalog.
+async fn install_curseforge_content(
+    app: &AppHandle,
+    state: &AppState,
+    server_id: i64,
+    project_id: &str,
+    version_id: Option<String>,
+) -> Result<Vec<String>, String> {
+    let record = record_of(state, server_id)?;
+    let settings = with_db(state, |db| db.get_settings())?;
+    let dir = dir_of(&record, &settings);
+    let mut installed = with_db(state, |db| db.list_installed_mods(server_id))?;
+    installed.retain(|row| !row.file_name.starts_with(DATAPACK_ROW));
+    let (kind, game_version) = (record.kind.clone(), record.version.clone());
+    let (_, loaders) = modrinth::loaders_for_kind(&kind).map_err(report)?;
+    let wanted_project = project_id.to_string();
+    let wanted_version = version_id.clone();
+    let loaders_for_version = loaders.clone();
+    let game_for_version = game_version.clone();
+    let version = tauri::async_runtime::spawn_blocking(move || {
+        let catalog = catalog()?;
+        match wanted_version {
+            Some(id) => catalog.file(&wanted_project, &id).map_err(report),
+            None => {
+                let list = catalog
+                    .versions(
+                        &wanted_project,
+                        Some(&game_for_version),
+                        &loaders_for_version,
+                        None,
+                    )
+                    .map_err(report)?;
+                let fits = |one: &modrinth::VersionInfo| {
+                    cf_version_fits(one, &game_for_version, &loaders_for_version)
+                        && one.file_ending_in(".jar").is_ok()
+                };
+                list.iter()
+                    .position(|one| fits(one) && one.version_type == "release")
+                    .or_else(|| list.iter().position(fits))
+                    .and_then(|index| list.into_iter().nth(index))
+                    .ok_or_else(|| report("No compatible version was found on CurseForge."))
+            }
+        }
+    })
+    .await
+    .map_err(report)??;
+    let (wanted, rows, handle) = (version.clone(), installed.clone(), app.clone());
+    blocking(handle, move |state| {
+        require_room_for_new(state, server_id, &wanted, ".jar", &rows)
+    })
+    .await?;
+    let mut progress = progress_for(app.clone(), server_id);
+    let record_kind = record.kind.clone();
+    let dir_for_install = dir.clone();
+    let installed_for_install = installed.clone();
+    let outcome = tauri::async_runtime::spawn_blocking(move || {
+        let catalog = catalog()?;
+        content::install_curseforge(
+            &catalog,
+            &dir_for_install,
+            &record_kind,
+            &version,
+            &game_version,
+            None,
+            &installed_for_install,
+            &mut progress,
+        )
+        .map_err(report)
+    })
+    .await
+    .map_err(report)??;
+    with_db(state, |db| {
+        db.record_install(server_id, &outcome.files, &outcome.replaced)
+    })?;
+    network::added(app, state, server_id).await;
+    Ok(outcome.files.into_iter().map(|f| f.file_name).collect())
+}
+
 /// Installs a version (the newest compatible one by default).
 async fn install_content(
     app: &AppHandle,
@@ -1896,6 +2077,11 @@ async fn install_content(
     project_id: &str,
     version_id: Option<String>,
 ) -> Result<Vec<String>, String> {
+    if curseforge::is_curseforge(project_id)
+        || version_id.as_deref().is_some_and(curseforge::is_curseforge)
+    {
+        return install_curseforge_content(app, state, server_id, project_id, version_id).await;
+    }
     if fogat_core::soulshale_plugins::is_listed(project_id) {
         let project = project_id.to_string();
         return soulshale_plugins::install(app, state, server_id, project, version_id).await;
@@ -2058,10 +2244,25 @@ fn newer_versions(state: &AppState, server_id: i64) -> Result<Vec<ModUpdate>, St
                     let (loaders, version) = (&loaders, &record.version);
                     scope.spawn(move || {
                         let project = row.project_id.as_ref()?;
-                        let latest = modrinth::project_versions(project, version, loaders)
-                            .ok()?
-                            .into_iter()
-                            .next()?;
+                        let latest = if curseforge::is_curseforge(project) {
+                            let catalog = catalog().ok()?;
+                            let list = catalog
+                                .versions(project, Some(version), loaders, None)
+                                .ok()?;
+                            let fits = |one: &modrinth::VersionInfo| {
+                                cf_version_fits(one, version, loaders)
+                                    && one.file_ending_in(".jar").is_ok()
+                            };
+                            list.iter()
+                                .position(|one| fits(one) && one.version_type == "release")
+                                .or_else(|| list.iter().position(fits))
+                                .and_then(|index| list.into_iter().nth(index))?
+                        } else {
+                            modrinth::project_versions(project, version, loaders)
+                                .ok()?
+                                .into_iter()
+                                .next()?
+                        };
                         (row.version_id.as_deref() != Some(latest.id.as_str())).then(|| ModUpdate {
                             file_name: row.file_name.clone(),
                             version_number: latest.version_number,
@@ -2162,12 +2363,22 @@ async fn import_mrpack(
     metrics::require_room(&app, server_id, vec![path.clone()]).await?;
     let mut progress = progress_for(app, server_id);
     let downloaded_by_fogat = path.starts_with(modpacks_dir(&state)).then(|| path.clone());
+    let installed = with_db(&state, |db| db.list_installed_mods(server_id))?;
     let outcome = tauri::async_runtime::spawn_blocking(move || {
-        content::import_mrpack(&dir, &record.kind, &record.version, &path, &mut progress)
+        let catalog = catalog()?;
+        content::import_modpack(
+            &catalog,
+            &dir,
+            &record.kind,
+            &record.version,
+            &path,
+            &installed,
+            &mut progress,
+        )
+        .map_err(report)
     })
     .await
-    .map_err(report)?
-    .map_err(report)?;
+    .map_err(report)??;
     with_db(&state, |db| {
         db.record_install(server_id, &outcome.files, &[])
     })?;
@@ -2328,6 +2539,35 @@ async fn download_modpack(app: AppHandle, version_id: String) -> Result<ModpackD
 }
 
 fn fetch_modpack(state: &AppState, version_id: &str) -> Result<ModpackDownload, String> {
+    if curseforge::is_curseforge(version_id) {
+        let (project, _) = curseforge::parse_version(version_id)
+            .ok_or_else(|| report("That CurseForge file id is not valid."))?;
+        let catalog = catalog()?;
+        let version = catalog
+            .file(&curseforge::project_id(project), version_id)
+            .map_err(report)?;
+        let file = version.file_ending_in(".zip").map_err(report)?;
+        let id: String = version
+            .id
+            .chars()
+            .filter(char::is_ascii_alphanumeric)
+            .collect();
+        let path = modpacks_dir(state).join(format!("cf-{id}.zip"));
+        catalog
+            .download(
+                &file.url,
+                &path,
+                file.size,
+                file.hashes.sha1.as_deref(),
+                &mut |_| {},
+            )
+            .map_err(report)?;
+        let info = content::inspect_pack(&path).map_err(report)?;
+        return Ok(ModpackDownload {
+            path: path.to_string_lossy().to_string(),
+            info,
+        });
+    }
     let version = modrinth::version_by_id(version_id).map_err(report)?;
     let file = version.file_ending_in(".mrpack").map_err(report)?;
     // Named after its id: the name comes from the Internet.
@@ -2347,7 +2587,7 @@ fn fetch_modpack(state: &AppState, version_id: &str) -> Result<ModpackDownload, 
         &mut |_| {},
     )
     .map_err(report)?;
-    let info = content::inspect_mrpack(&path).map_err(report)?;
+    let info = content::inspect_pack(&path).map_err(report)?;
     Ok(ModpackDownload {
         path: path.to_string_lossy().to_string(),
         info,
@@ -2356,7 +2596,7 @@ fn fetch_modpack(state: &AppState, version_id: &str) -> Result<ModpackDownload, 
 
 #[tauri::command(async)]
 fn inspect_modpack(path: String) -> Result<content::PackInfo, String> {
-    content::inspect_mrpack(Path::new(&path)).map_err(report)
+    content::inspect_pack(Path::new(&path)).map_err(report)
 }
 
 fn server_dir(state: &AppState, server_id: i64) -> Result<PathBuf, String> {
@@ -3142,6 +3382,7 @@ fn main() {
             create_server,
             get_settings,
             save_settings,
+            set_welcome_tour,
             get_server_state,
             list_versions,
             list_javas,

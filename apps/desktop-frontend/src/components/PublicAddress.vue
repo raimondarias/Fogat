@@ -10,6 +10,7 @@ import { isBedrock, isSoulshale } from '../composables/serverTabs';
 import { openSettings, settingsSection } from '../composables/settingsWindow';
 import { t, tBackend } from '../i18n';
 import BedrockAddress from './BedrockAddress.vue';
+import { privateValue } from '../composables/privacy';
 import CopyField from './CopyField.vue';
 import Notice from './Notice.vue';
 import Select from './Select.vue';
@@ -190,7 +191,7 @@ onUnmounted(() => {
       <div v-if="free.length">
         <p class="field-label">{{ t('public.free') }}</p>
         <div class="flex flex-wrap gap-2">
-          <Button v-for="n in free" :key="n" native-type="button" :disabled="working" @click="claim(n)">{{ n }}.{{ DOMAIN }}</Button>
+          <Button v-for="n in free" :key="n" native-type="button" :disabled="working" @click="claim(n)">{{ privateValue(`${n}.${DOMAIN}`) }}</Button>
         </div>
       </div>
       <div v-if="overview.regions.length > 1">

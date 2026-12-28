@@ -114,7 +114,11 @@ pub fn image(dir: &Path, name: &str) -> Option<(Vec<u8>, &'static str)> {
     if !design::is_image(name) {
         return None;
     }
-    let bytes = std::fs::read(dir.join(name)).ok()?;
+    let path = dir.join(name);
+    if std::fs::metadata(&path).ok()?.len() > LARGEST_IMAGE as u64 {
+        return None;
+    }
+    let bytes = std::fs::read(&path).ok()?;
     let kind = design::image_type(name, &bytes)?;
     (bytes.len() <= LARGEST_IMAGE).then_some((bytes, kind))
 }

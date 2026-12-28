@@ -2,7 +2,7 @@ import { s } from '../../i18n';
 import { link, type Server } from '../../link';
 import { PAGES, type Page } from '../../route';
 
-const usesPlugins = (kind: string) => kind === 'Paper' || kind === 'Purpur' || kind === 'Soulshale';
+const usesPlugins = (kind: string) => ['Paper', 'Purpur', 'Leaf', 'Arclight', 'Spigot', 'Folia', 'Sponge', 'Soulshale'].includes(kind);
 
 const KEYS: Record<Exclude<Page, 'content'>, string> = { properties: 'tabs.properties', gamerules: 'tabs.gamerules', startup: 'tabs.startup', tasks: 'tabs.schedules', worlds: 'tabs.worlds', files: 'tabs.files' };
 export const pageTitle = (page: Page, server: Server): string =>
