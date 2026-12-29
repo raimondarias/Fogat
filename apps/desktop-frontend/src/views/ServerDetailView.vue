@@ -136,7 +136,7 @@ async function onInstall() {
 
   <div v-else-if="!record || !state" class="flex flex-1 flex-col items-center justify-center pb-16 text-center">
     <h1 class="page-title">{{ t('detail.notFound') }}</h1>
-    <RouterLink to="/" class="mt-3 text-secondary underline">{{ t('detail.back') }}</RouterLink>
+    <RouterLink to="/" class="link-button mt-3 !self-center">{{ t('detail.back') }}</RouterLink>
   </div>
 
   <template v-else>

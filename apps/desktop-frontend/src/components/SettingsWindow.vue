@@ -59,7 +59,6 @@ const limit = ref('2048');
 const trashDays = ref('3');
 const closeAction = ref('ask');
 const welcomeTour = ref<Settings['welcomeTour']>('pending');
-const simpleMode = ref(false);
 const streamerMode = ref(false);
 const loading = ref(true);
 const saving = ref(false);
@@ -110,7 +109,7 @@ const draft = computed<Settings>(() => ({
   trashDays: Number(trashDays.value),
   closeAction: closeAction.value,
   welcomeTour: welcomeTour.value,
-  simpleMode: simpleMode.value,
+  simpleMode: false,
   streamerMode: streamerMode.value,
 }));
 const dirty = computed(
@@ -132,7 +131,7 @@ async function replayTour() {
 }
 
 function show(settings: Settings) {
-  saved.value = settings;
+  saved.value = { ...settings, simpleMode: false };
   language.value = settings.language;
   const { theme, accent, density, interfaceSize, reduceMotion } = settings;
   look.value = { theme, accent, density, interfaceSize, reduceMotion };
@@ -143,7 +142,6 @@ function show(settings: Settings) {
   trashDays.value = String(settings.trashDays);
   closeAction.value = settings.closeAction;
   welcomeTour.value = settings.welcomeTour;
-  simpleMode.value = settings.simpleMode;
   streamerMode.value = settings.streamerMode;
   applyTourSettings(settings);
 }
@@ -253,7 +251,6 @@ onUnmounted(() => unlisten?.());
             <Select id="field-close" v-model="closeAction" :options="closeOptions" />
             <p class="field-hint">{{ t('settings.closeActionHint') }}</p>
           </div>
-          <Switch v-model="simpleMode" :label="t('settings.simpleMode')" :hint="t('settings.simpleModeHint')" />
           <Switch v-model="streamerMode" :label="t('privacy.streamer')" :hint="t('privacy.streamerHint')" />
           <AppearanceSettings v-model="look" />
         </section>

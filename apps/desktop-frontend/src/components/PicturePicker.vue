@@ -100,13 +100,17 @@ async function pick(event: Event) {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  border-radius: 0.375rem;
+  border-radius: 0.625rem;
+  background: var(--surface-4);
+  box-shadow: inset 0 0 0 1px var(--surface-5);
+  padding: 0.375rem 0.625rem;
   color: var(--color-text-primary);
   font-size: 0.875rem;
-  font-weight: 510;
+  font-weight: 600;
   cursor: pointer;
+  transition: filter 0.15s ease;
 }
 .upload:hover {
-  text-decoration: underline;
+  filter: brightness(1.1);
 }
 </style>

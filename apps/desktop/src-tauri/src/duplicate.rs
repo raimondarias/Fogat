@@ -65,6 +65,7 @@ fn register(
         kind: record.kind.clone(),
         version: record.version.clone(),
         ram_mb: record.ram_mb,
+        variant: record.variant.clone(),
     };
     with_db(state, |db| {
         let copy =

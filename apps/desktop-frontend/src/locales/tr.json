@@ -58,6 +58,7 @@
   "create.namePlaceholder": "Sunucum",
   "create.version": "Minecraft sürümü",
   "create.versionHint": "Herkes bu sürümle katılmalıdır.",
+  "create.arclightType": "Arclight türü",
   "create.versionsLoading": "Sürümler yükleniyor…",
   "create.ram": "Bellek (RAM)",
   "create.ramHint": "Birkaç arkadaş için 2 GB yeterlidir. Modlarla 4 GB veya daha fazlasını kullanın.",

@@ -302,6 +302,7 @@ mod tests {
                 kind: "Paper".into(),
                 version: "1.21.4".into(),
                 ram_mb: 2048,
+                variant: None,
             })
             .unwrap();
         let every = plan(When::Every { minutes: 60 });

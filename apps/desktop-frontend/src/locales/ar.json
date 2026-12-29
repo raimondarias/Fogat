@@ -58,6 +58,7 @@
   "create.namePlaceholder": "خادمي",
   "create.version": "إصدار Minecraft",
   "create.versionHint": "يجب أن ينضم الجميع بهذا الإصدار.",
+  "create.arclightType": "نوع Arclight",
   "create.versionsLoading": "جارٍ تحميل الإصدارات…",
   "create.ram": "الذاكرة (RAM)",
   "create.ramHint": "يكفي 2 GB لبعض الأصدقاء. مع التعديلات، استخدم 4 GB أو أكثر.",

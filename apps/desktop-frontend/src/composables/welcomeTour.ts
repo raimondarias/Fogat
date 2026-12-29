@@ -14,11 +14,8 @@ import { confirmRequest } from './feedback';
 import { modalOpen } from './modal';
 import { loaded, run, servers } from './servers';
 
-/** Fewer options for someone who has never run a server. */
-export const simpleMode = ref(false);
 /** Whether the backend still has the welcome tour pending. */
 export const welcomeTour = ref<Settings['welcomeTour']>('pending');
-export const savingSimpleMode = ref(false);
 export const tourState = ref<TourState>({ ...INITIAL_TOUR_STATE });
 
 let returnFocus: HTMLElement | null = null;
@@ -29,7 +26,6 @@ let markingExisting = false;
 
 export function applyTourSettings(settings: Pick<Settings, 'welcomeTour' | 'simpleMode'>): void {
   welcomeTour.value = settings.welcomeTour;
-  simpleMode.value = settings.simpleMode;
 }
 
 function restoreFocus(): void {
@@ -59,10 +55,6 @@ export function setTourDontShow(value: boolean): void {
   tourState.value = { ...tourState.value, dontShow: value };
 }
 
-export function setTourSimpleMode(value: boolean): void {
-  tourState.value = { ...tourState.value, simpleMode: value };
-}
-
 export function skipAllTour(): void {
   const result = skipAllState(tourState.value);
   tourState.value = result.state;
@@ -79,27 +71,11 @@ export function finishTour(): void {
   tourState.value = result.state;
   sessionDismissed = true;
   restoreFocus();
-  const useSimple = result.persist?.simpleMode ?? false;
   void run(async () => {
     // Read first: saving must not lose the rest of the settings.
     const current = await getSettings();
-    applyTourSettings(await saveSettings({ ...current, welcomeTour: 'done', simpleMode: useSimple }));
+    applyTourSettings(await saveSettings({ ...current, welcomeTour: 'done', simpleMode: false }));
   });
-}
-
-/** Saves only simple mode, keeping every other setting as it is on disk. */
-export async function toggleSimpleMode(): Promise<void> {
-  if (savingSimpleMode.value) return;
-  savingSimpleMode.value = true;
-  try {
-    const next = !simpleMode.value;
-    await run(async () => {
-      const current = await getSettings();
-      applyTourSettings(await saveSettings({ ...current, simpleMode: next }));
-    });
-  } finally {
-    savingSimpleMode.value = false;
-  }
 }
 
 /**

@@ -20,7 +20,6 @@ import {
   finishTour,
   nextTourStep,
   setTourDontShow,
-  setTourSimpleMode,
   skipAllTour,
   skipTourStep,
   tourState,
@@ -314,18 +313,6 @@ onBeforeUnmount(() => {
         <div :key="step.id" class="mt-4">
           <h2 :id="headingId" ref="heading" tabindex="-1" class="tour-title m-0 text-lg font-bold text-contrast">{{ title }}</h2>
           <p class="m-0 mt-1.5 leading-relaxed text-secondary">{{ body }}</p>
-          <label v-if="last" class="mt-4 flex cursor-pointer items-start gap-3">
-            <input
-              type="checkbox"
-              class="check mt-0.5"
-              :checked="tourState.simpleMode"
-              @change="setTourSimpleMode(($event.target as HTMLInputElement).checked)"
-            />
-            <span class="min-w-0">
-              <span class="block font-semibold text-contrast">{{ t('tour.simple') }}</span>
-              <span class="mt-0.5 block text-sm leading-snug text-secondary">{{ t('tour.simpleHint') }}</span>
-            </span>
-          </label>
         </div>
 
         <footer class="mt-4 flex flex-col gap-3 border-0 border-t border-solid border-surface-5 pt-3">

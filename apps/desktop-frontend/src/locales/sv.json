@@ -58,6 +58,7 @@
   "create.namePlaceholder": "Min server",
   "create.version": "Minecraft-version",
   "create.versionHint": "Alla måste ansluta med den här versionen.",
+  "create.arclightType": "Arclight-typ",
   "create.versionsLoading": "Läser in versioner…",
   "create.ram": "Minne (RAM)",
   "create.ramHint": "2 GB räcker för några vänner. Med moddar bör du använda 4 GB eller mer.",

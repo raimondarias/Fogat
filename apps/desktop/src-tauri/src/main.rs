@@ -568,7 +568,16 @@ async fn install_server(
     let new = !dir.join("server.properties").exists();
     // A download cut short may have left the settings that Bedrock brings.
     let new_bedrock = record.kind == bds::KIND && !record.installed && !dir.join("worlds").exists();
-    let done = install_files(&app, &state, server_id, &record.kind, &record.version, &dir).await?;
+    let done = install_files(
+        &app,
+        &state,
+        server_id,
+        &record.kind,
+        &record.version,
+        record.variant.as_deref(),
+        &dir,
+    )
+    .await?;
     if new_bedrock || new && record.kind != bds::KIND {
         first_settings(
             &state,
@@ -639,6 +648,7 @@ async fn install_files(
     server_id: i64,
     kind: &str,
     version: &str,
+    variant: Option<&str>,
     dir: &Path,
 ) -> Result<Installed, String> {
     if kind == bds::KIND {
@@ -683,13 +693,19 @@ async fn install_files(
     .map_err(report)??;
     let configured = configured_java(state, major);
     let base = managed_base.clone();
-    let (kind, version, dir) = (kind.to_string(), version.to_string(), dir.to_path_buf());
+    let (kind, version, dir, variant) = (
+        kind.to_string(),
+        version.to_string(),
+        dir.to_path_buf(),
+        variant.map(str::to_string),
+    );
     let handle = app.clone();
     let (jar_name, java_bin) =
         tauri::async_runtime::spawn_blocking(move || -> Result<(String, PathBuf), String> {
             let mut progress = progress_for(handle, server_id);
             progress(format!("Getting {kind} for Minecraft {version}…"));
-            let build = mcjars::latest_build(&kind, &version).map_err(report)?;
+            let build =
+                mcjars::latest_build_for(&kind, &version, variant.as_deref()).map_err(report)?;
             let java_bin = java::ensure_java(major, &base, configured.as_deref(), &mut progress)
                 .map_err(report)?;
             downloads::execute_steps(&build.installation, &dir, &mut progress).map_err(report)?;
@@ -759,7 +775,17 @@ async fn change_version(
         progress_for(app.clone(), server_id),
     )
     .await?;
-    match install_files(&app, &state, server_id, &record.kind, &version, &dir).await {
+    match install_files(
+        &app,
+        &state,
+        server_id,
+        &record.kind,
+        &version,
+        record.variant.as_deref(),
+        &dir,
+    )
+    .await
+    {
         Ok(done) => {
             if keep_backup {
                 prune(&dir, settings.backup_limits());
@@ -811,7 +837,16 @@ async fn reinstall_server(
         }
     }
     let theirs = std::fs::read(dir.join(THEIRS)).ok();
-    let done = install_files(&app, &state, server_id, &record.kind, &record.version, &dir).await;
+    let done = install_files(
+        &app,
+        &state,
+        server_id,
+        &record.kind,
+        &record.version,
+        record.variant.as_deref(),
+        &dir,
+    )
+    .await;
     if let Some(theirs) = theirs {
         std::fs::write(dir.join(THEIRS), theirs)
             .map_err(|err| report(format!("Failed to write the file: {err}")))?;
@@ -917,7 +952,7 @@ async fn change_software(
         Some(backup_now(&state, server_id, &dir, "software", None, progress).await?)
     };
     if files == OldFiles::Keep {
-        let done = match install_files(&app, &state, server_id, &kind, &version, &dir).await {
+        let done = match install_files(&app, &state, server_id, &kind, &version, None, &dir).await {
             Ok(done) => done,
             Err(err) => {
                 if let Some(backup) = backup {
@@ -943,7 +978,7 @@ async fn change_software(
         if wanted.accept_eula {
             properties::write_eula(&dir, true).map_err(report)?;
         }
-        let done = install_files(&app, &state, server_id, &kind, &version, &dir).await?;
+        let done = install_files(&app, &state, server_id, &kind, &version, None, &dir).await?;
         first_settings(&state, server_id, &kind, &record.name, &dir, &settings)?;
         with_db(&state, |db| {
             let Installed {

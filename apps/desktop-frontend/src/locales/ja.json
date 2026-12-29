@@ -58,6 +58,7 @@
   "create.namePlaceholder": "マイサーバー",
   "create.version": "Minecraftのバージョン",
   "create.versionHint": "参加する全員がこのバージョンである必要があります。",
+  "create.arclightType": "Arclightの種類",
   "create.versionsLoading": "バージョンを読み込み中…",
   "create.ram": "メモリ（RAM）",
   "create.ramHint": "2 GBあれば数人のフレンドと遊べます。MODを使う場合は4 GB以上にしてください。",

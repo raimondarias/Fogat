@@ -220,7 +220,7 @@ onMounted(async () => {
   />
   <p v-if="current !== MAIN" class="m-0 mb-4 text-secondary">
     {{ tOptional(`config.${current.split('/').pop()}`) ?? '' }}
-    <RouterLink :to="{ query: { tab: 'files', file: current } }" class="text-secondary underline">
+    <RouterLink :to="{ query: { tab: 'files', file: current } }" class="link-button ms-2 align-middle">
       {{ t('props.asText') }}
     </RouterLink>
   </p>

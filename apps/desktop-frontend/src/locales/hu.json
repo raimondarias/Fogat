@@ -58,6 +58,7 @@
   "create.namePlaceholder": "Saját szerverem",
   "create.version": "Minecraft verzió",
   "create.versionHint": "Mindenkinek ezzel a verzióval kell csatlakoznia.",
+  "create.arclightType": "Arclight típusa",
   "create.versionsLoading": "Verziók betöltése…",
   "create.ram": "Memória (RAM)",
   "create.ramHint": "2 GB elég néhány barátnak. Modokkal használj 4 GB-ot vagy többet.",

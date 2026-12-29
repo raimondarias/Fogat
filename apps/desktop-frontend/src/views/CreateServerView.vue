@@ -9,6 +9,7 @@ import ModpackBrowser from '../components/ModpackBrowser.vue';
 import Notice from '../components/Notice.vue';
 import PixelBanner from '../components/PixelBanner.vue';
 import RamSelect from '../components/RamSelect.vue';
+import Select from '../components/Select.vue';
 import SoftwareCards from '../components/SoftwareCards.vue';
 import VersionField from '../components/VersionField.vue';
 import { loadMemory } from '../composables/memory';
@@ -35,6 +36,14 @@ const {
   load: loadVersions,
 } = useVersions(kind);
 const ramMb = ref<number | undefined>(undefined);
+/** Arclight ships the same build numbers for Forge, NeoForge and Fabric. */
+const arclightVariant = ref('neoforge');
+const ARCLIGHT_VARIANTS = [
+  { value: 'neoforge', label: 'NeoForge' },
+  { value: 'forge', label: 'Forge' },
+  { value: 'fabric', label: 'Fabric' },
+];
+const isArclight = computed(() => kind.value === 'Arclight' && !pack.value);
 const acceptsEula = ref(false);
 /** Why the official Bedrock server cannot run on this PC. */
 const bedrockProblem = ref<string | null>(null);
@@ -72,6 +81,7 @@ async function choosePack(path: string, info: api.PackInfo) {
 async function choose(option: string) {
   pack.value = null;
   kind.value = option;
+  arclightVariant.value = 'neoforge';
   acceptsEula.value = false;
   submitted.value = false;
   void loadVersions();
@@ -89,6 +99,7 @@ async function submit() {
       kind: kind.value,
       version: version.value,
       ramMb: ramMb.value as number,
+      variant: isArclight.value ? arclightVariant.value : null,
     });
     id = server.id;
     // Not awaited: it goes on by itself and its page shows how it is doing.
@@ -152,6 +163,10 @@ onMounted(async () => {
           :maxlength="60"
         />
         <p v-if="submitted && errors.name" class="field-error" role="alert">{{ errors.name }}</p>
+      </div>
+      <div v-if="isArclight">
+        <label for="field-variant" class="field-label">{{ t('create.arclightType') }}</label>
+        <Select id="field-variant" v-model="arclightVariant" :options="ARCLIGHT_VARIANTS" />
       </div>
       <div>
         <component :is="pack ? 'p' : 'label'" :for="pack ? undefined : 'field-version'" class="field-label !mt-0">

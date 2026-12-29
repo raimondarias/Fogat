@@ -58,6 +58,7 @@
   "create.namePlaceholder": "Ο διακομιστής μου",
   "create.version": "Έκδοση Minecraft",
   "create.versionHint": "Όλοι πρέπει να συνδεθούν με αυτήν την έκδοση.",
+  "create.arclightType": "Τύπος Arclight",
   "create.versionsLoading": "Φόρτωση εκδόσεων…",
   "create.ram": "Μνήμη (RAM)",
   "create.ramHint": "2 GB αρκούν για λίγους φίλους. Με mod, χρησιμοποιήστε 4 GB ή περισσότερο.",

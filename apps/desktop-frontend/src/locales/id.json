@@ -58,6 +58,7 @@
   "create.namePlaceholder": "Server saya",
   "create.version": "Versi Minecraft",
   "create.versionHint": "Semua pemain harus masuk dengan versi ini.",
+  "create.arclightType": "Jenis Arclight",
   "create.versionsLoading": "Memuat versi…",
   "create.ram": "Memori (RAM)",
   "create.ramHint": "2 GB cukup untuk beberapa teman. Untuk mod, gunakan 4 GB atau lebih.",

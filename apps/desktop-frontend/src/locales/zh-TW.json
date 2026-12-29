@@ -58,6 +58,7 @@
   "create.namePlaceholder": "我的伺服器",
   "create.version": "Minecraft 版本",
   "create.versionHint": "每個人都必須使用這個版本加入。",
+  "create.arclightType": "Arclight 類型",
   "create.versionsLoading": "正在載入版本…",
   "create.ram": "記憶體（RAM）",
   "create.ramHint": "2 GB 對幾個朋友來說就夠了。使用模組時，請用 4 GB 以上。",

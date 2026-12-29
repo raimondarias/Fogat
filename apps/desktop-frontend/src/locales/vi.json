@@ -58,6 +58,7 @@
   "create.namePlaceholder": "Máy chủ của tôi",
   "create.version": "Phiên bản Minecraft",
   "create.versionHint": "Mọi người phải vào bằng phiên bản này.",
+  "create.arclightType": "Loại Arclight",
   "create.versionsLoading": "Đang tải phiên bản…",
   "create.ram": "Bộ nhớ (RAM)",
   "create.ramHint": "2 GB đủ cho vài người bạn. Có mod thì dùng 4 GB trở lên.",

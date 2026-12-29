@@ -58,6 +58,7 @@
   "create.namePlaceholder": "Serverul meu",
   "create.version": "Versiune Minecraft",
   "create.versionHint": "Toți trebuie să se alăture cu această versiune.",
+  "create.arclightType": "Tip Arclight",
   "create.versionsLoading": "Se încarcă versiunile…",
   "create.ram": "Memorie (RAM)",
   "create.ramHint": "2 GB sunt de ajuns pentru câțiva prieteni. Cu moduri, folosește 4 GB sau mai mult.",

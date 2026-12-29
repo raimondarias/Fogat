@@ -58,6 +58,7 @@
   "create.namePlaceholder": "Мій сервер",
   "create.version": "Версія Minecraft",
   "create.versionHint": "Усі мусять заходити з цією версією.",
+  "create.arclightType": "Тип Arclight",
   "create.versionsLoading": "Завантаження версій…",
   "create.ram": "Пам'ять (RAM)",
   "create.ramHint": "2 GB достатньо для кількох друзів. З модами використовуйте 4 GB або більше.",

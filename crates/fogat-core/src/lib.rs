@@ -139,7 +139,7 @@ fn message_text(text: &str) -> CoreError {
     CoreError::Message(text.to_string())
 }
 
-fn validate_new(input: &NewServer) -> Result<(&str, &str), CoreError> {
+fn validate_new(input: &NewServer) -> Result<(&str, &str, Option<String>), CoreError> {
     let name = input.name.trim();
     if name.is_empty() {
         return Err(message_text("The server name cannot be empty."));
@@ -150,6 +150,23 @@ fn validate_new(input: &NewServer) -> Result<(&str, &str), CoreError> {
             input.kind
         )));
     }
+    let variant = match input.variant.as_deref().map(str::trim) {
+        None | Some("") => None,
+        Some(wanted) => {
+            if !input.kind.eq_ignore_ascii_case("arclight") {
+                return Err(message_text(
+                    "Only Arclight servers choose a software type.",
+                ));
+            }
+            let lower = wanted.to_ascii_lowercase();
+            if !["forge", "neoforge", "fabric"].contains(&lower.as_str()) {
+                return Err(message_text(
+                    "Arclight comes in Forge, NeoForge and Fabric versions.",
+                ));
+            }
+            Some(lower)
+        }
+    };
     let version = input.version.trim();
     if version.is_empty() {
         return Err(message_text("The version cannot be empty."));
@@ -157,7 +174,7 @@ fn validate_new(input: &NewServer) -> Result<(&str, &str), CoreError> {
     if !(1..=1_048_576).contains(&input.ram_mb) {
         return Err(message_text("RAM must be between 1 and 1048576 MB."));
     }
-    Ok((name, version))
+    Ok((name, version, variant))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -173,6 +190,8 @@ pub struct ServerRecord {
     pub jar_name: Option<String>,
     pub installed: bool,
     pub java_major: Option<i64>,
+    /// Arclight only: `forge`, `neoforge` or `fabric`.
+    pub variant: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -182,6 +201,9 @@ pub struct NewServer {
     pub kind: String,
     pub version: String,
     pub ram_mb: i64,
+    /// Arclight only: `forge`, `neoforge` or `fabric`.
+    #[serde(default)]
+    pub variant: Option<String>,
 }
 
 const DEFAULT_BACKUP_HOURS: i64 = 6;
@@ -297,7 +319,8 @@ impl Database {
                 dir_path TEXT NOT NULL DEFAULT '',
                 jar_name TEXT,
                 installed INTEGER NOT NULL DEFAULT 0,
-                java_major INTEGER
+                java_major INTEGER,
+                variant TEXT
             );
             CREATE TABLE IF NOT EXISTS settings (
                 key TEXT PRIMARY KEY,
@@ -331,7 +354,7 @@ impl Database {
 
     pub fn list_servers(&self) -> Result<Vec<ServerRecord>, CoreError> {
         let mut stmt = self.connection.prepare(
-            "SELECT id, name, kind, version, ram_mb, created_at, dir_path, jar_name, installed, java_major FROM servers ORDER BY id ASC",
+            "SELECT id, name, kind, version, ram_mb, created_at, dir_path, jar_name, installed, java_major, variant FROM servers ORDER BY id ASC",
         )?;
         let rows = stmt.query_map([], server_from_row)?;
         let mut servers = Vec::new();
@@ -342,11 +365,11 @@ impl Database {
     }
 
     pub fn create_server(&self, input: &NewServer) -> Result<ServerRecord, CoreError> {
-        let (name, version) = validate_new(input)?;
+        let (name, version, variant) = validate_new(input)?;
         let folder = PathBuf::from(self.get_settings()?.servers_dir);
         self.connection.execute(
-            "INSERT INTO servers (name, kind, version, ram_mb) VALUES (?1, ?2, ?3, ?4)",
-            params![name, input.kind, version, input.ram_mb],
+            "INSERT INTO servers (name, kind, version, ram_mb, variant) VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![name, input.kind, version, input.ram_mb, variant],
         )?;
         let id = self.connection.last_insert_rowid();
         let dir_path = folder.join(format!("server-{id}"));
@@ -365,10 +388,10 @@ impl Database {
         jar_name: Option<&str>,
         java_major: Option<i64>,
     ) -> Result<ServerRecord, CoreError> {
-        let (name, version) = validate_new(input)?;
+        let (name, version, variant) = validate_new(input)?;
         self.connection.execute(
-            "INSERT INTO servers (name, kind, version, ram_mb, dir_path, jar_name, installed, java_major)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+            "INSERT INTO servers (name, kind, version, ram_mb, dir_path, jar_name, installed, java_major, variant)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
             params![
                 name,
                 input.kind,
@@ -377,7 +400,8 @@ impl Database {
                 dir_path.to_string_lossy(),
                 jar_name,
                 if jar_name.is_some() { 1 } else { 0 },
-                java_major
+                java_major,
+                variant
             ],
         )?;
         let id = self.connection.last_insert_rowid();
@@ -626,7 +650,7 @@ impl Database {
 
     fn get_server(&self, id: i64) -> Result<Option<ServerRecord>, CoreError> {
         let mut stmt = self.connection.prepare(
-            "SELECT id, name, kind, version, ram_mb, created_at, dir_path, jar_name, installed, java_major FROM servers WHERE id = ?1",
+            "SELECT id, name, kind, version, ram_mb, created_at, dir_path, jar_name, installed, java_major, variant FROM servers WHERE id = ?1",
         )?;
         let row = stmt.query_row(params![id], server_from_row).optional()?;
         Ok(row)
@@ -920,6 +944,7 @@ fn migrate_columns(connection: &Connection) -> Result<(), CoreError> {
         ("jar_name", "TEXT"),
         ("installed", "INTEGER NOT NULL DEFAULT 0"),
         ("java_major", "INTEGER"),
+        ("variant", "TEXT"),
     ] {
         if !existing.iter().any(|c| c == column) {
             connection.execute(
@@ -943,6 +968,7 @@ fn server_from_row(row: &Row<'_>) -> Result<ServerRecord, rusqlite::Error> {
         jar_name: row.get(7)?,
         installed: row.get::<_, i64>(8)? != 0,
         java_major: row.get(9)?,
+        variant: row.get(10)?,
     })
 }
 
@@ -971,6 +997,7 @@ mod tests {
             kind: "Paper".to_string(),
             version: "1.21.4".to_string(),
             ram_mb: 2048,
+            variant: None,
         }
     }
 

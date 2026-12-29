@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ExternalIcon } from '@orbiont/assets';
+
 import { openLink } from '../api';
 import { t } from '../i18n';
 
@@ -19,10 +21,10 @@ const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
       <span class="font-medium text-contrast">{{ t(bedrock ? 'eula.acceptBedrock' : 'eula.accept') }}</span>
     </label>
     <button type="button" class="link-button ms-7 mt-1 text-sm" @click="openLink('eula')">
-      {{ t('eula.read') }}
+      {{ t('eula.read') }} <ExternalIcon class="size-icon-sm shrink-0" aria-hidden="true" />
     </button>
     <button v-if="bedrock" type="button" class="link-button ms-4 mt-1 text-sm" @click="openLink('privacy')">
-      {{ t('eula.privacy') }}
+      {{ t('eula.privacy') }} <ExternalIcon class="size-icon-sm shrink-0" aria-hidden="true" />
     </button>
   </div>
 </template>

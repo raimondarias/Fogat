@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GlobeIcon, SpinnerIcon } from '@orbiont/assets';
+import { ExternalIcon, GlobeIcon, SpinnerIcon } from '@orbiont/assets';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import * as api from '../../api';
@@ -149,11 +149,12 @@ onUnmounted(() => {
 <template>
   <Notice v-if="!state?.ready && !state?.asleep" class="mb-5">{{ t('friends.notRunning') }}</Notice>
 
-  <PublicAddress v-model:address="publicAddress" :server-id="serverId" />
+  <div :class="bedrock || soulshale ? 'grid gap-4' : 'grid gap-4 xl:grid-cols-2'">
+    <PublicAddress v-model:address="publicAddress" :server-id="serverId" />
+    <BedrockPlayers v-if="!bedrock && !soulshale" v-model:port="bedrockPort" :server-id="serverId" :address="publicAddress" :lan-ip="lanIp" />
+  </div>
 
   <InviteFriends :server-id="serverId" :address="publicAddress" :other="tunnel?.address ?? null" />
-
-  <BedrockPlayers v-if="!bedrock && !soulshale" v-model:port="bedrockPort" :server-id="serverId" :address="publicAddress" :lan-ip="lanIp" />
 
   <section class="panel mt-4">
     <h2 class="panel-title">{{ t('friends.lanTitle') }}</h2>
@@ -178,7 +179,7 @@ onUnmounted(() => {
     </template>
     <p v-if="soulshale" class="m-0 mt-5 text-sm leading-relaxed text-secondary">
       {{ t('friends.horizon') }}
-      <button type="button" class="link-button" @click="run(() => api.openLink('horizon'))">{{ t('friends.horizonLink') }}</button>
+      <button type="button" class="link-button" @click="run(() => api.openLink('horizon'))">{{ t('friends.horizonLink') }} <ExternalIcon class="size-icon-sm shrink-0" aria-hidden="true" /></button>
     </p>
   </section>
 
@@ -229,7 +230,7 @@ onUnmounted(() => {
         </Button>
         <Button v-if="tunnel" :loading="working" @click="disable">{{ t('friends.disable') }}</Button>
         <button type="button" class="link-button" @click="api.openLink('playit')">
-          {{ t('friends.account') }}
+          {{ t('friends.account') }} <ExternalIcon class="size-icon-sm shrink-0" aria-hidden="true" />
         </button>
         <button type="button" class="link-button" :disabled="working" @click="unlink">
           {{ t('friends.unlink') }}

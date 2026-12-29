@@ -176,7 +176,7 @@ const size = (mb: number) => (mb ? formatSize(mb * 1024 * 1024) : t('hosting.unl
             <Input :id="id" v-model="key" type="password" wrapper-class="min-w-64 flex-1" autocomplete="off" :spellcheck="false" placeholder="ptlc_…" />
             <Button type="colored" native-type="submit" :disabled="!key.trim()" :loading="loading">{{ t('hosting.connect') }}</Button>
           </div>
-          <button v-if="error" type="button" class="link mt-4" @click="disconnect">{{ t('hosting.disconnect') }}</button>
+          <button v-if="error" type="button" class="link-button mt-4" @click="disconnect">{{ t('hosting.disconnect') }}</button>
         </form>
 
         <template v-else>
@@ -204,7 +204,7 @@ const size = (mb: number) => (mb ? formatSize(mb * 1024 * 1024) : t('hosting.unl
           </fieldset>
           <div class="mt-5 flex flex-wrap items-center gap-4">
             <Button v-if="servers.length" type="colored" :disabled="!target" :loading="opening" @click="next">{{ t('hosting.next') }}</Button>
-            <button type="button" class="link" @click="disconnect">{{ t('hosting.disconnect') }}</button>
+            <button type="button" class="link-button" @click="disconnect">{{ t('hosting.disconnect') }}</button>
           </div>
         </template>
       </template>
@@ -212,14 +212,3 @@ const size = (mb: number) => (mb ? formatSize(mb * 1024 * 1024) : t('hosting.unl
   </ModalWindow>
 </template>
 
-<style scoped>
-.link {
-  border: 0;
-  background: none;
-  padding: 0.25rem 0;
-  color: var(--color-secondary);
-  font-size: 0.875rem;
-  text-decoration: underline;
-  cursor: pointer;
-}
-</style>

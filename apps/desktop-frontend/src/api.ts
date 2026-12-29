@@ -17,6 +17,8 @@ export interface ServerRecord {
   jarName: string | null;
   installed: boolean;
   javaMajor: number | null;
+  /** Arclight only: `forge`, `neoforge` or `fabric`. */
+  variant: string | null;
 }
 
 export interface NewServerInput {
@@ -24,6 +26,8 @@ export interface NewServerInput {
   kind: string;
   version: string;
   ramMb: number;
+  /** Arclight only: `forge`, `neoforge` or `fabric`. */
+  variant?: string | null;
 }
 
 export interface Settings {

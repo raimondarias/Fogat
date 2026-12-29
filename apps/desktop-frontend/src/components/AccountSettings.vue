@@ -340,7 +340,7 @@ onUnmounted(() => {
         <div v-if="!byDiscord">
           <label for="account-current" class="field-label">{{ t('account.currentPassword') }}</label>
           <Input id="account-current" v-model="current" type="password" wrapper-class="w-full" autocomplete="current-password" :maxlength="128" />
-          <button v-if="account.discord && change !== 'link'" type="button" class="instead" @click="useDiscord = true">{{ t('discord.instead') }}</button>
+          <button v-if="account.discord && change !== 'link'" type="button" class="link-button mt-2" @click="useDiscord = true">{{ t('discord.instead') }}</button>
         </div>
         <p v-else-if="account.hasPassword || change !== 'unlink'" class="m-0 text-secondary">{{ t('discord.willConfirm') }}</p>
         <div v-if="change === 'password'">
@@ -379,15 +379,5 @@ onUnmounted(() => {
   height: 1px;
   background: var(--surface-5);
   content: '';
-}
-.instead {
-  margin-top: 0.5rem;
-  border: 0;
-  background: none;
-  padding: 0;
-  color: var(--color-secondary);
-  font-size: 0.875rem;
-  text-decoration: underline;
-  cursor: pointer;
 }
 </style>

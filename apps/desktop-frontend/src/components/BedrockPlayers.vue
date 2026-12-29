@@ -76,7 +76,7 @@ watch(() => props.serverId, load);
 </script>
 
 <template>
-  <section v-if="status" class="panel mt-4">
+  <section v-if="status" class="panel">
     <template v-if="status.problem && !status.enabled">
       <h2 class="panel-title">{{ t('bedrock.title') }}</h2>
       <p class="m-0 mt-1 leading-relaxed text-secondary">{{ tBackend(status.problem) }}</p>

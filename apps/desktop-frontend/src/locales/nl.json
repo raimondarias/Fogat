@@ -58,6 +58,7 @@
   "create.namePlaceholder": "Mijn server",
   "create.version": "Minecraft-versie",
   "create.versionHint": "Iedereen moet met deze versie deelnemen.",
+  "create.arclightType": "Arclight-type",
   "create.versionsLoading": "Versies laden…",
   "create.ram": "Geheugen (RAM)",
   "create.ramHint": "2 GB is genoeg voor een paar vrienden. Met mods gebruik je 4 GB of meer.",

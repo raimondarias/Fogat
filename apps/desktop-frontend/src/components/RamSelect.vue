@@ -26,7 +26,7 @@ const choice = computed(() =>
 const options = computed(() => [
   ...sizes.value.map((mb) => ({
     value: String(mb),
-    label: mb === memory.value?.suggestedMb ? t('ram.recommended', { size: formatRam(mb) }) : formatRam(mb),
+    label: formatRam(mb),
   })),
   { value: CUSTOM, label: t('create.ramCustom') },
 ]);

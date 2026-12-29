@@ -58,6 +58,7 @@
   "create.namePlaceholder": "내 서버",
   "create.version": "Minecraft 버전",
   "create.versionHint": "모든 플레이어가 이 버전으로 접속해야 합니다.",
+  "create.arclightType": "Arclight 종류",
   "create.versionsLoading": "버전 불러오는 중…",
   "create.ram": "메모리(RAM)",
   "create.ramHint": "친구 몇 명과 하기에는 2 GB면 충분합니다. 모드를 사용하면 4 GB 이상을 권장합니다.",

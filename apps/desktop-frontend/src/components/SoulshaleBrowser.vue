@@ -122,7 +122,7 @@ const preparing = (one: SoulshalePlugin, kind: SoulshaleDownloadKind) =>
           <h3 class="m-0 break-words text-lg font-bold leading-snug text-contrast" dir="auto">{{ one.title }}</h3>
           <button
             type="button"
-            class="m-0 inline-flex cursor-pointer items-center gap-1 break-all border-0 bg-transparent p-0 text-start text-sm text-secondary underline hover:text-contrast"
+            class="link-button m-0 max-w-full break-all text-start"
             :aria-label="t('content.openPage', { name: one.title })"
             @click="run(() => api.openSoulshalePlugin(one.projectId))"
           >

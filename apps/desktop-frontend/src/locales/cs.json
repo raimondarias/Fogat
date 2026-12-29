@@ -58,6 +58,7 @@
   "create.namePlaceholder": "Můj server",
   "create.version": "Verze Minecraftu",
   "create.versionHint": "Všichni se musí připojit s touto verzí.",
+  "create.arclightType": "Typ Arclight",
   "create.versionsLoading": "Načítání verzí…",
   "create.ram": "Paměť (RAM)",
   "create.ramHint": "2 GB stačí pro několik přátel. S mody použijte 4 GB nebo více.",

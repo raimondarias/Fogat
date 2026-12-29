@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue';
 
 import * as api from '../../api';
-import DuplicateWindow from '../../components/DuplicateWindow.vue';
 import HostingWindow from '../../components/HostingWindow.vue';
 import SaveBar from '../../components/SaveBar.vue';
 import Select from '../../components/Select.vue';
@@ -19,8 +18,7 @@ import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
 const props = defineProps<{ serverId: number }>();
-const { record, state, moving, duplicateBlocked, hostingBlocked, duplicating, hosting, openHosting, remove } =
-  useServerActions(() => props.serverId);
+const { record, state, moving, hostingBlocked, hosting, openHosting, remove } = useServerActions(() => props.serverId);
 const locked = computed(() => Boolean(state.value?.running || state.value?.busy));
 
 // Name
@@ -137,6 +135,8 @@ watch(() => `${record.value?.kind} ${record.value?.version}`, () => void loadVer
     </div>
   </section>
 
+  <ServerDiscord :server-id="serverId" />
+
   <section class="panel mt-4 flex flex-wrap items-center gap-4">
     <div class="min-w-64 flex-1">
       <h2 class="panel-title">{{ t('hosting.title') }}</h2>
@@ -147,20 +147,6 @@ watch(() => `${record.value?.kind} ${record.value?.version}`, () => void loadVer
     </Button>
   </section>
 
-  <ServerDiscord :server-id="serverId" />
-
-  <section class="panel mt-4 flex flex-wrap items-center gap-4">
-    <div class="min-w-64 flex-1">
-      <h2 class="panel-title">{{ t('duplicate.section') }}</h2>
-      <p id="duplicate-hint" class="m-0 mt-1 text-secondary">
-        {{ t(state?.running ? 'duplicate.stopFirst' : 'duplicate.hint') }}
-      </p>
-    </div>
-    <Button :disabled="Boolean(duplicateBlocked)" aria-describedby="duplicate-hint" @click="duplicating = true">
-      {{ t('duplicate.button') }}
-    </Button>
-  </section>
-
   <section class="panel mt-4 flex flex-wrap items-center gap-4">
     <div class="min-w-64 flex-1">
       <h2 class="panel-title">{{ t('delete.section') }}</h2>
@@ -168,7 +154,6 @@ watch(() => `${record.value?.kind} ${record.value?.version}`, () => void loadVer
     </div>
     <Button type="outlined" color="red" :disabled="locked" @click="remove">{{ t('delete.button') }}</Button>
   </section>
-  <DuplicateWindow v-if="duplicating && record" :server="record" @close="duplicating = false" />
   <SoftwareWindow v-if="choosingSoftware && record" :server="record" @change="applySoftware" @close="choosingSoftware = false" />
   <HostingWindow v-if="hosting && record" :server="record" @close="hosting = false" />
   <SaveBar :shown="dirty" :saving="saving" :disabled="!valid" @save="saveGeneral" @reset="reset" />

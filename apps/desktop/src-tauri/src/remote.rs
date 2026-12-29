@@ -811,6 +811,7 @@ async fn act(app: &AppHandle, who: Device, request: Request) -> Result<Value, St
                 kind,
                 version,
                 ram_mb,
+                variant: None,
             };
             let id = create_from_phone(app, new, eula).await?;
             Ok(json!(id))
