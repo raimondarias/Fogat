@@ -574,19 +574,21 @@ impl Panel {
                 .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_'));
         let meta = &startup["meta"];
         let starts_it = |command: &&str| command.contains(&format!("-jar {{{{{JAR_SETTING}}}}}"));
-        let command = match meta["raw_startup_command"].as_str() {
-            Some(command) if starts_it(&command) => None,
-            _ => Some(
-                meta["egg_startup_command"]
-                    .as_str()
-                    .filter(starts_it)
-                    .ok_or_else(|| {
-                        message_text(
-                            "That XeroHost server cannot be used now. Look at it in the panel.",
-                        )
-                    })?
-                    .to_string(),
-            ),
+        let from_meta = |key: &str| meta[key].as_str().filter(|one| starts_it(one));
+        let rendered = meta["startup_command"].as_str().unwrap_or_default();
+        let command = if from_meta("raw_startup_command").is_some() {
+            None
+        } else if let Some(one) =
+            from_meta("egg_startup_command").or_else(|| from_meta("startup_command"))
+        {
+            Some(one.to_string())
+        } else if plain && rendered.contains(&format!("-jar {now}")) {
+            // It already starts this very jar; nothing has to change.
+            None
+        } else {
+            return Err(message_text(
+                "That XeroHost server cannot be used now. Look at it in the panel.",
+            ));
         };
         Ok(Brought {
             name: if plain { now } else { "server.jar" }.to_string(),
@@ -658,25 +660,42 @@ impl Panel {
             .unwrap_or_default()
             .to_string();
         let startup = self.get(&path_of(id, "/startup")?)?;
-        let images = startup["meta"]["docker_images"]
-            .as_object()
-            .cloned()
-            .unwrap_or_default();
+        let listed = &startup["meta"]["docker_images"];
+        let pairs: Vec<(String, String)> = if let Some(map) = listed.as_object() {
+            map.iter()
+                .filter_map(|(name, image)| {
+                    image.as_str().map(|one| (name.clone(), one.to_string()))
+                })
+                .collect()
+        } else if let Some(names) = listed.as_array() {
+            // The panel lists the image names here; the addresses they mean
+            // are on the eggs a server can switch to.
+            let available = match self.get(&path_of(id, "/egg/available")?) {
+                Ok(found) => found,
+                Err(_) => Value::Null,
+            };
+            images_of(&available)
+                .into_iter()
+                .filter(|(name, _)| names.iter().any(|one| one.as_str() == Some(name.as_str())))
+                .collect()
+        } else {
+            Vec::new()
+        };
         let wanted = format!("Java {java}");
         let fits = |name: &str| name == wanted || name.starts_with(&format!("{wanted} "));
-        let in_use = images
+        let in_use = pairs
             .iter()
-            .any(|(name, image)| fits(name) && image.as_str() == Some(current.as_str()));
+            .any(|(name, image)| fits(name) && image == &current);
         if in_use {
             return Ok(None);
         }
-        let image = images
+        let image = pairs
             .iter()
             .filter(|(name, _)| fits(name))
             .min_by_key(|(name, _)| !name.contains("Temurin"))
-            .and_then(|(_, image)| image.as_str());
+            .map(|(_, image)| image.clone());
         match image {
-            Some(image) => Ok(Some(image.to_string())),
+            Some(image) => Ok(Some(image)),
             None => Err(CoreError::message(format!(
                 "That XeroHost server does not offer Java {java}."
             ))),
@@ -834,6 +853,29 @@ fn inside(one: &Value) -> &Value {
     } else {
         one
     }
+}
+
+/// Every image name and its address on the eggs a server can switch to.
+/// The first egg that offers a name wins.
+fn images_of(available: &Value) -> Vec<(String, String)> {
+    let eggs = available["data"]["eggs"]
+        .as_array()
+        .or_else(|| available["eggs"].as_array())
+        .cloned()
+        .unwrap_or_default();
+    let mut out: Vec<(String, String)> = Vec::new();
+    for egg in &eggs {
+        if let Some(map) = egg["docker_images"].as_object() {
+            for (name, image) in map {
+                if let Some(image) = image.as_str() {
+                    if !out.iter().any(|(one, _)| one == name) {
+                        out.push((name.clone(), image.to_string()));
+                    }
+                }
+            }
+        }
+    }
+    out
 }
 
 fn hosted(one: &Value) -> Option<HostedServer> {

@@ -196,12 +196,16 @@ fn answer(fake: &Fake, asked: &str, body: &Value) -> (u16, Value) {
                 "meta": {
                     "raw_startup_command": "./run.sh",
                     "egg_startup_command": "java -jar {{SERVER_JARFILE}}",
-                    "docker_images": {
-                        "Java 21 Graal": "java:21g", "Java 21 Temurin": "java:21",
-                        "Java 17": "java:17", "Java 25": "java:25"
-                    }
+                    "docker_images": ["Java 21 Graal", "Java 21 Temurin", "Java 17", "Java 25"]
                 }
             }),
+        ),
+        "GET ~/egg/available" => (
+            200,
+            json!({ "data": { "eggs": [{ "name": "Minecraft Java", "docker_images": {
+                "Java 21 Graal": "java:21g", "Java 21 Temurin": "java:21",
+                "Java 17": "java:17", "Java 25": "java:25"
+            } }] } }),
         ),
         "PUT ~/startup" => {
             assert_eq!(body["startup"], "java -jar {{SERVER_JARFILE}}");
