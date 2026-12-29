@@ -41,18 +41,23 @@
       </button>
       <nav id="site-nav" class="site-nav" aria-label="Principal">
         <ul>
-          <li><a href="#funciones">Funciones</a></li>
-          <li><a href="#como-funciona">Cómo funciona</a></li>
-          <li><a href="#descargar">Descargar</a></li>
-          <li><a href="#movil">Móvil</a></li>
-          <li><a href="#seguridad">Seguridad</a></li>
-          <li><a href="#preguntas">Preguntas</a></li>
-          <li><a href="docs/">Docs</a></li>
+          <li class="has-dropdown">
+            <button class="nav-dropdown-btn" type="button" aria-expanded="false" aria-haspopup="true">Producto<span class="nav-caret" aria-hidden="true"></span></button>
+            <div class="dropdown-menu">
+              <a href="#funciones">Funciones</a>
+              <a href="#como-funciona">Cómo funciona</a>
+              <a href="#descargar">Descargar</a>
+              <a href="#movil">Móvil</a>
+              <a href="#seguridad">Seguridad</a>
+              <a href="#preguntas">Preguntas</a>
+            </div>
+          </li>
+          <li><a href="docs/">Documentación</a></li>
+          <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
         </ul>
         <div class="header-actions">
           <nav class="lang-switch" aria-label="Idioma">
-            <a href="../" lang="en" hreflang="en">EN</a>
-            <a href="./" lang="es" hreflang="es" aria-current="true">ES</a>
+            <a href="../" lang="en" hreflang="en">English</a>
           </nav>
           <a class="btn btn-primary btn-small" href="https://github.com/raimondarias/Fogat/releases/latest">Descargar</a>
         </div>
@@ -64,29 +69,20 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
         <div>
-          <p class="eyebrow">Gratis y de código abierto · GPL-3.0 · Beta</p>
-          <h1 id="hero-title">Tus propios servidores de Minecraft, en tu propio PC.</h1>
-          <p class="lead">Fogat crea y cuida servidores de Java y Bedrock en tu PC. Comparte una dirección pública sin abrir puertos, invita a tus amigos con un solo enlace y contrólalo todo desde el móvil, cifrado de extremo a extremo.</p>
+          <p class="eyebrow">Fogat 0.5.1 · Beta · GPL-3.0</p>
+          <h1 id="hero-title">Tu servidor de Minecraft, en el PC que ya tienes.</h1>
+          <p class="lead">Fogat instala y gestiona servidores Java y Bedrock en tu PC. Comparte una dirección pública sin abrir puertos, pasa a tus amigos un solo enlace y revisa la consola desde el móvil.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="https://github.com/raimondarias/Fogat/releases/latest">Descargar Fogat</a>
-            <a class="btn btn-secondary" href="docs/">Leer la documentación</a>
+            <a class="hero-doc-link" href="docs/">Leer la documentación &rarr;</a>
           </div>
-          <ul class="hero-points">
-            <li>Windows, macOS, Linux y Android</li>
-            <li>iPhone e iPad con app.xero.lol</li>
-            <li>23 idiomas</li>
-          </ul>
+          <p class="hero-points">Windows, macOS, Linux y Android. En iPhone e iPad, desde el navegador. 23 idiomas.</p>
         </div>
         <figure class="hero-media">
           <div class="window">
-            <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
             <img src="../assets/preview.webp" data-animated data-still="../assets/preview-still.jpg" width="960" height="540" alt="Vista previa animada en pixel art: el logotipo de Fogat sobre una hoguera nocturna y una pantalla de Fogat donde se crea un servidor de Minecraft en unos clics.">
           </div>
-          <figcaption>
-            <span>Demo:</span>
-            <a href="https://youtu.be/fJLvh1xHWJw">Ver en YouTube</a>
-            <a href="https://github.com/raimondarias/Fogat/blob/main/docs/video/fogat.mp4">Descargar el video (MP4)</a>
-          </figcaption>
+          <figcaption><a href="https://youtu.be/fJLvh1xHWJw">Ver la demo en YouTube &rarr;</a></figcaption>
         </figure>
       </div>
     </section>

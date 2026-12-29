@@ -14,6 +14,41 @@
     });
   }
 
+  /* Header dropdowns: click toggles, Escape and outside clicks close */
+  var dropdownButtons = document.querySelectorAll(".nav-dropdown-btn");
+  var closeDropdowns = function (except) {
+    Array.prototype.forEach.call(dropdownButtons, function (button) {
+      if (button !== except) {
+        button.setAttribute("aria-expanded", "false");
+        button.parentNode.classList.remove("is-open");
+      }
+    });
+  };
+  Array.prototype.forEach.call(dropdownButtons, function (button) {
+    button.addEventListener("click", function () {
+      if (window.matchMedia && window.matchMedia("(max-width: 1040px)").matches) return;
+      var item = button.parentNode;
+      var open = button.getAttribute("aria-expanded") === "true";
+      closeDropdowns(button);
+      button.setAttribute("aria-expanded", open ? "false" : "true");
+      item.classList.toggle("is-open", !open);
+    });
+  });
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest || !event.target.closest(".has-dropdown")) {
+      closeDropdowns(null);
+    }
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" || !dropdownButtons.length) return;
+    var inside = event.target.closest ? event.target.closest(".has-dropdown") : null;
+    closeDropdowns(null);
+    if (inside) {
+      var btn = inside.querySelector(".nav-dropdown-btn");
+      if (btn) btn.focus();
+    }
+  });
+
   /* Mobile navigation */
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.getElementById("site-nav");

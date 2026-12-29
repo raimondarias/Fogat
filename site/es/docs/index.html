@@ -39,15 +39,23 @@
       </button>
       <nav id="site-nav" class="site-nav" aria-label="Principal">
         <ul>
-          <li><a href="../">Inicio</a></li>
-          <li><a href="../#funciones">Funciones</a></li>
-          <li><a href="../#descargar">Descargar</a></li>
+          <li class="has-dropdown">
+            <button class="nav-dropdown-btn" type="button" aria-expanded="false" aria-haspopup="true">Producto<span class="nav-caret" aria-hidden="true"></span></button>
+            <div class="dropdown-menu">
+              <a href="../#funciones">Funciones</a>
+              <a href="../#como-funciona">Cómo funciona</a>
+              <a href="../#descargar">Descargar</a>
+              <a href="../#movil">Móvil</a>
+              <a href="../#seguridad">Seguridad</a>
+              <a href="../#preguntas">Preguntas</a>
+            </div>
+          </li>
           <li><a href="./" aria-current="page">Documentación</a></li>
+          <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
         </ul>
         <div class="header-actions">
           <nav class="lang-switch" aria-label="Idioma">
-            <a href="../../docs/" lang="en" hreflang="en">EN</a>
-            <a href="./" lang="es" hreflang="es" aria-current="true">ES</a>
+            <a href="../../docs/" lang="en" hreflang="en">English</a>
           </nav>
           <a class="btn btn-primary btn-small" href="https://github.com/raimondarias/Fogat/releases/latest">Descargar</a>
         </div>

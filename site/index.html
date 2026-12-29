@@ -41,18 +41,23 @@
       </button>
       <nav id="site-nav" class="site-nav" aria-label="Main">
         <ul>
-          <li><a href="#features">Features</a></li>
-          <li><a href="#how-it-works">How it works</a></li>
-          <li><a href="#download">Download</a></li>
-          <li><a href="#phone">Phone remote</a></li>
-          <li><a href="#security">Security</a></li>
-          <li><a href="#faq">FAQ</a></li>
+          <li class="has-dropdown">
+            <button class="nav-dropdown-btn" type="button" aria-expanded="false" aria-haspopup="true">Product<span class="nav-caret" aria-hidden="true"></span></button>
+            <div class="dropdown-menu">
+              <a href="#features">Features</a>
+              <a href="#how-it-works">How it works</a>
+              <a href="#download">Download</a>
+              <a href="#phone">Phone remote</a>
+              <a href="#security">Security</a>
+              <a href="#faq">FAQ</a>
+            </div>
+          </li>
           <li><a href="docs/">Docs</a></li>
+          <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
         </ul>
         <div class="header-actions">
           <nav class="lang-switch" aria-label="Language">
-            <a href="./" lang="en" hreflang="en" aria-current="true">EN</a>
-            <a href="es/" lang="es" hreflang="es">ES</a>
+            <a href="es/" lang="es" hreflang="es">Español</a>
           </nav>
           <a class="btn btn-primary btn-small" href="https://github.com/raimondarias/Fogat/releases/latest">Download</a>
         </div>
@@ -64,29 +69,20 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
         <div>
-          <p class="eyebrow">Free &amp; open source · GPL-3.0 · Beta</p>
-          <h1 id="hero-title">Your own Minecraft servers, on your own PC.</h1>
-          <p class="lead">Fogat creates and looks after Java and Bedrock servers on your computer. Share a public address without opening ports, invite friends with one link, and manage everything from your phone — end-to-end encrypted.</p>
+          <p class="eyebrow">Fogat 0.5.1 · Beta · GPL-3.0</p>
+          <h1 id="hero-title">Run a Minecraft server on the PC you already have.</h1>
+          <p class="lead">Fogat installs and manages Java and Bedrock servers on your computer. Share a public address without opening ports, send friends one invite link, and check the console from your phone.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="https://github.com/raimondarias/Fogat/releases/latest">Download Fogat</a>
-            <a class="btn btn-secondary" href="docs/">Read the documentation</a>
+            <a class="hero-doc-link" href="docs/">Read the documentation &rarr;</a>
           </div>
-          <ul class="hero-points">
-            <li>Windows, macOS, Linux and Android</li>
-            <li>iPhone and iPad via app.xero.lol</li>
-            <li>23 languages</li>
-          </ul>
+          <p class="hero-points">Windows, macOS, Linux and Android. iPhone and iPad through the browser. 23 languages.</p>
         </div>
         <figure class="hero-media">
           <div class="window">
-            <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
             <img src="assets/preview.webp" data-animated data-still="assets/preview-still.jpg" width="960" height="540" alt="Animated pixel-art preview: the Fogat wordmark over a night campfire, and a Fogat screen where a Minecraft server is created in a few clicks.">
           </div>
-          <figcaption>
-            <span>Demo:</span>
-            <a href="https://youtu.be/fJLvh1xHWJw">Watch on YouTube</a>
-            <a href="https://github.com/raimondarias/Fogat/blob/main/docs/video/fogat.mp4">Download the video (MP4)</a>
-          </figcaption>
+          <figcaption><a href="https://youtu.be/fJLvh1xHWJw">Watch the demo on YouTube &rarr;</a></figcaption>
         </figure>
       </div>
     </section>
