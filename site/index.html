@@ -80,9 +80,11 @@
         </div>
         <figure class="hero-media">
           <div class="window">
-            <img src="assets/preview.webp" data-animated data-still="assets/preview-still.jpg" width="960" height="540" alt="Animated pixel-art preview: the Fogat wordmark over a night campfire, and a Fogat screen where a Minecraft server is created in a few clicks.">
+            <video controls playsinline preload="metadata" width="960" height="540" poster="assets/preview-still.jpg" aria-label="Fogat demo video: creating a Minecraft server in a few clicks">
+              <source src="assets/fogat-demo.mp4" type="video/mp4">
+              <a href="assets/fogat-demo.mp4">Download the demo video (MP4)</a>
+            </video>
           </div>
-          <figcaption><a href="https://youtu.be/fJLvh1xHWJw">Watch the demo on YouTube &rarr;</a></figcaption>
         </figure>
       </div>
     </section>
@@ -186,13 +188,17 @@
           <p>Free and open source, for every desktop and phone. Current beta: 0.5.1.</p>
         </div>
 
-        <div class="download-top">
-          <a class="btn btn-primary" href="https://github.com/raimondarias/Fogat/releases/latest">Download latest release</a>
-          <p>Every file and <code>SHA256SUMS.txt</code> is on <a href="https://github.com/raimondarias/Fogat/releases">GitHub Releases</a>.</p>
+        <div class="os-detect" id="os-detect" hidden>
+          <div class="os-detect-text">
+            <p class="os-detect-title" id="os-detect-title"></p>
+            <p class="os-detect-note" id="os-detect-note"></p>
+          </div>
+          <div class="os-detect-actions" id="os-detect-actions"></div>
         </div>
+        <p class="download-direct-note">Direct downloads below — no GitHub browsing needed. <a href="#download-table">All platforms &darr;</a></p>
 
         <p class="scroll-hint">Swipe or scroll the table sideways to see every column.</p>
-        <div class="table-scroll" role="region" aria-label="Download options by platform" tabindex="0">
+        <div class="table-scroll" id="download-table" role="region" aria-label="Download options by platform" tabindex="0">
           <table class="data-table">
             <thead>
               <tr>
@@ -206,49 +212,49 @@
               <tr>
                 <th scope="row">Windows</th>
                 <td>Windows 10 and 11</td>
-                <td><code>windows_x64-setup.exe</code></td>
+                <td><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_windows_x64-setup.exe"><code>Fogat_0.5.1_windows_x64-setup.exe</code></a></td>
                 <td>Not signed with a certificate yet: in the SmartScreen notice choose <strong>More info</strong>, then <strong>Run anyway</strong>.</td>
               </tr>
               <tr>
                 <th scope="row">macOS</th>
                 <td>Apple silicon and Intel (universal)</td>
-                <td><code>macos_universal.dmg</code></td>
+                <td><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_macos_universal.dmg"><code>Fogat_0.5.1_macos_universal.dmg</code></a></td>
                 <td>Not notarised yet: open it once, then go to <strong>System Settings → Privacy &amp; Security</strong> and choose <strong>Open Anyway</strong>.</td>
               </tr>
               <tr>
                 <th scope="row">Linux</th>
                 <td>Debian, Ubuntu</td>
-                <td><code>linux_amd64.deb</code></td>
-                <td>Install with your package manager, for example <code>sudo apt install ./linux_amd64.deb</code>.</td>
+                <td><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_linux_amd64.deb"><code>Fogat_0.5.1_linux_amd64.deb</code></a></td>
+                <td>Install with your package manager, for example <code>sudo apt install ./Fogat_0.5.1_linux_amd64.deb</code>.</td>
               </tr>
               <tr>
                 <th scope="row">Linux</th>
                 <td>Fedora, openSUSE</td>
-                <td><code>linux_x86_64.rpm</code></td>
-                <td>Install with your package manager, for example <code>sudo dnf install ./linux_x86_64.rpm</code>.</td>
+                <td><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_linux_x86_64.rpm"><code>Fogat_0.5.1_linux_x86_64.rpm</code></a></td>
+                <td>Install with your package manager, for example <code>sudo dnf install ./Fogat_0.5.1_linux_x86_64.rpm</code>.</td>
               </tr>
               <tr>
                 <th scope="row">Linux</th>
                 <td>Other distributions</td>
-                <td><code>linux_x86_64.AppImage</code></td>
+                <td><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_linux_x86_64.AppImage"><code>Fogat_0.5.1_linux_x86_64.AppImage</code></a></td>
                 <td>Make it executable (<code>chmod +x</code>) and run it.</td>
               </tr>
               <tr>
                 <th scope="row">Android</th>
                 <td>Android 7 or newer</td>
-                <td><code>android.apk</code></td>
+                <td><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_android.apk"><code>Fogat_0.5.1_android.apk</code></a></td>
                 <td>Allow your browser to install apps.</td>
               </tr>
               <tr>
                 <th scope="row">iPhone / iPad</th>
                 <td>iOS and iPadOS</td>
-                <td><code>ios_unsigned.ipa</code> or <code>app.xero.lol</code></td>
-                <td>The IPA is unsigned and needs a tool that signs it with your own Apple account. Without that, open <a href="https://app.xero.lol">app.xero.lol</a> and add it to the Home Screen — notifications work there too.</td>
+                <td><a href="https://app.xero.lol">app.xero.lol</a></td>
+                <td>There is no signed app yet, and 0.5.1 does not ship the unsigned IPA. Open <a href="https://app.xero.lol">app.xero.lol</a> in Safari and add it to the Home Screen — notifications work there too.</td>
               </tr>
               <tr>
                 <th scope="row">Checksums</th>
                 <td>All downloads</td>
-                <td><code>SHA256SUMS.txt</code></td>
+                <td><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/SHA256SUMS.txt"><code>SHA256SUMS.txt</code></a></td>
                 <td>Compare your download against the SHA-256 hashes published with the release.</td>
               </tr>
             </tbody>

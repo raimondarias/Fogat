@@ -498,19 +498,12 @@ a:hover {
   background: #0d0f13;
 }
 
-.window img {
+.window img,
+.window video {
   display: block;
   width: 100%;
   height: auto;
-}
-
-.hero-media figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 0.88rem;
+  background: #0d0f13;
 }
 
 /* Cards and feature grids */
@@ -656,6 +649,60 @@ a:hover {
   margin: 0;
   color: var(--muted);
   font-size: 0.95rem;
+}
+
+.os-detect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 22px;
+  margin-bottom: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--surface-4);
+  border-left: 4px solid var(--brand);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+}
+
+.os-detect[hidden] {
+  display: none;
+}
+
+.os-detect-title {
+  margin: 0 0 4px;
+  color: #fff;
+  font-weight: 800;
+}
+
+.os-detect-note {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+
+.os-detect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.download-direct-note {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.data-table td a code {
+  text-decoration: none;
+}
+
+.data-table td a:hover code {
+  border-color: var(--brand);
+  color: #fff;
 }
 
 .scroll-hint {

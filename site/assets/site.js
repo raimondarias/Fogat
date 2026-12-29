@@ -80,6 +80,76 @@
     }
   }
 
+  /* Download section: detect the OS and offer a direct download */
+  var osCard = document.getElementById("os-detect");
+  if (osCard) {
+    var REL = "https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/";
+    var FILES = {
+      windows: "Fogat_0.5.1_windows_x64-setup.exe",
+      macos: "Fogat_0.5.1_macos_universal.dmg",
+      deb: "Fogat_0.5.1_linux_amd64.deb",
+      rpm: "Fogat_0.5.1_linux_x86_64.rpm",
+      appimage: "Fogat_0.5.1_linux_x86_64.AppImage",
+      android: "Fogat_0.5.1_android.apk"
+    };
+    var STR = {
+      en: {
+        windows: ["Windows detected", FILES.windows + " · Windows 10 and 11. SmartScreen may warn on first launch: choose More info, then Run anyway.", "Download for Windows"],
+        macos: ["macOS detected", FILES.macos + " · Apple silicon and Intel. First launch: System Settings → Privacy & Security → Open Anyway.", "Download for macOS"],
+        linux: ["Linux detected", "Choose your package format. Not sure? The .deb works on Debian and Ubuntu."],
+        chromeos: ["ChromeOS detected", "Fogat runs in the Linux environment (Crostini). The AppImage needs no installation."],
+        android: ["Android detected", FILES.android + " · Android 7 or newer. Allow your browser to install apps.", "Download for Android"],
+        ios: ["iPhone or iPad detected", "There is no signed app yet. Open app.xero.lol in Safari and Add to Home Screen — notifications work there too.", "Open app.xero.lol"]
+      },
+      es: {
+        windows: ["Windows detectado", FILES.windows + " · Windows 10 y 11. SmartScreen puede avisar la primera vez: elige Más información y luego Ejecutar de todas formas.", "Descargar para Windows"],
+        macos: ["macOS detectado", FILES.macos + " · Apple silicon e Intel. Primer arranque: Ajustes del Sistema → Privacidad y seguridad → Abrir de todos modos.", "Descargar para macOS"],
+        linux: ["Linux detectado", "Elige el formato de paquete. ¿No sabes cuál? El .deb funciona en Debian y Ubuntu."],
+        chromeos: ["ChromeOS detectado", "Fogat funciona en el entorno Linux (Crostini). La AppImage no necesita instalación."],
+        android: ["Android detectado", FILES.android + " · Android 7 o posterior. Permite que tu navegador instale aplicaciones.", "Descargar para Android"],
+        ios: ["iPhone o iPad detectado", "Todavía no hay una app firmada. Abre app.xero.lol en Safari y añádelo a la pantalla de inicio: las notificaciones también funcionan ahí.", "Abrir app.xero.lol"]
+      }
+    };
+    var lang = document.documentElement.lang === "es" ? STR.es : STR.en;
+
+    var ua = navigator.userAgent || "";
+    var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+    var isTouchMac = platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1;
+    var os = null;
+    if (/iPhone|iPad|iPod/.test(ua) || isTouchMac) os = "ios";
+    else if (/Android/.test(ua)) os = "android";
+    else if (/Windows/.test(ua) || /Win/.test(platform)) os = "windows";
+    else if (/CrOS/.test(ua) || /ChromeOS/.test(platform)) os = "chromeos";
+    else if (/Macintosh|Mac OS X/.test(ua) || /Mac/.test(platform)) os = "macos";
+    else if (/Linux/.test(ua) || /Linux/.test(platform)) os = "linux";
+
+    if (os) {
+      var info = lang[os];
+      document.getElementById("os-detect-title").textContent = info[0];
+      document.getElementById("os-detect-note").textContent = info[1];
+      var actions = document.getElementById("os-detect-actions");
+      var addLink = function (href, label, primary) {
+        var a = document.createElement("a");
+        a.href = href;
+        a.textContent = label;
+        a.className = primary ? "btn btn-primary btn-small" : "btn btn-secondary btn-small";
+        actions.appendChild(a);
+        return a;
+      };
+      if (os === "linux" || os === "chromeos") {
+        var dl = lang === STR.es ? "Descargar " : "Download ";
+        addLink(REL + FILES.deb, dl + ".deb", false);
+        addLink(REL + FILES.rpm, dl + ".rpm", false);
+        addLink(REL + FILES.appimage, dl + "AppImage", true);
+      } else if (os === "ios") {
+        addLink("https://app.xero.lol", info[2], true);
+      } else {
+        addLink(REL + FILES[os], info[2], true);
+      }
+      osCard.hidden = false;
+    }
+  }
+
   /* Mobile table of contents: close after choosing a section */
   var mobileToc = document.querySelector("details.toc-mobile");
   if (mobileToc) {
