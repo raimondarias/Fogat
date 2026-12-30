@@ -16,7 +16,7 @@
   <meta property="og:title" content="Documentación de Fogat">
   <meta property="og:description" content="Todo, desde tu primer servidor Paper hasta copias de seguridad, mods, control desde el móvil y XeroHost 24/7.">
   <meta property="og:url" content="https://fogat.xero.lol/es/docs/">
-  <meta property="og:image" content="https://fogat.xero.lol/assets/preview.webp">
+  <meta property="og:image" content="https://fogat.xero.lol/assets/share-es.jpg">
   <meta property="og:locale" content="es_ES">
   <meta property="og:locale:alternate" content="en_US">
   <link rel="icon" href="../../assets/favicon.ico" sizes="any">
@@ -32,36 +32,26 @@
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="../"><img src="../../assets/logo-on-dark.svg" alt="Fogat — inicio" width="70" height="30"></a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-        <span class="nav-toggle-bars" aria-hidden="true"></span>
-        <span class="nav-toggle-label">Menú</span>
-      </button>
+      <a class="brand" href="../"><img src="../../assets/logo-on-dark.svg" alt="Fogat, inicio" width="70" height="30"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span>Menú</button>
       <nav id="site-nav" class="site-nav" aria-label="Principal">
         <ul>
-          <li class="has-dropdown">
-            <button class="nav-dropdown-btn" type="button" aria-expanded="false" aria-haspopup="true">Producto<span class="nav-caret" aria-hidden="true"></span></button>
-            <div class="dropdown-menu">
-              <a href="../#funciones">Funciones</a>
-              <a href="../#como-funciona">Cómo funciona</a>
-              <a href="../#descargar">Descargar</a>
-              <a href="../#movil">Móvil</a>
-              <a href="../#seguridad">Seguridad</a>
-              <a href="../#preguntas">Preguntas</a>
-            </div>
-          </li>
+          <li><a href="../#app">La app</a></li>
+          <li><a href="../#motores">Motores</a></li>
+          <li><a href="../#movil">Móvil</a></li>
+          <li><a href="../#seguridad">Seguridad</a></li>
           <li><a href="./" aria-current="page">Documentación</a></li>
           <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
         </ul>
         <div class="header-actions">
-          <div class="has-dropdown lang-dropdown">
-            <button class="nav-dropdown-btn lang-btn" type="button" aria-expanded="false" aria-haspopup="true"><img class="flag" src="../../assets/flag-es.png" alt="" width="18" height="12">Español<span class="nav-caret" aria-hidden="true"></span></button>
-            <div class="dropdown-menu dropdown-menu-right">
+          <div class="lang">
+            <button class="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu"><img class="flag" src="../../assets/flag-es.png" alt="" width="18" height="12">Español<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+            <div class="lang-menu" id="lang-menu">
               <a href="../../docs/" lang="en" hreflang="en"><img class="flag" src="../../assets/flag-gb.png" alt="" width="18" height="12">English</a>
               <a href="./" lang="es" hreflang="es" aria-current="true"><img class="flag" src="../../assets/flag-es.png" alt="" width="18" height="12">Español</a>
             </div>
           </div>
-          <a class="btn btn-primary btn-small" href="https://github.com/raimondarias/Fogat/releases/latest">Descargar</a>
+          <a class="btn btn-primary" href="../#descargar"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Descargar</a>
         </div>
       </nav>
     </div>
@@ -128,12 +118,12 @@
           <li><strong>macOS (Apple silicon e Intel):</strong> abre <code>macos_universal.dmg</code>. Aún no está notarizado: abre la app una vez, ve a <strong>Ajustes del Sistema → Privacidad y seguridad</strong> y elige <strong>Abrir de todos modos</strong>.</li>
           <li><strong>Linux:</strong> instala <code>linux_amd64.deb</code> (Debian, Ubuntu) o <code>linux_x86_64.rpm</code> (Fedora, openSUSE) con tu gestor de paquetes, o dale permiso de ejecución a <code>linux_x86_64.AppImage</code> con <code>chmod +x</code> y ejecútalo.</li>
           <li><strong>Android 7 o posterior:</strong> instala <code>android.apk</code> y permite que tu navegador instale aplicaciones.</li>
-          <li><strong>iPhone e iPad:</strong> abre <a href="https://app.xero.lol">app.xero.lol</a> y añádelo a la pantalla de inicio, o firma <code>ios_unsigned.ipa</code> con una herramienta que use tu propia cuenta de Apple.</li>
+          <li><strong>iPhone e iPad:</strong> abre <a href="https://app.xero.lol">app.xero.lol</a> y añádelo a la pantalla de inicio. Todavía no hay una app firmada.</li>
         </ul>
         <p>Cada versión publica <code>SHA256SUMS.txt</code> con el hash de cada archivo. Las copias instaladas de Fogat se mantienen actualizadas solas.</p>
 
         <h3>Primer arranque y configuración guiada</h3>
-        <p>La primera vez que abres Fogat llegas a <strong>Mis servidores</strong>. Una guía breve (unos tres minutos) empieza sola y explica cada parte de la aplicación con botones <strong>Siguiente</strong>, <strong>Saltar paso</strong> y <strong>Saltar todo</strong>: crear un servidor, encenderlo y apagarlo con seguridad, invitar amigos, mods y plugins, copias de seguridad y la app del móvil. El último paso permite activar la <strong>Interfaz sencilla</strong>, que deja a la vista solo las pestañas esenciales para principiantes. Puedes cambiar entre la interfaz sencilla y la completa cuando quieras desde la barra lateral o en <strong>Ajustes → Apariencia</strong>, y repetir la guía en <strong>Ajustes → Acerca de → Mostrar guía de bienvenida</strong>. No necesitas ninguna cuenta para crear y ejecutar servidores en tu PC.</p>
+        <p>La primera vez que abres Fogat llegas a <strong>Mis servidores</strong>. Una guía breve (unos tres minutos) empieza sola y explica cada parte de la aplicación con botones <strong>Siguiente</strong>, <strong>Saltar paso</strong> y <strong>Saltar todo</strong>: crear un servidor, encenderlo y apagarlo con seguridad, invitar amigos, mods y plugins, copias de seguridad y la app del móvil. Puedes repetir la guía en <strong>Ajustes → Acerca de → Mostrar guía de bienvenida</strong>. No necesitas ninguna cuenta para crear y ejecutar servidores en tu PC.</p>
 
         <h3>Crea un servidor Paper en menos de 3 minutos</h3>
         <ol>
@@ -811,43 +801,43 @@ npm run check:messages</code></pre>
   <footer class="site-footer">
     <div class="wrap">
       <div class="footer-grid">
-        <div class="footer-brand">
+        <div>
           <img src="../../assets/logo-on-dark.svg" alt="Fogat" width="70" height="30">
-          <p>Servidores de Minecraft en tu propio PC, con control cifrado de extremo a extremo desde tu móvil. Hecho por XeroHost.</p>
+          <p>Servidores de Minecraft en tu PC. Hecho por XeroHost.</p>
         </div>
-        <div class="footer-col">
-          <h2 class="footer-title">Fogat</h2>
+        <div>
+          <h2>Fogat</h2>
           <ul>
-            <li><a href="../">Inicio</a></li>
-            <li><a href="../#funciones">Funciones</a></li>
+            <li><a href="../#app">La app</a></li>
+            <li><a href="../#motores">Motores</a></li>
             <li><a href="../#descargar">Descargar</a></li>
             <li><a href="./">Documentación</a></li>
-            <li><a href="../#preguntas">Preguntas frecuentes</a></li>
+            <li><a href="../#preguntas">Preguntas</a></li>
           </ul>
         </div>
-        <div class="footer-col">
-          <h2 class="footer-title">Código abierto</h2>
+        <div>
+          <h2>Código abierto</h2>
           <ul>
             <li><a href="https://github.com/raimondarias/Fogat">Repositorio en GitHub</a></li>
             <li><a href="https://github.com/raimondarias/Fogat/releases">Versiones</a></li>
             <li><a href="https://github.com/raimondarias/Fogat/issues">Incidencias</a></li>
+            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge</a></li>
             <li><a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">Licencia GPL-3.0</a></li>
             <li><a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">Avisos de terceros</a></li>
-            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge (xero.lol)</a></li>
           </ul>
         </div>
-        <div class="footer-col">
-          <h2 class="footer-title">XeroHost</h2>
+        <div>
+          <h2>XeroHost</h2>
           <ul>
             <li><a href="https://www.xerohost.net">xerohost.net</a></li>
             <li><a href="https://panel.xerohost.net">Panel de XeroHost</a></li>
-            <li><a href="#xerohost-24-7">Alojamiento XeroHost 24/7</a></li>
-            <li><a href="https://app.xero.lol">app.xero.lol</a></li>
+            <li><a href="./#xerohost-24-7">Alojamiento 24/7</a></li>
+            <li><a href="https://app.xero.lol">App del móvil</a></li>
           </ul>
         </div>
       </div>
-      <div class="footer-bottom">
-        <p>Fogat no es un producto oficial de Minecraft. No está aprobado por Mojang ni asociado con Mojang o Microsoft.</p>
+      <div class="footer-legal">
+        <p>Fogat no es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</p>
         <p>© 2026 XeroHost. Fogat es software libre publicado bajo GPL-3.0.</p>
       </div>
     </div>

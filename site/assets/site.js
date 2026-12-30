@@ -1,152 +1,108 @@
-/* Fogat site: mobile navigation and documentation table-of-contents highlighting. */
+/* Fogat site: menus, the screens of the app, the video, downloads and the documentation index. */
 (function () {
   "use strict";
 
-  var root = document.documentElement;
-  root.classList.add("js");
-
-  /* Respect reduced-motion: show a still frame instead of the animated preview */
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    var animated = document.querySelectorAll("img[data-animated][data-still]");
-    Array.prototype.forEach.call(animated, function (img) {
-      img.src = img.getAttribute("data-still");
-      img.removeAttribute("data-animated");
-    });
-  }
-
-  /* Header dropdowns: click toggles, Escape and outside clicks close */
-  var dropdownButtons = document.querySelectorAll(".nav-dropdown-btn");
-  var closeDropdowns = function (except) {
-    Array.prototype.forEach.call(dropdownButtons, function (button) {
-      if (button !== except) {
-        button.setAttribute("aria-expanded", "false");
-        button.parentNode.classList.remove("is-open");
-      }
-    });
+  document.documentElement.classList.add("js");
+  var all = function (selector) {
+    return Array.prototype.slice.call(document.querySelectorAll(selector));
   };
-  Array.prototype.forEach.call(dropdownButtons, function (button) {
-    button.addEventListener("click", function () {
-      if (window.matchMedia && window.matchMedia("(max-width: 1040px)").matches) return;
-      var item = button.parentNode;
-      var open = button.getAttribute("aria-expanded") === "true";
-      closeDropdowns(button);
-      button.setAttribute("aria-expanded", open ? "false" : "true");
-      item.classList.toggle("is-open", !open);
+
+  /* The menu of a phone and the languages: a click opens them; outside or Escape closes them. */
+  var menus = [
+    [document.querySelector(".nav-toggle"), document.getElementById("site-nav")],
+    [document.querySelector(".lang-btn"), document.getElementById("lang-menu")]
+  ].filter(function (menu) {
+    return menu[0] && menu[1];
+  });
+  var setMenu = function (menu, open) {
+    menu[0].setAttribute("aria-expanded", String(open));
+    menu[1].classList.toggle("is-open", open);
+  };
+  menus.forEach(function (menu) {
+    menu[0].addEventListener("click", function () {
+      setMenu(menu, menu[0].getAttribute("aria-expanded") !== "true");
+    });
+    menu[1].addEventListener("click", function (event) {
+      if (event.target.closest("a")) setMenu(menu, false);
     });
   });
   document.addEventListener("click", function (event) {
-    if (!event.target.closest || !event.target.closest(".has-dropdown")) {
-      closeDropdowns(null);
-    }
+    menus.forEach(function (menu) {
+      if (!menu[0].contains(event.target) && !menu[1].contains(event.target)) setMenu(menu, false);
+    });
   });
   document.addEventListener("keydown", function (event) {
-    if (event.key !== "Escape" || !dropdownButtons.length) return;
-    var inside = event.target.closest ? event.target.closest(".has-dropdown") : null;
-    closeDropdowns(null);
-    if (inside) {
-      var btn = inside.querySelector(".nav-dropdown-btn");
-      if (btn) btn.focus();
-    }
+    if (event.key !== "Escape") return;
+    menus.forEach(function (menu) {
+      if (menu[0].getAttribute("aria-expanded") !== "true") return;
+      var inside = menu[1].contains(document.activeElement);
+      setMenu(menu, false);
+      if (inside) menu[0].focus();
+    });
   });
 
-  /* Mobile navigation */
-  var toggle = document.querySelector(".nav-toggle");
-  var nav = document.getElementById("site-nav");
-  if (toggle && nav) {
-    var setOpen = function (open) {
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
-      nav.classList.toggle("is-open", open);
-    };
-    toggle.addEventListener("click", function () {
-      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+  /* Screens of the app: arrows move between them, as in any set of tabs */
+  var tabs = all("[role=tab]");
+  var choose = function (tab, focus) {
+    tabs.forEach(function (one) {
+      var on = one === tab;
+      one.setAttribute("aria-selected", String(on));
+      one.tabIndex = on ? 0 : -1;
+      document.getElementById(one.getAttribute("aria-controls")).hidden = !on;
     });
-    nav.addEventListener("click", function (event) {
-      if (event.target && event.target.closest && event.target.closest("a")) {
-        setOpen(false);
-      }
+    if (focus) tab.focus();
+    var row = tab.parentNode;
+    row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+  };
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener("click", function () {
+      choose(tab);
     });
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
-        setOpen(false);
-        toggle.focus();
-      }
+    tab.addEventListener("keydown", function (event) {
+      var to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
+      if (to === undefined) return;
+      event.preventDefault();
+      choose(tabs[(to + tabs.length) % tabs.length], true);
     });
-    if (window.matchMedia) {
-      var narrow = window.matchMedia("(max-width: 1040px)");
-      var onChange = function (event) {
-        if (!event.matches) setOpen(false);
-      };
-      if (narrow.addEventListener) narrow.addEventListener("change", onChange);
-    }
+  });
+
+  /* The video opens over the page; without this, its link opens the file */
+  var dialog = document.querySelector("dialog.video");
+  if (dialog && dialog.showModal) {
+    var video = dialog.querySelector("video");
+    all("[data-video]").forEach(function (link) {
+      link.addEventListener("click", function (event) {
+        event.preventDefault();
+        dialog.showModal();
+        video.play().catch(function () {});
+      });
+    });
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog || event.target.closest(".video-close")) dialog.close();
+    });
+    dialog.addEventListener("close", function () {
+      video.pause();
+    });
   }
 
-  /* Download section: detect the OS and offer a direct download */
-  var osCard = document.getElementById("os-detect");
-  if (osCard) {
-    var REL = "https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/";
-    var FILES = {
-      windows: "Fogat_0.5.1_windows_x64-setup.exe",
-      macos: "Fogat_0.5.1_macos_universal.dmg",
-      deb: "Fogat_0.5.1_linux_amd64.deb",
-      rpm: "Fogat_0.5.1_linux_x86_64.rpm",
-      appimage: "Fogat_0.5.1_linux_x86_64.AppImage",
-      android: "Fogat_0.5.1_android.apk"
-    };
-    var STR = {
-      en: {
-        windows: ["Windows detected", FILES.windows + " · Windows 10 and 11. SmartScreen may warn on first launch: choose More info, then Run anyway.", "Download for Windows"],
-        macos: ["macOS detected", FILES.macos + " · Apple silicon and Intel. First launch: System Settings → Privacy & Security → Open Anyway.", "Download for macOS"],
-        linux: ["Linux detected", "Choose your package format. Not sure? The .deb works on Debian and Ubuntu."],
-        chromeos: ["ChromeOS detected", "Fogat runs in the Linux environment (Crostini). The AppImage needs no installation."],
-        android: ["Android detected", FILES.android + " · Android 7 or newer. Allow your browser to install apps.", "Download for Android"],
-        ios: ["iPhone or iPad detected", "There is no signed app yet. Open app.xero.lol in Safari and Add to Home Screen — notifications work there too.", "Open app.xero.lol"]
-      },
-      es: {
-        windows: ["Windows detectado", FILES.windows + " · Windows 10 y 11. SmartScreen puede avisar la primera vez: elige Más información y luego Ejecutar de todas formas.", "Descargar para Windows"],
-        macos: ["macOS detectado", FILES.macos + " · Apple silicon e Intel. Primer arranque: Ajustes del Sistema → Privacidad y seguridad → Abrir de todos modos.", "Descargar para macOS"],
-        linux: ["Linux detectado", "Elige el formato de paquete. ¿No sabes cuál? El .deb funciona en Debian y Ubuntu."],
-        chromeos: ["ChromeOS detectado", "Fogat funciona en el entorno Linux (Crostini). La AppImage no necesita instalación."],
-        android: ["Android detectado", FILES.android + " · Android 7 o posterior. Permite que tu navegador instale aplicaciones.", "Descargar para Android"],
-        ios: ["iPhone o iPad detectado", "Todavía no hay una app firmada. Abre app.xero.lol en Safari y añádelo a la pantalla de inicio: las notificaciones también funcionan ahí.", "Abrir app.xero.lol"]
-      }
-    };
-    var lang = document.documentElement.lang === "es" ? STR.es : STR.en;
-
+  /* Downloads: the one for this computer goes first */
+  var list = document.querySelector(".downloads");
+  if (list) {
     var ua = navigator.userAgent || "";
     var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
-    var isTouchMac = platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1;
     var os = null;
-    if (/iPhone|iPad|iPod/.test(ua) || isTouchMac) os = "ios";
+    if (/iPhone|iPad|iPod/.test(ua) || (platform === "MacIntel" && navigator.maxTouchPoints > 1)) os = "ios";
     else if (/Android/.test(ua)) os = "android";
-    else if (/Windows/.test(ua) || /Win/.test(platform)) os = "windows";
-    else if (/CrOS/.test(ua) || /ChromeOS/.test(platform)) os = "chromeos";
-    else if (/Macintosh|Mac OS X/.test(ua) || /Mac/.test(platform)) os = "macos";
-    else if (/Linux/.test(ua) || /Linux/.test(platform)) os = "linux";
-
-    if (os) {
-      var info = lang[os];
-      document.getElementById("os-detect-title").textContent = info[0];
-      document.getElementById("os-detect-note").textContent = info[1];
-      var actions = document.getElementById("os-detect-actions");
-      var addLink = function (href, label, primary) {
-        var a = document.createElement("a");
-        a.href = href;
-        a.textContent = label;
-        a.className = primary ? "btn btn-primary btn-small" : "btn btn-secondary btn-small";
-        actions.appendChild(a);
-        return a;
-      };
-      if (os === "linux" || os === "chromeos") {
-        var dl = lang === STR.es ? "Descargar " : "Download ";
-        addLink(REL + FILES.deb, dl + ".deb", false);
-        addLink(REL + FILES.rpm, dl + ".rpm", false);
-        addLink(REL + FILES.appimage, dl + "AppImage", true);
-      } else if (os === "ios") {
-        addLink("https://app.xero.lol", info[2], true);
-      } else {
-        addLink(REL + FILES[os], info[2], true);
-      }
-      osCard.hidden = false;
+    else if (/Windows/.test(ua)) os = "windows";
+    else if (/Macintosh/.test(ua)) os = "macos";
+    else if (/CrOS|Linux/.test(ua)) os = "deb";
+    var mine = os && list.querySelector('[data-os="' + os + '"]');
+    if (mine) {
+      list.insertBefore(mine, list.firstChild);
+      mine.classList.add("mine");
+      /* There are three packages for Linux and no way to know which one. */
+      if (os !== "deb") mine.querySelector(".yours").hidden = false;
+      mine.querySelector(".btn").classList.add("btn-primary");
     }
   }
 

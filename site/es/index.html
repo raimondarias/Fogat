@@ -1,11 +1,12 @@
 <!doctype html>
+<!-- Written by scripts/site/build.mjs: change it there, not here. -->
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fogat — Servidores de Minecraft en tu PC, controlados desde el móvil</title>
+  <title>Fogat: servidores de Minecraft en tu PC, controlados desde el móvil</title>
   <meta name="description" content="Fogat es una app de escritorio gratuita y de código abierto que crea y gestiona servidores de Minecraft Java y Bedrock en tu PC, con control remoto cifrado de extremo a extremo desde el móvil.">
-  <meta name="theme-color" content="#15171b">
+  <meta name="theme-color" content="#27292e">
   <meta name="color-scheme" content="dark">
   <link rel="canonical" href="https://fogat.xero.lol/es/">
   <link rel="alternate" hreflang="en" href="https://fogat.xero.lol/">
@@ -13,57 +14,47 @@
   <link rel="alternate" hreflang="x-default" href="https://fogat.xero.lol/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Fogat">
-  <meta property="og:title" content="Fogat — Servidores de Minecraft en tu PC">
+  <meta property="og:title" content="Fogat: servidores de Minecraft en tu PC">
   <meta property="og:description" content="Crea y gestiona servidores de Minecraft Java y Bedrock en tu PC, compártelos sin abrir puertos y contrólalos desde el móvil.">
   <meta property="og:url" content="https://fogat.xero.lol/es/">
-  <meta property="og:image" content="https://fogat.xero.lol/assets/preview.webp">
-  <meta property="og:image:alt" content="Vista previa animada en pixel art de Fogat creando un servidor de Minecraft en unos clics, con el logotipo de Fogat sobre una hoguera nocturna">
+  <meta property="og:image" content="https://fogat.xero.lol/assets/share-es.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:locale" content="es_ES">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../assets/favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="../assets/symbol.svg">
-  <link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="../assets/icon-512.png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
+  <script src="../assets/scenes.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="./"><img src="../assets/logo-on-dark.svg" alt="Fogat — inicio" width="70" height="30"></a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-        <span class="nav-toggle-bars" aria-hidden="true"></span>
-        <span class="nav-toggle-label">Menú</span>
-      </button>
+      <a class="brand" href="./"><img src="../assets/logo-on-dark.svg" alt="Fogat, inicio" width="70" height="30"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span>Menú</button>
       <nav id="site-nav" class="site-nav" aria-label="Principal">
         <ul>
-          <li class="has-dropdown">
-            <button class="nav-dropdown-btn" type="button" aria-expanded="false" aria-haspopup="true">Producto<span class="nav-caret" aria-hidden="true"></span></button>
-            <div class="dropdown-menu">
-              <a href="#funciones">Funciones</a>
-              <a href="#como-funciona">Cómo funciona</a>
-              <a href="#descargar">Descargar</a>
-              <a href="#movil">Móvil</a>
-              <a href="#seguridad">Seguridad</a>
-              <a href="#preguntas">Preguntas</a>
-            </div>
-          </li>
+          <li><a href="#app">La app</a></li>
+          <li><a href="#motores">Motores</a></li>
+          <li><a href="#movil">Móvil</a></li>
+          <li><a href="#seguridad">Seguridad</a></li>
           <li><a href="docs/">Documentación</a></li>
           <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
         </ul>
         <div class="header-actions">
-          <div class="has-dropdown lang-dropdown">
-            <button class="nav-dropdown-btn lang-btn" type="button" aria-expanded="false" aria-haspopup="true"><img class="flag" src="../assets/flag-es.png" alt="" width="18" height="12">Español<span class="nav-caret" aria-hidden="true"></span></button>
-            <div class="dropdown-menu dropdown-menu-right">
+          <div class="lang">
+            <button class="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu"><img class="flag" src="../assets/flag-es.png" alt="" width="18" height="12">Español<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+            <div class="lang-menu" id="lang-menu">
               <a href="../" lang="en" hreflang="en"><img class="flag" src="../assets/flag-gb.png" alt="" width="18" height="12">English</a>
               <a href="./" lang="es" hreflang="es" aria-current="true"><img class="flag" src="../assets/flag-es.png" alt="" width="18" height="12">Español</a>
             </div>
           </div>
-          <a class="btn btn-primary btn-small" href="https://github.com/raimondarias/Fogat/releases/latest">Descargar</a>
+          <a class="btn btn-primary" href="#descargar"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Descargar</a>
         </div>
       </nav>
     </div>
@@ -71,378 +62,441 @@
 
   <main id="contenido" tabindex="-1">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="wrap hero-grid">
-        <div>
-          <p class="eyebrow">Fogat 0.5.1 · Beta · GPL-3.0</p>
-          <h1 id="hero-title">Tu servidor de Minecraft, en el PC que ya tienes.</h1>
-          <p class="lead">Fogat instala y gestiona servidores Java y Bedrock en tu PC. Comparte una dirección pública sin abrir puertos, pasa a tus amigos un solo enlace y revisa la consola desde el móvil.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="https://github.com/raimondarias/Fogat/releases/latest">Descargar Fogat</a>
-            <a class="hero-doc-link" href="docs/">Leer la documentación &rarr;</a>
-          </div>
-          <p class="hero-points">Windows, macOS, Linux y Android. En iPhone e iPad, desde el navegador. 23 idiomas.</p>
+      <div class="camp"><canvas data-camp="side" data-fire="1" aria-hidden="true"></canvas></div>
+      <div class="wrap hero-text">
+        <h1 id="hero-title">Tu servidor de Minecraft, en el PC que ya tienes.</h1>
+        <p class="lead">Fogat crea y mantiene servidores Java y Bedrock en tu PC. Tus amigos entran con un enlace, sin tocar el router, y tú lo vigilas desde el móvil.</p>
+        <div class="actions">
+          <a class="btn btn-primary btn-large" href="#descargar"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Descargar Fogat</a>
+          <a class="btn btn-large" href="../assets/fogat-demo.mp4" data-video><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18.8906 12.846C18.5371 14.189 16.8667 15.138 13.5257 17.0361C10.296 18.8709 8.6812 19.7884 7.37983 19.4196C6.8418 19.2671 6.35159 18.9776 5.95624 18.5787C5 17.6139 5 15.7426 5 12C5 8.2574 5 6.3861 5.95624 5.42132C6.35159 5.02245 6.8418 4.73288 7.37983 4.58042C8.6812 4.21165 10.296 5.12907 13.5257 6.96393C16.8667 8.86197 18.5371 9.811 18.8906 11.154C19.0365 11.7084 19.0365 12.2916 18.8906 12.846Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></svg>Verlo en un minuto</a>
         </div>
-        <figure class="hero-media">
-          <div class="window">
-            <video controls playsinline preload="metadata" width="960" height="540" poster="../assets/preview-still.jpg" aria-label="Video de demostración de Fogat: crear un servidor de Minecraft en unos clics">
-              <source src="../assets/fogat-demo.mp4" type="video/mp4">
-              <a href="../assets/fogat-demo.mp4">Descargar el video de la demo (MP4)</a>
-            </video>
+        <p class="hero-note">Gratis y de código abierto. Windows, macOS, Linux y Android.</p>
+      </div>
+      <div class="wrap showcase" id="app">
+        <div class="tabs" role="tablist" aria-label="Pantallas de la app">
+          <button type="button" role="tab" id="tab-servers" aria-controls="shot-servers" aria-selected="true"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 4H5C4.06812 4 3.60218 4 3.23463 4.15224C2.74458 4.35523 2.35523 4.74458 2.15224 5.23463C2 5.60218 2 6.06812 2 7C2 7.93188 2 8.39782 2.15224 8.76537C2.35523 9.25542 2.74458 9.64477 3.23463 9.84776C3.60218 10 4.06812 10 5 10H19C19.9319 10 20.3978 10 20.7654 9.84776C21.2554 9.64477 21.6448 9.25542 21.8478 8.76537C22 8.39782 22 7.93188 22 7C22 6.06812 22 5.60218 21.8478 5.23463C21.6448 4.74458 21.2554 4.35523 20.7654 4.15224C20.3978 4 19.9319 4 19 4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M19 14H5C4.06812 14 3.60218 14 3.23463 14.1522C2.74458 14.3552 2.35523 14.7446 2.15224 15.2346C2 15.6022 2 16.0681 2 17C2 17.9319 2 18.3978 2.15224 18.7654C2.35523 19.2554 2.74458 19.6448 3.23463 19.8478C3.60218 20 4.06812 20 5 20H19C19.9319 20 20.3978 20 20.7654 19.8478C21.2554 19.6448 21.6448 19.2554 21.8478 18.7654C22 18.3978 22 17.9319 22 17C22 16.0681 22 15.6022 21.8478 15.2346C21.6448 14.7446 21.2554 14.3552 20.7654 14.1522C20.3978 14 19.9319 14 19 14Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6.125 7H6M6.25 7C6.25 7.13807 6.13807 7.25 6 7.25C5.86193 7.25 5.75 7.13807 5.75 7C5.75 6.86193 5.86193 6.75 6 6.75C6.13807 6.75 6.25 6.86193 6.25 7Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.125 7H10M10.25 7C10.25 7.13807 10.1381 7.25 10 7.25C9.86193 7.25 9.75 7.13807 9.75 7C9.75 6.86193 9.86193 6.75 10 6.75C10.1381 6.75 10.25 6.86193 10.25 7Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6.125 17H6M6.25 17C6.25 17.1381 6.13807 17.25 6 17.25C5.86193 17.25 5.75 17.1381 5.75 17C5.75 16.8619 5.86193 16.75 6 16.75C6.13807 16.75 6.25 16.8619 6.25 17Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.125 17H10M10.25 17C10.25 17.1381 10.1381 17.25 10 17.25C9.86193 17.25 9.75 17.1381 9.75 17C9.75 16.8619 9.86193 16.75 10 16.75C10.1381 16.75 10.25 16.8619 10.25 17Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Mis servidores</button>
+          <button type="button" role="tab" id="tab-console" aria-controls="shot-console" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.49219 7.5L8.71873 8.55719C9.23437 9.00163 9.49219 9.22386 9.49219 9.5C9.49219 9.77614 9.23437 9.99836 8.71873 10.4428L7.49219 11.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M11.4922 12.5H15.4922" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M11.9922 21C15.7419 21 17.6168 21 18.9311 20.0451C19.3556 19.7367 19.7289 19.3634 20.0373 18.9389C20.9922 17.6246 20.9922 15.7497 20.9922 12C20.9922 8.25027 20.9922 6.3754 20.0373 5.06107C19.7289 4.6366 19.3556 4.26331 18.9311 3.95491C17.6168 3 15.7419 3 11.9922 3C8.24246 3 6.36759 3 5.05326 3.95491C4.62879 4.26331 4.2555 4.6366 3.9471 5.06107C2.99219 6.3754 2.99219 8.25027 2.99219 12C2.99219 15.7497 2.99219 17.6246 3.9471 18.9389C4.2555 19.3634 4.62879 19.7367 5.05326 20.0451C6.36759 21 8.24246 21 11.9922 21Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Consola</button>
+          <button type="button" role="tab" id="tab-metrics" aria-controls="shot-metrics" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 3V17C3 19.2 4.8 21 7 21H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M7 15L11 10L14 13L20 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Métricas</button>
+          <button type="button" role="tab" id="tab-players" aria-controls="shot-players" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.5 20V16.9852C16.5 16.364 16.2184 15.7658 15.6838 15.4494C14.1574 14.546 12.1714 14 10 14C7.82863 14 5.84261 14.546 4.31618 15.4494C3.78162 15.7658 3.5 16.364 3.5 16.9852V20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><circle cx="10" cy="7.5" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M20.5 20.001V16.9862C20.5 16.365 20.2184 15.7667 19.6838 15.4504C19.171 15.1468 18.6062 14.8837 18 14.668" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M15 4.14453C16.4457 4.57481 17.5 5.91408 17.5 7.49959C17.5 9.0851 16.4457 10.4244 15 10.8547" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>Jugadores</button>
+          <button type="button" role="tab" id="tab-friends" aria-controls="shot-friends" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.6692 14.6692C21.01 12.9629 22 11.0686 22 9.19444C22 6.32563 19.8947 4 17 4C15.5 4 14 4.5 12 6.5C10 4.5 8.5 4 7 4C4.10526 4 2 6.32563 2 9.19444C2 14.2666 9.25143 19.4872 11.0835 20.7252C11.3541 20.9081 11.6734 21 12 21C12.3266 21 12.6459 20.9081 12.9165 20.7252C13.0217 20.6541 13.1449 20.5699 13.2835 20.4732C14.2796 19.7789 14.3586 18.3586 13.5 17.5" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M18.5 11L19.49 11.99C20.1988 12.6988 20.3483 13.795 19.7336 14.5868C18.9878 15.5474 17.5632 15.5632 16.7032 14.7032L16.5 14.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.5 14.5L16.6942 14.6942C17.5691 15.5691 17.51 17.0612 16.5833 17.8811C15.7193 18.6455 14.4965 18.4965 13.6808 17.6808L13.5 17.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12.0002 6.5L9.25019 9.25C8.55983 9.94036 8.55983 11.0596 9.25019 11.75C9.94055 12.4404 11.0598 12.4404 11.7502 11.75L13.5002 10C14.0454 9.45475 14.3181 9.18212 14.6122 9.03639C15.1717 8.75911 15.8287 8.75911 16.3882 9.03639C16.6823 9.18212 16.9549 9.45475 17.5002 10L19.0002 11.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Amigos</button>
+          <button type="button" role="tab" id="tab-plugins" aria-controls="shot-plugins" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 22C11.1818 22 10.4002 21.6698 8.83693 21.0095C4.94564 19.3657 3 18.5438 3 17.1613C3 16.7742 3 10.0645 3 7M12 22C12.8182 22 13.5998 21.6698 15.1631 21.0095C19.0544 19.3657 21 18.5438 21 17.1613V7M12 22L12 11.3548" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8.32592 9.69138L5.40472 8.27785C3.80157 7.5021 3 7.11423 3 6.5C3 5.88577 3.80157 5.4979 5.40472 4.72215L8.32592 3.30862C10.1288 2.43621 11.0303 2 12 2C12.9697 2 13.8712 2.4362 15.6741 3.30862L18.5953 4.72215C20.1984 5.4979 21 5.88577 21 6.5C21 7.11423 20.1984 7.5021 18.5953 8.27785L15.6741 9.69138C13.8712 10.5638 12.9697 11 12 11C11.0303 11 10.1288 10.5638 8.32592 9.69138Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6 12L8 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M17 4L7 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Plugins</button>
+        </div>
+        <div class="shots">
+          <div role="tabpanel" id="shot-servers" aria-labelledby="tab-servers">
+            <div class="window"><img src="../assets/app/servers-es.webp" alt="Ventana de Fogat: Mis servidores" width="1280" height="800"></div>
+            <p class="shot-text">Todos tus servidores en un sitio, cada uno con su motor, su versión y su memoria. Crea tantos como aguante tu PC.</p>
           </div>
-        </figure>
+          <div role="tabpanel" id="shot-console" aria-labelledby="tab-console" hidden>
+            <div class="window"><img src="../assets/app/console-es.webp" alt="Ventana de Fogat: Consola" width="1280" height="800" loading="lazy"></div>
+            <p class="shot-text">Lee lo que dice el servidor en directo, filtra errores y avisos, y envía comandos con su historial.</p>
+          </div>
+          <div role="tabpanel" id="shot-metrics" aria-labelledby="tab-metrics" hidden>
+            <div class="window"><img src="../assets/app/metrics-es.webp" alt="Ventana de Fogat: Métricas" width="1280" height="800" loading="lazy"></div>
+            <p class="shot-text">Procesador, memoria, almacenamiento y jugadores del último día. Si va lento, Fogat mide un minuto y te dice por qué.</p>
+          </div>
+          <div role="tabpanel" id="shot-players" aria-labelledby="tab-players" hidden>
+            <div class="window"><img src="../assets/app/players-es.webp" alt="Ventana de Fogat: Jugadores" width="1280" height="800" loading="lazy"></div>
+            <p class="shot-text">Mira quién está, revisa su inventario y permite, asciende, expulsa o bloquea sin escribir un comando.</p>
+          </div>
+          <div role="tabpanel" id="shot-friends" aria-labelledby="tab-friends" hidden>
+            <div class="window"><img src="../assets/app/friends-es.webp" alt="Ventana de Fogat: Amigos" width="1280" height="800" loading="lazy"></div>
+            <p class="shot-text">Una dirección pública que funciona desde cualquier lugar, también para Bedrock, y una página de invitación con tus colores.</p>
+          </div>
+          <div role="tabpanel" id="shot-plugins" aria-labelledby="tab-plugins" hidden>
+            <div class="window"><img src="../assets/app/plugins-es.webp" alt="Ventana de Fogat: Plugins" width="1280" height="800" loading="lazy"></div>
+            <p class="shot-text">Busca, instala y actualiza plugins, mods, data packs y modpacks. Las dependencias llegan solas.</p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section id="funciones" class="section section-alt" aria-labelledby="funciones-title">
+    <section id="motores" class="section" aria-labelledby="engines-title">
       <div class="wrap">
         <div class="section-head">
-          <h2 id="funciones-title">Todo lo que necesita un servidor pequeño</h2>
-          <p>Desde la primera descarga hasta la centésima copia de seguridad, Fogat se encarga de la parte engorrosa para que tú juegues.</p>
+          <h2 id="engines-title">Elige un motor. Fogat lo prepara.</h2>
+          <p>Descarga el servidor y el Java que necesita. Tú eliges la versión y cuánta memoria darle.</p>
         </div>
-
-        <ul class="cards">
-          <li class="card">
-            <h3>Motores de Java y Bedrock</h3>
-            <p>Paper, Purpur, Leaf, Spigot, Folia, Vanilla, Fabric, Quilt, Forge, NeoForge, Arclight, Sponge y el servidor oficial de Bedrock, además del experimental Soulshale. Los servidores de Java también pueden abrir la puerta a jugadores de Bedrock con Geyser y Floodgate.</p>
+        <ul class="engines">
+          <li class="engine">
+            <canvas class="scene" data-scene="Paper" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/paper.png" alt="" width="32" height="32" loading="lazy">
+              <h3>Paper</h3>
+              <p>Plugins</p>
+              
+            </div>
           </li>
-          <li class="card">
-            <h3>Mods, plugins y modpacks</h3>
-            <p>Busca, instala y actualiza mods, plugins, data packs y modpacks con las dependencias resueltas automáticamente. Modrinth y CurseForge vienen integrados: CurseForge a través del catálogo propio de Fogat, para que la clave API nunca llegue a tu PC.</p>
+          <li class="engine">
+            <canvas class="scene" data-scene="Vanilla" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/vanilla.png" alt="" width="32" height="32" loading="lazy">
+              <h3>Vanilla</h3>
+              <p>Tal como lo hace Mojang</p>
+              
+            </div>
           </li>
-          <li class="card">
-            <h3>Copias de seguridad y deshacer</h3>
-            <p>Copias manuales y programadas, papelera para archivos borrados y restauración con un clic. Después de una actualización, Fogat comprueba que el servidor sigue abriendo y deshace lo que lo rompe.</p>
+          <li class="engine">
+            <canvas class="scene" data-scene="Fabric" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/fabric.png" alt="" width="32" height="32" loading="lazy">
+              <h3>Fabric</h3>
+              <p>Mods</p>
+              
+            </div>
           </li>
-          <li class="card">
-            <h3>Una dirección pública, sin puertos</h3>
-            <p>Comparte tu servidor como <code>nombre.xero.lol</code> o mediante playit.gg. Tus amigos entran desde cualquier lugar y tú no tienes que tocar el router.</p>
+          <li class="engine">
+            <canvas class="scene" data-scene="Bedrock" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/bedrock.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Bedrock</h3>
+              <p>Móviles y consolas</p>
+              
+            </div>
           </li>
-          <li class="card">
-            <h3>Tu móvil como mando a distancia</h3>
-            <p>Enciende, apaga y lee la consola desde <code>app.xero.lol</code>. Cifrado de extremo a extremo con Noise entre tu móvil y tu PC, y cada permiso se comprueba en tu PC.</p>
+          <li class="engine">
+            <canvas class="scene" data-scene="Purpur" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/purpur.png" alt="" width="32" height="32" loading="lazy">
+              <h3>Purpur</h3>
+              <p>Plugins</p>
+              
+            </div>
           </li>
-          <li class="card">
-            <h3>Invitaciones con un clic</h3>
-            <p>Una página con tus propios colores, la dirección, la versión y los mods. Tus amigos abren el enlace en Orbiont, que instala exactamente lo necesario y entra por ellos; o añaden el servidor a mano.</p>
+          <li class="engine">
+            <canvas class="scene" data-scene="NeoForge" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/neoforge.png" alt="" width="32" height="32" loading="lazy">
+              <h3>NeoForge</h3>
+              <p>Mods</p>
+              
+            </div>
           </li>
-          <li class="card">
-            <h3>Fallos explicados y con solución</h3>
-            <p>Cuando un servidor no arranca o se cierra de golpe, Fogat lee el registro, explica las causas habituales con palabras claras y ofrece un botón para arreglarlas.</p>
+          <li class="engine">
+            <canvas class="scene" data-scene="Forge" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/forge.png" alt="" width="32" height="32" loading="lazy">
+              <h3>Forge</h3>
+              <p>Mods</p>
+              
+            </div>
           </li>
-          <li class="card">
-            <h3>23 idiomas</h3>
-            <p>Usa Fogat en inglés, español o cualquiera de los otros 21 idiomas. La interfaz y sus mensajes están traducidos.</p>
+          <li class="engine">
+            <canvas class="scene" data-scene="Quilt" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/quilt.png" alt="" width="32" height="32" loading="lazy">
+              <h3>Quilt</h3>
+              <p>Mods</p>
+              
+            </div>
           </li>
-          <li class="card">
-            <h3>Código abierto, GPL-3.0</h3>
-            <p>Fogat, junto con el edge y el relay de xero.lol que dan vida a sus direcciones y al control remoto, son públicos bajo GPL-3.0. Lee el código, compílalo o cámbialo.</p>
+          <li class="engine">
+            <canvas class="scene" data-scene="Soulshale" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/soulshale.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Soulshale</h3>
+              <p>Java y Bedrock, un puerto</p>
+              <span class="badge">Experimental</span>
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Leaf" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/leaf.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Leaf</h3>
+              <p>Plugins</p>
+              <span class="badge">Próxima beta</span>
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Folia" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/folia.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Folia</h3>
+              <p>Plugins</p>
+              <span class="badge">Próxima beta</span>
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Spigot" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/spigot.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Spigot</h3>
+              <p>Plugins</p>
+              <span class="badge">Próxima beta</span>
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Sponge" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/sponge.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Sponge</h3>
+              <p>Plugins</p>
+              <span class="badge">Próxima beta</span>
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Arclight" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/arclight.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Arclight</h3>
+              <p>Mods y plugins</p>
+              <span class="badge">Próxima beta</span>
+            </div>
+          </li>
+          <li class="engine-note">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.5 20V16.9852C16.5 16.364 16.2184 15.7658 15.6838 15.4494C14.1574 14.546 12.1714 14 10 14C7.82863 14 5.84261 14.546 4.31618 15.4494C3.78162 15.7658 3.5 16.364 3.5 16.9852V20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><circle cx="10" cy="7.5" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M20.5 20.001V16.9862C20.5 16.365 20.2184 15.7667 19.6838 15.4504C19.171 15.1468 18.6062 14.8837 18 14.668" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M15 4.14453C16.4457 4.57481 17.5 5.91408 17.5 7.49959C17.5 9.0851 16.4457 10.4244 15 10.8547" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>
+            <h3>¿Tus amigos juegan en móvil o consola?</h3>
+            <p>Un interruptor deja entrar a jugadores de Bedrock en la mayoría de servidores Java. Fogat instala Geyser y Floodgate y te dice qué compartir.</p>
           </li>
         </ul>
+      </div>
+    </section>
 
-        <div class="roadmap">
-          <div>
-            <h3>Novedades de esta beta <span class="badge badge-now">Recién añadido</span></h3>
-            <p>Fogat está en beta activa. Estas funciones ya están en la compilación actual:</p>
-            <ul class="check-list">
-              <li>CurseForge junto a Modrinth, con descargas a través del catálogo de Fogat</li>
-              <li>Más motores: Leaf, Spigot, Folia, Arclight y Sponge (Endstone llegará más adelante)</li>
-              <li>Modo streamer y de privacidad para compartir tu pantalla</li>
-              <li>Guía de inicio de 3 minutos y una interfaz sencilla para principiantes</li>
-            </ul>
+    <section id="funciones" class="section raised" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="features-title">Lo engorroso ya está resuelto</h2>
+          <p>Lo que suele acabar en un foro a las 2 de la mañana, aquí tiene un botón.</p>
+        </div>
+        <ul class="things">
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M8 12C8 18 12 22 12 22C12 22 16 18 16 12C16 6 12 2 12 2C12 2 8 6 8 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 15H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 9H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Una dirección sin abrir puertos</h3>
+            <p>Comparte tu servidor como <code>nombre.xero.lol</code> o con playit.gg. Tu router sigue cerrado.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.9961 17H16.9961C19.7575 17 21.9961 14.7614 21.9961 12C21.9961 9.23858 19.7575 7 16.9961 7H14.9961M8.99609 17H6.99609C4.23467 17 1.99609 14.7614 1.99609 12C1.99609 9.23858 4.23467 7 6.99609 7H8.99609" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8.49609 12H15.4961" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Invitaciones que hacen el trabajo</h3>
+            <p>Tus amigos abren el enlace en Orbiont, que instala la versión y los mods correctos y entra. O copian la dirección.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 8V12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12.125 15.75H12M12.25 15.75C12.25 15.8881 12.1381 16 12 16C11.8619 16 11.75 15.8881 11.75 15.75C11.75 15.6119 11.8619 15.5 12 15.5C12.1381 15.5 12.25 15.6119 12.25 15.75Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Fallos explicados</h3>
+            <p>Fogat lee el registro, dice qué falló con palabras claras y ofrece un botón para arreglarlo.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.04712 13C3.01082 12.6717 2.99219 12.338 2.99219 12C2.99219 7.02944 7.02162 3 11.9922 3C14.8195 3 17.3422 4.30367 18.9922 6.34267M20.9373 11C20.9736 11.3283 20.9922 11.662 20.9922 12C20.9922 16.9706 16.9628 21 11.9922 21C9.16492 21 6.64214 19.6963 4.99219 17.6573" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M15.9922 7H16.9922C18.4064 7 19.1135 7 19.5528 6.56066C19.9922 6.12132 19.9922 5.41421 19.9922 4V3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M7.99219 17H6.99219C5.57797 17 4.87087 17 4.43153 17.4393C3.99219 17.8787 3.99219 18.5858 3.99219 20V21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Actualizaciones que se deshacen</h3>
+            <p>Al actualizar mods o plugins comprueba que el servidor sigue abriendo y retira lo que lo rompe.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2H11C7.22876 2 5.34315 2 4.17157 3.17157C3 4.34315 3 6.22876 3 10V14C3 17.7712 3 19.6569 4.17157 20.8284C5.34315 22 7.22876 22 11 22H13C16.7712 22 18.6569 22 19.8284 20.8284C21 19.6569 21 17.7712 21 14V10C21 6.22876 21 4.34315 19.8284 3.17157C18.6569 2 16.7712 2 13 2Z" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M21 12H3" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M15 7H9" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M15 17H9" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>
+            <h3>Copias y papelera</h3>
+            <p>Manuales o programadas, y se restauran con un clic. Lo que borras espera en la papelera por si te arrepientes.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 22C11.1818 22 10.4002 21.6698 8.83693 21.0095C4.94564 19.3657 3 18.5438 3 17.1613C3 16.7742 3 10.0645 3 7M12 22C12.8182 22 13.5998 21.6698 15.1631 21.0095C19.0544 19.3657 21 18.5438 21 17.1613V7M12 22L12 11.3548" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8.32592 9.69138L5.40472 8.27785C3.80157 7.5021 3 7.11423 3 6.5C3 5.88577 3.80157 5.4979 5.40472 4.72215L8.32592 3.30862C10.1288 2.43621 11.0303 2 12 2C12.9697 2 13.8712 2.4362 15.6741 3.30862L18.5953 4.72215C20.1984 5.4979 21 5.88577 21 6.5C21 7.11423 20.1984 7.5021 18.5953 8.27785L15.6741 9.69138C13.8712 10.5638 12.9697 11 12 11C11.0303 11 10.1288 10.5638 8.32592 9.69138Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6 12L8 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M17 4L7 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Modrinth y, pronto, CurseForge <span class="badge">Próxima beta</span></h3>
+            <p>Los dos catálogos dentro de la app. CurseForge pasa por Fogat, así que no necesitas ninguna clave.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15.9922 21H13.9922H9.99219H7.99219" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M15.9922 3H7.99219C5.16376 3 3.74955 3 2.87087 3.87868C1.99219 4.75736 1.99219 6.17157 1.99219 9V11C1.99219 13.8284 1.99219 15.2426 2.87087 16.1213C3.74955 17 5.16376 17 7.99219 17H15.9922C18.8206 17 20.2348 17 21.1135 16.1213C21.9922 15.2426 21.9922 13.8284 21.9922 11V9C21.9922 6.17157 21.9922 4.75736 21.1135 3.87868C20.2348 3 18.8206 3 15.9922 3Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.4922 21V17M13.4922 17V21" stroke="currentColor" stroke-width="1.5"/></svg>
+            <h3>Modo streamer <span class="badge">Próxima beta</span></h3>
+            <p>Oculta direcciones, rutas y cuentas mientras compartes la pantalla.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M8 12C8 18 12 22 12 22C12 22 16 18 16 12C16 6 12 2 12 2C12 2 8 6 8 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 15H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 9H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>23 idiomas</h3>
+            <p>Toda la interfaz, sus mensajes y la app del móvil. El árabe se lee de derecha a izquierda.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M1.99219 7.99988C1.99219 6.11426 1.99219 5.17145 2.57797 4.58566C3.16376 3.99988 4.10657 3.99988 5.99219 3.99988H17.9922C19.8778 3.99988 20.8206 3.99988 21.4064 4.58566C21.9922 5.17145 21.9922 6.11426 21.9922 7.99988C21.9922 9.8855 21.9922 10.8283 21.4064 11.4141C20.8206 11.9999 19.8778 11.9999 17.9922 11.9999H5.99219C4.10657 11.9999 3.16376 11.9999 2.57797 11.4141C1.99219 10.8283 1.99219 9.8855 1.99219 7.99988Z" stroke="currentColor" fill-rule="evenodd" clip-rule="evenodd" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M1.99219 16C1.99219 14.1143 1.99219 13.1714 2.57798 12.5856C3.16378 11.9998 4.10659 11.9999 5.99223 11.9999L17.9922 12C19.8778 12 20.8206 12 21.4064 12.5858C21.9922 13.1716 21.9922 14.1144 21.9922 16C21.9922 17.8857 21.9922 18.8285 21.4064 19.4143C20.8206 20.0001 19.8778 20.0001 17.9922 20.0001H5.99219C4.10657 20.0001 3.16376 20.0001 2.57797 19.4143C1.99219 18.8285 1.99219 17.8857 1.99219 16Z" stroke="currentColor" fill-rule="evenodd" clip-rule="evenodd" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6.11719 7.99988H5.99219M6.24219 7.99988C6.24219 8.13795 6.13026 8.24988 5.99219 8.24988C5.85412 8.24988 5.74219 8.13795 5.74219 7.99988C5.74219 7.86181 5.85412 7.74988 5.99219 7.74988C6.13026 7.74988 6.24219 7.86181 6.24219 7.99988Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6.11719 15.9999H5.99219M6.24219 15.9999C6.24219 16.1379 6.13026 16.2499 5.99219 16.2499C5.85412 16.2499 5.74219 16.1379 5.74219 15.9999C5.74219 15.8618 5.85412 15.7499 5.99219 15.7499C6.13026 15.7499 6.24219 15.8618 6.24219 15.9999Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.1172 7.99988H9.99219M10.2422 7.99988C10.2422 8.13795 10.1303 8.24988 9.99219 8.24988C9.85412 8.24988 9.74219 8.13795 9.74219 7.99988C9.74219 7.86181 9.85412 7.74988 9.99219 7.74988C10.1303 7.74988 10.2422 7.86181 10.2422 7.99988Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.1172 15.9999H9.99219M10.2422 15.9999C10.2422 16.1379 10.1303 16.2499 9.99219 16.2499C9.85412 16.2499 9.74219 16.1379 9.74219 15.9999C9.74219 15.8618 9.85412 15.7499 9.99219 15.7499C10.1303 15.7499 10.2422 15.8618 10.2422 15.9999Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>En línea con el PC apagado</h3>
+            <p>Si algún día lo necesitas, Fogat copia un servidor Java a XeroHost y deja el tuyo donde está.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="movil" class="section" aria-labelledby="phone-title">
+      <div class="wrap phone">
+        <div>
+          <h2 id="phone-title">Tu servidor, en el bolsillo</h2>
+          <p class="lead">Empareja el móvil una vez con un código QR y abre <a href="https://app.xero.lol">app.xero.lol</a> desde cualquier lugar, o instala la app de Android.</p>
+          <ul class="ticks">
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13.2592L7.58583 15.9568C8.2525 16.6523 8.58583 17 9.00004 17C9.41425 17 9.74759 16.6523 10.4143 15.9568L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Enciende, apaga y reinicia servidores</li>
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13.2592L7.58583 15.9568C8.2525 16.6523 8.58583 17 9.00004 17C9.41425 17 9.74759 16.6523 10.4143 15.9568L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Lee la consola en directo y envía comandos</li>
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13.2592L7.58583 15.9568C8.2525 16.6523 8.58583 17 9.00004 17C9.41425 17 9.74759 16.6523 10.4143 15.9568L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Permite, expulsa, bloquea y asciende jugadores</li>
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13.2592L7.58583 15.9568C8.2525 16.6523 8.58583 17 9.00004 17C9.41425 17 9.74759 16.6523 10.4143 15.9568L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Crea, restaura y protege copias de seguridad</li>
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13.2592L7.58583 15.9568C8.2525 16.6523 8.58583 17 9.00004 17C9.41425 17 9.74759 16.6523 10.4143 15.9568L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Recibe un aviso si un servidor se cierra solo</li>
+          </ul>
+          <details class="fold">
+            <summary>Cómo emparejarlo<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <ol>
+              <li>En tu PC, abre <strong>Ajustes → Móvil</strong> y muestra el código QR.</li>
+              <li>Escanéalo con <a href="https://app.xero.lol">app.xero.lol</a>, o pega el enlace, y ponle nombre a tu móvil.</li>
+              <li>Comprueba que el número coincide y acepta el móvil en tu PC.</li>
+            </ol>
+            <p>En un iPhone, añádela a la pantalla de inicio antes de emparejar para que te lleguen los avisos. Tu PC tiene que estar encendido con Fogat abierto.</p>
+          </details>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://app.xero.lol"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11.1004 3.00208C7.4515 3.00864 5.54073 3.09822 4.31962 4.31931C3.00183 5.63706 3.00183 7.75796 3.00183 11.9997C3.00183 16.2415 3.00183 18.3624 4.31962 19.6801C5.6374 20.9979 7.75836 20.9979 12.0003 20.9979C16.2421 20.9979 18.3631 20.9979 19.6809 19.6801C20.902 18.4591 20.9916 16.5484 20.9982 12.8996" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20.4803 3.51751L14.931 9.0515M20.4803 3.51751C19.9863 3.023 16.6587 3.0691 15.9552 3.0791M20.4803 3.51751C20.9742 4.01202 20.9282 7.34329 20.9182 8.04754" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Abrir la app del móvil</a>
+            <a class="btn" href="docs/#app-movil"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 18H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 14H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 10H10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M13 2.5V3C13 5.82843 13 7.24264 13.8787 8.12132C14.7574 9 16.1716 9 19 9H19.5M20 10.6569V14C20 17.7712 20 19.6569 18.8284 20.8284C17.6569 22 15.7712 22 12 22C8.22876 22 6.34315 22 5.17157 20.8284C4 19.6569 4 17.7712 4 14V9.45584C4 6.21082 4 4.58831 4.88607 3.48933C5.06508 3.26731 5.26731 3.06508 5.48933 2.88607C6.58831 2 8.21082 2 11.4558 2C12.1614 2 12.5141 2 12.8372 2.11401C12.9044 2.13772 12.9702 2.165 13.0345 2.19575C13.3436 2.34355 13.593 2.593 14.0919 3.09188L18.8284 7.82843C19.4065 8.40649 19.6955 8.69552 19.8478 9.06306C20 9.4306 20 9.83935 20 10.6569Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Guía de la app</a>
           </div>
-          <div>
-            <h3>Servidores locales sin límite <span class="badge badge-now">Disponible</span></h3>
-            <p>No existe la regla de un servidor por PC: crea tantos servidores locales como aguante tu hardware.</p>
-            <p>El único límite está en las direcciones públicas: <strong>3 subdominios xero.lol por cuenta</strong>.</p>
-          </div>
+        </div>
+        <div class="phones">
+          <img src="../assets/app/phone-home-es.webp" alt="App del móvil: los servidores de un PC" width="390" height="800" loading="lazy">
+          <img src="../assets/app/phone-server-es.webp" alt="App del móvil: un servidor en marcha con su procesador y memoria" width="390" height="800" loading="lazy">
         </div>
       </div>
     </section>
 
-    <section id="como-funciona" class="section" aria-labelledby="como-title">
+    <section id="seguridad" class="section raised" aria-labelledby="security-title">
       <div class="wrap">
         <div class="section-head">
-          <h2 id="como-title">Cómo funciona</h2>
-          <p>Tres pasos desde un PC vacío hasta tus amigos explorando tu mundo.</p>
+          <h2 id="security-title">Las llaves solo las tienes tú</h2>
+          <p>La red que lleva tu conexión no necesita que confíes en ella.</p>
+        </div>
+        <ul class="things">
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <h3>Cifrado de extremo a extremo</h3>
+            <p>Móvil y PC hablan con el protocolo Noise. El relay ve identificadores, tamaños y horas, nunca tu consola, tus archivos ni tus mundos.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z" stroke="currentColor" stroke-width="1.5"/><path d="M8 12.5L10.5 15L16 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Decide tu PC</h3>
+            <p>Cada mensaje de un móvil se comprueba en tu PC según lo que ese móvil puede hacer: ver, moderar o administrar.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.49219 7.5L8.71873 8.55719C9.23437 9.00163 9.49219 9.22386 9.49219 9.5C9.49219 9.77614 9.23437 9.99836 8.71873 10.4428L7.49219 11.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M11.4922 12.5H15.4922" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M11.9922 21C15.7419 21 17.6168 21 18.9311 20.0451C19.3556 19.7367 19.7289 19.3634 20.0373 18.9389C20.9922 17.6246 20.9922 15.7497 20.9922 12C20.9922 8.25027 20.9922 6.3754 20.0373 5.06107C19.7289 4.6366 19.3556 4.26331 18.9311 3.95491C17.6168 3 15.7419 3 11.9922 3C8.24246 3 6.36759 3 5.05326 3.95491C4.62879 4.26331 4.2555 4.6366 3.9471 5.06107C2.99219 6.3754 2.99219 8.25027 2.99219 12C2.99219 15.7497 2.99219 17.6246 3.9471 18.9389C4.2555 19.3634 4.62879 19.7367 5.05326 20.0451C6.36759 21 8.24246 21 11.9922 21Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Solo la consola de Minecraft</h3>
+            <p>El control remoto nunca abre una terminal en tu PC.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M8 12C8 18 12 22 12 22C12 22 16 18 16 12C16 6 12 2 12 2C12 2 8 6 8 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 15H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 9H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Solo se llega a tu servidor</h3>
+            <p>Tu PC hace una conexión saliente. Los jugadores llegan a Minecraft, no a tus archivos ni a tu red.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg>
+            <h3>El EULA lo aceptas tú</h3>
+            <p>Fogat nunca acepta por ti el EULA de Minecraft ni la licencia de Bedrock.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 18H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 14H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 10H10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M13 2.5V3C13 5.82843 13 7.24264 13.8787 8.12132C14.7574 9 16.1716 9 19 9H19.5M20 10.6569V14C20 17.7712 20 19.6569 18.8284 20.8284C17.6569 22 15.7712 22 12 22C8.22876 22 6.34315 22 5.17157 20.8284C4 19.6569 4 17.7712 4 14V9.45584C4 6.21082 4 4.58831 4.88607 3.48933C5.06508 3.26731 5.26731 3.06508 5.48933 2.88607C6.58831 2 8.21082 2 11.4558 2C12.1614 2 12.5141 2 12.8372 2.11401C12.9044 2.13772 12.9702 2.165 13.0345 2.19575C13.3436 2.34355 13.593 2.593 14.0919 3.09188L18.8284 7.82843C19.4065 8.40649 19.6955 8.69552 19.8478 9.06306C20 9.4306 20 9.83935 20 10.6569Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Código abierto hasta el edge</h3>
+            <p>Fogat es GPL-3.0, igual que <a href="https://github.com/raimondarias/fogat-edge">el código que hay detrás de xero.lol</a>.</p>
+          </li>
+        </ul>
+        <details class="fold">
+          <summary>Lo que debes saber<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+          <ul>
+            <li>Minecraft Java solo cifra el tráfico de los jugadores con el modo online activado. Sin él, quien transporte la conexión, incluido el edge de xero.lol, podría leerlo. Mantenlo activado.</li>
+            <li>Los mapas web, los puertos extra y las páginas de invitación públicas pasan por el edge y se pueden ver allí. No pongas secretos en una invitación.</li>
+            <li>La app del móvil se sirve desde <code>app.xero.lol</code>, y las apps de Android e iPhone abren esa misma dirección. Quien controlara ese servidor web podría servir otra página. Puedes revocar un móvil en Fogat cuando quieras, y queda fuera al instante.</li>
+            <li>Si prefieres no depender de XeroHost, Fogat también funciona con playit.gg, con un puerto que abras tú o solo en casa.</li>
+          </ul>
+          <p><a href="docs/#seguridad-privacidad">Seguridad y privacidad en la documentación</a></p>
+        </details>
+      </div>
+    </section>
+
+    <section id="como-funciona" class="section" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="how-title">De un PC vacío a tus amigos en tu mundo</h2>
         </div>
         <ol class="steps">
-          <li class="step">
-            <span class="step-num" aria-hidden="true">1</span>
-            <h3>Instala Fogat</h3>
-            <p>Descarga el instalador para Windows, macOS o Linux, o usa la app del móvil. Las copias instaladas se mantienen actualizadas y Fogat descarga el Java adecuado automáticamente la primera vez que un servidor lo necesita.</p>
+          <li>
+            <div class="bar" aria-hidden="true"><i style="width:35%"></i></div>
+            <h3>1. Instala Fogat</h3>
+            <p>Abre el instalador de tu sistema. A partir de ahí se actualiza solo.</p>
           </li>
-          <li class="step">
-            <span class="step-num" aria-hidden="true">2</span>
-            <h3>Crea tu servidor</h3>
-            <p>Elige Java o Bedrock y un motor. Fogat te sugiere cuánta RAM darle y tú lees y aceptas el EULA de Minecraft. Una guía de inicio de 3 minutos te acompaña paso a paso, o puedes saltarla y explorar por tu cuenta.</p>
+          <li>
+            <div class="bar" aria-hidden="true"><i style="width:70%"></i></div>
+            <h3>2. Crea tu servidor</h3>
+            <p>Elige motor y versión, lee y acepta el EULA de Minecraft y pulsa iniciar.</p>
           </li>
-          <li class="step">
-            <span class="step-num" aria-hidden="true">3</span>
-            <h3>Invita a tus amigos</h3>
-            <p>Enciende el servidor, activa una dirección pública xero.lol (o playit.gg) y comparte tu enlace de invitación. Tus amigos entran con Orbiont en un clic o añaden la dirección a mano.</p>
+          <li>
+            <div class="bar" aria-hidden="true"><i style="width:100%"></i></div>
+            <h3>3. Invita a tus amigos</h3>
+            <p>Activa una dirección pública y pásales el enlace. No necesitan nada más.</p>
           </li>
         </ol>
       </div>
     </section>
 
-    <section id="descargar" class="section section-alt" aria-labelledby="descargar-title">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 id="descargar-title">Descarga Fogat</h2>
-          <p>Gratis y de código abierto, para todos los escritorios y móviles. Beta actual: 0.5.1.</p>
-        </div>
-
-        <div class="os-detect" id="os-detect" hidden>
-          <div class="os-detect-text">
-            <p class="os-detect-title" id="os-detect-title"></p>
-            <p class="os-detect-note" id="os-detect-note"></p>
-          </div>
-          <div class="os-detect-actions" id="os-detect-actions"></div>
-        </div>
-        <p class="download-direct-note">Descargas directas abajo, sin navegar por GitHub. <a href="#download-table">Todos los sistemas &darr;</a></p>
-
-        <p class="scroll-hint">Desliza la tabla hacia los lados para ver todas las columnas.</p>
-        <div class="table-scroll" id="download-table" role="region" aria-label="Opciones de descarga por plataforma" tabindex="0">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th scope="col">Plataforma</th>
-                <th scope="col">Sistema</th>
-                <th scope="col">Archivo</th>
-                <th scope="col">Primera vez</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">Windows</th>
-                <td>Windows 10 y 11</td>
-                <td><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_windows_x64-setup.exe"><code>Fogat_0.5.1_windows_x64-setup.exe</code></a></td>
-                <td>Aún no está firmado con un certificado: en el aviso de SmartScreen elige <strong>Más información</strong> y luego <strong>Ejecutar de todas formas</strong>.</td>
-              </tr>
-              <tr>
-                <th scope="row">macOS</th>
-                <td>Apple silicon e Intel (universal)</td>
-                <td><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_macos_universal.dmg"><code>Fogat_0.5.1_macos_universal.dmg</code></a></td>
-                <td>Aún no está notarizado: ábrelo una vez, ve a <strong>Ajustes del Sistema → Privacidad y seguridad</strong> y elige <strong>Abrir de todos modos</strong>.</td>
-              </tr>
-              <tr>
-                <th scope="row">Linux</th>
-                <td>Debian, Ubuntu</td>
-                <td><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_linux_amd64.deb"><code>Fogat_0.5.1_linux_amd64.deb</code></a></td>
-                <td>Instálalo con tu gestor de paquetes, por ejemplo <code>sudo apt install ./Fogat_0.5.1_linux_amd64.deb</code>.</td>
-              </tr>
-              <tr>
-                <th scope="row">Linux</th>
-                <td>Fedora, openSUSE</td>
-                <td><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_linux_x86_64.rpm"><code>Fogat_0.5.1_linux_x86_64.rpm</code></a></td>
-                <td>Instálalo con tu gestor de paquetes, por ejemplo <code>sudo dnf install ./Fogat_0.5.1_linux_x86_64.rpm</code>.</td>
-              </tr>
-              <tr>
-                <th scope="row">Linux</th>
-                <td>Otras distribuciones</td>
-                <td><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_linux_x86_64.AppImage"><code>Fogat_0.5.1_linux_x86_64.AppImage</code></a></td>
-                <td>Dale permiso de ejecución (<code>chmod +x</code>) y ejecútalo.</td>
-              </tr>
-              <tr>
-                <th scope="row">Android</th>
-                <td>Android 7 o posterior</td>
-                <td><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_android.apk"><code>Fogat_0.5.1_android.apk</code></a></td>
-                <td>Permite que tu navegador instale aplicaciones.</td>
-              </tr>
-              <tr>
-                <th scope="row">iPhone / iPad</th>
-                <td>iOS y iPadOS</td>
-                <td><a href="https://app.xero.lol">app.xero.lol</a></td>
-                <td>Todavía no hay una app firmada, y la 0.5.1 no trae el IPA sin firmar. Abre <a href="https://app.xero.lol">app.xero.lol</a> en Safari y añádelo a la pantalla de inicio: las notificaciones también funcionan ahí.</td>
-              </tr>
-              <tr>
-                <th scope="row">Sumas de verificación</th>
-                <td>Todas las descargas</td>
-                <td><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/SHA256SUMS.txt"><code>SHA256SUMS.txt</code></a></td>
-                <td>Compara tu descarga con los hashes SHA-256 publicados con la versión.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="callout callout-warn" role="note">
-          <p class="callout-title">Fogat está en beta <span class="badge">0.5.1</span></p>
-          <p>Fogat se puede usar a diario, pero sigue en beta y sus instaladores <strong>aún no están firmados ni notarizados</strong>. Es normal ver un aviso la primera vez que lo abres:</p>
-          <ul>
-            <li><strong>Windows 10/11:</strong> SmartScreen dice «Windows protegió tu PC». Elige <strong>Más información</strong> → <strong>Ejecutar de todas formas</strong>.</li>
-            <li><strong>macOS:</strong> Gatekeeper bloquea el primer arranque. Abre la app una vez, ve a <strong>Ajustes del Sistema → Privacidad y seguridad</strong> y elige <strong>Abrir de todos modos</strong>.</li>
-          </ul>
-          <p>Las copias instaladas se actualizan solas. Guarda copias de los mundos que te importen y cuéntanos qué falla en <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="movil" class="section" aria-labelledby="movil-title">
-      <div class="wrap split">
+    <section id="descargar" class="section raised" aria-labelledby="download-title">
+      <div class="wrap get">
         <div>
-          <p class="eyebrow">Control desde el móvil</p>
-          <h2 id="movil-title">Tu servidor, en el bolsillo.</h2>
-          <p class="lead">Abre <a href="https://app.xero.lol">app.xero.lol</a> en Android o iPhone, o instala el APK de Android. Empareja el móvil una vez con un código QR de Fogat en tu PC y tu servidor te acompaña estés donde estés.</p>
-          <ol class="mini-steps">
-            <li>En tu PC, abre <strong>Ajustes → Móvil</strong> y muestra el código QR.</li>
-            <li>Escanéalo con <a href="https://app.xero.lol">app.xero.lol</a> o pega el enlace, y ponle nombre a tu móvil.</li>
-            <li>Comprueba que el número coincide y acepta el móvil en tu PC.</li>
-          </ol>
-          <div class="download-top">
-            <a class="btn btn-primary" href="https://app.xero.lol">Abrir app.xero.lol</a>
-            <a class="btn btn-secondary" href="docs/#app-movil">Guía de la app móvil</a>
-          </div>
-          <div class="docs-cta">
-            <span>¿Usas iPhone o iPad? Añade primero app.xero.lol a la pantalla de inicio y empareja desde ahí para recibir notificaciones.</span>
-          </div>
+          <h2 id="download-title">Descarga Fogat</h2>
+          <p class="lead">Versión 0.5.1, en beta. Es gratis y se actualiza sola.</p>
+          <h3>La primera vez que lo abres</h3>
+          <p>Los instaladores aún no están firmados con un certificado de pago, así que tu sistema pregunta antes de abrirlos.</p>
+          <dl>
+            <dt>Windows</dt><dd>En el aviso de SmartScreen elige <strong>Más información</strong> y luego <strong>Ejecutar de todas formas</strong>.</dd>
+            <dt>macOS</dt><dd>Ábrelo una vez, ve a <strong>Ajustes del Sistema → Privacidad y seguridad</strong> y elige <strong>Abrir de todos modos</strong>.</dd>
+            <dt>Linux</dt><dd>Instala el paquete con tu gestor de paquetes, o da permiso de ejecución a la AppImage con <code>chmod +x</code>.</dd>
+            <dt>Android</dt><dd>Permite que tu navegador instale aplicaciones.</dd>
+            <dt>iPhone y iPad</dt><dd>Todavía no hay una app firmada. Abre <a href="https://app.xero.lol">app.xero.lol</a> en Safari y añádela a la pantalla de inicio.</dd>
+          </dl>
         </div>
         <div>
-          <div class="panel">
-            <h3>Lo que puedes hacer</h3>
-            <ul class="check-list">
-              <li>Ver qué servidores están encendidos y cuánta CPU y RAM usan</li>
-              <li>Encender, apagar y reiniciar servidores</li>
-              <li>Leer la consola en directo y enviar comandos</li>
-              <li>Permitir, expulsar, bloquear y ascender jugadores</li>
-              <li>Crear, restaurar y bloquear copias de seguridad</li>
-              <li>Recibir avisos cuando un servidor se cierra solo o a tu PC le falta RAM</li>
-            </ul>
-          </div>
-          <div class="panel">
-            <h3>Privado por diseño</h3>
-            <p>Tu móvil y tu PC hablan mediante el protocolo Noise, cifrado de extremo a extremo. El relay solo reenvía bytes cifrados y nunca ve tu consola, tus archivos ni tus mundos. Cada móvil tiene su propio nivel de permiso —ver, moderar o administrar— que se comprueba en tu PC en cada mensaje, y revocar un móvil le corta el acceso al instante.</p>
-            <p>Tu PC tiene que estar encendido con Fogat abierto; Fogat no puede encenderla.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="seguridad" class="section section-alt" aria-labelledby="seguridad-title">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 id="seguridad-title">Abierto, cifrado y comprobado en tu PC</h2>
-          <p>Fogat está pensado para que un relay gratuito nunca tenga que merecer tu confianza.</p>
-        </div>
-
-        <ul class="cards">
-          <li class="card">
-            <h3>El relay solo reenvía bytes cifrados</h3>
-            <p>Móvil y PC hablan con Noise de extremo a extremo. El relay ve identificadores, tamaños y horas, no tu consola, tus archivos, tus mundos ni tus ajustes, y no guarda nada.</p>
-          </li>
-          <li class="card">
-            <h3>Los permisos se comprueban en tu PC</h3>
-            <p>Ni el móvil ni el relay deciden qué está permitido. Fogat en tu PC valida cada mensaje con el nivel de permiso de ese móvil antes de hacer nada.</p>
-          </li>
-          <li class="card">
-            <h3>Nunca una terminal del sistema</h3>
-            <p>El control remoto da acceso a la consola de Minecraft y a acciones concretas del servidor. Nunca abre un shell ni una terminal en tu PC.</p>
-          </li>
-          <li class="card">
-            <h3>Sin puertos abiertos en el router</h3>
-            <p>Con una dirección xero.lol, tu PC hace una sola conexión saliente. Los jugadores llegan a tu servidor de Minecraft y a nada más: ni a tus archivos, ni a tu red, ni a otro programa. ¿Prefieres otra ruta? Usa playit.gg, abre un puerto tú mismo o quédate en tu red local.</p>
-          </li>
-          <li class="card">
-            <h3>El EULA lo aceptas tú, siempre</h3>
-            <p>Fogat nunca acepta por ti el EULA de Minecraft ni la licencia del servidor oficial de Bedrock. Lo lees y lo confirmas tú antes de que un servidor pueda arrancar.</p>
-          </li>
-          <li class="card">
-            <h3>Código abierto hasta el edge</h3>
-            <p>Fogat es GPL-3.0. El código que hay detrás de xero.lol —edge, cuentas y relay— también es público, en <a href="https://github.com/raimondarias/fogat-edge">fogat-edge</a>, para que compruebes qué hace con tu conexión.</p>
-          </li>
-        </ul>
-
-        <div class="callout" role="note">
-          <p class="callout-title">La letra pequeña, sin adornos</p>
-          <ul>
-            <li>Minecraft Java solo cifra el tráfico de los jugadores con el modo online activado. Si lo desactivas, quien transporte la conexión —también el edge de xero.lol— podría leerlo. Mantén el modo online activado.</li>
-            <li>Los mapas web, los puertos extra y las páginas de invitación públicas pasan por el edge y se pueden ver allí. No pongas secretos en una invitación pública.</li>
-            <li>La app del móvil se sirve desde <code>app.xero.lol</code>, y las versiones de Android e iPhone abren esa misma dirección. Quien controlara ese servidor web podría servir otra página. Siempre puedes revocar un móvil en Fogat, que lo deja fuera al instante.</li>
-            <li>Si prefieres no depender de XeroHost en absoluto, Fogat también funciona con playit.gg, con un puerto que abras tú o solo en casa.</li>
+          <ul class="downloads" aria-label="Todos los sistemas">
+            <li data-os="windows"><div><h3>Windows <span class="badge yours" hidden>Para este equipo</span></h3><p>Windows 10 y 11</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_windows_x64-setup.exe" aria-label="Descargar: Windows"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Descargar</a></li>
+            <li data-os="macos"><div><h3>macOS <span class="badge yours" hidden>Para este equipo</span></h3><p>Apple silicon e Intel</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_macos_universal.dmg" aria-label="Descargar: macOS"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Descargar</a></li>
+            <li data-os="deb"><div><h3>Linux, .deb <span class="badge yours" hidden>Para este equipo</span></h3><p>Debian y Ubuntu</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_linux_amd64.deb" aria-label="Descargar: Linux, .deb"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Descargar</a></li>
+            <li data-os="rpm"><div><h3>Linux, .rpm <span class="badge yours" hidden>Para este equipo</span></h3><p>Fedora y openSUSE</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_linux_x86_64.rpm" aria-label="Descargar: Linux, .rpm"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Descargar</a></li>
+            <li data-os="appimage"><div><h3>Linux, AppImage <span class="badge yours" hidden>Para este equipo</span></h3><p>Otras distribuciones</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_linux_x86_64.AppImage" aria-label="Descargar: Linux, AppImage"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Descargar</a></li>
+            <li data-os="android"><div><h3>Android <span class="badge yours" hidden>Para este equipo</span></h3><p>Android 7 o posterior</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_android.apk" aria-label="Descargar: Android"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Descargar</a></li>
+            <li data-os="ios"><div><h3>iPhone y iPad <span class="badge yours" hidden>Para este equipo</span></h3><p>En el navegador, desde la pantalla de inicio</p></div><a class="btn" href="https://app.xero.lol" aria-label="Abrir: iPhone y iPad"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11.1004 3.00208C7.4515 3.00864 5.54073 3.09822 4.31962 4.31931C3.00183 5.63706 3.00183 7.75796 3.00183 11.9997C3.00183 16.2415 3.00183 18.3624 4.31962 19.6801C5.6374 20.9979 7.75836 20.9979 12.0003 20.9979C16.2421 20.9979 18.3631 20.9979 19.6809 19.6801C20.902 18.4591 20.9916 16.5484 20.9982 12.8996" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20.4803 3.51751L14.931 9.0515M20.4803 3.51751C19.9863 3.023 16.6587 3.0691 15.9552 3.0791M20.4803 3.51751C20.9742 4.01202 20.9282 7.34329 20.9182 8.04754" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Abrir</a></li>
           </ul>
-          <p><a href="docs/#seguridad-privacidad">Seguridad y privacidad en la documentación</a> · <a href="https://github.com/raimondarias/fogat-edge#readme">Leer el README de fogat-edge</a></p>
+          <p class="download-links"><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/SHA256SUMS.txt">Sumas SHA-256</a><a href="https://github.com/raimondarias/Fogat/releases">Todas las versiones</a></p>
         </div>
       </div>
     </section>
 
-    <section id="preguntas" class="section" aria-labelledby="preguntas-title">
+    <section id="preguntas" class="section" aria-labelledby="faq-title">
+      <div class="wrap faq">
+        <h2 id="faq-title">Preguntas</h2>
+        <div>
+          <details>
+            <summary>¿Fogat es gratis de verdad?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>Sí. Es software libre bajo GPL-3.0. El alojamiento XeroHost 24/7 es un servicio aparte y opcional para tener un servidor Java en línea con el PC apagado.</p>
+          </details>
+          <details>
+            <summary>¿Necesito una cuenta?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>No. Los servidores locales, la red local y playit.gg funcionan sin ella. Una dirección xero.lol sí necesita cuenta, para que el nombre sea tuyo.</p>
+          </details>
+          <details>
+            <summary>¿Hay que abrir puertos en el router?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>No. Una dirección xero.lol o un túnel de playit.gg funcionan con una conexión saliente. Para jugar en tu red local, el cortafuegos tiene que permitir el puerto de Minecraft.</p>
+          </details>
+          <details>
+            <summary>¿Tiene que estar encendido mi PC?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>Sí, tanto para un servidor que corre en él como para controlarlo desde el móvil. Si quieres un servidor Java las 24 horas, Fogat puede copiarlo a XeroHost y conservar el tuyo en tu PC.</p>
+          </details>
+          <details>
+            <summary>¿Cuántos servidores puedo crear?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>Tantos como aguante tu PC. El único límite está en las direcciones públicas: <strong>3 nombres xero.lol por cuenta</strong>.</p>
+          </details>
+          <details>
+            <summary>¿Pueden entrar jugadores de Bedrock en un servidor Java?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>Sí, en los motores compatibles. Activa los jugadores de Bedrock en la pestaña Amigos y Fogat instala Geyser y Floodgate. Sus nombres empiezan por un punto, como <code>.Nombre</code>.</p>
+          </details>
+          <details>
+            <summary>¿Mi PC queda expuesto a internet?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>Solo tu servidor de Minecraft, y los puertos extra, el mapa web o la página de invitación que actives tú. Si solo deben entrar tus amigos, usa la lista blanca y mantén el modo online.</p>
+          </details>
+          <details>
+            <summary>¿Funciona sin internet?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>Los servidores locales sí, una vez descargados el motor y Java. Las descargas, las direcciones públicas, las invitaciones y la app del móvil necesitan conexión.</p>
+          </details>
+          <details>
+            <summary>¿Dónde informo de un problema?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>Los errores y las ideas van a <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>. Si es un problema de seguridad de xero.lol, escríbelo en privado en los <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">avisos de fogat-edge</a>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="end" aria-labelledby="end-title">
+      <div class="camp"><canvas data-camp="middle" data-fire="0.75" aria-hidden="true"></canvas></div>
       <div class="wrap">
-        <div class="section-head">
-          <h2 id="preguntas-title">Preguntas frecuentes</h2>
-        </div>
-        <div class="faq">
-          <details class="faq-item">
-            <summary>¿Fogat es de verdad gratis?</summary>
-            <div class="faq-body">
-              <p>Sí. Fogat es software libre bajo GPL-3.0. El alojamiento opcional XeroHost 24/7 es un servicio aparte por si algún día quieres un servidor de Java en línea con tu PC apagado; no lo necesitas para usar Fogat.</p>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>¿Necesito una cuenta?</summary>
-            <div class="faq-body">
-              <p>No. Los servidores locales, el juego en red local y playit.gg funcionan sin ninguna cuenta de Fogat. Una dirección pública xero.lol necesita una cuenta opcional (con inicio de sesión por Discord) para que el subdominio sea tuyo y puedas gestionarlo.</p>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>¿Hay que abrir puertos en el router?</summary>
-            <div class="faq-body">
-              <p>Ni tú ni tus amigos. Una dirección xero.lol o un túnel de playit.gg funcionan con una conexión saliente, así que tu router sigue cerrado. Solo jugar en tu red local necesita que el cortafuegos permita Fogat y el puerto de Minecraft.</p>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>¿Tiene que estar encendido mi PC?</summary>
-            <div class="faq-body">
-              <p>Sí para un servidor que corre en tu PC y para el control desde el móvil. Si quieres un servidor de Java en línea las 24 horas, Fogat puede subir una copia a un servidor de XeroHost y conservar tu copia local en tu PC.</p>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>¿Acepta Fogat el EULA de Minecraft por mí?</summary>
-            <div class="faq-body">
-              <p>Nunca. Fogat se detiene y te pide que leas y aceptes tú el EULA de Minecraft antes de que arranque un servidor. El servidor oficial de Bedrock pide su licencia del mismo modo antes de descargarse.</p>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>¿Por qué Windows y macOS avisan del instalador?</summary>
-            <div class="faq-body">
-              <p>Porque Fogat está en beta y sus instaladores aún no están firmados ni notarizados con un certificado de pago. En Windows elige <strong>Más información</strong> → <strong>Ejecutar de todas formas</strong>. En macOS abre la app una vez, ve a <strong>Ajustes del Sistema → Privacidad y seguridad</strong> y elige <strong>Abrir de todos modos</strong>.</p>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>¿Qué software de Java y Bedrock puedo usar?</summary>
-            <div class="faq-body">
-              <p>Paper, Purpur, Leaf, Spigot, Folia, Vanilla, Fabric, Quilt, Forge, NeoForge, Arclight, Sponge, el servidor oficial de Bedrock y el experimental Soulshale. Los servidores de Java compatibles también aceptan jugadores de Bedrock con el interruptor de Geyser y Floodgate.</p>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>¿Pueden entrar jugadores de Bedrock en un servidor de Java?</summary>
-            <div class="faq-body">
-              <p>Sí, en los servidores de Java compatibles. Activa «Jugadores de Bedrock» en la pestaña Amigos: Fogat instala Geyser y Floodgate, elige un puerto y te muestra qué compartir. Los nombres de Bedrock aparecen con un punto delante, como <code>.Nombre</code>.</p>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>¿Cuántos servidores puedo crear?</summary>
-            <div class="faq-body">
-              <p>Tantos servidores locales como aguante tu PC; no hay límite de servidores por PC. El único límite de la cuenta es de <strong>3 subdominios públicos xero.lol por cuenta</strong>.</p>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>¿Mi PC queda expuesta a internet?</summary>
-            <div class="faq-body">
-              <p>Solo tu servidor de Minecraft —y cualquier puerto extra, mapa web o página de invitación que actives a propósito— se puede alcanzar por tu dirección pública. Nada más de tu PC. Usa la lista blanca y mantén el modo online si solo deben entrar tus amigos.</p>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>¿Funciona Fogat sin internet?</summary>
-            <div class="faq-body">
-              <p>Los servidores locales y el juego en red local funcionan una vez descargados el software del servidor y Java. Descargar motores, Java y mods, las direcciones públicas, el control desde el móvil y las invitaciones necesitan conexión a internet.</p>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>¿Dónde informo de un error o de un problema de seguridad?</summary>
-            <div class="faq-body">
-              <p>Los errores y las ideas van a <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>. Si encuentras un problema de seguridad en xero.lol, envíalo en privado mediante los <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">avisos de seguridad de fogat-edge</a>.</p>
-            </div>
-          </details>
-        </div>
+        <h2 id="end-title">Enciende la fogata.</h2>
+        <p>Tu primer servidor tarda unos tres minutos.</p>
+        <a class="btn btn-primary btn-large" href="#descargar"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Descargar Fogat</a>
       </div>
     </section>
   </main>
@@ -450,46 +504,51 @@
   <footer class="site-footer">
     <div class="wrap">
       <div class="footer-grid">
-        <div class="footer-brand">
+        <div>
           <img src="../assets/logo-on-dark.svg" alt="Fogat" width="70" height="30">
-          <p>Servidores de Minecraft en tu propio PC, con control cifrado de extremo a extremo desde tu móvil. Hecho por XeroHost.</p>
+          <p>Servidores de Minecraft en tu PC. Hecho por XeroHost.</p>
         </div>
-        <div class="footer-col">
-          <h2 class="footer-title">Fogat</h2>
+        <div>
+          <h2>Fogat</h2>
           <ul>
-            <li><a href="#funciones">Funciones</a></li>
-            <li><a href="#como-funciona">Cómo funciona</a></li>
+            <li><a href="#app">La app</a></li>
+            <li><a href="#motores">Motores</a></li>
             <li><a href="#descargar">Descargar</a></li>
             <li><a href="docs/">Documentación</a></li>
-            <li><a href="#preguntas">Preguntas frecuentes</a></li>
+            <li><a href="#preguntas">Preguntas</a></li>
           </ul>
         </div>
-        <div class="footer-col">
-          <h2 class="footer-title">Código abierto</h2>
+        <div>
+          <h2>Código abierto</h2>
           <ul>
             <li><a href="https://github.com/raimondarias/Fogat">Repositorio en GitHub</a></li>
             <li><a href="https://github.com/raimondarias/Fogat/releases">Versiones</a></li>
             <li><a href="https://github.com/raimondarias/Fogat/issues">Incidencias</a></li>
+            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge</a></li>
             <li><a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">Licencia GPL-3.0</a></li>
             <li><a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">Avisos de terceros</a></li>
-            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge (xero.lol)</a></li>
           </ul>
         </div>
-        <div class="footer-col">
-          <h2 class="footer-title">XeroHost</h2>
+        <div>
+          <h2>XeroHost</h2>
           <ul>
             <li><a href="https://www.xerohost.net">xerohost.net</a></li>
             <li><a href="https://panel.xerohost.net">Panel de XeroHost</a></li>
-            <li><a href="docs/#xerohost-24-7">Alojamiento XeroHost 24/7</a></li>
-            <li><a href="https://app.xero.lol">app.xero.lol</a></li>
+            <li><a href="docs/#xerohost-24-7">Alojamiento 24/7</a></li>
+            <li><a href="https://app.xero.lol">App del móvil</a></li>
           </ul>
         </div>
       </div>
-      <div class="footer-bottom">
-        <p>Fogat no es un producto oficial de Minecraft. No está aprobado por Mojang ni asociado con Mojang o Microsoft.</p>
+      <div class="footer-legal">
+        <p>Fogat no es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</p>
         <p>© 2026 XeroHost. Fogat es software libre publicado bajo GPL-3.0.</p>
       </div>
     </div>
   </footer>
+
+  <dialog class="video" aria-label="Video de demostración de Fogat: crear un servidor de Minecraft en unos clics">
+    <button type="button" class="btn video-close" aria-label="Cerrar el video"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L12 12M12 12L6 18M12 12L18 18M12 12L6 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+    <video controls playsinline preload="none" width="1280" height="720" poster="../assets/preview-still.jpg" src="../assets/fogat-demo.mp4"></video>
+  </dialog>
 </body>
 </html>
