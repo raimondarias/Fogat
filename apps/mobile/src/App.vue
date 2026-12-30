@@ -2,19 +2,21 @@
 import { CircleAlert, CircleCheck, CloudOff, Info, LoaderCircle, MonitorOff } from 'lucide-vue-next';
 import { computed, onMounted, ref, watch } from 'vue';
 
+import { account, finishSignIn, refresh } from './account';
 import Logo from './components/Logo.vue';
 import PcsSheet from './components/PcsSheet.vue';
 import SettingsSheet from './components/SettingsSheet.vue';
 import Sheet from './components/Sheet.vue';
-import { question, toast, toasts } from './feedback';
+import { question, run, toast, toasts } from './feedback';
 import { locale, t } from './i18n';
 import { link, onNotice, reconnect } from './link';
 import { noticeText } from './notices';
 import { checkPush } from './push';
-import { route } from './route';
+import { openServer, route } from './route';
 import HomeView from './views/HomeView.vue';
 import PairView from './views/PairView.vue';
 import ServerView from './views/ServerView.vue';
+import SharedView from './views/SharedView.vue';
 
 /** Opened from the QR with the phone's camera. It leaves the address at once. */
 const invite = ref('');
@@ -28,8 +30,36 @@ function takeInvite() {
   adding.value = true;
   history.replaceState(history.state, '', location.pathname);
 }
-takeInvite();
-addEventListener('hashchange', takeInvite);
+/** The servers of other people are on screen. */
+const shared = ref(false);
+const entering = ref(false);
+const refused = ref(false);
+/** Back from Discord, or from the address its owner sends to a guest. */
+function takeGuest() {
+  const back = /^#(?:ticket=([\w-]+)|(refused)=1|shared)$/.exec(location.hash);
+  if (!back) return;
+  history.replaceState(history.state, '', location.pathname);
+  shared.value = true;
+  refused.value = !!back[2];
+  if (!back[1]) return;
+  entering.value = true;
+  void run(() => finishSignIn(back[1]!)).then(() => (entering.value = false));
+}
+function takeHash() {
+  takeInvite();
+  takeGuest();
+}
+takeHash();
+addEventListener('hashchange', takeHash);
+/** Someone who only uses the servers of others never sees how to pair a PC. */
+const onShared = computed(() => !adding.value && (shared.value || (link.phase === 'unpaired' && !!account.person)));
+watch(
+  () => account.opening !== null && !!link.servers?.some((one) => one.id === account.opening),
+  (there) => {
+    if (there) openServer(account.opening!);
+    if (there) account.opening = null;
+  },
+);
 
 const settings = ref(false);
 const choosing = ref(false);
@@ -38,6 +68,8 @@ function add() {
   invites.value++;
   adding.value = true;
 }
+const lookAt = () => account.person && !document.hidden && void refresh().catch(() => undefined);
+onMounted(lookAt);
 const server = computed(() => link.servers?.find((s) => s.id === route.server));
 const trouble = computed(() => (link.phase === 'online' ? null : link.phase === 'pcOff' ? 'pcOff' : link.phase === 'noNetwork' ? 'noNetwork' : 'connecting'));
 const notes = ref<{ $el: HTMLElement }>();
@@ -59,26 +91,28 @@ function answer(yes: boolean) {
 onNotice((notice) => toast(notice.kind === 'restarting' ? 'plain' : 'bad', noticeText(notice, locale.value).join('. ')));
 onMounted(checkPush);
 watch(() => link.room + link.phase, () => link.phase === 'online' && void checkPush());
-watch(() => link.removed, (pc) => pc && link.pcs.length > 1 && toast('bad', t('pair.removed', { pc })));
+watch(() => link.removed, (pc) => pc && (link.pcs.length > 0 || account.person) && toast('bad', link.removedGuest ? t('shared.gone') : t('pair.removed', { pc })));
 </script>
 
 <template>
   <div v-if="link.phase === 'starting'" class="starting"><Logo :scale="4" /></div>
-  <PairView v-else-if="link.phase === 'unpaired' || adding" :key="invites" :invite="invite" @used="invite = ''" @done="adding = false" />
-  <component :is="server ? ServerView : HomeView" v-else :key="link.room" :server="server!" @settings="settings = true" @pcs="choosing = true">
+  <div v-else-if="entering" class="starting" role="status"><Logo :scale="4" /><span class="sr">{{ t('common.loading') }}</span></div>
+  <SharedView v-else-if="onShared" :refused="refused" @done="shared = false" @back="shared = false" />
+  <PairView v-else-if="link.phase === 'unpaired' || adding" :key="invites" :invite="invite" @used="invite = ''" @done="adding = false" @shared="[shared, adding] = [true, false]" />
+  <component :is="server ? ServerView : HomeView" v-else :key="link.room" :server="server!" @settings="settings = true" @pcs="choosing = true" @shared="shared = true">
     <Transition name="fade">
     <div v-if="trouble" class="trouble" role="status">
       <component :is="icons[trouble]" :size="22" :class="trouble === 'connecting' ? 'spin' : ''" aria-hidden="true" />
       <div class="grow">
-        <p class="what">{{ t(`trouble.${trouble}`) }}</p>
-        <p v-if="trouble !== 'connecting'" class="soft small">{{ t(`trouble.${trouble}Text`) }}</p>
+        <p class="what">{{ trouble === 'pcOff' && link.guest ? t('guest.pcOff', { name: link.pc }) : t(`trouble.${trouble}`) }}</p>
+        <p v-if="trouble !== 'connecting'" class="soft small">{{ t(trouble === 'pcOff' && link.guest ? 'guest.pcOffText' : `trouble.${trouble}Text`) }}</p>
       </div>
       <button v-if="trouble !== 'connecting'" type="button" class="button" @click="reconnect">{{ t('common.retry') }}</button>
     </div>
     </Transition>
   </component>
 
-  <Transition name="sheet" appear><PcsSheet v-if="choosing" @add="add" @close="choosing = false" /></Transition>
+  <Transition name="sheet" appear><PcsSheet v-if="choosing" @add="add" @shared="[shared, choosing] = [true, false]" @close="choosing = false" /></Transition>
   <Transition name="sheet" appear><SettingsSheet v-if="settings" @close="settings = false" /></Transition>
   <Transition name="sheet" appear>
   <Sheet v-if="question" :title="question.title" @close="answer(false)">

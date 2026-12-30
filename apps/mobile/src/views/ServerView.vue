@@ -5,7 +5,7 @@ import { computed, nextTick, ref } from 'vue';
 import Dock from '../components/Dock.vue';
 import Scene from '../components/Scene.vue';
 import { rtl, t } from '../i18n';
-import { can, link, type Server } from '../link';
+import { can, link, may, type Server } from '../link';
 import { buzz, calm, sideways, useKeyboard } from '../motion';
 import { closePage, leaveServer, openTab, route, unsaved, type Tab } from '../route';
 import { statusOf } from '../status';
@@ -27,7 +27,16 @@ const LOOKS = {
 const tabs = computed<Tab[]>(() => {
   // Until it is installed there is nothing in the other ones.
   if (!props.server.installed && link.features >= 3) return ['status'];
-  return ['status', ...(can('moderate') ? ['console' as const] : []), 'players', 'backups', ...(can('admin') ? ['manage' as const] : [])];
+  const { id } = props.server;
+  const all: [Tab, boolean][] = [
+    ['status', true],
+    ['console', may(id, 'console')],
+    ['players', true],
+    // A phone that only looks still sees the list.
+    ['backups', !link.guest || may(id, 'backups')],
+    ['manage', link.guest ? pagesOf(props.server).length > 0 : can('admin')],
+  ];
+  return all.filter(([, shown]) => shown).map(([name]) => name);
 });
 const tab = computed<Tab>(() => (tabs.value.includes(route.tab) ? route.tab : 'status'));
 /** One of the pages of the last tab. */

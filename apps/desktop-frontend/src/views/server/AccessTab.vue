@@ -17,7 +17,7 @@ import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 /** People who may use this server, each with their own Discord account. */
 const props = defineProps<{ serverId: number }>();
-const PANEL = 'https://app.xero.lol';
+const PANEL = 'https://app.xero.lol/#shared';
 
 const overview = ref<api.GuestsOverview | null>(null);
 const error = ref('');

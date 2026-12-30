@@ -86,6 +86,15 @@ final class SiteController: UIViewController, WKNavigationDelegate, WKUIDelegate
         url?.scheme == "https" && url?.host == site.host
     }
 
+    /// Signing in with Discord leaves the page and comes back to it. What
+    /// Discord shows inside its own page, like its check for robots, stays there.
+    private func isSignIn(_ action: WKNavigationAction, from page: URL?) -> Bool {
+        let hosts = ["discord.com", "auth.xero.lol"]
+        guard let url = action.request.url, url.scheme == "https" else { return false }
+        if let frame = action.targetFrame, !frame.isMainFrame { return page?.host == "discord.com" }
+        return hosts.contains(url.host ?? "")
+    }
+
     // MARK: - Navigation
 
     func webView(
@@ -93,7 +102,7 @@ final class SiteController: UIViewController, WKNavigationDelegate, WKUIDelegate
         decidePolicyFor action: WKNavigationAction,
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
-        if isOurs(action.request.url) {
+        if isOurs(action.request.url) || isSignIn(action, from: webView.url) {
             return decisionHandler(.allow)
         }
         // Only a web page, and only if it was touched, goes to the browser.

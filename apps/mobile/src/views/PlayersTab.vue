@@ -6,7 +6,7 @@ import Switch from '../components/Switch.vue';
 import Sheet from '../components/Sheet.vue';
 import { confirm, run } from '../feedback';
 import { formatDate, formatTime, problem, t, type TextKey } from '../i18n';
-import { ask, can, link, onWelcome, type Deed, type Player, type Server } from '../link';
+import { ask, link, may, onWelcome, type Deed, type Player, type Server } from '../link';
 import InventorySheet from './InventorySheet.vue';
 
 const props = defineProps<{ server: Server }>();
@@ -103,7 +103,7 @@ function close() {
           <p v-if="!group.all.length" class="soft">{{ t('players.nobody') }}</p>
           <TransitionGroup v-else tag="ul" name="who" class="list">
             <li v-for="p in group.all" :key="p.name">
-              <component :is="can('moderate') ? 'button' : 'div'" type="button" class="item row" @click="can('moderate') && (chosen = p)">
+              <component :is="may(server.id, 'players') ? 'button' : 'div'" type="button" class="item row" @click="may(server.id, 'players') && (chosen = p)">
                 <span class="face" :class="p.online ? 'here' : ''" :style="{ '--hue': hue(p.name) }" aria-hidden="true">{{ p.name.replace(/^\./, '').charAt(0).toUpperCase() }}</span>
                 <span class="grow">
                   <span class="name cut" dir="auto">{{ p.name }}</span>
@@ -112,13 +112,13 @@ function close() {
                 </span>
                 <span v-if="p.banned" class="tag bad">{{ t('player.isBanned') }}</span>
                 <span v-else-if="p.op" class="tag">{{ t('player.isOp') }}</span>
-                <ChevronRight v-if="can('moderate')" :size="18" class="soft flip" aria-hidden="true" />
+                <ChevronRight v-if="may(server.id, 'players')" :size="18" class="soft flip" aria-hidden="true" />
               </component>
             </li>
           </TransitionGroup>
         </template>
       </section>
-      <form v-if="can('moderate')" class="stack group" @submit.prevent="allow">
+      <form v-if="may(server.id, 'players')" class="stack group" @submit.prevent="allow">
         <h2><label for="allow">{{ t('players.allowTitle') }}</label></h2>
         <label v-if="link.features" class="card row">
           <span class="grow">{{ t('players.whitelist') }}</span>
@@ -146,7 +146,7 @@ function close() {
         </template>
         <button v-if="chosen.whitelisted" type="button" class="deed" :disabled="!ready" @click="act('disallow', chosen.name, 'player.disallowDone')"><UserMinus :size="22" aria-hidden="true" />{{ t('player.disallow') }}</button>
         <button v-else type="button" class="deed" :disabled="!ready" @click="act('allow', chosen.name, 'player.allowDone')"><UserCheck :size="22" aria-hidden="true" />{{ t('player.allow') }}</button>
-        <template v-if="can('admin')">
+        <template v-if="may(server.id, 'players', 'command')">
           <button v-if="chosen.op" type="button" class="deed" :disabled="!ready" @click="act('deop', chosen.name, 'player.deopDone')"><ShieldOff :size="22" aria-hidden="true" />{{ t('player.deop') }}</button>
           <button v-else type="button" class="deed" :disabled="!ready" @click="sure('op', chosen)"><ShieldCheck :size="22" aria-hidden="true" />{{ t('player.op') }}</button>
         </template>

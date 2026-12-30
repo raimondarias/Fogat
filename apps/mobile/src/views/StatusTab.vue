@@ -8,7 +8,7 @@ import SetupCard from '../components/SetupCard.vue';
 import Spark from '../components/Spark.vue';
 import { confirm, run } from '../feedback';
 import { formatDate, formatSize, formatTime, t } from '../i18n';
-import { ask, can, link, onWelcome, type Server, type Usage } from '../link';
+import { ask, can, link, may, onWelcome, type Server, type Usage } from '../link';
 import { buzz } from '../motion';
 import { statusOf } from '../status';
 
@@ -87,11 +87,11 @@ const label = computed(() => {
 <template>
   <div class="page stack arrive">
     <SetupCard v-if="setup" :server="server" />
-    <p v-else-if="!server.installed" class="card">{{ t('power.install') }}</p>
-    <p v-else-if="!server.eula && !server.running" class="card">{{ t('power.eula') }}</p>
+    <p v-else-if="!server.installed" class="card">{{ t(link.guest ? 'guest.install' : 'power.install') }}</p>
+    <p v-else-if="!server.eula && !server.running" class="card">{{ t(link.guest ? 'guest.eula' : 'power.eula') }}</p>
     <p v-else-if="server.crashedAt && !server.running" class="card">{{ t('power.crashed', { date: formatDate(server.crashedAt * 1000) }) }}</p>
 
-    <div v-if="can('moderate') && server.installed" class="controls">
+    <div v-if="may(server.id, 'power') && server.installed" class="controls">
       <button v-if="server.running" type="button" class="side" :disabled="!online || server.busy || !server.ready || doing !== null" @click="power('restart')">
         <span class="round"><RotateCw :size="22" :class="doing === 'restart' ? 'spin' : ''" aria-hidden="true" /></span>
         {{ t('power.restart') }}
@@ -111,7 +111,7 @@ const label = computed(() => {
     </div>
     <section v-if="slow && server.running" class="card stack" role="status">
       <p>{{ t('power.slow') }}</p>
-      <button v-if="can('admin')" type="button" class="button danger" :disabled="!online" @click="power('kill')">{{ t('power.kill') }}</button>
+      <button v-if="link.guest || can('admin')" type="button" class="button danger" :disabled="!online" @click="power('kill')">{{ t('power.kill') }}</button>
     </section>
 
     <div v-if="server.running" class="tiles">

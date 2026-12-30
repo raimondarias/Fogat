@@ -6,25 +6,18 @@ import Logo from '../components/Logo.vue';
 import Scene from '../components/Scene.vue';
 import Scanner from '../components/Scanner.vue';
 import Sheet from '../components/Sheet.vue';
+import { thisDevice } from '../device';
 import { t } from '../i18n';
 import { isInvite, link, pair, type PairProblem } from '../link';
 import { needsInstall } from '../push';
 
 const props = defineProps<{ invite: string }>();
-const emit = defineEmits<{ used: []; done: [] }>();
-
-function thisPhone(): string {
-  const agent = navigator.userAgent;
-  if (/iPhone/.test(agent)) return 'iPhone';
-  if (/iPad/.test(agent) || (/Mac/.test(agent) && navigator.maxTouchPoints > 1)) return 'iPad';
-  if (/Android/.test(agent)) return /Android[^;]*; ([^;)]{2,30}?)(?: Build|\)|;)/.exec(agent)?.[1]?.replace(/^K$/, 'Android') ?? 'Android';
-  return t('pair.phone');
-}
+const emit = defineEmits<{ used: []; done: []; shared: [] }>();
 
 const step = ref<'start' | 'name' | 'working' | 'waiting'>('start');
 const scanning = ref(false);
 const text = ref('');
-const name = ref(thisPhone());
+const name = ref(thisDevice());
 const number = ref('');
 const wrong = ref<PairProblem | ''>('');
 const pasted = computed(() => text.value.trim());
@@ -50,7 +43,7 @@ async function go() {
   wrong.value = '';
   step.value = 'working';
   try {
-    await pair(pasted.value, name.value.trim() || thisPhone(), (n) => {
+    await pair(pasted.value, name.value.trim() || thisDevice(), (n) => {
       number.value = n;
       step.value = 'waiting';
     });
@@ -74,7 +67,7 @@ async function go() {
         <h1>{{ t(link.pcs.length ? 'pcs.add' : 'pair.title') }}</h1>
         <p class="soft">{{ t('pair.text') }}</p>
       </div>
-      <p v-if="link.removed" class="card warning" role="alert">{{ t('pair.removed', { pc: link.removed }) }}</p>
+      <p v-if="link.removed && !link.removedGuest" class="card warning" role="alert">{{ t('pair.removed', { pc: link.removed }) }}</p>
       <p v-if="wrong" class="card warning" role="alert">{{ t(`pair.problem.${wrong}`) }}</p>
       <p v-if="needsInstall()" class="card row"><Share :size="22" aria-hidden="true" /><span class="grow">{{ t('pair.install') }}</span></p>
       <button type="button" class="button main wide" @click="scanning = true"><QrCode :size="20" aria-hidden="true" /> {{ t('pair.scan') }}</button>
@@ -85,6 +78,11 @@ async function go() {
           <button type="submit" class="button" :disabled="!pasted">{{ t('common.next') }}</button>
         </div>
       </form>
+      <section v-if="!link.pcs.length" class="card stack">
+        <h2>{{ t('shared.invited') }}</h2>
+        <p class="soft small">{{ t('shared.text') }}</p>
+        <button type="button" class="button" @click="emit('shared')">{{ t('shared.signIn') }}</button>
+      </section>
       <button v-if="link.pcs.length" type="button" class="button wide" @click="emit('done')">{{ t('common.cancel') }}</button>
     </section>
 

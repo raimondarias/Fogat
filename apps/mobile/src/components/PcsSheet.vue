@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { Check, Plus } from 'lucide-vue-next';
+import { Check, Plus, Users } from 'lucide-vue-next';
 import { reactive } from 'vue';
 
+import { account, pending } from '../account';
 import { t, type TextKey } from '../i18n';
 import { choose, isThere, link } from '../link';
 import Sheet from './Sheet.vue';
 
 /** The PCs of this phone: change from one to another, or add one more. */
-const emit = defineEmits<{ close: []; add: [] }>();
+const emit = defineEmits<{ close: []; add: []; shared: [] }>();
 
 const there = reactive<Record<string, boolean | null>>({});
 for (const { room } of link.pcs) if (room !== link.room) void isThere(room).then((yes) => (there[room] = yes));
@@ -30,13 +31,14 @@ function go(room: string) {
         <button type="button" class="pc row" :aria-current="pc.room === link.room" @click="go(pc.room)">
           <span class="dot" :class="look(pc.room).on ? 'on' : ''" />
           <span class="grow">
-            <span class="name cut" dir="auto">{{ pc.name }}</span>
+            <span class="name cut" dir="auto">{{ pc.guest ? t('guest.servers', { name: pc.name }) : pc.name }}</span>
             <span class="soft small line">{{ t(look(pc.room).text) }}</span>
           </span>
           <Check v-if="pc.room === link.room" :size="20" class="mark" aria-hidden="true" />
         </button>
       </li>
     </ul>
+    <button type="button" class="button wide" @click="emit('shared')"><Users :size="20" aria-hidden="true" /> {{ t('shared.title') }}<span v-if="account.person && pending()" class="count">{{ pending() }}<span class="sr"> {{ t('shared.new', { count: pending() }) }}</span></span></button>
     <button type="button" class="button wide" @click="emit('add')"><Plus :size="20" aria-hidden="true" /> {{ t('pcs.add') }}</button>
     <button type="button" class="button wide" @click="emit('close')">{{ t('common.close') }}</button>
   </Sheet>
@@ -60,6 +62,14 @@ function go(room: string) {
 .name {
   color: var(--strong);
   font-weight: 500;
+}
+.count {
+  min-width: 1.5rem;
+  padding: 0 0.4rem;
+  border-radius: 1rem;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 0.875rem;
 }
 .mark {
   color: var(--brand);

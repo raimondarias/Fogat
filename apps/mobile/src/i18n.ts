@@ -2,7 +2,7 @@ import { computed, ref, shallowRef } from 'vue';
 
 import { LANGUAGES, type Locale } from './languages';
 import en from './locales/en.json';
-import { LOST } from './link';
+import { link, LOST } from './link';
 import { read, write } from './store';
 
 export { LANGUAGES, type Locale };
@@ -87,7 +87,7 @@ export function t(key: TextKey, params: Record<string, string | number> = {}): s
 /** The text of a problem, whoever it comes from. */
 export function problem(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
-  if (message === LOST) return t('error.lost');
+  if (message === LOST) return t(link.guest ? 'guest.lost' : 'error.lost');
   for (const { pattern, text } of patterns) {
     const match = pattern.exec(message);
     let i = 0;

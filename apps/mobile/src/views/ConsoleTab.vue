@@ -6,7 +6,7 @@ import { coloursOf, looksOf } from '../../../desktop-frontend/src/ansi';
 import { append, piecesOf, type Entry } from '../../../desktop-frontend/src/consoleLog';
 import { run } from '../feedback';
 import { t } from '../i18n';
-import { ask, can, link, onConsole, onWelcome, type Line, type Server } from '../link';
+import { ask, link, may, onConsole, onWelcome, type Line, type Server } from '../link';
 
 const props = defineProps<{ server: Server; typing: boolean }>();
 const MOST = 1000;
@@ -57,7 +57,7 @@ async function send() {
 </script>
 
 <template>
-  <div class="console" :class="{ typing, reads: !can('admin') }">
+  <div class="console" :class="{ typing, reads: !may(server.id, 'command') }">
     <div ref="box" class="lines" role="log" :aria-label="t('tab.console')" tabindex="0" @scroll.passive="onScroll">
       <p v-if="!entries.length" class="soft">{{ t('console.empty') }}</p>
       <div v-for="(e, i) in entries" dir="ltr" :key="`${e.seq}-${i}`" class="line" :class="[e.level, e.kind]">
@@ -66,7 +66,7 @@ async function send() {
       </div>
     </div>
     <Transition name="up"><button v-if="!atEnd" type="button" class="button end" :aria-label="t('console.end')" @click="toEnd"><ArrowDown :size="20" aria-hidden="true" /></button></Transition>
-    <form v-if="can('admin')" dir="ltr" class="row write" @submit.prevent="send">
+    <form v-if="may(server.id, 'command')" dir="ltr" class="row write" @submit.prevent="send">
       <input
         v-model="text"
         class="field mono"

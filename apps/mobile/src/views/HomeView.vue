@@ -1,20 +1,21 @@
 <script setup lang="ts">
-import { BellRing, ChevronsUpDown, Play, Plus, Server as ServerIcon, Settings, Users, X } from 'lucide-vue-next';
+import { BellRing, ChevronsUpDown, Play, Plus, Server as ServerIcon, Settings, UserPlus, Users, X } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
+import { pending } from '../account';
 import Installing from '../components/Installing.vue';
 import Logo from '../components/Logo.vue';
 import Scene from '../components/Scene.vue';
 import { run } from '../feedback';
 import { t } from '../i18n';
-import { ask, can, link, type Server } from '../link';
+import { ask, can, link, may, type Server } from '../link';
 import { buzz } from '../motion';
 import { push, turnOn } from '../push';
 import { openServer } from '../route';
 import { statusOf } from '../status';
 import CreateSheet from './CreateSheet.vue';
 
-defineEmits<{ settings: []; pcs: [] }>();
+defineEmits<{ settings: []; pcs: []; shared: [] }>();
 
 const KEY = `fogat-notices-later-${link.room}`;
 const later = ref(localStorage.getItem(KEY) === '1');
@@ -44,7 +45,7 @@ function created(id: number) {
 }
 
 const starting = ref<number | null>(null);
-const canStart = (s: Server) => can('moderate') && s.installed && s.eula && !s.running;
+const canStart = (s: Server) => may(s.id, 'power') && s.installed && s.eula && !s.running;
 async function start(server: Server) {
   buzz(14);
   starting.value = server.id;
@@ -62,7 +63,7 @@ async function start(server: Server) {
     <div class="head">
       <h1>
         <button type="button" class="pc" @click="$emit('pcs')">
-          <span class="cut" dir="auto">{{ link.pc }}</span>
+          <span class="cut" dir="auto">{{ link.guest ? t('guest.servers', { name: link.pc }) : link.pc }}</span>
           <ChevronsUpDown :size="20" class="soft" aria-hidden="true" />
           <span class="sr">{{ t('pcs.change') }}</span>
         </button>
@@ -73,8 +74,11 @@ async function start(server: Server) {
       </p>
     </div>
     <slot />
+    <button v-if="pending()" type="button" class="card row invited" @click="$emit('shared')">
+      <UserPlus :size="22" class="mark" aria-hidden="true" /><span class="grow">{{ t('shared.new', { count: pending() }) }}</span><span class="button">{{ t('shared.see') }}</span>
+    </button>
     <Transition name="fade">
-      <section v-if="push === 'off' && !later && link.phase === 'online'" class="card row">
+      <section v-if="!link.guest && push === 'off' && !later && link.phase === 'online'" class="card row">
         <BellRing :size="22" class="bell" aria-hidden="true" />
         <div class="grow stack ask">
           <p>{{ t('notices.offer') }}</p>
@@ -99,7 +103,7 @@ async function start(server: Server) {
         <Installing v-if="!server.installed && server.busy && link.features >= 3" class="installing" :progress="server.progress" />
       </li>
     </ul>
-    <p v-else-if="link.servers" class="card soft">{{ t(creatable ? 'home.emptyHere' : 'home.empty') }}</p>
+    <p v-else-if="link.servers" class="card soft">{{ t(link.guest ? 'guest.empty' : creatable ? 'home.emptyHere' : 'home.empty') }}</p>
     <template v-else-if="link.phase === 'connecting'">
       <div v-for="n in 2" :key="n" class="ghost" style="height: 9.5rem" />
     </template>
@@ -137,6 +141,13 @@ async function start(server: Server) {
   color: inherit;
   font: inherit;
   text-align: start;
+}
+.invited {
+  width: 100%;
+  text-align: start;
+}
+.invited .mark {
+  color: var(--brand);
 }
 .sums {
   gap: 0.5rem;

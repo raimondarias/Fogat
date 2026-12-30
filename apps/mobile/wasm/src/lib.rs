@@ -45,6 +45,26 @@ pub fn new_key() -> Result<Vec<u8>, JsError> {
     Ok(noise::new_pair().map_err(broken)?.private.to_vec())
 }
 
+/// The same with its public half, which goes in a guest's badge.
+#[wasm_bindgen]
+pub struct Pair(noise::Pair);
+
+#[wasm_bindgen]
+impl Pair {
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Result<Pair, JsError> {
+        noise::new_pair().map(Pair).map_err(broken)
+    }
+    #[wasm_bindgen(getter)]
+    pub fn private(&self) -> Vec<u8> {
+        self.0.private.to_vec()
+    }
+    #[wasm_bindgen(getter)]
+    pub fn public(&self) -> Vec<u8> {
+        self.0.public.to_vec()
+    }
+}
+
 #[wasm_bindgen]
 pub struct Channel {
     calling: Option<Calling>,

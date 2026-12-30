@@ -5,7 +5,7 @@ import { onMounted, onUnmounted, ref, watch } from 'vue';
 import Sheet from '../components/Sheet.vue';
 import { confirm, run } from '../feedback';
 import { formatDate, formatSize, problem, t } from '../i18n';
-import { ask, can, link, onWelcome, type Backup, type Server } from '../link';
+import { ask, may, link, onWelcome, type Backup, type Server } from '../link';
 
 const props = defineProps<{ server: Server }>();
 const backups = ref<Backup[] | null>(null);
@@ -35,7 +35,7 @@ async function restore(backup: Backup) {
   chosen.value = null;
   const yes = await confirm({
     title: t('backups.restoreTitle'),
-    text: t('backups.restoreText', { date: formatDate(backup.createdAt) }),
+    text: t(link.guest ? 'guest.restoreText' : 'backups.restoreText', { date: formatDate(backup.createdAt) }),
     yes: t('backups.restore'),
     danger: true,
   });
@@ -69,7 +69,7 @@ async function remove(backup: Backup) {
 
 <template>
   <div class="page stack arrive">
-    <button v-if="can('admin')" type="button" class="button main wide" :disabled="working !== null || server.busy || link.phase !== 'online'" @click="create">
+    <button v-if="may(server.id, 'backups')" type="button" class="button main wide" :disabled="working !== null || server.busy || link.phase !== 'online'" @click="create">
       <LoaderCircle v-if="working === 'new'" class="spin" :size="20" aria-hidden="true" /><Plus v-else :size="20" aria-hidden="true" />
       {{ working === 'new' ? t('backups.creating') : t('backups.create') }}
     </button>
@@ -80,7 +80,7 @@ async function remove(backup: Backup) {
     </template>
     <p v-else-if="!backups.length" class="card soft">{{ t('backups.empty') }}</p>
     <template v-else>
-      <p v-if="can('admin') && server.running" class="soft small">{{ t('backups.stopFirst') }}</p>
+      <p v-if="may(server.id, 'backups') && server.running" class="soft small">{{ t('backups.stopFirst') }}</p>
       <TransitionGroup tag="ul" name="copy" class="stack copies">
         <li v-for="b in backups" :key="b.fileName" class="card row copy">
           <span class="what" aria-hidden="true"><Archive :size="20" /></span>
@@ -89,7 +89,7 @@ async function remove(backup: Backup) {
             <span class="soft small">{{ formatSize(b.sizeBytes) }} · {{ b.kind === 'manual' ? t('backups.manual') : t('backups.automatic') }}<template v-if="b.locked"> · {{ t('backups.locked') }}</template></span>
           </span>
           <button
-            v-if="can('admin')"
+            v-if="may(server.id, 'backups')"
             type="button"
             class="button back"
             :disabled="working !== null || link.phase !== 'online'"

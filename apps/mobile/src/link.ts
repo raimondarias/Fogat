@@ -7,9 +7,17 @@ import { reactive } from 'vue';
 import { dropNotices } from './registration';
 import { goHome } from './route';
 import * as store from './store';
-import init, { Channel, new_key, read_invite } from './wasm/fogat';
+import init, { Channel, new_key, Pair, read_invite } from './wasm/fogat';
 
 export type Role = 'view' | 'moderate' | 'admin';
+/** What somebody else's PC can let a guest do in one server. */
+export type Permission = 'power' | 'console' | 'command' | 'players' | 'files' | 'content' | 'worlds' | 'backups' | 'settings';
+export interface Grant {
+  server: number;
+  may: Permission[];
+  /** Seconds since 1970. */
+  until: number | null;
+}
 export interface Server {
   id: number;
   name: string;
@@ -253,7 +261,8 @@ export type Request =
 
 type Down =
   | { type: 'waiting' | 'refused' | 'removed' | 'pong' }
-  | { type: 'welcome'; role: Role; pc: string; pushKey: string; features?: number }
+  | { type: 'welcome'; role: Role; pc: string; pushKey: string; features?: number; guest?: Grant[] }
+  | { type: 'access'; guest: Grant[] }
   | { type: 'role'; role: Role }
   | { type: 'answer'; id: number; ok: boolean; value: unknown }
   | { type: 'servers'; servers: Server[] }
@@ -262,6 +271,8 @@ type Down =
 
 /** Why pairing did not work. */
 export type PairProblem = 'link' | 'code' | 'refused' | 'pcOff' | 'network';
+/** And why a shared server could not be entered. */
+export type GuestProblem = PairProblem | 'gone';
 export type Phase =
   | 'starting'
   | 'unpaired'
@@ -274,6 +285,7 @@ export type Phase =
 export interface Pc {
   room: string;
   name: string;
+  guest: boolean;
 }
 
 export const link = reactive({
@@ -286,14 +298,37 @@ export const link = reactive({
   pushKey: '',
   /** What that Fogat lets a phone do: see `FEATURES` in `fogat-remote`. */
   features: 0,
+  /** Only in somebody else's PC: what can be done in each of the servers they share. */
+  guest: null as Grant[] | null,
   servers: null as Server[] | null,
   /** The PC that took this phone's permission away. */
   removed: '',
+  /** It was somebody else's. */
+  removedGuest: false,
 });
 
 const RANK: Record<Role, number> = { view: 0, moderate: 1, admin: 2 };
 /** Only decides what is shown: the PC checks every request by itself. */
 export const can = (role: Role): boolean => RANK[link.role] >= RANK[role];
+
+/** Which phones have each one. */
+const PHONES: Record<Permission, Role> = {
+  power: 'moderate',
+  console: 'moderate',
+  players: 'moderate',
+  command: 'admin',
+  files: 'admin',
+  content: 'admin',
+  worlds: 'admin',
+  backups: 'admin',
+  settings: 'admin',
+};
+/** The same for one server, whether it is a phone of the PC or a guest. */
+export function may(server: number, ...what: Permission[]): boolean {
+  if (!link.guest) return what.every((one) => can(PHONES[one]));
+  const grant = link.guest.find((one) => one.server === server);
+  return !!grant && what.every((one) => grant.may.includes(one));
+}
 
 export class Refused extends Error {}
 export const LOST = 'lost';
@@ -313,6 +348,9 @@ export const onWelcome = on(welcomes);
 const SILENCE = 45_000;
 const PING = 15_000;
 
+/** A guest whose device the PC does not know yet says who they are. */
+type Greeting = { type: 'hello' } | { type: 'guest'; badge: string };
+
 class Line_ {
   private channel: Channel;
   private greeted = false;
@@ -324,6 +362,7 @@ class Line_ {
     private socket: WebSocket,
     room: string,
     keys: { mine: Uint8Array; pc: Uint8Array; code?: Uint8Array; name: string },
+    private greeting: Greeting,
     private events: { number?: (text: string) => void; message: (what: Down) => void; closed: (why: 'pcOff' | 'network' | 'answer' | 'end') => void },
   ) {
     this.channel = new Channel(keys.mine, keys.pc, room, keys.code, keys.name);
@@ -366,7 +405,7 @@ class Line_ {
         this.greeted = true;
         this.why = 'end';
         this.events.number?.(this.number);
-        this.send({ type: 'hello' });
+        this.send(this.greeting);
       } else {
         const text = this.channel.open(new Uint8Array(data));
         if (text !== undefined) this.events.message(JSON.parse(text) as Down);
@@ -377,7 +416,7 @@ class Line_ {
     }
   }
 
-  send(what: { type: 'hello' | 'ping' } | { type: 'ask'; id: number; request: Request }) {
+  send(what: Greeting | { type: 'ping' } | { type: 'ask'; id: number; request: Request }) {
     if (this.ended || this.socket.readyState !== WebSocket.OPEN) return false;
     for (const piece of this.channel.seal(JSON.stringify(what))) {
       this.socket.send(piece.bytes() as BufferSource);
@@ -405,7 +444,7 @@ function dropAsked() {
   asked.clear();
 }
 
-const names = (all: store.Link[]) => (link.pcs = all.map((one) => ({ room: one.room, name: one.pcName })));
+const names = (all: store.Link[]) => (link.pcs = all.map((one) => ({ room: one.room, name: one.pcName, guest: !!one.guest })));
 const keep = async (one: store.Link) => names(await store.keepLink(one));
 
 /** Lets go of the PC on screen without a word to whoever was listening to it. */
@@ -421,7 +460,7 @@ function letGo() {
 function show(one: store.Link | undefined) {
   saved = one;
   goHome();
-  Object.assign(link, { room: one?.room ?? '', pc: one?.pcName ?? '', servers: null, role: 'view', pushKey: '', features: 0, phase: one ? 'connecting' : 'unpaired' });
+  Object.assign(link, { room: one?.room ?? '', pc: one?.pcName ?? '', servers: null, role: 'view', guest: one?.guest ? [] : null, pushKey: '', features: 0, phase: one ? 'connecting' : 'unpaired' });
   if (one) void store.write('current', one.room);
 }
 
@@ -455,17 +494,20 @@ export function isThere(room: string): Promise<boolean | null> {
 function hear(what: Down) {
   if (what.type === 'welcome') {
     wait = 1000;
-    Object.assign(link, { phase: 'online', role: what.role, pc: what.pc, pushKey: what.pushKey, features: what.features ?? 0 });
-    if (saved && saved.pcName !== what.pc) {
+    // A guest is not told the name of the PC.
+    const pc = what.pc || link.pc;
+    Object.assign(link, { phase: 'online', role: what.role, guest: what.guest ?? null, pc, pushKey: what.pushKey, features: what.features ?? 0 });
+    if (saved && !what.guest && saved.pcName !== what.pc) {
       saved.pcName = what.pc;
       void keep(saved);
     }
     void ask({ do: 'servers' }).then((servers) => (link.servers = servers as Server[]), () => undefined);
     for (const tell of welcomes) tell();
   } else if (what.type === 'removed') {
-    link.removed = link.pc;
+    [link.removed, link.removedGuest] = [link.pc, !!saved?.guest];
     void unpair();
   } else if (what.type === 'role') link.role = what.role;
+  else if (what.type === 'access') link.guest = what.guest;
   else if (what.type === 'servers') link.servers = what.servers;
   else if (what.type === 'console') for (const tell of consoles) tell(what.server, what.lines);
   else if (what.type === 'notice') for (const tell of notices) tell(what.notice);
@@ -484,7 +526,7 @@ async function connect() {
   const mine = await store.openKey(to);
   if (saved !== to || line) return;
   if (link.phase === 'starting' || link.phase === 'online') link.phase = 'connecting';
-  const talking = new Line_(new WebSocket(url()), to.room, { mine, pc: to.pc, name: '' }, {
+  const talking = new Line_(new WebSocket(url()), to.room, { mine, pc: to.pc, name: '' }, { type: 'hello' }, {
     message: hear,
     closed: (why) => {
       if (line !== talking) return;
@@ -526,7 +568,7 @@ export async function start() {
   saved = all.find((one) => one.room === asked) ?? all.find((one) => one.room === current) ?? all[0];
   if (saved) {
     if (saved.room !== current) show(saved);
-    Object.assign(link, { room: saved.room, pc: saved.pcName, phase: 'connecting' });
+    Object.assign(link, { room: saved.room, pc: saved.pcName, guest: saved.guest ? [] : null, phase: 'connecting' });
     void connect();
   } else link.phase = 'unpaired';
   // A notice touched with the app open.
@@ -562,18 +604,50 @@ export async function pair(text: string, name: string, number: (text: string) =>
   // The same PC again: with its same key it does not appear there twice.
   const known = (await store.links()).all.find((one) => one.room === room);
   const mine = known ? await store.openKey(known) : new_key();
-  await new Promise<void>((resolve, reject) => {
-    const fail = (why: PairProblem) => reject(new Error(why));
+  await introduce({ room, pc, code, name }, mine, { type: 'hello' }, number);
+}
+
+export interface Host {
+  room: string;
+  pc: Uint8Array;
+  /** Whoever shares it. */
+  name: string;
+  /** Who is signed in here. */
+  person: string;
+}
+/** Enters somebody else's PC for the first time from this device. `number` arrives when its owner has to accept it. */
+export async function enter(host: Host, device: string, badge: (key: Uint8Array) => Promise<string>, number: (text: string) => void, stop: AbortSignal): Promise<void> {
+  const made = new Pair();
+  const [mine, key] = [made.private, made.public];
+  made.free();
+  await introduce({ room: host.room, pc: host.pc, name: device, host }, mine, { type: 'guest', badge: await badge(key) }, number, stop);
+}
+
+/** The first conversation with a PC, which ends when the person there accepts. */
+function introduce(
+  { room, pc, code, name, host }: { room: string; pc: Uint8Array; code?: Uint8Array; name: string; host?: Host },
+  mine: Uint8Array,
+  greeting: Greeting,
+  number: (text: string) => void,
+  stop?: AbortSignal,
+): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    const fail = (why: GuestProblem) => reject(new Error(why));
     let done = false;
-    const talking = new Line_(new WebSocket(url()), room, { mine, pc, code, name }, {
-      number,
+    const talking = new Line_(new WebSocket(url()), room, { mine, pc, code, name }, greeting, {
+      number: host ? undefined : number,
       message: async (what) => {
         if (what.type === 'refused') {
           fail('refused');
           talking.end();
+        } else if (what.type === 'removed' && !done) {
+          fail('gone');
+          talking.end();
+        } else if (what.type === 'waiting' && host) {
+          number(talking.number);
         } else if (what.type === 'welcome') {
           done = true;
-          const made = await store.saveLink({ room, pc, pcName: what.pc }, mine);
+          const made = await store.saveLink({ room, pc, pcName: host?.name ?? what.pc, guest: host?.person }, mine);
           await keep(made);
           letGo();
           show(made);
@@ -584,7 +658,7 @@ export async function pair(text: string, name: string, number: (text: string) =>
         } else if (done) hear(what);
       },
       closed: (why) => {
-        if (!done) fail(why === 'pcOff' ? 'pcOff' : why === 'network' ? 'network' : why === 'answer' ? 'code' : 'refused');
+        if (!done) fail(why === 'pcOff' ? 'pcOff' : why === 'network' ? 'network' : why === 'answer' ? (host ? 'gone' : 'code') : 'refused');
         else if (line === talking) {
           line = null;
           dropAsked();
@@ -593,18 +667,24 @@ export async function pair(text: string, name: string, number: (text: string) =>
         }
       },
     });
+    stop?.addEventListener('abort', () => done || talking.end());
   });
 }
 
 /** Forgets the PC on screen. The person at the PC can also remove the phone there. */
-export async function unpair() {
-  if (!saved) return;
-  const { room } = saved;
-  saved = undefined;
-  letGo();
+export const unpair = (): Promise<void> => (saved ? forget(saved.room) : Promise.resolve());
+
+export async function forget(room: string) {
+  const here = saved?.room === room;
+  if (here) {
+    saved = undefined;
+    letGo();
+  }
   const rest = await store.forget(room);
   names(rest);
-  show(rest[0]);
-  if (rest.length) reconnect();
+  if (here) {
+    show(rest[0]);
+    if (rest.length) reconnect();
+  }
   await dropNotices(room);
 }

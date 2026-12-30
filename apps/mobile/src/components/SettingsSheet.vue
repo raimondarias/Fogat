@@ -15,7 +15,7 @@ async function leave() {
 
 <template>
   <Sheet :title="t('settings.title')" @close="emit('close')">
-    <div class="row">
+    <div v-if="!link.guest" class="row">
       <div class="grow">
         <p>{{ t('notices.title') }}</p>
         <p class="soft small">{{ t(`notices.${push}`) }}</p>
@@ -29,7 +29,7 @@ async function leave() {
         <option v-for="l in LANGUAGES" :key="l.value" :value="l.value">{{ l.label }}</option>
       </select>
     </div>
-    <div class="row">
+    <div v-if="!link.guest" class="row">
       <div class="grow">
         <p class="cut" dir="auto">{{ link.pc }}</p>
         <p class="soft small">{{ t(`role.${link.role}`) }}</p>

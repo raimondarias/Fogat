@@ -38,7 +38,7 @@ const acceptAndStart = () =>
   <template v-else>
     <section v-if="server.problem || !server.installed" class="card stack">
       <p v-if="server.problem" class="wrong" role="alert">{{ problem(server.problem) }}</p>
-      <p v-else>{{ t(can('admin') ? 'setup.unfinished' : 'power.install') }}</p>
+      <p v-else>{{ t(can('admin') ? 'setup.unfinished' : link.guest ? 'guest.install' : 'power.install') }}</p>
       <template v-if="!server.installed && can('admin')">
         <Eula v-if="bedrock && !server.eula" v-model="accepted" bedrock />
         <button type="button" class="button main" :disabled="blocked || (bedrock && !server.eula && !accepted)" @click="retry">
@@ -53,7 +53,7 @@ const acceptAndStart = () =>
           <LoaderCircle v-if="working" class="spin" :size="20" aria-hidden="true" />{{ t('setup.acceptStart') }}
         </button>
       </template>
-      <p v-else>{{ t('power.eula') }}</p>
+      <p v-else>{{ t(link.guest ? 'guest.eula' : 'power.eula') }}</p>
     </section>
   </template>
 </template>

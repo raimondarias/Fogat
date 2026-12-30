@@ -198,10 +198,10 @@ async function take() {
             </li>
           </ul>
         </section>
-        <button v-if="can('admin')" type="button" class="button danger wide" :disabled="!connected || taking || link.phase !== 'online'" @click="take">
+        <button v-if="(link.guest || can('admin'))" type="button" class="button danger wide" :disabled="!connected || taking || link.phase !== 'online'" @click="take">
           <Trash2 :size="20" aria-hidden="true" />{{ s('players.takeAway') }}
         </button>
-        <p v-if="can('admin') && !connected" class="soft small">{{ t('inventory.offline') }}</p>
+        <p v-if="(link.guest || can('admin')) && !connected" class="soft small">{{ t('inventory.offline') }}</p>
         <button type="button" class="button wide" @click="chosen = null">{{ t('common.close') }}</button>
       </Sheet>
     </Transition>

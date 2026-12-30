@@ -32,7 +32,10 @@ export const erase = (key: string): Promise<unknown> => use('readwrite', (s) => 
 export interface Link {
   room: string;
   pc: Uint8Array;
+  /** For a guest, the name of whoever shares it: that of the PC is not theirs to know. */
   pcName: string;
+  /** The Discord id of the person signed in here when it is somebody else's PC. */
+  guest?: string;
   /** This phone's private key, encrypted with a key the browser never hands out. */
   sealed: ArrayBuffer;
   iv: Uint8Array;
@@ -61,23 +64,49 @@ export async function keepLink(link: Link): Promise<Link[]> {
   return all;
 }
 
-export async function saveLink(link: Pick<Link, 'room' | 'pc' | 'pcName'>, key: Uint8Array): Promise<Link> {
+type Sealed = Pick<Link, 'sealed' | 'iv'>;
+async function seal(plain: Uint8Array): Promise<Sealed> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await lockKey(), key as BufferSource);
-  const whole: Link = { room: link.room, pc: link.pc, pcName: link.pcName, sealed, iv };
+  return { sealed: await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await lockKey(), plain as BufferSource), iv };
+}
+async function unseal({ sealed, iv }: Sealed): Promise<Uint8Array> {
+  return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv as BufferSource }, await lockKey(), sealed));
+}
+
+export async function saveLink(link: Pick<Link, 'room' | 'pc' | 'pcName' | 'guest'>, key: Uint8Array): Promise<Link> {
+  const whole: Link = { room: link.room, pc: link.pc, pcName: link.pcName, ...(link.guest ? { guest: link.guest } : {}), ...(await seal(key)) };
   // Without this the browser may forget it when space runs out.
   void navigator.storage?.persist?.().catch(() => false);
   return whole;
 }
 
-export async function openKey(link: Link): Promise<Uint8Array> {
-  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: link.iv as BufferSource }, await lockKey(), link.sealed);
-  return new Uint8Array(plain);
+export const openKey = (link: Link): Promise<Uint8Array> => unseal(link);
+
+async function dropLock() {
+  if (!(await links()).all.length && !(await read('session'))) await erase('lock');
 }
 
 export async function forget(room: string): Promise<Link[]> {
   const all = (await links()).all.filter((one) => one.room !== room);
   await write('links', all);
-  if (!all.length) await erase('lock');
+  await dropLock();
   return all;
+}
+
+/** Whoever signed in with Discord here. */
+export interface Session {
+  token: string;
+  person: string;
+  name: string;
+}
+export async function saveSession({ token, person, name }: Session): Promise<void> {
+  await write('session', { person, name, ...(await seal(new TextEncoder().encode(token))) });
+}
+export async function session(): Promise<Session | undefined> {
+  const kept = await read<Omit<Session, 'token'> & Sealed>('session');
+  return kept && { person: kept.person, name: kept.name, token: new TextDecoder().decode(await unseal(kept)) };
+}
+export async function endSession(): Promise<void> {
+  await erase('session');
+  await dropLock();
 }

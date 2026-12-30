@@ -3,10 +3,14 @@
 //! `FAKE_NO_BEDROCK=1` is a PC that cannot run it; `FAKE_EMPTY=1`, one with
 //! no servers yet. A new server called `mal` fails until it is retried.
 //! On its input: `invite`, `accept view|moderate|admin`, `refuse`, `remove`,
-//! `role <role>`, `notice`, `quit`.
+//! `role <role>`, `notice`, `quit`. With the public key of an auth service as
+//! the second argument it also has guests: `guest <Discord id> 1:power,console
+//! 2:` gives them two servers, and without servers takes them all away.
 
-use fogat_remote::messages::{Down, Kind, Notice, NoticeKind, Power, Request, Role};
-use fogat_remote::pc::{Asking, AskingGuest, By, Device, Doing, GuestDevice, Host, Keys, Remote};
+use fogat_remote::messages::{Down, Grant, Kind, Notice, NoticeKind, Power, Request, Role};
+use fogat_remote::pc::{
+    Asking, AskingGuest, By, Device, Doing, Guest, GuestDevice, Host, Keys, Remote,
+};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::io::BufRead;
@@ -21,6 +25,7 @@ struct Pc {
     seq: AtomicU64,
     push: Mutex<Option<Value>>,
     kept: Mutex<Option<Kept>>,
+    guest_devices: Mutex<Vec<GuestDevice>>,
 }
 
 /// What the pages of the last tab change.
@@ -746,13 +751,41 @@ impl Host for Shared {
     }
     fn add_guest_device(
         &self,
-        _: &AskingGuest,
-        _: String,
-        _: String,
+        guest: &AskingGuest,
+        label: String,
+        key: String,
     ) -> Result<GuestDevice, String> {
-        Err("No guests here.".into())
+        println!("added {} on {label}", guest.name);
+        let mut all = self.0.guest_devices.lock().unwrap();
+        let device = GuestDevice {
+            id: all.len() as i64 + 1,
+            person: guest.person.clone(),
+            name: guest.name.clone(),
+            key,
+        };
+        all.push(device.clone());
+        Ok(device)
     }
     fn guest_seen(&self, _: i64) {}
+}
+
+/// `<person> <server>:<permission>,<permission> …`
+fn guest(text: &str) -> Guest {
+    let mut words = text.split_whitespace();
+    let person = words.next().unwrap().to_string();
+    let grant = |word: &str| {
+        let (server, may) = word.split_once(':').unwrap();
+        let may = may.split(',').filter(|m| !m.is_empty());
+        Grant {
+            server: server.parse().unwrap(),
+            may: may
+                .map(|m| serde_json::from_value(json!(m)).unwrap())
+                .collect(),
+            until: None,
+        }
+    };
+    let grants = words.map(grant).collect();
+    Guest { person, grants }
 }
 
 fn answer(remote: &Remote, role: Option<Role>) -> bool {
@@ -764,8 +797,12 @@ fn answer(remote: &Remote, role: Option<Role>) -> bool {
 async fn main() {
     let site = std::env::args().nth(1).expect("which relay?");
     let pc = Arc::new(Pc::default());
-    let remote = Remote::new(Arc::new(Shared(pc.clone())), &site, "");
+    let issuer = std::env::args().nth(2).unwrap_or_default();
+    let remote = Remote::new(Arc::new(Shared(pc.clone())), &site, &issuer);
     remote.set_keys(Keys::from_text(&Keys::generate().unwrap()).unwrap());
+    if let Some((room, key)) = remote.address() {
+        println!("address {room} {key}");
+    }
     let running = remote.clone();
     tokio::spawn(async move { running.run().await });
     let talking = (remote.clone(), pc.clone());
@@ -799,6 +836,11 @@ async fn main() {
                 let mut device = pc.phone.lock().unwrap().clone().unwrap();
                 device.role = Role::from_text(rest).unwrap();
                 remote.set_devices(vec![device]);
+            }
+            "guest" => {
+                let devices = pc.guest_devices.lock().unwrap().clone();
+                remote.set_guests(vec![guest(rest)], devices);
+                println!("guests set");
             }
             "notice" => {
                 let notice = Notice {
