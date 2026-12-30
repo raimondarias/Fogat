@@ -6,7 +6,7 @@
 //! `role <role>`, `notice`, `quit`.
 
 use fogat_remote::messages::{Down, Kind, Notice, NoticeKind, Power, Request, Role};
-use fogat_remote::pc::{Asking, Device, Doing, Host, Keys, Remote};
+use fogat_remote::pc::{Asking, AskingGuest, By, Device, Doing, GuestDevice, Host, Keys, Remote};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::io::BufRead;
@@ -638,7 +638,7 @@ impl Host for Shared {
     fn pc_name(&self) -> String {
         std::env::args().nth(2).unwrap_or("PC de pruebas".into())
     }
-    fn run(&self, _: Device, request: Request) -> Doing<Result<Value, String>> {
+    fn run(&self, _: By, request: Request) -> Doing<Result<Value, String>> {
         println!("ran {}", serde_json::to_string(&request).unwrap());
         let pc = self.0.clone();
         if needs_stop(&request) && !pc.off.load(SeqCst) {
@@ -744,6 +744,15 @@ impl Host for Shared {
     fn seen(&self, _: i64) {
         println!("seen");
     }
+    fn add_guest_device(
+        &self,
+        _: &AskingGuest,
+        _: String,
+        _: String,
+    ) -> Result<GuestDevice, String> {
+        Err("No guests here.".into())
+    }
+    fn guest_seen(&self, _: i64) {}
 }
 
 fn answer(remote: &Remote, role: Option<Role>) -> bool {
@@ -755,7 +764,7 @@ fn answer(remote: &Remote, role: Option<Role>) -> bool {
 async fn main() {
     let site = std::env::args().nth(1).expect("which relay?");
     let pc = Arc::new(Pc::default());
-    let remote = Remote::new(Arc::new(Shared(pc.clone())), &site);
+    let remote = Remote::new(Arc::new(Shared(pc.clone())), &site, "");
     remote.set_keys(Keys::from_text(&Keys::generate().unwrap()).unwrap());
     let running = remote.clone();
     tokio::spawn(async move { running.run().await });

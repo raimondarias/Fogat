@@ -13,6 +13,7 @@ pub mod downloads;
 pub mod files;
 pub mod gamerules;
 pub mod geyser;
+pub mod guests;
 pub mod hosting;
 pub mod import;
 pub mod invite;
@@ -344,6 +345,7 @@ impl Database {
             );",
         )?;
         connection.execute_batch(remote::TABLES)?;
+        connection.execute_batch(guests::TABLES)?;
         connection.execute_batch(metrics::TABLES)?;
         migrate_columns(&connection)?;
         Ok(Self {
@@ -500,6 +502,7 @@ impl Database {
                 params![format!("{key}_{id}")],
             )?;
         }
+        guests::forget_server(&tx, id)?;
         tx.execute("DELETE FROM servers WHERE id = ?1", params![id])?;
         tx.commit()?;
         Ok(())

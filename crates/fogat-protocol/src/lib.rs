@@ -3,6 +3,7 @@
 
 pub mod design;
 pub mod frames;
+pub mod guests;
 pub mod invite;
 pub mod keys;
 pub mod messages;

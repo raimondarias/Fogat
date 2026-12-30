@@ -414,6 +414,18 @@ impl XeroTunnel {
         }
     }
 
+    /// Takes invitations to people, and says how they are.
+    pub async fn guests(
+        &self,
+        what: &str,
+        body: serde_json::Value,
+    ) -> Result<serde_json::Value, TunnelError> {
+        let path = format!("/v1/guests/{what}");
+        self.inner
+            .ask(reqwest::Method::POST, &path, Some(body))
+            .await
+    }
+
     pub async fn account(&self, request: AccountRequest) -> Result<AccountReply, TunnelError> {
         use serde_json::json;
         use AccountRequest as R;
@@ -723,6 +735,9 @@ impl Inner {
             "discord-taken" => "That Discord is linked to another account, or this account already has a different one.",
             "discord-only" => "Create a password before unlinking Discord: it is how you sign in.",
             "discord-other" => "That is not the Discord linked to this account.",
+            "discord-needed" => "To give access to other people, sign in to your account and link your Discord first.",
+            "yourself" => "That is your own Discord ID. To control this PC yourself, add your phone in Settings.",
+            "guests" => "There are too many invitations. Remove one first.",
             "ports" => "This server already has 3 additional ports. Remove one first.",
             "no-ports" => "There are no free ports right now. Try again later.",
             "missing" => "This address no longer belongs to this PC. Choose another one.",

@@ -2,12 +2,15 @@
 //! Who may do what is decided here, for every message, and nowhere else.
 
 use crate::invite::Invite;
-use crate::messages::{Down, Notice, Request, Role, Subscription, Up, FEATURES};
+use crate::messages::{
+    Down, ForGuest, Grant, Notice, Permission, Request, Role, Subscription, Up, FEATURES,
+};
 use crate::noise::{self, Session};
 use crate::push::{Outcome, Sender};
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
 use base64::Engine;
 use bytes::Bytes;
+use fogat_protocol::guests::Badge;
 use fogat_protocol::keys;
 use fogat_protocol::relay::{self, Frame};
 use futures_util::{SinkExt, StreamExt};
@@ -37,6 +40,11 @@ const FROM_PHONE: usize = 320 * 1024;
 const TEMPO: (u32, Duration) = (60, Duration::from_secs(10));
 /// Things one phone can have going on at once.
 const AT_ONCE: usize = 6;
+/// Sessions of guests at once, of each one and of all of them, so that there
+/// is always room for the owner's phones.
+const GUEST_SESSIONS: (usize, usize) = (3, 10);
+/// How long a guest whose device was refused waits to ask again.
+const AFTER_REFUSAL: Duration = Duration::from_secs(60);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Device {
@@ -48,13 +56,85 @@ pub struct Device {
     pub notices: Option<Subscription>,
 }
 
-/// A new phone waiting for the person at the PC.
+/// Somebody else who may use some of the servers, by their Discord id.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Guest {
+    pub person: String,
+    pub grants: Vec<Grant>,
+}
+
+impl Guest {
+    fn is_on(&self) -> bool {
+        let now = keys::now();
+        self.grants.iter().any(|g| g.is_on(now))
+    }
+
+    /// The ones that count now.
+    fn active(&self) -> Vec<Grant> {
+        let now = keys::now();
+        self.grants
+            .iter()
+            .filter(|g| g.is_on(now))
+            .cloned()
+            .collect()
+    }
+
+    fn may(&self, server: i64, what: &[Permission]) -> bool {
+        let now = keys::now();
+        let grant = self.grants.iter().find(|g| g.server == server);
+        grant.is_some_and(|g| g.is_on(now) && what.iter().all(|p| g.may.contains(p)))
+    }
+
+    /// The list of servers without the ones that are not theirs, nor the
+    /// problems, whose text can name folders of the PC.
+    fn only_theirs(&self, servers: &Value) -> Value {
+        let all = servers.as_array().map(Vec::as_slice).unwrap_or_default();
+        let theirs = all
+            .iter()
+            .filter(|s| s["id"].as_i64().is_some_and(|id| self.may(id, &[])));
+        let clean = theirs.cloned().map(|mut s| {
+            if let Some(s) = s.as_object_mut() {
+                s.remove("problem");
+            }
+            s
+        });
+        clean.collect()
+    }
+}
+
+/// A browser of a guest that the person at the PC accepted.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GuestDevice {
+    pub id: i64,
+    pub person: String,
+    /// The guest's name, for the list of actions.
+    pub name: String,
+    pub key: String,
+}
+
+/// Who makes a request.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct By {
+    pub name: String,
+    /// Its id when it is one of the owner's phones.
+    pub phone: Option<i64>,
+}
+
+/// A new phone, or a new device of a guest, waiting for the person at the PC.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Asking {
     pub id: u64,
     pub name: String,
     /// The phone shows the same one.
     pub number: String,
+    /// Only for a guest: who they are, as auth.xero.lol says.
+    pub guest: Option<AskingGuest>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct AskingGuest {
+    pub person: String,
+    pub name: String,
 }
 
 pub type Doing<T> = Pin<Box<dyn Future<Output = T> + Send>>;
@@ -64,12 +144,20 @@ pub trait Host: Send + Sync + 'static {
     /// Name of this PC, for the phone's screen.
     fn pc_name(&self) -> String;
     /// Does what an allowed phone asks. The error is a text to show.
-    fn run(&self, who: Device, request: Request) -> Doing<Result<Value, String>>;
+    fn run(&self, who: By, request: Request) -> Doing<Result<Value, String>>;
     /// The new phones waiting for an answer, each time that changes.
     fn asking(&self, who: Vec<Asking>);
     /// Keeps a phone the person accepted.
     fn add(&self, name: String, key: String, role: Role) -> Result<Device, String>;
     fn seen(&self, device: i64);
+    /// Keeps a device of a guest that the person accepted.
+    fn add_guest_device(
+        &self,
+        guest: &AskingGuest,
+        label: String,
+        key: String,
+    ) -> Result<GuestDevice, String>;
+    fn guest_seen(&self, device: i64);
 }
 
 /// The keys of this PC for the phones. Kept in the system's secure storage.
@@ -113,8 +201,15 @@ struct Code {
     until: Instant,
 }
 
+/// The two lists have their own numbers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Who {
+    Phone(i64),
+    Guest(i64),
+}
+
 struct Live {
-    device: i64,
+    who: Who,
     out: mpsc::Sender<Down>,
     /// Server whose console is on its screen.
     console: Option<i64>,
@@ -126,8 +221,14 @@ type Waiting = (Asking, oneshot::Sender<Option<Role>>);
 struct Inner {
     host: Arc<dyn Host>,
     site: String,
+    /// Whose badges are believed.
+    issuer: String,
     keys: Mutex<Option<Arc<Keys>>>,
     devices: Mutex<HashMap<String, Device>>,
+    /// By person, and their devices by key.
+    guests: Mutex<HashMap<String, Guest>>,
+    guest_devices: Mutex<HashMap<String, GuestDevice>>,
+    refused: Mutex<HashMap<String, Instant>>,
     code: Mutex<Option<Code>>,
     /// New phones waiting for the person, in order. Several may ask at once.
     waiting: Mutex<BTreeMap<u64, Waiting>>,
@@ -148,12 +249,16 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 pub struct Remote(Arc<Inner>);
 
 impl Remote {
-    pub fn new(host: Arc<dyn Host>, site: &str) -> Self {
+    pub fn new(host: Arc<dyn Host>, site: &str, issuer: &str) -> Self {
         Self(Arc::new(Inner {
             host,
             site: site.trim_end_matches('/').to_string(),
+            issuer: issuer.to_string(),
             keys: Mutex::default(),
             devices: Mutex::default(),
+            guests: Mutex::default(),
+            guest_devices: Mutex::default(),
+            refused: Mutex::default(),
             code: Mutex::default(),
             waiting: Mutex::default(),
             live: Mutex::default(),
@@ -179,7 +284,49 @@ impl Remote {
 
     /// Ids of the phones connected right now.
     pub fn connected(&self) -> Vec<i64> {
-        lock(&self.0.live).values().map(|l| l.device).collect()
+        let live = lock(&self.0.live);
+        let phone = |l: &Live| match l.who {
+            Who::Phone(id) => Some(id),
+            Who::Guest(_) => None,
+        };
+        live.values().filter_map(phone).collect()
+    }
+
+    /// The same with the devices of the guests.
+    pub fn guests_connected(&self) -> Vec<i64> {
+        let live = lock(&self.0.live);
+        let guest = |l: &Live| match l.who {
+            Who::Guest(id) => Some(id),
+            Who::Phone(_) => None,
+        };
+        live.values().filter_map(guest).collect()
+    }
+
+    /// Where guests find this PC: its room and its public key.
+    pub fn address(&self) -> Option<(String, String)> {
+        let keys = lock(&self.0.keys).clone()?;
+        Some((keys.room(), B64.encode(keys.noise_public)))
+    }
+
+    /// The guests from now on. Whoever is missing is cut at once.
+    pub fn set_guests(&self, guests: Vec<Guest>, devices: Vec<GuestDevice>) {
+        *lock(&self.0.guests) = guests.into_iter().map(|g| (g.person.clone(), g)).collect();
+        *lock(&self.0.guest_devices) = devices.into_iter().map(|d| (d.key.clone(), d)).collect();
+        for live in lock(&self.0.live).values() {
+            let Who::Guest(id) = live.who else { continue };
+            match self.0.guest(id) {
+                Some((_, guest)) => {
+                    let guest = guest.active();
+                    // Without room for this it would keep showing what is no
+                    // longer allowed: better to start again.
+                    if live.out.try_send(Down::Access { guest }).is_err() {
+                        live.end.notify_one();
+                    }
+                }
+                None => live.end.notify_one(),
+            }
+        }
+        self.0.changed.notify_one();
     }
 
     /// The phones allowed from now on. The ones missing are cut at once.
@@ -193,13 +340,12 @@ impl Remote {
             devices.into_iter().map(|d| (d.key.clone(), d)).collect(),
         );
         for live in lock(&self.0.live).values() {
-            match roles.get(&live.device) {
+            let Who::Phone(device) = live.who else {
+                continue;
+            };
+            match roles.get(&device) {
                 None => live.end.notify_one(),
-                Some(role)
-                    if before
-                        .values()
-                        .any(|d| d.id == live.device && d.role != *role) =>
-                {
+                Some(role) if before.values().any(|d| d.id == device && d.role != *role) => {
                     let _ = live.out.try_send(Down::Role { role: *role });
                 }
                 Some(_) => {}
@@ -245,9 +391,19 @@ impl Remote {
         self.0.asking()
     }
 
+    /// Guests only hear about their servers, and nothing else that is said here.
     pub fn tell_all(&self, what: &Down) {
         for live in lock(&self.0.live).values() {
-            let _ = live.out.try_send(what.clone());
+            let what = match live.who {
+                Who::Phone(_) => what.clone(),
+                Who::Guest(id) => match (what, self.0.guest(id)) {
+                    (Down::Servers { servers }, Some((_, guest))) => Down::Servers {
+                        servers: guest.only_theirs(servers),
+                    },
+                    _ => continue,
+                },
+            };
+            let _ = live.out.try_send(what);
         }
     }
 
@@ -262,13 +418,15 @@ impl Remote {
     }
 
     pub fn console(&self, server: i64, lines: &[Value]) {
-        let allowed = |device| {
-            self.0
-                .device(device)
-                .is_some_and(|d| d.role >= Role::Moderate)
+        let allowed = |who| match who {
+            Who::Phone(id) => self.0.device(id).is_some_and(|d| d.role >= Role::Moderate),
+            Who::Guest(id) => {
+                let guest = self.0.guest(id);
+                guest.is_some_and(|(_, g)| g.may(server, &[Permission::Console]))
+            }
         };
         for live in lock(&self.0.live).values() {
-            if live.console == Some(server) && allowed(live.device) {
+            if live.console == Some(server) && allowed(live.who) {
                 let lines = lines.to_vec();
                 let _ = live.out.try_send(Down::Console { server, lines });
             }
@@ -382,6 +540,7 @@ impl Inner {
         !lock(&self.devices).is_empty()
             || self.current_code().is_some()
             || !lock(&self.waiting).is_empty()
+            || lock(&self.guests).values().any(Guest::is_on)
     }
 
     fn asking(&self) -> Vec<Asking> {
@@ -391,6 +550,44 @@ impl Inner {
     fn device(&self, id: i64) -> Option<Device> {
         let all = lock(&self.devices);
         all.values().find(|d| d.id == id).cloned()
+    }
+
+    /// A device of a guest, while they may still use something.
+    fn guest(&self, id: i64) -> Option<(GuestDevice, Guest)> {
+        let device = lock(&self.guest_devices)
+            .values()
+            .find(|d| d.id == id)
+            .cloned()?;
+        let guest = lock(&self.guests).get(&device.person).cloned()?;
+        guest.is_on().then_some((device, guest))
+    }
+
+    fn may_enter(&self, person: &str) -> bool {
+        lock(&self.guests).get(person).is_some_and(Guest::is_on)
+    }
+
+    /// Puts a session in the list of live ones, if there is room for it.
+    fn enter(&self, me: u64, live: Live) -> bool {
+        // Who each guest's device belongs to, before taking the other list.
+        let owners: HashMap<i64, String> = lock(&self.guest_devices)
+            .values()
+            .map(|d| (d.id, d.person.clone()))
+            .collect();
+        let mut all = lock(&self.live);
+        if let Who::Guest(id) = live.who {
+            let guests = || {
+                all.values().filter_map(|l| match l.who {
+                    Who::Guest(other) => Some(other),
+                    Who::Phone(_) => None,
+                })
+            };
+            let same = guests().filter(|other| owners.get(other) == owners.get(&id));
+            if same.count() >= GUEST_SESSIONS.0 || guests().count() >= GUEST_SESSIONS.1 {
+                return false;
+            }
+        }
+        all.insert(me, live);
+        true
     }
 
     async fn connect(self: Arc<Self>, keys: Arc<Keys>) -> Result<(), Failure> {
@@ -480,7 +677,7 @@ impl Inner {
 
     async fn session(
         self: Arc<Self>,
-        keys: &Keys,
+        keys_of: &Keys,
         mut from: mpsc::Receiver<Bytes>,
         wire: Wire,
     ) -> Result<(), Failure> {
@@ -491,7 +688,7 @@ impl Inner {
         } else {
             None
         };
-        let caller = noise::answer(&keys.noise, &keys.room(), code.as_ref(), &first)
+        let caller = noise::answer(&keys_of.noise, &keys_of.room(), code.as_ref(), &first)
             .map_err(|_| "refused")?;
         let mut line = Line {
             wire,
@@ -500,10 +697,11 @@ impl Inner {
         line.wire.send(caller.answer).await?;
         let key = B64.encode(caller.key);
         // A first message can be a copy of an old one. This proves it is not.
-        match line.read(timeout(PATIENCE, from.recv()).await?.ok_or("left")?)? {
-            Some(Up::Hello) => {}
+        let badge = match line.read(timeout(PATIENCE, from.recv()).await?.ok_or("left")?)? {
+            Some(Up::Hello) => None,
+            Some(Up::Guest { badge }) if !pairing => Some(badge),
             _ => return Err("no greeting".into()),
-        }
+        };
         if pairing {
             // Only now that the caller decrypted with the code's key is it
             // spent. A first message without the code cannot burn it.
@@ -513,14 +711,32 @@ impl Inner {
             }
             *kept = None;
         }
-        let device = if pairing {
-            self.approve(&mut line, &mut from, clean(&caller.name), key)
-                .await?
+        let who = if pairing {
+            let device = self
+                .approve(&mut line, &mut from, clean(&caller.name), key)
+                .await?;
+            Who::Phone(device.id)
         } else {
-            let known = lock(&self.devices).get(&key).cloned();
-            match known {
-                Some(device) => device,
-                None => return line.tell(&Down::Removed).await,
+            let phone = lock(&self.devices).get(&key).map(|d| d.id);
+            let guest = lock(&self.guest_devices).get(&key).map(|d| d.id);
+            match (phone, guest, badge) {
+                (Some(id), ..) => Who::Phone(id),
+                (None, Some(id), _) => Who::Guest(id),
+                (None, None, Some(badge)) => {
+                    let label = clean(&caller.name);
+                    let badge = Badge::open(&badge, &self.issuer, keys::now())
+                        // For this key and this PC, and for nobody else's.
+                        .filter(|b| b.key == key && b.room == keys_of.room())
+                        .filter(|b| self.may_enter(&b.person));
+                    let Some(badge) = badge else {
+                        return line.tell(&Down::Removed).await;
+                    };
+                    let device = self
+                        .approve_guest(&mut line, &mut from, badge, label)
+                        .await?;
+                    Who::Guest(device.id)
+                }
+                (None, None, None) => return line.tell(&Down::Removed).await,
             }
         };
 
@@ -528,23 +744,37 @@ impl Inner {
         let end = Arc::new(Notify::new());
         let me = self.next.fetch_add(1, SeqCst);
         let live = Live {
-            device: device.id,
+            who,
             out: out.clone(),
             console: None,
             end: end.clone(),
         };
-        lock(&self.live).insert(me, live);
+        if !self.enter(me, live) {
+            return Err("too many".into());
+        }
         let _leaving = Leaving(self.clone(), me);
         // It may have been removed between the check and the line above.
-        let Some(device) = self.device(device.id) else {
-            return line.tell(&Down::Removed).await;
+        let (role, pc, guest) = match who {
+            Who::Phone(id) => match self.device(id) {
+                Some(device) => (device.role, self.host.pc_name(), None),
+                None => return line.tell(&Down::Removed).await,
+            },
+            // The name of the PC is not theirs to know.
+            Who::Guest(id) => match self.guest(id) {
+                Some((_, guest)) => (Role::View, String::new(), Some(guest.active())),
+                None => return line.tell(&Down::Removed).await,
+            },
         };
-        self.host.seen(device.id);
+        match who {
+            Who::Phone(id) => self.host.seen(id),
+            Who::Guest(id) => self.host.guest_seen(id),
+        }
         let welcome = Down::Welcome {
-            role: device.role,
-            pc: self.host.pc_name(),
-            push_key: keys.push.public(),
+            role,
+            pc,
+            push_key: keys_of.push.public(),
             features: FEATURES,
+            guest,
         };
         line.tell(&welcome).await?;
 
@@ -562,15 +792,20 @@ impl Inner {
                     if tempo.1 > TEMPO.0 {
                         return Err("too fast".into());
                     }
-                    match line.read(message?.ok_or("left")?)? {
-                        None | Some(Up::Hello) => {}
+                    let message = line.read(message?.ok_or("left")?)?;
+                    // Their time may have run out since the last one.
+                    if matches!(who, Who::Guest(id) if self.guest(id).is_none()) {
+                        return line.tell(&Down::Removed).await;
+                    }
+                    match message {
+                        None | Some(Up::Hello | Up::Guest { .. }) => {}
                         Some(Up::Ping) => line.tell(&Down::Pong).await?,
                         Some(Up::Unknown { id }) => {
                             let value = "That request is not valid.".into();
                             line.tell(&Down::Answer { id, ok: false, value }).await?;
                         }
                         Some(Up::Ask { id, request }) => {
-                            self.ask(me, device.id, id, request, &out, &turns);
+                            self.ask(me, who, id, request, &out, &turns);
                         }
                     }
                 }
@@ -583,7 +818,7 @@ impl Inner {
     fn ask(
         self: &Arc<Self>,
         me: u64,
-        device: i64,
+        who: Who,
         id: u32,
         request: Request,
         out: &mpsc::Sender<Down>,
@@ -597,12 +832,37 @@ impl Inner {
         let refuse = |why: &str| {
             let _ = out.try_send(reply(Err(why.to_string())));
         };
-        let Some(who) = self.device(device) else {
-            return;
+        let by = match who {
+            Who::Phone(id) => {
+                let Some(device) = self.device(id) else {
+                    return;
+                };
+                if device.role < request.needs() {
+                    return refuse("This phone does not have permission for that.");
+                }
+                By {
+                    name: device.name,
+                    phone: Some(id),
+                }
+            }
+            Who::Guest(id) => {
+                let Some((device, guest)) = self.guest(id) else {
+                    return;
+                };
+                let allowed = match request.for_guest() {
+                    ForGuest::Always => true,
+                    ForGuest::On(server, what) => guest.may(server, what),
+                    ForGuest::Never => false,
+                };
+                if !allowed {
+                    return refuse("You do not have permission for that.");
+                }
+                By {
+                    name: device.name,
+                    phone: None,
+                }
+            }
         };
-        if who.role < request.needs() {
-            return refuse("This phone does not have permission for that.");
-        }
         if !request.is_sane() {
             return refuse("That request is not valid.");
         }
@@ -617,11 +877,20 @@ impl Inner {
                 };
             }
         }
-        let doing = self.host.run(who, request);
+        let is_list = request == Request::Servers;
+        let doing = self.host.run(by, request);
+        let here = self.clone();
         let out = out.clone();
         // On its own: a phone that leaves does not cut a backup in half.
         tokio::spawn(async move {
-            let result = doing.await;
+            let mut result = doing.await;
+            if let (Who::Guest(id), true) = (who, is_list) {
+                // With what they may see now, not when they asked.
+                result = result.map(|all| match here.guest(id) {
+                    Some((_, guest)) => guest.only_theirs(&all),
+                    None => Value::Array(Vec::new()),
+                });
+            }
             drop(turn);
             let _ = out.send(reply(result)).await;
         });
@@ -634,14 +903,84 @@ impl Inner {
         name: String,
         key: String,
     ) -> Result<Device, Failure> {
+        let role = self.wait_for(line, from, name.clone(), None).await?;
+        let Some(role) = role else {
+            line.tell(&Down::Refused).await?;
+            return Err("refused".into());
+        };
+        let device = self.host.add(name, key.clone(), role)?;
+        lock(&self.devices).insert(key, device.clone());
+        Ok(device)
+    }
+
+    /// The badge says who they are; that this device is theirs is for the
+    /// person at the PC to say, comparing the number with them.
+    async fn approve_guest(
+        self: &Arc<Self>,
+        line: &mut Line,
+        from: &mut mpsc::Receiver<Bytes>,
+        badge: Badge,
+        label: String,
+    ) -> Result<GuestDevice, Failure> {
+        let too_soon = {
+            let mut refused = lock(&self.refused);
+            refused.retain(|_, at| at.elapsed() < AFTER_REFUSAL);
+            refused.contains_key(&badge.person)
+        };
+        let guest = AskingGuest {
+            person: badge.person.clone(),
+            name: clean(&badge.name),
+        };
+        let accepted = if too_soon {
+            None
+        } else {
+            let asked = Some(guest.clone());
+            self.wait_for(line, from, label.clone(), asked).await?
+        };
+        // Access may have been taken away while they waited.
+        if accepted.is_none() || !self.may_enter(&badge.person) {
+            if !too_soon {
+                lock(&self.refused).insert(badge.person, Instant::now());
+            }
+            line.tell(&Down::Refused).await?;
+            return Err("refused".into());
+        }
+        let device = self
+            .host
+            .add_guest_device(&guest, label, badge.key.clone())?;
+        lock(&self.guest_devices).insert(badge.key, device.clone());
+        Ok(device)
+    }
+
+    /// Asks the person at the PC. None is a no, or no answer.
+    async fn wait_for(
+        self: &Arc<Self>,
+        line: &mut Line,
+        from: &mut mpsc::Receiver<Bytes>,
+        name: String,
+        guest: Option<AskingGuest>,
+    ) -> Result<Option<Role>, Failure> {
         let (decide, decided) = oneshot::channel();
         let asking = Asking {
             id: self.next.fetch_add(1, SeqCst),
-            name: name.clone(),
+            name,
             number: line.session.number().to_string(),
+            guest,
         };
-        let asked = Asked(self.clone(), asking.id);
-        lock(&self.waiting).insert(asking.id, (asking, decide));
+        let id = asking.id;
+        {
+            let mut waiting = lock(&self.waiting);
+            // One question at a time for each guest.
+            let same = |w: &Waiting| match (&w.0.guest, &asking.guest) {
+                (Some(a), Some(b)) => a.person == b.person,
+                _ => false,
+            };
+            if waiting.values().any(same) {
+                return Err("already asking".into());
+            }
+            waiting.insert(id, (asking, decide));
+        }
+        let asked = Asked(self.clone(), id);
         line.tell(&Down::Waiting).await?;
         self.host.asking(self.asking());
         let leaves = async {
@@ -657,13 +996,7 @@ impl Inner {
             _ = leaves => return Err("left".into()),
         };
         drop(asked);
-        let Some(role) = role else {
-            line.tell(&Down::Refused).await?;
-            return Err("refused".into());
-        };
-        let device = self.host.add(name, key.clone(), role)?;
-        lock(&self.devices).insert(key, device.clone());
-        Ok(device)
+        Ok(role)
     }
 }
 
@@ -718,5 +1051,379 @@ impl Line {
             Some(message) => Ok(Some(Up::read(&message).ok_or("not a message")?)),
             None => Ok(None),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::noise::Calling;
+    use serde_json::json;
+    use Permission::{Command, Console, Files, Power};
+
+    const ANA: &str = "123456789012345678";
+    const LEO: &str = "876543210987654321";
+
+    #[derive(Default)]
+    struct Pc {
+        ran: Mutex<Vec<(By, Request)>>,
+        kept: AtomicU64,
+    }
+
+    impl Host for Pc {
+        fn pc_name(&self) -> String {
+            "Secret name".into()
+        }
+        fn run(&self, who: By, request: Request) -> Doing<Result<Value, String>> {
+            lock(&self.ran).push((who, request));
+            let all = json!([
+                { "id": 1, "name": "one", "problem": "/Users/someone/x" },
+                { "id": 2, "name": "two" },
+                { "name": "no id" },
+            ]);
+            Box::pin(async move { Ok(all) })
+        }
+        fn asking(&self, _: Vec<Asking>) {}
+        fn add(&self, name: String, key: String, role: Role) -> Result<Device, String> {
+            let id = 1;
+            let notices = None;
+            Ok(Device {
+                id,
+                name,
+                key,
+                role,
+                notices,
+            })
+        }
+        fn seen(&self, _: i64) {}
+        fn add_guest_device(
+            &self,
+            guest: &AskingGuest,
+            _: String,
+            key: String,
+        ) -> Result<GuestDevice, String> {
+            Ok(GuestDevice {
+                id: 1 + self.kept.fetch_add(1, SeqCst) as i64,
+                person: guest.person.clone(),
+                name: guest.name.clone(),
+                key,
+            })
+        }
+        fn guest_seen(&self, _: i64) {}
+    }
+
+    struct World {
+        remote: Remote,
+        host: Arc<Pc>,
+        keys: Arc<Keys>,
+        issuer: keys::Key,
+    }
+
+    /// The other end of a session, without a relay in between.
+    struct Browser {
+        to: mpsc::Sender<Bytes>,
+        from: mpsc::Receiver<Frame>,
+        session: Session,
+    }
+
+    fn grant(server: i64, may: &[Permission], until: Option<u64>) -> Grant {
+        let may = may.to_vec();
+        Grant { server, may, until }
+    }
+
+    fn guest(person: &str, grants: Vec<Grant>) -> Guest {
+        let person = person.to_string();
+        Guest { person, grants }
+    }
+
+    impl World {
+        fn new() -> Self {
+            let issuer = keys::Key::from_text(&keys::Key::generate().unwrap()).unwrap();
+            let host = Arc::new(Pc::default());
+            let remote = Remote::new(host.clone(), "https://x", &issuer.public());
+            let keys = Arc::new(Keys::from_text(&Keys::generate().unwrap()).unwrap());
+            Self {
+                remote,
+                host,
+                keys,
+                issuer,
+            }
+        }
+
+        fn badge(&self, person: &str, mine: &noise::Pair) -> Badge {
+            Badge {
+                person: person.into(),
+                name: "ana".into(),
+                key: B64.encode(mine.public),
+                room: self.keys.room(),
+                expires: keys::now() + 60,
+            }
+        }
+
+        async fn call(&self, mine: &noise::Pair, badge: Option<String>) -> Browser {
+            let (to, inbox) = mpsc::channel(64);
+            let (out, mut from) = mpsc::channel(256);
+            let (me, keys) = (self.remote.0.clone(), self.keys.clone());
+            tokio::spawn(async move {
+                let wire = Wire {
+                    id: 1,
+                    out: out.clone(),
+                };
+                let _ = me.session(&keys, inbox, wire).await;
+                let _ = out.send(Frame::Closed(1)).await;
+            });
+            let (room, pc) = (self.keys.room(), &self.keys.noise_public);
+            let (calling, first) = Calling::start(&mine.private, pc, &room, None, "Tab").unwrap();
+            to.send(first.into()).await.unwrap();
+            let Some(Frame::Data(_, answer)) = from.recv().await else {
+                panic!("no answer");
+            };
+            let session = calling.finish(&answer).unwrap();
+            let mut browser = Browser { to, from, session };
+            browser
+                .say(&badge.map_or(Up::Hello, |badge| Up::Guest { badge }))
+                .await;
+            browser
+        }
+
+        /// A device of Ana that was accepted, with what she may do.
+        async fn ana(&self, grants: Vec<Grant>) -> (Browser, noise::Pair) {
+            self.remote.set_guests(vec![guest(ANA, grants)], vec![]);
+            let mine = noise::new_pair().unwrap();
+            let badge = self.badge(ANA, &mine).seal(&self.issuer).unwrap();
+            let mut browser = self.call(&mine, Some(badge)).await;
+            assert_eq!(browser.hear().await, Some(Down::Waiting));
+            let asking = self.asked().await;
+            assert_eq!(asking.guest.as_ref().unwrap().person, ANA);
+            assert_eq!(asking.number, browser.session.number());
+            assert!(self.remote.decide(asking.id, Some(Role::Admin)));
+            (browser, mine)
+        }
+
+        async fn asked(&self) -> Asking {
+            for _ in 0..200 {
+                if let Some(one) = self.remote.asking().pop() {
+                    return one;
+                }
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+            panic!("nobody asks");
+        }
+    }
+
+    impl Browser {
+        async fn say(&mut self, what: &Up) {
+            for piece in self
+                .session
+                .seal(&serde_json::to_vec(what).unwrap())
+                .unwrap()
+            {
+                let _ = self.to.send(piece.into()).await;
+            }
+        }
+
+        async fn hear(&mut self) -> Option<Down> {
+            loop {
+                let frame = timeout(Duration::from_secs(5), self.from.recv()).await;
+                let Some(Frame::Data(_, data)) = frame.expect("silence") else {
+                    return None;
+                };
+                if let Some(text) = self.session.open(&data, usize::MAX).unwrap() {
+                    return Some(serde_json::from_slice(&text).unwrap());
+                }
+            }
+        }
+
+        async fn ask(&mut self, request: Request) -> (bool, Value) {
+            self.say(&Up::Ask { id: 7, request }).await;
+            match self.hear().await {
+                Some(Down::Answer { id: 7, ok, value }) => (ok, value),
+                other => panic!("{other:?}"),
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_guest_only_reaches_what_was_given() {
+        let w = World::new();
+        let (mut ana, _) = w.ana(vec![grant(1, &[Console, Power], None)]).await;
+        let Some(Down::Welcome {
+            role, pc, guest, ..
+        }) = ana.hear().await
+        else {
+            panic!("not welcome");
+        };
+        // Whatever the person answered, it is not one of their phones.
+        assert_eq!((role, pc.as_str()), (Role::View, ""));
+        assert_eq!(guest, Some(vec![grant(1, &[Console, Power], None)]));
+
+        let (ok, servers) = ana.ask(Request::Servers).await;
+        assert!(ok);
+        assert_eq!(servers, json!([{ "id": 1, "name": "one" }]));
+
+        let start = crate::messages::Power::Start;
+        let power = |server| Request::Power {
+            server,
+            action: start,
+        };
+        assert!(ana.ask(power(1)).await.0);
+        let text = "op ana".to_string();
+        for request in [
+            power(2),
+            power(3),
+            Request::Console { server: 2 },
+            Request::Usage { server: 2 },
+            Request::Command { server: 1, text },
+            Request::Files {
+                server: 1,
+                folder: String::new(),
+            },
+            Request::Startup { server: 1 },
+            Request::AcceptEula { server: 1 },
+            Request::Creating,
+            Request::Notices { to: None },
+        ] {
+            let (ok, _) = ana.ask(request.clone()).await;
+            assert!(!ok, "{request:?}");
+        }
+        let ran = lock(&w.host.ran);
+        assert_eq!(ran.len(), 2, "what is refused never reaches Fogat");
+        assert!(ran
+            .iter()
+            .all(|(by, _)| by.phone.is_none() && by.name == "ana"));
+    }
+
+    #[tokio::test]
+    async fn guests_only_hear_about_their_servers() {
+        let w = World::new();
+        let (mut ana, _) = w.ana(vec![grant(1, &[Console], None)]).await;
+        ana.hear().await;
+        ana.ask(Request::Console { server: 1 }).await;
+        let servers = json!([{ "id": 2, "name": "two" }, { "id": 1, "name": "one" }]);
+        let notice = Notice {
+            kind: crate::messages::NoticeKind::Crashed,
+            server: "two".into(),
+        };
+        w.remote.tell_all(&Down::Notice { notice });
+        w.remote.tell_all(&Down::Servers { servers });
+        let servers = json!([{ "id": 1, "name": "one" }]);
+        assert_eq!(ana.hear().await, Some(Down::Servers { servers }));
+
+        // Without that permission the console stops at once.
+        let now = vec![grant(1, &[Files], None)];
+        let device = lock(&w.remote.0.guest_devices).values().next().cloned();
+        let devices: Vec<_> = device.into_iter().collect();
+        w.remote.set_guests(vec![guest(ANA, now.clone())], devices);
+        w.remote.console(1, &[json!("secret")]);
+        assert_eq!(ana.hear().await, Some(Down::Access { guest: now }));
+        assert!(
+            ana.ask(Request::Files {
+                server: 1,
+                folder: String::new()
+            })
+            .await
+            .0
+        );
+        assert!(!ana.ask(Request::Console { server: 1 }).await.0);
+    }
+
+    #[tokio::test]
+    async fn access_ends_at_once() {
+        let w = World::new();
+        let (mut ana, mine) = w.ana(vec![grant(1, &[Power], None)]).await;
+        ana.hear().await;
+        assert_eq!(w.remote.guests_connected(), [1]);
+        assert!(w.remote.connected().is_empty());
+        w.remote.set_guests(vec![], vec![]);
+        assert_eq!(ana.hear().await, Some(Down::Removed));
+        assert_eq!(ana.hear().await, None);
+        // Nor does it come back, even with a badge that is still good.
+        let badge = w.badge(ANA, &mine).seal(&w.issuer);
+        let mut again = w.call(&mine, badge).await;
+        assert_eq!(again.hear().await, Some(Down::Removed));
+    }
+
+    #[tokio::test]
+    async fn access_ends_when_its_time_comes() {
+        let w = World::new();
+        let soon = keys::now() + 2;
+        let (mut ana, mine) = w.ana(vec![grant(1, &[Power], Some(soon))]).await;
+        ana.hear().await;
+        assert!(ana.ask(Request::Usage { server: 1 }).await.0);
+        tokio::time::sleep(Duration::from_millis(2100)).await;
+        ana.say(&Up::Ping).await;
+        assert_eq!(ana.hear().await, Some(Down::Removed));
+        let mut again = w.call(&mine, None).await;
+        assert_eq!(again.hear().await, Some(Down::Removed));
+    }
+
+    #[tokio::test]
+    async fn an_accepted_device_comes_back_without_asking() {
+        let w = World::new();
+        let (mut ana, mine) = w.ana(vec![grant(1, &[Command], None)]).await;
+        ana.hear().await;
+        let mut again = w.call(&mine, None).await;
+        assert!(matches!(again.hear().await, Some(Down::Welcome { .. })));
+        // Up to so many at once.
+        let mut third = w.call(&mine, None).await;
+        assert!(matches!(third.hear().await, Some(Down::Welcome { .. })));
+        assert_eq!(w.call(&mine, None).await.hear().await, None);
+    }
+
+    #[tokio::test]
+    async fn only_a_good_badge_gets_to_ask() {
+        let w = World::new();
+        let guests = vec![guest(ANA, vec![grant(1, &[Power], None)])];
+        w.remote.set_guests(guests, vec![]);
+        let mine = noise::new_pair().unwrap();
+        let good = w.badge(ANA, &mine);
+        let other = keys::Key::from_text(&keys::Key::generate().unwrap()).unwrap();
+        let stolen = Badge {
+            key: B64.encode(noise::new_pair().unwrap().public),
+            ..good.clone()
+        };
+        let elsewhere = Badge {
+            room: "another".into(),
+            ..good.clone()
+        };
+        let old = Badge {
+            expires: keys::now(),
+            ..good.clone()
+        };
+        let stranger = Badge {
+            person: LEO.into(),
+            ..good.clone()
+        };
+        for (why, badge) in [
+            ("nobody signed it", good.seal(&other)),
+            ("of another device", stolen.seal(&w.issuer)),
+            ("for another PC", elsewhere.seal(&w.issuer)),
+            ("old", old.seal(&w.issuer)),
+            ("not invited", stranger.seal(&w.issuer)),
+            ("without one", None),
+        ] {
+            let mut browser = w.call(&mine, badge).await;
+            assert_eq!(browser.hear().await, Some(Down::Removed), "{why}");
+        }
+        assert!(w.remote.asking().is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_refused_device_does_not_insist() {
+        let w = World::new();
+        let guests = vec![guest(ANA, vec![grant(1, &[Power], None)])];
+        w.remote.set_guests(guests, vec![]);
+        let mine = noise::new_pair().unwrap();
+        let badge = w.badge(ANA, &mine).seal(&w.issuer);
+        let mut first = w.call(&mine, badge.clone()).await;
+        assert_eq!(first.hear().await, Some(Down::Waiting));
+        // A second question while there is one gets no answer.
+        assert_eq!(w.call(&mine, badge.clone()).await.hear().await, None);
+        w.remote.decide(w.asked().await.id, None);
+        assert_eq!(first.hear().await, Some(Down::Refused));
+        let mut again = w.call(&mine, badge).await;
+        assert_eq!(again.hear().await, Some(Down::Refused));
+        assert!(w.remote.asking().is_empty());
+        assert_eq!(w.host.kept.load(SeqCst), 0);
     }
 }

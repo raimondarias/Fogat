@@ -4,11 +4,14 @@
 use super::*;
 use fogat_core::reach;
 use fogat_core::remote::Deed;
+use fogat_protocol::guests::ISSUER;
 use fogat_remote::messages::{
     is_secret, Down, Kind, Notice, NoticeKind, PlayerDeed, Power, Request, Role, Rule, Start,
     Subscription,
 };
-use fogat_remote::pc::{Asking, Device, Doing, Host, Keys, Remote, CODE_LIFE, SITE};
+use fogat_remote::pc::{
+    Asking, AskingGuest, By, Device, Doing, GuestDevice, Host, Keys, Remote, CODE_LIFE, SITE,
+};
 use fogat_remote::push;
 use fogat_tunnel::{KeyStore, SystemKeyStore};
 use serde_json::{json, Value};
@@ -28,7 +31,7 @@ const MEMORY_REST: i64 = 3600;
 const MOST_NEW: usize = 2;
 
 pub struct Phones {
-    remote: Remote,
+    pub remote: Remote,
     /// Console lines not sent yet, by server.
     lines: Mutex<HashMap<i64, Vec<Value>>>,
     error: Mutex<Option<String>>,
@@ -58,16 +61,18 @@ fn device_of(phone: fogat_core::remote::Phone) -> Option<Device> {
     })
 }
 
-fn changed(app: &AppHandle) {
+pub fn changed(app: &AppHandle) {
     let _ = app.emit("remote-changed", ());
 }
 
-/// Makes the phones allowed equal to the ones in the list.
-fn refresh(app: &AppHandle, state: &AppState) -> Result<(), String> {
+/// Makes the phones and the guests allowed equal to the ones in the list.
+pub fn refresh(app: &AppHandle, state: &AppState) -> Result<(), String> {
     let phones = with_db(state, |db| db.phones())?;
     let devices = phones.into_iter().filter_map(device_of).collect();
+    let guests = guests::load(state)?;
     if let Some(all) = app.try_state::<Phones>() {
         all.remote.set_devices(devices);
+        all.remote.set_guests(guests.0, guests.1);
     }
     changed(app);
     Ok(())
@@ -75,7 +80,7 @@ fn refresh(app: &AppHandle, state: &AppState) -> Result<(), String> {
 
 /// The keys are made with the first phone. Reading them may ask the person for
 /// permission, so it only happens when they are needed.
-fn ready_keys(phones: &Phones) -> Result<(), String> {
+pub fn ready_keys(phones: &Phones) -> Result<(), String> {
     if phones.remote.has_keys() {
         return Ok(());
     }
@@ -95,7 +100,7 @@ fn ready_keys(phones: &Phones) -> Result<(), String> {
 }
 
 pub fn begin(app: &AppHandle) {
-    let remote = Remote::new(Arc::new(PhoneHost(app.clone())), SITE);
+    let remote = Remote::new(Arc::new(PhoneHost(app.clone())), SITE, ISSUER);
     app.manage(Phones {
         remote: remote.clone(),
         lines: Mutex::default(),
@@ -110,7 +115,9 @@ pub fn begin(app: &AppHandle) {
         else {
             return;
         };
-        if with_db(&state, |db| db.phones()).is_ok_and(|all| !all.is_empty()) {
+        let phones_in = with_db(&state, |db| db.phones()).is_ok_and(|all| !all.is_empty());
+        let guests_in = with_db(&state, |db| db.guests()).is_ok_and(|all| !all.is_empty());
+        if phones_in || guests_in {
             if let Err(err) = ready_keys(&phones) {
                 if let Ok(mut error) = phones.error.lock() {
                     *error = Some(err);
@@ -130,13 +137,18 @@ pub fn begin(app: &AppHandle) {
 /// Tells the phones on screen what changed, a few times per second at most.
 async fn send_changes(app: AppHandle, remote: Remote) {
     let mut last = Value::Null;
-    let mut was = (false, Vec::new());
+    let mut was = (false, Vec::new(), Vec::new());
     let mut round = 0u64;
     loop {
         round += 1;
         tokio::time::sleep(Duration::from_millis(250)).await;
-        let mut now = (remote.is_online(), remote.connected());
+        let mut now = (
+            remote.is_online(),
+            remote.connected(),
+            remote.guests_connected(),
+        );
         now.1.sort_unstable();
+        now.2.sort_unstable();
         if now != was {
             was = now;
             changed(&app);
@@ -430,7 +442,7 @@ impl Host for PhoneHost {
         system::pc_name()
     }
 
-    fn run(&self, who: Device, request: Request) -> Doing<Result<Value, String>> {
+    fn run(&self, who: By, request: Request) -> Doing<Result<Value, String>> {
         let app = self.0.clone();
         Box::pin(async move {
             let deed = describe(&request);
@@ -474,9 +486,29 @@ impl Host for PhoneHost {
         let state = self.0.state::<AppState>();
         let _ = with_db(&state, |db| db.set_phone_seen(device, backups::epoch_now()));
     }
+
+    fn add_guest_device(
+        &self,
+        guest: &AskingGuest,
+        label: String,
+        key: String,
+    ) -> Result<GuestDevice, String> {
+        let state = self.0.state::<AppState>();
+        let now = backups::epoch_now();
+        let row = with_db(&state, |db| {
+            db.add_guest_device(&guest.person, &guest.name, &label, &key, now)
+        })?;
+        changed(&self.0);
+        Ok(guests::device_of(row))
+    }
+
+    fn guest_seen(&self, device: i64) {
+        let state = self.0.state::<AppState>();
+        let _ = with_db(&state, |db| db.set_guest_seen(device, backups::epoch_now()));
+    }
 }
 
-async fn act(app: &AppHandle, who: Device, request: Request) -> Result<Value, String> {
+async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String> {
     let state = app.state::<AppState>();
     let done = |()| Value::Bool(true);
     match request {
@@ -827,7 +859,10 @@ async fn act(app: &AppHandle, who: Device, request: Request) -> Result<Value, St
             .await
             .map(done),
         Request::Notices { to } => {
-            set_notices(app, &state, who.id, to)?;
+            let phone = who
+                .phone
+                .ok_or("Only a phone of this PC can have notices.")?;
+            set_notices(app, &state, phone, to)?;
             Ok(Value::Bool(true))
         }
     }

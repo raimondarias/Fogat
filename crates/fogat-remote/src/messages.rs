@@ -35,6 +35,51 @@ impl Role {
     }
 }
 
+/// What a guest may do in one server. None includes another, and none reaches
+/// the rest of the PC.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Permission {
+    Power,
+    /// Reading it.
+    Console,
+    /// Whoever has it can make themselves an operator.
+    Command,
+    Players,
+    Files,
+    /// Plugins and mods: they are programs that run on the PC.
+    Content,
+    Worlds,
+    Backups,
+    Settings,
+}
+
+/// What a guest may do in a server, until when.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Grant {
+    pub server: i64,
+    pub may: Vec<Permission>,
+    /// Seconds since 1970. Without it, until it is taken away.
+    pub until: Option<u64>,
+}
+
+impl Grant {
+    pub fn is_on(&self, now: u64) -> bool {
+        self.until.is_none_or(|until| until > now)
+    }
+}
+
+/// What a request takes when a guest makes it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ForGuest {
+    /// It is only about their own session, or answered with their servers alone.
+    Always,
+    /// Every one of these, in this server.
+    On(i64, &'static [Permission]),
+    /// Only the owner's own phones.
+    Never,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Power {
@@ -404,6 +449,76 @@ impl Request {
         }
     }
 
+    /// Every request is here by its name: a new one has to be thought about.
+    pub fn for_guest(&self) -> ForGuest {
+        use {ForGuest::*, Permission as P, PlayerDeed as D};
+        match self {
+            Self::Servers | Self::LeaveConsole => Always,
+            Self::Usage { server } | Self::Players { server } => On(*server, &[]),
+            Self::Console { server } => On(*server, &[P::Console]),
+            Self::Power { server, .. } => On(*server, &[P::Power]),
+            Self::Player { server, action, .. } => match action {
+                D::Message | D::Kick | D::Ban | D::Pardon | D::Allow | D::Disallow => {
+                    On(*server, &[P::Players])
+                }
+                // An operator can run any command from inside the game.
+                D::Op | D::Deop => On(*server, &[P::Players, P::Command]),
+            },
+            Self::Whitelist { server, .. }
+            | Self::Inventory { server, .. }
+            | Self::Looks { server, .. }
+            | Self::TakeItem { server, .. } => On(*server, &[P::Players]),
+            Self::Command { server, .. } => On(*server, &[P::Command]),
+            Self::Backups { server }
+            | Self::CreateBackup { server }
+            | Self::RestoreBackup { server, .. }
+            | Self::DeleteBackup { server, .. }
+            | Self::LockBackup { server, .. } => On(*server, &[P::Backups]),
+            Self::Properties { server }
+            | Self::SaveProperties { server, .. }
+            | Self::Gamerules { server }
+            | Self::SaveGamerules { server, .. }
+            | Self::Tasks { server } => On(*server, &[P::Settings]),
+            Self::DeleteTask { server, .. } => On(*server, &[P::Settings]),
+            // A task can run any command, and turn the server on and off.
+            Self::SaveTask { server, .. } | Self::RunTask { server, .. } => {
+                On(*server, &[P::Settings, P::Command, P::Power])
+            }
+            Self::Search { server, kind, .. } | Self::Versions { server, kind, .. } => match kind {
+                Kind::Mod => On(*server, &[P::Content]),
+                Kind::Datapack => On(*server, &[P::Worlds]),
+            },
+            Self::Content { server }
+            | Self::ContentUpdates { server }
+            | Self::Install { server, .. }
+            | Self::UpdateContent { server, .. }
+            | Self::EnableContent { server, .. }
+            | Self::RemoveContent { server, .. } => On(*server, &[P::Content]),
+            Self::Worlds { server }
+            | Self::UseWorld { server, .. }
+            | Self::DeleteWorld { server, .. }
+            | Self::Datapacks { server, .. }
+            | Self::InstallDatapack { server, .. }
+            | Self::RemoveDatapack { server, .. } => On(*server, &[P::Worlds]),
+            Self::Files { server, .. }
+            | Self::ReadFile { server, .. }
+            | Self::WriteFile { server, .. }
+            | Self::CreateFile { server, .. }
+            | Self::RenameFile { server, .. }
+            | Self::DeleteFile { server, .. } => On(*server, &[P::Files]),
+            // The memory and processor are the owner's, and so are the
+            // licences, the new servers and the notices about all of them.
+            Self::Startup { .. }
+            | Self::SaveStartup { .. }
+            | Self::Creating
+            | Self::GameVersions { .. }
+            | Self::CreateServer { .. }
+            | Self::InstallServer { .. }
+            | Self::AcceptEula { .. }
+            | Self::Notices { .. } => Never,
+        }
+    }
+
     /// Whether it changes something and so stays in the list of actions.
     pub fn is_deed(&self) -> bool {
         matches!(
@@ -559,6 +674,10 @@ pub fn is_secret(key: &str) -> bool {
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum Up {
     Hello,
+    /// The greeting of a guest's device the PC does not know yet.
+    Guest {
+        badge: String,
+    },
     Ping,
     Ask {
         id: u32,
@@ -603,9 +722,16 @@ pub enum Down {
         push_key: String,
         #[serde(default)]
         features: u32,
+        /// Only for a guest: the servers they may use.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        guest: Option<Vec<Grant>>,
     },
     Role {
         role: Role,
+    },
+    /// What a guest may do has changed.
+    Access {
+        guest: Vec<Grant>,
     },
     Pong,
     Answer {
@@ -694,6 +820,45 @@ mod tests {
             ),
         ] {
             assert_eq!(read(text).map(|r| r.needs()), Some(role), "{text}");
+        }
+    }
+
+    #[test]
+    fn guests_need_each_permission_in_that_server() {
+        use Permission::*;
+        for (text, needs) in [
+            (r#"{"do":"servers"}"#, ForGuest::Always),
+            (r#"{"do":"usage","server":1}"#, ForGuest::On(1, &[])),
+            (
+                r#"{"do":"console","server":2}"#,
+                ForGuest::On(2, &[Console]),
+            ),
+            (
+                r#"{"do":"command","server":1,"text":"op me"}"#,
+                ForGuest::On(1, &[Command]),
+            ),
+            (
+                r#"{"do":"player","server":1,"action":"kick","name":"A"}"#,
+                ForGuest::On(1, &[Players]),
+            ),
+            (
+                r#"{"do":"player","server":1,"action":"op","name":"A"}"#,
+                ForGuest::On(1, &[Players, Command]),
+            ),
+            (
+                r#"{"do":"runTask","server":1,"id":2}"#,
+                ForGuest::On(1, &[Settings, Command, Power]),
+            ),
+            (
+                r#"{"do":"search","server":1,"kind":"datapack","query":"","offset":0}"#,
+                ForGuest::On(1, &[Worlds]),
+            ),
+            (r#"{"do":"startup","server":1}"#, ForGuest::Never),
+            (r#"{"do":"acceptEula","server":1}"#, ForGuest::Never),
+            (r#"{"do":"creating"}"#, ForGuest::Never),
+            (r#"{"do":"notices","to":null}"#, ForGuest::Never),
+        ] {
+            assert_eq!(read(text).map(|r| r.for_guest()), Some(needs), "{text}");
         }
     }
 

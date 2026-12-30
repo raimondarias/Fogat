@@ -4,7 +4,7 @@
 use fogat_remote::invite::Invite;
 use fogat_remote::messages::{Down, Request, Role, Up};
 use fogat_remote::noise::{self, Calling, Pair, Session};
-use fogat_remote::pc::{Asking, Device, Doing, Host, Keys, Remote};
+use fogat_remote::pc::{Asking, AskingGuest, By, Device, Doing, GuestDevice, Host, Keys, Remote};
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
@@ -24,7 +24,7 @@ impl Host for Pc {
     fn pc_name(&self) -> String {
         "Test PC".into()
     }
-    fn run(&self, _: Device, request: Request) -> Doing<Result<Value, String>> {
+    fn run(&self, _: By, request: Request) -> Doing<Result<Value, String>> {
         self.ran.lock().unwrap().push(request.clone());
         Box::pin(async move {
             match request {
@@ -50,6 +50,15 @@ impl Host for Pc {
         })
     }
     fn seen(&self, _: i64) {}
+    fn add_guest_device(
+        &self,
+        _: &AskingGuest,
+        _: String,
+        _: String,
+    ) -> Result<GuestDevice, String> {
+        Err("No guests here.".into())
+    }
+    fn guest_seen(&self, _: i64) {}
 }
 
 struct Phone {
@@ -149,7 +158,7 @@ async fn main() -> R<()> {
         asking: tell,
         ran: Mutex::default(),
     });
-    let pc = Remote::new(host.clone(), &site);
+    let pc = Remote::new(host.clone(), &site, "");
     let text = Keys::generate().ok_or("keys")?;
     pc.set_keys(Keys::from_text(&text).ok_or("keys")?);
     let running = tokio::spawn({

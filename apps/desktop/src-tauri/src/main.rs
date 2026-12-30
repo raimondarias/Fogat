@@ -45,6 +45,7 @@ mod closing;
 mod diagnosis;
 mod discord;
 mod duplicate;
+mod guests;
 mod hosting;
 mod inviting;
 mod metrics;
@@ -3396,6 +3397,10 @@ fn main() {
             remote::remote_decide,
             remote::remote_set_role,
             remote::remote_remove,
+            guests::guests_overview,
+            guests::guest_save,
+            guests::guest_remove,
+            guests::guest_forget_device,
             app_icon::set_app_icon,
             discord::discord_state,
             discord::discord_save,
