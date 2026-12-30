@@ -498,5 +498,7 @@
   "That is not a Discord ID. It is a number of 17 to 20 digits.": "هذا ليس معرّف Discord. المعرّف رقم من 17 إلى 20 خانة.",
   "Choose a date that has not passed.": "اختر تاريخًا لم ينقضِ بعد.",
   "This server already has too many people with access.": "لدى هذا الخادم عدد كبير جدًا من الأشخاص الذين لديهم وصول.",
-  "Only a phone of this PC can have notices.": "لا يمكن تلقي الإشعارات إلا على هاتف مرتبط بهذا الكمبيوتر."
+  "Only a phone of this PC can have notices.": "لا يمكن تلقي الإشعارات إلا على هاتف مرتبط بهذا الكمبيوتر.",
+  "The download was cancelled.": "أُلغي التنزيل.",
+  "This server pack does not include its mods, so Fogat cannot install it.": "لا تتضمن حزمة الخادم هذه تعديلاتها، لذلك لا يستطيع Fogat تثبيتها."
 }

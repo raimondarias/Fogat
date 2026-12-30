@@ -498,5 +498,7 @@
   "That is not a Discord ID. It is a number of 17 to 20 digits.": "Itu bukan ID Discord. ID Discord adalah angka 17 sampai 20 digit.",
   "Choose a date that has not passed.": "Pilih tanggal yang belum lewat.",
   "This server already has too many people with access.": "Sudah terlalu banyak orang yang punya akses ke server ini.",
-  "Only a phone of this PC can have notices.": "Hanya ponsel milik PC ini yang bisa menerima notifikasi."
+  "Only a phone of this PC can have notices.": "Hanya ponsel milik PC ini yang bisa menerima notifikasi.",
+  "The download was cancelled.": "Unduhan dibatalkan.",
+  "This server pack does not include its mods, so Fogat cannot install it.": "Paket server ini tidak menyertakan mod-nya, jadi Fogat tidak dapat memasangnya."
 }

@@ -209,6 +209,28 @@ fn downloads_are_checked_and_wrong_hash_is_discarded() {
 }
 
 #[test]
+fn a_cancelled_download_leaves_nothing() {
+    let (dir, catalog) = make_catalog(false);
+    let dest = dir.path().join("pack.zip");
+    let stop = Arc::new(std::sync::atomic::AtomicBool::new(true));
+    let get = || {
+        catalog.download(
+            "cf:42:100",
+            &dest,
+            BODY.len() as u64,
+            Some(SHA1),
+            &mut |_| {},
+        )
+    };
+    let err = fogat_core::downloads::stoppable(&stop, get).unwrap_err();
+    assert!(err.to_string().contains("cancelled"));
+    assert!(!dest.exists() && !dest.with_extension("part").exists());
+    // Only while it was asked for.
+    get().unwrap();
+    assert!(dest.exists());
+}
+
+#[test]
 fn ids_are_validated_before_asking() {
     let (_dir, catalog) = make_catalog(false);
     assert!(catalog.versions("nope", None, &[], None).is_err());

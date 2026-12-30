@@ -498,5 +498,7 @@
   "That is not a Discord ID. It is a number of 17 to 20 digits.": "Це не ID Discord. ID — це число з 17–20 цифр.",
   "Choose a date that has not passed.": "Виберіть дату, яка ще не минула.",
   "This server already has too many people with access.": "Цей сервер уже має забагато людей із доступом.",
-  "Only a phone of this PC can have notices.": "Сповіщення може отримувати лише телефон, доданий до цього ПК."
+  "Only a phone of this PC can have notices.": "Сповіщення може отримувати лише телефон, доданий до цього ПК.",
+  "The download was cancelled.": "Завантаження скасовано.",
+  "This server pack does not include its mods, so Fogat cannot install it.": "Цей серверний пакет не містить своїх модів, тому Fogat не може його встановити."
 }

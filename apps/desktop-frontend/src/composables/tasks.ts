@@ -15,6 +15,10 @@ export interface Task {
   state: 'running' | 'done' | 'error';
   /** How it ended. */
   text: string;
+  /** Stops it, if it can be stopped. */
+  cancel?: () => void;
+  /** What to do once it is done. */
+  next?: { label: string; run: () => unknown };
 }
 
 export const tasks = ref<Task[]>([]);
@@ -22,6 +26,10 @@ let nextId = 0;
 
 export function dismissTask(id: number): void {
   tasks.value = tasks.value.filter((task) => task.id !== id);
+}
+
+export function dismissTasksOf(serverId: number): void {
+  tasks.value = tasks.value.filter((task) => task.serverId !== serverId);
 }
 
 /** "Downloading… 40%" is a step and its percentage. */
@@ -40,7 +48,7 @@ export function useProgress(serverId: () => number) {
 
 /** Runs something showing its progress. Returns whether it worked. */
 export async function runTask(
-  options: { serverId: number; title: string; icon?: string | null; done: () => string },
+  options: { serverId: number; title: string; icon?: string | null; done: () => string } & Pick<Task, 'cancel' | 'next'>,
   action: () => Promise<unknown>,
 ): Promise<boolean> {
   const task = reactive<Task>({
@@ -50,6 +58,8 @@ export async function runTask(
     icon: options.icon ?? null,
     state: 'running',
     text: '',
+    cancel: options.cancel,
+    next: options.next,
   });
   tasks.value = [...tasks.value.filter((other) => other.state === 'running'), task];
   delete progress.value[options.serverId];
@@ -57,7 +67,7 @@ export async function runTask(
     await action();
     task.text = options.done();
     task.state = 'done';
-    afterReading(5000, () => dismissTask(task.id));
+    afterReading(task.next ? 15000 : 5000, () => dismissTask(task.id));
     return true;
   } catch (error) {
     task.text = api.errorMessage(error);

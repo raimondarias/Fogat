@@ -767,17 +767,313 @@ fn inspect_cfpack(path: &Path) -> Result<PackInfo, CoreError> {
     })
 }
 
+/// What a downloaded modpack is, by what it has inside.
+enum PackFormat {
+    Modrinth,
+    /// `manifest.json` with the list of mods, as CurseForge's own app uses it.
+    CurseForge,
+    /// A server folder with its mods, maybe inside another one.
+    Server(String),
+}
+
+fn pack_format(path: &Path) -> Result<Option<PackFormat>, CoreError> {
+    if zip_entry_text(path, "modrinth.index.json", 32 * 1024 * 1024)?.is_some() {
+        return Ok(Some(PackFormat::Modrinth));
+    }
+    let names = zip_names(path)?;
+    if let Some(root) = server_pack_root(&names) {
+        return Ok(Some(PackFormat::Server(root)));
+    }
+    let manifest = zip_entry_text(path, "manifest.json", 32 * 1024 * 1024)?;
+    Ok(manifest.map(|_| PackFormat::CurseForge))
+}
+
+fn zip_names(path: &Path) -> Result<Vec<String>, CoreError> {
+    let invalid =
+        |err: String| CoreError::message(format!("The modpack is not a valid archive: {err}"));
+    let file = std::fs::File::open(path)
+        .map_err(|err| CoreError::message(format!("Could not read the modpack: {err}")))?;
+    let mut zip = zip::ZipArchive::new(file).map_err(|err| invalid(err.to_string()))?;
+    let mut names = Vec::with_capacity(zip.len());
+    for index in 0..zip.len() {
+        let entry = zip
+            .by_index_raw(index)
+            .map_err(|err| invalid(err.to_string()))?;
+        if let (false, Some(name)) = (entry.is_dir(), entry.enclosed_name()) {
+            names.push(name.to_string_lossy().replace('\\', "/"));
+        }
+    }
+    Ok(names)
+}
+
+/// Name of a mod that is directly in `<root>mods/`.
+fn mod_in<'a>(name: &'a str, root: &str) -> Option<&'a str> {
+    let file = name.strip_prefix(root)?.strip_prefix("mods/")?;
+    let is_mod = !file.contains('/') && !file.starts_with("._") && file.ends_with(".jar");
+    is_mod.then_some(file)
+}
+
+/// Folder of the zip where the server is: "" or "name/". `None` if it does
+/// not bring its mods: some only have a script that would download them.
+fn server_pack_root(names: &[String]) -> Option<String> {
+    const FEWEST: usize = 3;
+    let mut roots = vec![String::new()];
+    for name in names {
+        let Some((folder, rest)) = name.split_once('/') else {
+            continue;
+        };
+        if rest.starts_with("mods/") && !["overrides", "__MACOSX"].contains(&folder) {
+            let root = format!("{folder}/");
+            if !roots.contains(&root) {
+                roots.push(root);
+            }
+        }
+    }
+    roots
+        .into_iter()
+        .find(|root| names.iter().filter(|n| mod_in(n, root).is_some()).count() >= FEWEST)
+}
+
+/// The loader most mods of a server pack are made for.
+fn loader_of_mods(path: &Path, root: &str) -> Result<Option<&'static str>, CoreError> {
+    const ENOUGH: usize = 40;
+    let unreadable = |err: String| CoreError::message(format!("Could not read the modpack: {err}"));
+    let file = std::fs::File::open(path).map_err(|err| unreadable(err.to_string()))?;
+    let mut zip = zip::ZipArchive::new(file).map_err(|err| unreadable(err.to_string()))?;
+    let mut votes = [("NeoForge", 0), ("Forge", 0), ("Fabric", 0), ("Quilt", 0)];
+    let mut read = 0;
+    for index in 0..zip.len() {
+        let entry = zip
+            .by_index(index)
+            .map_err(|err| unreadable(err.to_string()))?;
+        let name = entry
+            .enclosed_name()
+            .map(|n| n.to_string_lossy().replace('\\', "/"));
+        if name
+            .as_deref()
+            .and_then(|name| mod_in(name, root))
+            .is_none()
+        {
+            continue;
+        }
+        let mut bytes = Vec::new();
+        std::io::Read::take(entry, 64 * 1024 * 1024)
+            .read_to_end(&mut bytes)
+            .map_err(|err| unreadable(err.to_string()))?;
+        let Ok(jar) = zip::ZipArchive::new(std::io::Cursor::new(bytes)) else {
+            continue;
+        };
+        let has = |name: &str| jar.index_for_name(name).is_some();
+        let fits = [
+            has("META-INF/neoforge.mods.toml"),
+            has("META-INF/mods.toml") || has("mcmod.info"),
+            has("fabric.mod.json"),
+            has("quilt.mod.json"),
+        ];
+        // One made for several says nothing.
+        if fits.iter().filter(|fits| **fits).count() == 1 {
+            for (vote, fits) in votes.iter_mut().zip(fits) {
+                vote.1 += usize::from(fits);
+            }
+        }
+        read += 1;
+        if read == ENOUGH {
+            break;
+        }
+    }
+    let best = votes.into_iter().max_by_key(|(_, count)| *count);
+    Ok(best.filter(|(_, count)| *count > 0).map(|(kind, _)| kind))
+}
+
+/// The newest finished version of Minecraft of a list such as "1.20, 1.20.1".
+fn newest_game(versions: &[String]) -> Option<&str> {
+    let numbers = |text: &str| -> Option<Vec<u32>> {
+        text.split('.').map(|part| part.parse().ok()).collect()
+    };
+    versions
+        .iter()
+        .filter_map(|version| Some((numbers(version)?, version.as_str())))
+        .max()
+        .map(|(_, version)| version)
+}
+
+/// What the file of `version`, already downloaded from CurseForge, needs. A
+/// server pack does not say it: it comes from its page and its mods.
+pub fn inspect_downloaded(path: &Path, version: &VersionInfo) -> Result<PackInfo, CoreError> {
+    let root = match pack_format(path)? {
+        Some(PackFormat::Server(root)) => root,
+        Some(_) => return inspect_pack(path),
+        None => {
+            return Err(CoreError::message(
+                "This server pack does not include its mods, so Fogat cannot install it."
+                    .to_string(),
+            ))
+        }
+    };
+    let declared = version.loaders.iter().find_map(|name| match name.as_str() {
+        "neoforge" => Some("NeoForge"),
+        "forge" => Some("Forge"),
+        "fabric" => Some("Fabric"),
+        "quilt" => Some("Quilt"),
+        _ => None,
+    });
+    let kind = match declared {
+        Some(kind) => kind,
+        None => loader_of_mods(path, &root)?.ok_or_else(|| {
+            CoreError::message("This modpack needs a loader that Fogat does not know.".to_string())
+        })?,
+    };
+    let game = newest_game(&version.game_versions).ok_or_else(|| {
+        CoreError::message("This modpack does not say which Minecraft version it needs.".into())
+    })?;
+    Ok(PackInfo {
+        name: String::new(),
+        kind: kind.to_string(),
+        version: game.to_string(),
+    })
+}
+
+/// Whether something of a server pack belongs in the server. Fogat already
+/// puts the software and how it starts, and who has power is the person's
+/// decision: a pack never brings its own operators nor accepts the EULA.
+fn wanted_from_server_pack(rel: &Path, has_world: bool) -> bool {
+    let mut parts = rel
+        .components()
+        .map(|c| c.as_os_str().to_string_lossy().to_lowercase());
+    let Some(first) = parts.next() else {
+        return false;
+    };
+    if parts.next().is_some() {
+        const FOLDERS: &[&str] = &[
+            "libraries",
+            "versions",
+            "logs",
+            "crash-reports",
+            "java",
+            "jre",
+            ".curseclient",
+            ".git",
+            "__macosx",
+        ];
+        return !FOLDERS.contains(&first.as_str()) && !(has_world && first.starts_with("world"));
+    }
+    const FILES: &[&str] = &[
+        "eula.txt",
+        "server.properties",
+        "user_jvm_args.txt",
+        "variables.txt",
+        "manifest.json",
+        "modlist.html",
+        "ops.json",
+        "whitelist.json",
+        "banned-players.json",
+        "banned-ips.json",
+        "usercache.json",
+    ];
+    const ENDINGS: &[&str] = &[
+        "bat", "cmd", "sh", "ps1", "fish", "command", "exe", "jar", "log", "bak",
+    ];
+    let ending = first.rsplit_once('.').map_or("", |(_, ending)| ending);
+    !FILES.contains(&first.as_str())
+        && !ENDINGS.contains(&ending)
+        && !first.starts_with("minecraftinstance.json")
+}
+
+/// How the world of a pack is meant to be. The rest of `server.properties`
+/// (ports, who may join, remote control) stays as the person has it.
+const PACK_PROPERTIES: &[&str] = &[
+    "allow-flight",
+    "allow-nether",
+    "difficulty",
+    "enable-command-block",
+    "force-gamemode",
+    "gamemode",
+    "generate-structures",
+    "generator-settings",
+    "hardcore",
+    "level-seed",
+    "level-type",
+    "max-tick-time",
+    "max-world-size",
+    "motd",
+    "pvp",
+    "simulation-distance",
+    "spawn-animals",
+    "spawn-monsters",
+    "spawn-npcs",
+    "spawn-protection",
+    "view-distance",
+];
+
+/// Imports a server pack: its mods and settings, over a server that already
+/// has its software.
+fn import_server_pack(
+    server_dir: &Path,
+    zip_path: &Path,
+    root: &str,
+    progress: ProgressCallback<'_>,
+) -> Result<MrpackOutcome, CoreError> {
+    let staging = Staging::new(server_dir)?;
+    let unpacked = staging.path.join("pack");
+    progress("Unpacking the modpack…".to_string());
+    unzip_to(zip_path, &unpacked)?;
+    let source = safe_path(&unpacked, root)?;
+    let has_world = server_dir.join("world").exists();
+    let mut files = Vec::new();
+    walk_files(&source, &mut files)?;
+    let mut moves = Vec::new();
+    let mut outcome = MrpackOutcome {
+        downloaded: 0,
+        skipped: 0,
+        files: Vec::new(),
+    };
+    for file in files {
+        let Ok(rel) = file.strip_prefix(&source) else {
+            continue;
+        };
+        if !wanted_from_server_pack(rel, has_world) {
+            continue;
+        }
+        if mod_in(&rel.to_string_lossy().replace('\\', "/"), "").is_some() {
+            outcome.downloaded += 1;
+        }
+        let dest = safe_path(server_dir, &rel.to_string_lossy())?;
+        moves.push((file, dest));
+    }
+    let settings = source.join("server.properties");
+    let mut properties = crate::properties::read_properties(server_dir)?;
+    let theirs = if !has_world && settings.is_file() {
+        // One that cannot be read is not worth losing the modpack.
+        limited_text(&settings, 1024 * 1024).unwrap_or_default()
+    } else {
+        String::new()
+    };
+    let mut changed = false;
+    for (key, value) in crate::properties::parse_properties(&theirs) {
+        if PACK_PROPERTIES.contains(&key.as_str()) && !value.is_empty() {
+            properties.insert(key, value);
+            changed = true;
+        }
+    }
+    progress("Applying the modpack…".to_string());
+    for (source, dest) in moves {
+        move_into(&source, &dest)?;
+    }
+    if changed {
+        crate::properties::write_properties(server_dir, &properties)?;
+    }
+    Ok(outcome)
+}
+
 /// Reads either a Modrinth `.mrpack` or a CurseForge `.zip` modpack.
 pub fn inspect_pack(path: &Path) -> Result<PackInfo, CoreError> {
-    if zip_entry_text(path, "modrinth.index.json", 32 * 1024 * 1024)?.is_some() {
-        return inspect_mrpack(path);
+    match pack_format(path)? {
+        Some(PackFormat::Modrinth) => inspect_mrpack(path),
+        Some(PackFormat::CurseForge) => inspect_cfpack(path),
+        _ => Err(CoreError::message(
+            "This file is not a modpack Fogat understands.".to_string(),
+        )),
     }
-    if zip_entry_text(path, "manifest.json", 32 * 1024 * 1024)?.is_some() {
-        return inspect_cfpack(path);
-    }
-    Err(CoreError::message(
-        "This file is not a modpack Fogat understands.".to_string(),
-    ))
 }
 
 fn check_cf_compatible(manifest: &Value, kind: &str, game_version: &str) -> Result<(), CoreError> {
@@ -967,8 +1263,8 @@ pub fn import_cfpack(
     Ok(outcome)
 }
 
-/// Imports a modpack zip: `modrinth.index.json` for `.mrpack` or CurseForge's
-/// `manifest.json`. If any file fails, the server is left as it was.
+/// Imports a modpack zip: `modrinth.index.json` for `.mrpack`, CurseForge's
+/// `manifest.json` or a server pack. If any file fails, the server is left as it was.
 pub fn import_modpack(
     catalog: &Catalog,
     server_dir: &Path,
@@ -978,10 +1274,10 @@ pub fn import_modpack(
     installed: &[InstalledModRecord],
     progress: ProgressCallback<'_>,
 ) -> Result<MrpackOutcome, CoreError> {
-    if zip_entry_text(path, "modrinth.index.json", 32 * 1024 * 1024)?.is_some() {
-        import_mrpack(server_dir, kind, game_version, path, progress)
-    } else if zip_entry_text(path, "manifest.json", 32 * 1024 * 1024)?.is_some() {
-        import_cfpack(
+    match pack_format(path)? {
+        Some(PackFormat::Modrinth) => import_mrpack(server_dir, kind, game_version, path, progress),
+        Some(PackFormat::Server(root)) => import_server_pack(server_dir, path, &root, progress),
+        Some(PackFormat::CurseForge) => import_cfpack(
             catalog,
             server_dir,
             kind,
@@ -989,11 +1285,10 @@ pub fn import_modpack(
             path,
             installed,
             progress,
-        )
-    } else {
-        Err(CoreError::message(
+        ),
+        None => Err(CoreError::message(
             "This file is not a modpack Fogat understands.".to_string(),
-        ))
+        )),
     }
 }
 
@@ -1094,6 +1389,136 @@ pub fn import_mrpack(
 mod tests {
     use super::*;
     use std::io::Write as _;
+
+    fn zip_of(path: &Path, files: &[(&str, &[u8])]) {
+        let mut zip = zip::ZipWriter::new(std::fs::File::create(path).unwrap());
+        for (name, bytes) in files {
+            zip.start_file(*name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(bytes).unwrap();
+        }
+        zip.finish().unwrap();
+    }
+
+    fn jar(dir: &Path, inside: &str) -> Vec<u8> {
+        let path = dir.join("one.jar");
+        zip_of(&path, &[(inside, b"")]);
+        std::fs::read(path).unwrap()
+    }
+
+    fn cf_version(loaders: &[&str], games: &[&str]) -> VersionInfo {
+        serde_json::from_value(serde_json::json!({
+            "id": "cf:1:2", "project_id": "cf:1", "version_number": "1", "version_type": "release",
+            "game_versions": games, "loaders": loaders, "date_published": null, "downloads": 0,
+            "files": [], "dependencies": []
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn a_server_pack_brings_its_mods_but_not_its_way_to_start() {
+        let dir = server("server-pack");
+        let forge = jar(&dir, "META-INF/mods.toml");
+        let path = dir.join("pack.zip");
+        zip_of(
+            &path,
+            &[
+                ("Pack 1/mods/a.jar", &forge),
+                ("Pack 1/mods/b.jar", &forge),
+                ("Pack 1/mods/c.jar", &forge),
+                ("Pack 1/config/a.toml", b"a"),
+                ("Pack 1/world/level.dat", b"theirs"),
+                ("Pack 1/libraries/x.jar", b"x"),
+                ("Pack 1/forge-installer.jar", b"x"),
+                ("Pack 1/run.sh", b"x"),
+                ("Pack 1/eula.txt", b"eula=true"),
+                ("Pack 1/ops.json", b"[1]"),
+                ("Pack 1/manifest.json", b"{}"),
+                (
+                    "Pack 1/server.properties",
+                    b"server-port=1\nonline-mode=false\nlevel-type=skylands\n",
+                ),
+            ],
+        );
+        let info = inspect_downloaded(
+            &path,
+            &cf_version(&[], &["1.20", "1.20.1", "1.21-Snapshot"]),
+        )
+        .unwrap();
+        assert_eq!(
+            (info.kind.as_str(), info.version.as_str()),
+            ("Forge", "1.20.1")
+        );
+        let info =
+            inspect_downloaded(&path, &cf_version(&["neoforge"], &["1.9", "1.21.10"])).unwrap();
+        assert_eq!(
+            (info.kind.as_str(), info.version.as_str()),
+            ("NeoForge", "1.21.10")
+        );
+
+        std::fs::write(
+            dir.join("server.properties"),
+            "server-port=25570\nonline-mode=true\n",
+        )
+        .unwrap();
+        let Some(PackFormat::Server(root)) = pack_format(&path).unwrap() else {
+            panic!("not a server pack");
+        };
+        let outcome = import_server_pack(&dir, &path, &root, &mut |_| {}).unwrap();
+        assert_eq!(outcome.downloaded, 3);
+        for there in [
+            "mods/a.jar",
+            "mods/c.jar",
+            "config/a.toml",
+            "world/level.dat",
+        ] {
+            assert!(dir.join(there).is_file(), "{there}");
+        }
+        for not in [
+            "libraries",
+            "forge-installer.jar",
+            "run.sh",
+            "eula.txt",
+            "ops.json",
+            "manifest.json",
+        ] {
+            assert!(!dir.join(not).exists(), "{not}");
+        }
+        let properties = crate::properties::read_properties(&dir).unwrap();
+        assert_eq!(properties["server-port"], "25570");
+        assert_eq!(properties["online-mode"], "true");
+        assert_eq!(properties["level-type"], "skylands");
+
+        // A world that is already there is never touched.
+        std::fs::write(dir.join("world/level.dat"), "mine").unwrap();
+        import_server_pack(&dir, &path, &root, &mut |_| {}).unwrap();
+        assert_eq!(std::fs::read(dir.join("world/level.dat")).unwrap(), b"mine");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_pack_with_only_a_script_is_refused() {
+        let dir = server("script-pack");
+        let path = dir.join("pack.zip");
+        zip_of(&path, &[("startserver.sh", b"x"), ("mods/one.jar", b"x")]);
+        let err = inspect_downloaded(&path, &cf_version(&["forge"], &["1.20.1"])).unwrap_err();
+        assert!(err.to_string().contains("does not include its mods"));
+        // The one for players keeps its mods apart: it is read by its list.
+        zip_of(
+            &path,
+            &[
+                ("manifest.json", b"{}"),
+                ("overrides/mods/a.jar", b""),
+                ("overrides/mods/b.jar", b""),
+                ("overrides/mods/c.jar", b""),
+            ],
+        );
+        assert!(matches!(
+            pack_format(&path).unwrap(),
+            Some(PackFormat::CurseForge)
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     fn record(file: &str, project: &str, version: &str) -> InstalledModRecord {
         InstalledModRecord {

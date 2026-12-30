@@ -4,10 +4,12 @@ import { computed } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 
 import { openLink } from '../api';
+import PackCard from '../components/PackCard.vue';
 import PixelBanner from '../components/PixelBanner.vue';
 import ServerMenu from '../components/ServerMenu.vue';
 import Notice from '../components/Notice.vue';
 import StatusBadge from '../components/StatusBadge.vue';
+import { newServerPacks } from '../composables/modpacks';
 import {
   loaded,
   loadError,
@@ -51,7 +53,7 @@ function playersText(id: number): string {
 <template>
   <section class="banner welcome rounded-2xl">
     <PixelBanner scene="welcome" animated class="absolute inset-0" />
-    <div class="welcome-text relative flex flex-col items-start justify-center" :class="loaded && !loadError && !servers.length ? 'welcome-large' : ''">
+    <div class="welcome-text relative flex flex-col items-start justify-center" :class="loaded && !loadError && !servers.length && !newServerPacks.length ? 'welcome-large' : ''">
       <h1 class="page-title !text-white">
         {{ servers.length ? t('servers.title') : t('servers.emptyTitle') }}
       </h1>
@@ -76,7 +78,8 @@ function playersText(id: number): string {
     </template>
   </Notice>
 
-  <ul v-else-if="servers.length" class="stagger m-0 mt-5 grid list-none grid-cols-2 gap-4 p-0">
+  <ul v-else-if="servers.length || newServerPacks.length" class="stagger m-0 mt-5 grid list-none grid-cols-2 gap-4 p-0">
+    <PackCard v-for="pack in newServerPacks" :key="pack.id" :pack="pack" />
     <li v-for="server in servers" :key="server.id" class="banner-card">
       <div class="banner h-24"><PixelBanner :scene="server.kind" animated /></div>
       <div class="flex flex-1 flex-col p-4 pt-0">

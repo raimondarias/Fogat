@@ -498,5 +498,7 @@
   "That is not a Discord ID. It is a number of 17 to 20 digits.": "それはDiscord IDではありません。Discord IDは17～20桁の数字です。",
   "Choose a date that has not passed.": "まだ過ぎていない日付を選んでください。",
   "This server already has too many people with access.": "このサーバーにはアクセス権を持つ人がすでに多すぎます。",
-  "Only a phone of this PC can have notices.": "通知を受け取れるのは、このPCに登録されたスマートフォンだけです。"
+  "Only a phone of this PC can have notices.": "通知を受け取れるのは、このPCに登録されたスマートフォンだけです。",
+  "The download was cancelled.": "ダウンロードをキャンセルしました。",
+  "This server pack does not include its mods, so Fogat cannot install it.": "このサーバーパックにはModが含まれていないため、Fogatではインストールできません。"
 }

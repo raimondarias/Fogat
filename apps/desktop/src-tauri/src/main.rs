@@ -79,6 +79,8 @@ struct AppState {
     leaving: AtomicBool,
     sleepers: Sleepers,
     discord: discord::Discord,
+    /// Modpacks being downloaded, to cancel them.
+    pack_downloads: Mutex<HashMap<i64, Arc<AtomicBool>>>,
 }
 
 /// Keeps a server reserved while one task works on its files. Released on drop.
@@ -1917,14 +1919,13 @@ async fn list_content_versions(
                 Some(id) => Some(record_of(state, id)?.version),
                 None => None,
             };
-            let filter_loaders: Vec<&str> = if kind == ContentKind::Modpack {
-                Vec::new()
+            let catalog = catalog()?;
+            let versions = if kind == ContentKind::Modpack {
+                catalog.server_packs(&project_id, game_version.as_deref())
             } else {
-                loaders.clone()
-            };
-            let versions = catalog()?
-                .versions(&project_id, game_version.as_deref(), &filter_loaders, None)
-                .map_err(report)?;
+                catalog.versions(&project_id, game_version.as_deref(), &loaders, None)
+            }
+            .map_err(report)?;
             return Ok(versions
                 .into_iter()
                 .filter(|version| {
@@ -1932,7 +1933,7 @@ async fn list_content_versions(
                         || version
                             .loaders
                             .iter()
-                            .any(|l| filter_loaders.contains(&l.as_str()))
+                            .any(|l| loaders.contains(&l.as_str()))
                 })
                 .filter_map(|version| {
                     let size = version.file_ending_in(extension).ok()?.size;
@@ -2569,62 +2570,100 @@ struct ModpackDownload {
     info: content::PackInfo,
 }
 
-/// Downloads a version of a modpack and says what it needs.
+/// Downloads a version of a modpack and says what it needs. `download_id`
+/// is negative: its progress is told like the one of a server, and no server
+/// has a negative number.
 #[tauri::command]
-async fn download_modpack(app: AppHandle, version_id: String) -> Result<ModpackDownload, String> {
-    blocking(app, move |state| fetch_modpack(state, &version_id)).await
+async fn download_modpack(
+    app: AppHandle,
+    download_id: i64,
+    version_id: String,
+) -> Result<ModpackDownload, String> {
+    if download_id >= 0 {
+        return Err("The download was cancelled.".to_string());
+    }
+    let handle = app.clone();
+    blocking(app, move |state| {
+        let stop = Arc::new(AtomicBool::new(false));
+        pack_downloads(state)?.insert(download_id, Arc::clone(&stop));
+        let mut progress = move |message: String| {
+            let _ = handle.emit(
+                "server-install-progress",
+                InstallEvent {
+                    server_id: download_id,
+                    message,
+                },
+            );
+        };
+        let folder = modpacks_dir(state).join(download_id.unsigned_abs().to_string());
+        let done =
+            downloads::stoppable(&stop, || fetch_modpack(&folder, &version_id, &mut progress));
+        pack_downloads(state)?.remove(&download_id);
+        if done.is_err() {
+            let _ = std::fs::remove_dir_all(&folder);
+        }
+        done
+    })
+    .await
 }
 
-fn fetch_modpack(state: &AppState, version_id: &str) -> Result<ModpackDownload, String> {
-    if curseforge::is_curseforge(version_id) {
-        let (project, _) = curseforge::parse_version(version_id)
-            .ok_or_else(|| report("That CurseForge file id is not valid."))?;
-        let catalog = catalog()?;
-        let version = catalog
-            .file(&curseforge::project_id(project), version_id)
-            .map_err(report)?;
-        let file = version.file_ending_in(".zip").map_err(report)?;
-        let id: String = version
-            .id
-            .chars()
-            .filter(char::is_ascii_alphanumeric)
-            .collect();
-        let path = modpacks_dir(state).join(format!("cf-{id}.zip"));
-        catalog
-            .download(
-                &file.url,
-                &path,
-                file.size,
-                file.hashes.sha1.as_deref(),
-                &mut |_| {},
-            )
-            .map_err(report)?;
-        let info = content::inspect_pack(&path).map_err(report)?;
-        return Ok(ModpackDownload {
-            path: path.to_string_lossy().to_string(),
-            info,
-        });
+fn pack_downloads(
+    state: &AppState,
+) -> Result<std::sync::MutexGuard<'_, HashMap<i64, Arc<AtomicBool>>>, String> {
+    state
+        .pack_downloads
+        .lock()
+        .map_err(|_| "Data is locked; try again.".to_string())
+}
+
+/// Stops a download, or deletes what it left if it had already ended.
+#[tauri::command(async)]
+fn discard_modpack(state: State<'_, AppState>, download_id: i64) -> Result<(), String> {
+    if let Some(stop) = pack_downloads(&state)?.get(&download_id) {
+        stop.store(true, Ordering::SeqCst);
+        return Ok(());
     }
-    let version = modrinth::version_by_id(version_id).map_err(report)?;
-    let file = version.file_ending_in(".mrpack").map_err(report)?;
-    // Named after its id: the name comes from the Internet.
-    let id: String = version
-        .id
-        .chars()
-        .filter(char::is_ascii_alphanumeric)
-        .collect();
-    let path = modpacks_dir(state).join(format!("{id}.mrpack"));
-    downloads::download_file(
-        &file.url,
-        &path,
-        file.size,
-        file.hashes.sha256.as_deref(),
-        file.hashes.sha1.as_deref(),
-        file.hashes.sha512.as_deref(),
-        &mut |_| {},
-    )
-    .map_err(report)?;
-    let info = content::inspect_pack(&path).map_err(report)?;
+    if download_id < 0 {
+        let folder = modpacks_dir(&state).join(download_id.unsigned_abs().to_string());
+        let _ = std::fs::remove_dir_all(folder);
+    }
+    Ok(())
+}
+
+fn fetch_modpack(
+    folder: &Path,
+    version_id: &str,
+    progress: fogat_core::mcjars::ProgressCallback<'_>,
+) -> Result<ModpackDownload, String> {
+    // Not named after what comes from the Internet.
+    let (path, info) = if curseforge::is_curseforge(version_id) {
+        let catalog = catalog()?;
+        let version = catalog.server_pack(version_id).map_err(report)?;
+        let file = version.file_ending_in(".zip").map_err(report)?;
+        let path = folder.join("pack.zip");
+        let sha1 = file.hashes.sha1.as_deref();
+        catalog
+            .download(&file.url, &path, file.size, sha1, progress)
+            .map_err(report)?;
+        let info = content::inspect_downloaded(&path, &version).map_err(report)?;
+        (path, info)
+    } else {
+        let version = modrinth::version_by_id(version_id).map_err(report)?;
+        let file = version.file_ending_in(".mrpack").map_err(report)?;
+        let path = folder.join("pack.mrpack");
+        downloads::download_file(
+            &file.url,
+            &path,
+            file.size,
+            file.hashes.sha256.as_deref(),
+            file.hashes.sha1.as_deref(),
+            file.hashes.sha512.as_deref(),
+            progress,
+        )
+        .map_err(report)?;
+        let info = content::inspect_pack(&path).map_err(report)?;
+        (path, info)
+    };
     Ok(ModpackDownload {
         path: path.to_string_lossy().to_string(),
         info,
@@ -3286,6 +3325,7 @@ fn main() {
                 leaving: AtomicBool::new(false),
                 sleepers: Sleepers::new(Arc::new(move |id| sleeping::wake(&for_waking, id))),
                 discord: discord::Discord::default(),
+                pack_downloads: Mutex::default(),
             });
             closing::setup_menu(app.handle())?;
             if let Err(err) = closing::setup_tray(app.handle()) {
@@ -3485,6 +3525,7 @@ fn main() {
             add_local_mods,
             identify_mods,
             download_modpack,
+            discard_modpack,
             inspect_modpack,
             list_files,
             read_file,

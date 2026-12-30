@@ -498,5 +498,7 @@
   "That is not a Discord ID. It is a number of 17 to 20 digits.": "To není ID na Discordu. Jde o číslo o 17 až 20 číslicích.",
   "Choose a date that has not passed.": "Zvolte datum, které ještě neuplynulo.",
   "This server already has too many people with access.": "K tomuto serveru už má přístup příliš mnoho lidí.",
-  "Only a phone of this PC can have notices.": "Upozornění může dostávat jen telefon spárovaný s tímto PC."
+  "Only a phone of this PC can have notices.": "Upozornění může dostávat jen telefon spárovaný s tímto PC.",
+  "The download was cancelled.": "Stahování bylo zrušeno.",
+  "This server pack does not include its mods, so Fogat cannot install it.": "Tento serverový balíček neobsahuje své mody, takže ho Fogat nemůže nainstalovat."
 }

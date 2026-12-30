@@ -498,5 +498,7 @@
   "That is not a Discord ID. It is a number of 17 to 20 digits.": "Αυτό δεν είναι ID Discord. Είναι ένας αριθμός 17 έως 20 ψηφίων.",
   "Choose a date that has not passed.": "Επιλέξτε ημερομηνία που δεν έχει περάσει.",
   "This server already has too many people with access.": "Αυτός ο διακομιστής έχει ήδη πάρα πολλά άτομα με πρόσβαση.",
-  "Only a phone of this PC can have notices.": "Μόνο ένα τηλέφωνο αυτού του υπολογιστή μπορεί να λαμβάνει ειδοποιήσεις."
+  "Only a phone of this PC can have notices.": "Μόνο ένα τηλέφωνο αυτού του υπολογιστή μπορεί να λαμβάνει ειδοποιήσεις.",
+  "The download was cancelled.": "Η λήψη ακυρώθηκε.",
+  "This server pack does not include its mods, so Fogat cannot install it.": "Αυτό το πακέτο διακομιστή δεν περιλαμβάνει τα mod του, οπότε το Fogat δεν μπορεί να το εγκαταστήσει."
 }

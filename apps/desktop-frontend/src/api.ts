@@ -893,8 +893,13 @@ export function identifyMods(serverId: number): Promise<number> {
   return invoke<number>('identify_mods', { serverId });
 }
 
-export function downloadModpack(versionId: string): Promise<{ path: string; info: PackInfo }> {
-  return invoke('download_modpack', { versionId });
+export function downloadModpack(downloadId: number, versionId: string): Promise<{ path: string; info: PackInfo }> {
+  return invoke('download_modpack', { downloadId, versionId });
+}
+
+/** Cancels a download, or deletes what was downloaded. */
+export function discardModpack(downloadId: number): Promise<void> {
+  return invoke('discard_modpack', { downloadId });
 }
 
 export function inspectModpack(path: string): Promise<PackInfo> {

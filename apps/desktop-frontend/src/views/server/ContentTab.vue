@@ -11,6 +11,7 @@ import {
 } from '@orbiont/assets';
 import { open } from '@tauri-apps/plugin-dialog';
 import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
 import * as api from '../../api';
 import type { ContentVersion, InstalledModView, ProjectSummary, SoulshaleDownloadKind, SoulshalePlugin, UpdateReport } from '../../api';
@@ -23,6 +24,7 @@ import StopFirst from '../../components/StopFirst.vue';
 import Toggle from '../../components/Toggle.vue';
 import TabBar from '../../components/TabBar.vue';
 import { confirm } from '../../composables/feedback';
+import { forgetPack } from '../../composables/modpacks';
 import { installModpack, refreshStates, run, useServer } from '../../composables/servers';
 import { isSoulshale, usesPlugins } from '../../composables/serverTabs';
 import { projectIcons } from '../../composables/projectIcons';
@@ -36,6 +38,15 @@ const { record, state } = useServer(() => props.serverId);
 
 type Section = 'installed' | 'soulshale' | 'browse' | 'modpack';
 const section = ref<Section>('installed');
+const route = useRoute();
+// Comes from the notice of a modpack that was downloaded.
+watch(
+  () => route.query.section,
+  (wanted) => {
+    if (wanted === 'modpack') section.value = 'modpack';
+  },
+  { immediate: true },
+);
 const installed = ref<InstalledModView[]>([]);
 const icons = projectIcons(() => installed.value.map((item) => item.projectId));
 const updates = ref<Record<string, string>>({});
@@ -252,9 +263,12 @@ async function installProject(project: ProjectSummary, version: ContentVersion) 
   );
 }
 
-async function importModpack(path: string) {
+async function importModpack(path: string, _info: api.PackInfo, downloadId?: number) {
   // The installation screen covers this page until it ends.
-  if (await installModpack(props.serverId, path)) section.value = 'installed';
+  if (await installModpack(props.serverId, path)) {
+    section.value = 'installed';
+    if (downloadId) forgetPack(downloadId);
+  }
   await loadInstalled();
 }
 

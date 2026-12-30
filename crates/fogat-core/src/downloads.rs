@@ -5,10 +5,12 @@
 use crate::mcjars::{InstallationStep, ProgressCallback};
 use crate::CoreError;
 use sha1::Digest as _;
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 
 pub const USER_AGENT: &str = concat!("Fogat/", env!("CARGO_PKG_VERSION"));
 
@@ -40,6 +42,34 @@ fn new_client(seconds: u64) -> Result<reqwest::blocking::Client, CoreError> {
         .timeout(std::time::Duration::from_secs(seconds))
         .build()
         .map_err(|err| CoreError::message(format!("Failed to prepare the connection: {err}")))
+}
+
+thread_local! {
+    static STOP: RefCell<Option<Arc<AtomicBool>>> = const { RefCell::new(None) };
+}
+
+/// Does `work` with downloads that end as soon as `stop` becomes true. It
+/// only reaches the ones made on this thread.
+pub fn stoppable<T>(stop: &Arc<AtomicBool>, work: impl FnOnce() -> T) -> T {
+    struct Back(Option<Arc<AtomicBool>>);
+    impl Drop for Back {
+        fn drop(&mut self) {
+            STOP.set(self.0.take());
+        }
+    }
+    let _back = Back(STOP.replace(Some(Arc::clone(stop))));
+    work()
+}
+
+pub(crate) fn stopped() -> bool {
+    STOP.with_borrow(|stop| {
+        stop.as_ref()
+            .is_some_and(|stop| stop.load(Ordering::SeqCst))
+    })
+}
+
+pub(crate) fn cancelled() -> CoreError {
+    CoreError::message("The download was cancelled.".to_string())
 }
 
 /// Joins a relative path to a base, rejecting paths that escape the destination folder.
@@ -165,6 +195,10 @@ fn download_to_temp(
     let mut read_bytes: u64 = 0;
     let mut last_percentage = 0u64;
     loop {
+        // Closing the connection, not only ignoring what comes.
+        if stopped() {
+            return Err(cancelled());
+        }
         let n = resp.read(&mut buffer).map_err(|err| {
             CoreError::message(format!("The download of {url} was interrupted: {err}"))
         })?;
@@ -188,7 +222,7 @@ fn download_to_temp(
             .checked_mul(100)
             .and_then(|scaled| scaled.checked_div(total))
         {
-            if percentage >= last_percentage + 2 {
+            if percentage > last_percentage {
                 last_percentage = percentage;
                 progress(format!("Downloading… {percentage}%"));
             }

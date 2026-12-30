@@ -498,5 +498,7 @@
   "That is not a Discord ID. It is a number of 17 to 20 digits.": "這不是 Discord ID。ID 是 17 到 20 位數字。",
   "Choose a date that has not passed.": "請選擇尚未過去的日期。",
   "This server already has too many people with access.": "擁有此伺服器存取權的人已經太多。",
-  "Only a phone of this PC can have notices.": "只有這台電腦的手機才能接收通知。"
+  "Only a phone of this PC can have notices.": "只有這台電腦的手機才能接收通知。",
+  "The download was cancelled.": "下載已取消。",
+  "This server pack does not include its mods, so Fogat cannot install it.": "此伺服器包不包含模組，因此 Fogat 無法安裝。"
 }

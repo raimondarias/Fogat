@@ -498,5 +498,7 @@
   "That is not a Discord ID. It is a number of 17 to 20 digits.": "Đó không phải ID Discord. ID là một số gồm 17 đến 20 chữ số.",
   "Choose a date that has not passed.": "Hãy chọn một ngày chưa qua.",
   "This server already has too many people with access.": "Máy chủ này đã có quá nhiều người có quyền truy cập.",
-  "Only a phone of this PC can have notices.": "Chỉ điện thoại của PC này mới nhận được thông báo."
+  "Only a phone of this PC can have notices.": "Chỉ điện thoại của PC này mới nhận được thông báo.",
+  "The download was cancelled.": "Đã hủy tải xuống.",
+  "This server pack does not include its mods, so Fogat cannot install it.": "Gói máy chủ này không kèm theo mod nên Fogat không thể cài đặt."
 }

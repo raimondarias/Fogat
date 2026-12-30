@@ -498,5 +498,7 @@
   "That is not a Discord ID. It is a number of 17 to 20 digits.": "Dat is geen Discord-ID. Het is een getal van 17 tot 20 cijfers.",
   "Choose a date that has not passed.": "Kies een datum die nog niet voorbij is.",
   "This server already has too many people with access.": "Deze server heeft al te veel mensen met toegang.",
-  "Only a phone of this PC can have notices.": "Alleen een telefoon van deze pc kan meldingen ontvangen."
+  "Only a phone of this PC can have notices.": "Alleen een telefoon van deze pc kan meldingen ontvangen.",
+  "The download was cancelled.": "De download is geannuleerd.",
+  "This server pack does not include its mods, so Fogat cannot install it.": "Dit serverpakket bevat zijn mods niet, dus Fogat kan het niet installeren."
 }

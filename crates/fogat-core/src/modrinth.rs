@@ -329,6 +329,10 @@ fn facets(kind: ContentKind, filters: &Filters) -> Result<String, CoreError> {
     };
     let mut groups = vec![types.iter().map(|t| t.to_string()).collect::<Vec<_>>()];
     groups.push(match filters.side {
+        // Whoever made a modpack for servers says so; the rest would not open.
+        _ if kind == ContentKind::Modpack => {
+            vec!["server_side:required".into(), "server_side:optional".into()]
+        }
         Some(Side::Both) => vec!["server_side:required".into(), "server_side:optional".into()],
         _ => vec![
             "server_side:required".into(),
@@ -517,6 +521,7 @@ mod tests {
 
         let any = facets(ContentKind::Modpack, &Filters::default()).unwrap();
         assert!(any.contains("project_type:modpack") && !any.contains("versions:"));
+        assert!(text.contains("server_side:unknown") && !any.contains("server_side:unknown"));
         let bad = Filters {
             hide: vec!["a\"]".into()],
             ..Filters::default()

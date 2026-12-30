@@ -22,6 +22,10 @@ use std::time::Duration;
 
 pub const CATALOG: &str = "https://catalog.xero.lol";
 
+/// What CurseForge gives at once, and how far a search goes.
+const PAGE: u32 = 50;
+const MOST_RESULTS: u32 = 10_000;
+
 pub fn project_id(id: u32) -> String {
     format!("cf:{id}")
 }
@@ -341,18 +345,26 @@ impl Catalog {
             Sort::Newest => "newest",
             Sort::Updated => "updated",
         };
-        let limit = filters.limit.clamp(1, 50);
-        let offset = filters.offset.min(10_000u32.saturating_sub(limit));
-        let body = json!({
-            "kind": kind,
-            "query": filters.query.trim(),
-            "gameVersion": filters.game_version,
-            "loaders": filters.loaders,
-            "sort": sort,
-            "limit": limit,
-            "offset": offset,
-        });
-        let answer: CfSearch = self.request(Method::POST, "/v1/curseforge/search", Some(&body))?;
+        let ask = |limit: u32, offset: u32| -> Result<CfSearch, CoreError> {
+            let body = json!({
+                "kind": kind,
+                "query": filters.query.trim(),
+                "gameVersion": filters.game_version,
+                "loaders": filters.loaders,
+                "sort": sort,
+                "limit": limit,
+                "offset": offset.min(MOST_RESULTS - limit),
+            });
+            self.request(Method::POST, "/v1/curseforge/search", Some(&body))
+        };
+        let limit = filters.limit.clamp(1, 100);
+        let first = limit.min(PAGE);
+        let mut answer = ask(first, filters.offset)?;
+        // CurseForge gives fifty at most at a time.
+        let next = filters.offset.saturating_add(first);
+        if limit > first && next < answer.total {
+            answer.hits.extend(ask(limit - first, next)?.hits);
+        }
         Ok(SearchPage {
             hits: answer
                 .hits
@@ -370,7 +382,7 @@ impl Catalog {
                     categories: one.categories,
                 })
                 .collect(),
-            total: answer.total,
+            total: answer.total.min(MOST_RESULTS),
         })
     }
 
@@ -398,6 +410,42 @@ impl Catalog {
         });
         let list = self.versions_raw(&body)?;
         Ok(list.into_iter().map(VersionInfo::from).collect())
+    }
+
+    /// Versions of a modpack that its author also prepared for servers; the
+    /// file of each one is that server pack.
+    pub fn server_packs(
+        &self,
+        project_id: &str,
+        game_version: Option<&str>,
+    ) -> Result<Vec<VersionInfo>, CoreError> {
+        let project = parse_project(project_id).ok_or_else(|| {
+            CoreError::message("That CurseForge project id is not valid.".to_string())
+        })?;
+        let body = json!({
+            "projectId": project,
+            "gameVersion": game_version,
+            "serverPack": true,
+        });
+        let list = self.versions_raw(&body)?;
+        Ok(list.into_iter().map(VersionInfo::from).collect())
+    }
+
+    /// The server pack of one version of a modpack.
+    pub fn server_pack(&self, version_id: &str) -> Result<VersionInfo, CoreError> {
+        let (project, file) = parse_version(version_id).ok_or_else(|| {
+            CoreError::message("That CurseForge file id is not valid.".to_string())
+        })?;
+        let body = json!({
+            "projectId": project,
+            "fileId": file,
+            "serverPack": true,
+        });
+        self.versions_raw(&body)?
+            .into_iter()
+            .next()
+            .map(VersionInfo::from)
+            .ok_or_else(|| CoreError::message("That CurseForge file no longer exists.".to_string()))
     }
 
     pub fn file(&self, project_id: &str, version_id: &str) -> Result<VersionInfo, CoreError> {
@@ -542,6 +590,10 @@ impl Catalog {
         let mut read_bytes: u64 = 0;
         let mut last_percentage = 0u64;
         loop {
+            // Closing the connection, not only ignoring what comes.
+            if crate::downloads::stopped() {
+                return Err(crate::downloads::cancelled());
+            }
             let n = resp.read(&mut buffer).map_err(|err| {
                 CoreError::message(format!("The CurseForge download was interrupted: {err}"))
             })?;
@@ -560,7 +612,7 @@ impl Catalog {
                 .checked_mul(100)
                 .and_then(|scaled| scaled.checked_div(total))
             {
-                if percentage >= last_percentage + 2 {
+                if percentage > last_percentage {
                     last_percentage = percentage;
                     progress(format!("Downloading… {percentage}%"));
                 }

@@ -498,5 +498,7 @@
   "That is not a Discord ID. It is a number of 17 to 20 digits.": "Quello non è un ID Discord. È un numero di 17-20 cifre.",
   "Choose a date that has not passed.": "Scegli una data non ancora passata.",
   "This server already has too many people with access.": "Questo server ha già troppe persone con accesso.",
-  "Only a phone of this PC can have notices.": "Solo un telefono di questo PC può ricevere notifiche."
+  "Only a phone of this PC can have notices.": "Solo un telefono di questo PC può ricevere notifiche.",
+  "The download was cancelled.": "Il download è stato annullato.",
+  "This server pack does not include its mods, so Fogat cannot install it.": "Questo pacchetto server non include le sue mod, quindi Fogat non può installarlo."
 }

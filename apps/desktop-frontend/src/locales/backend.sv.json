@@ -498,5 +498,7 @@
   "That is not a Discord ID. It is a number of 17 to 20 digits.": "Det där är inget Discord-ID. Det är ett tal med 17 till 20 siffror.",
   "Choose a date that has not passed.": "Välj ett datum som inte har passerat.",
   "This server already has too many people with access.": "Den här servern har redan för många personer med åtkomst.",
-  "Only a phone of this PC can have notices.": "Bara en telefon som hör till den här datorn kan få aviseringar."
+  "Only a phone of this PC can have notices.": "Bara en telefon som hör till den här datorn kan få aviseringar.",
+  "The download was cancelled.": "Nedladdningen avbröts.",
+  "This server pack does not include its mods, so Fogat cannot install it.": "Det här serverpaketet innehåller inte sina moddar, så Fogat kan inte installera det."
 }

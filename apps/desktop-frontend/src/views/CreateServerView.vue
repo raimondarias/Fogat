@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowLeftIcon } from '@orbiont/assets';
-import { computed, nextTick, onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
 import * as api from '../api';
 import EulaCheckbox from '../components/EulaCheckbox.vue';
@@ -13,6 +13,7 @@ import Select from '../components/Select.vue';
 import SoftwareCards from '../components/SoftwareCards.vue';
 import VersionField from '../components/VersionField.vue';
 import { loadMemory } from '../composables/memory';
+import { forgetPack, packs } from '../composables/modpacks';
 import { refreshServers, run, setUp } from '../composables/servers';
 import { isBedrock, isNative, isSoulshale } from '../composables/serverTabs';
 import { useVersions } from '../composables/versions';
@@ -24,7 +25,8 @@ import Input from '@fogat/ui/components/base/inputs/Input.vue';
 type Step = 'kind' | 'modpack' | 'details';
 
 const router = useRouter();
-const pack = ref<{ path: string; info: api.PackInfo } | null>(null);
+const route = useRoute();
+const pack = ref<{ path: string; info: api.PackInfo; downloadId?: number } | null>(null);
 const step = ref<Step>('kind');
 const kind = ref('Paper');
 const name = ref('');
@@ -67,8 +69,10 @@ async function go(next: Step) {
   heading.value?.focus();
 }
 
-async function choosePack(path: string, info: api.PackInfo) {
-  pack.value = { path, info };
+async function choosePack(path: string, info: api.PackInfo, downloadId?: number) {
+  // The name of another modpack is not one that somebody chose.
+  if (name.value === pack.value?.info.name) name.value = '';
+  pack.value = { path, info, downloadId };
   kind.value = info.kind;
   version.value = info.version;
   versionsError.value = '';
@@ -102,6 +106,7 @@ async function submit() {
       variant: isArclight.value ? arclightVariant.value : null,
     });
     id = server.id;
+    if (pack.value?.downloadId) forgetPack(pack.value.downloadId);
     // Not awaited: it goes on by itself and its page shows how it is doing.
     void setUp(id, { pack: pack.value?.path, eula: acceptsEula.value });
     await refreshServers();
@@ -109,6 +114,16 @@ async function submit() {
   creating.value = false;
   if (created) await router.push(`/server/${id}`);
 }
+
+/** Comes from the notice or the card of a modpack that was downloaded. */
+watch(
+  () => route.query.pack,
+  (wanted) => {
+    const found = packs.value.find((one) => one.id === Number(wanted));
+    if (found?.file) void choosePack(found.file.path, found.file.info, found.id);
+  },
+  { immediate: true },
+);
 
 onMounted(async () => {
   void api.officialBedrockProblem().then((problem) => (bedrockProblem.value = problem));

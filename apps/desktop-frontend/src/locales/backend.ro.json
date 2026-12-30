@@ -498,5 +498,7 @@
   "That is not a Discord ID. It is a number of 17 to 20 digits.": "Acesta nu este un ID Discord. Este un număr de 17–20 de cifre.",
   "Choose a date that has not passed.": "Alege o dată care nu a trecut.",
   "This server already has too many people with access.": "Acest server are deja prea multe persoane cu acces.",
-  "Only a phone of this PC can have notices.": "Doar un telefon al acestui PC poate primi notificări."
+  "Only a phone of this PC can have notices.": "Doar un telefon al acestui PC poate primi notificări.",
+  "The download was cancelled.": "Descărcarea a fost anulată.",
+  "This server pack does not include its mods, so Fogat cannot install it.": "Acest pachet de server nu include modurile sale, așa că Fogat nu îl poate instala."
 }

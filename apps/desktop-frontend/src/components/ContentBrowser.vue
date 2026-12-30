@@ -247,6 +247,7 @@ onMounted(async () => {
       <p v-if="!error" class="m-0 mb-2 text-sm text-secondary" aria-live="polite">
         {{ searching && !results.length ? t('common.loading') : total ? t('browse.total', { count: total.toLocaleString(formatLocale) }) : t('browse.none') }}
       </p>
+      <p v-if="kind === 'modpack' && fromCurseforge && !error" class="m-0 mb-3 text-sm text-secondary">{{ t('modpack.serverOnly') }}</p>
       <Notice v-if="error" kind="error">
         {{ error }}
         <template #actions><Button @click="search">{{ t('common.retry') }}</Button></template>

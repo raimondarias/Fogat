@@ -3,11 +3,17 @@ import { CheckCircleIcon, TriangleAlertIcon, XIcon } from '@orbiont/assets';
 
 import { dismissTask, useProgress, type Task } from '../composables/tasks';
 import { t } from '../i18n';
+import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import ProgressBar from './ProgressBar.vue';
 import ProjectIcon from './ProjectIcon.vue';
 
 const props = defineProps<{ task: Task }>();
 const { step, percent } = useProgress(() => props.task.serverId);
+
+function goOn() {
+  dismissTask(props.task.id);
+  props.task.next?.run();
+}
 </script>
 
 <template>
@@ -41,5 +47,13 @@ const { step, percent } = useProgress(() => props.task.serverId);
       </button>
     </div>
     <ProgressBar v-if="task.state === 'running'" :percent="percent" :label="task.title" class="mt-3" />
+    <div v-if="task.state === 'running' && task.cancel" class="mt-3 flex justify-end">
+      <Button size="sm" :aria-label="`${t('common.cancel')}: ${task.title}`" @click="task.cancel()">
+        <XIcon aria-hidden="true" /> {{ t('common.cancel') }}
+      </Button>
+    </div>
+    <div v-else-if="task.state === 'done' && task.next" class="mt-3 flex justify-end">
+      <Button type="colored" size="sm" :aria-label="`${task.next.label}: ${task.title}`" @click="goOn">{{ task.next.label }}</Button>
+    </div>
   </div>
 </template>

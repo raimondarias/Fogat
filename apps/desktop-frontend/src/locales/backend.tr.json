@@ -498,5 +498,7 @@
   "That is not a Discord ID. It is a number of 17 to 20 digits.": "Bu bir Discord ID'si değil. ID, 17 ila 20 haneli bir sayıdır.",
   "Choose a date that has not passed.": "Geçmemiş bir tarih seçin.",
   "This server already has too many people with access.": "Bu sunucuya erişimi olan kişi sayısı zaten çok fazla.",
-  "Only a phone of this PC can have notices.": "Yalnızca bu bilgisayara ait bir telefon bildirim alabilir."
+  "Only a phone of this PC can have notices.": "Yalnızca bu bilgisayara ait bir telefon bildirim alabilir.",
+  "The download was cancelled.": "İndirme iptal edildi.",
+  "This server pack does not include its mods, so Fogat cannot install it.": "Bu sunucu paketi modlarını içermiyor, bu yüzden Fogat onu kuramaz."
 }

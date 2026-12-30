@@ -247,6 +247,60 @@ fn a_modpack_server_reaches_the_eula_notice() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
+/// Creates a server from a server pack of CurseForge and opens it.
+/// `FOGAT_TEST_PACK` is the zip and `FOGAT_TEST_PACK_FOR` what it needs, such
+/// as "NeoForge 1.21.1". It only opens where whoever runs it accepts
+/// Minecraft's EULA with `FOGAT_TEST_EULA=accepted`.
+#[test]
+#[ignore = "real network: mcjars; downloads a server"]
+fn a_server_pack_opens() {
+    use fogat_core::curseforge::Catalog;
+    use fogat_core::{content, downloads, import, java, mcjars, processes::ProcessManager};
+    use std::sync::Arc;
+    use std::time::{Duration, Instant};
+
+    let base = std::env::temp_dir().join(format!("fogat-server-pack-{}", std::process::id()));
+    let server_dir = base.join("server");
+    let path = std::path::PathBuf::from(std::env::var_os("FOGAT_TEST_PACK").expect("a pack"));
+    let needs = std::env::var("FOGAT_TEST_PACK_FOR").expect("what the pack needs");
+    let (kind, game) = needs.split_once(' ').expect("kind and version");
+
+    let build = mcjars::latest_build(kind, game).expect("build on mcjars");
+    downloads::execute_steps(&build.installation, &server_dir, &mut |_| {}).expect("installation");
+    let key = fogat_protocol::keys::Key::generate().expect("key");
+    let key = fogat_protocol::keys::Key::from_text(&key).expect("key");
+    let catalog = Catalog::new(key).expect("catalog");
+    let outcome =
+        content::import_modpack(&catalog, &server_dir, kind, game, &path, &[], &mut |_| {})
+            .expect("server pack");
+    println!("{outcome:?}");
+    assert!(!server_dir.join("eula.txt").exists());
+    if std::env::var("FOGAT_TEST_EULA").as_deref() == Ok("accepted") {
+        std::fs::write(server_dir.join("eula.txt"), "eula=true\n").expect("eula");
+    }
+
+    let jdk = std::env::var_os("FOGAT_TEST_JDK").map(std::path::PathBuf::from);
+    let java_bin = java::ensure_java(21, &base.join("jdks"), jdk.as_deref(), &mut |_| {})
+        .expect("Java 21 available");
+    let jar = import::detect_jar(&server_dir).expect("a server jar");
+    let pm = ProcessManager::within(records(), Arc::new(|_, _| {}));
+    pm.start(1, &server_dir, &server_dir.join(jar), &java_bin, 3072)
+        .expect("server start");
+    let started_at = Instant::now();
+    let mut opened = false;
+    while !opened && pm.is_running(1) && started_at.elapsed() < Duration::from_secs(300) {
+        std::thread::sleep(Duration::from_millis(500));
+        opened = pm
+            .history(1)
+            .iter()
+            .any(|line| line.text.contains("Done ("));
+    }
+    let _ = pm.kill(1);
+    let text: Vec<String> = pm.history(1).into_iter().map(|l| l.text).collect();
+    assert!(opened, "{}", text.join("\n"));
+    let _ = std::fs::remove_dir_all(&base);
+}
+
 /// Where the running servers of this test are noted down.
 fn records() -> std::path::PathBuf {
     std::env::temp_dir().join(format!("fogat-phase3-network-{}", std::process::id()))
