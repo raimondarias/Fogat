@@ -1986,5 +1986,8 @@
   "access.log": "Co udělal",
   "access.askTitle": "{name} se chce připojit z nového zařízení",
   "access.askText": "Zařízení: {device}. Zeptejte se uživatele {name} a přijměte jen tehdy, pokud vidí stejné číslo:",
-  "access.accepted": "{name} teď může toto zařízení používat."
+  "access.accepted": "{name} teď může toto zařízení používat.",
+  "shared.title": "Sdíleno se mnou",
+  "shared.text": "Přihlaste se přes Discord a uvidíte servery, které s vámi sdílejí ostatní.",
+  "shared.open": "Otevřít"
 }

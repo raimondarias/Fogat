@@ -385,7 +385,7 @@ export function openLogsFolder(): Promise<void> {
   return invoke('open_logs_dir');
 }
 
-export function openLink(link: 'eula' | 'privacy' | 'playit' | 'xerohost' | 'xerohostPanel' | 'xerohostKey' | 'horizon' | 'edge'): Promise<void> {
+export function openLink(link: 'eula' | 'privacy' | 'playit' | 'xerohost' | 'xerohostPanel' | 'xerohostKey' | 'horizon' | 'edge' | 'shared'): Promise<void> {
   return invoke('open_link', { link });
 }
 

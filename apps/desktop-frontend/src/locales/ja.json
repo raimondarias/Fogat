@@ -1964,5 +1964,8 @@
   "access.log": "操作の履歴",
   "access.askTitle": "{name}が新しいデバイスからのアクセスを求めています",
   "access.askText": "デバイス: {device}。{name}に確認し、同じ番号が表示されている場合のみ承認してください:",
-  "access.accepted": "{name}はそのデバイスを使えるようになりました。"
+  "access.accepted": "{name}はそのデバイスを使えるようになりました。",
+  "shared.title": "共有されたサーバー",
+  "shared.text": "Discordでログインすると、ほかの人が共有しているサーバーが表示されます。",
+  "shared.open": "開く"
 }

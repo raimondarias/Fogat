@@ -1964,5 +1964,8 @@
   "access.log": "Yaptıkları",
   "access.askTitle": "{name} yeni bir cihazdan girmek istiyor",
   "access.askText": "Cihaz: {device}. {name} adlı kişiye sorun ve yalnızca aynı numarayı görüyorsa kabul edin:",
-  "access.accepted": "{name} artık bu cihazı kullanabilir."
+  "access.accepted": "{name} artık bu cihazı kullanabilir.",
+  "shared.title": "Benimle paylaşılanlar",
+  "shared.text": "Başkalarının sizinle paylaştığı sunucuları görmek için Discord ile giriş yapın.",
+  "shared.open": "Aç"
 }

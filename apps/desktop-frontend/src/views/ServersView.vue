@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { BoxImportIcon, PlayIcon, PlusIcon, StopCircleIcon } from '@orbiont/assets';
+import { BoxImportIcon, ExternalIcon, PlayIcon, PlusIcon, StopCircleIcon } from '@orbiont/assets';
 import { computed } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 
+import { openLink } from '../api';
 import PixelBanner from '../components/PixelBanner.vue';
 import ServerMenu from '../components/ServerMenu.vue';
 import Notice from '../components/Notice.vue';
@@ -12,6 +13,7 @@ import {
   loadError,
   pending,
   refreshServers,
+  run,
   servers,
   slowStops,
   start,
@@ -120,6 +122,15 @@ function playersText(id: number): string {
       </div>
     </li>
   </ul>
+
+  <!-- Other people's servers live in the panel: they need no account here. -->
+  <section v-if="loaded && !loadError" class="panel mt-6 flex flex-wrap items-center gap-4">
+    <div class="min-w-48 flex-1">
+      <h2 class="panel-title">{{ t('shared.title') }}</h2>
+      <p class="m-0 mt-1 text-secondary">{{ t('shared.text') }}</p>
+    </div>
+    <Button @click="run(() => openLink('shared'))">{{ t('shared.open') }} <ExternalIcon aria-hidden="true" /></Button>
+  </section>
 </template>
 
 <style scoped>

@@ -1964,5 +1964,8 @@
   "access.log": "Was die Person getan hat",
   "access.askTitle": "{name} möchte sich von einem neuen Gerät aus anmelden",
   "access.askText": "Gerät: {device}. Frag {name} und nimm nur an, wenn dort dieselbe Nummer angezeigt wird:",
-  "access.accepted": "{name} kann dieses Gerät jetzt nutzen."
+  "access.accepted": "{name} kann dieses Gerät jetzt nutzen.",
+  "shared.title": "Mit mir geteilt",
+  "shared.text": "Melde dich mit deinem Discord an, um die Server zu sehen, die andere mit dir teilen.",
+  "shared.open": "Öffnen"
 }

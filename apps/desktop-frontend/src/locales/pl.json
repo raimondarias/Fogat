@@ -2008,5 +2008,8 @@
   "access.log": "Co zrobiono",
   "access.askTitle": "{name} chce wejść z nowego urządzenia",
   "access.askText": "Urządzenie: {device}. Zapytaj użytkownika {name} i zaakceptuj tylko wtedy, gdy widzi ten sam numer:",
-  "access.accepted": "{name} może teraz używać tego urządzenia."
+  "access.accepted": "{name} może teraz używać tego urządzenia.",
+  "shared.title": "Udostępnione mi",
+  "shared.text": "Zaloguj się przez Discord, aby zobaczyć serwery, które udostępniają ci inne osoby.",
+  "shared.open": "Otwórz"
 }

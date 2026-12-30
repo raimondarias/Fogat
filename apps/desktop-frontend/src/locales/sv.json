@@ -1964,5 +1964,8 @@
   "access.log": "Vad personen har gjort",
   "access.askTitle": "{name} vill komma in från en ny enhet",
   "access.askText": "Enhet: {device}. Fråga {name} och godkänn bara om samma nummer visas där:",
-  "access.accepted": "{name} kan nu använda den enheten."
+  "access.accepted": "{name} kan nu använda den enheten.",
+  "shared.title": "Delade med mig",
+  "shared.text": "Logga in med Discord för att se de servrar som andra delar med dig.",
+  "shared.open": "Öppna"
 }

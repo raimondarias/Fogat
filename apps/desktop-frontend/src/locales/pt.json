@@ -1964,5 +1964,8 @@
   "access.log": "O que já fez",
   "access.askTitle": "{name} quer entrar por um dispositivo novo",
   "access.askText": "Dispositivo: {device}. Pergunte a {name} e aceite só se aparecer este mesmo número:",
-  "access.accepted": "{name} já pode usar esse dispositivo."
+  "access.accepted": "{name} já pode usar esse dispositivo.",
+  "shared.title": "Compartilhados comigo",
+  "shared.text": "Entre com seu Discord para ver os servidores que outras pessoas compartilham com você.",
+  "shared.open": "Abrir"
 }

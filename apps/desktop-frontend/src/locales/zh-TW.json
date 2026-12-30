@@ -1964,5 +1964,8 @@
   "access.log": "操作紀錄",
   "access.askTitle": "{name} 想從新裝置進入",
   "access.askText": "裝置：{device}。請向 {name} 確認，只有對方看到相同號碼時才接受：",
-  "access.accepted": "{name} 現在可以使用那台裝置了。"
+  "access.accepted": "{name} 現在可以使用那台裝置了。",
+  "shared.title": "與我共用",
+  "shared.text": "使用 Discord 登入，即可查看他人與你共用的伺服器。",
+  "shared.open": "開啟"
 }

@@ -1964,5 +1964,8 @@
   "access.log": "Yang sudah dilakukan",
   "access.askTitle": "{name} ingin masuk dari perangkat baru",
   "access.askText": "Perangkat: {device}. Tanyakan kepada {name} dan setujui hanya jika ia melihat nomor yang sama ini:",
-  "access.accepted": "{name} sekarang bisa menggunakan perangkat itu."
+  "access.accepted": "{name} sekarang bisa menggunakan perangkat itu.",
+  "shared.title": "Dibagikan kepada saya",
+  "shared.text": "Masuk dengan Discord Anda untuk melihat server yang dibagikan orang lain kepada Anda.",
+  "shared.open": "Buka"
 }

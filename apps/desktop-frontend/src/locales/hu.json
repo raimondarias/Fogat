@@ -1964,5 +1964,8 @@
   "access.log": "Mit csinált",
   "access.askTitle": "{name} új eszközről szeretne belépni",
   "access.askText": "Eszköz: {device}. Kérdezd meg tőle ({name}), és csak akkor fogadd el, ha ugyanezt a számot látja:",
-  "access.accepted": "{name} mostantól használhatja ezt az eszközt."
+  "access.accepted": "{name} mostantól használhatja ezt az eszközt.",
+  "shared.title": "Velem megosztva",
+  "shared.text": "Jelentkezz be a Discordoddal, hogy lásd a mások által veled megosztott szervereket.",
+  "shared.open": "Megnyitás"
 }

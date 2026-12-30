@@ -2052,5 +2052,8 @@
   "access.log": "ما فعله",
   "access.askTitle": "{name} يريد الدخول من جهاز جديد",
   "access.askText": "الجهاز: {device}. اسأل {name} ولا تقبل إلا إذا كان يرى هذا الرقم نفسه:",
-  "access.accepted": "يمكن لـ {name} الآن استخدام ذلك الجهاز."
+  "access.accepted": "يمكن لـ {name} الآن استخدام ذلك الجهاز.",
+  "shared.title": "المشاركة معي",
+  "shared.text": "سجّل الدخول باستخدام Discord لترى الخوادم التي يشاركها معك الآخرون.",
+  "shared.open": "فتح"
 }

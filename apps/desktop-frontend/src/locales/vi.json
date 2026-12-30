@@ -1964,5 +1964,8 @@
   "access.log": "Những gì họ đã làm",
   "access.askTitle": "{name} muốn truy cập từ thiết bị mới",
   "access.askText": "Thiết bị: {device}. Hãy hỏi {name} và chỉ chấp nhận nếu họ thấy đúng số này:",
-  "access.accepted": "Giờ {name} có thể dùng thiết bị đó."
+  "access.accepted": "Giờ {name} có thể dùng thiết bị đó.",
+  "shared.title": "Được chia sẻ với tôi",
+  "shared.text": "Đăng nhập bằng Discord để xem các máy chủ mà người khác chia sẻ với bạn.",
+  "shared.open": "Mở"
 }

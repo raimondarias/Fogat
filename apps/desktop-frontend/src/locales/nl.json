@@ -1964,5 +1964,8 @@
   "access.log": "Wat de persoon heeft gedaan",
   "access.askTitle": "{name} wil binnenkomen vanaf een nieuw apparaat",
   "access.askText": "Apparaat: {device}. Vraag het aan {name} en accepteer alleen bij hetzelfde nummer:",
-  "access.accepted": "{name} kan dat apparaat nu gebruiken."
+  "access.accepted": "{name} kan dat apparaat nu gebruiken.",
+  "shared.title": "Met mij gedeeld",
+  "shared.text": "Log in met je Discord om de servers te zien die anderen met je delen.",
+  "shared.open": "Openen"
 }

@@ -1986,5 +1986,8 @@
   "access.log": "Ce a făcut",
   "access.askTitle": "{name} vrea să intre de pe un dispozitiv nou",
   "access.askText": "Dispozitiv: {device}. Întreabă-l pe {name} și acceptă doar dacă vede același număr:",
-  "access.accepted": "{name} poate folosi acum acel dispozitiv."
+  "access.accepted": "{name} poate folosi acum acel dispozitiv.",
+  "shared.title": "Partajate cu mine",
+  "shared.text": "Conectează-te cu Discord ca să vezi serverele pe care alții le partajează cu tine.",
+  "shared.open": "Deschide"
 }
