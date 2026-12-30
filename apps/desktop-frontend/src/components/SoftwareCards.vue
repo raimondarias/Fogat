@@ -60,7 +60,7 @@ const groups: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
         :disabled="isBedrock(option.name) && bedrockProblem !== null"
         @click="emit('choose', option.name)"
       >
-        <span class="banner h-20 w-full"><PixelBanner :scene="option.name" class="absolute inset-0" /></span>
+        <span class="banner h-20 w-full"><PixelBanner :scene="option.name" animated class="absolute inset-0" /></span>
         <span class="kind-icon">
           <img :src="softwareIcon(option.name)" alt="" class="size-10 object-contain" />
         </span>

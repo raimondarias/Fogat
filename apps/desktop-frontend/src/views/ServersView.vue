@@ -76,7 +76,7 @@ function playersText(id: number): string {
 
   <ul v-else-if="servers.length" class="stagger m-0 mt-5 grid list-none grid-cols-2 gap-4 p-0">
     <li v-for="server in servers" :key="server.id" class="banner-card">
-      <div class="banner h-24"><PixelBanner :scene="server.kind" /></div>
+      <div class="banner h-24"><PixelBanner :scene="server.kind" animated /></div>
       <div class="flex flex-1 flex-col p-4 pt-0">
         <span class="card-icon">
           <img :src="softwareIcon(server.kind)" alt="" class="size-10 object-contain" />

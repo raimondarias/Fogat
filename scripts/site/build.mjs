@@ -45,14 +45,14 @@ function icon(name, className = 'icon') {
 }
 
 const ENGINES = [
-  ['Paper', 'paper.png', 'plugins'],
-  ['Vanilla', 'vanilla.png', 'plain'],
-  ['Fabric', 'fabric.png', 'mods'],
+  ['Paper', 'paper.svg', 'plugins'],
+  ['Vanilla', 'vanilla.svg', 'plain'],
+  ['Fabric', 'fabric.svg', 'mods'],
   ['Bedrock', 'bedrock.svg', 'bedrock'],
-  ['Purpur', 'purpur.png', 'plugins'],
-  ['NeoForge', 'neoforge.png', 'mods'],
-  ['Forge', 'forge.png', 'mods'],
-  ['Quilt', 'quilt.png', 'mods'],
+  ['Purpur', 'purpur.svg', 'plugins'],
+  ['NeoForge', 'neoforge.svg', 'mods'],
+  ['Forge', 'forge.svg', 'mods'],
+  ['Quilt', 'quilt.svg', 'mods'],
   ['Soulshale', 'soulshale.svg', 'soulshale', 'experimental'],
   ['Leaf', 'leaf.svg', 'plugins', 'next'],
   ['Folia', 'folia.svg', 'plugins', 'next'],
@@ -184,7 +184,7 @@ function page(t, lang) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${t.title}</title>
   <meta name="description" content="${t.description}">
-  <meta name="theme-color" content="#27292e">
+  <meta name="theme-color" content="#0b0d18">
   <meta name="color-scheme" content="dark">
   <link rel="canonical" href="${url}">
   <link rel="alternate" hreflang="en" href="${SITE}">
@@ -252,7 +252,7 @@ function page(t, lang) {
       </div>
     </section>
 
-    <section id="${id.features}" class="section raised" aria-labelledby="features-title">
+    <section id="${id.features}" class="section" aria-labelledby="features-title">
       <div class="wrap">
         <div class="section-head">
           <h2 id="features-title">${t.features.title}</h2>
@@ -291,7 +291,7 @@ function page(t, lang) {
       </div>
     </section>
 
-    <section id="${id.security}" class="section raised" aria-labelledby="security-title">
+    <section id="${id.security}" class="section" aria-labelledby="security-title">
       <div class="wrap">
         <div class="section-head">
           <h2 id="security-title">${t.security.title}</h2>
@@ -325,7 +325,7 @@ function page(t, lang) {
       </div>
     </section>
 
-    <section id="${id.download}" class="section raised" aria-labelledby="download-title">
+    <section id="${id.download}" class="section" aria-labelledby="download-title">
       <div class="wrap get">
         <div>
           <h2 id="download-title">${t.get.title}</h2>

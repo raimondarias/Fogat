@@ -1,17 +1,17 @@
 import arclightIcon from './assets/software/arclight.svg?url';
 import bedrockIcon from './assets/software/bedrock.svg?url';
-import fabricIcon from './assets/software/fabric.png';
+import fabricIcon from './assets/software/fabric.svg?url';
 import foliaIcon from './assets/software/folia.svg?url';
-import forgeIcon from './assets/software/forge.png';
+import forgeIcon from './assets/software/forge.svg?url';
 import leafIcon from './assets/software/leaf.svg?url';
-import neoforgeIcon from './assets/software/neoforge.png';
-import paperIcon from './assets/software/paper.png';
-import purpurIcon from './assets/software/purpur.png';
-import quiltIcon from './assets/software/quilt.png';
+import neoforgeIcon from './assets/software/neoforge.svg?url';
+import paperIcon from './assets/software/paper.svg?url';
+import purpurIcon from './assets/software/purpur.svg?url';
+import quiltIcon from './assets/software/quilt.svg?url';
 import soulshaleIcon from './assets/software/soulshale.svg?url';
 import spigotIcon from './assets/software/spigot.svg?url';
 import spongeIcon from './assets/software/sponge.svg?url';
-import vanillaIcon from './assets/software/vanilla.png';
+import vanillaIcon from './assets/software/vanilla.svg?url';
 
 const icons: Record<string, string> = {
   Vanilla: vanillaIcon,
@@ -30,7 +30,7 @@ const icons: Record<string, string> = {
   Soulshale: soulshaleIcon,
 };
 
-/** Local software icon (from mcjars.app type icons) shown beside its name. */
+/** Fogat's own pixel icon for each software, shown beside its name. */
 export function softwareIcon(kind: string): string | undefined {
   return icons[kind];
 }

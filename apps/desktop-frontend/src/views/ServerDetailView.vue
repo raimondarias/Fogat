@@ -143,7 +143,7 @@ async function onInstall() {
     <!-- Leaving does not stop it: coming back shows it again until it ends. -->
     <InstallScreen v-if="status === 'installing'" :server="record" @leave="router.push('/')" />
     <header class="relative shrink-0 overflow-hidden rounded-2xl border border-solid border-surface-5 bg-surface-2">
-      <div class="banner h-20 short:h-12"><PixelBanner :scene="record.kind" class="absolute inset-0" /></div>
+      <div class="banner h-20 short:h-12"><PixelBanner :scene="record.kind" animated class="absolute inset-0" /></div>
       <div class="relative flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 short:py-2">
       <img :src="softwareIcon(record.kind)" alt="" class="-mt-9 size-16 shrink-0 self-start rounded-2xl bg-surface-2 object-contain p-1.5 short:-mt-6 short:size-14" />
       <div class="min-w-48 flex-1">

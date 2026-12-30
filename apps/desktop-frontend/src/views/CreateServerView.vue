@@ -121,7 +121,7 @@ onMounted(async () => {
     <h1 ref="heading" tabindex="-1" class="page-title">{{ t('create.kindTitle') }}</h1>
     <p class="m-0 mt-1 text-secondary">{{ t('create.kindHint') }}</p>
     <button type="button" class="banner-card modpack-card mt-6" @click="go('modpack')">
-      <span class="banner h-28 w-full"><PixelBanner scene="modpack" class="absolute inset-0" /></span>
+      <span class="banner h-28 w-full"><PixelBanner scene="modpack" animated class="absolute inset-0" /></span>
       <span class="block p-4">
         <span class="block text-lg font-bold text-contrast">{{ t('create.modpackTitle') }}</span>
         <span class="mt-0.5 block text-secondary">{{ t('create.modpackText') }}</span>
@@ -144,7 +144,7 @@ onMounted(async () => {
       <ArrowLeftIcon class="flip size-icon-sm" aria-hidden="true" /> {{ pack ? t('create.changePack') : t('create.changeKind') }}
     </button>
     <div class="banner mt-3 h-28 shrink-0 rounded-2xl">
-      <PixelBanner :scene="pack ? 'modpack' : kind" class="absolute inset-0" />
+      <PixelBanner :scene="pack ? 'modpack' : kind" animated class="absolute inset-0" />
     </div>
     <h1 ref="heading" tabindex="-1" class="page-title relative -mt-6 flex items-center gap-3 px-4">
       <img :src="softwareIcon(kind)" alt="" class="size-12 rounded-xl bg-surface-1 object-contain p-1" />

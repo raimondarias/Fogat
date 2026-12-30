@@ -90,7 +90,7 @@ main:focus {
 }
 
 [id] {
-  scroll-margin-top: 88px;
+  scroll-margin-top: 100px;
 }
 
 .icon {
@@ -130,24 +130,43 @@ main:focus {
 }
 
 .wrap-docs {
-  width: min(1240px, 100% - 3rem);
+  width: min(1160px, 100% - 3rem);
 }
 
-/* Header: the top bar of the app */
+/* Header: a bar that floats over the page and takes no room in it */
 
 .site-header {
   position: sticky;
-  top: 0;
+  top: 12px;
   z-index: 100;
-  background: var(--surface-3);
-  border-bottom: 1px solid var(--surface-5);
+  height: 64px;
+  margin: 12px 0 -76px;
+  pointer-events: none;
 }
 
 .header-inner {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 20px;
   min-height: 64px;
+  padding: 0 12px 0 20px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+  pointer-events: auto;
+}
+
+/* The glass is a layer of its own, so the menus inside can have theirs. */
+.header-inner::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(39 41 46 / 0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  content: "";
 }
 
 .brand {
@@ -198,7 +217,7 @@ main:focus {
 .site-nav ul a:hover,
 .lang-btn:hover,
 .lang-menu a:hover {
-  background: var(--surface-4);
+  background: rgb(255 255 255 / 0.1);
   color: var(--text);
 }
 
@@ -343,7 +362,7 @@ code {
 }
 
 .hero .camp {
-  height: 740px;
+  height: 800px;
   background: #0b0d18;
 }
 
@@ -353,8 +372,8 @@ code {
 
 .hero-text {
   position: relative;
-  min-height: 612px;
-  padding-top: 84px;
+  min-height: 672px;
+  padding-top: 144px;
 }
 
 .hero h1 {
@@ -455,15 +474,17 @@ code {
   text-align: center;
 }
 
-/* Sections. The ground ends in blocks, as in the banner of the app. */
+/* Sections: one background from the hero to the last fire, joined to both in blocks. */
 
 .section {
   position: relative;
   padding: 96px 0;
 }
 
-.hero + .section::before {
+.hero + .section::before,
+.end::before {
   position: absolute;
+  z-index: 1;
   inset: -16px 0 auto;
   height: 16px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='16' fill='%2316181c'%3E%3Cpath d='M0 8h16v8H0zM16 0h24v16H16zM40 8h40v8H40zM88 8h8v8h-8zM96 0h16v16H96zM112 8h32v8h-32zM152 0h8v16h-8zM160 8h32v8h-32z'/%3E%3C/svg%3E")
@@ -471,9 +492,10 @@ code {
   content: "";
 }
 
-.raised {
-  border-block: 1px solid var(--surface-4);
-  background: #1b1d21;
+/* The same blocks upside down, over the sky of the last fire. */
+.end::before {
+  top: 0;
+  transform: scaleY(-1);
 }
 
 .section-head {
@@ -1085,14 +1107,14 @@ details[open] > summary .icon {
   grid-template-columns: 252px minmax(0, 1fr);
   gap: 46px;
   align-items: start;
-  padding-top: 36px;
+  padding-top: 112px;
   padding-bottom: 78px;
 }
 
 .docs-sidebar {
   position: sticky;
-  top: 88px;
-  max-height: calc(100vh - 108px);
+  top: 100px;
+  max-height: calc(100vh - 120px);
   overflow-y: auto;
   padding-right: 6px;
   scrollbar-width: thin;
@@ -1344,13 +1366,19 @@ details[open] > summary .icon {
 }
 
 @media (max-width: 1000px) {
+  /* Without scripts the whole menu shows, so the bar takes the room it needs. */
+  html:not(.js) .site-header {
+    position: relative;
+    height: auto;
+    margin-bottom: 12px;
+  }
+
   .header-inner {
     flex-wrap: wrap;
     padding-block: 10px;
   }
 
   .js .header-inner {
-    position: relative;
     flex-wrap: nowrap;
     justify-content: space-between;
     padding-block: 0;
@@ -1390,17 +1418,18 @@ details[open] > summary .icon {
 
   .js .site-nav {
     position: absolute;
-    top: calc(100% + 1px);
-    right: 0;
-    left: 0;
+    top: calc(100% + 8px);
+    right: -1px;
+    left: -1px;
     display: none;
     flex-direction: column;
     align-items: stretch;
     gap: 12px;
     padding: 12px;
     border: 1px solid var(--surface-5);
-    border-radius: 0 0 16px 16px;
+    border-radius: 20px;
     background: var(--surface-3);
+    box-shadow: 0 12px 28px rgb(0 0 0 / 0.4);
   }
 
   .js .site-nav.is-open {
@@ -1427,12 +1456,12 @@ details[open] > summary .icon {
 
 @media (max-width: 899px) {
   .hero .camp {
-    height: 860px;
+    height: 924px;
   }
 
   .hero-text {
-    min-height: 756px;
-    padding-top: 56px;
+    min-height: 820px;
+    padding-top: 120px;
     text-align: center;
   }
 
@@ -1471,7 +1500,7 @@ details[open] > summary .icon {
   .docs-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;
-    padding-top: 22px;
+    padding-top: 100px;
   }
 
   .docs-sidebar {
