@@ -53,7 +53,7 @@ const editions = computed(() => {
   const kind = record.value?.kind;
   if (isBedrock(kind)) return t('public.bedrockOnly');
   if (!isSoulshale(kind)) return t(status.value?.bedrock ? 'public.both' : 'public.javaOnly');
-  return status.value?.bedrock ? `${t('public.both')} ${t('public.bedrockPort', { port: BEDROCK_PORT })}` : '';
+  return status.value?.bedrock ? t('public.both') : '';
 });
 const live = computed(() => {
   if (state.value?.asleep) return t('public.asleep');
@@ -146,7 +146,13 @@ onUnmounted(() => {
     <Notice v-if="lost" kind="warning" class="mt-4">{{ t('public.lost') }}</Notice>
 
     <template v-if="status?.name && !lost && !editing">
-      <BedrockAddress v-if="isBedrock(record?.kind)" :host="`${status.name}.${DOMAIN}`" :port="BEDROCK_PORT" primary class="mt-4" />
+      <BedrockAddress
+        v-if="isBedrock(record?.kind) || (isSoulshale(record?.kind) && status.bedrock)"
+        :host="`${status.name}.${DOMAIN}`"
+        :port="BEDROCK_PORT"
+        primary
+        class="mt-4"
+      />
       <CopyField v-else :value="`${status.name}.${DOMAIN}`" primary class="mt-4" />
       <p class="m-0 mt-3 flex items-center gap-2 text-secondary" aria-live="polite">
         <span
