@@ -1,0 +1,597 @@
+<!doctype html>
+<!-- Written by scripts/site/build.mjs: change it there, not here. -->
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fogat：你的电脑上的 Minecraft 服务器，从手机控制</title>
+  <meta name="description" content="Fogat 是一款免费的开源桌面应用，可在你自己的电脑上创建和管理 Minecraft Java 版和基岩版服务器，还能从手机进行端到端加密远程控制。">
+  <meta name="theme-color" content="#0b0d18">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://fogat.xero.lol/zh/">
+  <link rel="alternate" hreflang="en" href="https://fogat.xero.lol/">
+  <link rel="alternate" hreflang="es" href="https://fogat.xero.lol/es/">
+  <link rel="alternate" hreflang="pt" href="https://fogat.xero.lol/pt/">
+  <link rel="alternate" hreflang="fr" href="https://fogat.xero.lol/fr/">
+  <link rel="alternate" hreflang="de" href="https://fogat.xero.lol/de/">
+  <link rel="alternate" hreflang="it" href="https://fogat.xero.lol/it/">
+  <link rel="alternate" hreflang="nl" href="https://fogat.xero.lol/nl/">
+  <link rel="alternate" hreflang="sv" href="https://fogat.xero.lol/sv/">
+  <link rel="alternate" hreflang="pl" href="https://fogat.xero.lol/pl/">
+  <link rel="alternate" hreflang="cs" href="https://fogat.xero.lol/cs/">
+  <link rel="alternate" hreflang="ro" href="https://fogat.xero.lol/ro/">
+  <link rel="alternate" hreflang="hu" href="https://fogat.xero.lol/hu/">
+  <link rel="alternate" hreflang="el" href="https://fogat.xero.lol/el/">
+  <link rel="alternate" hreflang="ru" href="https://fogat.xero.lol/ru/">
+  <link rel="alternate" hreflang="uk" href="https://fogat.xero.lol/uk/">
+  <link rel="alternate" hreflang="tr" href="https://fogat.xero.lol/tr/">
+  <link rel="alternate" hreflang="ar" href="https://fogat.xero.lol/ar/">
+  <link rel="alternate" hreflang="id" href="https://fogat.xero.lol/id/">
+  <link rel="alternate" hreflang="vi" href="https://fogat.xero.lol/vi/">
+  <link rel="alternate" hreflang="zh" href="https://fogat.xero.lol/zh/">
+  <link rel="alternate" hreflang="zh-TW" href="https://fogat.xero.lol/zh-TW/">
+  <link rel="alternate" hreflang="ja" href="https://fogat.xero.lol/ja/">
+  <link rel="alternate" hreflang="ko" href="https://fogat.xero.lol/ko/">
+  <link rel="alternate" hreflang="x-default" href="https://fogat.xero.lol/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fogat">
+  <meta property="og:title" content="Fogat：你的电脑上的 Minecraft 服务器">
+  <meta property="og:description" content="在你的电脑上创建和管理 Minecraft Java 版和基岩版服务器，无需开放端口即可分享，并从手机控制它们。">
+  <meta property="og:url" content="https://fogat.xero.lol/zh/">
+  <meta property="og:image" content="https://fogat.xero.lol/assets/share-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="../assets/symbol.svg">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+  <script src="../assets/scenes.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到内容</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./"><img src="../assets/logo-on-dark.svg" alt="Fogat，主页" width="70" height="30"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span>菜单</button>
+      <nav id="site-nav" class="site-nav" aria-label="主菜单">
+        <ul>
+          <li><a href="#app">应用</a></li>
+          <li><a href="#engines">引擎</a></li>
+          <li><a href="#phone">手机</a></li>
+          <li><a href="#security">安全</a></li>
+          <li><a href="../docs/">文档</a></li>
+          <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
+        </ul>
+        <div class="header-actions">
+          <div class="lang">
+            <button class="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu"><img class="flag" src="../assets/flags/zh.svg" alt="" width="24" height="18">简体中文<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+            <div class="lang-menu" id="lang-menu">
+              <a href="../" lang="en" hreflang="en"><img class="flag" src="../assets/flags/en.svg" alt="" width="24" height="18">English</a>
+              <a href="../es/" lang="es" hreflang="es"><img class="flag" src="../assets/flags/es.svg" alt="" width="24" height="18">Español</a>
+              <a href="../pt/" lang="pt" hreflang="pt"><img class="flag" src="../assets/flags/pt.svg" alt="" width="24" height="18">Português (Brasil)</a>
+              <a href="../fr/" lang="fr" hreflang="fr"><img class="flag" src="../assets/flags/fr.svg" alt="" width="24" height="18">Français</a>
+              <a href="../de/" lang="de" hreflang="de"><img class="flag" src="../assets/flags/de.svg" alt="" width="24" height="18">Deutsch</a>
+              <a href="../it/" lang="it" hreflang="it"><img class="flag" src="../assets/flags/it.svg" alt="" width="24" height="18">Italiano</a>
+              <a href="../nl/" lang="nl" hreflang="nl"><img class="flag" src="../assets/flags/nl.svg" alt="" width="24" height="18">Nederlands</a>
+              <a href="../sv/" lang="sv" hreflang="sv"><img class="flag" src="../assets/flags/sv.svg" alt="" width="24" height="18">Svenska</a>
+              <a href="../pl/" lang="pl" hreflang="pl"><img class="flag" src="../assets/flags/pl.svg" alt="" width="24" height="18">Polski</a>
+              <a href="../cs/" lang="cs" hreflang="cs"><img class="flag" src="../assets/flags/cs.svg" alt="" width="24" height="18">Čeština</a>
+              <a href="../ro/" lang="ro" hreflang="ro"><img class="flag" src="../assets/flags/ro.svg" alt="" width="24" height="18">Română</a>
+              <a href="../hu/" lang="hu" hreflang="hu"><img class="flag" src="../assets/flags/hu.svg" alt="" width="24" height="18">Magyar</a>
+              <a href="../el/" lang="el" hreflang="el"><img class="flag" src="../assets/flags/el.svg" alt="" width="24" height="18">Ελληνικά</a>
+              <a href="../ru/" lang="ru" hreflang="ru"><img class="flag" src="../assets/flags/ru.svg" alt="" width="24" height="18">Русский</a>
+              <a href="../uk/" lang="uk" hreflang="uk"><img class="flag" src="../assets/flags/uk.svg" alt="" width="24" height="18">Українська</a>
+              <a href="../tr/" lang="tr" hreflang="tr"><img class="flag" src="../assets/flags/tr.svg" alt="" width="24" height="18">Türkçe</a>
+              <a href="../ar/" lang="ar" hreflang="ar"><img class="flag" src="../assets/flags/ar.svg" alt="" width="24" height="18">العربية</a>
+              <a href="../id/" lang="id" hreflang="id"><img class="flag" src="../assets/flags/id.svg" alt="" width="24" height="18">Bahasa Indonesia</a>
+              <a href="../vi/" lang="vi" hreflang="vi"><img class="flag" src="../assets/flags/vi.svg" alt="" width="24" height="18">Tiếng Việt</a>
+              <a href="./" lang="zh" hreflang="zh" aria-current="true"><img class="flag" src="../assets/flags/zh.svg" alt="" width="24" height="18">简体中文</a>
+              <a href="../zh-TW/" lang="zh-TW" hreflang="zh-TW"><img class="flag" src="../assets/flags/zh-TW.svg" alt="" width="24" height="18">繁體中文（台灣）</a>
+              <a href="../ja/" lang="ja" hreflang="ja"><img class="flag" src="../assets/flags/ja.svg" alt="" width="24" height="18">日本語</a>
+              <a href="../ko/" lang="ko" hreflang="ko"><img class="flag" src="../assets/flags/ko.svg" alt="" width="24" height="18">한국어</a>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="#download"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="camp"><canvas data-camp="side" data-fire="1" aria-hidden="true"></canvas></div>
+      <div class="wrap hero-text">
+        <h1 id="hero-title">你的 Minecraft 服务器，就在你已有的电脑上。</h1>
+        <p class="lead">Fogat 在你的电脑上创建并运行 Java 版和基岩版服务器。朋友通过一个链接加入，无需动路由器，你还能从手机随时查看情况。</p>
+        <div class="actions">
+          <a class="btn btn-primary btn-large" href="#download"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载 Fogat</a>
+          <a class="btn btn-large" href="../assets/fogat-demo.mp4" data-video><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18.8906 12.846C18.5371 14.189 16.8667 15.138 13.5257 17.0361C10.296 18.8709 8.6812 19.7884 7.37983 19.4196C6.8418 19.2671 6.35159 18.9776 5.95624 18.5787C5 17.6139 5 15.7426 5 12C5 8.2574 5 6.3861 5.95624 5.42132C6.35159 5.02245 6.8418 4.73288 7.37983 4.58042C8.6812 4.21165 10.296 5.12907 13.5257 6.96393C16.8667 8.86197 18.5371 9.811 18.8906 11.154C19.0365 11.7084 19.0365 12.2916 18.8906 12.846Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></svg>一分钟看完</a>
+        </div>
+        <p class="hero-note">免费且开源。支持 Windows、macOS、Linux 和 Android。</p>
+      </div>
+      <div class="wrap showcase" id="app">
+        <div class="tabs" role="tablist" aria-label="应用界面">
+          <button type="button" role="tab" id="tab-servers" aria-controls="shot-servers" aria-selected="true"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 4H5C4.06812 4 3.60218 4 3.23463 4.15224C2.74458 4.35523 2.35523 4.74458 2.15224 5.23463C2 5.60218 2 6.06812 2 7C2 7.93188 2 8.39782 2.15224 8.76537C2.35523 9.25542 2.74458 9.64477 3.23463 9.84776C3.60218 10 4.06812 10 5 10H19C19.9319 10 20.3978 10 20.7654 9.84776C21.2554 9.64477 21.6448 9.25542 21.8478 8.76537C22 8.39782 22 7.93188 22 7C22 6.06812 22 5.60218 21.8478 5.23463C21.6448 4.74458 21.2554 4.35523 20.7654 4.15224C20.3978 4 19.9319 4 19 4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M19 14H5C4.06812 14 3.60218 14 3.23463 14.1522C2.74458 14.3552 2.35523 14.7446 2.15224 15.2346C2 15.6022 2 16.0681 2 17C2 17.9319 2 18.3978 2.15224 18.7654C2.35523 19.2554 2.74458 19.6448 3.23463 19.8478C3.60218 20 4.06812 20 5 20H19C19.9319 20 20.3978 20 20.7654 19.8478C21.2554 19.6448 21.6448 19.2554 21.8478 18.7654C22 18.3978 22 17.9319 22 17C22 16.0681 22 15.6022 21.8478 15.2346C21.6448 14.7446 21.2554 14.3552 20.7654 14.1522C20.3978 14 19.9319 14 19 14Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6.125 7H6M6.25 7C6.25 7.13807 6.13807 7.25 6 7.25C5.86193 7.25 5.75 7.13807 5.75 7C5.75 6.86193 5.86193 6.75 6 6.75C6.13807 6.75 6.25 6.86193 6.25 7Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.125 7H10M10.25 7C10.25 7.13807 10.1381 7.25 10 7.25C9.86193 7.25 9.75 7.13807 9.75 7C9.75 6.86193 9.86193 6.75 10 6.75C10.1381 6.75 10.25 6.86193 10.25 7Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6.125 17H6M6.25 17C6.25 17.1381 6.13807 17.25 6 17.25C5.86193 17.25 5.75 17.1381 5.75 17C5.75 16.8619 5.86193 16.75 6 16.75C6.13807 16.75 6.25 16.8619 6.25 17Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.125 17H10M10.25 17C10.25 17.1381 10.1381 17.25 10 17.25C9.86193 17.25 9.75 17.1381 9.75 17C9.75 16.8619 9.86193 16.75 10 16.75C10.1381 16.75 10.25 16.8619 10.25 17Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>我的服务器</button>
+          <button type="button" role="tab" id="tab-console" aria-controls="shot-console" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.49219 7.5L8.71873 8.55719C9.23437 9.00163 9.49219 9.22386 9.49219 9.5C9.49219 9.77614 9.23437 9.99836 8.71873 10.4428L7.49219 11.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M11.4922 12.5H15.4922" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M11.9922 21C15.7419 21 17.6168 21 18.9311 20.0451C19.3556 19.7367 19.7289 19.3634 20.0373 18.9389C20.9922 17.6246 20.9922 15.7497 20.9922 12C20.9922 8.25027 20.9922 6.3754 20.0373 5.06107C19.7289 4.6366 19.3556 4.26331 18.9311 3.95491C17.6168 3 15.7419 3 11.9922 3C8.24246 3 6.36759 3 5.05326 3.95491C4.62879 4.26331 4.2555 4.6366 3.9471 5.06107C2.99219 6.3754 2.99219 8.25027 2.99219 12C2.99219 15.7497 2.99219 17.6246 3.9471 18.9389C4.2555 19.3634 4.62879 19.7367 5.05326 20.0451C6.36759 21 8.24246 21 11.9922 21Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>控制台</button>
+          <button type="button" role="tab" id="tab-metrics" aria-controls="shot-metrics" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 3V17C3 19.2 4.8 21 7 21H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M7 15L11 10L14 13L20 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>指标</button>
+          <button type="button" role="tab" id="tab-players" aria-controls="shot-players" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.5 20V16.9852C16.5 16.364 16.2184 15.7658 15.6838 15.4494C14.1574 14.546 12.1714 14 10 14C7.82863 14 5.84261 14.546 4.31618 15.4494C3.78162 15.7658 3.5 16.364 3.5 16.9852V20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><circle cx="10" cy="7.5" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M20.5 20.001V16.9862C20.5 16.365 20.2184 15.7667 19.6838 15.4504C19.171 15.1468 18.6062 14.8837 18 14.668" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M15 4.14453C16.4457 4.57481 17.5 5.91408 17.5 7.49959C17.5 9.0851 16.4457 10.4244 15 10.8547" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>玩家</button>
+          <button type="button" role="tab" id="tab-friends" aria-controls="shot-friends" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.6692 14.6692C21.01 12.9629 22 11.0686 22 9.19444C22 6.32563 19.8947 4 17 4C15.5 4 14 4.5 12 6.5C10 4.5 8.5 4 7 4C4.10526 4 2 6.32563 2 9.19444C2 14.2666 9.25143 19.4872 11.0835 20.7252C11.3541 20.9081 11.6734 21 12 21C12.3266 21 12.6459 20.9081 12.9165 20.7252C13.0217 20.6541 13.1449 20.5699 13.2835 20.4732C14.2796 19.7789 14.3586 18.3586 13.5 17.5" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M18.5 11L19.49 11.99C20.1988 12.6988 20.3483 13.795 19.7336 14.5868C18.9878 15.5474 17.5632 15.5632 16.7032 14.7032L16.5 14.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.5 14.5L16.6942 14.6942C17.5691 15.5691 17.51 17.0612 16.5833 17.8811C15.7193 18.6455 14.4965 18.4965 13.6808 17.6808L13.5 17.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12.0002 6.5L9.25019 9.25C8.55983 9.94036 8.55983 11.0596 9.25019 11.75C9.94055 12.4404 11.0598 12.4404 11.7502 11.75L13.5002 10C14.0454 9.45475 14.3181 9.18212 14.6122 9.03639C15.1717 8.75911 15.8287 8.75911 16.3882 9.03639C16.6823 9.18212 16.9549 9.45475 17.5002 10L19.0002 11.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>好友</button>
+          <button type="button" role="tab" id="tab-plugins" aria-controls="shot-plugins" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 22C11.1818 22 10.4002 21.6698 8.83693 21.0095C4.94564 19.3657 3 18.5438 3 17.1613C3 16.7742 3 10.0645 3 7M12 22C12.8182 22 13.5998 21.6698 15.1631 21.0095C19.0544 19.3657 21 18.5438 21 17.1613V7M12 22L12 11.3548" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8.32592 9.69138L5.40472 8.27785C3.80157 7.5021 3 7.11423 3 6.5C3 5.88577 3.80157 5.4979 5.40472 4.72215L8.32592 3.30862C10.1288 2.43621 11.0303 2 12 2C12.9697 2 13.8712 2.4362 15.6741 3.30862L18.5953 4.72215C20.1984 5.4979 21 5.88577 21 6.5C21 7.11423 20.1984 7.5021 18.5953 8.27785L15.6741 9.69138C13.8712 10.5638 12.9697 11 12 11C11.0303 11 10.1288 10.5638 8.32592 9.69138Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6 12L8 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M17 4L7 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>插件</button>
+        </div>
+        <div class="shots">
+          <div role="tabpanel" id="shot-servers" aria-labelledby="tab-servers">
+            <div class="window"><img src="../assets/app/servers-en.webp" alt="Fogat 窗口： 我的服务器" width="1280" height="800"></div>
+            <p class="shot-text">你所有的服务器都在一个地方，每个都有自己的引擎、版本和内存。想建多少就建多少，只要你的电脑跑得动。</p>
+          </div>
+          <div role="tabpanel" id="shot-console" aria-labelledby="tab-console" hidden>
+            <div class="window"><img src="../assets/app/console-en.webp" alt="Fogat 窗口： 控制台" width="1280" height="800" loading="lazy"></div>
+            <p class="shot-text">实时查看服务器的输出，筛选错误和警告，还能发送命令并查看历史记录。</p>
+          </div>
+          <div role="tabpanel" id="shot-metrics" aria-labelledby="tab-metrics" hidden>
+            <div class="window"><img src="../assets/app/metrics-en.webp" alt="Fogat 窗口： 指标" width="1280" height="800" loading="lazy"></div>
+            <p class="shot-text">最近一天的处理器、内存、存储和玩家情况。如果运行缓慢，Fogat 会测量一分钟并告诉你原因。</p>
+          </div>
+          <div role="tabpanel" id="shot-players" aria-labelledby="tab-players" hidden>
+            <div class="window"><img src="../assets/app/players-en.webp" alt="Fogat 窗口： 玩家" width="1280" height="800" loading="lazy"></div>
+            <p class="shot-text">查看谁在线，查看他们的物品栏，无需输入命令即可允许、晋升、踢出或封禁。</p>
+          </div>
+          <div role="tabpanel" id="shot-friends" aria-labelledby="tab-friends" hidden>
+            <div class="window"><img src="../assets/app/friends-en.webp" alt="Fogat 窗口： 好友" width="1280" height="800" loading="lazy"></div>
+            <p class="shot-text">一个从任何地方都能用的公共地址，包括基岩版玩家，还能生成带你自己颜色的邀请页面。</p>
+          </div>
+          <div role="tabpanel" id="shot-plugins" aria-labelledby="tab-plugins" hidden>
+            <div class="window"><img src="../assets/app/plugins-en.webp" alt="Fogat 窗口： 插件" width="1280" height="800" loading="lazy"></div>
+            <p class="shot-text">搜索、安装和更新插件、模组、数据包和整合包。依赖项会自动一起装好。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="engines" class="section" aria-labelledby="engines-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="engines-title">选个引擎，Fogat 帮你装好。</h2>
+          <p>它会下载服务器和对应的 Java。你来选择版本和分配多少内存。</p>
+        </div>
+        <ul class="engines">
+          <li class="engine">
+            <canvas class="scene" data-scene="Paper" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/paper.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Paper</h3>
+              <p>插件</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Vanilla" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/vanilla.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Vanilla</h3>
+              <p>Mojang 原版</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Fabric" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/fabric.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Fabric</h3>
+              <p>模组</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Bedrock" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/bedrock.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Bedrock</h3>
+              <p>手机和主机</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Purpur" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/purpur.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Purpur</h3>
+              <p>插件</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="NeoForge" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/neoforge.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>NeoForge</h3>
+              <p>模组</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Forge" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/forge.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Forge</h3>
+              <p>模组</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Quilt" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/quilt.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Quilt</h3>
+              <p>模组</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Soulshale" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/soulshale.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Soulshale</h3>
+              <p>Java 版和基岩版，一个端口</p>
+              <span class="badge">实验性</span>
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Leaf" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/leaf.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Leaf</h3>
+              <p>插件</p>
+              <span class="badge">下一个测试版</span>
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Folia" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/folia.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Folia</h3>
+              <p>插件</p>
+              <span class="badge">下一个测试版</span>
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Spigot" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/spigot.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Spigot</h3>
+              <p>插件</p>
+              <span class="badge">下一个测试版</span>
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Sponge" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/sponge.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Sponge</h3>
+              <p>插件</p>
+              <span class="badge">下一个测试版</span>
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Arclight" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/arclight.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Arclight</h3>
+              <p>模组和插件</p>
+              <span class="badge">下一个测试版</span>
+            </div>
+          </li>
+          <li class="engine-note">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.5 20V16.9852C16.5 16.364 16.2184 15.7658 15.6838 15.4494C14.1574 14.546 12.1714 14 10 14C7.82863 14 5.84261 14.546 4.31618 15.4494C3.78162 15.7658 3.5 16.364 3.5 16.9852V20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><circle cx="10" cy="7.5" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M20.5 20.001V16.9862C20.5 16.365 20.2184 15.7667 19.6838 15.4504C19.171 15.1468 18.6062 14.8837 18 14.668" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M15 4.14453C16.4457 4.57481 17.5 5.91408 17.5 7.49959C17.5 9.0851 16.4457 10.4244 15 10.8547" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>
+            <h3>朋友用手机或主机玩？</h3>
+            <p>一个开关就能让基岩版玩家进入大多数 Java 服务器。Fogat 会安装 Geyser 和 Floodgate，并告诉你该分享什么。</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="features-title">麻烦的部分，都帮你搞定</h2>
+          <p>那些通常会在凌晨两点变成论坛帖子的问题，在这里都有一个按钮。</p>
+        </div>
+        <ul class="things">
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M8 12C8 18 12 22 12 22C12 22 16 18 16 12C16 6 12 2 12 2C12 2 8 6 8 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 15H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 9H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>无需开放端口的地址</h3>
+            <p>把你的服务器分享为 <code>name.xero.lol</code> 或通过 playit.gg。你的路由器保持关闭。</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.9961 17H16.9961C19.7575 17 21.9961 14.7614 21.9961 12C21.9961 9.23858 19.7575 7 16.9961 7H14.9961M8.99609 17H6.99609C4.23467 17 1.99609 14.7614 1.99609 12C1.99609 9.23858 4.23467 7 6.99609 7H8.99609" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8.49609 12H15.4961" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>邀请自动搞定一切</h3>
+            <p>朋友在 Orbiont 中打开你的链接，它会自动安装正确的版本和模组并加入。或者他们也可以复制地址。</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 8V12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12.125 15.75H12M12.25 15.75C12.25 15.8881 12.1381 16 12 16C11.8619 16 11.75 15.8881 11.75 15.75C11.75 15.6119 11.8619 15.5 12 15.5C12.1381 15.5 12.25 15.6119 12.25 15.75Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>崩溃讲清楚</h3>
+            <p>Fogat 读取日志，用通俗的话说明出了什么问题，并提供一个按钮来修复它。</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.04712 13C3.01082 12.6717 2.99219 12.338 2.99219 12C2.99219 7.02944 7.02162 3 11.9922 3C14.8195 3 17.3422 4.30367 18.9922 6.34267M20.9373 11C20.9736 11.3283 20.9922 11.662 20.9922 12C20.9922 16.9706 16.9628 21 11.9922 21C9.16492 21 6.64214 19.6963 4.99219 17.6573" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M15.9922 7H16.9922C18.4064 7 19.1135 7 19.5528 6.56066C19.9922 6.12132 19.9922 5.41421 19.9922 4V3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M7.99219 17H6.99219C5.57797 17 4.87087 17 4.43153 17.4393C3.99219 17.8787 3.99219 18.5858 3.99219 20V21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>可撤销的更新</h3>
+            <p>更新模组或插件后，它会检查服务器还能否打开，并撤回任何导致问题的内容。</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2H11C7.22876 2 5.34315 2 4.17157 3.17157C3 4.34315 3 6.22876 3 10V14C3 17.7712 3 19.6569 4.17157 20.8284C5.34315 22 7.22876 22 11 22H13C16.7712 22 18.6569 22 19.8284 20.8284C21 19.6569 21 17.7712 21 14V10C21 6.22876 21 4.34315 19.8284 3.17157C18.6569 2 16.7712 2 13 2Z" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M21 12H3" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M15 7H9" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M15 17H9" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>
+            <h3>备份和回收站</h3>
+            <p>可以手动或定时备份，一键恢复。删除的文件会留在回收站里，以防你反悔。</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 22C11.1818 22 10.4002 21.6698 8.83693 21.0095C4.94564 19.3657 3 18.5438 3 17.1613C3 16.7742 3 10.0645 3 7M12 22C12.8182 22 13.5998 21.6698 15.1631 21.0095C19.0544 19.3657 21 18.5438 21 17.1613V7M12 22L12 11.3548" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8.32592 9.69138L5.40472 8.27785C3.80157 7.5021 3 7.11423 3 6.5C3 5.88577 3.80157 5.4979 5.40472 4.72215L8.32592 3.30862C10.1288 2.43621 11.0303 2 12 2C12.9697 2 13.8712 2.4362 15.6741 3.30862L18.5953 4.72215C20.1984 5.4979 21 5.88577 21 6.5C21 7.11423 20.1984 7.5021 18.5953 8.27785L15.6741 9.69138C13.8712 10.5638 12.9697 11 12 11C11.0303 11 10.1288 10.5638 8.32592 9.69138Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6 12L8 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M17 4L7 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Modrinth，还有即将到来的 CurseForge <span class="badge">下一个测试版</span></h3>
+            <p>两个目录都在应用内。CurseForge 也通过 Fogat，所以你永远不需要密钥。</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15.9922 21H13.9922H9.99219H7.99219" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M15.9922 3H7.99219C5.16376 3 3.74955 3 2.87087 3.87868C1.99219 4.75736 1.99219 6.17157 1.99219 9V11C1.99219 13.8284 1.99219 15.2426 2.87087 16.1213C3.74955 17 5.16376 17 7.99219 17H15.9922C18.8206 17 20.2348 17 21.1135 16.1213C21.9922 15.2426 21.9922 13.8284 21.9922 11V9C21.9922 6.17157 21.9922 4.75736 21.1135 3.87868C20.2348 3 18.8206 3 15.9922 3Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.4922 21V17M13.4922 17V21" stroke="currentColor" stroke-width="1.5"/></svg>
+            <h3>主播模式 <span class="badge">下一个测试版</span></h3>
+            <p>在你分享屏幕时隐藏地址、路径和账号。</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M8 12C8 18 12 22 12 22C12 22 16 18 16 12C16 6 12 2 12 2C12 2 8 6 8 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 15H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 9H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>23 种语言</h3>
+            <p>整个界面、它的消息和手机应用。阿拉伯语从右到左阅读。</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M1.99219 7.99988C1.99219 6.11426 1.99219 5.17145 2.57797 4.58566C3.16376 3.99988 4.10657 3.99988 5.99219 3.99988H17.9922C19.8778 3.99988 20.8206 3.99988 21.4064 4.58566C21.9922 5.17145 21.9922 6.11426 21.9922 7.99988C21.9922 9.8855 21.9922 10.8283 21.4064 11.4141C20.8206 11.9999 19.8778 11.9999 17.9922 11.9999H5.99219C4.10657 11.9999 3.16376 11.9999 2.57797 11.4141C1.99219 10.8283 1.99219 9.8855 1.99219 7.99988Z" stroke="currentColor" fill-rule="evenodd" clip-rule="evenodd" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M1.99219 16C1.99219 14.1143 1.99219 13.1714 2.57798 12.5856C3.16378 11.9998 4.10659 11.9999 5.99223 11.9999L17.9922 12C19.8778 12 20.8206 12 21.4064 12.5858C21.9922 13.1716 21.9922 14.1144 21.9922 16C21.9922 17.8857 21.9922 18.8285 21.4064 19.4143C20.8206 20.0001 19.8778 20.0001 17.9922 20.0001H5.99219C4.10657 20.0001 3.16376 20.0001 2.57797 19.4143C1.99219 18.8285 1.99219 17.8857 1.99219 16Z" stroke="currentColor" fill-rule="evenodd" clip-rule="evenodd" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6.11719 7.99988H5.99219M6.24219 7.99988C6.24219 8.13795 6.13026 8.24988 5.99219 8.24988C5.85412 8.24988 5.74219 8.13795 5.74219 7.99988C5.74219 7.86181 5.85412 7.74988 5.99219 7.74988C6.13026 7.74988 6.24219 7.86181 6.24219 7.99988Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6.11719 15.9999H5.99219M6.24219 15.9999C6.24219 16.1379 6.13026 16.2499 5.99219 16.2499C5.85412 16.2499 5.74219 16.1379 5.74219 15.9999C5.74219 15.8618 5.85412 15.7499 5.99219 15.7499C6.13026 15.7499 6.24219 15.8618 6.24219 15.9999Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.1172 7.99988H9.99219M10.2422 7.99988C10.2422 8.13795 10.1303 8.24988 9.99219 8.24988C9.85412 8.24988 9.74219 8.13795 9.74219 7.99988C9.74219 7.86181 9.85412 7.74988 9.99219 7.74988C10.1303 7.74988 10.2422 7.86181 10.2422 7.99988Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.1172 15.9999H9.99219M10.2422 15.9999C10.2422 16.1379 10.1303 16.2499 9.99219 16.2499C9.85412 16.2499 9.74219 16.1379 9.74219 15.9999C9.74219 15.8618 9.85412 15.7499 9.99219 15.7499C10.1303 15.7499 10.2422 15.8618 10.2422 15.9999Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>关机也能在线</h3>
+            <p>如果你哪天需要，Fogat 可以把一个 Java 服务器复制到 XeroHost，而你自己的服务器留在原处。</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="phone" class="section" aria-labelledby="phone-title">
+      <div class="wrap phone">
+        <div>
+          <h2 id="phone-title">你的服务器，装进口袋</h2>
+          <p class="lead">用二维码配对一次手机，从任何地方打开 <a href="https://app.xero.lol">app.xero.lol</a>，或安装 Android 应用。</p>
+          <ul class="ticks">
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13.2592L7.58583 15.9568C8.2525 16.6523 8.58583 17 9.00004 17C9.41425 17 9.74759 16.6523 10.4143 15.9568L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>启动、停止和重启服务器</li>
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13.2592L7.58583 15.9568C8.2525 16.6523 8.58583 17 9.00004 17C9.41425 17 9.74759 16.6523 10.4143 15.9568L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>读取实时控制台并发送命令</li>
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13.2592L7.58583 15.9568C8.2525 16.6523 8.58583 17 9.00004 17C9.41425 17 9.74759 16.6523 10.4143 15.9568L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>允许、踢出、封禁和晋升玩家</li>
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13.2592L7.58583 15.9568C8.2525 16.6523 8.58583 17 9.00004 17C9.41425 17 9.74759 16.6523 10.4143 15.9568L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>创建、恢复和锁定备份</li>
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13.2592L7.58583 15.9568C8.2525 16.6523 8.58583 17 9.00004 17C9.41425 17 9.74759 16.6523 10.4143 15.9568L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>当服务器自行关闭时收到通知</li>
+          </ul>
+          <details class="fold">
+            <summary>配对方法<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <ol>
+              <li>在你的电脑上打开 <strong>设置 → 手机</strong>，显示二维码。</li>
+              <li>用 <a href="https://app.xero.lol">app.xero.lol</a> 扫描它，或粘贴链接，并给你的手机起个名字。</li>
+              <li>核对号码一致，然后在电脑上接受这台手机。</li>
+            </ol>
+            <p>在 iPhone 上，请先在配对前把它添加到主屏幕，这样通知才能送达。你的电脑必须开着并打开 Fogat。</p>
+          </details>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://app.xero.lol"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11.1004 3.00208C7.4515 3.00864 5.54073 3.09822 4.31962 4.31931C3.00183 5.63706 3.00183 7.75796 3.00183 11.9997C3.00183 16.2415 3.00183 18.3624 4.31962 19.6801C5.6374 20.9979 7.75836 20.9979 12.0003 20.9979C16.2421 20.9979 18.3631 20.9979 19.6809 19.6801C20.902 18.4591 20.9916 16.5484 20.9982 12.8996" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20.4803 3.51751L14.931 9.0515M20.4803 3.51751C19.9863 3.023 16.6587 3.0691 15.9552 3.0791M20.4803 3.51751C20.9742 4.01202 20.9282 7.34329 20.9182 8.04754" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>打开手机应用</a>
+            <a class="btn" href="../docs/#phone-app"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 18H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 14H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 10H10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M13 2.5V3C13 5.82843 13 7.24264 13.8787 8.12132C14.7574 9 16.1716 9 19 9H19.5M20 10.6569V14C20 17.7712 20 19.6569 18.8284 20.8284C17.6569 22 15.7712 22 12 22C8.22876 22 6.34315 22 5.17157 20.8284C4 19.6569 4 17.7712 4 14V9.45584C4 6.21082 4 4.58831 4.88607 3.48933C5.06508 3.26731 5.26731 3.06508 5.48933 2.88607C6.58831 2 8.21082 2 11.4558 2C12.1614 2 12.5141 2 12.8372 2.11401C12.9044 2.13772 12.9702 2.165 13.0345 2.19575C13.3436 2.34355 13.593 2.593 14.0919 3.09188L18.8284 7.82843C19.4065 8.40649 19.6955 8.69552 19.8478 9.06306C20 9.4306 20 9.83935 20 10.6569Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>手机应用指南</a>
+          </div>
+        </div>
+        <div class="phones">
+          <img src="../assets/app/phone-home-en.webp" alt="手机应用：一台电脑的服务器" width="390" height="800" loading="lazy">
+          <img src="../assets/app/phone-server-en.webp" alt="手机应用：一个正在运行的服务器及其处理器和内存情况" width="390" height="800" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <section id="security" class="section" aria-labelledby="security-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="security-title">钥匙只在你手里</h2>
+          <p>你不必信任承载你连接的网络，它也碰不到你的服务器。</p>
+        </div>
+        <ul class="things">
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <h3>端到端加密</h3>
+            <p>手机和电脑通过 Noise 协议通信。中继只能看到标识符、大小和时间，永远看不到你的控制台、文件或世界。</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z" stroke="currentColor" stroke-width="1.5"/><path d="M8 12.5L10.5 15L16 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>电脑说了算</h3>
+            <p>手机发来的每条消息都会在你的电脑上按那台手机被允许做的事来核查：查看、处置或管理。</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.49219 7.5L8.71873 8.55719C9.23437 9.00163 9.49219 9.22386 9.49219 9.5C9.49219 9.77614 9.23437 9.99836 8.71873 10.4428L7.49219 11.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M11.4922 12.5H15.4922" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M11.9922 21C15.7419 21 17.6168 21 18.9311 20.0451C19.3556 19.7367 19.7289 19.3634 20.0373 18.9389C20.9922 17.6246 20.9922 15.7497 20.9922 12C20.9922 8.25027 20.9922 6.3754 20.0373 5.06107C19.7289 4.6366 19.3556 4.26331 18.9311 3.95491C17.6168 3 15.7419 3 11.9922 3C8.24246 3 6.36759 3 5.05326 3.95491C4.62879 4.26331 4.2555 4.6366 3.9471 5.06107C2.99219 6.3754 2.99219 8.25027 2.99219 12C2.99219 15.7497 2.99219 17.6246 3.9471 18.9389C4.2555 19.3634 4.62879 19.7367 5.05326 20.0451C6.36759 21 8.24246 21 11.9922 21Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>只有 Minecraft 控制台</h3>
+            <p>远程控制永远不会在你的电脑上打开终端。</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M8 12C8 18 12 22 12 22C12 22 16 18 16 12C16 6 12 2 12 2C12 2 8 6 8 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 15H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 9H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>只有你的服务器能被连到</h3>
+            <p>你的电脑只向外建立一个连接。玩家能连到的是 Minecraft，而不是你的文件或你的网络。</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg>
+            <h3>EULA 由你接受</h3>
+            <p>Fogat 永远不会替你接受 Minecraft EULA 或基岩版许可。</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 18H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 14H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 10H10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M13 2.5V3C13 5.82843 13 7.24264 13.8787 8.12132C14.7574 9 16.1716 9 19 9H19.5M20 10.6569V14C20 17.7712 20 19.6569 18.8284 20.8284C17.6569 22 15.7712 22 12 22C8.22876 22 6.34315 22 5.17157 20.8284C4 19.6569 4 17.7712 4 14V9.45584C4 6.21082 4 4.58831 4.88607 3.48933C5.06508 3.26731 5.26731 3.06508 5.48933 2.88607C6.58831 2 8.21082 2 11.4558 2C12.1614 2 12.5141 2 12.8372 2.11401C12.9044 2.13772 12.9702 2.165 13.0345 2.19575C13.3436 2.34355 13.593 2.593 14.0919 3.09188L18.8284 7.82843C19.4065 8.40649 19.6955 8.69552 19.8478 9.06306C20 9.4306 20 9.83935 20 10.6569Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>开源到底</h3>
+            <p>Fogat 是 GPL-3.0，<a href="https://github.com/raimondarias/fogat-edge">xero.lol 背后的服务器代码</a>也是。</p>
+          </li>
+        </ul>
+        <details class="fold">
+          <summary>你需要知道的<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+          <ul>
+            <li>Minecraft Java 只在在线模式开启时加密玩家流量。关闭时，任何承载连接的人，包括 xero.lol 的边缘节点，都可能读到它。请保持开启。</li>
+            <li>网页地图、额外端口和公共邀请页面会经过边缘节点，在那里可能被看到。永远不要在邀请中放秘密。</li>
+            <li>手机应用由 <code>app.xero.lol</code> 提供，Android 和 iPhone 应用打开的是同一个地址。控制那个网页服务器的人可以提供一个不同的页面。你随时可以在 Fogat 中撤销一台手机，它会立刻被锁定在外。</li>
+            <li>如果你不想依赖 XeroHost，Fogat 也能与 playit.gg 一起用、开一个你自己的端口，或只在家里用。</li>
+          </ul>
+          <p><a href="../docs/#security-privacy">文档中的安全与隐私</a></p>
+        </details>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="how-title">从一台空电脑到朋友进入你的世界</h2>
+        </div>
+        <ol class="steps">
+          <li>
+            <div class="bar" aria-hidden="true"><i style="width:35%"></i></div>
+            <h3>1. 安装 Fogat</h3>
+            <p>运行你系统对应的安装程序。之后它会自己保持更新。</p>
+          </li>
+          <li>
+            <div class="bar" aria-hidden="true"><i style="width:70%"></i></div>
+            <h3>2. 创建你的服务器</h3>
+            <p>选择一个引擎和版本，阅读并接受 Minecraft EULA，然后按下启动。</p>
+          </li>
+          <li>
+            <div class="bar" aria-hidden="true"><i style="width:100%"></i></div>
+            <h3>3. 邀请你的朋友</h3>
+            <p>打开一个公共地址，把链接发给他们。他们只需要这个。</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="download" class="section" aria-labelledby="download-title">
+      <div class="wrap get">
+        <div>
+          <h2 id="download-title">下载 Fogat</h2>
+          <p class="lead">版本 0.5.1，测试版。免费，而且会自动更新。</p>
+          <h3>第一次打开时</h3>
+          <p>安装程序尚未用付费证书签名，所以你的系统会在打开前询问你。</p>
+          <dl>
+            <dt>Windows</dt><dd>在 SmartScreen 提示中选择 <strong>了解详细信息</strong>，然后选择 <strong>仍要运行</strong>。</dd>
+            <dt>macOS</dt><dd>先打开一次，进入 <strong>系统设置 → 隐私与安全</strong>，然后选择 <strong>仍要打开</strong>。</dd>
+            <dt>Linux</dt><dd>用你的包管理器安装这个包，或者用 <code>chmod +x</code> 让 AppImage 可执行。</dd>
+            <dt>Android</dt><dd>允许你的浏览器安装应用。</dd>
+            <dt>iPhone 和 iPad</dt><dd>还没有签名应用。请在 Safari 中打开 <a href="https://app.xero.lol">app.xero.lol</a>，并把它添加到主屏幕。</dd>
+          </dl>
+        </div>
+        <div>
+          <ul class="downloads" aria-label="全部系统">
+            <li data-os="windows"><div><h3>Windows <span class="badge yours" hidden>适用于这台电脑</span></h3><p>Windows 10 和 11</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_windows_x64-setup.exe" aria-label="下载: Windows"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
+            <li data-os="macos"><div><h3>macOS <span class="badge yours" hidden>适用于这台电脑</span></h3><p>Apple 芯片和 Intel</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_macos_universal.dmg" aria-label="下载: macOS"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
+            <li data-os="deb"><div><h3>Linux，.deb <span class="badge yours" hidden>适用于这台电脑</span></h3><p>Debian 和 Ubuntu</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_linux_amd64.deb" aria-label="下载: Linux，.deb"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
+            <li data-os="rpm"><div><h3>Linux，.rpm <span class="badge yours" hidden>适用于这台电脑</span></h3><p>Fedora 和 openSUSE</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_linux_x86_64.rpm" aria-label="下载: Linux，.rpm"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
+            <li data-os="appimage"><div><h3>Linux，AppImage <span class="badge yours" hidden>适用于这台电脑</span></h3><p>其他发行版</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_linux_x86_64.AppImage" aria-label="下载: Linux，AppImage"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
+            <li data-os="android"><div><h3>Android <span class="badge yours" hidden>适用于这台电脑</span></h3><p>Android 7 或更新版本</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_android.apk" aria-label="下载: Android"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
+            <li data-os="ios"><div><h3>iPhone 和 iPad <span class="badge yours" hidden>适用于这台电脑</span></h3><p>在浏览器中，从主屏幕打开</p></div><a class="btn" href="https://app.xero.lol" aria-label="打开: iPhone 和 iPad"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11.1004 3.00208C7.4515 3.00864 5.54073 3.09822 4.31962 4.31931C3.00183 5.63706 3.00183 7.75796 3.00183 11.9997C3.00183 16.2415 3.00183 18.3624 4.31962 19.6801C5.6374 20.9979 7.75836 20.9979 12.0003 20.9979C16.2421 20.9979 18.3631 20.9979 19.6809 19.6801C20.902 18.4591 20.9916 16.5484 20.9982 12.8996" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20.4803 3.51751L14.931 9.0515M20.4803 3.51751C19.9863 3.023 16.6587 3.0691 15.9552 3.0791M20.4803 3.51751C20.9742 4.01202 20.9282 7.34329 20.9182 8.04754" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>打开</a></li>
+          </ul>
+          <p class="download-links"><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/SHA256SUMS.txt">SHA-256 校验和</a><a href="https://github.com/raimondarias/Fogat/releases">全部版本</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-title">
+      <div class="wrap faq">
+        <h2 id="faq-title">问题</h2>
+        <div>
+          <details>
+            <summary>Fogat 真的免费吗？<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>是的。它是 GPL-3.0 下的自由软件。XeroHost 24/7 托管是一项单独的可选服务，可让你在电脑关机时保持 Java 服务器在线。</p>
+          </details>
+          <details>
+            <summary>我需要账号吗？<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>不需要。本地服务器、局域网游玩和 playit.gg 都不需要账号。xero.lol 地址需要账号，这样名字才属于你。</p>
+          </details>
+          <details>
+            <summary>我必须在路由器上开端口吗？<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>不需要。xero.lol 地址或 playit.gg 隧道都通过一条向外连接工作。要在本地网络游玩，你的防火墙需要允许 Minecraft 端口。</p>
+          </details>
+          <details>
+            <summary>我的电脑必须一直开着吗？<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>是的，无论是运行在它上面的服务器，还是从手机控制它。在电脑关机时保持 Java 服务器全天在线，Fogat 可以把它复制到 XeroHost，你自己的还留在电脑上。</p>
+          </details>
+          <details>
+            <summary>我能创建多少个服务器？<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>只要你的电脑带得动，建多少都可以。唯一限制在公共地址上：<strong>每个账号 3 个 xero.lol 名称</strong>。</p>
+          </details>
+          <details>
+            <summary>基岩版玩家能加入 Java 服务器吗？<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>能，用受支持的引擎。在好友标签页开启基岩版玩家，Fogat 会安装 Geyser 和 Floodgate。他们的名字以点开头，比如 <code>.Name</code>。</p>
+          </details>
+          <details>
+            <summary>我的电脑会暴露在互联网上吗？<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>只有你的 Minecraft 服务器，加上你自己开启的额外端口、网页地图或邀请页面。如果只想让朋友加入，请使用白名单并保持在线模式开启。</p>
+          </details>
+          <details>
+            <summary>没网能用吗？<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>引擎和 Java 下载好之后，本地服务器可以。下载、公共地址、邀请和手机应用需要联网。</p>
+          </details>
+          <details>
+            <summary>问题报到哪里？<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>错误和想法请发到 <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>。如果是 xero.lol 的安全问题，请通过 <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">fogat-edge 安全公告</a>私下提交。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="end" aria-labelledby="end-title">
+      <div class="camp"><canvas data-camp="middle" data-fire="0.75" aria-hidden="true"></canvas></div>
+      <div class="wrap">
+        <h2 id="end-title">点火吧。</h2>
+        <p>你的第一个服务器大约三分钟就能建好。</p>
+        <a class="btn btn-primary btn-large" href="#download"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载 Fogat</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <img src="../assets/logo-on-dark.svg" alt="Fogat" width="70" height="30">
+          <p>你自己电脑上的 Minecraft 服务器。由 XeroHost 制作。</p>
+        </div>
+        <div>
+          <h2>Fogat</h2>
+          <ul>
+            <li><a href="#app">应用</a></li>
+            <li><a href="#engines">引擎</a></li>
+            <li><a href="#download">下载</a></li>
+            <li><a href="../docs/">文档</a></li>
+            <li><a href="#faq">问题</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>开源</h2>
+          <ul>
+            <li><a href="https://github.com/raimondarias/Fogat">GitHub 仓库</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/releases">发布版本</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/issues">问题</a></li>
+            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">GPL-3.0 许可</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">第三方声明</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>XeroHost</h2>
+          <ul>
+            <li><a href="https://www.xerohost.net">xerohost.net</a></li>
+            <li><a href="https://panel.xerohost.net">XeroHost 面板</a></li>
+            <li><a href="../docs/#xerohost-24-7">24/7 托管</a></li>
+            <li><a href="https://app.xero.lol">手机应用</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>Fogat 不是官方 Minecraft 产品。未经 Mojang 或 Microsoft 批准或与之关联。</p>
+        <p>© 2026 XeroHost。Fogat 是按 GPL-3.0 发布的自由软件。</p>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="video" aria-label="Fogat 演示视频：几次点击创建 Minecraft 服务器">
+    <button type="button" class="btn video-close" aria-label="关闭视频"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L12 12M12 12L6 18M12 12L18 18M12 12L6 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+    <video controls playsinline preload="none" width="1280" height="720" poster="../assets/preview-still.jpg" src="../assets/fogat-demo.mp4"></video>
+  </dialog>
+</body>
+</html>

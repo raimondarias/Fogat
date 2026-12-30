@@ -1,0 +1,597 @@
+<!doctype html>
+<!-- Written by scripts/site/build.mjs: change it there, not here. -->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fogat: серверы Minecraft на вашем компьютере, управление с телефона</title>
+  <meta name="description" content="Fogat — бесплатное приложение для компьютера с открытым исходным кодом, которое создаёт и управляет серверами Minecraft Java и Bedrock на вашем компьютере, с удалённым управлением с телефона, защищённым сквозным шифрованием.">
+  <meta name="theme-color" content="#0b0d18">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://fogat.xero.lol/ru/">
+  <link rel="alternate" hreflang="en" href="https://fogat.xero.lol/">
+  <link rel="alternate" hreflang="es" href="https://fogat.xero.lol/es/">
+  <link rel="alternate" hreflang="pt" href="https://fogat.xero.lol/pt/">
+  <link rel="alternate" hreflang="fr" href="https://fogat.xero.lol/fr/">
+  <link rel="alternate" hreflang="de" href="https://fogat.xero.lol/de/">
+  <link rel="alternate" hreflang="it" href="https://fogat.xero.lol/it/">
+  <link rel="alternate" hreflang="nl" href="https://fogat.xero.lol/nl/">
+  <link rel="alternate" hreflang="sv" href="https://fogat.xero.lol/sv/">
+  <link rel="alternate" hreflang="pl" href="https://fogat.xero.lol/pl/">
+  <link rel="alternate" hreflang="cs" href="https://fogat.xero.lol/cs/">
+  <link rel="alternate" hreflang="ro" href="https://fogat.xero.lol/ro/">
+  <link rel="alternate" hreflang="hu" href="https://fogat.xero.lol/hu/">
+  <link rel="alternate" hreflang="el" href="https://fogat.xero.lol/el/">
+  <link rel="alternate" hreflang="ru" href="https://fogat.xero.lol/ru/">
+  <link rel="alternate" hreflang="uk" href="https://fogat.xero.lol/uk/">
+  <link rel="alternate" hreflang="tr" href="https://fogat.xero.lol/tr/">
+  <link rel="alternate" hreflang="ar" href="https://fogat.xero.lol/ar/">
+  <link rel="alternate" hreflang="id" href="https://fogat.xero.lol/id/">
+  <link rel="alternate" hreflang="vi" href="https://fogat.xero.lol/vi/">
+  <link rel="alternate" hreflang="zh" href="https://fogat.xero.lol/zh/">
+  <link rel="alternate" hreflang="zh-TW" href="https://fogat.xero.lol/zh-TW/">
+  <link rel="alternate" hreflang="ja" href="https://fogat.xero.lol/ja/">
+  <link rel="alternate" hreflang="ko" href="https://fogat.xero.lol/ko/">
+  <link rel="alternate" hreflang="x-default" href="https://fogat.xero.lol/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fogat">
+  <meta property="og:title" content="Fogat: серверы Minecraft на вашем компьютере">
+  <meta property="og:description" content="Создавайте и управляйте серверами Minecraft Java и Bedrock на своём компьютере, делитесь ими без открытия портов и управляйте ими с телефона.">
+  <meta property="og:url" content="https://fogat.xero.lol/ru/">
+  <meta property="og:image" content="https://fogat.xero.lol/assets/share-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="../assets/symbol.svg">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+  <script src="../assets/scenes.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./"><img src="../assets/logo-on-dark.svg" alt="Fogat, главная страница" width="70" height="30"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span>Меню</button>
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul>
+          <li><a href="#app">Приложение</a></li>
+          <li><a href="#engines">Движки</a></li>
+          <li><a href="#phone">Телефон</a></li>
+          <li><a href="#security">Безопасность</a></li>
+          <li><a href="../docs/">Документация</a></li>
+          <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
+        </ul>
+        <div class="header-actions">
+          <div class="lang">
+            <button class="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu"><img class="flag" src="../assets/flags/ru.svg" alt="" width="24" height="18">Русский<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+            <div class="lang-menu" id="lang-menu">
+              <a href="../" lang="en" hreflang="en"><img class="flag" src="../assets/flags/en.svg" alt="" width="24" height="18">English</a>
+              <a href="../es/" lang="es" hreflang="es"><img class="flag" src="../assets/flags/es.svg" alt="" width="24" height="18">Español</a>
+              <a href="../pt/" lang="pt" hreflang="pt"><img class="flag" src="../assets/flags/pt.svg" alt="" width="24" height="18">Português (Brasil)</a>
+              <a href="../fr/" lang="fr" hreflang="fr"><img class="flag" src="../assets/flags/fr.svg" alt="" width="24" height="18">Français</a>
+              <a href="../de/" lang="de" hreflang="de"><img class="flag" src="../assets/flags/de.svg" alt="" width="24" height="18">Deutsch</a>
+              <a href="../it/" lang="it" hreflang="it"><img class="flag" src="../assets/flags/it.svg" alt="" width="24" height="18">Italiano</a>
+              <a href="../nl/" lang="nl" hreflang="nl"><img class="flag" src="../assets/flags/nl.svg" alt="" width="24" height="18">Nederlands</a>
+              <a href="../sv/" lang="sv" hreflang="sv"><img class="flag" src="../assets/flags/sv.svg" alt="" width="24" height="18">Svenska</a>
+              <a href="../pl/" lang="pl" hreflang="pl"><img class="flag" src="../assets/flags/pl.svg" alt="" width="24" height="18">Polski</a>
+              <a href="../cs/" lang="cs" hreflang="cs"><img class="flag" src="../assets/flags/cs.svg" alt="" width="24" height="18">Čeština</a>
+              <a href="../ro/" lang="ro" hreflang="ro"><img class="flag" src="../assets/flags/ro.svg" alt="" width="24" height="18">Română</a>
+              <a href="../hu/" lang="hu" hreflang="hu"><img class="flag" src="../assets/flags/hu.svg" alt="" width="24" height="18">Magyar</a>
+              <a href="../el/" lang="el" hreflang="el"><img class="flag" src="../assets/flags/el.svg" alt="" width="24" height="18">Ελληνικά</a>
+              <a href="./" lang="ru" hreflang="ru" aria-current="true"><img class="flag" src="../assets/flags/ru.svg" alt="" width="24" height="18">Русский</a>
+              <a href="../uk/" lang="uk" hreflang="uk"><img class="flag" src="../assets/flags/uk.svg" alt="" width="24" height="18">Українська</a>
+              <a href="../tr/" lang="tr" hreflang="tr"><img class="flag" src="../assets/flags/tr.svg" alt="" width="24" height="18">Türkçe</a>
+              <a href="../ar/" lang="ar" hreflang="ar"><img class="flag" src="../assets/flags/ar.svg" alt="" width="24" height="18">العربية</a>
+              <a href="../id/" lang="id" hreflang="id"><img class="flag" src="../assets/flags/id.svg" alt="" width="24" height="18">Bahasa Indonesia</a>
+              <a href="../vi/" lang="vi" hreflang="vi"><img class="flag" src="../assets/flags/vi.svg" alt="" width="24" height="18">Tiếng Việt</a>
+              <a href="../zh/" lang="zh" hreflang="zh"><img class="flag" src="../assets/flags/zh.svg" alt="" width="24" height="18">简体中文</a>
+              <a href="../zh-TW/" lang="zh-TW" hreflang="zh-TW"><img class="flag" src="../assets/flags/zh-TW.svg" alt="" width="24" height="18">繁體中文（台灣）</a>
+              <a href="../ja/" lang="ja" hreflang="ja"><img class="flag" src="../assets/flags/ja.svg" alt="" width="24" height="18">日本語</a>
+              <a href="../ko/" lang="ko" hreflang="ko"><img class="flag" src="../assets/flags/ko.svg" alt="" width="24" height="18">한국어</a>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="#download"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Скачать</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="camp"><canvas data-camp="side" data-fire="1" aria-hidden="true"></canvas></div>
+      <div class="wrap hero-text">
+        <h1 id="hero-title">Ваш сервер Minecraft на том компьютере, который у вас уже есть.</h1>
+        <p class="lead">Fogat создаёт и запускает серверы Java и Bedrock на вашем компьютере. Друзья заходят по одной ссылке, не трогая ваш роутер, а вы следите за ним с телефона.</p>
+        <div class="actions">
+          <a class="btn btn-primary btn-large" href="#download"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Скачать Fogat</a>
+          <a class="btn btn-large" href="../assets/fogat-demo.mp4" data-video><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18.8906 12.846C18.5371 14.189 16.8667 15.138 13.5257 17.0361C10.296 18.8709 8.6812 19.7884 7.37983 19.4196C6.8418 19.2671 6.35159 18.9776 5.95624 18.5787C5 17.6139 5 15.7426 5 12C5 8.2574 5 6.3861 5.95624 5.42132C6.35159 5.02245 6.8418 4.73288 7.37983 4.58042C8.6812 4.21165 10.296 5.12907 13.5257 6.96393C16.8667 8.86197 18.5371 9.811 18.8906 11.154C19.0365 11.7084 19.0365 12.2916 18.8906 12.846Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></svg>Посмотрите за минуту</a>
+        </div>
+        <p class="hero-note">Бесплатно и с открытым исходным кодом. Windows, macOS, Linux и Android.</p>
+      </div>
+      <div class="wrap showcase" id="app">
+        <div class="tabs" role="tablist" aria-label="Экраны приложения">
+          <button type="button" role="tab" id="tab-servers" aria-controls="shot-servers" aria-selected="true"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 4H5C4.06812 4 3.60218 4 3.23463 4.15224C2.74458 4.35523 2.35523 4.74458 2.15224 5.23463C2 5.60218 2 6.06812 2 7C2 7.93188 2 8.39782 2.15224 8.76537C2.35523 9.25542 2.74458 9.64477 3.23463 9.84776C3.60218 10 4.06812 10 5 10H19C19.9319 10 20.3978 10 20.7654 9.84776C21.2554 9.64477 21.6448 9.25542 21.8478 8.76537C22 8.39782 22 7.93188 22 7C22 6.06812 22 5.60218 21.8478 5.23463C21.6448 4.74458 21.2554 4.35523 20.7654 4.15224C20.3978 4 19.9319 4 19 4Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M19 14H5C4.06812 14 3.60218 14 3.23463 14.1522C2.74458 14.3552 2.35523 14.7446 2.15224 15.2346C2 15.6022 2 16.0681 2 17C2 17.9319 2 18.3978 2.15224 18.7654C2.35523 19.2554 2.74458 19.6448 3.23463 19.8478C3.60218 20 4.06812 20 5 20H19C19.9319 20 20.3978 20 20.7654 19.8478C21.2554 19.6448 21.6448 19.2554 21.8478 18.7654C22 18.3978 22 17.9319 22 17C22 16.0681 22 15.6022 21.8478 15.2346C21.6448 14.7446 21.2554 14.3552 20.7654 14.1522C20.3978 14 19.9319 14 19 14Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6.125 7H6M6.25 7C6.25 7.13807 6.13807 7.25 6 7.25C5.86193 7.25 5.75 7.13807 5.75 7C5.75 6.86193 5.86193 6.75 6 6.75C6.13807 6.75 6.25 6.86193 6.25 7Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.125 7H10M10.25 7C10.25 7.13807 10.1381 7.25 10 7.25C9.86193 7.25 9.75 7.13807 9.75 7C9.75 6.86193 9.86193 6.75 10 6.75C10.1381 6.75 10.25 6.86193 10.25 7Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6.125 17H6M6.25 17C6.25 17.1381 6.13807 17.25 6 17.25C5.86193 17.25 5.75 17.1381 5.75 17C5.75 16.8619 5.86193 16.75 6 16.75C6.13807 16.75 6.25 16.8619 6.25 17Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.125 17H10M10.25 17C10.25 17.1381 10.1381 17.25 10 17.25C9.86193 17.25 9.75 17.1381 9.75 17C9.75 16.8619 9.86193 16.75 10 16.75C10.1381 16.75 10.25 16.8619 10.25 17Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Мои серверы</button>
+          <button type="button" role="tab" id="tab-console" aria-controls="shot-console" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.49219 7.5L8.71873 8.55719C9.23437 9.00163 9.49219 9.22386 9.49219 9.5C9.49219 9.77614 9.23437 9.99836 8.71873 10.4428L7.49219 11.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M11.4922 12.5H15.4922" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M11.9922 21C15.7419 21 17.6168 21 18.9311 20.0451C19.3556 19.7367 19.7289 19.3634 20.0373 18.9389C20.9922 17.6246 20.9922 15.7497 20.9922 12C20.9922 8.25027 20.9922 6.3754 20.0373 5.06107C19.7289 4.6366 19.3556 4.26331 18.9311 3.95491C17.6168 3 15.7419 3 11.9922 3C8.24246 3 6.36759 3 5.05326 3.95491C4.62879 4.26331 4.2555 4.6366 3.9471 5.06107C2.99219 6.3754 2.99219 8.25027 2.99219 12C2.99219 15.7497 2.99219 17.6246 3.9471 18.9389C4.2555 19.3634 4.62879 19.7367 5.05326 20.0451C6.36759 21 8.24246 21 11.9922 21Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Консоль</button>
+          <button type="button" role="tab" id="tab-metrics" aria-controls="shot-metrics" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 3V17C3 19.2 4.8 21 7 21H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M7 15L11 10L14 13L20 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Метрики</button>
+          <button type="button" role="tab" id="tab-players" aria-controls="shot-players" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.5 20V16.9852C16.5 16.364 16.2184 15.7658 15.6838 15.4494C14.1574 14.546 12.1714 14 10 14C7.82863 14 5.84261 14.546 4.31618 15.4494C3.78162 15.7658 3.5 16.364 3.5 16.9852V20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><circle cx="10" cy="7.5" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M20.5 20.001V16.9862C20.5 16.365 20.2184 15.7667 19.6838 15.4504C19.171 15.1468 18.6062 14.8837 18 14.668" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M15 4.14453C16.4457 4.57481 17.5 5.91408 17.5 7.49959C17.5 9.0851 16.4457 10.4244 15 10.8547" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>Игроки</button>
+          <button type="button" role="tab" id="tab-friends" aria-controls="shot-friends" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.6692 14.6692C21.01 12.9629 22 11.0686 22 9.19444C22 6.32563 19.8947 4 17 4C15.5 4 14 4.5 12 6.5C10 4.5 8.5 4 7 4C4.10526 4 2 6.32563 2 9.19444C2 14.2666 9.25143 19.4872 11.0835 20.7252C11.3541 20.9081 11.6734 21 12 21C12.3266 21 12.6459 20.9081 12.9165 20.7252C13.0217 20.6541 13.1449 20.5699 13.2835 20.4732C14.2796 19.7789 14.3586 18.3586 13.5 17.5" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M18.5 11L19.49 11.99C20.1988 12.6988 20.3483 13.795 19.7336 14.5868C18.9878 15.5474 17.5632 15.5632 16.7032 14.7032L16.5 14.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.5 14.5L16.6942 14.6942C17.5691 15.5691 17.51 17.0612 16.5833 17.8811C15.7193 18.6455 14.4965 18.4965 13.6808 17.6808L13.5 17.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12.0002 6.5L9.25019 9.25C8.55983 9.94036 8.55983 11.0596 9.25019 11.75C9.94055 12.4404 11.0598 12.4404 11.7502 11.75L13.5002 10C14.0454 9.45475 14.3181 9.18212 14.6122 9.03639C15.1717 8.75911 15.8287 8.75911 16.3882 9.03639C16.6823 9.18212 16.9549 9.45475 17.5002 10L19.0002 11.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Друзья</button>
+          <button type="button" role="tab" id="tab-plugins" aria-controls="shot-plugins" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 22C11.1818 22 10.4002 21.6698 8.83693 21.0095C4.94564 19.3657 3 18.5438 3 17.1613C3 16.7742 3 10.0645 3 7M12 22C12.8182 22 13.5998 21.6698 15.1631 21.0095C19.0544 19.3657 21 18.5438 21 17.1613V7M12 22L12 11.3548" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8.32592 9.69138L5.40472 8.27785C3.80157 7.5021 3 7.11423 3 6.5C3 5.88577 3.80157 5.4979 5.40472 4.72215L8.32592 3.30862C10.1288 2.43621 11.0303 2 12 2C12.9697 2 13.8712 2.4362 15.6741 3.30862L18.5953 4.72215C20.1984 5.4979 21 5.88577 21 6.5C21 7.11423 20.1984 7.5021 18.5953 8.27785L15.6741 9.69138C13.8712 10.5638 12.9697 11 12 11C11.0303 11 10.1288 10.5638 8.32592 9.69138Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6 12L8 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M17 4L7 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Плагины</button>
+        </div>
+        <div class="shots">
+          <div role="tabpanel" id="shot-servers" aria-labelledby="tab-servers">
+            <div class="window"><img src="../assets/app/servers-en.webp" alt="Окно Fogat: Мои серверы" width="1280" height="800"></div>
+            <p class="shot-text">Все ваши серверы в одном месте, у каждого свой движок, версия и объём памяти. Создавайте столько, сколько потянет ваш компьютер.</p>
+          </div>
+          <div role="tabpanel" id="shot-console" aria-labelledby="tab-console" hidden>
+            <div class="window"><img src="../assets/app/console-en.webp" alt="Окно Fogat: Консоль" width="1280" height="800" loading="lazy"></div>
+            <p class="shot-text">Читайте, что сервер говорит по мере происходящего, фильтруйте ошибки и предупреждения и отправляйте команды с их историей.</p>
+          </div>
+          <div role="tabpanel" id="shot-metrics" aria-labelledby="tab-metrics" hidden>
+            <div class="window"><img src="../assets/app/metrics-en.webp" alt="Окно Fogat: Метрики" width="1280" height="800" loading="lazy"></div>
+            <p class="shot-text">Процессор, память, хранилище и игроки за последние сутки. Если работает медленно, Fogat измеряет в течение минуты и говорит, почему.</p>
+          </div>
+          <div role="tabpanel" id="shot-players" aria-labelledby="tab-players" hidden>
+            <div class="window"><img src="../assets/app/players-en.webp" alt="Окно Fogat: Игроки" width="1280" height="800" loading="lazy"></div>
+            <p class="shot-text">Смотрите, кто онлайн, заглядывайте в их инвентарь и разрешайте, повышайте, выгоняйте или баните, не набирая команды.</p>
+          </div>
+          <div role="tabpanel" id="shot-friends" aria-labelledby="tab-friends" hidden>
+            <div class="window"><img src="../assets/app/friends-en.webp" alt="Окно Fogat: Друзья" width="1280" height="800" loading="lazy"></div>
+            <p class="shot-text">Публичный адрес, который работает из любого места, включая игроков Bedrock, и страница приглашения в ваших цветах.</p>
+          </div>
+          <div role="tabpanel" id="shot-plugins" aria-labelledby="tab-plugins" hidden>
+            <div class="window"><img src="../assets/app/plugins-en.webp" alt="Окно Fogat: Плагины" width="1280" height="800" loading="lazy"></div>
+            <p class="shot-text">Ищите, устанавливайте и обновляйте плагины, моды, датапаки и модпаки. Зависимости подтягиваются сами.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="engines" class="section" aria-labelledby="engines-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="engines-title">Выберите движок. Fogat его настроит.</h2>
+          <p>Он скачивает сервер и подходящий для него Java. Вы выбираете версию и объём памяти.</p>
+        </div>
+        <ul class="engines">
+          <li class="engine">
+            <canvas class="scene" data-scene="Paper" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/paper.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Paper</h3>
+              <p>Плагины</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Vanilla" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/vanilla.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Vanilla</h3>
+              <p>Как делает Mojang</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Fabric" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/fabric.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Fabric</h3>
+              <p>Моды</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Bedrock" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/bedrock.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Bedrock</h3>
+              <p>Телефоны и консоли</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Purpur" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/purpur.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Purpur</h3>
+              <p>Плагины</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="NeoForge" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/neoforge.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>NeoForge</h3>
+              <p>Моды</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Forge" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/forge.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Forge</h3>
+              <p>Моды</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Quilt" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/quilt.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Quilt</h3>
+              <p>Моды</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Soulshale" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/soulshale.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Soulshale</h3>
+              <p>Java и Bedrock, один порт</p>
+              <span class="badge">Экспериментальный</span>
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Leaf" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/leaf.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Leaf</h3>
+              <p>Плагины</p>
+              <span class="badge">Следующая бета</span>
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Folia" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/folia.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Folia</h3>
+              <p>Плагины</p>
+              <span class="badge">Следующая бета</span>
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Spigot" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/spigot.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Spigot</h3>
+              <p>Плагины</p>
+              <span class="badge">Следующая бета</span>
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Sponge" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/sponge.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Sponge</h3>
+              <p>Плагины</p>
+              <span class="badge">Следующая бета</span>
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Arclight" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/arclight.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Arclight</h3>
+              <p>Моды и плагины</p>
+              <span class="badge">Следующая бета</span>
+            </div>
+          </li>
+          <li class="engine-note">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.5 20V16.9852C16.5 16.364 16.2184 15.7658 15.6838 15.4494C14.1574 14.546 12.1714 14 10 14C7.82863 14 5.84261 14.546 4.31618 15.4494C3.78162 15.7658 3.5 16.364 3.5 16.9852V20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><circle cx="10" cy="7.5" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M20.5 20.001V16.9862C20.5 16.365 20.2184 15.7667 19.6838 15.4504C19.171 15.1468 18.6062 14.8837 18 14.668" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M15 4.14453C16.4457 4.57481 17.5 5.91408 17.5 7.49959C17.5 9.0851 16.4457 10.4244 15 10.8547" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>
+            <h3>Друзья на телефоне или консоли?</h3>
+            <p>Одно переключение открывает игрокам Bedrock доступ к большинству серверов Java. Fogat устанавливает Geyser и Floodgate и показывает, чем поделиться.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="features-title">Сложные места — под контролем</h2>
+          <p>То, что обычно заканчивается веткой на форуме в 2 часа ночи, здесь делается одной кнопкой.</p>
+        </div>
+        <ul class="things">
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M8 12C8 18 12 22 12 22C12 22 16 18 16 12C16 6 12 2 12 2C12 2 8 6 8 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 15H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 9H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Адрес без открытия портов</h3>
+            <p>Делитесь сервером как <code>имя.xero.lol</code> или через playit.gg. Ваш роутер остаётся закрытым.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.9961 17H16.9961C19.7575 17 21.9961 14.7614 21.9961 12C21.9961 9.23858 19.7575 7 16.9961 7H14.9961M8.99609 17H6.99609C4.23467 17 1.99609 14.7614 1.99609 12C1.99609 9.23858 4.23467 7 6.99609 7H8.99609" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8.49609 12H15.4961" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Приглашения, которые делают работу за вас</h3>
+            <p>Друзья открывают вашу ссылку в Orbiont, который устанавливает нужную версию и моды и заходит на сервер. Или они копируют адрес.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 8V12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12.125 15.75H12M12.25 15.75C12.25 15.8881 12.1381 16 12 16C11.8619 16 11.75 15.8881 11.75 15.75C11.75 15.6119 11.8619 15.5 12 15.5C12.1381 15.5 12.25 15.6119 12.25 15.75Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Объяснённые сбои</h3>
+            <p>Fogat читает журнал, простыми словами говорит, что пошло не так, и предлагает кнопку для исправления.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.04712 13C3.01082 12.6717 2.99219 12.338 2.99219 12C2.99219 7.02944 7.02162 3 11.9922 3C14.8195 3 17.3422 4.30367 18.9922 6.34267M20.9373 11C20.9736 11.3283 20.9922 11.662 20.9922 12C20.9922 16.9706 16.9628 21 11.9922 21C9.16492 21 6.64214 19.6963 4.99219 17.6573" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M15.9922 7H16.9922C18.4064 7 19.1135 7 19.5528 6.56066C19.9922 6.12132 19.9922 5.41421 19.9922 4V3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M7.99219 17H6.99219C5.57797 17 4.87087 17 4.43153 17.4393C3.99219 17.8787 3.99219 18.5858 3.99219 20V21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Обновления, которые можно отменить</h3>
+            <p>После обновления модов или плагинов он проверяет, что сервер по-прежнему открывается, и откатывает всё, что его ломает.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2H11C7.22876 2 5.34315 2 4.17157 3.17157C3 4.34315 3 6.22876 3 10V14C3 17.7712 3 19.6569 4.17157 20.8284C5.34315 22 7.22876 22 11 22H13C16.7712 22 18.6569 22 19.8284 20.8284C21 19.6569 21 17.7712 21 14V10C21 6.22876 21 4.34315 19.8284 3.17157C18.6569 2 16.7712 2 13 2Z" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M21 12H3" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M15 7H9" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M15 17H9" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>
+            <h3>Резервные копии и корзина</h3>
+            <p>Ручные или по расписанию, восстанавливаются одним кликом. Удалённые файлы ждут в корзине, если вы передумаете.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 22C11.1818 22 10.4002 21.6698 8.83693 21.0095C4.94564 19.3657 3 18.5438 3 17.1613C3 16.7742 3 10.0645 3 7M12 22C12.8182 22 13.5998 21.6698 15.1631 21.0095C19.0544 19.3657 21 18.5438 21 17.1613V7M12 22L12 11.3548" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8.32592 9.69138L5.40472 8.27785C3.80157 7.5021 3 7.11423 3 6.5C3 5.88577 3.80157 5.4979 5.40472 4.72215L8.32592 3.30862C10.1288 2.43621 11.0303 2 12 2C12.9697 2 13.8712 2.4362 15.6741 3.30862L18.5953 4.72215C20.1984 5.4979 21 5.88577 21 6.5C21 7.11423 20.1984 7.5021 18.5953 8.27785L15.6741 9.69138C13.8712 10.5638 12.9697 11 12 11C11.0303 11 10.1288 10.5638 8.32592 9.69138Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6 12L8 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M17 4L7 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Modrinth и скоро CurseForge <span class="badge">Следующая бета</span></h3>
+            <p>Оба каталога внутри приложения. CurseForge идёт через Fogat, поэтому ключ вам никогда не понадобится.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15.9922 21H13.9922H9.99219H7.99219" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M15.9922 3H7.99219C5.16376 3 3.74955 3 2.87087 3.87868C1.99219 4.75736 1.99219 6.17157 1.99219 9V11C1.99219 13.8284 1.99219 15.2426 2.87087 16.1213C3.74955 17 5.16376 17 7.99219 17H15.9922C18.8206 17 20.2348 17 21.1135 16.1213C21.9922 15.2426 21.9922 13.8284 21.9922 11V9C21.9922 6.17157 21.9922 4.75736 21.1135 3.87868C20.2348 3 18.8206 3 15.9922 3Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.4922 21V17M13.4922 17V21" stroke="currentColor" stroke-width="1.5"/></svg>
+            <h3>Режим стримера <span class="badge">Следующая бета</span></h3>
+            <p>Скрывает адреса, пути и аккаунты, пока вы делитесь экраном.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M8 12C8 18 12 22 12 22C12 22 16 18 16 12C16 6 12 2 12 2C12 2 8 6 8 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 15H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 9H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>23 языка</h3>
+            <p>Весь интерфейс, его сообщения и приложение для телефона. Арабский читается справа налево.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M1.99219 7.99988C1.99219 6.11426 1.99219 5.17145 2.57797 4.58566C3.16376 3.99988 4.10657 3.99988 5.99219 3.99988H17.9922C19.8778 3.99988 20.8206 3.99988 21.4064 4.58566C21.9922 5.17145 21.9922 6.11426 21.9922 7.99988C21.9922 9.8855 21.9922 10.8283 21.4064 11.4141C20.8206 11.9999 19.8778 11.9999 17.9922 11.9999H5.99219C4.10657 11.9999 3.16376 11.9999 2.57797 11.4141C1.99219 10.8283 1.99219 9.8855 1.99219 7.99988Z" stroke="currentColor" fill-rule="evenodd" clip-rule="evenodd" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M1.99219 16C1.99219 14.1143 1.99219 13.1714 2.57798 12.5856C3.16378 11.9998 4.10659 11.9999 5.99223 11.9999L17.9922 12C19.8778 12 20.8206 12 21.4064 12.5858C21.9922 13.1716 21.9922 14.1144 21.9922 16C21.9922 17.8857 21.9922 18.8285 21.4064 19.4143C20.8206 20.0001 19.8778 20.0001 17.9922 20.0001H5.99219C4.10657 20.0001 3.16376 20.0001 2.57797 19.4143C1.99219 18.8285 1.99219 17.8857 1.99219 16Z" stroke="currentColor" fill-rule="evenodd" clip-rule="evenodd" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6.11719 7.99988H5.99219M6.24219 7.99988C6.24219 8.13795 6.13026 8.24988 5.99219 8.24988C5.85412 8.24988 5.74219 8.13795 5.74219 7.99988C5.74219 7.86181 5.85412 7.74988 5.99219 7.74988C6.13026 7.74988 6.24219 7.86181 6.24219 7.99988Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M6.11719 15.9999H5.99219M6.24219 15.9999C6.24219 16.1379 6.13026 16.2499 5.99219 16.2499C5.85412 16.2499 5.74219 16.1379 5.74219 15.9999C5.74219 15.8618 5.85412 15.7499 5.99219 15.7499C6.13026 15.7499 6.24219 15.8618 6.24219 15.9999Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.1172 7.99988H9.99219M10.2422 7.99988C10.2422 8.13795 10.1303 8.24988 9.99219 8.24988C9.85412 8.24988 9.74219 8.13795 9.74219 7.99988C9.74219 7.86181 9.85412 7.74988 9.99219 7.74988C10.1303 7.74988 10.2422 7.86181 10.2422 7.99988Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.1172 15.9999H9.99219M10.2422 15.9999C10.2422 16.1379 10.1303 16.2499 9.99219 16.2499C9.85412 16.2499 9.74219 16.1379 9.74219 15.9999C9.74219 15.8618 9.85412 15.7499 9.99219 15.7499C10.1303 15.7499 10.2422 15.8618 10.2422 15.9999Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Онлайн при выключенном компьютере</h3>
+            <p>Если когда-нибудь понадобится, Fogat копирует сервер Java в XeroHost и оставляет ваш на месте.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="phone" class="section" aria-labelledby="phone-title">
+      <div class="wrap phone">
+        <div>
+          <h2 id="phone-title">Ваш сервер в кармане</h2>
+          <p class="lead">Один раз свяжите телефон с помощью QR-кода и открывайте <a href="https://app.xero.lol">app.xero.lol</a> из любого места или установите приложение для Android.</p>
+          <ul class="ticks">
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13.2592L7.58583 15.9568C8.2525 16.6523 8.58583 17 9.00004 17C9.41425 17 9.74759 16.6523 10.4143 15.9568L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Запускать, останавливать и перезапускать серверы</li>
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13.2592L7.58583 15.9568C8.2525 16.6523 8.58583 17 9.00004 17C9.41425 17 9.74759 16.6523 10.4143 15.9568L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Читать живую консоль и отправлять команды</li>
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13.2592L7.58583 15.9568C8.2525 16.6523 8.58583 17 9.00004 17C9.41425 17 9.74759 16.6523 10.4143 15.9568L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Разрешать, выгонять, банить и повышать игроков</li>
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13.2592L7.58583 15.9568C8.2525 16.6523 8.58583 17 9.00004 17C9.41425 17 9.74759 16.6523 10.4143 15.9568L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Создавать, восстанавливать и блокировать резервные копии</li>
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13.2592L7.58583 15.9568C8.2525 16.6523 8.58583 17 9.00004 17C9.41425 17 9.74759 16.6523 10.4143 15.9568L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Получать уведомление, если сервер закроется сам</li>
+          </ul>
+          <details class="fold">
+            <summary>Как связать телефон<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <ol>
+              <li>На компьютере откройте <strong>Настройки → Телефон</strong> и покажите QR-код.</li>
+              <li>Отсканируйте его через <a href="https://app.xero.lol">app.xero.lol</a> или вставьте ссылку и назовите свой телефон.</li>
+              <li>Проверьте, что номер совпадает, и примите телефон на компьютере.</li>
+            </ol>
+            <p>На iPhone добавьте его на главный экран перед связыванием, чтобы уведомления доходили до вас. Компьютер должен быть включён с открытым Fogat.</p>
+          </details>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://app.xero.lol"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11.1004 3.00208C7.4515 3.00864 5.54073 3.09822 4.31962 4.31931C3.00183 5.63706 3.00183 7.75796 3.00183 11.9997C3.00183 16.2415 3.00183 18.3624 4.31962 19.6801C5.6374 20.9979 7.75836 20.9979 12.0003 20.9979C16.2421 20.9979 18.3631 20.9979 19.6809 19.6801C20.902 18.4591 20.9916 16.5484 20.9982 12.8996" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20.4803 3.51751L14.931 9.0515M20.4803 3.51751C19.9863 3.023 16.6587 3.0691 15.9552 3.0791M20.4803 3.51751C20.9742 4.01202 20.9282 7.34329 20.9182 8.04754" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Открыть приложение для телефона</a>
+            <a class="btn" href="../docs/#phone-app"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 18H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 14H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 10H10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M13 2.5V3C13 5.82843 13 7.24264 13.8787 8.12132C14.7574 9 16.1716 9 19 9H19.5M20 10.6569V14C20 17.7712 20 19.6569 18.8284 20.8284C17.6569 22 15.7712 22 12 22C8.22876 22 6.34315 22 5.17157 20.8284C4 19.6569 4 17.7712 4 14V9.45584C4 6.21082 4 4.58831 4.88607 3.48933C5.06508 3.26731 5.26731 3.06508 5.48933 2.88607C6.58831 2 8.21082 2 11.4558 2C12.1614 2 12.5141 2 12.8372 2.11401C12.9044 2.13772 12.9702 2.165 13.0345 2.19575C13.3436 2.34355 13.593 2.593 14.0919 3.09188L18.8284 7.82843C19.4065 8.40649 19.6955 8.69552 19.8478 9.06306C20 9.4306 20 9.83935 20 10.6569Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Руководство по приложению для телефона</a>
+          </div>
+        </div>
+        <div class="phones">
+          <img src="../assets/app/phone-home-en.webp" alt="Приложение для телефона: серверы компьютера" width="390" height="800" loading="lazy">
+          <img src="../assets/app/phone-server-en.webp" alt="Приложение для телефона: запущенный сервер с его процессором и памятью" width="390" height="800" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <section id="security" class="section" aria-labelledby="security-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="security-title">Ключи держите только вы</h2>
+          <p>Сети, которая переносит ваше соединение, никогда не нужно доверять ваш сервер.</p>
+        </div>
+        <ul class="things">
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <h3>Шифрование от конца до конца</h3>
+            <p>Телефон и компьютер общаются по протоколу Noise. Relay видит идентификаторы, размеры и время, но никогда вашу консоль, файлы или миры.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z" stroke="currentColor" stroke-width="1.5"/><path d="M8 12.5L10.5 15L16 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Решает ваш компьютер</h3>
+            <p>Каждое сообщение с телефона проверяется на вашем компьютере в соответствии с тем, что этот телефон может делать: смотреть, модерировать или управлять.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.49219 7.5L8.71873 8.55719C9.23437 9.00163 9.49219 9.22386 9.49219 9.5C9.49219 9.77614 9.23437 9.99836 8.71873 10.4428L7.49219 11.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M11.4922 12.5H15.4922" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M11.9922 21C15.7419 21 17.6168 21 18.9311 20.0451C19.3556 19.7367 19.7289 19.3634 20.0373 18.9389C20.9922 17.6246 20.9922 15.7497 20.9922 12C20.9922 8.25027 20.9922 6.3754 20.0373 5.06107C19.7289 4.6366 19.3556 4.26331 18.9311 3.95491C17.6168 3 15.7419 3 11.9922 3C8.24246 3 6.36759 3 5.05326 3.95491C4.62879 4.26331 4.2555 4.6366 3.9471 5.06107C2.99219 6.3754 2.99219 8.25027 2.99219 12C2.99219 15.7497 2.99219 17.6246 3.9471 18.9389C4.2555 19.3634 4.62879 19.7367 5.05326 20.0451C6.36759 21 8.24246 21 11.9922 21Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Только консоль Minecraft</h3>
+            <p>Удалённое управление никогда не открывает терминал на вашем компьютере.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M8 12C8 18 12 22 12 22C12 22 16 18 16 12C16 6 12 2 12 2C12 2 8 6 8 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 15H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M21 9H3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Доступен только ваш сервер</h3>
+            <p>Ваш компьютер устанавливает одно исходящее соединение. Игроки попадают в Minecraft, а не к вашим файлам или вашей сети.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg>
+            <h3>EULA принимаете вы</h3>
+            <p>Fogat никогда не принимает за вас EULA Minecraft или лицензию Bedrock.</p>
+          </li>
+          <li>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 18H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 14H16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 10H10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M13 2.5V3C13 5.82843 13 7.24264 13.8787 8.12132C14.7574 9 16.1716 9 19 9H19.5M20 10.6569V14C20 17.7712 20 19.6569 18.8284 20.8284C17.6569 22 15.7712 22 12 22C8.22876 22 6.34315 22 5.17157 20.8284C4 19.6569 4 17.7712 4 14V9.45584C4 6.21082 4 4.58831 4.88607 3.48933C5.06508 3.26731 5.26731 3.06508 5.48933 2.88607C6.58831 2 8.21082 2 11.4558 2C12.1614 2 12.5141 2 12.8372 2.11401C12.9044 2.13772 12.9702 2.165 13.0345 2.19575C13.3436 2.34355 13.593 2.593 14.0919 3.09188L18.8284 7.82843C19.4065 8.40649 19.6955 8.69552 19.8478 9.06306C20 9.4306 20 9.83935 20 10.6569Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <h3>Открытый исходный код до самого края</h3>
+            <p>Fogat распространяется под GPL-3.0, и так же <a href="https://github.com/raimondarias/fogat-edge">серверный код за xero.lol</a>.</p>
+          </li>
+        </ul>
+        <details class="fold">
+          <summary>Что вам стоит знать<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+          <ul>
+            <li>Minecraft Java шифрует трафик игроков только при включённом сетевом режиме. При выключенном режиме тот, кто переносит соединение, включая край xero.lol, мог бы его прочитать. Оставляйте его включённым.</li>
+            <li>Веб-карты, дополнительные порты и публичные страницы приглашений проходят через край и могут быть видны там. Никогда не помещайте секреты в приглашение.</li>
+            <li>Приложение для телефона отдаётся с <code>app.xero.lol</code>, и приложения для Android и iPhone открывают тот же адрес. Тот, кто контролировал этот веб-сервер, мог бы отдавать другую страницу. Вы можете в любой момент отозвать телефон в Fogat — это сразу заблокирует ему доступ.</li>
+            <li>Если вы предпочтёте не полагаться на XeroHost, Fogat также работает с playit.gg, с портом, который вы открываете сами, или только дома.</li>
+          </ul>
+          <p><a href="../docs/#security-privacy">Безопасность и конфиденциальность в документации</a></p>
+        </details>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="how-title">От пустого компьютера к друзьям в вашем мире</h2>
+        </div>
+        <ol class="steps">
+          <li>
+            <div class="bar" aria-hidden="true"><i style="width:35%"></i></div>
+            <h3>1. Установите Fogat</h3>
+            <p>Запустите установщик для вашей системы. С этого момента он обновляется сам.</p>
+          </li>
+          <li>
+            <div class="bar" aria-hidden="true"><i style="width:70%"></i></div>
+            <h3>2. Создайте сервер</h3>
+            <p>Выберите движок и версию, прочитайте и примите EULA Minecraft и нажмите запуск.</p>
+          </li>
+          <li>
+            <div class="bar" aria-hidden="true"><i style="width:100%"></i></div>
+            <h3>3. Пригласите друзей</h3>
+            <p>Включите публичный адрес и отправьте им ссылку. Это всё, что им нужно.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="download" class="section" aria-labelledby="download-title">
+      <div class="wrap get">
+        <div>
+          <h2 id="download-title">Скачать Fogat</h2>
+          <p class="lead">Версия 0.5.1, бета. Она бесплатна и обновляется сама.</p>
+          <h3>При первом открытии</h3>
+          <p>Установщики пока не подписаны платным сертификатом, поэтому ваша система спрашивает перед их открытием.</p>
+          <dl>
+            <dt>Windows</dt><dd>В уведомлении SmartScreen выберите <strong>Подробнее</strong>, а затем <strong>Выполнить в любом случае</strong>.</dd>
+            <dt>macOS</dt><dd>Откройте его один раз, перейдите в <strong>Настройки системы → Конфиденциальность и безопасность</strong> и выберите <strong>Открыть всё равно</strong>.</dd>
+            <dt>Linux</dt><dd>Установите пакет с помощью менеджера пакетов или сделайте AppImage исполняемым с помощью <code>chmod +x</code>.</dd>
+            <dt>Android</dt><dd>Разрешите браузеру устанавливать приложения.</dd>
+            <dt>iPhone и iPad</dt><dd>Подписанного приложения пока нет. Откройте <a href="https://app.xero.lol">app.xero.lol</a> в Safari и добавьте его на главный экран.</dd>
+          </dl>
+        </div>
+        <div>
+          <ul class="downloads" aria-label="Все системы">
+            <li data-os="windows"><div><h3>Windows <span class="badge yours" hidden>Для этого компьютера</span></h3><p>Windows 10 и 11</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_windows_x64-setup.exe" aria-label="Скачать: Windows"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Скачать</a></li>
+            <li data-os="macos"><div><h3>macOS <span class="badge yours" hidden>Для этого компьютера</span></h3><p>Apple silicon и Intel</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_macos_universal.dmg" aria-label="Скачать: macOS"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Скачать</a></li>
+            <li data-os="deb"><div><h3>Linux, .deb <span class="badge yours" hidden>Для этого компьютера</span></h3><p>Debian и Ubuntu</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_linux_amd64.deb" aria-label="Скачать: Linux, .deb"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Скачать</a></li>
+            <li data-os="rpm"><div><h3>Linux, .rpm <span class="badge yours" hidden>Для этого компьютера</span></h3><p>Fedora и openSUSE</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_linux_x86_64.rpm" aria-label="Скачать: Linux, .rpm"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Скачать</a></li>
+            <li data-os="appimage"><div><h3>Linux, AppImage <span class="badge yours" hidden>Для этого компьютера</span></h3><p>Другие дистрибутивы</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_linux_x86_64.AppImage" aria-label="Скачать: Linux, AppImage"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Скачать</a></li>
+            <li data-os="android"><div><h3>Android <span class="badge yours" hidden>Для этого компьютера</span></h3><p>Android 7 или новее</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/Fogat_0.5.1_android.apk" aria-label="Скачать: Android"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Скачать</a></li>
+            <li data-os="ios"><div><h3>iPhone и iPad <span class="badge yours" hidden>Для этого компьютера</span></h3><p>В браузере, с главного экрана</p></div><a class="btn" href="https://app.xero.lol" aria-label="Открыть: iPhone и iPad"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11.1004 3.00208C7.4515 3.00864 5.54073 3.09822 4.31962 4.31931C3.00183 5.63706 3.00183 7.75796 3.00183 11.9997C3.00183 16.2415 3.00183 18.3624 4.31962 19.6801C5.6374 20.9979 7.75836 20.9979 12.0003 20.9979C16.2421 20.9979 18.3631 20.9979 19.6809 19.6801C20.902 18.4591 20.9916 16.5484 20.9982 12.8996" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20.4803 3.51751L14.931 9.0515M20.4803 3.51751C19.9863 3.023 16.6587 3.0691 15.9552 3.0791M20.4803 3.51751C20.9742 4.01202 20.9282 7.34329 20.9182 8.04754" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Открыть</a></li>
+          </ul>
+          <p class="download-links"><a href="https://github.com/raimondarias/Fogat/releases/download/v0.5.1-beta/SHA256SUMS.txt">Контрольные суммы SHA-256</a><a href="https://github.com/raimondarias/Fogat/releases">Все версии</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-title">
+      <div class="wrap faq">
+        <h2 id="faq-title">Вопросы</h2>
+        <div>
+          <details>
+            <summary>Fogat действительно бесплатен?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>Да. Это свободное программное обеспечение под GPL-3.0. Хостинг XeroHost 24/7 — отдельная необязательная услуга для круглосуточной работы сервера Java при выключенном компьютере.</p>
+          </details>
+          <details>
+            <summary>Нужен ли аккаунт?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>Нет. Локальные серверы, игра по LAN и playit.gg работают без него. Адрес xero.lol требует аккаунт, чтобы имя принадлежало вам.</p>
+          </details>
+          <details>
+            <summary>Нужно ли открывать порты на роутере?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>Нет. Адрес xero.lol или туннель playit.gg работают через одно исходящее соединение. Для игры в локальной сети ваш фаервол должен разрешать порт Minecraft.</p>
+          </details>
+          <details>
+            <summary>Должен ли мой компьютер оставаться включённым?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>Да, и для сервера, который на нём работает, и для управления им с телефона. Для круглосуточного сервера Java Fogat может скопировать его в XeroHost и оставить ваш на компьютере.</p>
+          </details>
+          <details>
+            <summary>Сколько серверов я могу создать?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>Сколько потянет ваш компьютер. Единственное ограничение — на публичные адреса: <strong>3 имени xero.lol на аккаунт</strong>.</p>
+          </details>
+          <details>
+            <summary>Могут ли игроки Bedrock заходить на сервер Java?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>Да, на поддерживаемых движках. Включите игроков Bedrock на вкладке «Друзья», и Fogat установит Geyser и Floodgate. Их имена начинаются с точки, например <code>.Имя</code>.</p>
+          </details>
+          <details>
+            <summary>Мой компьютер доступен из интернета?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>Только ваш сервер Minecraft, а также любой дополнительный порт, веб-карта или страница приглашения, которые вы включите сами. Если заходить должны только друзья, используйте белый список и оставляйте сетевой режим включённым.</p>
+          </details>
+          <details>
+            <summary>Работает ли без интернета?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>Локальные серверы работают, после того как движок и Java скачаны. Для скачиваний, публичных адресов, приглашений и приложения для телефона нужна связь.</p>
+          </details>
+          <details>
+            <summary>Куда сообщать о проблеме?<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
+            <p>Об ошибках и идеях пишите в <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>. О проблеме безопасности xero.lol напишите приватно через <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">рекомендации fogat-edge</a>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="end" aria-labelledby="end-title">
+      <div class="camp"><canvas data-camp="middle" data-fire="0.75" aria-hidden="true"></canvas></div>
+      <div class="wrap">
+        <h2 id="end-title">Зажгите огонь.</h2>
+        <p>Ваш первый сервер займёт около трёх минут.</p>
+        <a class="btn btn-primary btn-large" href="#download"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Скачать Fogat</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <img src="../assets/logo-on-dark.svg" alt="Fogat" width="70" height="30">
+          <p>Серверы Minecraft на вашем компьютере. Сделано XeroHost.</p>
+        </div>
+        <div>
+          <h2>Fogat</h2>
+          <ul>
+            <li><a href="#app">Приложение</a></li>
+            <li><a href="#engines">Движки</a></li>
+            <li><a href="#download">Скачать</a></li>
+            <li><a href="../docs/">Документация</a></li>
+            <li><a href="#faq">Вопросы</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Открытый исходный код</h2>
+          <ul>
+            <li><a href="https://github.com/raimondarias/Fogat">Репозиторий на GitHub</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/releases">Релизы</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/issues">Проблемы</a></li>
+            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">Лицензия GPL-3.0</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">Уведомления третьих сторон</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>XeroHost</h2>
+          <ul>
+            <li><a href="https://www.xerohost.net">xerohost.net</a></li>
+            <li><a href="https://panel.xerohost.net">Панель XeroHost</a></li>
+            <li><a href="../docs/#xerohost-24-7">Хостинг 24/7</a></li>
+            <li><a href="https://app.xero.lol">Приложение для телефона</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>Fogat не является официальным продуктом Minecraft. Не одобрен Mojang или Microsoft и не связан с ними.</p>
+        <p>© 2026 XeroHost. Fogat — свободное программное обеспечение, выпущенное под GPL-3.0.</p>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="video" aria-label="Демонстрационное видео Fogat: создание сервера Minecraft в несколько кликов">
+    <button type="button" class="btn video-close" aria-label="Закрыть видео"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L12 12M12 12L6 18M12 12L18 18M12 12L6 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+    <video controls playsinline preload="none" width="1280" height="720" poster="../assets/preview-still.jpg" src="../assets/fogat-demo.mp4"></video>
+  </dialog>
+</body>
+</html>

@@ -239,10 +239,14 @@ main:focus {
 .lang-menu {
   position: absolute;
   top: calc(100% + 8px);
-  right: 0;
+  inset-inline-end: 0;
   display: none;
   gap: 2px;
-  min-width: 170px;
+  min-width: 210px;
+  max-height: min(70vh, 430px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   padding: 6px;
   border: 1px solid var(--surface-5);
   border-radius: 14px;
@@ -257,8 +261,8 @@ main:focus {
 
 .flag {
   flex: none;
-  width: 18px;
-  height: 12px;
+  width: 24px;
+  height: 18px;
   border-radius: 2px;
 }
 
@@ -354,6 +358,11 @@ code {
   left: 0;
   bottom: 0;
   image-rendering: pixelated;
+}
+
+/* Right to left: the scene mirrors with the reading direction. */
+[dir='rtl'] .camp canvas {
+  transform: scaleX(-1);
 }
 
 .hero {
@@ -1449,8 +1458,9 @@ details[open] > summary .icon {
   }
 
   .lang-menu {
-    right: auto;
-    left: 0;
+    inset-inline-end: auto;
+    inset-inline-start: 0;
+    max-height: min(60vh, 380px);
   }
 }
 

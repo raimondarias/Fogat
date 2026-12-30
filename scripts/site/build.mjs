@@ -6,11 +6,11 @@
  *   npm run build:site -- --check   # fails if something was not rebuilt
  */
 import { build } from 'esbuild';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { en, es } from './texts.mjs';
+import { LANG_ORDER, TEXTS } from './texts.mjs';
 
 /** The version offered for download: the last one published. */
 const VERSION = '0.5.1';
@@ -29,7 +29,32 @@ function write(path, text) {
   if (now === text) return;
   stale++;
   console.log(`${check ? 'Not up to date' : 'Written'}: ${path.slice(root.length + 1)}`);
-  if (!check) writeFileSync(path, text);
+  if (!check) {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, text);
+  }
+}
+
+/** Every language must carry every text the English one has. */
+function assertComplete() {
+  const missing = [];
+  const walk = (ref, got, path, lang) => {
+    if (Array.isArray(ref)) {
+      if (!Array.isArray(got) || got.length !== ref.length) {
+        missing.push(`${lang}: ${path}`);
+        return;
+      }
+      ref.forEach((value, i) => walk(value, got[i], `${path}[${i}]`, lang));
+    } else if (ref && typeof ref === 'object') {
+      for (const key of Object.keys(ref)) walk(ref[key], got?.[key], path ? `${path}.${key}` : key, lang);
+    } else if (typeof ref === 'string') {
+      if (typeof got !== 'string' || !got.trim()) missing.push(`${lang}: ${path}`);
+    } else if (typeof ref !== typeof got) {
+      missing.push(`${lang}: ${path}`);
+    }
+  };
+  for (const lang of LANG_ORDER) if (lang !== 'en') walk(TEXTS.en, TEXTS[lang], '', lang);
+  if (missing.length) throw new Error(`Missing texts:\n${missing.join('\n')}`);
 }
 
 /** The app's own icons, without what only its animations use. */
@@ -69,7 +94,32 @@ const DOWNLOADS = {
   android: `Fogat_${VERSION}_android.apk`,
 };
 
-const FLAGS = { en: ['gb', 'English'], es: ['es', 'Español'] };
+/** Native name (as in the app's selector) and og:locale, per language. */
+const LANG_META = {
+  en: ['English', 'en_US'],
+  es: ['Español', 'es_ES'],
+  pt: ['Português (Brasil)', 'pt_BR'],
+  fr: ['Français', 'fr_FR'],
+  de: ['Deutsch', 'de_DE'],
+  it: ['Italiano', 'it_IT'],
+  nl: ['Nederlands', 'nl_NL'],
+  sv: ['Svenska', 'sv_SE'],
+  pl: ['Polski', 'pl_PL'],
+  cs: ['Čeština', 'cs_CZ'],
+  ro: ['Română', 'ro_RO'],
+  hu: ['Magyar', 'hu_HU'],
+  el: ['Ελληνικά', 'el_GR'],
+  ru: ['Русский', 'ru_RU'],
+  uk: ['Українська', 'uk_UA'],
+  tr: ['Türkçe', 'tr_TR'],
+  ar: ['العربية', 'ar_EG'],
+  id: ['Bahasa Indonesia', 'id_ID'],
+  vi: ['Tiếng Việt', 'vi_VN'],
+  zh: ['简体中文', 'zh_CN'],
+  'zh-TW': ['繁體中文（台灣）', 'zh_TW'],
+  ja: ['日本語', 'ja_JP'],
+  ko: ['한국어', 'ko_KR'],
+};
 
 /**
  * Where things are from a page: `up` is the root of the website, `home` the
@@ -78,10 +128,15 @@ const FLAGS = { en: ['gb', 'English'], es: ['es', 'Español'] };
  */
 function header(t, lang, { up, home, docs }) {
   const at = (id) => `${home}#${t.ids[id]}`;
-  const other = lang === 'en' ? 'es' : 'en';
-  const page = docs ? 'docs/' : '';
-  const urls = { [lang]: './', [other]: other === 'es' ? `${up}es/${page}` : `${up}${page}` };
-  const flag = (l) => `<img class="flag" src="${up}assets/flag-${FLAGS[l][0]}.png" alt="" width="18" height="12">`;
+  // The documentation only exists in English and Spanish; from a page in
+  // another language its home is the destination, from the documentation
+  // itself the other one's documentation is.
+  const urls = (l) => {
+    if (l === lang) return './';
+    if (docs && (l === 'en' || l === 'es')) return l === 'en' ? `${up}docs/` : `${up}es/docs/`;
+    return l === 'en' ? up : `${up}${l}/`;
+  };
+  const flag = (l) => `<img class="flag" src="${up}assets/flags/${l}.svg" alt="" width="24" height="18">`;
   return `<header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="${home || './'}"><img src="${up}assets/logo-on-dark.svg" alt="${t.home}" width="70" height="30"></a>
@@ -92,14 +147,14 @@ function header(t, lang, { up, home, docs }) {
           <li><a href="${at('engines')}">${t.nav.engines}</a></li>
           <li><a href="${at('phone')}">${t.nav.phone}</a></li>
           <li><a href="${at('security')}">${t.nav.security}</a></li>
-          <li><a href="${docs ? './' : 'docs/'}"${docs ? ' aria-current="page"' : ''}>${t.nav.docs}</a></li>
+          <li><a href="${docs ? './' : lang === 'en' || lang === 'es' ? 'docs/' : `${up}docs/`}"${docs ? ' aria-current="page"' : ''}>${t.nav.docs}</a></li>
           <li><a href="${REPO}">GitHub</a></li>
         </ul>
         <div class="header-actions">
           <div class="lang">
-            <button class="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu">${flag(lang)}${FLAGS[lang][1]}${icon('chevron-down', 'icon small')}</button>
+            <button class="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu">${flag(lang)}${LANG_META[lang][0]}${icon('chevron-down', 'icon small')}</button>
             <div class="lang-menu" id="lang-menu">
-              ${['en', 'es'].map((l) => `<a href="${urls[l]}" lang="${l}" hreflang="${l}"${l === lang ? ' aria-current="true"' : ''}>${flag(l)}${FLAGS[l][1]}</a>`).join('\n              ')}
+              ${LANG_ORDER.map((l) => `<a href="${urls(l)}" lang="${l}" hreflang="${l}"${l === lang ? ' aria-current="true"' : ''}>${flag(l)}${LANG_META[l][0]}</a>`).join('\n              ')}
             </div>
           </div>
           <a class="btn btn-primary" href="${at('download')}">${icon('download')}${t.download}</a>
@@ -109,9 +164,10 @@ function header(t, lang, { up, home, docs }) {
   </header>`;
 }
 
-function footer(t, { up, home, docs }) {
+function footer(t, lang, { up, home, docs }) {
   const at = (id) => `${home}#${t.ids[id]}`;
-  const guide = docs ? './' : 'docs/';
+  const guide = docs ? './' : lang === 'en' || lang === 'es' ? 'docs/' : `${up}docs/`;
+  const docAnchor = (id) => (lang === 'en' || lang === 'es' ? t.docs[id] : TEXTS.en.docs[id]);
   const list = (title, links) => `<div>
           <h2>${title}</h2>
           <ul>
@@ -127,7 +183,7 @@ function footer(t, { up, home, docs }) {
         </div>
         ${list('Fogat', [[at('app'), t.nav.app], [at('engines'), t.nav.engines], [at('download'), t.download], [guide, t.footer.docs], [at('faq'), t.faq.title]])}
         ${list(t.footer.source, [[REPO, t.footer.repo], [`${REPO}/releases`, t.footer.releases], [`${REPO}/issues`, t.footer.issues], [EDGE, 'fogat-edge'], [`${REPO}/blob/main/LICENSE`, t.footer.licence], [`${REPO}/blob/main/THIRD-PARTY.md`, t.footer.third]])}
-        ${list('XeroHost', [['https://www.xerohost.net', 'xerohost.net'], ['https://panel.xerohost.net', t.footer.panel], [`${guide}#${t.docs.hosting}`, t.footer.hosting], ['https://app.xero.lol', t.footer.phone]])}
+        ${list('XeroHost', [['https://www.xerohost.net', 'xerohost.net'], ['https://panel.xerohost.net', t.footer.panel], [`${guide}#${docAnchor('hosting')}`, t.footer.hosting], ['https://app.xero.lol', t.footer.phone]])}
       </div>
       <div class="footer-legal">
         ${t.footer.legal.map((line) => `<p>${line}</p>`).join('\n        ')}
@@ -140,7 +196,12 @@ function page(t, lang) {
   const up = lang === 'en' ? '' : '../';
   const a = `${up}assets/`;
   const where = { up, home: '', docs: false };
-  const url = lang === 'en' ? SITE : `${SITE}es/`;
+  const url = lang === 'en' ? SITE : `${SITE}${lang}/`;
+  // Screenshots and the share image only exist in English and Spanish.
+  const shotLang = lang === 'en' || lang === 'es' ? lang : 'en';
+  // The documentation anchors belong to its own language's page.
+  const docT = lang === 'en' || lang === 'es' ? t : TEXTS.en;
+  const docsBase = lang === 'en' || lang === 'es' ? 'docs/' : `${up}docs/`;
   const id = t.ids;
   const file = (key) => FILES + DOWNLOADS[key];
 
@@ -148,7 +209,7 @@ function page(t, lang) {
     `<button type="button" role="tab" id="tab-${key}" aria-controls="shot-${key}" aria-selected="${i === 0}"${i ? ' tabindex="-1"' : ''}>${icon(name)}${label}</button>`);
   const shots = t.app.tabs.map(([key, , label, text], i) =>
     `<div role="tabpanel" id="shot-${key}" aria-labelledby="tab-${key}"${i ? ' hidden' : ''}>
-            <div class="window"><img src="${a}app/${key}-${lang}.webp" alt="${t.app.alt} ${label}" width="1280" height="800"${i ? ' loading="lazy"' : ''}></div>
+            <div class="window"><img src="${a}app/${key}-${shotLang}.webp" alt="${t.app.alt} ${label}" width="1280" height="800"${i ? ' loading="lazy"' : ''}></div>
             <p class="shot-text">${text}</p>
           </div>`);
 
@@ -178,7 +239,7 @@ function page(t, lang) {
 
   return `<!doctype html>
 <!-- Written by scripts/site/build.mjs: change it there, not here. -->
-<html lang="${lang}">
+<html lang="${lang}"${lang === 'ar' ? ' dir="rtl"' : ''}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -187,19 +248,18 @@ function page(t, lang) {
   <meta name="theme-color" content="#0b0d18">
   <meta name="color-scheme" content="dark">
   <link rel="canonical" href="${url}">
-  <link rel="alternate" hreflang="en" href="${SITE}">
-  <link rel="alternate" hreflang="es" href="${SITE}es/">
+  ${LANG_ORDER.map((l) => `<link rel="alternate" hreflang="${l}" href="${l === 'en' ? SITE : `${SITE}${l}/`}">`).join('\n  ')}
   <link rel="alternate" hreflang="x-default" href="${SITE}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Fogat">
   <meta property="og:title" content="${t.shareTitle}">
   <meta property="og:description" content="${t.shareText}">
   <meta property="og:url" content="${url}">
-  <meta property="og:image" content="${SITE}assets/share-${lang}.jpg">
+  <meta property="og:image" content="${SITE}assets/share-${shotLang}.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'es_ES'}">
-  <meta property="og:locale:alternate" content="${lang === 'en' ? 'es_ES' : 'en_US'}">
+  <meta property="og:locale" content="${LANG_META[lang][1]}">
+  ${['en', 'es'].filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${LANG_META[l][1]}">`).join('\n  ')}
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="${a}favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="${a}symbol.svg">
@@ -281,12 +341,12 @@ function page(t, lang) {
           </details>
           <div class="actions">
             <a class="btn btn-primary" href="https://app.xero.lol">${icon('external')}${t.phone.open}</a>
-            <a class="btn" href="docs/#${t.docs.phone}">${icon('file-text')}${t.phone.guide}</a>
+            <a class="btn" href="${docsBase}#${docT.docs.phone}">${icon('file-text')}${t.phone.guide}</a>
           </div>
         </div>
         <div class="phones">
-          <img src="${a}app/phone-home-${lang}.webp" alt="${t.phone.alt[0]}" width="390" height="800" loading="lazy">
-          <img src="${a}app/phone-server-${lang}.webp" alt="${t.phone.alt[1]}" width="390" height="800" loading="lazy">
+          <img src="${a}app/phone-home-${shotLang}.webp" alt="${t.phone.alt[0]}" width="390" height="800" loading="lazy">
+          <img src="${a}app/phone-server-${shotLang}.webp" alt="${t.phone.alt[1]}" width="390" height="800" loading="lazy">
         </div>
       </div>
     </section>
@@ -305,7 +365,7 @@ function page(t, lang) {
           <ul>
             ${t.security.points.map((line) => `<li>${line}</li>`).join('\n            ')}
           </ul>
-          <p><a href="docs/#${t.docs.security}">${t.security.more}</a></p>
+          <p><a href="${docsBase}#${docT.docs.security}">${t.security.more}</a></p>
         </details>
       </div>
     </section>
@@ -367,7 +427,7 @@ function page(t, lang) {
     </section>
   </main>
 
-  ${footer(t, where)}
+  ${footer(t, lang, where)}
 
   <dialog class="video" aria-label="${t.hero.videoLabel}">
     <button type="button" class="btn video-close" aria-label="${t.hero.close}">${icon('x')}</button>
@@ -384,7 +444,7 @@ function docs(t, lang) {
   const where = lang === 'en' ? { up: '../', home: '../', docs: true } : { up: '../../', home: '../', docs: true };
   const text = readFileSync(path, 'utf8')
     .replace(/<header class="site-header">[\s\S]*?<\/header>/, () => header(t, lang, where))
-    .replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => footer(t, where))
+    .replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => footer(t, lang, where))
     .replace(/(<meta property="og:image" content=")[^"]*/, `$1${SITE}assets/share-${lang}.jpg`);
   write(path, text);
 }
@@ -397,9 +457,11 @@ const scenes = await build({
   target: 'es2020',
   write: false,
 });
+assertComplete();
 write(join(site, 'assets/scenes.js'), scenes.outputFiles[0].text);
-write(join(site, 'index.html'), page(en, 'en'));
-write(join(site, 'es/index.html'), page(es, 'es'));
-docs(en, 'en');
-docs(es, 'es');
+for (const lang of LANG_ORDER) {
+  write(join(site, lang === 'en' ? 'index.html' : `${lang}/index.html`), page(TEXTS[lang], lang));
+}
+docs(TEXTS.en, 'en');
+docs(TEXTS.es, 'es');
 if (check && stale) process.exit(1);
