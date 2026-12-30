@@ -489,5 +489,14 @@
   "This file is not a modpack Fogat understands.": "Tento soubor není modpack, kterému Fogat rozumí.",
   "This modpack has no readable manifest.json.": "Tento modpack nemá čitelný manifest.json.",
   "This modpack needs a loader that Fogat does not know.": "Tento modpack potřebuje zavaděč, který Fogat nezná.",
-  "Too many requests to CurseForge. Wait a moment and try again.": "Příliš mnoho požadavků na CurseForge. Chvíli počkejte a zkuste to znovu."
+  "Too many requests to CurseForge. Wait a moment and try again.": "Příliš mnoho požadavků na CurseForge. Chvíli počkejte a zkuste to znovu.",
+  "That device is no longer in the list.": "Toto zařízení už v seznamu není.",
+  "To give access to other people, sign in to your account and link your Discord first.": "Chcete-li udělit přístup dalším lidem, nejprve se přihlaste ke svému účtu a propojte Discord.",
+  "That is your own Discord ID. To control this PC yourself, add your phone in Settings.": "To je vaše vlastní ID na Discordu. Chcete-li tento počítač ovládat sami, přidejte svůj telefon v Nastavení.",
+  "There are too many invitations. Remove one first.": "Pozvánek je příliš mnoho. Nejprve některou odeberte.",
+  "You do not have permission for that.": "K tomu nemáte oprávnění.",
+  "That is not a Discord ID. It is a number of 17 to 20 digits.": "To není ID na Discordu. Jde o číslo o 17 až 20 číslicích.",
+  "Choose a date that has not passed.": "Zvolte datum, které ještě neuplynulo.",
+  "This server already has too many people with access.": "K tomuto serveru už má přístup příliš mnoho lidí.",
+  "Only a phone of this PC can have notices.": "Upozornění může dostávat jen telefon spárovaný s tímto PC."
 }

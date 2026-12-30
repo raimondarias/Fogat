@@ -22,7 +22,19 @@ pub(crate) const TABLES: &str = "CREATE TABLE IF NOT EXISTS guests (
         public_key TEXT NOT NULL UNIQUE,
         created INTEGER NOT NULL,
         last_seen INTEGER
+    );
+    CREATE TABLE IF NOT EXISTS guest_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        server_id INTEGER NOT NULL,
+        at INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        action TEXT NOT NULL,
+        detail TEXT NOT NULL,
+        ok INTEGER NOT NULL
     );";
+
+/// Actions kept in the list. The oldest ones go away.
+const LOG_ROWS: i64 = 1000;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -50,6 +62,16 @@ pub struct GuestDeviceRow {
     pub public_key: String,
     pub created: i64,
     pub last_seen: Option<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GuestDeed {
+    pub at: i64,
+    pub name: String,
+    pub action: String,
+    pub detail: String,
+    pub ok: bool,
 }
 
 /// Devices of people who can no longer use anything.
@@ -160,6 +182,44 @@ impl Database {
         Ok(())
     }
 
+    pub fn log_guest(&self, server: i64, deed: &GuestDeed) -> Result<(), CoreError> {
+        self.connection.execute(
+            "INSERT INTO guest_log (server_id, at, name, action, detail, ok)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![
+                server,
+                deed.at,
+                deed.name,
+                deed.action,
+                deed.detail,
+                deed.ok
+            ],
+        )?;
+        self.connection.execute(
+            "DELETE FROM guest_log WHERE id <= (SELECT MAX(id) FROM guest_log) - ?1",
+            params![LOG_ROWS],
+        )?;
+        Ok(())
+    }
+
+    /// The newest first.
+    pub fn guest_deeds(&self, server: i64, most: u32) -> Result<Vec<GuestDeed>, CoreError> {
+        let mut stmt = self.connection.prepare(
+            "SELECT at, name, action, detail, ok FROM guest_log
+             WHERE server_id = ?1 ORDER BY id DESC LIMIT ?2",
+        )?;
+        let rows = stmt.query_map(params![server, most], |row| {
+            Ok(GuestDeed {
+                at: row.get(0)?,
+                name: row.get(1)?,
+                action: row.get(2)?,
+                detail: row.get(3)?,
+                ok: row.get(4)?,
+            })
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
     pub fn set_guest_seen(&self, id: i64, now: i64) -> Result<(), CoreError> {
         self.connection.execute(
             "UPDATE guest_devices SET last_seen = ?2 WHERE id = ?1",
@@ -172,6 +232,7 @@ impl Database {
 /// With the server they were for.
 pub(crate) fn forget_server(tx: &rusqlite::Transaction<'_>, id: i64) -> rusqlite::Result<()> {
     tx.execute("DELETE FROM guests WHERE server_id = ?1", params![id])?;
+    tx.execute("DELETE FROM guest_log WHERE server_id = ?1", params![id])?;
     tx.execute(ORPHANS, [])?;
     Ok(())
 }
@@ -202,6 +263,18 @@ mod tests {
             (Some(9), Some("Ana"))
         );
         assert!(all[1].may.is_empty());
+        let mut deed = GuestDeed {
+            at: 1,
+            name: "Ana".into(),
+            action: "start".into(),
+            detail: String::new(),
+            ok: true,
+        };
+        db.log_guest(1, &deed).unwrap();
+        deed.at = 2;
+        db.log_guest(1, &deed).unwrap();
+        assert_eq!(db.guest_deeds(1, 1).unwrap(), [deed]);
+        assert!(db.guest_deeds(2, 9).unwrap().is_empty());
         db.remove_guest(1, "ana").unwrap();
         assert_eq!(db.guest_devices().unwrap().len(), 1);
         db.delete_server(2).unwrap();

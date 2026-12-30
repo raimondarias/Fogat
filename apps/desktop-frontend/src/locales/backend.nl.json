@@ -489,5 +489,14 @@
   "This modpack has no readable manifest.json.": "Dit modpack heeft geen leesbare manifest.json.",
   "This modpack needs a loader that Fogat does not know.": "Dit modpack heeft een loader nodig die Fogat niet kent.",
   "Too many requests to CurseForge. Wait a moment and try again.": "Te veel verzoeken aan CurseForge. Wacht even en probeer het opnieuw.",
-  "That welcome tour state is not valid.": "Die staat van de welkomstrondleiding is niet geldig."
+  "That welcome tour state is not valid.": "Die staat van de welkomstrondleiding is niet geldig.",
+  "That device is no longer in the list.": "Dat apparaat staat niet meer in de lijst.",
+  "To give access to other people, sign in to your account and link your Discord first.": "Log eerst in op je account en koppel je Discord om anderen toegang te geven.",
+  "That is your own Discord ID. To control this PC yourself, add your phone in Settings.": "Dat is je eigen Discord-ID. Voeg je telefoon toe in Instellingen om deze pc zelf te beheren.",
+  "There are too many invitations. Remove one first.": "Er zijn te veel uitnodigingen. Verwijder er eerst een.",
+  "You do not have permission for that.": "Daar heb je geen toestemming voor.",
+  "That is not a Discord ID. It is a number of 17 to 20 digits.": "Dat is geen Discord-ID. Het is een getal van 17 tot 20 cijfers.",
+  "Choose a date that has not passed.": "Kies een datum die nog niet voorbij is.",
+  "This server already has too many people with access.": "Deze server heeft al te veel mensen met toegang.",
+  "Only a phone of this PC can have notices.": "Alleen een telefoon van deze pc kan meldingen ontvangen."
 }

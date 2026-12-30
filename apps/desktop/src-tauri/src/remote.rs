@@ -2,6 +2,7 @@
 //! were already checked, for every message, by `fogat-remote`.
 
 use super::*;
+use fogat_core::guests::GuestDeed;
 use fogat_core::reach;
 use fogat_core::remote::Deed;
 use fogat_protocol::guests::ISSUER;
@@ -446,11 +447,22 @@ impl Host for PhoneHost {
         let app = self.0.clone();
         Box::pin(async move {
             let deed = describe(&request);
-            let name = who.name.clone();
+            let (name, guest) = (who.name.clone(), who.guest.is_some());
             let result = act(&app, who, request).await;
             if let Some((server, action, detail)) = deed {
                 let ok = result.is_ok();
                 let kept = blocking(app.clone(), move |state| {
+                    if guest {
+                        let at = backups::epoch_now();
+                        let deed = GuestDeed {
+                            at,
+                            name,
+                            action,
+                            detail,
+                            ok,
+                        };
+                        return with_db(state, |db| db.log_guest(server, &deed));
+                    }
                     let server = record_of(state, server).map(|r| r.name).unwrap_or_default();
                     let deed = Deed {
                         at: backups::epoch_now(),

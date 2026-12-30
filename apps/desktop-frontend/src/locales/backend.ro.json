@@ -489,5 +489,14 @@
   "This file is not a modpack Fogat understands.": "Acest fișier nu este un modpack pe care Fogat îl înțelege.",
   "This modpack has no readable manifest.json.": "Acest modpack nu are un manifest.json lizibil.",
   "This modpack needs a loader that Fogat does not know.": "Acest modpack are nevoie de un loader pe care Fogat nu îl cunoaște.",
-  "Too many requests to CurseForge. Wait a moment and try again.": "Prea multe cereri către CurseForge. Așteaptă puțin și încearcă din nou."
+  "Too many requests to CurseForge. Wait a moment and try again.": "Prea multe cereri către CurseForge. Așteaptă puțin și încearcă din nou.",
+  "That device is no longer in the list.": "Acel dispozitiv nu mai este în listă.",
+  "To give access to other people, sign in to your account and link your Discord first.": "Pentru a oferi acces altor persoane, mai întâi conectează-te la contul tău și conectează Discord.",
+  "That is your own Discord ID. To control this PC yourself, add your phone in Settings.": "Acesta este propriul tău ID Discord. Ca să controlezi chiar tu acest PC, adaugă telefonul în Setări.",
+  "There are too many invitations. Remove one first.": "Sunt prea multe invitații. Elimină mai întâi una.",
+  "You do not have permission for that.": "Nu ai permisiunea pentru asta.",
+  "That is not a Discord ID. It is a number of 17 to 20 digits.": "Acesta nu este un ID Discord. Este un număr de 17–20 de cifre.",
+  "Choose a date that has not passed.": "Alege o dată care nu a trecut.",
+  "This server already has too many people with access.": "Acest server are deja prea multe persoane cu acces.",
+  "Only a phone of this PC can have notices.": "Doar un telefon al acestui PC poate primi notificări."
 }

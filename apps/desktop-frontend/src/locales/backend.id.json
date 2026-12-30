@@ -489,5 +489,14 @@
   "This file is not a modpack Fogat understands.": "Berkas ini bukan modpack yang dipahami Fogat.",
   "This modpack has no readable manifest.json.": "Modpack ini tidak memiliki manifest.json yang dapat dibaca.",
   "This modpack needs a loader that Fogat does not know.": "Modpack ini membutuhkan pemuat yang tidak dikenal Fogat.",
-  "Too many requests to CurseForge. Wait a moment and try again.": "Terlalu banyak permintaan ke CurseForge. Tunggu sebentar lalu coba lagi."
+  "Too many requests to CurseForge. Wait a moment and try again.": "Terlalu banyak permintaan ke CurseForge. Tunggu sebentar lalu coba lagi.",
+  "That device is no longer in the list.": "Perangkat itu sudah tidak ada di daftar.",
+  "To give access to other people, sign in to your account and link your Discord first.": "Untuk memberi akses kepada orang lain, masuk ke akun Anda dan tautkan Discord terlebih dahulu.",
+  "That is your own Discord ID. To control this PC yourself, add your phone in Settings.": "Itu ID Discord Anda sendiri. Untuk mengendalikan PC ini sendiri, tambahkan ponsel Anda di Pengaturan.",
+  "There are too many invitations. Remove one first.": "Terlalu banyak undangan. Hapus satu terlebih dahulu.",
+  "You do not have permission for that.": "Anda tidak punya izin untuk itu.",
+  "That is not a Discord ID. It is a number of 17 to 20 digits.": "Itu bukan ID Discord. ID Discord adalah angka 17 sampai 20 digit.",
+  "Choose a date that has not passed.": "Pilih tanggal yang belum lewat.",
+  "This server already has too many people with access.": "Sudah terlalu banyak orang yang punya akses ke server ini.",
+  "Only a phone of this PC can have notices.": "Hanya ponsel milik PC ini yang bisa menerima notifikasi."
 }

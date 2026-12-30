@@ -1,3 +1,4 @@
+import type { Permission } from './access';
 import { invoke } from '@tauri-apps/api/core';
 
 import { maskSensitive } from './composables/privacy';
@@ -1390,6 +1391,8 @@ export interface AskingPhone {
   id: number;
   name: string;
   number: string;
+  /** Only when it is a device of somebody with access to some server. */
+  guest: { person: string; name: string } | null;
 }
 
 export interface PhoneDeed {
@@ -1438,6 +1441,46 @@ export function remoteSetRole(device: number, role: PhoneRole): Promise<void> {
 
 export function remoteRemove(device: number): Promise<void> {
   return invoke('remote_remove', { device });
+}
+
+export interface Guest {
+  server: number;
+  /** Their Discord id. */
+  person: string;
+  /** Known once they answer. */
+  name: string | null;
+  may: Permission[];
+  /** Seconds since 1970, like the rest. */
+  until: number | null;
+  created: number;
+  /** Nothing while our servers do not say it. */
+  state: 'pending' | 'accepted' | 'declined' | null;
+  connected: boolean;
+  devices: { id: number; label: string; created: number; lastSeen: number | null }[];
+}
+
+export interface GuestsOverview {
+  people: Guest[];
+  log: { at: number; name: string; action: string; detail: string; ok: boolean }[];
+  error: string | null;
+}
+
+/** With `sync` it also asks our servers how the invitations are. */
+export function guestsOverview(server: number, sync: boolean): Promise<GuestsOverview> {
+  return invoke('guests_overview', { server, sync });
+}
+
+/** Invites someone, or changes what they may do. */
+export function guestSave(server: number, person: string, may: Permission[], until: number | null): Promise<GuestsOverview> {
+  return invoke('guest_save', { server, person, may, until });
+}
+
+export function guestRemove(server: number, person: string): Promise<GuestsOverview> {
+  return invoke('guest_remove', { server, person });
+}
+
+export function guestForgetDevice(device: number): Promise<void> {
+  return invoke('guest_forget_device', { device });
 }
 
 export interface DiscordEvents {

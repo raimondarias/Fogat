@@ -489,5 +489,14 @@
   "This file is not a modpack Fogat understands.": "Этот файл не является модпаком, который понимает Fogat.",
   "This modpack has no readable manifest.json.": "В этом модпаке нет читаемого manifest.json.",
   "This modpack needs a loader that Fogat does not know.": "Этому модпаку нужен загрузчик, которого не знает Fogat.",
-  "Too many requests to CurseForge. Wait a moment and try again.": "Слишком много запросов к CurseForge. Подождите немного и повторите попытку."
+  "Too many requests to CurseForge. Wait a moment and try again.": "Слишком много запросов к CurseForge. Подождите немного и повторите попытку.",
+  "That device is no longer in the list.": "Этого устройства больше нет в списке.",
+  "To give access to other people, sign in to your account and link your Discord first.": "Чтобы дать доступ другим людям, сначала войдите в свой аккаунт и привяжите Discord.",
+  "That is your own Discord ID. To control this PC yourself, add your phone in Settings.": "Это ваш собственный ID в Discord. Чтобы управлять этим ПК самому, добавьте свой телефон в настройках.",
+  "There are too many invitations. Remove one first.": "Слишком много приглашений. Сначала удалите одно из них.",
+  "You do not have permission for that.": "У вас нет на это прав.",
+  "That is not a Discord ID. It is a number of 17 to 20 digits.": "Это не ID Discord. ID — это число из 17–20 цифр.",
+  "Choose a date that has not passed.": "Выберите дату, которая ещё не прошла.",
+  "This server already has too many people with access.": "У этого сервера уже слишком много людей с доступом.",
+  "Only a phone of this PC can have notices.": "Уведомления может получать только телефон, добавленный к этому ПК."
 }

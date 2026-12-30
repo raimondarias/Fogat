@@ -489,5 +489,14 @@
   "This file is not a modpack Fogat understands.": "Bu dosya Fogat'ın anladığı bir mod paketi değil.",
   "This modpack has no readable manifest.json.": "Bu mod paketinde okunabilir bir manifest.json yok.",
   "This modpack needs a loader that Fogat does not know.": "Bu mod paketi Fogat'ın bilmediği bir yükleyici gerektiriyor.",
-  "Too many requests to CurseForge. Wait a moment and try again.": "CurseForge'a çok fazla istek yapıldı. Bir an bekleyip tekrar deneyin."
+  "Too many requests to CurseForge. Wait a moment and try again.": "CurseForge'a çok fazla istek yapıldı. Bir an bekleyip tekrar deneyin.",
+  "That device is no longer in the list.": "Bu cihaz artık listede değil.",
+  "To give access to other people, sign in to your account and link your Discord first.": "Başkalarına erişim vermek için önce hesabınıza giriş yapın ve Discord'unuzu bağlayın.",
+  "That is your own Discord ID. To control this PC yourself, add your phone in Settings.": "Bu sizin kendi Discord ID'niz. Bu bilgisayarı kendiniz yönetmek için Ayarlar'dan telefonunuzu ekleyin.",
+  "There are too many invitations. Remove one first.": "Çok fazla davet var. Önce birini kaldırın.",
+  "You do not have permission for that.": "Bunu yapmaya izniniz yok.",
+  "That is not a Discord ID. It is a number of 17 to 20 digits.": "Bu bir Discord ID'si değil. ID, 17 ila 20 haneli bir sayıdır.",
+  "Choose a date that has not passed.": "Geçmemiş bir tarih seçin.",
+  "This server already has too many people with access.": "Bu sunucuya erişimi olan kişi sayısı zaten çok fazla.",
+  "Only a phone of this PC can have notices.": "Yalnızca bu bilgisayara ait bir telefon bildirim alabilir."
 }

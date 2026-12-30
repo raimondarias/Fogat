@@ -489,5 +489,14 @@
   "This file is not a modpack Fogat understands.": "هذا الملف ليس حزمة تعديلات يفهمها Fogat.",
   "This modpack has no readable manifest.json.": "لا تحتوي حزمة التعديلات هذه على manifest.json قابل للقراءة.",
   "This modpack needs a loader that Fogat does not know.": "تحتاج حزمة التعديلات هذه إلى محمّل لا يعرفه Fogat.",
-  "Too many requests to CurseForge. Wait a moment and try again.": "طلبات كثيرة جدًا إلى CurseForge. انتظر لحظة وحاول مرة أخرى."
+  "Too many requests to CurseForge. Wait a moment and try again.": "طلبات كثيرة جدًا إلى CurseForge. انتظر لحظة وحاول مرة أخرى.",
+  "That device is no longer in the list.": "لم يعد هذا الجهاز في القائمة.",
+  "To give access to other people, sign in to your account and link your Discord first.": "لمنح الوصول لأشخاص آخرين، سجّل الدخول إلى حسابك واربط Discord أولًا.",
+  "That is your own Discord ID. To control this PC yourself, add your phone in Settings.": "هذا معرّف Discord الخاص بك. للتحكم في هذا الكمبيوتر بنفسك، أضف هاتفك من الإعدادات.",
+  "There are too many invitations. Remove one first.": "هناك دعوات كثيرة جدًا. أزل إحداها أولًا.",
+  "You do not have permission for that.": "ليست لديك صلاحية لفعل ذلك.",
+  "That is not a Discord ID. It is a number of 17 to 20 digits.": "هذا ليس معرّف Discord. المعرّف رقم من 17 إلى 20 خانة.",
+  "Choose a date that has not passed.": "اختر تاريخًا لم ينقضِ بعد.",
+  "This server already has too many people with access.": "لدى هذا الخادم عدد كبير جدًا من الأشخاص الذين لديهم وصول.",
+  "Only a phone of this PC can have notices.": "لا يمكن تلقي الإشعارات إلا على هاتف مرتبط بهذا الكمبيوتر."
 }

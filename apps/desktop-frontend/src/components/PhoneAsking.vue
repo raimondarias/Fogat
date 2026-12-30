@@ -22,7 +22,8 @@ async function decide(answer: PhoneRole | null) {
   const who = now.value;
   if (!who) return;
   working.value = true;
-  await run(() => remoteDecide(who.id, answer), answer ? t('phones.accepted', { name: who.name }) : undefined);
+  const done = who.guest ? t('access.accepted', { name: who.guest.name }) : t('phones.accepted', { name: who.name });
+  await run(() => remoteDecide(who.id, answer), answer ? done : undefined);
   working.value = false;
 }
 
@@ -35,17 +36,18 @@ onUnmounted(() => unlisten?.());
 </script>
 
 <template>
-  <ModalWindow v-if="now" :key="now.id" :title="t('phones.askTitle', { name: privateValue(now.name) })" @close="decide(null)">
+  <ModalWindow v-if="now" :key="now.id" :title="now.guest ? t('access.askTitle', { name: privateValue(now.guest.name) }) : t('phones.askTitle', { name: privateValue(now.name) })" @close="decide(null)">
     <div class="flex flex-col gap-5 overflow-y-auto p-6">
       <div>
-        <p class="m-0 leading-relaxed">{{ t('phones.askText') }}</p>
+        <p class="m-0 leading-relaxed">{{ now.guest ? t('access.askText', { name: privateValue(now.guest.name), device: privateValue(now.name) }) : t('phones.askText') }}</p>
         <p class="m-0 mt-3 text-4xl font-bold tabular-nums text-contrast">{{ privateValue(now.number) }}</p>
       </div>
-      <PhoneRoles v-model="role" />
+      <!-- What a guest may do was already decided. -->
+      <PhoneRoles v-if="!now.guest" v-model="role" />
       <div class="flex flex-wrap items-center justify-end gap-2">
         <p v-if="all.length > 1" class="m-0 me-auto text-sm text-secondary">{{ t('phones.more', { count: all.length - 1 }) }}</p>
         <Button :disabled="working" @click="decide(null)">{{ t('phones.refuse') }}</Button>
-        <Button type="colored" :disabled="!role || working" @click="role && decide(role)">{{ t('phones.accept') }}</Button>
+        <Button type="colored" :disabled="(!role && !now.guest) || working" @click="now.guest ? decide('view') : role && decide(role)">{{ t('phones.accept') }}</Button>
       </div>
     </div>
   </ModalWindow>

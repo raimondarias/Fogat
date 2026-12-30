@@ -489,5 +489,14 @@
   "This modpack has no readable manifest.json.": "Dieses Modpack hat keine lesbare manifest.json.",
   "This modpack needs a loader that Fogat does not know.": "Dieses Modpack braucht einen Lader, den Fogat nicht kennt.",
   "Too many requests to CurseForge. Wait a moment and try again.": "Zu viele Anfragen an CurseForge. Warte einen Moment und versuche es erneut.",
-  "That welcome tour state is not valid.": "Dieser Zustand der Willkommenstour ist ungültig."
+  "That welcome tour state is not valid.": "Dieser Zustand der Willkommenstour ist ungültig.",
+  "That device is no longer in the list.": "Dieses Gerät ist nicht mehr in der Liste.",
+  "To give access to other people, sign in to your account and link your Discord first.": "Um anderen Personen Zugriff zu geben, melde dich zuerst bei deinem Konto an und verknüpfe dein Discord.",
+  "That is your own Discord ID. To control this PC yourself, add your phone in Settings.": "Das ist deine eigene Discord-ID. Um diesen PC selbst zu steuern, füge dein Handy in den Einstellungen hinzu.",
+  "There are too many invitations. Remove one first.": "Es gibt zu viele Einladungen. Entferne zuerst eine.",
+  "You do not have permission for that.": "Dafür hast du keine Berechtigung.",
+  "That is not a Discord ID. It is a number of 17 to 20 digits.": "Das ist keine Discord-ID. Sie ist eine Zahl mit 17 bis 20 Stellen.",
+  "Choose a date that has not passed.": "Wähle ein Datum, das noch nicht vorbei ist.",
+  "This server already has too many people with access.": "Auf diesen Server haben bereits zu viele Personen Zugriff.",
+  "Only a phone of this PC can have notices.": "Nur ein Handy dieses PCs kann Benachrichtigungen erhalten."
 }

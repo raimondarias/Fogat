@@ -489,5 +489,14 @@
   "This file is not a modpack Fogat understands.": "Tệp này không phải là gói mod mà Fogat hiểu được.",
   "This modpack has no readable manifest.json.": "Gói mod này không có manifest.json đọc được.",
   "This modpack needs a loader that Fogat does not know.": "Gói mod này cần một bộ tải mà Fogat không biết.",
-  "Too many requests to CurseForge. Wait a moment and try again.": "Có quá nhiều yêu cầu gửi đến CurseForge. Hãy chờ một lúc rồi thử lại."
+  "Too many requests to CurseForge. Wait a moment and try again.": "Có quá nhiều yêu cầu gửi đến CurseForge. Hãy chờ một lúc rồi thử lại.",
+  "That device is no longer in the list.": "Thiết bị đó không còn trong danh sách.",
+  "To give access to other people, sign in to your account and link your Discord first.": "Để cấp quyền truy cập cho người khác, trước tiên hãy đăng nhập tài khoản và liên kết Discord.",
+  "That is your own Discord ID. To control this PC yourself, add your phone in Settings.": "Đó là ID Discord của chính bạn. Để tự điều khiển PC này, hãy thêm điện thoại trong Cài đặt.",
+  "There are too many invitations. Remove one first.": "Có quá nhiều lời mời. Hãy gỡ một lời mời trước.",
+  "You do not have permission for that.": "Bạn không có quyền làm việc đó.",
+  "That is not a Discord ID. It is a number of 17 to 20 digits.": "Đó không phải ID Discord. ID là một số gồm 17 đến 20 chữ số.",
+  "Choose a date that has not passed.": "Hãy chọn một ngày chưa qua.",
+  "This server already has too many people with access.": "Máy chủ này đã có quá nhiều người có quyền truy cập.",
+  "Only a phone of this PC can have notices.": "Chỉ điện thoại của PC này mới nhận được thông báo."
 }

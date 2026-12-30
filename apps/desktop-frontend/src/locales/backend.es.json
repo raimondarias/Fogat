@@ -489,5 +489,14 @@
   "This file is not a modpack Fogat understands.": "Este archivo no es un modpack que Fogat entienda.",
   "This modpack has no readable manifest.json.": "Este modpack no tiene un manifest.json legible.",
   "This modpack needs a loader that Fogat does not know.": "Este modpack necesita un cargador que Fogat no conoce.",
-  "Too many requests to CurseForge. Wait a moment and try again.": "Demasiadas solicitudes a CurseForge. Espera un momento e inténtalo de nuevo."
+  "Too many requests to CurseForge. Wait a moment and try again.": "Demasiadas solicitudes a CurseForge. Espera un momento e inténtalo de nuevo.",
+  "That device is no longer in the list.": "Ese dispositivo ya no está en la lista.",
+  "To give access to other people, sign in to your account and link your Discord first.": "Para dar acceso a otras personas, primero inicia sesión en tu cuenta y vincula tu Discord.",
+  "That is your own Discord ID. To control this PC yourself, add your phone in Settings.": "Ese es tu propio ID de Discord. Para controlar esta PC tú, añade tu móvil en Ajustes.",
+  "There are too many invitations. Remove one first.": "Hay demasiadas invitaciones. Quita una primero.",
+  "You do not have permission for that.": "No tienes permiso para eso.",
+  "That is not a Discord ID. It is a number of 17 to 20 digits.": "Eso no es un ID de Discord. Es un número de 17 a 20 cifras.",
+  "Choose a date that has not passed.": "Elige una fecha que no haya pasado.",
+  "This server already has too many people with access.": "Este servidor ya tiene demasiadas personas con acceso.",
+  "Only a phone of this PC can have notices.": "Solo un móvil de esta PC puede recibir avisos."
 }

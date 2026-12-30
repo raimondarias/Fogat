@@ -118,6 +118,8 @@ pub struct By {
     pub name: String,
     /// Its id when it is one of the owner's phones.
     pub phone: Option<i64>,
+    /// And who it is when it is a guest.
+    pub guest: Option<String>,
 }
 
 /// A new phone, or a new device of a guest, waiting for the person at the PC.
@@ -843,6 +845,7 @@ impl Inner {
                 By {
                     name: device.name,
                     phone: Some(id),
+                    guest: None,
                 }
             }
             Who::Guest(id) => {
@@ -860,6 +863,7 @@ impl Inner {
                 By {
                     name: device.name,
                     phone: None,
+                    guest: Some(device.person),
                 }
             }
         };
@@ -1290,7 +1294,7 @@ mod tests {
         assert_eq!(ran.len(), 2, "what is refused never reaches Fogat");
         assert!(ran
             .iter()
-            .all(|(by, _)| by.phone.is_none() && by.name == "ana"));
+            .all(|(by, _)| by.phone.is_none() && by.guest.as_deref() == Some(ANA)));
     }
 
     #[tokio::test]

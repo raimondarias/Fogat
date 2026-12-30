@@ -3,13 +3,25 @@
 
 use super::*;
 use crate::remote::{changed, ready_keys, refresh, Phones};
-use fogat_core::guests::{GuestDeviceRow, GuestRow};
+use fogat_core::guests::{GuestDeed, GuestDeviceRow, GuestRow};
 use fogat_protocol::guests::is_person;
 use fogat_remote::messages::{Grant, Permission};
 use fogat_remote::pc::{Guest, GuestDevice};
 use serde_json::{json, Value};
 
 const MOST: usize = 50;
+const DEEDS: u32 = 100;
+/// One change at a time, so that what is here and what our servers keep agree.
+static TURN: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Overview {
+    people: Vec<Row>,
+    log: Vec<GuestDeed>,
+    /// Our servers did not answer: what is here still counts.
+    error: Option<String>,
+}
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -76,6 +88,28 @@ pub fn device_of(row: GuestDeviceRow) -> GuestDevice {
     }
 }
 
+fn overview(
+    app: &AppHandle,
+    state: &AppState,
+    server: i64,
+    answer: Result<Value, String>,
+) -> Result<Overview, String> {
+    let (sent, error) = match answer {
+        Ok(answer) => (sent(&answer), None),
+        Err(error) => (Vec::new(), Some(error)),
+    };
+    for one in &sent {
+        if let Some(name) = &one.name {
+            with_db(state, |db| db.name_guest(&one.person, name))?;
+        }
+    }
+    Ok(Overview {
+        people: rows(app, state, server, &sent)?,
+        log: with_db(state, |db| db.guest_deeds(server, DEEDS))?,
+        error,
+    })
+}
+
 fn rows(app: &AppHandle, state: &AppState, server: i64, sent: &[Sent]) -> Result<Vec<Row>, String> {
     let connected = app
         .try_state::<Phones>()
@@ -106,27 +140,25 @@ fn rows(app: &AppHandle, state: &AppState, server: i64, sent: &[Sent]) -> Result
 
 /// Without `sync` it does not ask our servers how the invitations are.
 #[tauri::command]
-pub async fn guests_overview(app: AppHandle, server: i64, sync: bool) -> Result<Vec<Row>, String> {
+pub async fn guests_overview(app: AppHandle, server: i64, sync: bool) -> Result<Overview, String> {
+    let _turn = TURN.lock().await;
     let state = app.state::<AppState>();
-    let mut known = Vec::new();
-    if sync
-        && with_db(&state, |db| db.guests())?
-            .iter()
-            .any(|g| g.server == server)
-    {
-        let answer = state.public.guests("list", json!({})).await;
-        known = sent(&answer.map_err(report)?);
+    let guests = with_db(&state, |db| db.guests())?;
+    let mut answer = Ok(json!({}));
+    if sync && guests.iter().any(|g| g.server == server) {
+        answer = state.public.guests("list", json!({})).await.map_err(report);
     }
-    let handle = app.clone();
-    blocking(app.clone(), move |state| {
-        for one in &known {
-            if let Some(name) = &one.name {
-                with_db(state, |db| db.name_guest(&one.person, name))?;
-            }
-        }
-        rows(&handle, state, server, &known)
-    })
-    .await
+    // Taken away here while our servers could not be told.
+    let gone = answer.as_ref().map(sent).unwrap_or_default();
+    let is_here = |s: &Sent| {
+        let mut all = guests.iter();
+        all.any(|g| g.person == s.person && g.server == s.server)
+    };
+    for one in gone.iter().filter(|s| !is_here(s)) {
+        let body = json!({ "person": one.person, "server": one.server });
+        let _ = state.public.guests("withdraw", body).await;
+    }
+    overview(&app, &state, server, answer)
 }
 
 /// Invites someone, or changes what they may do. It counts at once here, so
@@ -138,7 +170,7 @@ pub async fn guest_save(
     person: String,
     may: Vec<Permission>,
     until: Option<i64>,
-) -> Result<Vec<Row>, String> {
+) -> Result<Overview, String> {
     let person = person.trim().to_string();
     if !is_person(&person) {
         return Err("That is not a Discord ID. It is a number of 17 to 20 digits.".to_string());
@@ -147,6 +179,7 @@ pub async fn guest_save(
     if until.is_some_and(|until| until <= now) {
         return Err("Choose a date that has not passed.".to_string());
     }
+    let _turn = TURN.lock().await;
     let state = app.state::<AppState>();
     let record = record_of(&state, server)?;
     let guests = with_db(&state, |db| db.guests())?;
@@ -187,18 +220,19 @@ pub async fn guest_save(
     );
     let answer = if is_known {
         blocking(app.clone(), save).await?;
-        invite.await.map_err(report)?
+        invite.await.map_err(report)
     } else {
         let answer = invite.await.map_err(report)?;
         blocking(app.clone(), save).await?;
-        answer
+        Ok(answer)
     };
-    rows(&app, &state, server, &sent(&answer))
+    overview(&app, &state, server, answer)
 }
 
 /// They are out right now. The invitation is taken back when possible.
 #[tauri::command]
-pub async fn guest_remove(app: AppHandle, server: i64, person: String) -> Result<Vec<Row>, String> {
+pub async fn guest_remove(app: AppHandle, server: i64, person: String) -> Result<Overview, String> {
+    let _turn = TURN.lock().await;
     let (handle, who) = (app.clone(), person.clone());
     blocking(app.clone(), move |state| {
         with_db(state, |db| db.remove_guest(server, &who))?;
@@ -207,9 +241,8 @@ pub async fn guest_remove(app: AppHandle, server: i64, person: String) -> Result
     .await?;
     let state = app.state::<AppState>();
     let body = json!({ "person": person, "server": server });
-    let known = state.public.guests("withdraw", body).await;
-    let known = known.map(|answer| sent(&answer)).unwrap_or_default();
-    rows(&app, &state, server, &known)
+    let answer = state.public.guests("withdraw", body).await;
+    overview(&app, &state, server, answer.map_err(report))
 }
 
 /// That browser has to ask again.

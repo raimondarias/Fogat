@@ -6,6 +6,7 @@ import {
   FolderIcon,
   GlobeIcon,
   HeartHandshakeIcon,
+  LockOpenIcon,
   PackageClosedIcon,
   RocketIcon,
   ScrollTextIcon,
@@ -23,7 +24,7 @@ import type { TextKey } from '../i18n';
 export const TAB_GROUPS = [
   { id: 'nav-main', label: 'nav.group.main', title: null, tabs: ['console', 'metrics', 'players', 'friends'] },
   { id: 'nav-content', label: 'nav.group.content', title: 'nav.group.content', tabs: ['files', 'content', 'worlds'] },
-  { id: 'nav-care', label: 'nav.group.care', title: 'nav.group.care', tabs: ['backups', 'schedules', 'settings'] },
+  { id: 'nav-care', label: 'nav.group.care', title: 'nav.group.care', tabs: ['backups', 'schedules', 'access', 'settings'] },
 ] as const;
 /** Pages behind the one "Configuration" entry of the menu, which links to the first. */
 export const CONFIG_TABS = ['settings', 'startup', 'properties', 'gamerules', 'network'] as const;
@@ -62,6 +63,7 @@ const looks: Record<ServerTab, { label: TextKey; icon: Component }> = {
   schedules: { label: 'tabs.schedules', icon: CalendarIcon },
   backups: { label: 'tabs.backups', icon: ArchiveIcon },
   friends: { label: 'tabs.friends', icon: HeartHandshakeIcon },
+  access: { label: 'tabs.access', icon: LockOpenIcon },
   settings: { label: 'tabs.settings', icon: ServerIcon },
   gamerules: { label: 'tabs.gamerules', icon: ScrollTextIcon },
   network: { label: 'tabs.network', icon: GlobeIcon },

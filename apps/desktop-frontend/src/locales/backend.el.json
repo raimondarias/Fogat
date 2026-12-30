@@ -489,5 +489,14 @@
   "This file is not a modpack Fogat understands.": "Αυτό το αρχείο δεν είναι πακέτο mod που καταλαβαίνει το Fogat.",
   "This modpack has no readable manifest.json.": "Αυτό το πακέτο mod δεν έχει αναγνώσιμο manifest.json.",
   "This modpack needs a loader that Fogat does not know.": "Αυτό το πακέτο mod χρειάζεται φορτωτή που το Fogat δεν γνωρίζει.",
-  "Too many requests to CurseForge. Wait a moment and try again.": "Πάρα πολλά αιτήματα στο CurseForge. Περιμένετε λίγο και δοκιμάστε ξανά."
+  "Too many requests to CurseForge. Wait a moment and try again.": "Πάρα πολλά αιτήματα στο CurseForge. Περιμένετε λίγο και δοκιμάστε ξανά.",
+  "That device is no longer in the list.": "Αυτή η συσκευή δεν βρίσκεται πια στη λίστα.",
+  "To give access to other people, sign in to your account and link your Discord first.": "Για να δώσετε πρόσβαση σε άλλα άτομα, πρώτα συνδεθείτε στον λογαριασμό σας και συνδέστε το Discord σας.",
+  "That is your own Discord ID. To control this PC yourself, add your phone in Settings.": "Αυτό είναι το δικό σας ID Discord. Για να ελέγχετε εσείς αυτόν τον υπολογιστή, προσθέστε το τηλέφωνό σας στις Ρυθμίσεις.",
+  "There are too many invitations. Remove one first.": "Υπάρχουν πάρα πολλές προσκλήσεις. Αφαιρέστε πρώτα μία.",
+  "You do not have permission for that.": "Δεν έχετε δικαίωμα να το κάνετε αυτό.",
+  "That is not a Discord ID. It is a number of 17 to 20 digits.": "Αυτό δεν είναι ID Discord. Είναι ένας αριθμός 17 έως 20 ψηφίων.",
+  "Choose a date that has not passed.": "Επιλέξτε ημερομηνία που δεν έχει περάσει.",
+  "This server already has too many people with access.": "Αυτός ο διακομιστής έχει ήδη πάρα πολλά άτομα με πρόσβαση.",
+  "Only a phone of this PC can have notices.": "Μόνο ένα τηλέφωνο αυτού του υπολογιστή μπορεί να λαμβάνει ειδοποιήσεις."
 }

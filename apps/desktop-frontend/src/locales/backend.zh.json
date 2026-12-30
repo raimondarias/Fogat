@@ -489,5 +489,14 @@
   "This file is not a modpack Fogat understands.": "此文件不是 Fogat 能识别的整合包。",
   "This modpack has no readable manifest.json.": "此整合包没有可读的 manifest.json。",
   "This modpack needs a loader that Fogat does not know.": "此整合包需要 Fogat 不认识的加载器。",
-  "Too many requests to CurseForge. Wait a moment and try again.": "对 CurseForge 的请求过多。请稍等片刻后重试。"
+  "Too many requests to CurseForge. Wait a moment and try again.": "对 CurseForge 的请求过多。请稍等片刻后重试。",
+  "That device is no longer in the list.": "该设备已不在列表中。",
+  "To give access to other people, sign in to your account and link your Discord first.": "要让其他人访问，请先登录你的账户并关联 Discord。",
+  "That is your own Discord ID. To control this PC yourself, add your phone in Settings.": "这是你自己的 Discord ID。要自己控制这台电脑，请在设置中添加你的手机。",
+  "There are too many invitations. Remove one first.": "邀请过多。请先移除一个。",
+  "You do not have permission for that.": "你没有执行此操作的权限。",
+  "That is not a Discord ID. It is a number of 17 to 20 digits.": "这不是 Discord ID。ID 是 17 到 20 位的数字。",
+  "Choose a date that has not passed.": "请选择一个尚未过去的日期。",
+  "This server already has too many people with access.": "拥有此服务器访问权限的人已经太多。",
+  "Only a phone of this PC can have notices.": "只有这台电脑的手机才能接收通知。"
 }

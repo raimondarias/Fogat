@@ -34,6 +34,7 @@ import {
 } from '../composables/servers';
 import { formatTime, formatRam, t } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
+import AccessTab from './server/AccessTab.vue';
 import AddonsTab from './server/AddonsTab.vue';
 import BackupsTab from './server/BackupsTab.vue';
 import ConsoleTab from './server/ConsoleTab.vue';
@@ -76,6 +77,7 @@ const component = computed(
       properties: PropertiesTab,
       startup: StartupTab,
       schedules: SchedulesTab,
+      access: AccessTab,
       backups: BackupsTab,
       friends: FriendsTab,
       settings: SettingsTab,

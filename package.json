@@ -8,7 +8,7 @@
     "build:frontend": "npm --prefix apps/desktop-frontend run build",
     "build:site": "node scripts/site/build.mjs",
     "typecheck": "npm --prefix apps/desktop-frontend run typecheck",
-    "test:frontend": "node --test apps/desktop-frontend/tests/consoleLog.test.ts apps/desktop-frontend/tests/notes.test.ts apps/desktop-frontend/tests/metrics.test.ts apps/desktop-frontend/tests/welcomeTour.test.ts apps/desktop-frontend/tests/privacy.test.ts apps/join/tests/invite.test.mjs",
+    "test:frontend": "node --test apps/desktop-frontend/tests/consoleLog.test.ts apps/desktop-frontend/tests/notes.test.ts apps/desktop-frontend/tests/metrics.test.ts apps/desktop-frontend/tests/welcomeTour.test.ts apps/desktop-frontend/tests/privacy.test.ts apps/desktop-frontend/tests/access.test.ts apps/join/tests/invite.test.mjs",
     "check:messages": "node scripts/check-messages.mjs",
     "test:core": "cargo test -p fogat-core -p fogat-tunnel"
   }

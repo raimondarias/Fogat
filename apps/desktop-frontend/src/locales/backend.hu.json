@@ -489,5 +489,14 @@
   "This file is not a modpack Fogat understands.": "Ez a fájl nem olyan modcsomag, amit a Fogat megért.",
   "This modpack has no readable manifest.json.": "Ebben a modcsomagban nincs olvasható manifest.json.",
   "This modpack needs a loader that Fogat does not know.": "Ez a modcsomag olyan betöltőt igényel, amelyet a Fogat nem ismer.",
-  "Too many requests to CurseForge. Wait a moment and try again.": "Túl sok kérés érkezett a CurseForge-ra. Várj egy pillanatot, és próbáld újra."
+  "Too many requests to CurseForge. Wait a moment and try again.": "Túl sok kérés érkezett a CurseForge-ra. Várj egy pillanatot, és próbáld újra.",
+  "That device is no longer in the list.": "Ez az eszköz már nincs a listán.",
+  "To give access to other people, sign in to your account and link your Discord first.": "Ha másoknak szeretnél hozzáférést adni, először jelentkezz be a fiókodba, és kapcsold össze a Discordoddal.",
+  "That is your own Discord ID. To control this PC yourself, add your phone in Settings.": "Ez a saját Discord-azonosítód. Ha magad szeretnéd irányítani ezt a számítógépet, add hozzá a telefonodat a Beállításokban.",
+  "There are too many invitations. Remove one first.": "Túl sok a meghívó. Először távolíts el egyet.",
+  "You do not have permission for that.": "Ehhez nincs jogosultságod.",
+  "That is not a Discord ID. It is a number of 17 to 20 digits.": "Ez nem Discord-azonosító. Az egy 17–20 számjegyű szám.",
+  "Choose a date that has not passed.": "Olyan dátumot válassz, amely még nem telt el.",
+  "This server already has too many people with access.": "Ehhez a szerverhez már túl sokan férnek hozzá.",
+  "Only a phone of this PC can have notices.": "Csak ennek a számítógépnek a telefonja kaphat értesítéseket."
 }

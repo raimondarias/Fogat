@@ -489,5 +489,14 @@
   "This file is not a modpack Fogat understands.": "このファイルはFogatが理解できるMODパックではありません。",
   "This modpack has no readable manifest.json.": "このMODパックには読み取り可能なmanifest.jsonがありません。",
   "This modpack needs a loader that Fogat does not know.": "このMODパックにはFogatが知らないローダーが必要です。",
-  "Too many requests to CurseForge. Wait a moment and try again.": "CurseForgeへのリクエストが多すぎます。しばらく待ってからもう一度お試しください。"
+  "Too many requests to CurseForge. Wait a moment and try again.": "CurseForgeへのリクエストが多すぎます。しばらく待ってからもう一度お試しください。",
+  "That device is no longer in the list.": "そのデバイスはもう一覧にありません。",
+  "To give access to other people, sign in to your account and link your Discord first.": "ほかの人にアクセス権を付与するには、先にアカウントにログインしてDiscordを連携してください。",
+  "That is your own Discord ID. To control this PC yourself, add your phone in Settings.": "これはあなた自身のDiscord IDです。自分でこのPCを操作するには、設定でスマートフォンを追加してください。",
+  "There are too many invitations. Remove one first.": "招待が多すぎます。先にどれかを削除してください。",
+  "You do not have permission for that.": "その操作を行う権限がありません。",
+  "That is not a Discord ID. It is a number of 17 to 20 digits.": "それはDiscord IDではありません。Discord IDは17～20桁の数字です。",
+  "Choose a date that has not passed.": "まだ過ぎていない日付を選んでください。",
+  "This server already has too many people with access.": "このサーバーにはアクセス権を持つ人がすでに多すぎます。",
+  "Only a phone of this PC can have notices.": "通知を受け取れるのは、このPCに登録されたスマートフォンだけです。"
 }

@@ -489,5 +489,14 @@
   "This file is not a modpack Fogat understands.": "Den här filen är inte ett modpack som Fogat förstår.",
   "This modpack has no readable manifest.json.": "Det här modpacket har ingen läsbar manifest.json.",
   "This modpack needs a loader that Fogat does not know.": "Det här modpacket behöver en laddare som Fogat inte känner till.",
-  "Too many requests to CurseForge. Wait a moment and try again.": "För många förfrågningar till CurseForge. Vänta ett ögonblick och försök igen."
+  "Too many requests to CurseForge. Wait a moment and try again.": "För många förfrågningar till CurseForge. Vänta ett ögonblick och försök igen.",
+  "That device is no longer in the list.": "Den enheten finns inte längre i listan.",
+  "To give access to other people, sign in to your account and link your Discord first.": "För att ge andra åtkomst måste du först logga in på ditt konto och länka Discord.",
+  "That is your own Discord ID. To control this PC yourself, add your phone in Settings.": "Det där är ditt eget Discord-ID. För att själv styra den här datorn lägger du till din telefon i Inställningar.",
+  "There are too many invitations. Remove one first.": "Det finns för många inbjudningar. Ta bort en först.",
+  "You do not have permission for that.": "Du har inte behörighet att göra det.",
+  "That is not a Discord ID. It is a number of 17 to 20 digits.": "Det där är inget Discord-ID. Det är ett tal med 17 till 20 siffror.",
+  "Choose a date that has not passed.": "Välj ett datum som inte har passerat.",
+  "This server already has too many people with access.": "Den här servern har redan för många personer med åtkomst.",
+  "Only a phone of this PC can have notices.": "Bara en telefon som hör till den här datorn kan få aviseringar."
 }
