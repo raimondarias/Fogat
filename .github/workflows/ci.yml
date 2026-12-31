@@ -10,8 +10,17 @@ name: Release build
 #   gh run rerun <run> --failed
 #
 # scripts/release.mjs publishes what the run leaves.
+#
+# To try the app that hosts servers on a phone before a version, only its job:
+#
+#   gh workflow run ci.yml --ref <branch> -f only_android_host=true
 on:
   workflow_dispatch:
+    inputs:
+      only_android_host:
+        description: Only the Android app that hosts servers, to try it
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,6 +38,7 @@ jobs:
   # a few minutes, before the installers, and everything is prepared once.
   build:
     name: ${{ matrix.name }}
+    if: ${{ !inputs.only_android_host }}
     # The oldest Linux with what Tauri needs: what is built there also works on newer systems.
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 60
@@ -164,6 +174,7 @@ jobs:
 
   android:
     name: android
+    if: ${{ !inputs.only_android_host }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
