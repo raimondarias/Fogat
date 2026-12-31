@@ -1,0 +1,506 @@
+<!doctype html>
+<!-- Written by scripts/site/build.mjs: change it there, not here. -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dokümantasyon – Fogat</title>
+  <meta name="description" content="Fogat belgeleri: Fogat'ı yükleyin, ilk Java veya Bedrock sunucunuzu oluşturun, arkadaşlarınızla oynayın, oyuncuları, modları ve yedeklemeleri yönetin, telefonunuzdan kontrol edin, XeroHost'a 7/24 geçin, güvenlik, sınırlar ve sorun giderme.">
+  <meta name="theme-color" content="#15171b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://fogat.xero.lol/tr/docs/">
+  <link rel="alternate" hreflang="en" href="https://fogat.xero.lol/docs/">
+  <link rel="alternate" hreflang="es" href="https://fogat.xero.lol/es/docs/">
+  <link rel="alternate" hreflang="pt" href="https://fogat.xero.lol/pt/docs/">
+  <link rel="alternate" hreflang="fr" href="https://fogat.xero.lol/fr/docs/">
+  <link rel="alternate" hreflang="de" href="https://fogat.xero.lol/de/docs/">
+  <link rel="alternate" hreflang="it" href="https://fogat.xero.lol/it/docs/">
+  <link rel="alternate" hreflang="nl" href="https://fogat.xero.lol/nl/docs/">
+  <link rel="alternate" hreflang="sv" href="https://fogat.xero.lol/sv/docs/">
+  <link rel="alternate" hreflang="pl" href="https://fogat.xero.lol/pl/docs/">
+  <link rel="alternate" hreflang="cs" href="https://fogat.xero.lol/cs/docs/">
+  <link rel="alternate" hreflang="ro" href="https://fogat.xero.lol/ro/docs/">
+  <link rel="alternate" hreflang="hu" href="https://fogat.xero.lol/hu/docs/">
+  <link rel="alternate" hreflang="el" href="https://fogat.xero.lol/el/docs/">
+  <link rel="alternate" hreflang="ru" href="https://fogat.xero.lol/ru/docs/">
+  <link rel="alternate" hreflang="uk" href="https://fogat.xero.lol/uk/docs/">
+  <link rel="alternate" hreflang="tr" href="https://fogat.xero.lol/tr/docs/">
+  <link rel="alternate" hreflang="ar" href="https://fogat.xero.lol/ar/docs/">
+  <link rel="alternate" hreflang="id" href="https://fogat.xero.lol/id/docs/">
+  <link rel="alternate" hreflang="vi" href="https://fogat.xero.lol/vi/docs/">
+  <link rel="alternate" hreflang="zh" href="https://fogat.xero.lol/zh/docs/">
+  <link rel="alternate" hreflang="zh-TW" href="https://fogat.xero.lol/zh-TW/docs/">
+  <link rel="alternate" hreflang="ja" href="https://fogat.xero.lol/ja/docs/">
+  <link rel="alternate" hreflang="ko" href="https://fogat.xero.lol/ko/docs/">
+  <link rel="alternate" hreflang="x-default" href="https://fogat.xero.lol/docs/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Fogat">
+  <meta property="og:title" content="Fogat belgeleri">
+  <meta property="og:description" content="İlk sunucunuzdan yedeklemelere, modlara, telefon kontrolüne ve 7/24 XeroHost'a kadar her şey. Fogat 0.5.1 (beta) için yazılmıştır.">
+  <meta property="og:url" content="https://fogat.xero.lol/tr/docs/">
+  <meta property="og:image" content="https://fogat.xero.lol/assets/share-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="../../assets/symbol.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="../../assets/icon-512.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">İçeriğe geç</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../"><img src="../../assets/logo-on-dark.svg" alt="Fogat, ana sayfa" width="70" height="30"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span>Menü</button>
+      <nav id="site-nav" class="site-nav" aria-label="Ana">
+        <ul>
+          <li><a href="../#app">Uygulama</a></li>
+          <li><a href="../#engines">Motorlar</a></li>
+          <li><a href="../#phone">Telefon</a></li>
+          <li><a href="../#security">Güvenlik</a></li>
+          <li><a href="./" aria-current="page">Belgeler</a></li>
+          <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
+        </ul>
+        <div class="header-actions">
+          <div class="lang">
+            <button class="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu"><img class="flag" src="../../assets/flags/tr.svg" alt="" width="24" height="18">Türkçe<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+            <div class="lang-menu" id="lang-menu">
+              <a href="../../docs/" lang="en" hreflang="en"><img class="flag" src="../../assets/flags/en.svg" alt="" width="24" height="18">English</a>
+              <a href="../../es/docs/" lang="es" hreflang="es"><img class="flag" src="../../assets/flags/es.svg" alt="" width="24" height="18">Español</a>
+              <a href="../../pt/docs/" lang="pt" hreflang="pt"><img class="flag" src="../../assets/flags/pt.svg" alt="" width="24" height="18">Português (Brasil)</a>
+              <a href="../../fr/docs/" lang="fr" hreflang="fr"><img class="flag" src="../../assets/flags/fr.svg" alt="" width="24" height="18">Français</a>
+              <a href="../../de/docs/" lang="de" hreflang="de"><img class="flag" src="../../assets/flags/de.svg" alt="" width="24" height="18">Deutsch</a>
+              <a href="../../it/docs/" lang="it" hreflang="it"><img class="flag" src="../../assets/flags/it.svg" alt="" width="24" height="18">Italiano</a>
+              <a href="../../nl/docs/" lang="nl" hreflang="nl"><img class="flag" src="../../assets/flags/nl.svg" alt="" width="24" height="18">Nederlands</a>
+              <a href="../../sv/docs/" lang="sv" hreflang="sv"><img class="flag" src="../../assets/flags/sv.svg" alt="" width="24" height="18">Svenska</a>
+              <a href="../../pl/docs/" lang="pl" hreflang="pl"><img class="flag" src="../../assets/flags/pl.svg" alt="" width="24" height="18">Polski</a>
+              <a href="../../cs/docs/" lang="cs" hreflang="cs"><img class="flag" src="../../assets/flags/cs.svg" alt="" width="24" height="18">Čeština</a>
+              <a href="../../ro/docs/" lang="ro" hreflang="ro"><img class="flag" src="../../assets/flags/ro.svg" alt="" width="24" height="18">Română</a>
+              <a href="../../hu/docs/" lang="hu" hreflang="hu"><img class="flag" src="../../assets/flags/hu.svg" alt="" width="24" height="18">Magyar</a>
+              <a href="../../el/docs/" lang="el" hreflang="el"><img class="flag" src="../../assets/flags/el.svg" alt="" width="24" height="18">Ελληνικά</a>
+              <a href="../../ru/docs/" lang="ru" hreflang="ru"><img class="flag" src="../../assets/flags/ru.svg" alt="" width="24" height="18">Русский</a>
+              <a href="../../uk/docs/" lang="uk" hreflang="uk"><img class="flag" src="../../assets/flags/uk.svg" alt="" width="24" height="18">Українська</a>
+              <a href="./" lang="tr" hreflang="tr" aria-current="true"><img class="flag" src="../../assets/flags/tr.svg" alt="" width="24" height="18">Türkçe</a>
+              <a href="../../ar/docs/" lang="ar" hreflang="ar"><img class="flag" src="../../assets/flags/ar.svg" alt="" width="24" height="18">العربية</a>
+              <a href="../../id/docs/" lang="id" hreflang="id"><img class="flag" src="../../assets/flags/id.svg" alt="" width="24" height="18">Bahasa Indonesia</a>
+              <a href="../../vi/docs/" lang="vi" hreflang="vi"><img class="flag" src="../../assets/flags/vi.svg" alt="" width="24" height="18">Tiếng Việt</a>
+              <a href="../../zh/docs/" lang="zh" hreflang="zh"><img class="flag" src="../../assets/flags/zh.svg" alt="" width="24" height="18">简体中文</a>
+              <a href="../../zh-TW/docs/" lang="zh-TW" hreflang="zh-TW"><img class="flag" src="../../assets/flags/zh-TW.svg" alt="" width="24" height="18">繁體中文（台灣）</a>
+              <a href="../../ja/docs/" lang="ja" hreflang="ja"><img class="flag" src="../../assets/flags/ja.svg" alt="" width="24" height="18">日本語</a>
+              <a href="../../ko/docs/" lang="ko" hreflang="ko"><img class="flag" src="../../assets/flags/ko.svg" alt="" width="24" height="18">한국어</a>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="../#download"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>İndir</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap-docs docs-layout" tabindex="-1">
+    <aside class="docs-sidebar">
+      <details class="toc-mobile">
+        <summary>Bu sayfada</summary>
+        <nav class="toc" aria-label="Bu sayfada">
+          <ul>
+              <li><a href="#getting-started">Başlarken</a></li>
+              <li><a href="#playing-with-friends">Arkadaşlarla oynamak</a></li>
+              <li><a href="#mods-plugins-modpacks">Modlar, eklentiler ve mod paketleri</a></li>
+              <li><a href="#engines">Motorlar</a></li>
+              <li><a href="#players-whitelist">Oyuncular, beyaz liste ve izinler</a></li>
+              <li><a href="#backups-worlds-files">Yedeklemeler, dünyalar ve dosyalar</a></li>
+              <li><a href="#startup-metrics">Başlangıç, uyku ve ölçümler</a></li>
+              <li><a href="#phone-app">Telefon uygulaması</a></li>
+              <li><a href="#access">Erişim: başkalarının bir sunucuyu yönetmesine izin verme</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">Güvenlik ve gizlilik</a></li>
+              <li><a href="#streamer-mode">Yayıncı modu ve gizlilik</a></li>
+              <li><a href="#limits-accounts">Limitler ve hesaplar</a></li>
+              <li><a href="#faq">Sık sorulan sorular</a></li>
+              <li><a href="#troubleshooting">Sorun giderme</a></li>
+              <li><a href="#build-from-source">Kaynaktan derleme</a></li>
+              <li><a href="#license-credits">Lisans ve krediler</a></li>
+          </ul>
+        </nav>
+      </details>
+      <nav class="toc toc-desktop" aria-label="Dokümantasyon bölümleri">
+        <p class="toc-title">Bu sayfada</p>
+        <ul>
+              <li><a href="#getting-started">Başlarken</a></li>
+              <li><a href="#playing-with-friends">Arkadaşlarla oynamak</a></li>
+              <li><a href="#mods-plugins-modpacks">Modlar, eklentiler ve mod paketleri</a></li>
+              <li><a href="#engines">Motorlar</a></li>
+              <li><a href="#players-whitelist">Oyuncular, beyaz liste ve izinler</a></li>
+              <li><a href="#backups-worlds-files">Yedeklemeler, dünyalar ve dosyalar</a></li>
+              <li><a href="#startup-metrics">Başlangıç, uyku ve ölçümler</a></li>
+              <li><a href="#phone-app">Telefon uygulaması</a></li>
+              <li><a href="#access">Erişim: başkalarının bir sunucuyu yönetmesine izin verme</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">Güvenlik ve gizlilik</a></li>
+              <li><a href="#streamer-mode">Yayıncı modu ve gizlilik</a></li>
+              <li><a href="#limits-accounts">Limitler ve hesaplar</a></li>
+              <li><a href="#faq">Sık sorulan sorular</a></li>
+              <li><a href="#troubleshooting">Sorun giderme</a></li>
+              <li><a href="#build-from-source">Kaynaktan derleme</a></li>
+              <li><a href="#license-credits">Lisans ve krediler</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <article class="docs-content">
+      <header class="docs-intro">
+        <p class="eyebrow">Dokümantasyon</p>
+        <h1>Fogat belgeleri</h1>
+        <p class="lead">İlk sunucunuzdan yedeklemelere, modlara, telefon kontrolüne ve 7/24 XeroHost'a kadar her şey. Fogat 0.5.1 (beta) için yazılmıştır.</p>
+        <p class="docs-meta">Burada yeni misin? Şununla başla: <a href="#getting-started">Başlarken</a>, veya <a href="https://github.com/raimondarias/Fogat/releases/latest">en son sürümü indir</a>.</p>
+      </header>
+
+      <section id="getting-started" aria-labelledby="getting-started-title">
+        <h2 id="getting-started-title">Başlarken</h2>
+        <p>Fogat kendi bilgisayarınızda çalışır ve her sunucuyu kendi klasöründe tutar. Genel bir adresi açmadığınız veya XeroHost'a bir sunucu yüklemediğiniz sürece hiçbir şey internette yayınlanmaz. Bilgisayarınızda sunucu oluşturmak ve çalıştırmak için bir hesaba ihtiyacınız yoktur.</p>
+        <h3>Fogat'ı yükleyin</h3>
+        <p>Sisteminize uygun dosyayı ana sayfanın <a href="../#download">indirme bölümünden</a> veya <a href="https://github.com/raimondarias/Fogat/releases/latest">GitHub Releases</a> adresinden indirin, ardından platformunuza göre şu adımları izleyin:</p>
+        <ol><li><strong>Windows 10 ve 11:</strong> <code>Fogat_0.5.1_windows_x64-setup.exe</code> komutunu çalıştırın ve yükleyiciyi takip edin. Henüz bir sertifikayla imzalanmadığından SmartScreen bir uyarı gösterir: <strong>Daha fazla bilgi</strong> seçeneğini seçin ve ardından <strong>Yine de çalıştır</strong> seçeneğini seçin.</li><li><strong>macOS (Apple silikon ve Intel):</strong> <code>Fogat_0.5.1_macos_universal.dmg</code>'ı açın ve uygulamayı bir kez açın. Henüz noter tasdikli olmadığından Gatekeeper ilk başlatmayı engelleyebilir: <strong>Sistem Ayarları → Gizlilik &amp; Güvenlik</strong> seçeneğine gidin ve <strong>Yine de Aç</strong> seçeneğini seçin.</li><li><strong>Linux:</strong> <code>Fogat_0.5.1_linux_amd64.deb</code> (Debian, Ubuntu) veya <code>Fogat_0.5.1_linux_x86_64.rpm</code>'i (Fedora, openSUSE) paket yöneticinizle yükleyin, örneğin <code>sudo apt install ./Fogat_0.5.1_linux_amd64.deb</code>. Diğer dağıtımlarda, <code>Fogat_0.5.1_linux_x86_64.AppImage</code>'ü <code>chmod +x</code> ile çalıştırılabilir hale getirin ve çalıştırın.</li><li><strong>Android 7 veya daha yenisi:</strong> Tarayıcınızda <code>Fogat_0.5.1_android.apk</code>'ı açın ve tarayıcının istediği zaman uygulamaları yüklemesine izin verin.</li><li><strong>iPhone ve iPad:</strong> henüz imzalanmış bir uygulama yok. Safari'de <a href="https://app.xero.lol">app.xero.lol</a> dosyasını açın ve Ana Ekranınıza ekleyin; oradan bir uygulama gibi davranır. İmzasız <code>.ipa</code>'ın kendi Apple hesabınızla bir imzalama aracına ihtiyacı vardır.</li></ol>
+        <p>Her sürüm, her dosyanın karma değeriyle birlikte <code>SHA256SUMS.txt</code>'ı yayınlar, böylece indirdiğiniz şeyin sağlam olup olmadığını kontrol edebilirsiniz.</p>
+        <h3>Güncellemeler</h3>
+        <p>Fogat'ın kurulu kopyaları açıldığında ve birkaç saatte bir yeni sürüm arar. Biri dışarı çıktığında kenar çubuğundaki bir pankart bunu söylüyor. Ayrıca geçerli sürümün gösterildiği <strong>Ayarlar → Hakkında</strong> bölümünden elle de kontrol edebilirsiniz. Güncelleme önce onay ister: Fogat kendi kendine kapanır ve tekrar açılır, çalışan sunucular açık kalır ve bir internet adresi üzerinden gelen oyuncuların bağlantısı birkaç saniyeliğine kesilebilir.</p>
+        <h3>İlk çalıştırma</h3>
+        <p>Fogat'ı ilk açtığınızda sunucularınızın listesi olan <strong>Sunucularım</strong>'e ulaşırsınız. Buradan <strong>Sunucu oluştur</strong>a basabilir veya zaten sahip olduğunuz bir sunucuyu içe aktarabilirsiniz. Sol alttaki dişli <strong>Ayarlar</strong>'i (dil, görünüm, yedeklemeler, hesap, telefon ve daha fazlası) açar. Her şey bilgisayarınızda çalışır: bir sunucu yalnızca bilgisayar açıkken ve Fogat açıkken çalışır.</p>
+        <h3>Üç dakikalık rehberli tur</h3>
+        <p>İlk başlangıçta kısa bir tur size sunucu oluşturma, güvenli başlatma ve durdurma, arkadaşlarınızı davet etme, modlar ve eklentiler, yedeklemeler ve telefon uygulaması konularında yol gösterir. Devam etmek için <strong>Sonraki</strong> tuşunu, bir ekrana geçmek için <strong>Adım atla</strong> tuşunu veya bir kerede bitirmek için <strong>Tümünü atla</strong> tuşunu kullanın; Tamamen kaybolmasını istiyorsanız <strong>Bunu bir daha gösterme</strong> seçeneğini işaretleyin. Tur geldiğinde zaten sunucularınız varsa Fogat bunu göstermeden tamamlandı olarak işaretler. İstediğiniz zaman <strong>Ayarlar → Hakkında</strong> bölümünden <strong>Karşılama turunu göster</strong> ile tekrar izleyebilirsiniz.</p>
+        <h3>İlk Java sunucunuzu oluşturun</h3>
+        <ol><li><strong>Sunucu oluştur</strong>'i seçin.</li><li><strong>Java Sürümü</strong> ve <strong>Paper</strong>'ü seçin. Paper, arkadaşlarla oynamak için iyi bir varsayılandır: hızlıdır ve eklentileri destekler. Fogat'ın sunduğu Minecraft versiyonunu seçin; Bir mod veya eklenti daha eski bir eklentiye ihtiyaç duymadığı sürece en son sürüm güvenli bir seçimdir.</li><li>Sunucuya bir ad verin ve <strong>RAM</strong> önerisini kontrol edin. Fogat bilgisayarınızın hafızasına göre bir miktar önerir. Bunu daha sonra sunucunun <a href="#startup-metrics">başlatma ayarları</a> bölümünden değiştirebilirsiniz.</li><li><strong>Oluştur</strong> seçeneğini onaylayın. Fogat, Paper sunucusunu ve gerekirse eşleşen Java'yı (Temurin) otomatik olarak indirir. Java'yı kendiniz yüklemeniz gerekmez.</li><li>Minecraft <strong>EULA</strong> şartlarını kendiniz okuyun ve kabul edin. Lisans bağlantısını açın ve “Minecraft lisansını (EULA) okudum ve kabul ediyorum” seçeneğini işaretleyin. Fogat bunu asla sizin adınıza kabul etmez ve siz kabul edene kadar sunucu başlamaz.</li><li><strong>Başlat</strong> tuşuna basın. Konsolda <code>Done</code> görüntülendiğinde sunucu çalışıyor demektir. Aynı bilgisayardaki Minecraft Java'dan <code>localhost</code> adresiyle katılabilirsiniz veya <a href="#playing-with-friends">arkadaşlarını davet etme</a> adımına geçebilirsiniz.</li></ol>
+        <h3>İlk Bedrock sunucunuzu oluşturun</h3>
+        <ol><li><strong>Sunucu oluştur</strong>'i seçin ve <strong>Bedrock</strong>'ü (resmi Bedrock sunucusu) seçin.</li><li>Sunucuya bir ad verin. Seçilecek Java yok ve Mojang yalnızca en yeni sürümü sunuyor, bu nedenle Fogat yalnızca bunu gösteriyor.</li><li>Bağlantılar aracılığıyla Bedrock lisansını ve Microsoft'un gizlilik politikasını okuyun ve "Minecraft lisansını (EULA) ve Microsoft'un gizlilik politikasını okudum ve kabul ediyorum" seçeneğini işaretleyin. Fogat bunu asla sizin adınıza kabul etmez ve siz kabul edene kadar sunucuyu indirmez.</li><li><strong>Oluştur</strong> seçeneğini onaylayın. Fogat resmi Bedrock sunucusunu indirir. Windows ve Linux'ta çalışır; macOS'ta seçenek, nedeni ile birlikte devre dışı olarak gösterilir.</li><li><strong>Başlat</strong> tuşuna basın ve konsol işlemin tamamlandığını söylediğinde, <strong>Arkadaşlar</strong> sekmesinde gösterilen adres ve bağlantı noktasıyla Minecraft Bedrock'tan katılın. Dünyalar ve eklentiler kendi sekmelerinden yönetilir; bkz. <a href="#mods-plugins-modpacks">Modlar, eklentiler ve mod paketleri</a>.</li></ol>
+        <h3>RAM ve ilk tahminler</h3>
+        <ul><li>Fogat, PC'nizdeki toplam bellekten RAM önerir. Genel bir kural olarak, birkaç arkadaş için küçük bir Paper sunucusu 2-4 GB ile iyi çalışır, büyük mod paketleri ise genellikle 4-6 GB veya daha fazlasına ihtiyaç duyar.</li><li>İşletim sisteminiz ve bilgisayarınızda çalışan diğer şeyler için daima bellek bırakın. Bir sunucuya çok fazla RAM vermek tüm bilgisayarı yavaşlatabilir.</li><li>Resmi Bedrock sunucuları Java kullanmaz ve kendi bellek ayarlarına sahiptir.</li><li>Ön ayarlar, Java argümanları, uyku ve kilitlenme yönetimi <a href="#startup-metrics">Başlangıç, uyku ve ölçümler</a> kapsamında ele alınmaktadır.</li></ul>
+        <h3>Güvenli bir şekilde başlatma ve durdurma</h3>
+        <ul><li><strong>Durdur</strong> Minecraft <code>stop</code> komutunu gönderir ve dünyanın kaydedilmesini bekler. Sunucu bunu görmezden gelirse, Fogat işlemi kapatmaya zorlamadan önce sizi uyarır.</li><li>Fogat'ı kapatmak, arkasında yarım kalmış bir dünya bırakmıyor.</li><li>Boş Java sunucuları, birisi katılmaya çalıştığında tekrar <a href="#startup-metrics">uyuyup </a> uyanabilir, böylece kimse oynamadığında kaynakları kullanmazlar.</li><li>Fogat, mevcut bir sunucu klasörünü kopyalayarak içe aktarabilir. Orijinal klasöre dokunulmadan bırakılır.</li></ul>
+        <nav class="next-links" aria-label="Sonraki:"><span>Sonraki:</span> <a href="#playing-with-friends">Arkadaşlarla oynamak</a></nav>
+      </section>
+
+      <section id="playing-with-friends" aria-labelledby="playing-with-friends-title">
+        <h2 id="playing-with-friends-title">Arkadaşlarla oynamak</h2>
+        <h3>Evde, yerel ağınızda</h3>
+        <p>Herkes aynı Wi-Fi veya ağ kablosuna bağlıysa adres hizmetine hiçbir şekilde ihtiyacınız olmaz:</p>
+        <ol><li>Sunucuyu başlatın.</li><li><strong>Arkadaşlar</strong> sekmesinde, aynı bilgisayardaki oyuncular için <strong>Ağınızda</strong>: <code>localhost</code> (varsayılan değilse bağlantı noktasıyla birlikte) altındaki adresi veya evdeki diğer cihazlar için bilgisayarınızın yerel adresini kopyalayın.</li><li>Minecraft'ta, <em>Çok Oyunculu → Sunucu Ekle</em> (Java) veya <em>Oynat → Sunucular → Sunucu Ekle</em> (Ana Kaya) öğesini seçin ve adresi ve bağlantı noktasını yapıştırın.</li></ol>
+        <p>Yerel oyuncular bilgisayarınıza doğrudan ulaşır, dolayısıyla güvenlik duvarınız özel ağlarda Fogat ve Java'ya izin vermek isteyebilir; bkz. <a href="#troubleshooting">Sorun Giderme</a>. Başka yerdeki arkadaşlar bu adresleri kullanamazlar: aşağıda genel bir adrese ihtiyaçları vardır.</p>
+        <h3>Xero.lol altında genel bir adres</h3>
+        <p>Genel adres, arkadaşlarınızın yönlendiricinizde herhangi bir bağlantı noktası açmadan her yerden katılmasına olanak tanır. Bilgisayarınız xero.lol ucuna giden bir bağlantı kurar ve uç, oyuncuları bu bağlantı üzerinden Minecraft sunucunuza iletir ve başka hiçbir şey yapmaz.</p>
+        <ol><li>Sunucunuzu açın ve <strong>Arkadaşlar</strong> sekmesine gidin.</li><li><strong>xero.lol</strong> adres seçeneğini seçin ve bir ad seçin. Sunucunuza <code>name.xero.lol</code> adresinden ulaşılabilir.</li><li>Adresi açın. Java oyuncuları sunucu adresi olarak <code>name.xero.lol</code> yazar; Bedrock oyuncuları aynı ana bilgisayar adını ve Fogat'ın adresin yanında gösterdiği bağlantı noktasını kullanır.</li></ol>
+        <ul><li><strong>Adres kuralları:</strong> adları 3 ila 24 karakterden oluşur ve küçük harfler <code>a–z</code>, rakamlar <code>0–9</code> ve kısa çizgi <code>-</code> kullanılır. Kısa çizgi ile başlayamaz veya bitemezler, <code>--</code> içeremezler ve <code>admin</code>, <code>www</code> veya <code>xerohost</code> gibi bazı adlar saklıdır.</li><li><strong>Sunucu başına bir adres.</strong> Bir sunucu genel adresini paylaşabilir; adres yalnızca o sunucuya ulaşır.</li><li><strong>Hesap:</strong> xero.lol adresini talep etmek için isteğe bağlı Fogat hesabı gerekir (Discord ile oturum açın). Her hesapta <strong>3 genel xero.lol alt alan adları</strong> bulunabilir.</li><li><strong>Ulaşılabilir olduğunda:</strong> sunucu ve genel adresi açıkken veya Java sunucusu uykudayken ve bir oyuncu katıldığında uyanırken. Adresi kapatın veya sunucuyu durdurun, ulaşılacak hiçbir şey kalmaz.</li></ul>
+        <h3>Alternatif: playit.gg</h3>
+        <p>Xero.lol'e güvenmemeyi tercih ediyorsanız Fogat ayrıca playit.gg'yi de entegre eder. <strong>Arkadaşlar</strong> sekmesinde, playit.gg hesabınızı bağlayın (ücretsiz katman çalışır), Fogat resmi playit.gg aracısını çalıştırır ve sizin için bir tünel oluşturur. playit.gg anahtarınız işletim sisteminizin güvenli deposunda saklanır. playit.gg bağlantıyı reddederse web sitesini kontrol edin: hesaba çok fazla program bağlı olabilir veya tünel orada kapatılmış olabilir.</p>
+        <h3>Davet sayfasını tasarlayın</h3>
+        <p>Davetiye, genel adresinizde bulunan ve arkadaşlarınıza katılmaları için ihtiyaç duydukları her şeyi anlatan küçük bir web sayfasıdır. Sunucunun <strong>Arkadaşlarınızı davet edin</strong> bölümünden bir tane oluşturun ve ardından <strong>Sayfayı tasarla</strong> seçeneğini seçerek kendinize ait hale getirin.</p>
+        <ul><li><strong>Görünüm:</strong> şablonlardan birini seçin (Fogat, Gece, Çayır, Ruhlar, Ametist, Demirci ocağı veya Kâğıt), ardından arka plan, bloklar ve vurgu, harfler, köşe şekli, başlık hizalaması, logo, banner ve sayfa arka planı için renkleri ayarlayın. Metin renkleri otomatik olarak ayarlanır, böylece sayfa okunabilir kalır.</li><li><strong>İçerik:</strong> sayfa başlığını ve açıklamasını ayarlayın ve blokları ekleyin veya yeniden sıralayın: <em>Nasıl katılılır</em>, <em>Çevrimiçi oyuncular</em>, <em>Canlı harita</em>, <em>Metin</em>, <em>Kurallar</em> ve <em>Galeri</em>. Sayfa başına maksimum blok sayısı vardır. Kendi resimlerinizi (PNG veya JPEG) yükleyebilir veya dahil edilen sahneleri kullanabilirsiniz.</li><li><strong>Güncel veya sabit bağlantı:</strong> Güncel davet her zaman geçerli sürümü ve modları gösterir ve sunucu açık veya uykudayken açılır. Sabit bir davet, sunucuyu oluşturduğunuz andaki haliyle gösterir; Sürümü veya modları değiştirirseniz yeni bir bağlantı oluşturun ve paylaşın.</li><li><strong>Görünürlük:</strong> Adresi bilen herkes sunucunun adını, sürümünü ve modlarını görebilir. Bir davetiyeye asla şifre veya özel bilgi koymayın; sayfa asla şifre istemez.</li></ul>
+        <h3>Arkadaşlar nasıl katılır: Orbiont veya elle</h3>
+        <ol><li><strong>Orbiont ile:</strong> bir arkadaşınız davet bağlantısını açar ve <strong>Orbiont ile aç</strong> seçeneğini seçer. Orbiont, sunucunun neye ihtiyacı olduğunu gösterir, izin ister, tam Minecraft sürümünü ve modlarını yükler ve bunlar için sunucuya katılır. Orbiont kurulu değilse sayfa onu edinmek için bir bağlantı sunar.</li><li><strong>Bir mod paketiyle:</strong> modlanmış sunucular, davet sayfasında tam modları, Minecraft sürümünü ve yükleyiciyi içeren bir <code>.mrpack</code> dosyası sunar. Arkadaşlar bunu Modrinth App, Prism Launcher veya ATLauncher gibi <code>.mrpack</code> dosyalarını kabul eden bir launcher ile açarlar ve oyuna oradan başlarlar. Modrinth'te bulunmayan modlar adlarına göre listelenir, böylece arkadaşlar ayrı olarak ne alacaklarını bilirler.</li><li><strong>Vanilla Minecraft ile:</strong> hiçbir mod gerekmez. Arkadaşlar Minecraft Java'yı tam olarak gösterilen sürümle açın ve sunucu adresini <em>Multiplayer → Sunucu Ekle</em> altına ekleyin.</li><li><strong>El ile, Bedrock:</strong> Minecraft Bedrock'ta <em>Oyna → Sunucular → Sunucu Ekle</em> yolunu açın ve davette veya Fogat'ta gösterilen adresi ve bağlantı noktasını girin.</li></ol>
+        <h3>Java sunucusundaki Bedrock oyuncuları (Geyser)</h3>
+        <p>Fogat, Bedrock oyuncularına tek bir anahtarla Java sunucusu açabilir. <strong>Arkadaşlar</strong> sekmesinde <strong>Bedrock oyuncuları</strong>'i açın. Fogat sizin için Geyser ve Floodgate'i (ve Paper sunucusu en son Minecraft sürümünde olmadığında ViaVersion'ı) yükler, bir Bedrock bağlantı noktası seçer ve gerekli sunucu ayarlarını yerine getirir.</p>
+        <ul><li>Bedrock oyuncuları aynı genel adrese ve Bedrock için Fogat gösterilerinin bağlantı noktasına bağlanır.</li><li>Fabric ve NeoForge'da Bedrock oyuncuları yalnızca en son Minecraft sürümünde desteklenir çünkü eski Geyser yapıları mevcut Bedrock istemcisine bağlanamaz.</li><li>Bedrock oyuncu adları, <code>.Name</code> gibi önünde bir noktayla görünür. Sunucu çalışırken Fogat beyaz liste için <code>fwhitelist</code>'i kullanır, böylece Bedrock adları çalışır.</li></ul>
+        <nav class="next-links" aria-label="Sonraki:"><span>Sonraki:</span> <a href="#mods-plugins-modpacks">Modlar, eklentiler ve mod paketleri</a></nav>
+      </section>
+
+      <section id="mods-plugins-modpacks" aria-labelledby="mods-plugins-modpacks-title">
+        <h2 id="mods-plugins-modpacks-title">Modlar, eklentiler ve mod paketleri</h2>
+        <h3>Modrinth</h3>
+        <p>Fogat, Modrinth için filtreler, sıralama ve modlar, eklentiler, mod paketleri ve veri paketleri için sayfalar içeren yerleşik bir tarayıcıya sahiptir. En üstte ne tür içerik istediğinizi seçin; sunucunuzun yazılımına hangi türlerin uygun olduğu otomatik olarak görünür.</p>
+        <ul><li><strong>Bağımlılıklar:</strong> Başka projelere ihtiyaç duyan bir şeyi yüklediğinizde Fogat bağımlılıkları da yükler. Yüklemeler ya hep ya hiç şeklindedir, dolayısıyla bir hata, geride yarım dosya kümesi bırakmaz.</li><li><strong>İçerik yönetimi:</strong> yüklü öğeleri istediğiniz zaman etkinleştirin veya devre dışı bırakın ve bilgisayarınızdan yerel <code>.jar</code> dosyalarını ekleyin.</li><li><strong>Modrinth'te dünya yoktur:</strong> dünyaları bunun yerine <code>.zip</code> dosyasından veya PC'nizdeki bir klasörden yükleyin. Veri paketleri Java sunucuları için dünya başına yüklenir.</li></ul>
+        <h3>CurseForge</h3>
+        <p>Modları, eklentileri ve mod paketlerini aramak için içerik tarayıcısında <strong>Modrinth</strong> öğesinin yanındaki <strong>CurseForge</strong> öğesini seçin. Fogat, <code>catalog.xero.lol</code> adresindeki kendi kataloğu aracılığıyla CurseForge ile konuşur: CurseForge API anahtarı sunucuda kalır ve bilgisayarınızdan gelen her istek, xero.lol adresleriniz için kullanılan aynı cihaz anahtarıyla imzalanır. CurseForge'dan gelen hiçbir şey Fogat'ın sunucularında önbelleğe alınmaz veya saklanmaz ve indirmeler, PC'nizdeki boyut ve SHA-1 kontrolleriyle birlikte katalog aracılığıyla aktarılır.</p>
+        <ul><li>Desteklenenler: modlar, eklentiler (Bukkit/Spigot/Paper sunucuları) ve mod paketleri (manifestolar ve geçersiz kılmalar dahil CurseForge <code>.zip</code> paketleri). Veri paketleri yalnızca Modrinth'e özgüdür.</li><li>Yazarı üçüncü taraf indirmeleri devre dışı bırakan projeler gizlidir ve yüklenemez.</li><li>CurseForge, Modrinth ile aynı filtreleri göstermez, dolayısıyla kategori ve yan filtreler yalnızca Modrinth için görünür.</li><li>Orbiont için tek tıklamayla gönderilen davetiyeler şu anda Modrinth modlarını içermektedir; CurseForge modları, kurulacak ek modlar olarak listelenir.</li></ul>
+        <h3>Mod paketleri</h3>
+        <p>Fogat, Modrinth <code>.mrpack</code> dosyalarından ve CurseForge <code>.zip</code> mod paketlerinden mod paketlerini, ister uygulamadan indirilmiş, ister bilgisayarınızdan seçilmiş olsun, yükler. Paketin istediği tam Minecraft sürümünü, mod yükleyiciyi ve modları ayarlar, geçersiz kılmaları uygular ve gerekli bağımlılıkları korur. Yeni bir sunucu başlatmak için bir mod paketi kullanabilirsiniz ve aynı paket, arkadaşlarınızın modlanmış bir sunucu için davet bağlantısından alacağı pakettir.</p>
+        <p>Mod paketi indirmeleri ve kurulumları arka planda çalışır: sayfadan ayrılıp Fogat'ı kullanmaya devam edebilirsiniz. Bir bildirim, iptal düğmesiyle ilerlemeyi gösterir, <strong>Sunucularım</strong> içindeki bir kart size işlemin devam ettiğini hatırlatır ve hazır olduğunda devam edebilirsiniz. Yalnızca sunucular için yapılmış mod paketleri sunulur; Bir sunucuda çalıştığını söylemeyen Modrinth paketleri dışarıda bırakılır ve bir CurseForge paketi, yazarının yayınladığı sunucu paketini komut dosyaları, operatörleri veya EULA'sı olmadan yükler.</p>
+        <h3>Güncellemeler, güvenlik ve geri alma</h3>
+        <ul><li>Modları, eklentileri veya diğer içerikleri yükledikten veya güncelledikten sonra Fogat, sunucunun hala açık olup olmadığını kontrol eder. Eğer değişiklik onu bozarsa, Fogat onu bozan şeyi geri alır.</li><li>Minecraft sürümünü veya sunucu yazılımını değiştirmek her zaman önce bir yedekleme yapar, böylece önceki kuruluma geri dönebilirsiniz.</li><li>İçerik değişiklikleri ya hep ya hiç olarak uygulanır. Bir parça arızalanırsa, bu değişiklikten hiçbir şey yarım bırakılmaz.</li><li>Fogat her mod, dünya veya dosya düzenlemesi için ayrı bir yedekleme yapmaz. Büyük manuel değişikliklerden önce, planlanmış yedeklemeleri kullanın veya manuel bir yedekleme oluşturun. <a href="#backups-worlds-files">Yedeklemeler, dünyalar ve dosyalar</a>'e bakın.</li></ul>
+        <h3>Bedrock dünyaları ve eklentileri</h3>
+        <ul><li>Resmi Bedrock sunucusunun dünyaları ve eklentileri için kendi sekmeleri vardır. Dünyalar <code>.mcworld</code> dosyalarını kullanır; eklentiler <code>.mcpack</code> veya <code>.mcaddon</code> dosyalarını kullanır.</li><li>Fogat yalnızca resmi sunucunun sunduğu en son sürümü indirir ve indirmeden önce sizden lisansını kabul etmenizi ister. Hiçbir zaman lisansı sizin adınıza kabul etmez.</li><li>Resmi Bedrock sunucusu Windows ve Linux'ta çalışır. MacOS'ta seçenek, nedeni ile birlikte devre dışı olarak gösterilir.</li><li>Bedrock sunucuları Java kullanmaz. Yedeklemeler Bedrock sunucusu çalışırken çalışır.</li></ul>
+        <nav class="next-links" aria-label="Sonraki:"><span>Sonraki:</span> <a href="#engines">Motorlar</a></nav>
+      </section>
+
+      <section id="engines" aria-labelledby="engines-title">
+        <h2 id="engines-title">Motorlar</h2>
+        <p>Fogat, çeşitli Minecraft Java ve Bedrock motorları için sunucular oluşturabilir. Her biri kendi klasörünü, ayarlarını ve yedeklemelerini tutar.</p>
+        <p class="scroll-hint">Her sütunu görmek için tabloyu yana doğru kaydırın veya kaydırın.</p><div class="table-scroll" role="region" aria-label="Desteklenen motorlar" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Motor</th><th scope="col">Sürüm</th><th scope="col">Şunun için en iyisi:</th><th scope="col">Notlar</th></tr></thead><tbody><tr><th scope="row">Paper</th><td>Java</td><td>Eklentiler ve performans</td><td>Çoğu arkadaş sunucusu için önerilen varsayılan. Bedrock oyuncuları için eklentileri ve Geyser'i destekler.</td></tr><tr><th scope="row">Purpur</th><td>Java</td><td>Eklentiler ve ince ayar</td><td>Ekstra yapılandırma seçeneklerine sahip bir Paper çatalı. Eklentileri kullanır.</td></tr><tr><th scope="row">Vanilla</th><td>Java</td><td>Değiştirilmemiş hayatta kalma</td><td>Hiçbir eklenti veya mod içermeyen resmi Java sunucusu.</td></tr><tr><th scope="row">Fabric</th><td>Java</td><td>Hafif modlu sunucular</td><td>Büyük mod kütüphanesi. Geyser, Fabric'te yalnızca en son Minecraft sürümünü destekler.</td></tr><tr><th scope="row">Quilt</th><td>Java</td><td>Modifiye edilmiş sunucular</td><td>Birçok Fabric moduyla uyumlu mod yükleyici.</td></tr><tr><th scope="row">Forge</th><td>Java</td><td>Modlar ve büyük mod paketleri</td><td>Fabric'tan Daha Ağır; birçok yerleşik mod paketi Forge'u hedef alır.</td></tr><tr><th scope="row">NeoForge</th><td>Java</td><td>Modern mod paketleri</td><td>Forge'un halefi. Fogat'ın ilkiyle birlikte yönettiği ikinci bir Java sürecini başlatır. Geyser yalnızca Minecraft'ın en son sürümünü destekler.</td></tr><tr><th scope="row">Leaf</th><td>Java</td><td>Eklentiler ve ekstra performans</td><td>Paper çatalı performansa odaklanmıştır. Paper, Spigot ve Bukkit eklentilerini yükler ve Geyser'i destekler.</td></tr><tr><th scope="row">Spigot</th><td>Java</td><td>Eklentiler</td><td>Klasik Spigot sunucusu. Spigot ve Bukkit eklentilerini yükler; Geyser çalışıyor. Paper veya Leaf daha iyi varsayılanlardır.</td></tr><tr><th scope="row">Folia</th><td>Java</td><td>Bölge iş parçacıklı eklentiler <span class="badge">Deneysel</span></td><td>Paper'ın çok iş parçacıklı çatalı. Yalnızca Folia için yazılan eklentiler çalışır ve Geyser desteklenmez. Yedekleri saklayın.</td></tr><tr><th scope="row">Arclight</th><td>Java</td><td>Hibrit: eklentiler ve modlar <span class="badge">Deneysel</span></td><td>Sunucuyu oluştururken seçtiğiniz yükleyicideki modlarla Bukkit/Spigot eklentilerini çalıştırır (Forge, NeoForge veya Fabric; eski Minecraft sürümleri yalnızca Forge sunabilir). İlk başlangıç, ekstra kitaplıkları indirmeye başlar; Geyser desteklenmiyor. Yedekleri saklayın.</td></tr><tr><th scope="row">Sponge</th><td>Java</td><td>Sponge eklentileri <span class="badge">Deneysel</span></td><td>SpongeVanilla. Eklentileri <code>mods</code> klasöründe bulunur ve yalnızca Sponge eklentileri çalışır. Geyser desteklenmiyor.</td></tr><tr><th scope="row">Endstone</th><td>Bedrock</td><td>Bedrock'taki Eklentiler</td><td>Daha sonraki bir güncelleme için planlandı: Python çalışma zamanına ve kendi Bedrock sunucu kurulumuna ihtiyacı var.</td></tr><tr><th scope="row">Resmi Ana Kaya</th><td>Bedrock</td><td>Yalnızca temel sunucular</td><td>Yalnızca son sürüm. Windows ve Linux (macOS değil). Dünyalar ve eklentiler, Java yok.</td></tr><tr><th scope="row">Soulshale</th><td>Java</td><td>Deneysel eklentiler <span class="badge">Deneysel</span></td><td>Başka bir projeden deneysel sunucu yazılımı. Modları değil eklentileri kullanır ve bazı eklentiler çalışmayabilir. Yedekleri saklayın.</td></tr></tbody></table></div>
+        <h3>Hangi motoru seçmeliyim?</h3>
+        <ul><li><strong>Arkadaşlarla oynama, eklentiler:</strong> Paper (veya daha fazla ayar için Purpur, performans odaklı Paper çatalı için Leaf, klasik Spigot için Spigot).</li><li><strong>Modlu hayatta kalma:</strong> Daha hafif paketler için Fabric veya Quilt, daha büyük mod paketleri için Forge veya NeoForge — paketin hedefi ne olursa olsun eşleştirin.</li><li><strong>Bedrock'a özel oyuncular:</strong> resmi Bedrock sunucusu. Java sunucusundaki bazı Bedrock arkadaşları için bunun yerine <strong>Arkadaşlar</strong> sekmesinde <strong>Bedrock oyuncuları</strong> seçeneğini açın.</li><li><strong>Denemek isteyenler için:</strong> Eklentiler ve modlar için Arclight, bölge iş parçacıklı eklentiler için Folia, Sponge for Sponge eklentileri veya Soulshale. Bunlar deneysel olarak işaretlenmiştir, bu nedenle yedeklerini saklayın.</li><li><strong>Sadece Vanilla istiyorum:</strong> Vanilla.</li></ul>
+        <h3>Kaç tane sunucu çalıştırabilirim?</h3>
+        <p>PC başına bir sunucu sınırı yoktur. İstediğiniz kadar yerel sunucu oluşturabilirsiniz ve tek gerçek sınır donanımınızdır: Çalışan her sunucu RAM ve CPU alır, dolayısıyla tipik bir bilgisayar bir veya iki tanesini rahatlıkla çalıştırabilir ve daha büyük bir makine daha fazlasını çalıştırabilir.</p>
+        <p>Fogat'ın hesabınıza koyduğu tek sınır genel adresler içindir: <strong>3 hesap başına xero.lol alt alan adları</strong>. <a href="#limits-accounts">Limitler ve hesaplar</a>'e bakın.</p>
+        <nav class="next-links" aria-label="Sonraki:"><span>Sonraki:</span> <a href="#players-whitelist">Oyuncular, beyaz liste ve izinler</a></nav>
+      </section>
+
+      <section id="players-whitelist" aria-labelledby="players-whitelist-title">
+        <h2 id="players-whitelist-title">Oyuncular, beyaz liste ve izinler</h2>
+        <p><strong>Oyuncular</strong> sekmesi sunucunuzda kimlerin olduğunu ve burada daha önce kimlerin oynadığını gösterir ve erişim listelerini tutar. Buradaki değişikliklerin çoğu sunucu çalışırken geçerlidir; birkaçının önce sunucunun başlamayı bitirmesi gerekiyor.</p>
+        <h3>Kim oynuyor</h3>
+        <ul><li>Üstteki sayı (örneğin 20 oyuncunun <em>3'ü</em>) sunucunun maksimum değerinin üzerindeki çevrimiçi oyunculardır.</li><li><strong>Burada oynayan herkes</strong> kimse çevrimiçi olmasa bile geçmiş oyuncuları, ne kadar süre oynadıklarını ve en son ne zaman görüldüklerini listeler. Bir kişiyi ismine göre bulmak için <strong>Oyuncuları ara</strong> seçeneğini kullanın.</li><li>Her oyuncu şu anda mı oynadığını, yönetici mi yoksa yasaklı mı olduğunu gösterir. Bedrock oyuncularının isimleri <code>.Name</code> gibi bir noktayla başlar: onları aynen bu şekilde yazın.</li></ul>
+        <h3>İzin verilenler listesi (beyaz liste)</h3>
+        <p><strong>Yalnızca izin verilen oyuncular katılabilir</strong> seçeneğini açın; yalnızca listedeki isimler katılabilir; geri kalan herkes reddedilir. <strong>Ekle</strong> ile oyuncuyu ismine göre ekleyin ve <strong>Kaldır</strong> ile kaldırın. Liste ilk başta boştur, bu nedenle yalnızca dahil etmek istediğiniz kişileri ekledikten sonra düğmeyi açın; aksi takdirde hiç kimse katılamaz, siz bile.</p>
+        <h3>Yöneticiler (işlemler)</h3>
+        <p>Yöneticiler, kendilerine öğe vermek veya sunucuyu durdurmak da dahil olmak üzere her oyun komutunu kullanabilirler. Yalnızca güvendiğiniz kişileri ekleyin ve rolü aynı şekilde kaldırın: oyuncunın anahtarlarından (<strong>Yönetici</strong>) veya yöneticiler listesinden.</p>
+        <h3>Yasaklanan oyuncular ve IP'ler</h3>
+        <ul><li>İsteğe bağlı bir nedenden dolayı bir oyuncunun girişini yasaklayın. Tek seferde atılırlar ve o hesaba tekrar katılamazlar.</li><li><strong>Yasaklı IP'ler</strong>, adı ne olursa olsun, bu adreslerden gelen herkesi reddeder.</li><li>Bir yasağın kaldırılması, o oyuncunun veya adresin tekrar içeri girmesine olanak tanır. Yasaklı girişler, siz onları kaldırana kadar listede kalır.</li></ul>
+        <h3>Bir oyuncu üzerindeki eylemler</h3>
+        <ul><li><strong>Mesaj:</strong> yalnızca o oyuncunun görebileceği özel bir mesaj gönderin.</li><li><strong>At:</strong> oyundan çıkarlar ancak tekrar katılabilirler.</li><li><strong>Yasakla:</strong> atılırlar ve siz yasağı kaldırana kadar tekrar katılamazlar.</li><li><strong>Oyun modunu değiştir</strong> hayatta kalma, macera, yaratıcı ve izleyici arasında.</li><li><strong>Yönetici</strong> ve <strong>İzin listesinde</strong> anahtarları yukarıdaki listelerle aynı değişiklikleri uygular.</li></ul>
+        <p>Sunucu başlatılırken Fogat, liste değişikliklerini hazır olana kadar tutar. Bir değişiklik göz ardı edilmiş gibi görünüyorsa konsolun <code>Done</code> demesini bekleyin ve tekrar deneyin. Aynı listeler, doğru izne sahip oyuncular tarafından telefon uygulamasından da yönetilebilir; bkz. <a href="#phone-app">Telefon uygulaması</a>.</p>
+        <nav class="next-links" aria-label="Sonraki:"><span>Sonraki:</span> <a href="#backups-worlds-files">Yedeklemeler, dünyalar ve dosyalar</a></nav>
+      </section>
+
+      <section id="backups-worlds-files" aria-labelledby="backups-worlds-files-title">
+        <h2 id="backups-worlds-files-title">Yedeklemeler, dünyalar ve dosyalar</h2>
+        <h3>Yedeklemeler ve programlar</h3>
+        <ul><li><strong>Manuel yedeklemeler:</strong> sunucunun yedeklemeler bölümünden istediğiniz zaman bir tane oluşturun. Manuel yedeklemeler sunucu çalışırken çalışır.</li><li><strong>Planlanmış yedeklemeler:</strong> varsayılan olarak Fogat her 6 saatte bir yedekleme yapar ve en güncel 3 yedeklemeyi saklar. Otomatik yedeklemeler için aralığı (otomatik yedeklemeyi kapatmak için 0'a ayarlayın), kaç tane saklanacağını ve boyut sınırını (varsayılan olarak 2 GB) değiştirebilirsiniz.</li><li><strong>Sayım nasıl çalışır:</strong> "saklama" numarası, o sunucudaki her yedeklemeyi otomatik ve manuel olarak sayar. Yeni bir yedekleme sınırı aştığında kilidi açılmış en eski yedekleme silinir.</li><li><strong>Kilitli yedeklemeler</strong> hiçbir zaman otomatik olarak silinmez. Bir yedeğe güvenmeden önce onu kilitleyin.</li><li><strong>Çalışırken tutarlılık:</strong> Java sunucuları için Fogat, kopyanın tutarlı olması için dünya kaydetmeyi kısa süreliğine duraklatır. Resmi Bedrock sunucuları için, sunucunun kendi kaydetmeyi bekletme ve sorgulama komutlarını kullanır. Zaten sıkıştırılmış olan dosyalar yeniden sıkıştırılmadan saklanır.</li><li><strong>Zamanlanmış görevler için Fogat'ın açık olması gerekir:</strong> zamanlanmış yedeklemeler ve diğer zamanlanmış görevler yalnızca Fogat açıkken çalışır. 5 dakikadan fazla geç gelen bir görev, bir sonraki zamanlanan zamanı bekler.</li></ul>
+        <h3>Zamanlanmış görevler</h3>
+        <p><strong>Görevler</strong> sekmesi (<em>Sunucunun kendi kendine yaptığı şeyler, zamanında</em>) Fogat açıkken sizin için işleri yürütür: sunucuyu yeniden başlatın, başlatın veya durdurun, yedekleme yapın veya bir konsol komutunu çalıştırın (<code>say</code> ile bir sohbet mesajı bir komut görevidir).</p>
+        <ol><li><strong>Yeni görev</strong> seçeneğini seçin veya hazır fikirlerden birinden başlayın: Her gün saat 5:00'te yeniden başlayın, her 6 saatte bir yedekleme yapın veya her saat başı bir sohbet mesajı gönderin.</li><li><strong>ne yapar</strong> ve <strong>ne zaman</strong> öğelerini seçin: belirli bir zamanda (günleri ve saati seçin) veya aralıklarla (her N dakikada veya saatte bir tekrarlayın).</li><li>Kaydet onu. Görevler yalnızca Fogat açıkken çalışır; 5 dakikadan fazla geç gelen ise bir sonraki programlanan saatini bekler.</li></ol>
+        <h3>Geri yükle ve geri al</h3>
+        <ul><li>Geri yüklemek için bir yedek seçin ve geri yüklemeyi seçin. Fogat önce sunucunun mevcut dosyalarını çöp kutusuna koyar, ardından yedeği geri getirir, böylece geri yüklemeden önceki durum çöp kutusundan kurtarılabilir.</li><li>Sunucu durdurulduğunda geri yükleme yapılabilir. Telefon uygulamasında önce sunucuyu durdurun.</li><li>Minecraft sürümünün veya sunucu yazılımının değiştirilmesi, öncelikle otomatik yedeklemeyi gerçekleştirir.</li><li>Modlar, dünyalar ve dosyalar için Fogat her değişiklikten önce otomatik yedekleme yapmaz. Büyük düzenlemelerden önce manuel yedekleme alın veya planlanmış yedeklemeleri açık tutun.</li></ul>
+        <h3>Dünyalar ve veri paketleri</h3>
+        <ul><li>Bir <code>.zip</code> dosyasından veya PC'nizdeki bir klasörden bir Java dünyası yükleyin, sunucunun hangi dünyayı kullanacağını seçin ve artık ihtiyacınız olmayan dünyaları silin.</li><li>Veri paketleri dünyaya göre yönetilir. Dünyanın veri paketi bölümünden veya içerik tarayıcısından bir tane yükleyin.</li><li>Resmi Bedrock sunucusundaki dünyalar, Bedrock dünyası sekmesinden yönetilen <code>.mcworld</code> dosyalarıdır.</li></ul>
+        <h3>Dosyalar ve düzenleyici</h3>
+        <ul><li><strong>Dosya yöneticisi:</strong> dosyalara göz atın, yükleyin, sürükleyip bırakın, yeniden adlandırın, düzenleyin ve silin. Yollar sunucunun klasöründen ayrılamaz ve silinen dosyalar kaybolmak yerine çöp kutusuna gider.</li><li><strong>Ayar editörleri:</strong> Fogat, <code>server.properties</code> ve diğer ayar dosyalarını formatlarına uygun bir düzenleyiciyle düzenler. YAML veya TOML'yi düzenlemek dosyanın geri kalanına dokunulmaz ve her ayar dosyasının kendi ekranı vardır.</li><li><strong>Kaydetme düğmesi yok:</strong> Bir şeyi değiştirdiğinizde bir kaydetme çubuğu görünür. Fogat, kaydedilmemiş değişikliklerin olduğu bir sayfadan ayrılmadan önce sizi uyarır.</li></ul>
+        <h3>Özellikler ve oyun kuralları</h3>
+        <ul><li><strong>Özellikler:</strong> editör, <code>server.properties</code>'ı alana göre (oyun, oyuncular, dünya, performans, ağ, yönetim) bir arama kutusuyla gruplandırır. Sayılar geçerli aralıklarına göre kontrol edilir. Kaydettikten sonra bir <strong>Kaydedildi. Uygulamak için sunucuyu yeniden başlatın.</strong> notu, değişikliğin bir sonraki başlatmayı beklediği anlamına gelir; bazı seçenekler ayrıca sizi önce sunucuyu durdurmanız konusunda uyarır.</li><li><strong>Oyun kuralları:</strong> oyunculara, çetelere, dünyaya, droplara ve sohbete göre gruplandırılmış, arama özellikli özel bir düzenleyici. Sunucu çalışırken değiştirebileceğiniz kurallar hemen geçerli olur; başlarken hazır olduğunda ortaya çıkarlar.</li><li><strong>çevrimiçi modu</strong>'in kapatılması, kişilerin Minecraft hesabı olmadan katılmasına olanak tanır ve bağlantıyı taşıyan herkes trafiği okuyabilir. Neden olmadığını bilmediğiniz sürece devam edin; bkz. <a href="#security-privacy">Güvenlik ve gizlilik</a>.</li></ul>
+        <h3>Konsol</h3>
+        <ul><li><strong>Konsol</strong> sekmesi, sunucunun gerçekleştiği sırada ne söylediğini gösterir. <strong>Yalnızca göster</strong> klasöre göre filtreler (Tümü, Hatalar, Uyarılar, Oyuncular, Bilgi), <strong>Ara</strong> metin içeren satırları bulur ve kopyala ve temizle düğmeleri gösterilenler üzerinde çalışır.</li><li>Alttaki kutu komutları yalnızca Minecraft konsoluna gönderir; asla PC'nizdeki bir terminale göndermez. Sunucu durdurulduğunda kullanılamaz.</li><li>Fogat çıktıda yaygın bir sorun tespit ettiğinde bunu doğrudan konsolda açık kelimelerle açıklıyor ve olağan düzeltmeyi uygulamak için bir düğme sunuyor. Bulunan ayrıntıların sayısı filtrelerin yanında gösterilir.</li><li>Konsol çıkışı aynı zamanda telefon uygulamasının uzaktan gösterdiği şeydir; Telefondan komut gönderebilen kişi sunucuyu değiştirebilir; bu nedenle <a href="#phone-app">Telefon uygulaması</a>'deki telefon izinlerine dikkat edin.</li></ul>
+        <nav class="next-links" aria-label="Sonraki:"><span>Sonraki:</span> <a href="#startup-metrics">Başlangıç, uyku ve ölçümler</a></nav>
+      </section>
+
+      <section id="startup-metrics" aria-labelledby="startup-metrics-title">
+        <h2 id="startup-metrics-title">Başlangıç, uyku ve ölçümler</h2>
+        <h3>Kaynaklar ve Java</h3>
+        <p>Sunucunun <strong>Başlangıç</strong> sekmesi (Yapılandırma altında) sunucunun nasıl başlatılacağına ilişkin her şeyi içerir. Çalışırken yapılan değişiklikler bir sonraki başlatılışında geçerli olur.</p>
+        <ul><li><strong>Bellek:</strong> sunucuyu oluştururkenkiyle aynı miktarlara ek olarak özel bir boyut. İşletim sisteminiz için yer bırakın: RAM'in neredeyse tamamının verildiği bir sunucu tüm bilgisayarı yavaşlatabilir.</li><li><strong>Optimizasyon ön ayarları:</strong> Standart (Java'nın normal yapılandırması), Bellek tasarrufu, Aynı bilgisayarda oyna, Modlarla, Büyük mod paketleri, Birçok oyuncu ve Dünya oluşturma da duruma uygun bellek ve işlemci seçeneklerini ayarlar; Bunlardan herhangi birinin elle değiştirilmesi ön ayarı Özel'e dönüştürür.</li><li><strong>Çöp toplayıcılar:</strong> Genel kullanım (G1GC, ünlü "Aikar bayrakları") çoğu sunucudaki takılmaları azaltır; Minimal duraklamalar (ZGC), daha fazla bellek ve işlemci pahasına duraklamaları neredeyse ortadan kaldırır.</li><li><strong>Başlangıçta tüm belleği ayır</strong>, sunucu büyürken takılmaları önler, ancak bilgisayarınız bu belleği en baştan bırakır.</li><li><strong>Java sürümü:</strong> Minecraft sürümünün ihtiyaç duyduğu Temurin Java'yı otomatik olarak indirir; Fogat sizin için ilk defa kurulumunu yapar. Java eksikse seçenek bunu belirtir ve yüklemeyi önerir. <strong>Java'yı yönet</strong> Ayarlar → Java'yı açar; burada Fogat'ı kendi JDK'nıza yönlendirebilirsiniz. Seçtiğiniz Java, Minecraft sürümünün gerektirdiğinden daha eskiyse Fogat, muhtemelen başlamayacağı konusunda sizi uyarır.</li><li><strong>Argümanlar:</strong> Java argümanları sunucu dosyasından önce gelir; sunucu argümanları en sona gider. Optimizasyonu değiştirirseniz, bellek ve işlemci seçenekleri aşağıda kendiliğinden güncellenir.</li></ul>
+        <h3>Kimse açık değilken uyu</h3>
+        <p><strong>Kimse yokken uyu</strong> seçeneği, sunucu boşken belleğini ve işlemcisini serbest bırakır. Oyuncu olmadan <strong>Asla</strong> veya <strong>N dakika sonra</strong> seçeneğini seçin. Birisi katılmaya çalıştığında sunucu uyanır: bir süre bekleyip tekrar katılırlar. Bedrock oyuncuları onu uyandıramaz ve izin verilenler listesinde olmayan bir oyuncu da onu uyandırmaz. Uyumanın işe yaraması için Fogat'ın açık kalması gerekir.</p>
+        <h3>Çökmeler ve otomatik yeniden başlatma</h3>
+        <ul><li><strong>Kendiliğinden kapanırsa yeniden başlat</strong> seçeneğini açın; Fogat, hata veya çökme raporuyla kapanan bir sunucuyu 10 dakika içinde en fazla 3 kez yeniden başlatır. Eğer çökmeye devam ederse Fogat tekrar denemeyi bırakır, böylece sonsuza kadar döngü olmaz ve konsol neyin yanlış gittiğini açıklar.</li><li>Sunucuyu kendiniz durdurmanız hiçbir zaman yeniden başlatmayı tetiklemez.</li><li>Fogat günlüğü okur ve yaygın sorunları tanır; mümkün olduğunda, sade bir dille açıklama ve olağan düzeltmeyi uygulamak için bir düğme gösterir. <a href="#troubleshooting">Sorun Giderme</a>'e bakın.</li></ul>
+        <h3>Metrikler</h3>
+        <p><strong>Ölçümler</strong> sekmesi, seçtiğiniz bir süre boyunca (1 saat, 6 saat, 12 saat veya 1 gün) işlemci, bellek, depolama ve oyuncuları her biri için ortalama ve en yüksek değerlerle birlikte gösterir. Ayrıca, sunucunun o dönemde ne kadar süreyle açık olduğunu ve depolama alanının, Ayarlar → Yedeklemeler'den değiştirebileceğiniz sınırına göre kullanıldığını da belirtir.</p>
+        <h3>Yavaş çalışıyorsa: Tanılama</h3>
+        <ol><li>Sunucuyu başlatın ve bir süre normal şekilde oynayın.</li><li><strong>Ölçümler</strong> bölümünde, Tanılama panelinde <strong>Çözümle</strong> düğmesine basın. Bir dakika boyunca sunucuyu ölçer; veriler asla bilgisayarınızdan ayrılmaz.</li><li>Kararı okuyun (<em>akıcı çalışıyor</em>, <em>iyi çalışıyor, bazı takılmalarla</em> veya <em>yavaş çalışıyor</em>) ve rakamları okuyun: hedefe kıyasla TPS ve bütçeye kıyasla tick başına süre.</li><li>Önerileri izleyin: Her bir tıklamanın zamanını alana göre ne kullanıyor (yaratıklar ve öğeler, redstone ve sıvılar, dünyayı yükleme, komut blokları ve veri paketleri, hazneler ve çiftlikler), hangi eklenti veya modun en çok kullandığı, PC'nizin diğer programlarla meşgul olup olmadığı veya Java'nın hafızayı temizlemek için çok fazla zaman harcayıp harcamadığı - her biri için tek satırlık bir düzeltme ve Modlar, Özellikler veya Başlangıç'a atlayan düğmeler ile.</li></ol>
+        <p>Ölçüm için yalnızca sunucudaki ücretsiz <strong>spark</strong> modunun kullanılması gerekir; oyuncular hiçbir şey yüklemezler. Eksikse, Fogat onu yüklemeyi teklif eder (bunun için sunucunun durması gerekir) ve yüklenen kopya çok eskiyse sizi uyarır. Spark'ın çalışamadığı yazılımda panel, teşhisin mevcut olmadığını söylüyor.</p>
+        <nav class="next-links" aria-label="Sonraki:"><span>Sonraki:</span> <a href="#phone-app">Telefon uygulaması</a></nav>
+      </section>
+
+      <section id="phone-app" aria-labelledby="phone-app-title">
+        <h2 id="phone-app-title">Telefon uygulaması</h2>
+        <p>Bilgisayarınızda herhangi bir port açık değilken telefonunuz Fogat'ı başka bir ağdan kontrol edebilir. Uygulama, uçtan uca şifrelenmiş olarak xero.lol aktarımı aracılığıyla bilgisayarınızla konuşur.</p>
+        <h3>Uygulamayı edinin</h3>
+        <ul><li><strong>Web uygulaması (PWA):</strong> telefonunuzun tarayıcısında <a href="https://app.xero.lol">app.xero.lol</a> dosyasını açın. Bir uygulama gibi Ana Ekranınıza ekleyebilirsiniz.</li><li><strong>Android 7 veya daha yenisi:</strong> <code>android.apk</code> dosyasını <a href="https://github.com/raimondarias/Fogat/releases/latest">Releases</a> sayfasından yükleyin veya web uygulamasını kullanın. Android uygulaması <code>app.xero.lol</code> tam ekranını açar.</li><li><strong>iPhone ve iPad:</strong> Safari'de <code>app.xero.lol</code>'ı açın ve Ana Ekranınıza ekleyin. Bildirimlerin size ulaşabilmesi için tarayıcı sekmesinden değil Ana Ekran uygulamasından eşleştirin.</li></ul>
+        <h3>Telefonunuzu eşleştirin</h3>
+        <ol><li>PC'nizde <strong>Ayarlar → Telefon</strong> öğesini açın ve QR kodunu gösterin.</li><li>Telefonunuzda uygulamayı açın, <strong>Kodu tara</strong> öğesini seçin ve kamerayı QR koduna doğrultun veya bağlantıyı yapıştırın. Telefona bir ad verin; bu, bilgisayarınızda göreceğiniz addır.</li><li>Telefonda gösterilen numaranın PC'nizdeki numarayla eşleşip eşleşmediğini kontrol edin, ardından telefonu PC'nize kabul edin.</li></ol>
+        <ul><li>QR kodu tek kullanımlıktır ve 2 dakika sonra geçerliliği sona erer. Her eşleştirmeden sonra Fogat yeni bir eşleştirme gösterir.</li><li>Birkaç telefonu bir PC ile eşleştirebilirsiniz (aynı anda en fazla 16 adet bağlanabilir) ve bir telefon, aynı anda bir PC göstererek birden fazla PC'yi kontrol edebilir.</li><li>Her telefonun kendi anahtarı ve kendi izin düzeyi vardır.</li></ul>
+        <h3>İzinler</h3>
+        <p>Her telefonun üç izin seviyesinden biri vardır. Fogat, aldığı her mesaj için telefonunuzun bilgisayarınızdaki seviyesini kontrol eder.</p>
+        <p class="scroll-hint">Her sütunu görmek için tabloyu yana doğru kaydırın veya kaydırın.</p><div class="table-scroll" role="region" aria-label="Telefon izin düzeyleri" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Seviye</th><th scope="col">Telefonun yapabilecekleri</th></tr></thead><tbody><tr><th scope="row">Görüntüle</th><td>Sunucuların çalışıp çalışmadığını ve ne kadar CPU ve RAM kullandıklarını görün, çevrimiçi oyuncuları ve yedekleme listesini görün ve bildirimler alın.</td></tr><tr><th scope="row">Denetle</th><td>Görüntüle düzeyindeki her şeyin yanı sıra canlı konsol, başlatma, durdurma ve yeniden başlatma, beyaz liste değiştirme ve oyuncu eylemleri: mesaj gönderme, atma, yasaklama, yasağı kaldırma, izin verme ve izin kaldırma.</td></tr><tr><th scope="row">Yönet (yönetici)</th><td>Denetle düzeyindeki her şeyin yanı sıra konsol komutları gönderme, bir sunucuyu zorla durdurma, yönetici yapma ve yöneticiliği kaldırma, yedekleme oluşturma, geri yükleme, silme ve kilitleme ve özellikleri, oyun kurallarını, başlatmayı, zamanlanmış görevleri, içeriği, dünyaları ve ayar dosyalarını düzenleme. Java argümanları gibi bazı başlatma seçenekleri yalnızca PC'de değiştirilebilir.</td></tr></tbody></table></div>
+        <h3>Bildirimler</h3>
+        <p>Fogat, bir sunucu kendiliğinden kapandığında (örneğin bir çökme sonrasında veya hafızası tükendiğinde) veya bilgisayarınızın RAM'i azaldığında telefonunuza bildirimde bulunabilir. Eşleştirme sırasında bildirimler sunulur. iPhone ve iPad'de bildirimler yalnızca Ana Ekranınıza <code>app.xero.lol</code> eklediyseniz ve oradan eşleştirdiyseniz gelir. PC'niz Fogat açıkken açık olmalıdır.</p>
+        <h3>Anlaşmazlık bildirimleri</h3>
+        <p>Her sunucu bir Discord kanalına da bildirim gönderebilir. Sunucunun <strong>Yapılandırma</strong> sekmesinde bir webhook adresi yapıştırın (Discord'da: kanal ayarları → Entegrasyonlar → Webhook'lar; bir tane oluşturun ve adresini kopyalayın) ve hangi olayların bildirileceğini seçin: <strong>Sunucu çevrimiçi</strong>, <strong>Sunucu durduruldu</strong> ve <strong>Sunucu çöktü ve yeniden başlayıp başlamayacağı</strong>. <strong>Deneme gönder</strong> adresi doğrular. Kaydedildiğinde bu bilgisayarın güvenli deposunda saklanır ve bir daha gösterilmez; değiştirmek için başka bir adres yapıştırın ya da bildirimleri durdurmak için adresi kaldırın.</p>
+        <h3>Bir telefonu iptal etme</h3>
+        <p>Telefonunuzu PC'nizdeki <strong>Ayarlar → Telefon</strong> bölümünden kaldırın. Erişimi hemen sona erer: Telefona kaldırıldığı ve yeni bir QR koduyla yeniden eşleştirilmesi gerektiği söylenir. Telefonunuzu kaybederseniz hemen iptal edin.</p>
+        <h3>PC'niz kapalıyken</h3>
+        <p>Bilgisayarınız kapalıysa, çevrimdışıysa, internet yoksa veya Fogat kapalıysa telefon, bilgisayarınızın yanıt vermediğini söyler. Fogat bilgisayarınızı telefondan açamaz. İsteğe bağlı <a href="#xerohost-24-7">XeroHost 24/7</a> barındırma ile sunucunun kendisi, bilgisayarınız kapalıyken bile XeroHost üzerinde çalışmaya devam eder.</p>
+        <h3>Sizinle paylaşılan sunucular</h3>
+        <p>Birisi size Fogat'taki sunucunun <strong>Erişim</strong> sekmesinden kendi sunucusunu yönetmeniz için erişim verebilir (bkz. <a href="#access">Erişim</a>). Telefon uygulamasında Discord'da oturum açın ve davetlerini orada yanıtlayın; paylaşılan sunucular listenizde görünür ve yalnızca sahibinin izin verdiği şeyleri yapabilirsiniz. Yeni bir cihazı ilk kez kullandığınızda, sahibi onu bilgisayarında onaylar.</p>
+        <nav class="next-links" aria-label="Sonraki:"><span>Sonraki:</span> <a href="#access">Erişim: başkalarının bir sunucuyu yönetmesine izin verme</a></nav>
+      </section>
+
+      <section id="access" aria-labelledby="access-title">
+        <h2 id="access-title">Erişim: başkalarının bir sunucuyu yönetmesine izin verme</h2>
+        <p><strong>Erişim</strong> sekmesi (sunucunun Yapılandırma grubunda), diğer kişilerin bu sunucuyu kendi Discord hesaplarıyla yönetmesine olanak tanır. Yalnızca bu sunucuyu görürler ve yalnızca sizin izin verdiğiniz şeyi yaparlar. Discord bağlantılı bir Fogat hesabına ihtiyacınız var, böylece herkes kendisini kimin davet ettiğini görebilir.</p>
+        <h3>Birini davet et</h3>
+        <ol><li>Sunucunun <strong>Erişim</strong> sekmesini açın ve <strong>Erişim ver</strong> seçeneğini seçin.</li><li>Discord ID'lerini yapıştırın (kullanıcı adı değil, 17 ila 20 haneli bir sayı). Discord'da önce <strong>Ayarlar → Gelişmiş → Geliştirici Modu</strong>'i açın, ardından kişiye sağ tıklayın ve <strong>Kullanıcı ID'sini Kopyala</strong> seçeneğini seçin.</li><li>Ne yapabileceklerini (aşağıda) ve isterseniz erişimin ne zaman sona ereceğini seçin: 1, 7, 30 veya 90 gün içinde veya yalnızca erişimi kaldırdığınızda.</li><li><strong>Davet gönder</strong> öğesini seçin ve sekmenin size gösterdiği adresi onlara gönderin. Discord'a giriş yapıyorlar ve davet onları bekliyor.</li></ol>
+        <h3>Ne yapabilirler</h3>
+        <p>Bir profilden başlayın — <strong>Moderatör</strong> (güç, konsol ve oyuncular), <strong>Geliştirici</strong> (ayrıca komutlar, dosyalar, içerik, yedeklemeler ve ayarlar) veya <strong>Yönetici</strong> (her şey) - ardından anahtarları ayarlayın; elle seçilen bir karışım <strong>Özel</strong> olarak kaydedilir. Anahtarlar şunlardır:</p>
+        <ul><li><strong>Güç:</strong> sunucuyu başlatır, durdurur ve yeniden başlatır.</li><li><strong>Konsolu görüntüle:</strong> hiçbir şey göndermeden sunucunun yazdıklarını okuyun.</li><li><strong>Komutları gönder:</strong> herhangi bir Minecraft komutu. Kendilerini operatör yapabilirler.</li><li><strong>Oyuncular:</strong> atma, yasaklama, beyaz liste ve envanterler.</li><li><strong>Eklentiler ve modlar:</strong> bunları yükleyin, güncelleyin ve kaldırın. Bunlar bilgisayarınızda çalışan programlardır: yalnızca tamamen güvendiğiniz birinin kullanmasına izin verin.</li><li><strong>Dünyalar:</strong> dünyayı değiştirin, dünyaları silin ve veri paketlerini yönetin.</li><li><strong>Dosyalar:</strong> sunucunun ayar dosyalarını okuyun ve düzenleyin.</li><li><strong>Yapılandırma:</strong> özellikleri, oyun kuralları ve görevleri.</li><li><strong>Yedeklemeler:</strong> yedeklemeleri oluşturun, geri yükleyin ve silin.</li></ul>
+        <p>Asla sunucu oluşturamaz veya silemezler, belleği değiştiremezler, lisansları kabul edemezler veya bilgisayarınızın geri kalanını göremezler. Telefondan veya uygulamadan gelen her istek, bilgisayarınızda izin verdiğiniz şeye göre kontrol edilir ve erişimlerinin kaldırılması, bağlantı halindeyken bile bağlantılarının hemen kesilmesine neden olur.</p>
+        <h3>İlk cihazları ve yaptıkları</h3>
+        <ul><li>Her cihazda ilk kez soruyorlar ve siz de burada onaylıyorsunuz: cihaz adı ve numarası her iki ekranda da görünüyor ve yalnızca eşleşmeleri durumunda kabul ediyorsunuz.</li><li>Bir cihazın kaldırılması, cihazın bir dahaki sefere tekrar sorması gerektiği anlamına gelir.</li><li><strong>Yaptıkları</strong> bu sunucudaki etkinliklerinin kaydını tutar.</li><li>Davetiyeler, kişinin henüz yanıt verip vermediğini gösterir; sona eren erişim ise bitiş tarihini gösterir. O zamana kadar xero.lol, davetin onlara ulaşabilmesi için Discord ID'sini, sunucunun adını ve izin verdiğiniz şeyleri saklar.</li></ul>
+        <nav class="next-links" aria-label="Sonraki:"><span>Sonraki:</span> <a href="#xerohost-24-7">XeroHost 24/7</a></nav>
+      </section>
+
+      <section id="xerohost-24-7" aria-labelledby="xerohost-24-7-title">
+        <h2 id="xerohost-24-7-title">XeroHost 24/7</h2>
+        <p>XeroHost, Fogat ile aynı kişiler tarafından yapılan barındırma hizmetidir. Bir Java sunucusunun günün her saati çevrimiçi olmasını istiyorsanız, bilgisayarınız kapalıyken bile Fogat, onu bir XeroHost sunucusuna yükleyebilir.</p>
+        <h3>Başlamadan önce</h3>
+        <ul><li><a href="https://panel.xerohost.net">XeroHost panel</a>'de bir XeroHost hesabına ve bir hedef sunucuya ihtiyacınız var.</li><li>Panelde bir API anahtarı oluşturun. Fogat, anahtarı işletim sisteminizin güvenli deposunda tutar.</li><li>Hedef sunucu, dünyanız, modlarınız ve yapılandırmanız için yeterli belleğe ve disk alanına sahip olmalıdır.</li></ul>
+        <h3>Sunucuyu taşıma</h3>
+        <ol><li>Sunucuyu Fogat'ta açın ve <strong>XeroHost</strong>'e Taşı'yı seçin.</li><li>API anahtarınızı yapıştırın ve bağlanın. Hesabınızın sunduğu listeden hedef sunucuyu seçin.</li><li>Hedefte halihazırda ne olduğunu inceleyin. Yükleme sırasında her iki sunucu da durdurulmuş halde kalır; Hedef çevrimiçiyse Fogat onu durdurur ve bağlı oyuncuların bağlantısı kesilir.</li><li>Yüklemeyi onaylayın ve bitene kadar Fogat'ı açık tutun.</li></ol>
+        <h3>Dosyalarınıza ne olur?</h3>
+        <ul><li><strong>Yerel kopya:</strong> yükleme sonrasında sunucu bilgisayarınızda kalır ve durdurulur. Silinmez ve bir kopyada yapılan değişiklikler diğeriyle senkronize edilmez.</li><li><strong>Halihazırda ana bilgisayarda bulunan dosyalar:</strong> Hedefte zaten dosyalar varsa, Fogat bunları ana bilgisayardaki tarihli bir <code>before-fogat-…</code> klasörüne taşır, böylece bunları panelde bulabilirsiniz. Bunun yerine hedefteki her şeyi silmeyi seçerseniz bu işlem geri alınamaz.</li><li><strong>Sonradan:</strong> barındırılan sunucu dünyanız, içeriğiniz ve ayarlarınızla başlar. Bunu XeroHost panelinden yönetirsiniz; paneli aç düğmesi sizi oraya götürür.</li></ul>
+        <h3>Akım sınırları</h3>
+        <ul><li>Soulshale dahil yalnızca Java tabanlı sunucular taşınabilir. Resmi Bedrock sunucusu için barındırma henüz mevcut değil.</li><li>Taşıma, XeroHost panel API'sine ve XeroHost planınıza bağlıdır.</li><li>Yerel kopyanız Fogat'ta istediğiniz zaman kullanılabilir; Fogat ikisini senkronize tutmuyor.</li></ul>
+        <nav class="next-links" aria-label="Sonraki:"><span>Sonraki:</span> <a href="#security-privacy">Güvenlik ve gizlilik</a></nav>
+      </section>
+
+      <section id="security-privacy" aria-labelledby="security-privacy-title">
+        <h2 id="security-privacy-title">Güvenlik ve gizlilik</h2>
+        <p>Fogat, ücretsiz xero.lol aktarıcısına hiçbir zaman verilerinizle güvenilmesi gerekmeyecek ve bu iddiayı kaynak kodundan kontrol edebilmeniz için tasarlanmıştır.</p>
+        <h3>Uzaktan kumanda nasıl korunur?</h3>
+        <ul><li><strong>Uçtan uca şifreleme:</strong> telefon ve bilgisayarınız, ev yapımı şifreleme yerine iyi bilinen bir kitaplık kullanarak Noise protokolü aracılığıyla iletişim kurar. Her telefonun kendine ait anahtarı vardır.</li><li><strong>Röle yalnızca baytları iletir:</strong> tanımlayıcıları, boyutları ve saatleri görür; konsolunuzu, dosyalarınızı, dünyalarınızı veya ayarlarınızı asla görmez ve hiçbir şeyi saklamaz.</li><li><strong>Bilgisayarınızın izinleri:</strong> bilgisayarınızdaki her mesaj, o telefonun izin düzeyine göre kontrol edilir. Neye izin verileceğine ne telefon ne de röle karar verir.</li><li><strong>Eşleştirme:</strong> QR kodu, süresi 2 dakika sonra dolan tek kullanımlık bir kod taşır ve kod, tarayıcıların web sunucularına göndermediği URL parçasında (<code>#</code>) dolaşır. Telefonunuzu PC'nizde onaylıyorsunuz.</li><li><strong>Sistem terminali yok:</strong> uzaktan kumanda Minecraft konsolunu ve belirli sunucu eylemlerini gösterir, asla bir sistem kabuğunu veya terminalini göstermez.</li><li><strong>Erişimi kaldırma:</strong> PC'nizdeki bir telefonu kaldırmak, erişiminin anında kesilmesine neden olur.</li><li><strong>EULA:</strong> Fogat hiçbir zaman Minecraft EULA'sını veya Bedrock lisansını sizin adınıza kabul etmez.</li></ul>
+        <h3>Genel adresler nasıl korunur?</h3>
+        <ul><li><strong>Açık bağlantı noktası yok:</strong> PC'niz bir giden bağlantı kuruyor. Edge, oyuncuları yalnızca Minecraft sunucunuza ve paylaşmayı seçtiğiniz herhangi bir ekstra bağlantı noktasına veya web haritasına iletir. Dosyalarınıza, ağınıza veya diğer programlara ulaşmaz.</li><li><strong>Açık edge kodu:</strong> xero.lol'ün arkasındaki kenar, hesap hizmeti ve aktarma, <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>'te GPL-3.0 kapsamında açık kaynaktır. Nelerin geçtiğine ve nelerin depolandığına ilişkin tam açıklama için <a href="https://github.com/raimondarias/fogat-edge#readme">fogat-edge README</a> belgesini okuyun.</li><li><strong>Web haritaları ve davetiyeler:</strong> kenar yalnızca BlueMap veya Dynmap'in yayınladığı harita sayfalarına hizmet eder ve davetiye sayfaları bilgisayarınızın gönderdiği şeyleri düz metin olarak görüntüler, böylece hiç kimse <code>xero.lol</code> adresine oturum açma sayfası koyamaz.</li><li><strong>Edge'in sakladığı şeyler:</strong> alt alan adı, bölgesi ve bağlantı noktaları, bilgisayarınızın ortak anahtarı ve son kullanıldığı gün. Oyuncuların adresleri, hız sınırının kötüye kullanılması ve sunucunuza kimin katılacağını bildirmek için yalnızca bellekte tutulur. Erişim günlükleri kapalıdır, ancak bir web sunucusu hata günlüğü bir şeyler başarısız olduğunda bir adresi adlandırabilir.</li></ul>
+        <h3>Hesaplar ve veriler</h3>
+        <ul><li>Hesap isteğe bağlıdır. Yerel sunucular, LAN play ve playit.gg'nin bunlara ihtiyacı yoktur.</li><li>Xero.lol adresleri için bir hesap oluşturursanız (Discord ile oturum açın), hizmet kullanıcı adınızı, şifrenizin Argon2id karmasını, kurtarma kodlarının özetlerini, bilgisayarlarınızın etiketlerini ve genel anahtarlarını ve Discord'u bağlarsanız Discord kimliğinizi ve adınızı saklar. E-posta adresi yok, gerçek isim yok, analiz yok ve reklam yok.</li><li>Hesap verileri xero.lol tarafında şifrelenmiş (SQLCipher) bir veritabanında tutulur. Hizmetin kendi anahtarı ayrı bir dosyada olduğundan veritabanının bir kopyası tek başına hiçbir şeyi açığa çıkarmaz.</li></ul>
+        <h3>Dürüst sınırlar</h3>
+        <ul><li><strong>Java çevrimiçi modu:</strong> Minecraft Java, yalnızca çevrimiçi mod açıkken oyuncu trafiğini şifreler. Çevrimiçi mod kapalıyken, xero.lol kenarı da dahil olmak üzere bağlantıyı taşıyan kişi onu okuyabilir. Çevrimiçi modu açık tutun.</li><li><strong>Edge ne görebilir:</strong> web haritaları, ekstra portlar ve genel davet sayfaları kenardan geçer ve orada görünür. Ekstra portlar oldukları gibi geçirilir. Asla halka açık bir davete sır vermeyin.</li><li><strong>Web uygulaması:</strong> telefon uygulaması <code>app.xero.lol</code>'tan sunulur ve Android ve iPhone uygulamaları aynı adresi açar. Bu web sunucusunu kontrol eden kişi farklı bir sayfa sunabilir. Fogat'ta bir telefonu çıkarmak yine de anında kesiliyor.</li><li><strong>Edge makinesi:</strong> veritabanı şifrelemesi, veritabanının kopyalarını korur; makinenin tam kontrolüne sahip biri, hizmetin kendisinin okuyabildiğini okuyabilir.</li><li><strong>Alternatifleriniz var:</strong> XeroHost'a hiç güvenmemeyi tercih ediyorsanız, Fogat aynı zamanda kendi açtığınız bir bağlantı noktası olan playit.gg ile veya yalnızca yerel ağınızda çalışır.</li><li><strong>Raporlar:</strong> Fogat ve Fogat-edge GPL-3.0'dır. Güvenlik sorunlarını <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">fogat-edge'in güvenlik tavsiyeleri</a> aracılığıyla özel olarak bildirin.</li></ul>
+        <h3>Davet ettiğiniz konuklar</h3>
+        <p>Aynı kontroller, <a href="#access">Erişim</a> sekmesi aracılığıyla davet ettiğiniz kişileri de kapsar: Bir telefondan veya bir sunucuya davet edilen birinden gelen her istek, bilgisayarınızda izin verdiğiniz isteklerle karşılaştırılarak kontrol edilir ve erişimin kaldırılması, bu isteklerin anında söndürülmesini sağlar. Eklentileri veya modları yükleyen kişi, bilgisayarınıza program çalıştırır ve komut gönderen kişi kendisini operatör yapabilir; bu nedenle bu izinleri yalnızca tamamen güvendiğiniz kişilere verin. Bir davetiye iletmek için xero.lol, konuğun Discord Kimliğini, sunucunun adını ve izin verdiğiniz şeyleri saklar.</p>
+        <nav class="next-links" aria-label="Sonraki:"><span>Sonraki:</span> <a href="#streamer-mode">Yayıncı modu ve gizlilik</a></nav>
+      </section>
+
+      <section id="streamer-mode" aria-labelledby="streamer-mode-title">
+        <h2 id="streamer-mode-title">Yayıncı modu ve gizlilik</h2>
+        <p>Ekranınızı paylaşmadan veya akışınızı yapmadan önce <strong>Ayarlar → Görünüm</strong> bölümünde <strong>Yayıncı modu</strong>'i açın. Fogat'ı kullanılabilir durumda bırakırken ekrandaki hassas ayrıntıları gizler:</p>
+        <ul><li>Sunucu adresleri, bağlantı noktaları, genel <code>xero.lol</code> ve playit.gg adresleri, davet bağlantıları ve kopya alanları, gerçek değer yerine yer tutucuyu gösterir. Kopyala düğmesi yine de gerçek değeri panonuza kopyalar.</li><li>Dosya yolları, Java yolları, sunucu klasörü yolları, komut satırları ve hata mesajlarında yollar, IP adresleri, URL'ler ve hesap ayrıntıları maskelenmiştir.</li><li>Telefon eşleştirme QR kodları gizlidir ve telefon adları, hesap kullanıcı adları, Discord adları, kurtarma kodları ve telefon işlem günlüğü bir yer tutucuyu gösterir.</li><li>Ücretsiz alt alan adı önerileri de gizlidir. Yayıncı modunu istediğiniz zaman aynı ayardan kapatabilirsiniz.</li></ul>
+        <p>Yayıncı modu bir görüntüleme yardımcısıdır, bir garanti değildir: konsol çıktısı, dosya içerikleri ve Minecraft penceresinin kendisi kapsamı dışındadır, dolayısıyla gerektiğinde bunları da görüş alanı dışında tutun.</p>
+        <nav class="next-links" aria-label="Sonraki:"><span>Sonraki:</span> <a href="#limits-accounts">Limitler ve hesaplar</a></nav>
+      </section>
+
+      <section id="limits-accounts" aria-labelledby="limits-accounts-title">
+        <h2 id="limits-accounts-title">Limitler ve hesaplar</h2>
+        <h3>Yerel sunucular</h3>
+        <ul><li><strong>Sınırsız sayıda sunucu:</strong> Fogat, PC'nizde oluşturacağınız sunucu sayısını sınırlamaz. PC başına bir sunucu kuralı yoktur.</li><li><strong>Gerçek sınır donanımınızdır:</strong> çalışan her sunucu RAM ve CPU kullanır ve birkaçını aynı anda çalıştırmak hızlı bir şekilde toplanır.</li><li><strong>Disk alanı:</strong> her sunucu kendi klasörünü, dünyalarını, modlarını ve yedeklerini saklar. Yedekleme saklama ve otomatik yedekleme boyutu sınırı, disk kullanımının kontrol altında tutulmasına yardımcı olur.</li></ul>
+        <h3>Genel xero.lol alt alanları</h3>
+        <ul><li>Hesap başına <strong>3 alt alan adı.</strong> Zaten 3 alt alan adınız varsa, yenisini oluşturmadan önce birini kaldırın.</li><li><strong>Adres başına bir sunucu:</strong> her genel adres bir sunucuya işaret eder.</li><li><strong>Ad kuralları:</strong> 3 ila 24 karakter; yalnızca küçük harfler <code>a–z</code>, rakamlar <code>0–9</code> ve kısa çizgi <code>-</code>; baştaki veya sondaki kısa çizgi yok; çift ​​tire yok <code>--</code>; ayrılmış adlara ve <code>xerohost</code> ile başlayan adlara izin verilmez.</li><li><strong>playit.gg ayrıdır:</strong> playit.gg hesapları ve limitleri Fogat tarafından değil playit.gg üzerinden yönetilir.</li></ul>
+        <h3>Fogat hesabınız</h3>
+        <ul><li><strong>İsteğe bağlı:</strong> xero.lol alt alan adlarını talep etmek için yalnızca bir hesaba ihtiyacınız var. Yerel sunucular, LAN oynatma ve playit.gg bunlar olmadan çalışır.</li><li><strong>Oturum açma:</strong> hesapları Discord ile oturum açmayı kullanır. Hiçbir e-posta adresi veya gerçek ad saklanmaz.</li><li><strong>Ne saklanır:</strong> kullanıcı adı, Argon2id şifre karması, kurtarma kodu özetleri, bilgisayar etiketleri ve genel anahtarlar ve bağlantılıysa Discord kimliğiniz ve adınız.</li><li><strong>playit.gg ve XeroHost</strong> kendi hesaplarına sahip ayrı hizmetlerdir. Bunları Fogat'a bağlamak Fogat hesabınızı onlarla birleştirmez.</li></ul>
+        <h3>Hesabınız siliniyor</h3>
+        <ul><li>Fogat’ın hesap ayarlarından hesabınızı silebilirsiniz. Hesabın silinmesi, hesabın, bilgisayarlarının ve kurtarma kodlarının kaldırılmasına neden olur.</li><li>Xero.lol adları, başkaları onları alıncaya kadar 14 gün boyunca saklı kalır, böylece kimse oyuncularınızı sürpriz bir şekilde kabul etmez.</li><li>Kendi bilgisayarınızdaki ve playit.gg veya XeroHost hesaplarınızdaki sunucular Fogat hesabınızın silinmesinden etkilenmez.</li></ul>
+        <nav class="next-links" aria-label="Sonraki:"><span>Sonraki:</span> <a href="#faq">Sık sorulan sorular</a></nav>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Sık sorulan sorular</h2>
+        <h3>Fogat gerçekten ücretsiz mi?</h3>
+        <p>Evet. GPL-3.0 kapsamındaki ücretsiz bir yazılımdır. XeroHost 7/24 barındırma, bilgisayarınız kapalıyken Java sunucusunu çevrimiçi tutmak için kullanılan ayrı, isteğe bağlı bir hizmettir.</p>
+        <h3>Bir hesaba ihtiyacım var mı?</h3>
+        <p>Hayır. Yerel sunucular, LAN oynatma ve playit.gg bunlar olmadan çalışır. Bir xero.lol adresinin, adın size ait olması için bir hesaba ihtiyacı vardır.</p>
+        <h3>Yönlendiricideki bağlantı noktalarını açmam gerekiyor mu?</h3>
+        <p>Hayır. Bir xero.lol adresi veya playit.gg tüneli, tek bir giden bağlantı üzerinden çalışır. Yerel ağınızda oynamak için güvenlik duvarınızın Minecraft bağlantı noktasına izin vermesi gerekir.</p>
+        <h3>Bilgisayarımın açık kalması gerekiyor mu?</h3>
+        <p>Evet, hem üzerinde çalışan bir sunucu için hem de telefonunuzdan kontrol etmek için. Günün her saati çevrimiçi bir Java sunucusu için Fogat, bunu XeroHost'a kopyalayabilir ve sizinkini bilgisayarınızda tutabilir.</p>
+        <h3>Kaç tane sunucu oluşturabilirim?</h3>
+        <p>Bilgisayarınızın kaldırabileceği kadar. Tek sınır genel adreslerdedir: <strong>3 hesap başına xero.lol adları</strong>.</p>
+        <h3>Bedrock oyuncuları bir Java sunucusuna katılabilir mi?</h3>
+        <p>Evet, desteklenen motorlarda. Arkadaşlar sekmesinde Bedrock oyuncularını açın; Fogat, Geyser ve Floodgate'i yükler. İsimleri <code>.Name</code> gibi bir noktayla başlar.</p>
+        <h3>Bilgisayarım internete açık mı?</h3>
+        <p>Yalnızca Minecraft sunucunuz ve ayrıca kendiniz açtığınız herhangi bir ekstra bağlantı noktası, web haritası veya davet sayfası. Yalnızca arkadaşların katılması gerekiyorsa beyaz listeyi kullanın ve çevrimiçi modu açık tutun.</p>
+        <h3>İnternet olmadan çalışır mı?</h3>
+        <p>Motor ve Java indirildikten sonra yerel sunucular bunu yapar. İndirmeler, genel adresler, davetiyeler ve telefon uygulamasının bir bağlantıya ihtiyacı vardır.</p>
+        <h3>Bir sorunu nereye bildirebilirim?</h3>
+        <p>Hatalar ve fikirler <a href="https://github.com/raimondarias/Fogat/issues">GitHub Sorunları</a>'e gider. Xero.lol'deki bir güvenlik sorunu için <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">fogat-edge tavsiyeleri</a> aracılığıyla özel olarak yazın.</p>
+        <nav class="next-links" aria-label="Sonraki:"><span>Sonraki:</span> <a href="#troubleshooting">Sorun giderme</a></nav>
+      </section>
+
+      <section id="troubleshooting" aria-labelledby="troubleshooting-title">
+        <h2 id="troubleshooting-title">Sorun giderme</h2>
+        <h3>Java eksik veya indirilemiyor</h3>
+        <ul><li>Fogat, her Java sunucusunun ihtiyaç duyduğu Java sürümünü (Adoptium'dan Temurin) otomatik olarak indirir. Yalnızca Java sunucularının Java'ya ihtiyacı vardır; resmi Bedrock sunucusu bunu yapmıyor.</li><li>İndirme işlemi başarısız olursa internet bağlantınızı kontrol edip tekrar deneyin. İndirmeler yalnızca HTTPS kullanır, dolayısıyla Fogat'ın bağlantılarını engelleyen bir proxy, VPN veya güvenlik duvarı bunları durdurabilir.</li><li>Java çalışma zamanı ve sunucu için yeterli boş disk alanı olduğundan emin olun.</li></ul>
+        <h3>Sunucu EULA'yı ister</h3>
+        <ul><li>EULA kabul edilene kadar Minecraft Java sunucusu başlamayacaktır. Fogat bunu sizin adınıza asla kabul etmez: sunucuyu açın, bağlantı üzerinden lisansı okuyun ve “Minecraft lisansını (EULA) okudum ve kabul ediyorum” seçeneğini işaretleyin. Daha sonra sunucuyu tekrar başlatın.</li><li>Resmi Bedrock sunucusu, Fogat indirmeden önce lisansını (ve Microsoft'un gizlilik politikasını) kabul etmenizi ister.</li><li>EULA'yı kabul etmek için telefon uygulamasını kullanırsanız bu eylemin Yönetim (yönetici) iznine ihtiyacı vardır.</li></ul>
+        <h3>Arkadaşlarım adresime bağlanamıyor</h3>
+        <ul><li>Sunucunun çalışıp çalışmadığını, durdurulmadığını veya çökmediğini kontrol edin. Uyuyan bir Java sunucusu, bir oyuncu katıldığında uyanır, ancak durdurulan bir Java sunucusu uyanmaz.</li><li>Arkadaşlar sekmesinde o sunucu için genel adresin açık olduğundan ve sunucunun hâlâ bu sunucuya bağlı olduğundan emin olun.</li><li>Arkadaşlarınıza tam adresi verin: Java için <code>name.xero.lol</code> ve ana bilgisayar adının yanı sıra Bedrock veya Geyser için Fogat'ta gösterilen bağlantı noktasını verin.</li><li>Modlanmış sunucular için arkadaşların tam Minecraft sürümüne, yükleyiciye ve modlara ihtiyacı vardır. Onlara davet bağlantısını gönderin; üzerindeki <code>.mrpack</code> her şeye sahiptir.</li><li>Beyaz listeyi ve çevrimiçi mod ayarlarını kontrol edin. Beyaz liste açıksa önce arkadaşların eklenmesi gerekir; Bedrock oyuncuları adlarının önünde bir noktayla görünür.</li><li>Eğer xero.lol işinize yaramıyorsa, sorunun adreste mi yoksa sunucunun kendisinde mi olduğunu görmek için <a href="#playing-with-friends">playit.gg</a> seçeneğini deneyin.</li><li>Bilgisayarınızın yerel bağlantı noktası değiştiyse ve yerel ağ oyuncuları bağlanamıyorsa, Fogat'ın onarımı onlar için bağlantı noktasını değiştirir; <code>xero.lol</code> adresiniz değişmez.</li><li>Xero.lol veya playit.gg için yönlendiricinizde herhangi bir bağlantı noktasının açılmasına gerek yoktur. Ağınız giden bağlantıları engelliyorsa genel adresler çalışamaz.</li></ul>
+        <h3>Windows SmartScreen veya macOS Gatekeeper Fogat'ı engelliyor</h3>
+        <ul><li><strong>Windows 10/11:</strong> SmartScreen "Windows PC'nizi korudu" dediğinde, <strong>Daha fazla bilgi</strong> → <strong>Yine de çalıştır</strong> öğesini seçin. Yükleyici henüz bir sertifikayla imzalanmadı.</li><li><strong>macOS:</strong> Gatekeeper uygulamanın açılamadığını söylüyorsa uygulamayı bir kez açın, ardından <strong>Sistem Ayarları → Gizlilik &amp; Güvenlik</strong> seçeneğine gidin ve <strong>Yine de Aç</strong>'i seçin. Uygulama henüz noter tasdikli değil.</li><li><strong>Linux AppImage:</strong> dosyayı çalıştırmadan önce çalıştırılabilir hale getirin: <code>chmod +x Fogat_0.5.1_linux_x86_64.AppImage</code>.</li><li><strong>Android:</strong> tarayıcınızın istediği zaman uygulamaları yüklemesine izin verir.</li><li><strong>iPhone ve iPad:</strong> <code>.ipa</code> imzasızdır ve kendi Apple hesabınızla bir imzalama aracı gerektirir. Bu olmadan Ana Ekrandan <a href="https://app.xero.lol">app.xero.lol</a> öğesini kullanın.</li></ul>
+        <h3>Güvenlik duvarı ve yerel ağ</h3>
+        <ul><li>Yerel ağınızdaki oyuncular için, özel ağlarda işletim sisteminizin güvenlik duvarı üzerinden Fogat ve Java'ya izin verin ve sunucu ayarlarında gösterilen Minecraft bağlantı noktasına izin verin. MacOS'ta, gelen bağlantılar istemi göründüğünde kabul edin.</li><li>Xero.lol veya playit.gg aracılığıyla internet üzerinden oynamak için herhangi bir gelen bağlantı noktası açılmaz. Güvenlik duvarınızın yalnızca Fogat'ın giden HTTPS/WSS bağlantıları yapmasına izin vermesi gerekir.</li><li>Yerel ağ oyuncuları bilgisayarınızın yerel adresini ve sunucu bağlantı noktasını kullanır. İnternet oyuncuları genel adresi kullanır.</li></ul>
+        <h3>Sunucu başlamayacak</h3>
+        <ul><li>EULA'nın kabul edildiğini kontrol edin.</li><li>Konsol çıktısını okuyun. Fogat sizin için günlüğü okur ve genellikle sebebini belirtir.</li><li><strong>Bağlantı noktası zaten kullanımda:</strong> başka bir sunucu veya program bağlantı noktasını kullanıyor. Fogat bu sunucuyu yeni bir porta geçirebilir. Yerel ağınızdaki arkadaşlarınızın yeni bağlantı noktasını yazması gerekecektir; <code>xero.lol</code> adresiniz değişmez.</li><li><strong>Bellek:</strong> PC'nin RAM'i azsa, diğer sunucuları veya programları kapatın veya bu sunucunun belleğini azaltın. Sunucunun başlatma sırasında belleği yetersiz kalırsa, daha fazlasını verin. İşletim sistemi için RAM bırakmayı unutmayın.</li><li><strong>Sürüm veya motor uyumsuzluğu:</strong> motor sürümünün Minecraft ile eşleştiğinden ve bu sürüm için Java'nın indirildiğinden emin olun. Sürümü veya yazılımı sunucunun menüsünden değiştirebilirsiniz; Fogat önce bir yedekleme yapar.</li><li><strong>Bozuk mod veya eklenti:</strong> en son değişikliği geri alın veya önceki bir yedeği geri yükleyin.</li><li>Başlıyor ancak yavaş çalışıyorsa, onu neyin yavaşlattığını ölçmek için Ölçümler sekmesinde <a href="#startup-metrics">Tanılama</a>'i kullanın.</li></ul>
+        <h3>Çökmeler ve Fogat'ın düzeltmeleri</h3>
+        <ul><li>Fogat sunucu günlüklerini okur ve yaygın sorunları tanır. Mümkün olduğunda, sorunu sade bir dille açıklar ve olağan düzeltmeyi uygulayacak bir düğme gösterir.</li><li>Konsolda hata kodu veya kilitlenme raporu bulunan beklenmeyen bir çıkış, kilitlenme olarak sayılır. Eğer <strong>Kendiliğinden kapanırsa yeniden başlat</strong> seçeneğini açtıysanız, Fogat sunucuyu 10 dakika içinde 3 defaya kadar yeniden başlatmayı dener. Eğer çökmeye devam ederse Fogat tekrar denemeyi bırakır, böylece sonsuza kadar döngüye girmez ve neyin yanlış gittiğini gösterir.</li><li>Açıklamayı inceleyin, önerilen düzeltmeyi uygulayın ve ardından sunucuyu yeniden başlatın. Çökmeyi anlamadıysanız günlüğü saklayın ve <a href="https://github.com/raimondarias/Fogat/issues">GitHub Sorunları</a> bölümünden yardım isteyin.</li></ul>
+        <h3>Yedeklemeler ve programlar</h3>
+        <ul><li>Zamanlanmış yedeklemeler ve diğer zamanlanmış görevler yalnızca Fogat açıkken çalışır. 5 dakikadan fazla geç gelen bir görev, bir sonraki zamanlanan zamanı bekler.</li><li>“Saklama” sınırı, otomatik ve manuel yedeklemeleri birlikte sayar. Kilitli yedeklemeler hiçbir zaman otomatik olarak silinmez. Boyut sınırı yalnızca otomatik yedeklemeler için geçerlidir.</li><li>Geri yükleme işlemi ters giderse önceki dosyalar çöp kutusuna taşınıyordu; boşaltmadan önce onları oradan geri yükleyin. Çöp kutusunun boşaltılması disk alanını kalıcı olarak boşaltır.</li><li>Disk alanı azsa, tutulan yedekleme sayısını azaltın, saklama süresini kısaltın, ihtiyacınız olmayan eski yedekleri silin veya çöp kutusunu boşaltın.</li></ul>
+        <h3>Telefon uygulaması sorunları</h3>
+        <ul><li><strong>“Bilgisayarınız yanıt vermiyor”:</strong> Bilgisayarınız açık, internete bağlı ve Fogat'ı çalıştırıyor olmalıdır. Fogat bilgisayarı uyandıramaz veya açamaz.</li><li><strong>Kod çalışmıyor:</strong> QR kodları tek kullanımlıktır ve 2 dakika sonra geçerliliğini kaybeder. PC'de yeni bir kod gösterin ve tekrar tarayın.</li><li><strong>Telefon kaldırıldı:</strong> Fogat, bilgisayarın bu telefonun erişimini kaldırdığını söylerse, telefonu yeni bir QR kodu ve izin düzeyiyle yeniden eşleştirin.</li><li><strong>Kamera kullanılamıyor:</strong> kamera erişimine izin verin veya bunun yerine eşleştirme bağlantısını yapıştırın.</li><li><strong>iPhone veya iPad'de bildirim yok:</strong> <code>app.xero.lol</code>'ı Ana Ekranınıza ekleyin, oradan açın ve Ana Ekran uygulamasından eşleştirin. Bildirimler ayrıca Fogat açıkken bilgisayarın açık olmasını gerektirir.</li></ul>
+        <nav class="next-links" aria-label="Sonraki:"><span>Sonraki:</span> <a href="#build-from-source">Kaynaktan derleme</a></nav>
+      </section>
+
+      <section id="build-from-source" aria-labelledby="build-from-source-title">
+        <h2 id="build-from-source-title">Kaynaktan derleme</h2>
+        <p>Fogat, GPL-3.0 yazılımıdır ve Windows, macOS ve Linux üzerine kuruludur. Masaüstü uygulaması Rust, Tauri 2 ve Vue'yu kullanıyor.</p>
+        <h3>Gereksinimler</h3>
+        <ul><li><a href="https://rustup.rs">Rust</a> (paslanma yoluyla kurulum).</li><li><a href="https://nodejs.org">Node.js 22</a>.</li><li>İşletim sisteminiz için sistem kitaplıkları <a href="https://tauri.app/start/prerequisites/">Tauri'nin </a>'e ihtiyacı var.</li></ul>
+        <h3>Çalıştır</h3>
+        <pre dir="ltr"><code>git clone https://github.com/raimondarias/Fogat
+cd Fogat
+npm ci
+npm run dev</code></pre>
+        <h3>Çekler</h3>
+        <pre dir="ltr"><code>npm run test:core
+npm run check:messages</code></pre>
+        <ul><li><code>npm run test:core</code> sunucu çekirdeği ve tünel için birim testlerini çalıştırır.</li><li><code>npm run check:messages</code>, Rust'tan gelen mesajlar da dahil olmak üzere her dilin eksiksiz olup olmadığını kontrol eder.</li><li>Deponun CI'sı ayrıca Windows, macOS ve Linux üzerinde biçimlendirme, kırpma, tür kontrolleri, ön uç testleri ve derlemeleri çalıştırır.</li></ul>
+        <h3>Yükleyicileri yapın</h3>
+        <pre dir="ltr"><code>npm --prefix apps/desktop run build</code></pre>
+        <h3>Depo düzeni</h3>
+        <p class="scroll-hint">Her sütunu görmek için tabloyu yana doğru kaydırın veya kaydırın.</p><div class="table-scroll" role="region" aria-label="Depo klasörleri" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Klasör</th><th scope="col">Orada ne var</th></tr></thead><tbody><tr><th scope="row"><code>apps/desktop</code>, <code>apps/desktop-frontend</code></th><td>Masaüstü uygulaması: Tauri (Rust) ve Vue'daki arayüzü.</td></tr><tr><th scope="row"><code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code></th><td>app.xero.lol adresindeki telefon web uygulaması (şifrelemesi WebAssembly'de çalışır) ve Android ve iOS paketleyicileri.</td></tr><tr><th scope="row"><code>apps/join</code></th><td>Bir sunucunun genel adresinden açılan davet sayfası.</td></tr><tr><th scope="row"><code>crates/fogat-core</code></th><td>Sunucular hakkında her şey: yüklemeler, Java, işlemler, yedeklemeler, içerik, dünyalar ve dosyalar. Tauri'ye bağlı değil.</td></tr><tr><th scope="row"><code>crates/fogat-tunnel</code>, <code>crates/fogat-protocol</code>, <code>crates/fogat-remote</code></th><td>Genel adresler (xero.lol ve playit.gg), uçla paylaşılan mesajlar ve imza kuralları ve izinler ve bildirimlerle şifrelenmiş uzaktan kumanda.</td></tr><tr><th scope="row"><code>packages/ui</code>, <code>assets</code></th><td>Orbiont'tan uyarlanan arayüz parçaları ve varlıklar, lisanslarını ve bildirimlerini korur.</td></tr></tbody></table></div>
+        <p>Xero.lol'ün sunucu tarafı kendi deposunda bulunur: <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>. Bir C derleyicisi olan Rust ve Perl (SQLCipher için) ile oluşturulmuştur.</p>
+        <nav class="next-links" aria-label="Sonraki:"><span>Sonraki:</span> <a href="#license-credits">Lisans ve krediler</a></nav>
+      </section>
+
+      <section id="license-credits" aria-labelledby="license-credits-title">
+        <h2 id="license-credits-title">Lisans ve krediler</h2>
+        <ul><li><strong>Fogat</strong>, <a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">GNU Genel Kamu Lisansı v3.0 (GPL-3.0)</a> kapsamında yayımlanan ücretsiz bir yazılımdır. Bu lisansın koşulları kapsamında kullanabilir, inceleyebilir, paylaşabilir ve değiştirebilirsiniz. Kaynak kodu <a href="https://github.com/raimondarias/Fogat">github.com/raimondarias/Fogat</a> adresindedir.</li><li><strong>xero.lol edge’i, hesapları ve rölesi</strong> (genel adresler ve uzaktan telefon), da GPL-3.0 kapsamında <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a> içindedir.</li><li><strong>Üçüncü taraf çalışması:</strong> Fogat, diğer açık kaynaklı projelerin bölümlerini içerir. Lisansları ve bildirimleri <a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">THIRD-PARTY.md</a>'te listelenmiştir. Arayüzün bazı kısımları Orbiont'tan gelir ve lisanslarını, telif hakkı bildirimlerini ve kopyalama notlarını saklar.</li><li><strong>Fogat, <a href="https://www.xerohost.net">XeroHost</a> tarafından yapılmıştır.</strong> Fogat bağımsız bir projedir ve resmi bir Minecraft ürünü değildir.</li><li><strong>Ticari Markalar:</strong> Minecraft, Mojang Synergies AB ve Microsoft'un ticari markasıdır. Fogat, Mojang veya Microsoft tarafından onaylanmamıştır veya bunlarla ilişkili değildir ve Mojang, Microsoft, Modrinth, CurseForge veya playit.gg logolarını veya markalarını kendisine aitmiş gibi kullanmaz.</li></ul>
+        <p>Bir hata mı buldunuz? <a href="https://github.com/raimondarias/Fogat/issues">github.com/raimondarias/Fogat/issues</a> adresinden bir sorun açın. Xero.lol'de bir güvenlik sorunu mu buldunuz? Bunu <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">fogat-edge'in güvenlik önerileri</a> aracılığıyla özel olarak bildirin.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <img src="../../assets/logo-on-dark.svg" alt="Fogat" width="70" height="30">
+          <p>Minecraft sunucuları kendi PC’nizin üzerinde. XeroHost tarafından yapılmıştır.</p>
+        </div>
+        <div>
+          <h2>Fogat</h2>
+          <ul>
+            <li><a href="../#app">Uygulama</a></li>
+            <li><a href="../#engines">Motorlar</a></li>
+            <li><a href="../#download">İndir</a></li>
+            <li><a href="./">Belgeler</a></li>
+            <li><a href="../#faq">Sorular</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Açık kaynak</h2>
+          <ul>
+            <li><a href="https://github.com/raimondarias/Fogat">GitHub deposu</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/releases">Sürümler</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/issues">Sorunlar</a></li>
+            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">GPL-3.0 lisansı</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">Üçüncü taraf bildirimleri</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>XeroHost</h2>
+          <ul>
+            <li><a href="https://www.xerohost.net">xerohost.net</a></li>
+            <li><a href="https://panel.xerohost.net">XeroHost paneli</a></li>
+            <li><a href="./#xerohost-24-7">24/7 barındırma</a></li>
+            <li><a href="https://app.xero.lol">Telefon uygulaması</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>Fogat resmi bir Minecraft ürünü değildir. Mojang veya Microsoft tarafından onaylanmamıştır ve onlarla ilişkilendirilmemiştir.</p>
+        <p>© 2026 XeroHost. Fogat, GPL-3.0 kapsamında yayımlanmış ücretsiz bir yazılımdır.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

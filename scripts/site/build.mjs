@@ -14,7 +14,7 @@ import { DOCS } from './docs-texts.mjs';
 import { LANG_ORDER, TEXTS } from './texts.mjs';
 
 /** Languages whose documentation page exists; the rest link to the English one. */
-const DOC_LANGS = ['en', 'es'];
+const DOC_LANGS = LANG_ORDER;
 
 /** The version offered for download: the last one published. */
 const VERSION = '0.5.1';

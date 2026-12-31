@@ -1,0 +1,506 @@
+<!doctype html>
+<!-- Written by scripts/site/build.mjs: change it there, not here. -->
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentação — Fogat</title>
+  <meta name="description" content="Documentação do Fogat: instale o Fogat, crie seu primeiro servidor Java ou Bedrock, jogue com amigos, gerencie jogadores, mods e cópias, controle-o pelo celular, mude para a XeroHost 24/7, segurança, limites e solução de problemas.">
+  <meta name="theme-color" content="#15171b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://fogat.xero.lol/pt/docs/">
+  <link rel="alternate" hreflang="en" href="https://fogat.xero.lol/docs/">
+  <link rel="alternate" hreflang="es" href="https://fogat.xero.lol/es/docs/">
+  <link rel="alternate" hreflang="pt" href="https://fogat.xero.lol/pt/docs/">
+  <link rel="alternate" hreflang="fr" href="https://fogat.xero.lol/fr/docs/">
+  <link rel="alternate" hreflang="de" href="https://fogat.xero.lol/de/docs/">
+  <link rel="alternate" hreflang="it" href="https://fogat.xero.lol/it/docs/">
+  <link rel="alternate" hreflang="nl" href="https://fogat.xero.lol/nl/docs/">
+  <link rel="alternate" hreflang="sv" href="https://fogat.xero.lol/sv/docs/">
+  <link rel="alternate" hreflang="pl" href="https://fogat.xero.lol/pl/docs/">
+  <link rel="alternate" hreflang="cs" href="https://fogat.xero.lol/cs/docs/">
+  <link rel="alternate" hreflang="ro" href="https://fogat.xero.lol/ro/docs/">
+  <link rel="alternate" hreflang="hu" href="https://fogat.xero.lol/hu/docs/">
+  <link rel="alternate" hreflang="el" href="https://fogat.xero.lol/el/docs/">
+  <link rel="alternate" hreflang="ru" href="https://fogat.xero.lol/ru/docs/">
+  <link rel="alternate" hreflang="uk" href="https://fogat.xero.lol/uk/docs/">
+  <link rel="alternate" hreflang="tr" href="https://fogat.xero.lol/tr/docs/">
+  <link rel="alternate" hreflang="ar" href="https://fogat.xero.lol/ar/docs/">
+  <link rel="alternate" hreflang="id" href="https://fogat.xero.lol/id/docs/">
+  <link rel="alternate" hreflang="vi" href="https://fogat.xero.lol/vi/docs/">
+  <link rel="alternate" hreflang="zh" href="https://fogat.xero.lol/zh/docs/">
+  <link rel="alternate" hreflang="zh-TW" href="https://fogat.xero.lol/zh-TW/docs/">
+  <link rel="alternate" hreflang="ja" href="https://fogat.xero.lol/ja/docs/">
+  <link rel="alternate" hreflang="ko" href="https://fogat.xero.lol/ko/docs/">
+  <link rel="alternate" hreflang="x-default" href="https://fogat.xero.lol/docs/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Fogat">
+  <meta property="og:title" content="Documentação do Fogat">
+  <meta property="og:description" content="Tudo, do seu primeiro servidor a cópias e mods, controle pelo celular e XeroHost 24/7. Escrito para o Fogat 0.5.1 (beta).">
+  <meta property="og:url" content="https://fogat.xero.lol/pt/docs/">
+  <meta property="og:image" content="https://fogat.xero.lol/assets/share-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="../../assets/symbol.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="../../assets/icon-512.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Ir para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../"><img src="../../assets/logo-on-dark.svg" alt="Fogat, início" width="70" height="30"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span>Menu</button>
+      <nav id="site-nav" class="site-nav" aria-label="Menu principal">
+        <ul>
+          <li><a href="../#app">O app</a></li>
+          <li><a href="../#engines">Motores</a></li>
+          <li><a href="../#phone">Celular</a></li>
+          <li><a href="../#security">Segurança</a></li>
+          <li><a href="./" aria-current="page">Documentação</a></li>
+          <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
+        </ul>
+        <div class="header-actions">
+          <div class="lang">
+            <button class="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu"><img class="flag" src="../../assets/flags/pt.svg" alt="" width="24" height="18">Português (Brasil)<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+            <div class="lang-menu" id="lang-menu">
+              <a href="../../docs/" lang="en" hreflang="en"><img class="flag" src="../../assets/flags/en.svg" alt="" width="24" height="18">English</a>
+              <a href="../../es/docs/" lang="es" hreflang="es"><img class="flag" src="../../assets/flags/es.svg" alt="" width="24" height="18">Español</a>
+              <a href="./" lang="pt" hreflang="pt" aria-current="true"><img class="flag" src="../../assets/flags/pt.svg" alt="" width="24" height="18">Português (Brasil)</a>
+              <a href="../../fr/docs/" lang="fr" hreflang="fr"><img class="flag" src="../../assets/flags/fr.svg" alt="" width="24" height="18">Français</a>
+              <a href="../../de/docs/" lang="de" hreflang="de"><img class="flag" src="../../assets/flags/de.svg" alt="" width="24" height="18">Deutsch</a>
+              <a href="../../it/docs/" lang="it" hreflang="it"><img class="flag" src="../../assets/flags/it.svg" alt="" width="24" height="18">Italiano</a>
+              <a href="../../nl/docs/" lang="nl" hreflang="nl"><img class="flag" src="../../assets/flags/nl.svg" alt="" width="24" height="18">Nederlands</a>
+              <a href="../../sv/docs/" lang="sv" hreflang="sv"><img class="flag" src="../../assets/flags/sv.svg" alt="" width="24" height="18">Svenska</a>
+              <a href="../../pl/docs/" lang="pl" hreflang="pl"><img class="flag" src="../../assets/flags/pl.svg" alt="" width="24" height="18">Polski</a>
+              <a href="../../cs/docs/" lang="cs" hreflang="cs"><img class="flag" src="../../assets/flags/cs.svg" alt="" width="24" height="18">Čeština</a>
+              <a href="../../ro/docs/" lang="ro" hreflang="ro"><img class="flag" src="../../assets/flags/ro.svg" alt="" width="24" height="18">Română</a>
+              <a href="../../hu/docs/" lang="hu" hreflang="hu"><img class="flag" src="../../assets/flags/hu.svg" alt="" width="24" height="18">Magyar</a>
+              <a href="../../el/docs/" lang="el" hreflang="el"><img class="flag" src="../../assets/flags/el.svg" alt="" width="24" height="18">Ελληνικά</a>
+              <a href="../../ru/docs/" lang="ru" hreflang="ru"><img class="flag" src="../../assets/flags/ru.svg" alt="" width="24" height="18">Русский</a>
+              <a href="../../uk/docs/" lang="uk" hreflang="uk"><img class="flag" src="../../assets/flags/uk.svg" alt="" width="24" height="18">Українська</a>
+              <a href="../../tr/docs/" lang="tr" hreflang="tr"><img class="flag" src="../../assets/flags/tr.svg" alt="" width="24" height="18">Türkçe</a>
+              <a href="../../ar/docs/" lang="ar" hreflang="ar"><img class="flag" src="../../assets/flags/ar.svg" alt="" width="24" height="18">العربية</a>
+              <a href="../../id/docs/" lang="id" hreflang="id"><img class="flag" src="../../assets/flags/id.svg" alt="" width="24" height="18">Bahasa Indonesia</a>
+              <a href="../../vi/docs/" lang="vi" hreflang="vi"><img class="flag" src="../../assets/flags/vi.svg" alt="" width="24" height="18">Tiếng Việt</a>
+              <a href="../../zh/docs/" lang="zh" hreflang="zh"><img class="flag" src="../../assets/flags/zh.svg" alt="" width="24" height="18">简体中文</a>
+              <a href="../../zh-TW/docs/" lang="zh-TW" hreflang="zh-TW"><img class="flag" src="../../assets/flags/zh-TW.svg" alt="" width="24" height="18">繁體中文（台灣）</a>
+              <a href="../../ja/docs/" lang="ja" hreflang="ja"><img class="flag" src="../../assets/flags/ja.svg" alt="" width="24" height="18">日本語</a>
+              <a href="../../ko/docs/" lang="ko" hreflang="ko"><img class="flag" src="../../assets/flags/ko.svg" alt="" width="24" height="18">한국어</a>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="../#download"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Baixar</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap-docs docs-layout" tabindex="-1">
+    <aside class="docs-sidebar">
+      <details class="toc-mobile">
+        <summary>Nesta página</summary>
+        <nav class="toc" aria-label="Nesta página">
+          <ul>
+              <li><a href="#getting-started">Primeiros passos</a></li>
+              <li><a href="#playing-with-friends">Jogar com amigos</a></li>
+              <li><a href="#mods-plugins-modpacks">Mods, plugins e modpacks</a></li>
+              <li><a href="#engines">Motores</a></li>
+              <li><a href="#players-whitelist">Jogadores, lista de permitidos e permissões</a></li>
+              <li><a href="#backups-worlds-files">Cópias, mundos e arquivos</a></li>
+              <li><a href="#startup-metrics">Inicialização, suspensão e métricas</a></li>
+              <li><a href="#phone-app">Aplicativo para celular</a></li>
+              <li><a href="#access">Acesso: deixar outras pessoas gerenciarem um servidor</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">Segurança e privacidade</a></li>
+              <li><a href="#streamer-mode">Modo streamer e modo de privacidade</a></li>
+              <li><a href="#limits-accounts">Limites e contas</a></li>
+              <li><a href="#faq">Perguntas frequentes</a></li>
+              <li><a href="#troubleshooting">Solução de problemas</a></li>
+              <li><a href="#build-from-source">Compilar do código-fonte</a></li>
+              <li><a href="#license-credits">Licença e créditos</a></li>
+          </ul>
+        </nav>
+      </details>
+      <nav class="toc toc-desktop" aria-label="Seções da documentação">
+        <p class="toc-title">Nesta página</p>
+        <ul>
+              <li><a href="#getting-started">Primeiros passos</a></li>
+              <li><a href="#playing-with-friends">Jogar com amigos</a></li>
+              <li><a href="#mods-plugins-modpacks">Mods, plugins e modpacks</a></li>
+              <li><a href="#engines">Motores</a></li>
+              <li><a href="#players-whitelist">Jogadores, lista de permitidos e permissões</a></li>
+              <li><a href="#backups-worlds-files">Cópias, mundos e arquivos</a></li>
+              <li><a href="#startup-metrics">Inicialização, suspensão e métricas</a></li>
+              <li><a href="#phone-app">Aplicativo para celular</a></li>
+              <li><a href="#access">Acesso: deixar outras pessoas gerenciarem um servidor</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">Segurança e privacidade</a></li>
+              <li><a href="#streamer-mode">Modo streamer e modo de privacidade</a></li>
+              <li><a href="#limits-accounts">Limites e contas</a></li>
+              <li><a href="#faq">Perguntas frequentes</a></li>
+              <li><a href="#troubleshooting">Solução de problemas</a></li>
+              <li><a href="#build-from-source">Compilar do código-fonte</a></li>
+              <li><a href="#license-credits">Licença e créditos</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <article class="docs-content">
+      <header class="docs-intro">
+        <p class="eyebrow">Documentação</p>
+        <h1>Documentação do Fogat</h1>
+        <p class="lead">Tudo, do seu primeiro servidor a cópias e mods, controle pelo celular e XeroHost 24/7. Escrito para o Fogat 0.5.1 (beta).</p>
+        <p class="docs-meta">Novo por aqui? Comece por <a href="#getting-started">Primeiros passos</a>, ou <a href="https://github.com/raimondarias/Fogat/releases/latest">baixe a versão mais recente</a>.</p>
+      </header>
+
+      <section id="getting-started" aria-labelledby="getting-started-title">
+        <h2 id="getting-started-title">Primeiros passos</h2>
+        <p>O Fogat roda no seu computador e guarda cada servidor em sua própria pasta. Nada é publicado na internet, a não ser que você ative um endereço público ou envie um servidor para a XeroHost. Você não precisa de conta para criar e rodar servidores no seu PC.</p>
+        <h3>Instalar o Fogat</h3>
+        <p>Baixe o arquivo para o seu sistema na <a href="../#download">seção de downloads</a> da página inicial ou no <a href="https://github.com/raimondarias/Fogat/releases/latest">GitHub Releases</a> e siga a sua plataforma:</p>
+        <ol><li><strong>Windows 10 e 11:</strong> execute <code>Fogat_0.5.1_windows_x64-setup.exe</code> e siga o instalador. Ele ainda não é assinado com um certificado, então o SmartScreen mostra um aviso: escolha <strong>Mais informações</strong> e depois <strong>Executar mesmo assim</strong>.</li><li><strong>macOS (Apple silicon e Intel):</strong> abra <code>Fogat_0.5.1_macos_universal.dmg</code> e abra o app uma vez. Ele ainda não passou pela autenticação da Apple, então o Gatekeeper pode bloquear a primeira abertura: vá em <strong>Ajustes do Sistema → Privacidade e Segurança</strong> e escolha <strong>Abrir Mesmo Assim</strong>.</li><li><strong>Linux:</strong> instale <code>Fogat_0.5.1_linux_amd64.deb</code> (Debian, Ubuntu) ou <code>Fogat_0.5.1_linux_x86_64.rpm</code> (Fedora, openSUSE) com o seu gerenciador de pacotes, por exemplo <code>sudo apt install ./Fogat_0.5.1_linux_amd64.deb</code>. Em outras distribuições, torne <code>Fogat_0.5.1_linux_x86_64.AppImage</code> executável com <code>chmod +x</code> e execute-o.</li><li><strong>Android 7 ou mais novo:</strong> abra <code>Fogat_0.5.1_android.apk</code> no navegador e permita que o navegador instale apps quando ele pedir.</li><li><strong>iPhone e iPad:</strong> ainda não há um app assinado. Abra <a href="https://app.xero.lol">app.xero.lol</a> no Safari e adicione-o à tela de início; a partir dela ele se comporta como um app. O <code>.ipa</code> sem assinatura precisa de uma ferramenta de assinatura com a sua própria conta Apple.</li></ol>
+        <p>Cada versão publica <code>SHA256SUMS.txt</code> com o hash de cada arquivo, para você conferir que o que baixou está intacto.</p>
+        <h3>Atualizações</h3>
+        <p>As cópias instaladas do Fogat procuram uma nova versão ao abrir e a cada poucas horas. Quando há uma, um aviso na barra lateral informa. Você também pode verificar manualmente em <strong>Ajustes → Sobre</strong>, onde aparece a versão atual. A atualização pede confirmação antes: o Fogat fecha e reabre sozinho, os servidores em execução continuam ligados e jogadores que entram por um endereço da internet podem ser desconectados por alguns segundos.</p>
+        <h3>Primeira execução</h3>
+        <p>Na primeira vez que você abre o Fogat, cai em <strong>Meus servidores</strong>, a lista dos seus servidores. De lá você pode <strong>Criar servidor</strong> ou importar um que já tenha. A engrenagem no canto inferior esquerdo abre <strong>Ajustes</strong> (idioma, aparência, cópias, conta, celular e mais). Tudo roda no seu PC: um servidor só funciona enquanto o PC está ligado e o Fogat está aberto.</p>
+        <h3>Um tour guiado de três minutos</h3>
+        <p>Na primeira abertura, um tour curto guia você pela criação de um servidor, iniciar e parar com segurança, convidar amigos, mods e plugins, cópias e o app para celular. Use <strong>Próximo</strong> para avançar, <strong>Pular etapa</strong> para passar uma tela ou <strong>Pular tudo</strong> para terminar de uma vez; marque <strong>Não mostrar de novo</strong> se quiser que ele suma de vez. Se você já tinha servidores quando o tour chegou, o Fogat o marca como concluído sem mostrá-lo. Você pode vê-lo de novo quando quiser em <strong>Ajustes → Sobre</strong> com <strong>Mostrar o tour de boas-vindas</strong>.</p>
+        <h3>Crie seu primeiro servidor Java</h3>
+        <ol><li>Escolha <strong>Criar servidor</strong>.</li><li>Escolha <strong>Java Edition</strong> e <strong>Paper</strong>. O Paper é um bom padrão para jogar com amigos: é rápido e aceita plugins. Escolha a versão do Minecraft que o Fogat oferecer; a mais recente é uma escolha segura, a não ser que um mod ou plugin precise de uma mais antiga.</li><li>Dê um nome ao servidor e confira a sugestão de <strong>RAM</strong>. O Fogat propõe um valor com base na memória do seu PC. Você pode mudá-lo depois nas <a href="#startup-metrics">configurações de inicialização</a> do servidor.</li><li>Confirme em <strong>Criar</strong>. O Fogat baixa o servidor Paper e, se necessário, um Java (Temurin) compatível, automaticamente. Você não precisa instalar o Java você mesmo.</li><li>Leia e aceite você mesmo o <strong>EULA</strong> do Minecraft. Abra o link da licença e marque “Li e aceito a licença do Minecraft (EULA).” O Fogat nunca aceita por você, e o servidor não inicia até você aceitar.</li><li>Aperte <strong>Iniciar</strong>. Quando o console mostrar <code>Done</code>, o servidor está rodando. Você pode entrar pelo Minecraft Java no mesmo PC com o endereço <code>localhost</code> ou seguir para <a href="#playing-with-friends">convidar amigos</a>.</li></ol>
+        <h3>Crie seu primeiro servidor Bedrock</h3>
+        <ol><li>Escolha <strong>Criar servidor</strong> e <strong>Bedrock</strong> (o servidor Bedrock oficial).</li><li>Dê um nome ao servidor. Não há Java para escolher e a Mojang só oferece a versão mais nova, então o Fogat mostra só essa.</li><li>Leia a licença do Bedrock e a política de privacidade da Microsoft pelos links e marque “Li e aceito a licença do Minecraft (EULA) e a política de privacidade da Microsoft.” O Fogat nunca aceita por você e não baixa o servidor até você aceitar.</li><li>Confirme em <strong>Criar</strong>. O Fogat baixa o servidor Bedrock oficial. Ele roda no Windows e no Linux; no macOS a opção aparece desativada com o motivo.</li><li>Aperte <strong>Iniciar</strong> e, quando o console disser que terminou, entre pelo Minecraft Bedrock com o endereço e a porta mostrados na aba <strong>Amigos</strong>. Mundos e complementos são gerenciados em suas próprias abas; veja <a href="#mods-plugins-modpacks">Mods, plugins e modpacks</a>.</li></ol>
+        <h3>RAM e primeiras estimativas</h3>
+        <ul><li>O Fogat sugere RAM a partir da memória total do seu PC. Como regra geral, um servidor Paper pequeno para poucos amigos roda bem com 2–4 GB, enquanto modpacks grandes costumam precisar de 4–6 GB ou mais.</li><li>Deixe sempre memória para o seu sistema operacional e para o resto que roda no PC. Dar RAM demais a um servidor pode deixar o computador inteiro lento.</li><li>Servidores Bedrock oficiais não usam Java e têm suas próprias configurações de memória.</li><li>Predefinições, argumentos Java, suspensão e tratamento de falhas estão em <a href="#startup-metrics">Inicialização, suspensão e métricas</a>.</li></ul>
+        <h3>Iniciar e parar com segurança</h3>
+        <ul><li><strong>Parar</strong> envia o comando <code>stop</code> do Minecraft e espera o mundo ser salvo. Se o servidor ignorar, o Fogat avisa você antes de forçar o encerramento do processo.</li><li>Fechar o Fogat não deixa um mundo meio gravado para trás.</li><li>Servidores Java vazios podem <a href="#startup-metrics">dormir e acordar</a> de novo quando alguém tentar entrar, para não consumirem recursos enquanto ninguém joga.</li><li>O Fogat pode importar uma pasta de servidor existente copiando-a. A pasta original fica intacta.</li></ul>
+        <nav class="next-links" aria-label="A seguir:"><span>A seguir:</span> <a href="#playing-with-friends">Jogar com amigos</a></nav>
+      </section>
+
+      <section id="playing-with-friends" aria-labelledby="playing-with-friends-title">
+        <h2 id="playing-with-friends-title">Jogar com amigos</h2>
+        <h3>Em casa, na sua rede local</h3>
+        <p>Se todo mundo está no mesmo Wi-Fi ou cabo de rede, você não precisa de nenhum serviço de endereço:</p>
+        <ol><li>Inicie o servidor.</li><li>Na aba <strong>Amigos</strong>, copie o endereço em <strong>Na sua rede</strong>: <code>localhost</code> (com a porta, se não for a padrão) para jogadores neste mesmo PC, ou o endereço local do seu PC para outros dispositivos em casa.</li><li>No Minecraft, escolha <em>Multijogador → Adicionar servidor</em> (Java) ou <em>Jogar → Servidores → Adicionar servidor</em> (Bedrock) e cole o endereço e a porta.</li></ol>
+        <p>Jogadores locais chegam ao seu PC diretamente, então seu firewall pode pedir para permitir o Fogat e o Java em redes privadas; veja <a href="#troubleshooting">Solução de problemas</a>. Amigos em outro lugar não podem usar esses endereços: precisam de um endereço público, abaixo.</p>
+        <h3>Um endereço público em xero.lol</h3>
+        <p>Um endereço público deixa amigos entrarem de qualquer lugar, sem abrir nenhuma porta no roteador. Seu PC faz uma conexão de saída para a borda do xero.lol, e a borda passa os jogadores por essa conexão ao seu servidor de Minecraft, e a mais nada.</p>
+        <ol><li>Abra seu servidor e vá à aba <strong>Amigos</strong>.</li><li>Escolha a opção de endereço <strong>xero.lol</strong> e um nome. Seu servidor ficará acessível em <code>name.xero.lol</code>.</li><li>Ative o endereço. Jogadores Java digitam <code>name.xero.lol</code> como endereço do servidor; jogadores Bedrock usam o mesmo nome de host e a porta que o Fogat mostra ao lado do endereço.</li></ol>
+        <ul><li><strong>Regras do endereço:</strong> nomes têm de 3 a 24 caracteres, usando letras minúsculas <code>a–z</code>, dígitos <code>0–9</code> e o hífen <code>-</code>. Eles não podem começar ou terminar com hífen, não podem conter <code>--</code>, e alguns nomes como <code>admin</code>, <code>www</code> ou <code>xerohost</code> são reservados.</li><li><strong>Um endereço por servidor.</strong> Um servidor pode compartilhar seu endereço público; o endereço só alcança esse servidor.</li><li><strong>Conta:</strong> reivindicar um endereço xero.lol precisa da conta opcional do Fogat (entre com o Discord). Cada conta pode ter <strong>3 subdomínios públicos xero.lol</strong>.</li><li><strong>Quando está acessível:</strong> enquanto o servidor e seu endereço público estão ligados, ou enquanto um servidor Java está dormindo e acorda quando um jogador entra. Desligue o endereço ou pare o servidor e não haverá nada para alcançar.</li></ul>
+        <h3>Alternativa: playit.gg</h3>
+        <p>Se você preferir não depender do xero.lol, o Fogat também integra o playit.gg. Na aba <strong>Amigos</strong>, conecte sua conta playit.gg (o plano gratuito funciona) e o Fogat roda o agente oficial do playit.gg e cria um túnel para você. Sua chave do playit.gg fica no armazenamento seguro do seu sistema operacional. Se o playit.gg recusar a conexão, veja o site dele: a conta pode ter programas demais conectados ou o túnel pode ter sido desligado lá.</p>
+        <h3>Projete a página de convite</h3>
+        <p>Um convite é uma pequena página web no seu endereço público que conta aos amigos tudo de que precisam para entrar. Crie um na seção <strong>Convide seus amigos</strong> do servidor e escolha <strong>Personalizar a página</strong> para deixá-lo com a sua cara.</p>
+        <ul><li><strong>Aparência:</strong> escolha um dos modelos (Fogat, Noite, Prado, Almas, Ametista, Forja ou Papel), depois ajuste cores do fundo, dos blocos e do destaque, a fonte, o formato dos cantos, o alinhamento do cabeçalho, o logo, o banner e o fundo da página. As cores do texto se ajustam automaticamente para a página continuar legível.</li><li><strong>Conteúdo:</strong> defina o título e a descrição da página e adicione ou reordene blocos: <em>Como entrar</em>, <em>Jogadores online</em>, <em>Mapa ao vivo</em>, <em>Texto</em>, <em>Regras</em> e <em>Galeria</em>. Há um número máximo de blocos por página. Você pode enviar suas próprias imagens (PNG ou JPEG) ou usar as cenas incluídas.</li><li><strong>Link ao vivo ou fixo:</strong> um convite ao vivo sempre mostra a versão atual e os mods e abre enquanto o servidor está ligado ou dormindo. Um convite fixo mostra o servidor como estava quando você o criou; se mudar a versão ou os mods, crie e compartilhe um novo link.</li><li><strong>Visibilidade:</strong> qualquer pessoa que saiba o endereço pode ver o nome, a versão e os mods do servidor. Nunca coloque senhas ou dados privados num convite; a página nunca pede senhas.</li></ul>
+        <h3>Como os amigos entram: Orbiont ou manualmente</h3>
+        <ol><li><strong>Com o Orbiont:</strong> um amigo abre o link do convite e escolhe <strong>Abrir com o Orbiont</strong>. O Orbiont mostra do que o servidor precisa, pede permissão, instala a versão exata do Minecraft e os mods e entra no servidor por ele. Se o Orbiont não estiver instalado, a página oferece um link para obtê-lo.</li><li><strong>Com um modpack:</strong> servidores com mods oferecem um arquivo <code>.mrpack</code> na página de convite com os mods exatos, a versão do Minecraft e o carregador. Amigos o abrem com um launcher que aceita arquivos <code>.mrpack</code>, como Modrinth App, Prism Launcher ou ATLauncher, e iniciam o jogo por ali. Mods que não estão no Modrinth são listados por nome para os amigos saberem o que conseguir separadamente.</li><li><strong>Com o Minecraft vanilla:</strong> nenhum mod é necessário. Amigos abrem o Minecraft Java na versão exata mostrada e adicionam o endereço do servidor em <em>Multijogador → Adicionar servidor</em>.</li><li><strong>Manualmente, Bedrock:</strong> no Minecraft Bedrock, abra <em>Jogar → Servidores → Adicionar servidor</em> e digite o endereço e a porta mostrados no convite ou no Fogat.</li></ol>
+        <h3>Jogadores Bedrock num servidor Java (Geyser)</h3>
+        <p>O Fogat pode abrir um servidor Java a jogadores Bedrock com um único botão. Ative <strong>Jogadores de Bedrock</strong> na aba <strong>Amigos</strong>. O Fogat instala o Geyser e o Floodgate para você (e o ViaVersion quando um servidor Paper não está na versão mais recente do Minecraft), escolhe uma porta Bedrock e aplica as configurações necessárias do servidor.</p>
+        <ul><li>Jogadores Bedrock se conectam ao mesmo endereço público e à porta que o Fogat mostra para Bedrock.</li><li>No Fabric e no NeoForge, jogadores Bedrock só são aceitos na versão mais recente do Minecraft, porque builds antigas do Geyser não conseguem se conectar ao cliente Bedrock atual.</li><li>Nomes de jogadores Bedrock aparecem com um ponto na frente, como <code>.Name</code>. Enquanto o servidor roda, o Fogat usa <code>fwhitelist</code> para a lista de permitidos, para os nomes Bedrock funcionarem.</li></ul>
+        <nav class="next-links" aria-label="A seguir:"><span>A seguir:</span> <a href="#mods-plugins-modpacks">Mods, plugins e modpacks</a></nav>
+      </section>
+
+      <section id="mods-plugins-modpacks" aria-labelledby="mods-plugins-modpacks-title">
+        <h2 id="mods-plugins-modpacks-title">Mods, plugins e modpacks</h2>
+        <h3>Modrinth</h3>
+        <p>O Fogat tem um navegador integrado para o Modrinth, com filtros, ordenação e páginas para mods, plugins, modpacks e datapacks. Escolha no topo que tipo de conteúdo você quer; quais tipos cabem no software do seu servidor aparece automaticamente.</p>
+        <ul><li><strong>Dependências:</strong> ao instalar algo que precisa de outros projetos, o Fogat instala as dependências também. As instalações são tudo ou nada, então uma falha não deixa metade de um conjunto de arquivos para trás.</li><li><strong>Gerenciar conteúdo:</strong> ative ou desative itens instalados quando quiser e adicione arquivos <code>.jar</code> locais do seu PC.</li><li><strong>O Modrinth não tem mundos:</strong> instale mundos a partir de um arquivo <code>.zip</code> ou de uma pasta no seu PC. Datapacks são instalados por mundo em servidores Java.</li></ul>
+        <h3>CurseForge</h3>
+        <p>Escolha <strong>CurseForge</strong> ao lado de <strong>Modrinth</strong> no navegador de conteúdo para buscar mods, plugins e modpacks. O Fogat fala com o CurseForge pelo seu próprio catálogo em <code>catalog.xero.lol</code>: a chave de API do CurseForge fica no servidor e cada pedido do seu PC é assinado com a mesma chave de dispositivo usada nos seus endereços xero.lol. Nada do CurseForge é guardado em cache ou armazenado nos servidores do Fogat, e os downloads passam pelo catálogo com verificações de tamanho e SHA-1 no seu PC.</p>
+        <ul><li>Compatível: mods, plugins (servidores Bukkit/Spigot/Paper) e modpacks (packs <code>.zip</code> do CurseForge, incluindo manifestos e overrides). Datapacks são só do Modrinth.</li><li>Projetos cujo autor desativou downloads de terceiros ficam ocultos e não podem ser instalados.</li><li>O CurseForge não expõe todos os mesmos filtros do Modrinth, então filtros de categoria e de lado aparecem só para o Modrinth.</li><li>Convites de um clique para o Orbiont atualmente incluem mods do Modrinth; mods do CurseForge são listados como mods adicionais para instalar.</li></ul>
+        <h3>Modpacks</h3>
+        <p>O Fogat instala modpacks de arquivos <code>.mrpack</code> do Modrinth e de modpacks <code>.zip</code> do CurseForge, baixados no app ou escolhidos no seu PC. Ele configura a versão exata do Minecraft, o carregador de mods e os mods que o pack pede, aplica overrides e mantém as dependências necessárias. Você pode usar um modpack para iniciar um servidor novo, e o mesmo pack é o que seus amigos recebem do link de convite de um servidor com mods.</p>
+        <p>Downloads e instalações de modpacks rodam em segundo plano: você pode sair da página e continuar usando o Fogat. Um aviso mostra o progresso com um botão de cancelar, um cartão em <strong>Meus servidores</strong> lembra que está andando, e você pode continuar quando estiver pronto. Só são oferecidos modpacks feitos para servidores; packs do Modrinth que não dizem funcionar num servidor ficam de fora, e um pack do CurseForge instala o pack de servidor que o autor publica, sem scripts, operadores nem EULA.</p>
+        <h3>Atualizações, segurança e desfazer</h3>
+        <ul><li>Depois de instalar ou atualizar mods, plugins ou outro conteúdo, o Fogat verifica se o servidor ainda abre. Se a mudança o quebrar, o Fogat desfaz o que quebrou.</li><li>Mudar a versão do Minecraft ou o software do servidor sempre faz uma cópia antes, para você poder voltar à configuração anterior.</li><li>Mudanças de conteúdo são aplicadas tudo ou nada. Se uma parte falhar, nada dessa mudança fica meio instalada.</li><li>O Fogat não faz uma cópia separada para cada edição de mod, mundo ou arquivo. Antes de grandes mudanças manuais, use cópias agendadas ou crie uma cópia manual. Veja <a href="#backups-worlds-files">Cópias, mundos e arquivos</a>.</li></ul>
+        <h3>Mundos e complementos Bedrock</h3>
+        <ul><li>O servidor Bedrock oficial tem suas próprias abas para mundos e complementos. Mundos usam arquivos <code>.mcworld</code>; complementos usam arquivos <code>.mcpack</code> ou <code>.mcaddon</code>.</li><li>O Fogat baixa só a versão mais recente que o servidor oficial oferece e pede que você aceite a licença dele antes de baixar. Ele nunca aceita a licença por você.</li><li>O servidor Bedrock oficial roda no Windows e no Linux. No macOS a opção aparece desativada com o motivo.</li><li>Servidores Bedrock não usam Java. As cópias funcionam enquanto um servidor Bedrock está rodando.</li></ul>
+        <nav class="next-links" aria-label="A seguir:"><span>A seguir:</span> <a href="#engines">Motores</a></nav>
+      </section>
+
+      <section id="engines" aria-labelledby="engines-title">
+        <h2 id="engines-title">Motores</h2>
+        <p>O Fogat pode criar servidores para vários motores Java e Bedrock do Minecraft. Cada um mantém sua própria pasta, configurações e cópias.</p>
+        <p class="scroll-hint">Deslize ou role a tabela para o lado para ver todas as colunas.</p><div class="table-scroll" role="region" aria-label="Motores compatíveis" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Motor</th><th scope="col">Edição</th><th scope="col">Ideal para</th><th scope="col">Observações</th></tr></thead><tbody><tr><th scope="row">Paper</th><td>Java</td><td>Plugins e desempenho</td><td>Padrão recomendado para a maioria dos servidores de amigos. Aceita plugins e Geyser para jogadores Bedrock.</td></tr><tr><th scope="row">Purpur</th><td>Java</td><td>Plugins e ajustes finos</td><td>Um fork do Paper com opções extras de configuração. Usa plugins.</td></tr><tr><th scope="row">Vanilla</th><td>Java</td><td>Sobrevivência sem modificações</td><td>O servidor Java oficial, sem plugins nem mods.</td></tr><tr><th scope="row">Fabric</th><td>Java</td><td>Servidores com mods leves</td><td>Biblioteca enorme de mods. O Geyser só aceita a versão mais recente do Minecraft no Fabric.</td></tr><tr><th scope="row">Quilt</th><td>Java</td><td>Servidores com mods</td><td>Carregador de mods compatível com muitos mods do Fabric.</td></tr><tr><th scope="row">Forge</th><td>Java</td><td>Mods e modpacks grandes</td><td>Mais pesado que o Fabric; muitos modpacks consagrados miram o Forge.</td></tr><tr><th scope="row">NeoForge</th><td>Java</td><td>Modpacks modernos</td><td>Sucessor do Forge. Inicia um segundo processo Java que o Fogat gerencia junto com o primeiro. O Geyser só aceita a versão mais recente do Minecraft.</td></tr><tr><th scope="row">Leaf</th><td>Java</td><td>Plugins e desempenho extra</td><td>Fork do Paper focado em desempenho. Carrega plugins Paper, Spigot e Bukkit e aceita Geyser.</td></tr><tr><th scope="row">Spigot</th><td>Java</td><td>Plugins</td><td>Servidor Spigot clássico. Carrega plugins Spigot e Bukkit; o Geyser funciona. Paper ou Leaf são padrões melhores.</td></tr><tr><th scope="row">Folia</th><td>Java</td><td>Plugins por região <span class="badge">Experimental</span></td><td>Fork multithread do Paper. Só funcionam plugins escritos para o Folia, e o Geyser não é aceito. Mantenha cópias.</td></tr><tr><th scope="row">Arclight</th><td>Java</td><td>Híbrido: plugins e mods <span class="badge">Experimental</span></td><td>Roda plugins Bukkit/Spigot com mods do carregador que você escolher ao criar o servidor (Forge, NeoForge ou Fabric; versões antigas do Minecraft podem oferecer só o Forge). A primeira abertura baixa bibliotecas extras; o Geyser não é aceito. Mantenha cópias.</td></tr><tr><th scope="row">Sponge</th><td>Java</td><td>Plugins Sponge <span class="badge">Experimental</span></td><td>SpongeVanilla. Seus plugins ficam na pasta <code>mods</code> e só plugins Sponge funcionam. O Geyser não é aceito.</td></tr><tr><th scope="row">Endstone</th><td>Bedrock</td><td>Plugins no Bedrock</td><td>Planejado para uma atualização futura: precisa de um runtime Python e de sua própria configuração de servidor Bedrock.</td></tr><tr><th scope="row">Bedrock oficial</th><td>Bedrock</td><td>Servidores só Bedrock</td><td>Só a versão mais recente. Windows e Linux (não macOS). Mundos e complementos, sem Java.</td></tr><tr><th scope="row">Soulshale</th><td>Java</td><td>Plugins experimentais <span class="badge">Experimental</span></td><td>Software de servidor experimental de outro projeto. Usa plugins, não mods, e alguns plugins podem não funcionar. Mantenha cópias.</td></tr></tbody></table></div>
+        <h3>Qual motor devo escolher?</h3>
+        <ul><li><strong>Jogar com amigos, plugins:</strong> Paper (ou Purpur para mais configurações, Leaf para um fork do Paper focado em desempenho, Spigot para o Spigot clássico).</li><li><strong>Sobrevivência com mods:</strong> Fabric ou Quilt para packs mais leves, Forge ou NeoForge para modpacks maiores — combine com o que o pack exige.</li><li><strong>Jogadores só Bedrock:</strong> o servidor Bedrock oficial. Para alguns amigos Bedrock num servidor Java, ative <strong>Jogadores de Bedrock</strong> na aba <strong>Amigos</strong>.</li><li><strong>Experimentar:</strong> Arclight para plugins e mods, Folia para plugins por região, Sponge para plugins Sponge, ou Soulshale. Esses são marcados como experimentais, então mantenha cópias.</li><li><strong>Só quero vanilla:</strong> Vanilla.</li></ul>
+        <h3>Quantos servidores posso rodar?</h3>
+        <p>Não há limite de um servidor por PC. Você pode criar quantos servidores locais quiser, e o único limite real é o seu hardware: cada servidor rodando consome RAM e CPU, então um PC típico roda um ou dois com folga e uma máquina maior roda mais.</p>
+        <p>O único limite que o Fogat impõe à sua conta é para endereços públicos: <strong>3 subdomínios xero.lol por conta</strong>. Veja <a href="#limits-accounts">Limites e contas</a>.</p>
+        <nav class="next-links" aria-label="A seguir:"><span>A seguir:</span> <a href="#players-whitelist">Jogadores, lista de permitidos e permissões</a></nav>
+      </section>
+
+      <section id="players-whitelist" aria-labelledby="players-whitelist-title">
+        <h2 id="players-whitelist-title">Jogadores, lista de permitidos e permissões</h2>
+        <p>A aba <strong>Jogadores</strong> mostra quem está no seu servidor e quem já jogou aqui, e guarda as listas de acesso. A maioria das mudanças aqui vale enquanto o servidor roda; algumas precisam que ele termine de iniciar primeiro.</p>
+        <h3>Quem está jogando</h3>
+        <ul><li>A contagem no topo (por exemplo, <em>3 de 20 jogadores</em>) é o número de jogadores online sobre o máximo do servidor.</li><li><strong>Todos que já jogaram aqui</strong> lista jogadores antigos mesmo quando ninguém está online, com quanto tempo jogaram e quando foram vistos pela última vez. Use <strong>Buscar jogadores</strong> para encontrar alguém pelo nome.</li><li>Cada jogador mostra se está jogando agora, se é administrador ou se está banido. Nomes de jogadores Bedrock começam com um ponto, como <code>.Name</code>: escreva-os exatamente assim.</li></ul>
+        <h3>Lista de permitidos (whitelist)</h3>
+        <p>Ative <strong>Só jogadores permitidos podem entrar</strong> e só os nomes da lista de permitidos entram; todo o resto é recusado. Adicione um jogador pelo nome com <strong>Adicionar</strong> e remova-o com <strong>Remover</strong>. A lista começa vazia, então ative o botão só depois de adicionar as pessoas que você quer dentro — senão ninguém pode entrar, nem você.</p>
+        <h3>Administradores (ops)</h3>
+        <p>Administradores podem usar todos os comandos do jogo, incluindo dar itens a si mesmos ou parar o servidor. Adicione só pessoas de confiança e remova a função do mesmo jeito: pelos botões do jogador (<strong>Administrador</strong>) ou pela lista de administradores.</p>
+        <h3>Jogadores e IPs banidos</h3>
+        <ul><li>Bana um jogador na entrada dele, com um motivo opcional. Ele é expulso na hora e não pode voltar com aquela conta.</li><li><strong>IPs banidos</strong> recusam todo mundo que vem desses endereços, qualquer que seja o nome usado.</li><li>Remover um banimento deixa esse jogador ou endereço entrar de novo. Entradas banidas ficam listadas até você removê-las.</li></ul>
+        <h3>Ações sobre um jogador</h3>
+        <ul><li><strong>Mensagem:</strong> envie uma mensagem privada que só aquele jogador vê.</li><li><strong>Expulsar:</strong> ele sai do jogo, mas pode entrar de novo.</li><li><strong>Banir:</strong> ele é expulso e não pode voltar até você remover o banimento.</li><li><strong>Mudar modo de jogo</strong> entre sobrevivência, aventura, criativo e espectador.</li><li>Os botões <strong>Administrador</strong> e <strong>Na lista de permitidos</strong> aplicam as mesmas mudanças das listas acima.</li></ul>
+        <p>Enquanto o servidor está iniciando, o Fogat segura mudanças nas listas até ele ficar pronto. Se uma mudança parecer ignorada, espere o console dizer <code>Done</code> e tente de novo. As mesmas listas podem ser gerenciadas pelo app para celular por jogadores com a permissão certa; veja <a href="#phone-app">Aplicativo para celular</a>.</p>
+        <nav class="next-links" aria-label="A seguir:"><span>A seguir:</span> <a href="#backups-worlds-files">Cópias, mundos e arquivos</a></nav>
+      </section>
+
+      <section id="backups-worlds-files" aria-labelledby="backups-worlds-files-title">
+        <h2 id="backups-worlds-files-title">Cópias, mundos e arquivos</h2>
+        <h3>Cópias e agendamentos</h3>
+        <ul><li><strong>Cópias manuais:</strong> crie uma quando quiser na seção de cópias do servidor. Cópias manuais funcionam enquanto o servidor está rodando.</li><li><strong>Cópias agendadas:</strong> por padrão o Fogat faz uma cópia a cada 6 horas e guarda as 3 mais recentes. Você pode mudar o intervalo (defina 0 para desligar as cópias automáticas), quantas guardar e um limite de tamanho para as cópias automáticas (2 GB por padrão).</li><li><strong>Como a contagem funciona:</strong> o número de “manter” conta toda cópia daquele servidor, automáticas e manuais. Quando uma cópia nova passaria do limite, a cópia desbloqueada mais antiga é excluída.</li><li><strong>Cópias bloqueadas</strong> nunca são excluídas automaticamente. Bloqueie uma cópia antes de depender dela.</li><li><strong>Consistência em execução:</strong> em servidores Java o Fogat pausa o salvamento do mundo por um instante para a cópia ficar consistente. Em servidores Bedrock oficiais ele usa os comandos próprios de interrupção do salvamento e consulta do servidor. Arquivos já compactados são guardados sem recomprimir.</li><li><strong>Agendamentos precisam do Fogat aberto:</strong> cópias agendadas e outras tarefas agendadas só rodam enquanto o Fogat está aberto. Uma tarefa que chega com mais de 5 minutos de atraso espera sua próxima hora agendada.</li></ul>
+        <h3>Tarefas agendadas</h3>
+        <p>A aba <strong>Tarefas</strong> (<em>Coisas que o servidor faz sozinho, na hora certa</em>) roda coisas para você enquanto o Fogat está aberto: reiniciar, iniciar ou parar o servidor, fazer uma cópia ou executar um comando de console (uma mensagem de chat com <code>say</code> é uma tarefa de comando).</p>
+        <ol><li>Escolha <strong>Nova tarefa</strong> ou comece de uma das ideias prontas: reiniciar todo dia às 5:00, uma cópia a cada 6 horas ou uma mensagem de chat a cada hora.</li><li>Escolha <strong>o que faz</strong> e <strong>quando</strong>: em uma hora fixa (escolha os dias e a hora) ou de tempos em tempos (repetir a cada N minutos ou horas).</li><li>Salve. As tarefas só rodam enquanto o Fogat está aberto; uma que chega com mais de 5 minutos de atraso espera sua próxima hora agendada.</li></ol>
+        <h3>Restaurar e desfazer</h3>
+        <ul><li>Para restaurar, escolha uma cópia e restaure. O Fogat primeiro coloca os arquivos atuais do servidor na lixeira e depois traz a cópia de volta, para o estado anterior à restauração ainda poder ser recuperado da lixeira.</li><li>Restaurar fica disponível enquanto o servidor está parado. No app para celular, pare o servidor primeiro.</li><li>Mudar a versão do Minecraft ou o software do servidor faz uma cópia automática antes.</li><li>Para mods, mundos e arquivos o Fogat não faz cópia automática antes de cada mudança. Faça uma cópia manual antes de grandes edições ou mantenha as cópias agendadas ligadas.</li></ul>
+        <h3>Mundos e datapacks</h3>
+        <ul><li>Instale um mundo Java a partir de um arquivo <code>.zip</code> ou de uma pasta no seu PC, escolha qual mundo o servidor usa e exclua mundos de que você não precisa mais.</li><li>Datapacks são gerenciados por mundo. Instale um na seção de datapacks do mundo ou pelo navegador de conteúdo.</li><li>Mundos no servidor Bedrock oficial são arquivos <code>.mcworld</code>, gerenciados na aba de mundos Bedrock.</li></ul>
+        <h3>Arquivos e o editor</h3>
+        <ul><li><strong>Gerenciador de arquivos:</strong> navegue, envie, arraste e solte, renomeie, edite e exclua arquivos. Caminhos não podem sair da pasta do servidor, e arquivos excluídos vão para a lixeira em vez de sumirem.</li><li><strong>Editores de configuração:</strong> o Fogat edita <code>server.properties</code> e outros arquivos de configuração com um editor próprio para o formato deles. Editar YAML ou TOML mantém o resto do arquivo intacto, e cada arquivo de configuração tem sua própria tela.</li><li><strong>Sem botão de salvar:</strong> quando você muda algo, aparece uma barra de salvar. O Fogat avisa você antes de sair de uma página com mudanças não salvas.</li></ul>
+        <h3>Propriedades e regras do jogo</h3>
+        <ul><li><strong>Propriedades:</strong> o editor agrupa <code>server.properties</code> por área (jogo, jogadores, mundo, desempenho, rede, administração), com uma caixa de busca. Números são conferidos no intervalo válido. Depois de salvar, um aviso <strong>Salvo. Reinicie o servidor para aplicar.</strong> significa que a mudança espera o próximo início; algumas opções também avisam para parar o servidor primeiro.</li><li><strong>Regras do jogo:</strong> um editor dedicado agrupado por jogadores, criaturas, mundo, itens que caem e chat, com busca. Regras que você pode mudar enquanto o servidor roda valem na hora; enquanto ele está iniciando, aparecem quando ele ficar pronto.</li><li>Desligar o <strong>modo online</strong> deixa pessoas entrarem sem conta do Minecraft, e quem carrega a conexão poderia então ler o tráfego. Mantenha ligado, a não ser que saiba o motivo; veja <a href="#security-privacy">Segurança e privacidade</a>.</li></ul>
+        <h3>O console</h3>
+        <ul><li>A aba <strong>Console</strong> mostra o que o servidor diz na hora. <strong>Mostrar só</strong> filtra por pasta (Todos, Erros, Avisos, Jogadores, Informação), <strong>Buscar no console</strong> encontra linhas com texto e os botões de copiar e limpar funcionam no que aparece.</li><li>A caixa na parte de baixo envia comandos só para o console do Minecraft — nunca um terminal no seu PC. Ela fica indisponível enquanto o servidor está parado.</li><li>Quando o Fogat reconhece um problema comum na saída, ele o explica em palavras simples no próprio console e oferece um botão para aplicar a correção habitual. O número de detalhes encontrados aparece ao lado dos filtros.</li><li>A saída do console é também o que o app para celular mostra remotamente; quem pode enviar comandos pelo celular pode mudar o servidor, então cuide das permissões do celular em <a href="#phone-app">Aplicativo para celular</a>.</li></ul>
+        <nav class="next-links" aria-label="A seguir:"><span>A seguir:</span> <a href="#startup-metrics">Inicialização, suspensão e métricas</a></nav>
+      </section>
+
+      <section id="startup-metrics" aria-labelledby="startup-metrics-title">
+        <h2 id="startup-metrics-title">Inicialização, suspensão e métricas</h2>
+        <h3>Recursos e Java</h3>
+        <p>A aba <strong>Inicialização</strong> do servidor (em Configuração) guarda tudo sobre como o servidor inicia. Mudanças feitas enquanto ele roda valem na próxima vez que iniciar.</p>
+        <ul><li><strong>Memória:</strong> os mesmos valores da criação do servidor, mais um tamanho personalizado. Deixe espaço para o seu sistema operacional: um servidor com quase toda a RAM pode deixar o PC inteiro lento.</li><li><strong>Predefinições de otimização:</strong> Padrão (a configuração normal do Java), Economia de memória, Jogar no mesmo PC, Com mods, Modpacks grandes, Muitos jogadores e Gerar o mundo definem opções de memória e processador adequadas a cada caso; mudar qualquer uma delas manualmente transforma a predefinição em Personalizada.</li><li><strong>Coletores de lixo:</strong> Uso geral (G1GC, as famosas “flags do Aikar”) reduz engasgos na maioria dos servidores; Pausas mínimas (ZGC) quase elimina as pausas ao custo de mais memória e processador.</li><li><strong>Reservar toda a memória ao iniciar</strong> evita engasgos enquanto o servidor cresce, mas seu PC abre mão dessa memória desde o começo.</li><li><strong>Versão do Java:</strong> Automática baixa o Java Temurin de que a versão do Minecraft precisa; o Fogat o instala para você na primeira vez. Se faltar um Java, a opção diz isso e oferece instalá-lo. <strong>Gerenciar Java</strong> abre Ajustes → Java, onde você pode apontar o Fogat para um JDK seu. Se o Java escolhido for mais antigo que o necessário para a versão do Minecraft, o Fogat avisa que provavelmente ele não vai iniciar.</li><li><strong>Argumentos:</strong> argumentos Java vão antes do arquivo do servidor; argumentos do servidor vão no fim. Se você mudar a otimização, as opções de memória e processador se atualizam sozinhas abaixo.</li></ul>
+        <h3>Dormir quando não há ninguém</h3>
+        <p><strong>Dormir quando não há ninguém</strong> libera a memória e o processador do servidor enquanto ele está vazio. Escolha <strong>Nunca</strong> ou <strong>Após N minutos</strong> sem jogadores. Quando alguém tenta entrar, o servidor acorda: a pessoa espera um instante e entra de novo. Jogadores Bedrock não conseguem acordá-lo, e um jogador fora da lista de permitidos também não. O Fogat deve ficar aberto para a suspensão funcionar.</p>
+        <h3>Falhas e reinício automático</h3>
+        <ul><li>Ative <strong>Iniciar de novo se fechar sozinho</strong> e o Fogat relança um servidor que sai com erro ou relatório de falha: até 3 vezes em 10 minutos. Se ele continuar falhando, o Fogat para de tentar para não entrar em loop infinito, e o console explica o que deu errado.</li><li>Parar o servidor você mesmo nunca dispara o reinício.</li><li>O Fogat lê o log e reconhece problemas comuns; quando consegue, mostra uma explicação em linguagem simples e um botão para aplicar a correção habitual. Veja <a href="#troubleshooting">Solução de problemas</a>.</li></ul>
+        <h3>Métricas</h3>
+        <p>A aba <strong>Métricas</strong> mostra processador, memória, armazenamento e jogadores num período que você escolhe (1h, 6h, 12h ou 1d), com a média e o pico de cada um. Ela também diz por quanto tempo o servidor ficou ligado naquele período e o armazenamento usado em relação ao limite, que você pode mudar em Ajustes → Cópias.</p>
+        <h3>Se roda lento: Diagnóstico</h3>
+        <ol><li>Inicie o servidor e jogue normalmente por um tempo.</li><li>Em <strong>Métricas</strong>, aperte <strong>Analisar</strong> no painel de Diagnóstico. Ele mede o servidor por um minuto; os dados nunca saem do seu PC.</li><li>Leia o veredito (<em>fluido</em>, <em>vai bem, com engasgos</em> ou <em>lento</em>) e os números: TPS em relação à meta e tempo por tick em relação ao orçamento.</li><li>Siga as sugestões: o que usa o tempo de cada tick por área (criaturas e itens, redstone e fluidos, carregar o mundo, blocos de comando e datapacks, funis e farms), qual plugin ou mod usa mais, se seu PC está ocupado com outros programas ou se o Java passa tempo demais limpando memória — com uma correção de uma linha para cada, e botões que pulam para Mods, Propriedades ou Inicialização.</li></ol>
+        <p>A medição precisa do mod gratuito <strong>spark</strong> só no servidor; jogadores não instalam nada. Se ele faltar, o Fogat oferece instalá-lo (o servidor precisa parar para isso) e avisa se a cópia instalada for antiga demais. Em softwares em que o spark não roda, o painel diz que o diagnóstico não está disponível.</p>
+        <nav class="next-links" aria-label="A seguir:"><span>A seguir:</span> <a href="#phone-app">Aplicativo para celular</a></nav>
+      </section>
+
+      <section id="phone-app" aria-labelledby="phone-app-title">
+        <h2 id="phone-app-title">Aplicativo para celular</h2>
+        <p>Seu celular pode controlar o Fogat de outra rede, sem nenhuma porta aberta no seu PC. O app fala com seu PC pelo retransmissor do xero.lol, com criptografia de ponta a ponta.</p>
+        <h3>Baixe o app</h3>
+        <ul><li><strong>App web (PWA):</strong> abra <a href="https://app.xero.lol">app.xero.lol</a> no navegador do seu celular. Você pode adicioná-lo à tela de início como um app.</li><li><strong>Android 7 ou mais novo:</strong> instale <code>android.apk</code> de <a href="https://github.com/raimondarias/Fogat/releases/latest">Releases</a> ou use o app web. O app Android abre <code>app.xero.lol</code> em tela cheia.</li><li><strong>iPhone e iPad:</strong> abra <code>app.xero.lol</code> no Safari e adicione-o à tela de início. Conecte pelo app da tela de início, não por uma aba do navegador, para as notificações chegarem a você.</li></ul>
+        <h3>Conecte seu celular</h3>
+        <ol><li>No seu PC, abra <strong>Ajustes → Celular</strong> e mostre o código QR.</li><li>No celular, abra o app, escolha <strong>Escanear código</strong> e aponte a câmera para o código QR, ou cole o link. Dê um nome ao celular — é o nome que você verá no seu PC.</li><li>Confira se o número mostrado no celular é o mesmo do seu PC e depois aceite o celular no seu PC.</li></ol>
+        <ul><li>O código QR é de uso único e expira após 2 minutos. Depois de cada conexão o Fogat mostra um novo.</li><li>Você pode conectar vários celulares a um PC (até 16 conectados por vez) e um celular pode controlar vários PCs, mostrando um PC por vez.</li><li>Cada celular recebe sua própria chave e seu próprio nível de permissão.</li></ul>
+        <h3>Permissões</h3>
+        <p>Cada celular tem um de três níveis de permissão. O Fogat verifica o nível do celular no seu PC a cada mensagem recebida.</p>
+        <p class="scroll-hint">Deslize ou role a tabela para o lado para ver todas as colunas.</p><div class="table-scroll" role="region" aria-label="Níveis de permissão do celular" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Nível</th><th scope="col">O que o celular pode fazer</th></tr></thead><tbody><tr><th scope="row">Ver</th><td>Ver se os servidores estão rodando e quanto de CPU e RAM eles usam, ver jogadores online e a lista de cópias e receber notificações.</td></tr><tr><th scope="row">Moderar</th><td>Tudo de Ver, mais o console ao vivo, iniciar, parar e reiniciar, o botão da lista de permitidos e ações em jogadores: mensagem, expulsar, banir, desbanir, permitir e remover dos permitidos.</td></tr><tr><th scope="row">Administrar (admin)</th><td>Tudo de Moderar, mais enviar comandos de console, forçar a parada de um servidor, tornar administrador e remover administrador, criar, restaurar, excluir e bloquear cópias e editar propriedades, regras do jogo, inicialização, tarefas agendadas, conteúdo, mundos e arquivos de configuração. Algumas opções de inicialização, como argumentos Java, só podem ser mudadas no PC.</td></tr></tbody></table></div>
+        <h3>Notificações</h3>
+        <p>O Fogat pode avisar seu celular quando um servidor fecha sozinho (por exemplo, após uma falha ou ao ficar sem memória) ou quando seu PC fica com pouca RAM. As notificações são oferecidas durante a conexão. No iPhone e no iPad, as notificações só chegam se você adicionou <code>app.xero.lol</code> à tela de início e se conectou por lá. Seu PC precisa estar ligado com o Fogat aberto.</p>
+        <h3>Avisos no Discord</h3>
+        <p>Cada servidor também pode enviar avisos a um canal do Discord. Na aba <strong>Configuração</strong> do servidor, cole um endereço de webhook (no Discord: configurações do canal → Integrações → Webhooks; crie um e copie o endereço) e escolha quais eventos relatar: <strong>Servidor ligado</strong>, <strong>Servidor parado</strong> e <strong>Falha do servidor, e se ele reinicia</strong>. <strong>Enviar teste</strong> verifica o endereço. Depois de salvo, ele fica no armazenamento seguro deste PC e nunca mais é mostrado; cole outro endereço para substituir ou remova-o para parar os avisos.</p>
+        <h3>Revogar um celular</h3>
+        <p>Remova o celular em <strong>Ajustes → Celular</strong> no seu PC. O acesso dele termina na hora: o celular é avisado de que foi removido e precisa se conectar de novo com um novo código QR. Se você perder um celular, revogue-o já.</p>
+        <h3>Quando seu PC está desligado</h3>
+        <p>Se seu PC estiver desligado, offline, sem internet ou com o Fogat fechado, o celular diz que seu PC não responde. O Fogat não consegue ligar seu PC pelo celular. Com a hospedagem opcional <a href="#xerohost-24-7">XeroHost 24/7</a>, o servidor continua rodando na XeroHost mesmo com seu PC desligado.</p>
+        <h3>Servidores compartilhados com você</h3>
+        <p>Alguém pode dar a você acesso para gerenciar esse servidor pela aba <strong>Acesso</strong> daquele servidor no Fogat (veja <a href="#access">Acesso</a>). No app para celular, entre com o Discord e responda ao convite ali; os servidores compartilhados aparecem na sua lista e você só pode fazer o que o dono permitiu. Na primeira vez que você usar um dispositivo novo, o dono o aprova no próprio PC.</p>
+        <nav class="next-links" aria-label="A seguir:"><span>A seguir:</span> <a href="#access">Acesso: deixar outras pessoas gerenciarem um servidor</a></nav>
+      </section>
+
+      <section id="access" aria-labelledby="access-title">
+        <h2 id="access-title">Acesso: deixar outras pessoas gerenciarem um servidor</h2>
+        <p>A aba <strong>Acesso</strong> (no grupo Configuração do servidor) deixa outras pessoas gerenciarem este servidor com a própria conta do Discord. Cada pessoa só vê este servidor e só faz o que você permite. Você precisa de uma conta do Fogat com o Discord vinculado, para cada pessoa ver quem a está convidando.</p>
+        <h3>Convidar alguém</h3>
+        <ol><li>Abra a aba <strong>Acesso</strong> do servidor e escolha <strong>Dar acesso</strong>.</li><li>Cole o ID do Discord da pessoa (um número de 17 a 20 dígitos, não o nome de usuário). No Discord, ative primeiro <strong>Configurações → Avançado → Modo do desenvolvedor</strong>, depois clique com o botão direito na pessoa e escolha <strong>Copiar ID do usuário</strong>.</li><li>Escolha o que a pessoa pode fazer (abaixo) e, se quiser, quando o acesso termina: em 1, 7, 30 ou 90 dias, ou só quando você o remover.</li><li>Escolha <strong>Enviar convite</strong> e envie o endereço que a aba mostra a você. A pessoa entra com o Discord e o convite já está à espera.</li></ol>
+        <h3>O que a pessoa pode fazer</h3>
+        <p>Comece de um perfil — <strong>Moderador</strong> (energia, console e jogadores), <strong>Desenvolvedor</strong> (também comandos, arquivos, conteúdo, cópias e configurações) ou <strong>Administrador</strong> (tudo) — e depois ajuste os botões; um conjunto escolhido à mão é salvo como <strong>Própria</strong>. Os botões são:</p>
+        <ul><li><strong>Energia:</strong> iniciar, parar e reiniciar o servidor.</li><li><strong>Ver o console:</strong> ler o que o servidor escreve, sem enviar nada.</li><li><strong>Enviar comandos:</strong> qualquer comando do Minecraft. A pessoa pode se tornar operadora.</li><li><strong>Jogadores:</strong> expulsar, banir, lista de permitidos e inventários.</li><li><strong>Plugins e mods:</strong> instalar, atualizar e removê-los. São programas que rodam no seu PC: só permita a alguém de total confiança.</li><li><strong>Mundos:</strong> mudar o mundo, excluir mundos e gerenciar datapacks.</li><li><strong>Arquivos:</strong> ler e editar os arquivos de configuração do servidor.</li><li><strong>Configuração:</strong> propriedades, regras do jogo e tarefas.</li><li><strong>Cópias:</strong> criar, restaurar e excluir cópias.</li></ul>
+        <p>A pessoa nunca pode criar nem excluir servidores, mudar a memória, aceitar licenças nem ver o resto do seu PC. Cada pedido — pelo celular ou pelo app — é verificado no seu computador conforme o que você permitiu, e remover o acesso a corta na hora, mesmo conectada.</p>
+        <h3>O primeiro dispositivo da pessoa e o que ela fez</h3>
+        <ul><li>Na primeira vez em cada dispositivo, a pessoa pede e você aprova aqui: o nome do dispositivo e um número aparecem nas duas telas, e você só aceita se forem iguais.</li><li>Remover um dispositivo significa que esse dispositivo terá de pedir permissão de novo na próxima vez.</li><li><strong>O que já fez</strong> guarda um registro da atividade da pessoa neste servidor.</li><li>Convites mostram se a pessoa já respondeu, e um acesso encerrado mostra a data do fim. Até lá, o xero.lol guarda o ID do Discord da pessoa, o nome do servidor e o que você permitiu, para o convite chegar até a pessoa.</li></ul>
+        <nav class="next-links" aria-label="A seguir:"><span>A seguir:</span> <a href="#xerohost-24-7">XeroHost 24/7</a></nav>
+      </section>
+
+      <section id="xerohost-24-7" aria-labelledby="xerohost-24-7-title">
+        <h2 id="xerohost-24-7-title">XeroHost 24/7</h2>
+        <p>A XeroHost é o serviço de hospedagem feito pelas mesmas pessoas do Fogat. Se você quer um servidor Java online o dia todo, mesmo com o PC desligado, o Fogat pode enviá-lo a um servidor da XeroHost.</p>
+        <h3>Antes de começar</h3>
+        <ul><li>Você precisa de uma conta XeroHost e de um servidor de destino no <a href="https://panel.xerohost.net">painel da XeroHost</a>.</li><li>Crie uma chave de API no painel. O Fogat guarda a chave no armazenamento seguro do seu sistema operacional.</li><li>O servidor de destino deve ter memória e espaço em disco suficientes para seu mundo, mods e configuração.</li></ul>
+        <h3>Mover um servidor</h3>
+        <ol><li>Abra o servidor no Fogat e escolha <strong>Mover para a XeroHost</strong>.</li><li>Cole sua chave de API e conecte. Escolha o servidor de destino na lista que sua conta oferece.</li><li>Revise o que já está no destino. Os dois servidores ficam parados durante o envio; se o destino estava online, o Fogat o para e os jogadores conectados são desconectados.</li><li>Confirme o envio e mantenha o Fogat aberto até terminar.</li></ol>
+        <h3>O que acontece com seus arquivos</h3>
+        <ul><li><strong>Cópia local:</strong> o servidor continua no seu PC, parado, depois do envio. Ele não é excluído, e mudanças feitas numa cópia não são sincronizadas com a outra.</li><li><strong>Arquivos já no host:</strong> se o destino já tiver arquivos, o Fogat os move para uma pasta <code>before-fogat-…</code> com data no host, para você encontrá-los no painel. Se você escolher excluir tudo no destino, essa ação não pode ser desfeita.</li><li><strong>Depois:</strong> o servidor hospedado inicia com seu mundo, conteúdo e configurações. Você o gerencia pelo painel da XeroHost; o botão de abrir o painel leva você até lá.</li></ul>
+        <h3>Limites atuais</h3>
+        <ul><li>Só servidores baseados em Java podem ser movidos, incluindo o Soulshale. A hospedagem do servidor Bedrock oficial ainda não está disponível.</li><li>A mudança depende da API do painel da XeroHost e do seu plano XeroHost.</li><li>Sua cópia local continua utilizável no Fogat quando você quiser; o Fogat não mantém as duas sincronizadas.</li></ul>
+        <nav class="next-links" aria-label="A seguir:"><span>A seguir:</span> <a href="#security-privacy">Segurança e privacidade</a></nav>
+      </section>
+
+      <section id="security-privacy" aria-labelledby="security-privacy-title">
+        <h2 id="security-privacy-title">Segurança e privacidade</h2>
+        <p>O Fogat foi projetado para que o retransmissor gratuito do xero.lol nunca precise ser confiado com seus dados, e para que você possa conferir essa afirmação no código-fonte.</p>
+        <h3>Como o controle remoto é protegido</h3>
+        <ul><li><strong>Criptografia de ponta a ponta:</strong> o celular e seu PC se comunicam pelo protocolo Noise, usando uma biblioteca conhecida em vez de criptografia caseira. Cada celular tem sua própria chave.</li><li><strong>O retransmissor só move bytes:</strong> ele vê identificadores, tamanhos e horários, nunca seu console, arquivos, mundos ou configurações, e não guarda nada.</li><li><strong>Permissões no seu PC:</strong> cada mensagem é verificada no seu computador conforme o nível de permissão daquele celular. Nem o celular nem o retransmissor decidem o que é permitido.</li><li><strong>Conexão:</strong> o código QR carrega um código de uso único que expira após 2 minutos, e o código viaja no fragmento da URL (<code>#</code>), que navegadores não enviam a servidores web. Você aprova o celular no seu PC.</li><li><strong>Sem terminal do sistema:</strong> o controle remoto expõe o console do Minecraft e ações específicas do servidor, nunca um shell nem terminal do sistema.</li><li><strong>Revogação:</strong> remover um celular no seu PC corta o acesso dele na hora.</li><li><strong>EULA:</strong> o Fogat nunca aceita o EULA do Minecraft nem a licença do Bedrock por você.</li></ul>
+        <h3>Como os endereços públicos são protegidos</h3>
+        <ul><li><strong>Sem portas abertas:</strong> seu PC faz uma conexão de saída. A borda encaminha jogadores só ao seu servidor de Minecraft — e a qualquer porta extra ou mapa web que você escolha compartilhar. Ela não alcança seus arquivos, sua rede nem outros programas.</li><li><strong>Código da borda aberto:</strong> a borda, o serviço de contas e o retransmissor por trás do xero.lol são open source sob GPL-3.0 em <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>. Leia o <a href="https://github.com/raimondarias/fogat-edge#readme">README do fogat-edge</a> para a descrição completa do que passa e do que é armazenado.</li><li><strong>Mapas web e convites:</strong> a borda só serve páginas de mapa que o BlueMap ou o Dynmap publicaram, e páginas de convite mostram o que seu PC envia como texto simples, para ninguém poder colocar uma página de login num endereço <code>xero.lol</code>.</li><li><strong>O que a borda guarda:</strong> o nome do subdomínio, sua região e portas, a chave pública do seu PC e o dia do último uso. Endereços dos jogadores ficam só na memória para limitar abusos e dizer ao seu servidor quem está entrando. Logs de acesso estão desligados, embora um log de erros do servidor web possa citar um endereço quando algo falha.</li></ul>
+        <h3>Contas e dados</h3>
+        <ul><li>Uma conta é opcional. Servidores locais, jogo em LAN e playit.gg não precisam de uma.</li><li>Se você criar uma conta (entrar com o Discord) para endereços xero.lol, o serviço guarda seu nome de usuário, um hash Argon2id da sua senha, resumos dos códigos de recuperação, os rótulos e chaves públicas dos seus computadores e seu ID e nome do Discord se vincular o Discord. Não há endereço de e-mail, nome real, analytics nem publicidade.</li><li>Os dados da conta ficam num banco de dados criptografado (SQLCipher) do lado do xero.lol. A chave própria do serviço fica num arquivo separado, então uma cópia só do banco de dados não revela nada.</li></ul>
+        <h3>Limites honestos</h3>
+        <ul><li><strong>Modo online do Java:</strong> o Minecraft Java só criptografa o tráfego dos jogadores com o modo online ligado. Com o modo online desligado, quem carrega a conexão — incluindo a borda do xero.lol — poderia lê-lo. Mantenha o modo online ligado.</li><li><strong>O que a borda pode ver:</strong> mapas web, portas extras e páginas públicas de convite passam pela borda e são visíveis lá. Portas extras são repassadas como são. Nunca coloque segredos num convite público.</li><li><strong>O app web:</strong> o app para celular é servido de <code>app.xero.lol</code>, e os apps Android e iPhone abrem esse mesmo endereço. Quem controlasse esse servidor web poderia servir outra página. Remover um celular no Fogat ainda o corta na hora.</li><li><strong>A máquina da borda:</strong> a criptografia do banco de dados protege cópias do banco; alguém com controle total da máquina pode ler o que o próprio serviço consegue ler.</li><li><strong>Você tem alternativas:</strong> se preferir não depender da XeroHost, o Fogat também funciona com playit.gg, com uma porta que você abre você mesmo ou só na sua rede local.</li><li><strong>Relatos:</strong> Fogat e fogat-edge são GPL-3.0. Relate problemas de segurança em privado pelos <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">avisos de segurança do fogat-edge</a>.</li></ul>
+        <h3>Convidados que você convida</h3>
+        <p>As mesmas verificações cobrem pessoas que você convida pela aba <a href="#access">Acesso</a>: cada pedido de um celular, ou de alguém convidado a um servidor, é verificado no seu computador conforme o que você permitiu, e retirar o acesso a coloca para fora na hora. Quem pode instalar plugins ou mods roda programas no seu PC, e quem pode enviar comandos pode se tornar operador, então dê essas permissões só a pessoas de total confiança. Para entregar um convite, o xero.lol guarda o ID do Discord do convidado, o nome do servidor e o que você permitiu.</p>
+        <nav class="next-links" aria-label="A seguir:"><span>A seguir:</span> <a href="#streamer-mode">Modo streamer e modo de privacidade</a></nav>
+      </section>
+
+      <section id="streamer-mode" aria-labelledby="streamer-mode-title">
+        <h2 id="streamer-mode-title">Modo streamer e modo de privacidade</h2>
+        <p>Ative o <strong>Modo streamer</strong> em <strong>Ajustes → Aparência</strong> antes de compartilhar sua tela ou transmitir. Ele esconde detalhes sensíveis na tela mantendo o Fogat utilizável:</p>
+        <ul><li>Endereços do servidor, portas, endereços públicos <code>xero.lol</code> e playit.gg, links de convite e campos de cópia mostram um espaço reservado em vez do valor real. O botão de copiar continua copiando o valor real para a área de transferência.</li><li>Caminhos de arquivos, caminhos do Java, caminhos das pastas dos servidores, linhas de comando e mensagens de erro têm caminhos, IPs, URLs e detalhes de conta mascarados.</li><li>Códigos QR de conexão do celular ficam ocultos, e nomes de celulares, nomes de usuário da conta, nomes do Discord, códigos de recuperação e o registro de ações do celular mostram um espaço reservado.</li><li>Sugestões gratuitas de subdomínio também ficam ocultas. Você pode desligar o Modo streamer quando quiser, na mesma configuração.</li></ul>
+        <p>O Modo streamer é uma ajuda visual, não uma garantia: a saída do console, o conteúdo dos arquivos e a própria janela do Minecraft estão fora do seu alcance, então mantenha-os fora de vista também quando necessário.</p>
+        <nav class="next-links" aria-label="A seguir:"><span>A seguir:</span> <a href="#limits-accounts">Limites e contas</a></nav>
+      </section>
+
+      <section id="limits-accounts" aria-labelledby="limits-accounts-title">
+        <h2 id="limits-accounts-title">Limites e contas</h2>
+        <h3>Servidores locais</h3>
+        <ul><li><strong>Servidores ilimitados:</strong> o Fogat não limita quantos servidores você cria no seu PC. Não há regra de um servidor por PC.</li><li><strong>O limite real é o seu hardware:</strong> cada servidor rodando usa RAM e CPU, e rodar vários ao mesmo tempo soma rápido.</li><li><strong>Espaço em disco:</strong> cada servidor guarda sua própria pasta, mundos, mods e cópias. A retenção de cópias e o limite de tamanho das cópias automáticas ajudam a manter o uso de disco sob controle.</li></ul>
+        <h3>Subdomínios públicos xero.lol</h3>
+        <ul><li><strong>3 subdomínios por conta.</strong> Quando já tiver 3, remova um antes de criar outro.</li><li><strong>Um servidor por endereço:</strong> cada endereço público aponta para um servidor.</li><li><strong>Regras do nome:</strong> 3 a 24 caracteres; só letras minúsculas <code>a–z</code>, dígitos <code>0–9</code> e hífen <code>-</code>; sem hífen no início nem no fim; sem hífen duplo <code>--</code>; nomes reservados e nomes começando com <code>xerohost</code> não são permitidos.</li><li><strong>O playit.gg é separado:</strong> contas playit.gg e seus limites são gerenciados no playit.gg, não pelo Fogat.</li></ul>
+        <h3>Sua conta do Fogat</h3>
+        <ul><li><strong>Opcional:</strong> você só precisa de uma conta para reivindicar subdomínios xero.lol. Servidores locais, jogo em LAN e playit.gg funcionam sem uma.</li><li><strong>Entrada:</strong> contas usam login pelo Discord. Nenhum endereço de e-mail nem nome real é armazenado.</li><li><strong>O que é armazenado:</strong> nome de usuário, hash de senha Argon2id, resumos dos códigos de recuperação, rótulos e chaves públicas dos computadores e seu ID e nome do Discord se vinculado.</li><li><strong>playit.gg e XeroHost</strong> são serviços separados, com suas próprias contas. Conectá-los no Fogat não funde sua conta do Fogat com eles.</li></ul>
+        <h3>Excluir sua conta</h3>
+        <ul><li>Você pode excluir sua conta nas configurações de conta do Fogat. Excluí-la remove a conta, seus computadores e seus códigos de recuperação.</li><li>Seus nomes xero.lol ficam reservados por 14 dias antes que qualquer outra pessoa possa pegá-los, para ninguém receber seus jogadores de surpresa.</li><li>Servidores no seu próprio PC e suas contas playit.gg ou XeroHost não são afetados pela exclusão da sua conta do Fogat.</li></ul>
+        <nav class="next-links" aria-label="A seguir:"><span>A seguir:</span> <a href="#faq">Perguntas frequentes</a></nav>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Perguntas frequentes</h2>
+        <h3>O Fogat é realmente gratuito?</h3>
+        <p>Sim. É software livre sob GPL-3.0. A hospedagem XeroHost 24/7 é um serviço separado e opcional para manter um servidor Java online com seu PC desligado.</p>
+        <h3>Preciso de uma conta?</h3>
+        <p>Não. Servidores locais, jogo em LAN e playit.gg funcionam sem uma. Um endereço xero.lol precisa de uma conta para o nome pertencer a você.</p>
+        <h3>Preciso abrir portas no roteador?</h3>
+        <p>Não. Um endereço xero.lol ou um túnel playit.gg funciona por uma conexão de saída. Para jogar na sua rede local, seu firewall precisa permitir a porta do Minecraft.</p>
+        <h3>Meu PC precisa ficar ligado?</h3>
+        <p>Sim, tanto para um servidor que roda nele quanto para controlá-lo pelo celular. Para um servidor Java online o dia todo, o Fogat pode copiá-lo para a XeroHost e manter o seu no seu PC.</p>
+        <h3>Quantos servidores posso criar?</h3>
+        <p>Quantos seu PC aguentar. O único limite é nos endereços públicos: <strong>3 nomes xero.lol por conta</strong>.</p>
+        <h3>Jogadores Bedrock podem entrar num servidor Java?</h3>
+        <p>Sim, em motores compatíveis. Ative Jogadores de Bedrock na aba Amigos e o Fogat instala o Geyser e o Floodgate. Os nomes deles começam com um ponto, como <code>.Name</code>.</p>
+        <h3>Meu computador está exposto à internet?</h3>
+        <p>Só seu servidor de Minecraft, mais qualquer porta extra, mapa web ou página de convite que você mesmo ativar. Se só amigos devem entrar, use a lista de permitidos e mantenha o modo online ligado.</p>
+        <h3>Funciona sem internet?</h3>
+        <p>Servidores locais funcionam, depois que o motor e o Java forem baixados. Downloads, endereços públicos, convites e o app para celular precisam de conexão.</p>
+        <h3>Onde relato um problema?</h3>
+        <p>Bugs e ideias vão para o <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>. Para um problema de segurança no xero.lol, escreva em privado pelos <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">avisos do fogat-edge</a>.</p>
+        <nav class="next-links" aria-label="A seguir:"><span>A seguir:</span> <a href="#troubleshooting">Solução de problemas</a></nav>
+      </section>
+
+      <section id="troubleshooting" aria-labelledby="troubleshooting-title">
+        <h2 id="troubleshooting-title">Solução de problemas</h2>
+        <h3>Java faltando ou falha ao baixar</h3>
+        <ul><li>O Fogat baixa automaticamente a versão do Java de que cada servidor Java precisa (Temurin, do Adoptium). Só servidores Java precisam de Java; o servidor Bedrock oficial não.</li><li>Se o download falhar, verifique sua conexão com a internet e tente de novo. Downloads usam só HTTPS, então um proxy, VPN ou firewall que bloqueie as conexões do Fogat pode pará-los.</li><li>Garanta espaço livre suficiente em disco para o runtime Java e o servidor.</li></ul>
+        <h3>O servidor pede o EULA</h3>
+        <ul><li>Um servidor Java do Minecraft não inicia até o EULA ser aceito. O Fogat nunca aceita por você: abra o servidor, leia a licença pelo link e marque “Li e aceito a licença do Minecraft (EULA).” Depois inicie o servidor de novo.</li><li>O servidor Bedrock oficial pede que você aceite a licença dele (e a política de privacidade da Microsoft) antes que o Fogat o baixe.</li><li>Se você usar o app para celular para aceitar o EULA, essa ação precisa da permissão Administrar (admin).</li></ul>
+        <h3>Amigos não conseguem se conectar ao seu endereço</h3>
+        <ul><li>Confira se o servidor está rodando, não parado nem com falha. Um servidor Java dormindo acorda quando um jogador entra, mas um parado não.</li><li>Confira se o endereço público está ativado para aquele servidor na aba Amigos e se o servidor continua vinculado a ele.</li><li>Dê aos amigos o endereço exato: <code>name.xero.lol</code> para Java, e o nome do host mais a porta mostrada no Fogat para Bedrock ou Geyser.</li><li>Em servidores com mods, amigos precisam da versão exata do Minecraft, do carregador e dos mods. Envie o link do convite; o <code>.mrpack</code> nele tem tudo.</li><li>Confira a lista de permitidos e as configurações do modo online. Se a lista de permitidos estiver ligada, amigos precisam ser adicionados antes; jogadores Bedrock aparecem com um ponto na frente do nome.</li><li>Se o xero.lol não estiver funcionando para você, experimente a opção <a href="#playing-with-friends">playit.gg</a> para ver se o problema é o endereço ou o próprio servidor.</li><li>Se a porta local do seu PC mudou e jogadores da rede local não conseguem se conectar, o reparo do Fogat muda a porta para eles; seu endereço <code>xero.lol</code> não muda.</li><li>Nenhuma porta precisa ser aberta no roteador para xero.lol ou playit.gg. Se sua rede bloqueia conexões de saída, endereços públicos não podem funcionar.</li></ul>
+        <h3>O SmartScreen do Windows ou o Gatekeeper do macOS bloqueia o Fogat</h3>
+        <ul><li><strong>Windows 10/11:</strong> quando o SmartScreen diz “O Windows protegeu seu PC”, escolha <strong>Mais informações</strong> → <strong>Executar mesmo assim</strong>. O instalador ainda não é assinado com um certificado.</li><li><strong>macOS:</strong> se o Gatekeeper disser que o app não pode ser aberto, abra-o uma vez, depois vá em <strong>Ajustes do Sistema → Privacidade e Segurança</strong> e escolha <strong>Abrir Mesmo Assim</strong>. O app ainda não passou pela autenticação da Apple.</li><li><strong>Linux AppImage:</strong> torne o arquivo executável antes de executá-lo: <code>chmod +x Fogat_0.5.1_linux_x86_64.AppImage</code>.</li><li><strong>Android:</strong> permita que seu navegador instale apps quando ele pedir.</li><li><strong>iPhone e iPad:</strong> o <code>.ipa</code> não é assinado e precisa de uma ferramenta de assinatura com sua própria conta Apple. Sem isso, use <a href="https://app.xero.lol">app.xero.lol</a> da tela de início.</li></ul>
+        <h3>Firewall e rede local</h3>
+        <ul><li>Para jogadores na sua rede local, permita o Fogat e o Java pelo firewall do seu sistema operacional em redes privadas e permita a porta do Minecraft mostrada nas configurações do servidor. No macOS, aceite o aviso de conexões de entrada quando ele aparecer.</li><li>Para jogar pela internet pelo xero.lol ou playit.gg, nenhuma porta de entrada é aberta. Seu firewall só precisa permitir que o Fogat faça conexões HTTPS/WSS de saída.</li><li>Jogadores da rede local usam o endereço local do seu PC e a porta do servidor. Jogadores da internet usam o endereço público.</li></ul>
+        <h3>O servidor não inicia</h3>
+        <ul><li>Confira se o EULA foi aceito.</li><li>Leia a saída do console. O Fogat lê o log para você e geralmente cita a causa.</li><li><strong>Porta já em uso:</strong> outro servidor ou programa está usando a porta. O Fogat pode mudar este servidor para uma nova porta. Amigos na sua rede local precisarão digitar a nova porta; seu endereço <code>xero.lol</code> não muda.</li><li><strong>Memória:</strong> se o PC estiver com pouca RAM, feche outros servidores ou programas ou diminua a memória deste servidor. Se o servidor ficar sem memória ao iniciar, dê mais a ele. Lembre de deixar RAM para o sistema operacional.</li><li><strong>Versão ou motor incompatível:</strong> garanta que a versão do motor combine com o Minecraft e que o Java foi baixado para aquela versão. Você pode mudar a versão ou o software no menu do servidor; o Fogat faz uma cópia antes.</li><li><strong>Mod ou plugin quebrado:</strong> desfaça a última mudança ou restaure uma cópia de antes dela.</li><li>Se ele inicia, mas roda lento, use <a href="#startup-metrics">Diagnóstico</a> na aba Métricas para medir o que o deixa lento.</li></ul>
+        <h3>Falhas e as correções do Fogat</h3>
+        <ul><li>O Fogat lê logs do servidor e reconhece problemas comuns. Quando consegue, explica o problema em linguagem simples e mostra um botão para aplicar a correção habitual.</li><li>Uma saída inesperada com código de erro ou relatório de falha no console conta como falha. Se você ativou <strong>Iniciar de novo se fechar sozinho</strong>, o Fogat tenta reiniciar o servidor até 3 vezes em 10 minutos. Se ele continuar falhando, o Fogat para de tentar para não entrar em loop infinito e mostra o que deu errado.</li><li>Revise a explicação, aplique a correção sugerida e inicie o servidor de novo. Se não entendeu a falha, guarde o log e peça ajuda no <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>.</li></ul>
+        <h3>Cópias e agendamentos</h3>
+        <ul><li>Cópias agendadas e outras tarefas agendadas só rodam enquanto o Fogat está aberto. Uma tarefa que chega com mais de 5 minutos de atraso espera sua próxima hora agendada.</li><li>O limite de “manter” conta cópias automáticas e manuais juntas. Cópias bloqueadas nunca são excluídas automaticamente. O limite de tamanho vale só para cópias automáticas.</li><li>Se uma restauração deu errado, os arquivos anteriores foram para a lixeira; restaure-os de lá antes de esvaziá-la. Esvaziar a lixeira libera espaço em disco permanentemente.</li><li>Se o espaço em disco estiver baixo, reduza quantas cópias são mantidas, encurte a retenção, exclua cópias antigas de que você não precisa ou esvazie a lixeira.</li></ul>
+        <h3>Problemas do app para celular</h3>
+        <ul><li><strong>“Seu PC não responde”:</strong> seu PC precisa estar ligado, conectado à internet e rodando o Fogat. O Fogat não consegue acordar nem ligar o PC.</li><li><strong>O código não funciona:</strong> códigos QR são de uso único e expiram após 2 minutos. Mostre um novo código no PC e escaneie de novo.</li><li><strong>O celular foi removido:</strong> se o Fogat disser que o PC removeu o acesso deste celular, conecte-o de novo com um novo código QR e nível de permissão.</li><li><strong>A câmera não pode ser usada:</strong> permita o acesso à câmera ou cole o link de conexão.</li><li><strong>Sem notificações no iPhone ou iPad:</strong> adicione <code>app.xero.lol</code> à tela de início, abra-o por lá e conecte pelo app da tela de início. As notificações também precisam do PC ligado com o Fogat aberto.</li></ul>
+        <nav class="next-links" aria-label="A seguir:"><span>A seguir:</span> <a href="#build-from-source">Compilar do código-fonte</a></nav>
+      </section>
+
+      <section id="build-from-source" aria-labelledby="build-from-source-title">
+        <h2 id="build-from-source-title">Compilar do código-fonte</h2>
+        <p>O Fogat é software GPL-3.0 e compila no Windows, macOS e Linux. O app para desktop usa Rust, Tauri 2 e Vue.</p>
+        <h3>Requisitos</h3>
+        <ul><li><a href="https://rustup.rs">Rust</a> (instale pelo rustup).</li><li><a href="https://nodejs.org">Node.js 22</a>.</li><li>As bibliotecas do sistema que o <a href="https://tauri.app/start/prerequisites/">Tauri precisa</a> para o seu sistema operacional.</li></ul>
+        <h3>Rodar</h3>
+        <pre dir="ltr"><code>git clone https://github.com/raimondarias/Fogat
+cd Fogat
+npm ci
+npm run dev</code></pre>
+        <h3>Verificações</h3>
+        <pre dir="ltr"><code>npm run test:core
+npm run check:messages</code></pre>
+        <ul><li><code>npm run test:core</code> roda os testes unitários do núcleo do servidor e do túnel.</li><li><code>npm run check:messages</code> verifica que todos os idiomas estão completos, incluindo as mensagens que vêm do Rust.</li><li>O CI do repositório também roda formatação, clippy, verificações de tipos, testes do frontend e compilações no Windows, macOS e Linux.</li></ul>
+        <h3>Criar os instaladores</h3>
+        <pre dir="ltr"><code>npm --prefix apps/desktop run build</code></pre>
+        <h3>Layout do repositório</h3>
+        <p class="scroll-hint">Deslize ou role a tabela para o lado para ver todas as colunas.</p><div class="table-scroll" role="region" aria-label="Pastas do repositório" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Pasta</th><th scope="col">O que há nela</th></tr></thead><tbody><tr><th scope="row"><code>apps/desktop</code>, <code>apps/desktop-frontend</code></th><td>O app para desktop: Tauri (Rust) e sua interface em Vue.</td></tr><tr><th scope="row"><code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code></th><td>O app web para celular em app.xero.lol (cuja criptografia roda em WebAssembly) e os wrappers Android e iOS.</td></tr><tr><th scope="row"><code>apps/join</code></th><td>A página de convite que abre do endereço público de um servidor.</td></tr><tr><th scope="row"><code>crates/fogat-core</code></th><td>Tudo sobre servidores: instalações, Java, processos, cópias, conteúdo, mundos e arquivos. Ele não depende do Tauri.</td></tr><tr><th scope="row"><code>crates/fogat-tunnel</code>, <code>crates/fogat-protocol</code>, <code>crates/fogat-remote</code></th><td>Endereços públicos (xero.lol e playit.gg), as mensagens e regras de assinatura compartilhadas com a borda e o controle remoto criptografado com permissões e avisos.</td></tr><tr><th scope="row"><code>packages/ui</code>, <code>assets</code></th><td>Peças de interface e assets adaptados do Orbiont, mantendo suas licenças e avisos.</td></tr></tbody></table></div>
+        <p>O lado do servidor do xero.lol fica em seu próprio repositório, <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>. Ele é compilado com Rust, um compilador C e Perl (para o SQLCipher).</p>
+        <nav class="next-links" aria-label="A seguir:"><span>A seguir:</span> <a href="#license-credits">Licença e créditos</a></nav>
+      </section>
+
+      <section id="license-credits" aria-labelledby="license-credits-title">
+        <h2 id="license-credits-title">Licença e créditos</h2>
+        <ul><li><strong>O Fogat</strong> é software livre lançado sob a <a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">GNU General Public License v3.0 (GPL-3.0)</a>. Você pode usá-lo, estudá-lo, compartilhá-lo e modificá-lo nos termos dessa licença. O código-fonte está em <a href="https://github.com/raimondarias/Fogat">github.com/raimondarias/Fogat</a>.</li><li><strong>A borda, as contas e o retransmissor do xero.lol</strong> (endereços públicos e controle remoto pelo celular) estão em <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>, também sob GPL-3.0.</li><li><strong>Trabalho de terceiros:</strong> o Fogat inclui partes de outros projetos open source. Suas licenças e avisos estão listados em <a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">THIRD-PARTY.md</a>. Partes da interface vêm do Orbiont e mantêm suas licenças, avisos de copyright e notas de cópia.</li><li><strong>O Fogat é feito pela <a href="https://www.xerohost.net">XeroHost</a>.</strong> O Fogat é um projeto independente e não é um produto oficial do Minecraft.</li><li><strong>Marcas registradas:</strong> Minecraft é uma marca da Mojang Synergies AB e da Microsoft. O Fogat não é aprovado nem associado à Mojang ou à Microsoft, e não usa os logos ou marcas da Mojang, Microsoft, Modrinth, CurseForge ou playit.gg como próprios.</li></ul>
+        <p>Encontrou um bug? Abra um problema em <a href="https://github.com/raimondarias/Fogat/issues">github.com/raimondarias/Fogat/issues</a>. Encontrou um problema de segurança no xero.lol? Relate-o em privado pelos <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">avisos de segurança do fogat-edge</a>.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <img src="../../assets/logo-on-dark.svg" alt="Fogat" width="70" height="30">
+          <p>Servidores de Minecraft no seu próprio PC. Feito pela XeroHost.</p>
+        </div>
+        <div>
+          <h2>Fogat</h2>
+          <ul>
+            <li><a href="../#app">O app</a></li>
+            <li><a href="../#engines">Motores</a></li>
+            <li><a href="../#download">Baixar</a></li>
+            <li><a href="./">Documentação</a></li>
+            <li><a href="../#faq">Perguntas</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Código aberto</h2>
+          <ul>
+            <li><a href="https://github.com/raimondarias/Fogat">Repositório no GitHub</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/releases">Versões</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/issues">Problemas</a></li>
+            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">Licença GPL-3.0</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">Avisos de terceiros</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>XeroHost</h2>
+          <ul>
+            <li><a href="https://www.xerohost.net">xerohost.net</a></li>
+            <li><a href="https://panel.xerohost.net">Painel do XeroHost</a></li>
+            <li><a href="./#xerohost-24-7">Hospedagem 24/7</a></li>
+            <li><a href="https://app.xero.lol">App do celular</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>O Fogat não é um produto oficial do Minecraft. Não é aprovado nem associado à Mojang ou à Microsoft.</p>
+        <p>© 2026 XeroHost. O Fogat é software livre lançado sob a GPL-3.0.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

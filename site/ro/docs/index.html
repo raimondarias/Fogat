@@ -1,0 +1,506 @@
+<!doctype html>
+<!-- Written by scripts/site/build.mjs: change it there, not here. -->
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentație — Fogat</title>
+  <meta name="description" content="Documentația Fogat: instalează Fogat, creează primul tău server Java sau Bedrock, joacă-te cu prietenii, gestionează jucători, moduri și copii de rezervă, controlează-l de pe telefon, mută-l pe XeroHost 24/7, securitate, limite și depanare.">
+  <meta name="theme-color" content="#15171b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://fogat.xero.lol/ro/docs/">
+  <link rel="alternate" hreflang="en" href="https://fogat.xero.lol/docs/">
+  <link rel="alternate" hreflang="es" href="https://fogat.xero.lol/es/docs/">
+  <link rel="alternate" hreflang="pt" href="https://fogat.xero.lol/pt/docs/">
+  <link rel="alternate" hreflang="fr" href="https://fogat.xero.lol/fr/docs/">
+  <link rel="alternate" hreflang="de" href="https://fogat.xero.lol/de/docs/">
+  <link rel="alternate" hreflang="it" href="https://fogat.xero.lol/it/docs/">
+  <link rel="alternate" hreflang="nl" href="https://fogat.xero.lol/nl/docs/">
+  <link rel="alternate" hreflang="sv" href="https://fogat.xero.lol/sv/docs/">
+  <link rel="alternate" hreflang="pl" href="https://fogat.xero.lol/pl/docs/">
+  <link rel="alternate" hreflang="cs" href="https://fogat.xero.lol/cs/docs/">
+  <link rel="alternate" hreflang="ro" href="https://fogat.xero.lol/ro/docs/">
+  <link rel="alternate" hreflang="hu" href="https://fogat.xero.lol/hu/docs/">
+  <link rel="alternate" hreflang="el" href="https://fogat.xero.lol/el/docs/">
+  <link rel="alternate" hreflang="ru" href="https://fogat.xero.lol/ru/docs/">
+  <link rel="alternate" hreflang="uk" href="https://fogat.xero.lol/uk/docs/">
+  <link rel="alternate" hreflang="tr" href="https://fogat.xero.lol/tr/docs/">
+  <link rel="alternate" hreflang="ar" href="https://fogat.xero.lol/ar/docs/">
+  <link rel="alternate" hreflang="id" href="https://fogat.xero.lol/id/docs/">
+  <link rel="alternate" hreflang="vi" href="https://fogat.xero.lol/vi/docs/">
+  <link rel="alternate" hreflang="zh" href="https://fogat.xero.lol/zh/docs/">
+  <link rel="alternate" hreflang="zh-TW" href="https://fogat.xero.lol/zh-TW/docs/">
+  <link rel="alternate" hreflang="ja" href="https://fogat.xero.lol/ja/docs/">
+  <link rel="alternate" hreflang="ko" href="https://fogat.xero.lol/ko/docs/">
+  <link rel="alternate" hreflang="x-default" href="https://fogat.xero.lol/docs/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Fogat">
+  <meta property="og:title" content="Documentația Fogat">
+  <meta property="og:description" content="Totul, de la primul tău server până la copii de rezervă, moduri, control de pe telefon și XeroHost 24/7. Scris pentru Fogat 0.5.1 (beta).">
+  <meta property="og:url" content="https://fogat.xero.lol/ro/docs/">
+  <meta property="og:image" content="https://fogat.xero.lol/assets/share-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ro_RO">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="../../assets/symbol.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="../../assets/icon-512.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Sari la conținut</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../"><img src="../../assets/logo-on-dark.svg" alt="Fogat, pagina principală" width="70" height="30"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span>Meniu</button>
+      <nav id="site-nav" class="site-nav" aria-label="Principală">
+        <ul>
+          <li><a href="../#app">Aplicația</a></li>
+          <li><a href="../#engines">Motoare</a></li>
+          <li><a href="../#phone">Telefon</a></li>
+          <li><a href="../#security">Securitate</a></li>
+          <li><a href="./" aria-current="page">Documentație</a></li>
+          <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
+        </ul>
+        <div class="header-actions">
+          <div class="lang">
+            <button class="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu"><img class="flag" src="../../assets/flags/ro.svg" alt="" width="24" height="18">Română<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+            <div class="lang-menu" id="lang-menu">
+              <a href="../../docs/" lang="en" hreflang="en"><img class="flag" src="../../assets/flags/en.svg" alt="" width="24" height="18">English</a>
+              <a href="../../es/docs/" lang="es" hreflang="es"><img class="flag" src="../../assets/flags/es.svg" alt="" width="24" height="18">Español</a>
+              <a href="../../pt/docs/" lang="pt" hreflang="pt"><img class="flag" src="../../assets/flags/pt.svg" alt="" width="24" height="18">Português (Brasil)</a>
+              <a href="../../fr/docs/" lang="fr" hreflang="fr"><img class="flag" src="../../assets/flags/fr.svg" alt="" width="24" height="18">Français</a>
+              <a href="../../de/docs/" lang="de" hreflang="de"><img class="flag" src="../../assets/flags/de.svg" alt="" width="24" height="18">Deutsch</a>
+              <a href="../../it/docs/" lang="it" hreflang="it"><img class="flag" src="../../assets/flags/it.svg" alt="" width="24" height="18">Italiano</a>
+              <a href="../../nl/docs/" lang="nl" hreflang="nl"><img class="flag" src="../../assets/flags/nl.svg" alt="" width="24" height="18">Nederlands</a>
+              <a href="../../sv/docs/" lang="sv" hreflang="sv"><img class="flag" src="../../assets/flags/sv.svg" alt="" width="24" height="18">Svenska</a>
+              <a href="../../pl/docs/" lang="pl" hreflang="pl"><img class="flag" src="../../assets/flags/pl.svg" alt="" width="24" height="18">Polski</a>
+              <a href="../../cs/docs/" lang="cs" hreflang="cs"><img class="flag" src="../../assets/flags/cs.svg" alt="" width="24" height="18">Čeština</a>
+              <a href="./" lang="ro" hreflang="ro" aria-current="true"><img class="flag" src="../../assets/flags/ro.svg" alt="" width="24" height="18">Română</a>
+              <a href="../../hu/docs/" lang="hu" hreflang="hu"><img class="flag" src="../../assets/flags/hu.svg" alt="" width="24" height="18">Magyar</a>
+              <a href="../../el/docs/" lang="el" hreflang="el"><img class="flag" src="../../assets/flags/el.svg" alt="" width="24" height="18">Ελληνικά</a>
+              <a href="../../ru/docs/" lang="ru" hreflang="ru"><img class="flag" src="../../assets/flags/ru.svg" alt="" width="24" height="18">Русский</a>
+              <a href="../../uk/docs/" lang="uk" hreflang="uk"><img class="flag" src="../../assets/flags/uk.svg" alt="" width="24" height="18">Українська</a>
+              <a href="../../tr/docs/" lang="tr" hreflang="tr"><img class="flag" src="../../assets/flags/tr.svg" alt="" width="24" height="18">Türkçe</a>
+              <a href="../../ar/docs/" lang="ar" hreflang="ar"><img class="flag" src="../../assets/flags/ar.svg" alt="" width="24" height="18">العربية</a>
+              <a href="../../id/docs/" lang="id" hreflang="id"><img class="flag" src="../../assets/flags/id.svg" alt="" width="24" height="18">Bahasa Indonesia</a>
+              <a href="../../vi/docs/" lang="vi" hreflang="vi"><img class="flag" src="../../assets/flags/vi.svg" alt="" width="24" height="18">Tiếng Việt</a>
+              <a href="../../zh/docs/" lang="zh" hreflang="zh"><img class="flag" src="../../assets/flags/zh.svg" alt="" width="24" height="18">简体中文</a>
+              <a href="../../zh-TW/docs/" lang="zh-TW" hreflang="zh-TW"><img class="flag" src="../../assets/flags/zh-TW.svg" alt="" width="24" height="18">繁體中文（台灣）</a>
+              <a href="../../ja/docs/" lang="ja" hreflang="ja"><img class="flag" src="../../assets/flags/ja.svg" alt="" width="24" height="18">日本語</a>
+              <a href="../../ko/docs/" lang="ko" hreflang="ko"><img class="flag" src="../../assets/flags/ko.svg" alt="" width="24" height="18">한국어</a>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="../#download"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Descarcă</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap-docs docs-layout" tabindex="-1">
+    <aside class="docs-sidebar">
+      <details class="toc-mobile">
+        <summary>Pe această pagină</summary>
+        <nav class="toc" aria-label="Pe această pagină">
+          <ul>
+              <li><a href="#getting-started">Primii pași</a></li>
+              <li><a href="#playing-with-friends">Joacă-te cu prietenii</a></li>
+              <li><a href="#mods-plugins-modpacks">Moduri, pluginuri și modpackuri</a></li>
+              <li><a href="#engines">Motoare</a></li>
+              <li><a href="#players-whitelist">Jucători, listă de permisiuni și permisiuni</a></li>
+              <li><a href="#backups-worlds-files">Copii de rezervă, lumi și fișiere</a></li>
+              <li><a href="#startup-metrics">Pornire, somn și metrici</a></li>
+              <li><a href="#phone-app">Aplicația de telefon</a></li>
+              <li><a href="#access">Acces: lasă-i pe alții să administreze un server</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">Securitate și confidențialitate</a></li>
+              <li><a href="#streamer-mode">Mod streamer și confidențialitate</a></li>
+              <li><a href="#limits-accounts">Limite și conturi</a></li>
+              <li><a href="#faq">Întrebări frecvente</a></li>
+              <li><a href="#troubleshooting">Depanare</a></li>
+              <li><a href="#build-from-source">Compilare din sursă</a></li>
+              <li><a href="#license-credits">Licență și credite</a></li>
+          </ul>
+        </nav>
+      </details>
+      <nav class="toc toc-desktop" aria-label="Secțiunile documentației">
+        <p class="toc-title">Pe această pagină</p>
+        <ul>
+              <li><a href="#getting-started">Primii pași</a></li>
+              <li><a href="#playing-with-friends">Joacă-te cu prietenii</a></li>
+              <li><a href="#mods-plugins-modpacks">Moduri, pluginuri și modpackuri</a></li>
+              <li><a href="#engines">Motoare</a></li>
+              <li><a href="#players-whitelist">Jucători, listă de permisiuni și permisiuni</a></li>
+              <li><a href="#backups-worlds-files">Copii de rezervă, lumi și fișiere</a></li>
+              <li><a href="#startup-metrics">Pornire, somn și metrici</a></li>
+              <li><a href="#phone-app">Aplicația de telefon</a></li>
+              <li><a href="#access">Acces: lasă-i pe alții să administreze un server</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">Securitate și confidențialitate</a></li>
+              <li><a href="#streamer-mode">Mod streamer și confidențialitate</a></li>
+              <li><a href="#limits-accounts">Limite și conturi</a></li>
+              <li><a href="#faq">Întrebări frecvente</a></li>
+              <li><a href="#troubleshooting">Depanare</a></li>
+              <li><a href="#build-from-source">Compilare din sursă</a></li>
+              <li><a href="#license-credits">Licență și credite</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <article class="docs-content">
+      <header class="docs-intro">
+        <p class="eyebrow">Documentație</p>
+        <h1>Documentația Fogat</h1>
+        <p class="lead">Totul, de la primul tău server până la copii de rezervă, moduri, control de pe telefon și XeroHost 24/7. Scris pentru Fogat 0.5.1 (beta).</p>
+        <p class="docs-meta">Ești nou aici? Începe cu <a href="#getting-started">Primii pași</a>, sau <a href="https://github.com/raimondarias/Fogat/releases/latest">descarcă ultima versiune</a>.</p>
+      </header>
+
+      <section id="getting-started" aria-labelledby="getting-started-title">
+        <h2 id="getting-started-title">Primii pași</h2>
+        <p>Fogat rulează pe computerul tău și păstrează fiecare server în propriul folder. Nimic nu este publicat pe internet decât dacă activezi o adresă publică sau încarci un server pe XeroHost. Nu ai nevoie de un cont pentru a crea și a rula servere pe PC-ul tău.</p>
+        <h3>Instalează Fogat</h3>
+        <p>Descarcă fișierul pentru sistemul tău din <a href="../#download">secțiunea de descărcare</a> a paginii principale sau de pe <a href="https://github.com/raimondarias/Fogat/releases/latest">GitHub Releases</a>, apoi urmează pașii pentru platforma ta:</p>
+        <ol><li><strong>Windows 10 și 11:</strong> rulează <code>Fogat_0.5.1_windows_x64-setup.exe</code> și urmează instalatorul. Nu este semnat încă cu un certificat, așa că SmartScreen afișează un avertisment: alege <strong>Mai multe informații</strong> și apoi <strong>Rulează oricum</strong>.</li><li><strong>macOS (Apple silicon și Intel):</strong> deschide <code>Fogat_0.5.1_macos_universal.dmg</code> și deschide aplicația o dată. Nu este notarizată încă, așa că Gatekeeper poate bloca prima pornire: mergi la <strong>Configurări sistem → Confidențialitate &amp; securitate</strong> și alege <strong>Deschide oricum</strong>.</li><li><strong>Linux:</strong> instalează <code>Fogat_0.5.1_linux_amd64.deb</code> (Debian, Ubuntu) sau <code>Fogat_0.5.1_linux_x86_64.rpm</code> (Fedora, openSUSE) cu managerul tău de pachete, de exemplu <code>sudo apt install ./Fogat_0.5.1_linux_amd64.deb</code>. Pe alte distribuții, fă <code>Fogat_0.5.1_linux_x86_64.AppImage</code> executabil cu <code>chmod +x</code> și rulează-l.</li><li><strong>Android 7 sau mai nou:</strong> deschide <code>Fogat_0.5.1_android.apk</code> în browser și permite browserului să instaleze aplicații când îți cere.</li><li><strong>iPhone și iPad:</strong> nu există încă o aplicație semnată. Deschide <a href="https://app.xero.lol">app.xero.lol</a> în Safari și adaug-o pe ecranul principal; de acolo se comportă ca o aplicație. Fișierul <code>.ipa</code> nesemnat are nevoie de un instrument de semnare cu propriul tău cont Apple.</li></ol>
+        <p>Fiecare versiune publică <code>SHA256SUMS.txt</code> cu hash-ul fiecărui fișier, așa că poți verifica dacă ce ai descărcat este intact.</p>
+        <h3>Actualizări</h3>
+        <p>Copiile instalate de Fogat caută o versiune nouă când se deschid și la fiecare câteva ore. Când apare una, un banner în bara laterală te anunță. Poți verifica și manual în <strong>Setări → Despre</strong>, unde este afișată versiunea curentă. Actualizarea cere mai întâi confirmarea ta: Fogat se închide și se deschide din nou singur, serverele care rulează rămân pornite, iar jucătorii care intră printr-o adresă de internet pot fi deconectați pentru câteva secunde.</p>
+        <h3>Prima rulare</h3>
+        <p>Prima dată când deschizi Fogat ajungi la <strong>Servere ale mele</strong>, lista serverelor tale. De acolo poți alege <strong>Creează server</strong> sau poți importa unul pe care îl ai deja. Roata din colțul din stânga jos deschide <strong>Setări</strong> (limbă, aspect, copii de rezervă, cont, telefon și altele). Totul rulează pe PC-ul tău: un server funcționează doar cât timp PC-ul este pornit și Fogat este deschis.</p>
+        <h3>Un tur ghidat de trei minute</h3>
+        <p>La prima pornire, un tur scurt te trece prin crearea unui server, pornirea și oprirea în siguranță, invitarea prietenilor, moduri și pluginuri, copii de rezervă și aplicația de telefon. Folosește <strong>Următorul</strong> pentru a merge mai departe, <strong>Sari peste pas</strong> pentru a trece peste un ecran sau <strong>Sari peste tot</strong> pentru a termina deodată; bifează <strong>Nu mai afișa asta</strong> dacă vrei să scapi de el pentru totdeauna. Dacă aveai deja servere când a apărut turul, Fogat îl marchează ca terminat fără să ți-l arate. Îl poți privi din nou oricând din <strong>Setări → Despre</strong> cu <strong>Arată turul de bun venit</strong>.</p>
+        <h3>Creează primul tău server Java</h3>
+        <ol><li>Alege <strong>Creează server</strong>.</li><li>Alege <strong>Java Edition</strong> și <strong>Paper</strong>. Paper este o alegere bună implicită pentru jocul cu prietenii: este rapid și acceptă pluginuri. Alege versiunea de Minecraft oferită de Fogat; cea mai recentă este o alegere sigură, cu excepția cazului în care un mod sau un plugin are nevoie de una mai veche.</li><li>Dă serverului un nume și verifică sugestia de <strong>RAM</strong>. Fogat propune o cantitate pe baza memoriei PC-ului tău. O poți schimba mai târziu în <a href="#startup-metrics">setările de pornire</a> ale serverului.</li><li>Confirmă cu <strong>Creează</strong>. Fogat descarcă serverul Paper și, dacă este nevoie, un Java potrivit (Temurin) în mod automat. Nu trebuie să instalezi tu Java.</li><li>Citește și acceptă tu însuți <strong>EULA</strong>-ul Minecraft. Deschide linkul licenței, apoi bifează „Am citit și accept licența Minecraft (EULA)”. Fogat nu o acceptă niciodată în locul tău, iar serverul nu pornește până nu o faci tu.</li><li>Apasă <strong>Pornește</strong>. Când consola arată <code>Done</code>, serverul rulează. Te poți alătura din Minecraft Java, de pe același PC, cu adresa <code>localhost</code>, sau poți continua la <a href="#playing-with-friends">invitarea prietenilor</a>.</li></ol>
+        <h3>Creează primul tău server Bedrock</h3>
+        <ol><li>Alege <strong>Creează server</strong> și alege <strong>Bedrock</strong> (serverul oficial Bedrock).</li><li>Dă serverului un nume. Nu există Java de ales, iar Mojang oferă doar versiunea cea mai nouă, așa că Fogat o arată doar pe aceea.</li><li>Citește licența Bedrock și politica de confidențialitate a Microsoft prin intermediul linkurilor și bifează „Am citit și accept licența Minecraft (EULA) și politica de confidențialitate a Microsoft”. Fogat nu o acceptă niciodată în locul tău și nu descarcă serverul până nu o faci tu.</li><li>Confirmă cu <strong>Creează</strong>. Fogat descarcă serverul oficial Bedrock. Acesta rulează pe Windows și Linux; pe macOS opțiunea este afișată dezactivată, cu motivul.</li><li>Apasă <strong>Pornește</strong> și, când consola spune că este gata, alătură-te din Minecraft Bedrock cu adresa și portul afișate în fila <strong>Prieteni</strong>. Lumile și suplimentele sunt gestionate din filele lor proprii; vezi <a href="#mods-plugins-modpacks">Moduri, pluginuri și modpackuri</a>.</li></ol>
+        <h3>RAM și primele estimări</h3>
+        <ul><li>Fogat sugerează RAM din memoria totală a PC-ului tău. Ca regulă generală, un server Paper mic pentru câțiva prieteni rulează bine cu 2–4 GB, în timp ce modpackurile mari au nevoie adesea de 4–6 GB sau mai mult.</li><li>Lasă mereu memorie pentru sistemul tău de operare și pentru orice altceva rulează pe PC. Dacă dai unui server prea mult RAM, întregul computer se poate încetini.</li><li>Serverele oficiale Bedrock nu folosesc Java și au propriile setări de memorie.</li><li>Presetările, argumentele Java, somnul și gestionarea blocajelor sunt explicate în <a href="#startup-metrics">Pornire, somn și metrici</a>.</li></ul>
+        <h3>Pornirea și oprirea în siguranță</h3>
+        <ul><li><strong>Oprește</strong> trimite comanda Minecraft <code>stop</code> și așteaptă salvarea lumii. Dacă serverul o ignoră, Fogat te avertizează înainte de a închide forțat procesul.</li><li>Închiderea Fogat nu lasă în urmă o lume scrisă pe jumătate.</li><li>Serverele Java goale pot <a href="#startup-metrics">adormi și se pot trezi</a> din nou când cineva încearcă să se alăture, așa că nu folosesc resurse cât timp nu joacă nimeni.</li><li>Fogat poate importa un folder de server existent copiindu-l. Folderul original rămâne neatins.</li></ul>
+        <nav class="next-links" aria-label="Următor:"><span>Următor:</span> <a href="#playing-with-friends">Joacă-te cu prietenii</a></nav>
+      </section>
+
+      <section id="playing-with-friends" aria-labelledby="playing-with-friends-title">
+        <h2 id="playing-with-friends-title">Joacă-te cu prietenii</h2>
+        <h3>Acasă, în rețeaua ta locală</h3>
+        <p>Dacă toată lumea este pe același Wi-Fi sau pe același cablu de rețea, nu ai nevoie deloc de un serviciu de adrese:</p>
+        <ol><li>Pornește serverul.</li><li>În fila <strong>Prieteni</strong>, copiază adresa de sub <strong>În rețeaua ta</strong>: <code>localhost</code> (cu portul, dacă nu este implicit) pentru jucătorii de pe acest același PC sau adresa locală a PC-ului tău pentru alte dispozitive de acasă.</li><li>În Minecraft, alege <em>Multiplayer → Adaugă server</em> (Java) sau <em>Joacă → Servere → Adaugă server</em> (Bedrock) și lipește adresa și portul.</li></ol>
+        <p>Jucătorii locali ajung direct la PC-ul tău, așa că firewall-ul tău poate cere permisiunea pentru Fogat și Java în rețelele private; vezi <a href="#troubleshooting">Depanare</a>. Prietenii aflați în altă parte nu pot folosi aceste adrese: au nevoie de o adresă publică, mai jos.</p>
+        <h3>O adresă publică sub xero.lol</h3>
+        <p>O adresă publică le permite prietenilor să se alăture de oriunde fără să deschizi vreun port pe router. PC-ul tău face o singură conexiune de ieșire la marginea xero.lol, iar marginea transmite jucătorii prin acea conexiune către serverul tău de Minecraft și nicăieri altundeva.</p>
+        <ol><li>Deschide serverul și mergi la fila <strong>Prieteni</strong>.</li><li>Alege opțiunea de adresă <strong>xero.lol</strong> și alege un nume. Serverul tău va fi accesibil la <code>name.xero.lol</code>.</li><li>Activează adresa. Jucătorii Java scriu <code>name.xero.lol</code> ca adresă a serverului; jucătorii Bedrock folosesc același nume de gazdă și portul pe care Fogat îl arată lângă adresă.</li></ol>
+        <ul><li><strong>Reguli pentru adresă:</strong> numele au între 3 și 24 de caractere, folosind litere mici <code>a–z</code>, cifre <code>0–9</code> și cratima <code>-</code>. Nu pot începe sau nu se pot termina cu o cratimă, nu pot conține <code>--</code>, iar unele nume precum <code>admin</code>, <code>www</code> sau <code>xerohost</code> sunt rezervate.</li><li><strong>O adresă per server.</strong> Un server își poate partaja adresa publică; adresa ajunge doar la acel server.</li><li><strong>Cont:</strong> revendicarea unei adrese xero.lol necesită contul opțional Fogat (autentificare cu Discord). Fiecare cont poate deține <strong>3 subdomenii publice xero.lol</strong>.</li><li><strong>Când este accesibilă:</strong> cât timp serverul și adresa lui publică sunt pornite sau cât timp un server Java doarme și se trezește când se alătură un jucător. Oprește adresa sau oprește serverul și nu mai rămâne nimic de accesat.</li></ul>
+        <h3>Alternativă: playit.gg</h3>
+        <p>Dacă preferi să nu te bazezi pe xero.lol, Fogat integrează și playit.gg. În fila <strong>Prieteni</strong>, conectează-ți contul playit.gg (planul gratuit funcționează) și Fogat rulează agentul oficial playit.gg și creează un tunel pentru tine. Cheia ta playit.gg este păstrată în stocarea sigură a sistemului tău de operare. Dacă playit.gg respinge conexiunea, verifică-i site-ul: contul poate avea prea multe programe conectate sau tunelul poate fi dezactivat acolo.</p>
+        <h3>Proiectează pagina de invitație</h3>
+        <p>O invitație este o pagină web mică, la adresa ta publică, care le spune prietenilor tot ce au nevoie pentru a se alătura. Creează una din secțiunea <strong>Invită-ți prietenii</strong> a serverului, apoi alege <strong>Personalizează pagina</strong> pentru a o face a ta.</p>
+        <ul><li><strong>Aspect:</strong> alege unul dintre șabloane (Fogat, Noapte, Pajiște, Suflete, Ametist, Fierărie sau Hârtie), apoi ajustează culorile pentru fundal, blocuri și accent, fontul, forma colțurilor, alinierea antetului, logo-ul, bannerul și fundalul paginii. Culorile textului se ajustează automat, așa că pagina rămâne lizibilă.</li><li><strong>Conținut:</strong> setează titlul și descrierea paginii și adaugă sau reordonează blocuri: <em>Cum intri</em>, <em>Jucători online</em>, <em>Hartă în timp real</em>, <em>Text</em>, <em>Reguli</em> și <em>Galerie</em>. Există un număr maxim de blocuri per pagină. Poți încărca imagini proprii (PNG sau JPEG) sau poți folosi scenele incluse.</li><li><strong>Link live sau fix:</strong> o invitație live arată mereu versiunea și modurile actuale și se deschide cât timp serverul este pornit sau adormit. O invitație fixă arată serverul așa cum era când l-ai creat; dacă schimbi versiunea sau modurile, creează și partajează un link nou.</li><li><strong>Vizibilitate:</strong> oricine cunoaște adresa poate vedea numele, versiunea și modurile serverului. Nu pune niciodată parole sau detalii private pe o invitație; pagina nu cere niciodată parole.</li></ul>
+        <h3>Cum se alătură prietenii: Orbiont sau manual</h3>
+        <ol><li><strong>Cu Orbiont:</strong> un prieten deschide linkul de invitație și alege <strong>Deschide cu Orbiont</strong>. Orbiont arată de ce are nevoie serverul, cere permisiunea, instalează versiunea exactă de Minecraft și modurile și îl alătură la server. Dacă Orbiont nu este instalat, pagina oferă un link pentru a-l obține.</li><li><strong>Cu un modpack:</strong> serverele cu moduri oferă un fișier <code>.mrpack</code> pe pagina de invitație, cu modurile exacte, versiunea de Minecraft și loaderul. Prietenii îl deschid cu un launcher care acceptă fișiere <code>.mrpack</code>, precum Modrinth App, Prism Launcher sau ATLauncher, și pornesc jocul de acolo. Modurile care nu sunt pe Modrinth sunt enumerate după nume, așa că prietenii știu ce să obțină separat.</li><li><strong>Cu Minecraft vanilla:</strong> nu este nevoie de niciun mod. Prietenii deschid Minecraft Java cu versiunea exactă afișată și adaugă adresa serverului la <em>Multiplayer → Adaugă server</em>.</li><li><strong>Manual, Bedrock:</strong> în Minecraft Bedrock, deschide <em>Joacă → Servere → Adaugă server</em> și introdu adresa și portul afișate pe invitație sau în Fogat.</li></ol>
+        <h3>Jucători Bedrock pe un server Java (Geyser)</h3>
+        <p>Fogat poate deschide un server Java pentru jucătorii Bedrock cu un singur comutator. Activează <strong>Jucători Bedrock</strong> în fila <strong>Prieteni</strong>. Fogat instalează Geyser și Floodgate pentru tine (și ViaVersion când un server Paper nu este pe cea mai recentă versiune de Minecraft), alege un port Bedrock și pune la loc setările necesare ale serverului.</p>
+        <ul><li>Jucătorii Bedrock se conectează la aceeași adresă publică și la portul afișat de Fogat pentru Bedrock.</li><li>Pe Fabric și NeoForge, jucătorii Bedrock sunt acceptați doar pe cea mai recentă versiune de Minecraft, deoarece versiunile mai vechi de Geyser nu se pot conecta la clientul Bedrock actual.</li><li>Numele jucătorilor Bedrock apar cu un punct în față, cum ar fi <code>.Name</code>. Cât timp serverul rulează, Fogat folosește <code>fwhitelist</code> pentru lista de permisiuni, așa că numele Bedrock funcționează.</li></ul>
+        <nav class="next-links" aria-label="Următor:"><span>Următor:</span> <a href="#mods-plugins-modpacks">Moduri, pluginuri și modpackuri</a></nav>
+      </section>
+
+      <section id="mods-plugins-modpacks" aria-labelledby="mods-plugins-modpacks-title">
+        <h2 id="mods-plugins-modpacks-title">Moduri, pluginuri și modpackuri</h2>
+        <h3>Modrinth</h3>
+        <p>Fogat are un browser încorporat pentru Modrinth, cu filtre, sortare și pagini pentru moduri, pluginuri, modpackuri și pachete de date. Alege în partea de sus ce fel de conținut vrei; categoriile care se potrivesc software-ului serverului tău apar automat.</p>
+        <ul><li><strong>Dependențe:</strong> când instalezi ceva ce are nevoie de alte proiecte, Fogat instalează și dependențele. Instalările sunt totale sau nimic, așa că o eroare nu lasă în urmă jumătate dintr-un set de fișiere.</li><li><strong>Gestionarea conținutului:</strong> activează sau dezactivează elementele instalate oricând și adaugă fișiere locale <code>.jar</code> de pe PC-ul tău.</li><li><strong>Modrinth nu are lumi:</strong> instalează lumi dintr-un fișier <code>.zip</code> sau dintr-un folder de pe PC-ul tău. Pachetele de date sunt instalate per lume, pentru serverele Java.</li></ul>
+        <h3>CurseForge</h3>
+        <p>Alege <strong>CurseForge</strong> lângă <strong>Modrinth</strong> în browserul de conținut pentru a căuta moduri, pluginuri și modpackuri. Fogat vorbește cu CurseForge prin propriul catalog, la <code>catalog.xero.lol</code>: cheia API CurseForge rămâne pe server, iar fiecare cerere de pe PC-ul tău este semnată cu aceeași cheie de dispozitiv folosită pentru adresele tale xero.lol. Nimic de pe CurseForge nu este păstrat în cache sau stocat pe serverele Fogat, iar descărcările sunt transmise prin catalog, cu verificări de dimensiune și SHA-1 pe PC-ul tău.</p>
+        <ul><li>Acceptate: moduri, pluginuri (servere Bukkit/Spigot/Paper) și modpackuri (pachete CurseForge <code>.zip</code>, inclusiv manifeste și suprapuneri). Pachetele de date sunt doar pe Modrinth.</li><li>Proiectele al căror autor a dezactivat descărcările de la terți sunt ascunse și nu pot fi instalate.</li><li>CurseForge nu expune toate aceleași filtre ca Modrinth, așa că filtrele după categorie și mediu apar doar pentru Modrinth.</li><li>Invitațiile cu un singur clic pentru Orbiont includ momentan moduri de pe Modrinth; modurile CurseForge sunt enumerate ca moduri suplimentare de instalat.</li></ul>
+        <h3>Modpackuri</h3>
+        <p>Fogat instalează modpackuri din fișiere Modrinth <code>.mrpack</code> și modpackuri CurseForge <code>.zip</code>, descărcate în aplicație sau alese de pe PC-ul tău. Configurează versiunea exactă de Minecraft, loaderul de moduri și modurile cerute de pachet, aplică suprapunerile și păstrează dependențele necesare. Poți folosi un modpack pentru a porni un server nou, iar același pachet este cel pe care prietenii tăi îl primesc de pe un link de invitație pentru un server cu moduri.</p>
+        <p>Descărcările și instalările de modpackuri rulează în fundal: poți părăsi pagina și continua să folosești Fogat. O notificare arată progresul cu un buton de anulare, un card în <strong>Servere ale mele</strong> îți amintește că este în curs și poți continua când este gata. Sunt oferite doar modpackurile făcute pentru servere; pachetele Modrinth care nu spun că funcționează pe un server sunt lăsate deoparte, iar un pachet CurseForge instalează pachetul de server pe care autorul său îl publică, fără scripturile, operatorii sau EULA-ul său.</p>
+        <h3>Actualizări, siguranță și anulare</h3>
+        <ul><li>După instalarea sau actualizarea de moduri, pluginuri sau alt conținut, Fogat verifică dacă serverul se mai deschide. Dacă modificarea îl strică, Fogat anulează ce l-a stricat.</li><li>Schimbarea versiunii de Minecraft sau a software-ului serverului face mereu mai întâi o copie de rezervă, așa că poți reveni la configurația anterioară.</li><li>Modificările de conținut sunt aplicate total sau nimic. Dacă o parte eșuează, nimic din acea modificare nu rămâne instalat pe jumătate.</li><li>Fogat nu face o copie de rezervă separată pentru fiecare modificare de mod, lume sau fișier. Înainte de modificări manuale mari, folosește copii de rezervă programate sau creează o copie de rezervă manuală. Vezi <a href="#backups-worlds-files">Copii de rezervă, lumi și fișiere</a>.</li></ul>
+        <h3>Lumi Bedrock și suplimente</h3>
+        <ul><li>Serverul oficial Bedrock are file proprii pentru lumile și suplimentele sale. Lumile folosesc fișiere <code>.mcworld</code>; suplimentele folosesc fișiere <code>.mcpack</code> sau <code>.mcaddon</code>.</li><li>Fogat descarcă doar cea mai recentă versiune oferită de serverul oficial și îți cere să-i accepți licența înainte de descărcare. Nu acceptă niciodată licența în locul tău.</li><li>Serverul oficial Bedrock rulează pe Windows și Linux. Pe macOS opțiunea este afișată dezactivată, cu motivul.</li><li>Serverele Bedrock nu folosesc Java. Copiile de rezervă funcționează cât timp un server Bedrock rulează.</li></ul>
+        <nav class="next-links" aria-label="Următor:"><span>Următor:</span> <a href="#engines">Motoare</a></nav>
+      </section>
+
+      <section id="engines" aria-labelledby="engines-title">
+        <h2 id="engines-title">Motoare</h2>
+        <p>Fogat poate crea servere pentru mai multe motoare Minecraft Java și Bedrock. Fiecare își păstrează propriul folder, setări și copii de rezervă.</p>
+        <p class="scroll-hint">Glisează sau derulează tabelul lateral pentru a vedea fiecare coloană.</p><div class="table-scroll" role="region" aria-label="Motoare acceptate" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Motor</th><th scope="col">Ediție</th><th scope="col">Cel mai bun pentru</th><th scope="col">Note</th></tr></thead><tbody><tr><th scope="row">Paper</th><td>Java</td><td>Pluginuri și performanță</td><td>Alegerea implicită recomandată pentru majoritatea serverelor cu prieteni. Acceptă pluginuri și Geyser, pentru jucătorii Bedrock.</td></tr><tr><th scope="row">Purpur</th><td>Java</td><td>Pluginuri și ajustări fine</td><td>Un fork de Paper cu opțiuni suplimentare de configurare. Folosește pluginuri.</td></tr><tr><th scope="row">Vanilla</th><td>Java</td><td>Supraviețuire nemodificată</td><td>Serverul oficial Java, fără pluginuri sau moduri.</td></tr><tr><th scope="row">Fabric</th><td>Java</td><td>Servere cu moduri ușoare</td><td>Bibliotecă uriașă de moduri. Geyser acceptă doar cea mai recentă versiune de Minecraft pe Fabric.</td></tr><tr><th scope="row">Quilt</th><td>Java</td><td>Servere cu moduri</td><td>Loader de moduri compatibil cu multe moduri Fabric.</td></tr><tr><th scope="row">Forge</th><td>Java</td><td>Moduri și modpackuri mari</td><td>Mai greu decât Fabric; multe modpackuri consacrate vizează Forge.</td></tr><tr><th scope="row">NeoForge</th><td>Java</td><td>Modpackuri moderne</td><td>Succesorul lui Forge. Pornește un al doilea proces Java, pe care Fogat îl gestionează împreună cu primul. Geyser acceptă doar cea mai recentă versiune de Minecraft.</td></tr><tr><th scope="row">Leaf</th><td>Java</td><td>Pluginuri și performanță suplimentară</td><td>Fork de Paper axat pe performanță. Încarcă pluginuri Paper, Spigot și Bukkit și acceptă Geyser.</td></tr><tr><th scope="row">Spigot</th><td>Java</td><td>Pluginuri</td><td>Serverul clasic Spigot. Încarcă pluginuri Spigot și Bukkit; Geyser funcționează. Paper sau Leaf sunt alegerile implicite mai bune.</td></tr><tr><th scope="row">Folia</th><td>Java</td><td>Pluginuri pe regiuni cu fire separate <span class="badge">Experimental</span></td><td>Forkul multi-thread de Paper. Funcționează doar pluginurile scrise pentru Folia, iar Geyser nu este acceptat. Păstrează copii de rezervă.</td></tr><tr><th scope="row">Arclight</th><td>Java</td><td>Hibrid: pluginuri și moduri <span class="badge">Experimental</span></td><td>Rulează pluginuri Bukkit/Spigot cu moduri de la loaderul ales când creezi serverul (Forge, NeoForge sau Fabric; versiunile mai vechi de Minecraft pot oferi doar Forge). Prima pornire descarcă biblioteci suplimentare; Geyser nu este acceptat. Păstrează copii de rezervă.</td></tr><tr><th scope="row">Sponge</th><td>Java</td><td>Pluginuri Sponge <span class="badge">Experimental</span></td><td>SpongeVanilla. Pluginurile sale stau în folderul <code>mods</code> și funcționează doar pluginurile Sponge. Geyser nu este acceptat.</td></tr><tr><th scope="row">Endstone</th><td>Bedrock</td><td>Pluginuri pe Bedrock</td><td>Planificat pentru o actualizare ulterioară: are nevoie de un runtime Python și de propria configurație de server Bedrock.</td></tr><tr><th scope="row">Bedrock oficial</th><td>Bedrock</td><td>Servere doar Bedrock</td><td>Doar cea mai recentă versiune. Windows și Linux (nu macOS). Lumi și suplimente, fără Java.</td></tr><tr><th scope="row">Soulshale</th><td>Java</td><td>Pluginuri experimentale <span class="badge">Experimental</span></td><td>Software de server experimental, de la un alt proiect. Folosește pluginuri, nu moduri, iar unele pluginuri pot să nu funcționeze. Păstrează copii de rezervă.</td></tr></tbody></table></div>
+        <h3>Ce motor să aleg?</h3>
+        <ul><li><strong>Joacă cu prietenii, pluginuri:</strong> Paper (sau Purpur pentru mai multe setări, Leaf pentru un fork de Paper axat pe performanță, Spigot pentru Spigotul clasic).</li><li><strong>Supraviețuire cu moduri:</strong> Fabric sau Quilt pentru pachete mai ușoare, Forge sau NeoForge pentru modpackuri mai mari — potrivește ce vizează pachetul.</li><li><strong>Jucători doar Bedrock:</strong> serverul oficial Bedrock. Pentru câțiva prieteni Bedrock pe un server Java, activează în schimb <strong>Jucători Bedrock</strong> în fila <strong>Prieteni</strong>.</li><li><strong>Experimentare:</strong> Arclight pentru pluginuri plus moduri, Folia pentru pluginuri pe regiuni cu fire separate, Sponge pentru pluginuri Sponge sau Soulshale. Acestea sunt marcate ca experimentale, așa că păstrează copii de rezervă.</li><li><strong>Vreau doar vanilla:</strong> Vanilla.</li></ul>
+        <h3>Câte servere pot rula?</h3>
+        <p>Nu există o limită de un server per PC. Poți crea câte servere locale vrei, iar singura limită reală este hardware-ul tău: fiecare server care rulează ia RAM și procesor, așa că un PC obișnuit rulează confortabil unul sau două, iar o mașină mai mare poate rula mai multe.</p>
+        <p>Singura limită pe care Fogat o pune contului tău este pentru adresele publice: <strong>3 subdomenii xero.lol per cont</strong>. Vezi <a href="#limits-accounts">Limite și conturi</a>.</p>
+        <nav class="next-links" aria-label="Următor:"><span>Următor:</span> <a href="#players-whitelist">Jucători, listă de permisiuni și permisiuni</a></nav>
+      </section>
+
+      <section id="players-whitelist" aria-labelledby="players-whitelist-title">
+        <h2 id="players-whitelist-title">Jucători, listă de permisiuni și permisiuni</h2>
+        <p>Fila <strong>Jucători</strong> arată cine este pe serverul tău și cine a jucat aici înainte și deține listele de acces. Cele mai multe modificări de aici se aplică cât timp serverul rulează; câteva au nevoie ca serverul să termine mai întâi pornirea.</p>
+        <h3>Cine joacă</h3>
+        <ul><li>Numărul din partea de sus (<em>3 din 20 de jucători</em>, de exemplu) este numărul jucătorilor online raportat la maximumul serverului.</li><li><strong>Toți cei care au jucat aici</strong> îi listează pe jucătorii trecuți chiar și atunci când nimeni nu este online, cu cât au jucat și când au fost văzuți ultima dată. Folosește <strong>Caută jucători</strong> pentru a găsi pe cineva după nume.</li><li>Fiecare jucător arată dacă joacă acum, este administrator sau este interzis. Numele jucătorilor Bedrock încep cu un punct, cum ar fi <code>.Name</code>: scrie-le exact așa.</li></ul>
+        <h3>Lista de permisiuni</h3>
+        <p>Activează <strong>Doar jucătorii permisi se pot alătura</strong> și doar numele de pe lista de permisiuni intră; toți ceilalți sunt respinși. Adaugă un jucător după nume cu <strong>Adaugă</strong> și elimină-l cu <strong>Elimină</strong>. Lista este goală la început, așa că activează comutatorul abia după ce adaugi persoanele pe care le vrei înăuntru — altfel nu se poate alătura nimeni, nici tu.</p>
+        <h3>Administratori (ops)</h3>
+        <p>Administratorii pot folosi orice comandă de joc, inclusiv să-și dea singuri obiecte sau să oprească serverul. Adaugă doar persoane în care ai încredere și elimină rolul la fel: din comutatoarele jucătorului (<strong>Administrator</strong>) sau din lista de administratori.</p>
+        <h3>Jucători și IP-uri interzise</h3>
+        <ul><li>Interzice un jucător din intrarea sa, cu un motiv opțional. Este dat afară imediat și nu se poate realătura cu acel cont.</li><li><strong>IP-uri interzise</strong> îi resping pe toți cei care vin de la acele adrese, orice nume ar folosi.</li><li>Anularea unei interdicții îl lasă din nou pe acel jucător sau acea adresă să intre. Intrările interzise rămân listate până le elimini.</li></ul>
+        <h3>Acțiuni asupra unui jucător</h3>
+        <ul><li><strong>Trimite mesaj:</strong> trimite un mesaj privat pe care îl vede doar acel jucător.</li><li><strong>Dă afară:</strong> iese din joc, dar se poate alătura din nou.</li><li><strong>Interzice:</strong> este dat afară și nu se poate realătura până nu anulezi interdicția.</li><li><strong>Schimbă modul de joc</strong> între supraviețuire, aventură, creativ și spectator.</li><li>Comutatoarele <strong>Administrator</strong> și <strong>În lista de permisiuni</strong> aplică aceleași modificări ca listele de mai sus.</li></ul>
+        <p>Cât timp serverul pornește, Fogat reține modificările listelor până este gata. Dacă o modificare pare ignorată, așteaptă ca în consolă să apară <code>Done</code> și încearcă din nou. Aceleași liste pot fi gestionate din aplicația de telefon de jucătorii cu permisiunea potrivită; vezi <a href="#phone-app">Aplicația de telefon</a>.</p>
+        <nav class="next-links" aria-label="Următor:"><span>Următor:</span> <a href="#backups-worlds-files">Copii de rezervă, lumi și fișiere</a></nav>
+      </section>
+
+      <section id="backups-worlds-files" aria-labelledby="backups-worlds-files-title">
+        <h2 id="backups-worlds-files-title">Copii de rezervă, lumi și fișiere</h2>
+        <h3>Copii de rezervă și sarcini programate</h3>
+        <ul><li><strong>Copii de rezervă manuale:</strong> creează una oricând din secțiunea de copii de rezervă a serverului. Copiile de rezervă manuale funcționează cât timp serverul rulează.</li><li><strong>Copii de rezervă programate:</strong> implicit, Fogat face o copie de rezervă la fiecare 6 ore și păstrează cele mai recente 3. Poți schimba intervalul (setează-l la 0 pentru a dezactiva copiile de rezervă automate), câte să păstreze și o limită de dimensiune pentru copiile automate (implicit 2 GB).</li><li><strong>Cum funcționează numărul:</strong> numărul „păstrează” numără fiecare copie de rezervă de pe acel server, automată și manuală. Când o copie nouă ar depăși limita, cea mai veche copie deblocată este ștearsă.</li><li><strong>Copiile de rezervă blocate</strong> nu sunt șterse niciodată automat. Blochează o copie de rezervă înainte să te bazezi pe ea.</li><li><strong>Consistență în timpul rulării:</strong> pentru serverele Java, Fogat întrerupe salvarea lumii pentru scurt timp, pentru ca copia să fie consistentă. Pentru serverele oficiale Bedrock, folosește oprirea salvării și comenzile de interogare proprii ale serverului. Fișierele deja comprimate sunt stocate fără a le recomprima.</li><li><strong>Sarcinile programate au nevoie de Fogat deschis:</strong> copiile de rezervă programate și alte sarcini programate rulează doar cât timp Fogat este deschis. O sarcină care ajunge cu mai bine de 5 minute târziu așteaptă următoarea oră programată.</li></ul>
+        <h3>Sarcini programate</h3>
+        <p>Fila <strong>Sarcini</strong> (<em>Lucruri pe care serverul le face singur, la timp</em>) rulează lucruri pentru tine cât timp Fogat este deschis: repornește, pornește sau oprește serverul, face o copie de rezervă sau rulează o comandă de consolă (un mesaj în chat cu <code>say</code> este o sarcină de comandă).</p>
+        <ol><li>Alege <strong>Sarcină nouă</strong> sau pornește de la una dintre ideile gata făcute: repornește în fiecare zi la 5:00, o copie de rezervă la fiecare 6 ore sau un mesaj în chat în fiecare oră.</li><li>Alege <strong>ce face</strong> și <strong>când</strong>: la o oră stabilită (alege zilele și ora) sau la intervale (repetă la fiecare N minute sau ore).</li><li>Salveaz-o. Sarcinile rulează doar cât timp Fogat este deschis; una care ajunge cu mai bine de 5 minute târziu așteaptă următoarea oră programată.</li></ol>
+        <h3>Restaurare și anulare</h3>
+        <ul><li>Pentru restaurare, alege o copie de rezervă și alege restaurarea. Fogat pune mai întâi fișierele curente ale serverului în coșul de gunoi, apoi aduce înapoi copia de rezervă, așa că starea de dinainte de restaurare poate fi încă recuperată din coș.</li><li>Restaurarea este disponibilă cât timp serverul este oprit. În aplicația de telefon, oprește mai întâi serverul.</li><li>Schimbarea versiunii de Minecraft sau a software-ului serverului face mai întâi o copie de rezervă automată.</li><li>Pentru moduri, lumi și fișiere, Fogat nu face o copie de rezervă automată înainte de fiecare modificare. Fă o copie de rezervă manuală înainte de modificări mari sau păstrează copiile programate activate.</li></ul>
+        <h3>Lumi și pachete de date</h3>
+        <ul><li>Instalează o lume Java dintr-un fișier <code>.zip</code> sau dintr-un folder de pe PC-ul tău, alege lumea folosită de server și șterge lumile de care nu mai ai nevoie.</li><li>Pachetele de date sunt gestionate per lume. Instalează unul din secțiunea de pachete de date a lumii sau din browserul de conținut.</li><li>Lumile de pe serverul oficial Bedrock sunt fișiere <code>.mcworld</code>, gestionate din fila de lumi Bedrock.</li></ul>
+        <h3>Fișiere și editorul</h3>
+        <ul><li><strong>Manager de fișiere:</strong> răsfoiește, încarcă, trage și plasează, redenumește, editează și șterge fișiere. Căile nu pot ieși din folderul serverului, iar fișierele șterse ajung în coșul de gunoi în loc să dispară.</li><li><strong>Editoare de setări:</strong> Fogat editează <code>server.properties</code> și alte fișiere de setări cu un editor potrivit formatului lor. Editarea YAML sau TOML păstrează neatins restul fișierului, iar fiecare fișier de setări are propriul ecran.</li><li><strong>Fără buton de salvare:</strong> când schimbi ceva, apare o bară de salvare. Fogat te avertizează înainte să părăsești o pagină cu modificări nesalvate.</li></ul>
+        <h3>Proprietăți și reguli de joc</h3>
+        <ul><li><strong>Proprietăți:</strong> editorul grupează <code>server.properties</code> după zonă (Joc, Jucători, Lume, Performanță, Conexiune, Administrare la distanță și diagnosticare), cu o casetă de căutare. Numerele sunt verificate în raport cu intervalul lor valid. După salvare, o notă <strong>Salvat. Repornește serverul pentru a aplica.</strong> înseamnă că acea modificare așteaptă următoarea pornire; unele opțiuni te avertizează și să oprești mai întâi serverul.</li><li><strong>Reguli de joc:</strong> un editor dedicat, grupat după jucători, creaturi, lume, picături și chat, cu căutare. Regulile pe care le poți schimba cât timp serverul rulează se aplică imediat; cât timp pornește, apar odată ce este gata.</li><li>Dezactivarea <strong>modului online</strong> le permite oamenilor să se alăture fără un cont Minecraft, iar cine întreține conexiunea ar putea atunci citi traficul. Păstrează-l activat, dacă nu știi de ce nu; vezi <a href="#security-privacy">Securitate și confidențialitate</a>.</li></ul>
+        <h3>Consola</h3>
+        <ul><li>Fila <strong>Consolă</strong> arată ce spune serverul pe măsură ce se întâmplă. <strong>Arată doar</strong> filtrează după folder (Toate, Erori, Avertismente, Jucători, Informație), <strong>Caută</strong> găsește linii cu text, iar butoanele de copiere și curățare funcționează pe ce este afișat.</li><li>Caseta de jos trimite comenzi doar la consola Minecraft — niciodată un terminal pe PC-ul tău. Este indisponibilă cât timp serverul este oprit.</li><li>Când Fogat recunoaște o problemă frecventă în rezultate, o explică în cuvinte simple chiar în consolă și oferă un buton pentru a aplica rezolvarea obișnuită. Numărul de detalii găsite este afișat lângă filtre.</li><li>Rezultatele consolei sunt și ceea ce arată aplicația de telefon la distanță; oricine poate trimite comenzi de pe un telefon poate schimba serverul, așa că ai grijă la permisiunile telefonului în <a href="#phone-app">Aplicația de telefon</a>.</li></ul>
+        <nav class="next-links" aria-label="Următor:"><span>Următor:</span> <a href="#startup-metrics">Pornire, somn și metrici</a></nav>
+      </section>
+
+      <section id="startup-metrics" aria-labelledby="startup-metrics-title">
+        <h2 id="startup-metrics-title">Pornire, somn și metrici</h2>
+        <h3>Resurse și Java</h3>
+        <p>Fila <strong>Pornire</strong> a serverului (sub Configurație) deține tot ce ține de modul în care pornește serverul. Modificările făcute cât timp rulează se aplică data viitoare când pornește.</p>
+        <ul><li><strong>Memorie:</strong> aceleași cantități ca la crearea serverului, plus o dimensiune personalizată. Lasă loc pentru sistemul tău de operare: un server căruia i se dă aproape tot RAM-ul poate încetini întregul PC.</li><li><strong>Presetări de optimizare:</strong> Standard (configurația normală a Java), Economisește memorie, Joacă pe același PC, Cu moduri, Modpackuri mari, Mulți jucători și Generarea lumii setează fiecare opțiuni de memorie și procesor potrivite cazului respectiv; schimbarea manuală a vreuneia dintre ele transformă presetarea în Personalizat.</li><li><strong>Colectori de gunoi:</strong> Uz general (G1GC, binecunoscutele „Aikar’s flags”) reduce blocajele pe majoritatea serverelor; Pauze minime (ZGC) elimină aproape complet pauzele, în schimbul mai multor memorie și procesor.</li><li><strong>Rezervă toată memoria la pornire</strong> evită blocajele cât timp serverul crește, dar PC-ul tău renunță la acea memorie încă de la început.</li><li><strong>Versiune Java:</strong> Automat descarcă Java-ul Temurin de care are nevoie versiunea de Minecraft; Fogat îl instalează pentru tine prima dată. Dacă lipsește un Java, opțiunea spune acest lucru și oferă să-l instaleze. <strong>Gestionează Java</strong> deschide Setări → Java, unde poți indica Fogat către un JDK propriu. Dacă Java-ul ales de tine este mai vechi decât are nevoie versiunea de Minecraft, Fogat te avertizează că probabil nu va porni.</li><li><strong>Argumente:</strong> argumentele Java merg înaintea fișierului serverului; argumentele de server merg la sfârșit. Dacă schimbi optimizarea, opțiunile de memorie și procesor se actualizează singure mai jos.</li></ul>
+        <h3>Adoarme când nu este nimeni conectat</h3>
+        <p><strong>Adoarme când nu este nimeni conectat</strong> eliberează memoria și procesorul serverului cât timp este gol. Alege <strong>Niciodată</strong> sau <strong>După N minute</strong> fără jucători. Când cineva încearcă să se alăture, serverul se trezește: așteaptă un moment și se alătură din nou. Jucătorii Bedrock nu îl pot trezi, iar un jucător care nu este pe lista de permisiuni nu îl trezește nici el. Fogat trebuie să rămână deschis pentru ca somnul să funcționeze.</p>
+        <h3>Blocaje și repornire automată</h3>
+        <ul><li>Activează <strong>Pornește din nou dacă se închide singur</strong> și Fogat repornește un server care iese cu o eroare sau cu un raport de blocare: de până la 3 ori în 10 minute. Dacă se blochează în continuare, Fogat încetează reîncercările, ca să nu ruleze la infinit, iar consola explică ce a mers prost.</li><li>Oprirea serverului de către tine nu declanșează niciodată repornirea.</li><li>Fogat citește jurnalul și recunoaște probleme frecvente; când poate, arată o explicație în limbaj simplu și un buton pentru a aplica rezolvarea obișnuită. Vezi <a href="#troubleshooting">Depanare</a>.</li></ul>
+        <h3>Metrici</h3>
+        <p>Fila <strong>Metrici</strong> arată procesor, memorie, stocare și jucători pe o perioadă aleasă de tine (1h, 6h, 12h sau 1d), cu media și maximul pentru fiecare. Spune și cât timp a fost pornit serverul în acea perioadă și stocarea folosită în raport cu limita ei, pe care o poți schimba din Setări → Copii de rezervă.</p>
+        <h3>Dacă rulează lent: Diagnosticare</h3>
+        <ol><li>Pornește serverul și joacă-te normal o vreme.</li><li>În <strong>Metrici</strong>, apasă <strong>Analizează</strong> în panoul de diagnosticare. Măsoară serverul timp de un minut; datele nu părăsesc niciodată PC-ul tău.</li><li>Citește verdictul (<em>Serverul rulează fără probleme</em>, <em>Rulează bine, cu unele blocaje</em> sau <em>Serverul rulează lent</em>) și numerele: TPS față de ținta sa și timp per tick față de buget.</li><li>Urmează sugestiile: ce folosește timpul fiecărui tick, pe zone (Creaturi și obiecte, Redstone și fluide, Încărcarea și generarea lumii, Comenzi și pachete de date, Pâlnii, cuptoare și ferme), ce plugin sau mod folosește cel mai mult, dacă PC-ul tău este ocupat cu alte programe sau dacă Java petrece prea mult timp curățând memoria — cu o rezolvare într-un rând pentru fiecare și butoane care sar la Moduri, Proprietăți sau Pornire.</li></ol>
+        <p>Măsurarea are nevoie doar de modul gratuit <strong>spark</strong> pe server; jucătorii nu instalează nimic. Dacă lipsește, Fogat oferă să-l instaleze (serverul trebuie oprit pentru asta) și te avertizează dacă copia instalată este prea veche. Pe software unde spark nu poate rula, panoul spune că diagnosticarea nu este disponibilă.</p>
+        <nav class="next-links" aria-label="Următor:"><span>Următor:</span> <a href="#phone-app">Aplicația de telefon</a></nav>
+      </section>
+
+      <section id="phone-app" aria-labelledby="phone-app-title">
+        <h2 id="phone-app-title">Aplicația de telefon</h2>
+        <p>Telefonul tău poate controla Fogat dintr-o altă rețea, cât timp niciun port nu este deschis pe PC-ul tău. Aplicația vorbește cu PC-ul tău prin releul xero.lol, criptat cap-la-cap.</p>
+        <h3>Obține aplicația</h3>
+        <ul><li><strong>Aplicație web (PWA):</strong> deschide <a href="https://app.xero.lol">app.xero.lol</a> în browserul telefonului tău. O poți adăuga pe ecranul principal ca pe o aplicație.</li><li><strong>Android 7 sau mai nou:</strong> instalează <code>android.apk</code> din <a href="https://github.com/raimondarias/Fogat/releases/latest">Releases</a> sau folosește aplicația web. Aplicația Android deschide <code>app.xero.lol</code> pe tot ecranul.</li><li><strong>iPhone și iPad:</strong> deschide <code>app.xero.lol</code> în Safari și adaug-o pe ecranul principal. Asocierea fă-o din aplicația de pe ecranul principal, nu dintr-o filă de browser, pentru ca notificările să te poată ajunge.</li></ul>
+        <h3>Asociază-ți telefonul</h3>
+        <ol><li>Pe PC-ul tău, deschide <strong>Setări → Telefon</strong> și arată codul QR.</li><li>Pe telefon, deschide aplicația, alege <strong>Scanează codul</strong> și îndreaptă camera spre codul QR sau lipește linkul. Dă telefonului un nume — este numele pe care îl vei vedea pe PC-ul tău.</li><li>Verifică dacă numărul afișat pe telefon se potrivește cu cel de pe PC-ul tău, apoi acceptă telefonul pe PC-ul tău.</li></ol>
+        <ul><li>Codul QR este de unică folosință și expiră după 2 minute. După fiecare asociere, Fogat arată unul nou.</li><li>Poți asocia mai multe telefoane la un PC (până la 16 conectate simultan), iar un telefon poate controla mai multe PC-uri, arătând un PC pe rând.</li><li>Fiecare telefon primește propria cheie și propriul nivel de permisiune.</li></ul>
+        <h3>Permisiuni</h3>
+        <p>Fiecare telefon are unul dintre cele trei niveluri de permisiune. Fogat verifică nivelul telefonului pe PC-ul tău pentru fiecare mesaj primit.</p>
+        <p class="scroll-hint">Glisează sau derulează tabelul lateral pentru a vedea fiecare coloană.</p><div class="table-scroll" role="region" aria-label="Niveluri de permisiune ale telefonului" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Nivel</th><th scope="col">Ce poate face telefonul</th></tr></thead><tbody><tr><th scope="row">Vizualizare</th><td>Să vadă dacă serverele rulează și cât procesor și RAM folosesc, să vadă jucătorii online și lista de copii de rezervă și să primească notificări.</td></tr><tr><th scope="row">Moderare</th><td>Tot ce este la Vizualizare, plus consola live, pornirea, oprirea și repornirea, comutatorul listei de permisiuni și acțiunile asupra jucătorilor: trimite mesaj, dă afară, interzice, anulează interdicția, permite și elimină din lista de permisiuni.</td></tr><tr><th scope="row">Administrare (administrator)</th><td>Tot ce este la Moderare, plus trimiterea de comenzi de consolă, oprirea forțată a unui server, op și deop, crearea, restaurarea, ștergerea și blocarea copiilor de rezervă și editarea proprietăților, regulilor de joc, pornirii, sarcinilor programate, conținutului, lumilor și fișierelor de setări. Unele opțiuni de pornire, cum ar fi argumentele Java, pot fi schimbate doar pe PC.</td></tr></tbody></table></div>
+        <h3>Notificări</h3>
+        <p>Fogat poate anunța telefonul tău când un server se închide singur (de exemplu după un blocaj sau când rămâne fără memorie) sau când PC-ul tău rămâne cu puțin RAM. Notificările sunt oferite în timpul asocierii. Pe iPhone și iPad, notificările ajung doar dacă ai adăugat <code>app.xero.lol</code> pe ecranul principal și te-ai asociat de acolo. PC-ul tău trebuie să fie pornit, cu Fogat deschis.</p>
+        <h3>Notificări Discord</h3>
+        <p>Fiecare server poate trimite și notificări într-un canal Discord. În fila <strong>Configurație</strong> a serverului, lipește o adresă webhook (în Discord: setările canalului → Integrări → Webhook-uri; creează unul și copiază-i adresa) și alege ce evenimente să raporteze: <strong>Server pornit</strong>, <strong>Server oprit</strong> și <strong>Serverul s-a oprit brusc, și dacă repornește</strong>. <strong>Trimite un test</strong> verifică adresa. Odată salvată, este păstrată în stocarea sigură a acestui PC și nu mai este afișată niciodată; lipește altă adresă pentru a o înlocui sau elimin-o pentru a opri notificările.</p>
+        <h3>Revocă un telefon</h3>
+        <p>Elimină telefonul în <strong>Setări → Telefon</strong> pe PC-ul tău. Accesul său se încheie imediat: telefonului i se spune că a fost eliminat și trebuie să se asocieze din nou cu un cod QR nou. Dacă pierzi un telefon, revocă-l imediat.</p>
+        <h3>Când PC-ul tău este oprit</h3>
+        <p>Dacă PC-ul tău este oprit, offline, fără internet sau Fogat este închis, telefonul spune că PC-ul tău nu răspunde. Fogat nu poate porni PC-ul tău de pe telefon. Cu găzduirea opțională <a href="#xerohost-24-7">XeroHost 24/7</a>, serverul însuși continuă să ruleze pe XeroHost chiar și când PC-ul tău este oprit.</p>
+        <h3>Servere partajate cu tine</h3>
+        <p>Cineva îți poate da acces pentru a-i administra serverul din fila <strong>Acces</strong> a acelui server din Fogat (vezi <a href="#access">Acces</a>). În aplicația de telefon, autentifică-te cu Discord și răspunde invitației lui acolo; serverele partajate apar în lista ta și poți face doar ce a permis proprietarul. Prima dată când folosești un dispozitiv nou, proprietarul îl aprobă pe PC-ul său.</p>
+        <nav class="next-links" aria-label="Următor:"><span>Următor:</span> <a href="#access">Acces: lasă-i pe alții să administreze un server</a></nav>
+      </section>
+
+      <section id="access" aria-labelledby="access-title">
+        <h2 id="access-title">Acces: lasă-i pe alții să administreze un server</h2>
+        <p>Fila <strong>Acces</strong> (în grupul Configurație al serverului) le permite altor persoane să administreze doar acest server, cu propriul cont Discord. Văd doar acest server și fac doar ce le permiți. Ai nevoie de un cont Fogat cu Discord conectat, așa că fiecare persoană vede cine o invită.</p>
+        <h3>Invită pe cineva</h3>
+        <ol><li>Deschide fila <strong>Acces</strong> a serverului și alege <strong>Oferă acces</strong>.</li><li>Lipește ID-ul său Discord (un număr de 17 până la 20 de cifre, nu numele său de utilizator). În Discord, activează mai întâi <strong>Setări → Avansate → Mod dezvoltator</strong>, apoi dă clic dreapta pe persoana respectivă și alege <strong>Copiază ID-ul utilizatorului</strong>.</li><li>Alege ce poate face (mai jos) și, dacă vrei, când se încheie accesul: peste 1, 7, 30 sau 90 de zile sau doar când îl elimini.</li><li>Alege <strong>Trimite invitația</strong> și trimite-i adresa pe care ți-o arată fila. Se autentifică cu Discord și invitația îl așteaptă acolo.</li></ol>
+        <h3>Ce poate face</h3>
+        <p>Pornește de la un profil — <strong>Moderator</strong> (Alimentare, Vizualizare consolă și Jucători), <strong>Dezvoltator</strong> (plus Trimitere de comenzi, Fișiere, Pluginuri și moduri, Copii de rezervă și Configurație) sau <strong>Administrator</strong> (totul) — apoi ajustează comutatoarele; o combinație aleasă manual este salvată ca <strong>Personalizat</strong>. Comutatoarele sunt:</p>
+        <ul><li><strong>Alimentare:</strong> pornirea, oprirea și repornirea serverului.</li><li><strong>Vizualizare consolă:</strong> citirea a ceea ce scrie serverul, fără a trimite nimic.</li><li><strong>Trimitere de comenzi:</strong> orice comandă Minecraft. Se poate face singur administrator.</li><li><strong>Jucători:</strong> dă afară, interzice, listă de permisiuni și inventare.</li><li><strong>Pluginuri și moduri:</strong> instalarea, actualizarea și eliminarea lor. Acestea sunt programe care rulează pe PC-ul tău: permite-le doar cuiva în care ai deplină încredere.</li><li><strong>Lumi:</strong> schimbarea lumii, ștergerea lumilor și gestionarea pachetelor de date.</li><li><strong>Fișiere:</strong> citirea și editarea fișierelor de setări ale serverului.</li><li><strong>Configurație:</strong> proprietăți, reguli de joc și sarcini.</li><li><strong>Copii de rezervă:</strong> crearea, restaurarea și ștergerea copiilor de rezervă.</li></ul>
+        <p>Nu poate niciodată să creeze sau să șteargă servere, să modifice memoria, să accepte licențe sau să vadă restul PC-ului tău. Fiecare solicitare — de pe telefonul său sau din aplicație — este verificată pe computerul tău în raport cu ce ai permis, iar eliminarea accesului său îl deconectează imediat, chiar și în timp ce este conectat.</p>
+        <h3>Primul său dispozitiv și ce a făcut</h3>
+        <ul><li>Prima dată pe fiecare dispozitiv, cere permisiunea și o aprobi aici: numele dispozitivului și un număr apar pe ambele ecrane și accepți doar dacă se potrivesc.</li><li>Eliminarea unui dispozitiv înseamnă că acel dispozitiv va trebui să ceară din nou permisiunea data viitoare.</li><li><strong>Ce a făcut</strong> păstrează un jurnal al activității sale pe acest server.</li><li>Invitațiile arată dacă persoana a răspuns încă, iar un acces încheiat arată data sa de încheiere. Până atunci, xero.lol păstrează ID-ul său Discord, numele serverului și ce ai permis, pentru ca invitația să-l poată ajunge.</li></ul>
+        <nav class="next-links" aria-label="Următor:"><span>Următor:</span> <a href="#xerohost-24-7">XeroHost 24/7</a></nav>
+      </section>
+
+      <section id="xerohost-24-7" aria-labelledby="xerohost-24-7-title">
+        <h2 id="xerohost-24-7-title">XeroHost 24/7</h2>
+        <p>XeroHost este serviciul de găzduire făcut de aceiași oameni ca Fogat. Dacă vrei un server Java online non-stop, chiar și cu PC-ul oprit, Fogat îl poate încărca pe un server XeroHost.</p>
+        <h3>Înainte să începi</h3>
+        <ul><li>Ai nevoie de un cont XeroHost și de un server destinație în <a href="https://panel.xerohost.net">panoul XeroHost</a>.</li><li>Creează o cheie API în panou. Fogat păstrează cheia în stocarea sigură a sistemului tău de operare.</li><li>Serverul destinație ar trebui să aibă suficientă memorie și spațiu pe disc pentru lumea, modurile și configurația ta.</li></ul>
+        <h3>Mută un server</h3>
+        <ol><li>Deschide serverul în Fogat și alege <strong>Mută pe XeroHost</strong>.</li><li>Lipește cheia ta API și conectează-te. Alege serverul destinație din lista oferită de contul tău.</li><li>Verifică ce este deja pe destinație. Ambele servere rămân oprite pe durata încărcării; dacă destinația era online, Fogat o oprește și jucătorii conectați sunt deconectați.</li><li>Confirmă încărcarea și păstrează Fogat deschis până se termină.</li></ol>
+        <h3>Ce se întâmplă cu fișierele tale</h3>
+        <ul><li><strong>Copia locală:</strong> serverul rămâne pe PC-ul tău, oprit, după încărcare. Nu este șters, iar modificările făcute pe o copie nu se sincronizează cu cealaltă.</li><li><strong>Fișiere deja pe gazdă:</strong> dacă destinația are deja fișiere, Fogat le mută într-un folder datat <code>before-fogat-…</code> pe gazdă, ca să le poți găsi în panou. Dacă alegi în schimb să ștergi tot de pe destinație, acea acțiune nu poate fi anulată.</li><li><strong>După aceea:</strong> serverul găzduit pornește cu lumea, conținutul și setările tale. Îl gestionezi din panoul XeroHost; butonul de deschidere a panoului te duce acolo.</li></ul>
+        <h3>Limite actuale</h3>
+        <ul><li>Doar serverele bazate pe Java pot fi mutate, inclusiv Soulshale. Găzduirea pentru serverul oficial Bedrock nu este disponibilă încă.</li><li>Mutarea depinde de API-ul panoului XeroHost și de planul tău XeroHost.</li><li>Copia ta locală rămâne utilizabilă în Fogat oricând vrei; Fogat nu ține cele două sincronizate.</li></ul>
+        <nav class="next-links" aria-label="Următor:"><span>Următor:</span> <a href="#security-privacy">Securitate și confidențialitate</a></nav>
+      </section>
+
+      <section id="security-privacy" aria-labelledby="security-privacy-title">
+        <h2 id="security-privacy-title">Securitate și confidențialitate</h2>
+        <p>Fogat este proiectat astfel încât releul gratuit xero.lol să nu trebuiască niciodată să fie de încredere cu datele tale și încât să poți verifica această afirmație în codul sursă.</p>
+        <h3>Cum este protejat controlul la distanță</h3>
+        <ul><li><strong>Criptare cap-la-cap:</strong> telefonul și PC-ul tău comunică prin protocolul Noise, folosind o bibliotecă cunoscută, în loc de criptografie făcută acasă. Fiecare telefon are propria cheie.</li><li><strong>Releul mișcă doar octeți:</strong> vede identificatori, dimensiuni și ore, niciodată consola, fișierele, lumile sau setările tale și nu păstrează nimic.</li><li><strong>Permisiuni pe PC-ul tău:</strong> fiecare mesaj este verificat pe computerul tău în raport cu nivelul de permisiune al acelui telefon. Nici telefonul, nici releul nu decid ce este permis.</li><li><strong>Asociere:</strong> codul QR poartă un cod de unică folosință care expiră după 2 minute, iar codul călătorește în fragmentul URL (<code>#</code>), pe care browserele nu îl trimit serverelor web. Aprobi telefonul pe PC-ul tău.</li><li><strong>Fără terminal de sistem:</strong> controlul la distanță expune consola Minecraft și acțiuni specifice ale serverului, niciodată un shell sau un terminal de sistem.</li><li><strong>Revocare:</strong> eliminarea unui telefon pe PC-ul tău îi taie accesul imediat.</li><li><strong>EULA:</strong> Fogat nu acceptă niciodată EULA-ul Minecraft sau licența Bedrock în locul tău.</li></ul>
+        <h3>Cum sunt protejate adresele publice</h3>
+        <ul><li><strong>Fără porturi deschise:</strong> PC-ul tău face o singură conexiune de ieșire. Marginea transmite jucătorii doar către serverul tău de Minecraft — și către orice port suplimentar sau hartă web alegi să partajezi. Nu ajunge la fișierele tale, la rețeaua ta sau la alte programe.</li><li><strong>Cod deschis al marginii:</strong> marginea, serviciul de conturi și releul din spatele xero.lol sunt open source sub GPL-3.0 în <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>. Citește <a href="https://github.com/raimondarias/fogat-edge#readme">README-ul fogat-edge</a> pentru descrierea completă a ceea ce trece prin el și a ceea ce este stocat.</li><li><strong>Hărți web și invitații:</strong> marginea servește doar pagini de hartă publicate de BlueMap sau Dynmap, iar paginile de invitație afișează ce trimite PC-ul tău ca text simplu, așa că nimeni nu poate pune o pagină de autentificare la o adresă <code>xero.lol</code>.</li><li><strong>Ce păstrează marginea:</strong> numele subdomeniului, regiunea și porturile sale, cheia publică a PC-ului tău și ziua în care a fost folosită ultima dată. Adresele jucătorilor sunt ținute doar în memorie, pentru a limita abuzul și a-i spune serverului tău cine se alătură. Jurnalele de acces sunt dezactivate, deși un jurnal de erori al serverului web poate numi o adresă atunci când ceva eșuează.</li></ul>
+        <h3>Conturi și date</h3>
+        <ul><li>Un cont este opțional. Serverele locale, jocul în LAN și playit.gg nu au nevoie de unul.</li><li>Dacă îți creezi un cont (autentificare cu Discord) pentru adrese xero.lol, serviciul stochează numele tău de utilizator, un hash Argon2id al parolei tale, rezumate ale codurilor de recuperare, etichetele și cheile publice ale computerelor tale și ID-ul și numele tău Discord dacă conectezi Discord. Nu există adresă de e-mail, nume real, analiză și publicitate.</li><li>Datele contului sunt păstrate într-o bază de date criptată (SQLCipher), de partea xero.lol. Cheia proprie a serviciului este într-un fișier separat, așa că o copie a bazei de date singură nu dezvăluie nimic.</li></ul>
+        <h3>Limite oneste</h3>
+        <ul><li><strong>Modul online Java:</strong> Minecraft Java criptează traficul jucătorilor doar cât timp modul online este activat. Cu modul online dezactivat, oricine întreține conexiunea — inclusiv marginea xero.lol — l-ar putea citi. Păstrează modul online activat.</li><li><strong>Ce poate vedea marginea:</strong> hărțile web, porturile suplimentare și paginile publice de invitație trec prin margine și sunt vizibile acolo. Porturile suplimentare sunt transmise ca atare. Nu pune niciodată secrete pe o invitație publică.</li><li><strong>Aplicația web:</strong> aplicația de telefon este servită de la <code>app.xero.lol</code>, iar aplicațiile Android și iPhone deschid aceeași adresă. Oricine a controlat acel server web ar fi putut servi o pagină diferită. Eliminarea unui telefon din Fogat îl deconectează totuși imediat.</li><li><strong>Mașina marginii:</strong> criptarea bazei de date protejează copiile bazei de date; cineva cu control deplin asupra mașinii poate citi ce poate citi serviciul însuși.</li><li><strong>Ai alternative:</strong> dacă preferi să nu te bazezi deloc pe XeroHost, Fogat funcționează și cu playit.gg, cu un port deschis de tine sau doar în rețeaua ta locală.</li><li><strong>Rapoarte:</strong> Fogat și fogat-edge sunt GPL-3.0. Raportează problemele de securitate în privat prin <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">avizele de securitate fogat-edge</a>.</li></ul>
+        <h3>Oaspeți invitați de tine</h3>
+        <p>Aceleași verificări acoperă persoanele invitate prin fila <a href="#access">Acces</a>: fiecare solicitare de pe un telefon sau de la cineva invitat la un server este verificată pe computerul tău în raport cu ce ai permis, iar retragerea accesului îi scoate imediat. Oricine poate instala pluginuri sau moduri rulează programe pe PC-ul tău, iar oricine poate trimite comenzi se poate face singur administrator, așa că acordă aceste permisiuni doar oamenilor în care ai deplină încredere. Pentru a livra o invitație, xero.lol păstrează ID-ul Discord al oaspetelui, numele serverului și ce ai permis.</p>
+        <nav class="next-links" aria-label="Următor:"><span>Următor:</span> <a href="#streamer-mode">Mod streamer și confidențialitate</a></nav>
+      </section>
+
+      <section id="streamer-mode" aria-labelledby="streamer-mode-title">
+        <h2 id="streamer-mode-title">Mod streamer și confidențialitate</h2>
+        <p>Activează <strong>Mod streamer</strong> în <strong>Setări → Aspect</strong> înainte să-ți partajezi ecranul sau să transmiți în direct. Ascunde detaliile sensibile de pe ecran, păstrând totuși Fogat utilizabil:</p>
+        <ul><li>Adresele serverelor, porturile, adresele publice <code>xero.lol</code> și playit.gg, linkurile de invitație și câmpurile de copiere arată un substituent în loc de valoarea reală. Butonul de copiere copiază în continuare valoarea reală în clipboardul tău.</li><li>Căile fișierelor, căile Java, căile folderelor serverului, liniile de comandă și mesajele de eroare au căile, adresele IP, URL-urile și detaliile contului mascate.</li><li>Codurile QR de asociere a telefonului sunt ascunse, iar numele telefoanelor, numele de utilizator ale contului, numele Discord, codurile de recuperare și jurnalul acțiunilor telefonului arată un substituent.</li><li>Sugestiile gratuite de subdomenii sunt ascunse și ele. Poți dezactiva oricând modul streamer din aceeași setare.</li></ul>
+        <p>Modul streamer este un ajutor de afișare, nu o garanție: rezultatele consolei, conținutul fișierelor și fereastra Minecraft în sine sunt în afara scopului său, așa că ține și acele lucruri în afara vederii, când este nevoie.</p>
+        <nav class="next-links" aria-label="Următor:"><span>Următor:</span> <a href="#limits-accounts">Limite și conturi</a></nav>
+      </section>
+
+      <section id="limits-accounts" aria-labelledby="limits-accounts-title">
+        <h2 id="limits-accounts-title">Limite și conturi</h2>
+        <h3>Servere locale</h3>
+        <ul><li><strong>Servere nelimitate:</strong> Fogat nu limitează câte servere creezi pe PC-ul tău. Nu există o regulă de un server per PC.</li><li><strong>Limita reală este hardware-ul tău:</strong> fiecare server care rulează folosește RAM și procesor, iar rularea mai multora simultan se adună rapid.</li><li><strong>Spațiu pe disc:</strong> fiecare server își păstrează propriul folder, lumi, moduri și copii de rezervă. Păstrarea copiilor de rezervă și limita de dimensiune a copiilor automate ajută la ținerea sub control a utilizării discului.</li></ul>
+        <h3>Subdomenii publice xero.lol</h3>
+        <ul><li><strong>3 subdomenii per cont.</strong> Când ai deja 3, elimină unul înainte de a crea altul.</li><li><strong>Un server per adresă:</strong> fiecare adresă publică indică către un server.</li><li><strong>Reguli pentru nume:</strong> între 3 și 24 de caractere; doar litere mici <code>a–z</code>, cifre <code>0–9</code> și cratima <code>-</code>; fără cratimă la început sau la sfârșit; fără cratimă dublă <code>--</code>; numele rezervate și numele care încep cu <code>xerohost</code> nu sunt permise.</li><li><strong>playit.gg este separat:</strong> conturile playit.gg și limitele lor sunt gestionate pe playit.gg, nu de Fogat.</li></ul>
+        <h3>Contul tău Fogat</h3>
+        <ul><li><strong>Opțional:</strong> ai nevoie de un cont doar pentru a revendica subdomenii xero.lol. Serverele locale, jocul în LAN și playit.gg funcționează fără unul.</li><li><strong>Autentificare:</strong> conturile folosesc autentificarea cu Discord. Nu se stochează adresă de e-mail sau nume real.</li><li><strong>Ce este stocat:</strong> numele de utilizator, hash-ul parolei Argon2id, rezumatele codurilor de recuperare, etichetele și cheile publice ale computerelor și ID-ul și numele tău Discord dacă sunt conectate.</li><li><strong>playit.gg și XeroHost</strong> sunt servicii separate, cu conturile lor proprii. Conectarea lor în Fogat nu fuzionează contul tău Fogat cu ele.</li></ul>
+        <h3>Ștergerea contului tău</h3>
+        <ul><li>Îți poți șterge contul din setările de cont ale Fogat. Ștergerea lui elimină contul, computerele sale și codurile sale de recuperare.</li><li>Numele tale xero.lol rămân rezervate timp de 14 zile înainte ca oricine altcineva să le poată lua, așa că nimeni nu primește jucătorii tăi prin surprindere.</li><li>Serverele de pe PC-ul tău și conturile tale playit.gg sau XeroHost nu sunt afectate de ștergerea contului tău Fogat.</li></ul>
+        <nav class="next-links" aria-label="Următor:"><span>Următor:</span> <a href="#faq">Întrebări frecvente</a></nav>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Întrebări frecvente</h2>
+        <h3>Fogat este cu adevărat gratuit?</h3>
+        <p>Da. Este software gratuit sub GPL-3.0. Găzduirea XeroHost 24/7 este un serviciu separat și opțional, pentru a păstra un server Java online cu PC-ul oprit.</p>
+        <h3>Am nevoie de un cont?</h3>
+        <p>Nu. Serverele locale, jocul în LAN și playit.gg funcționează fără unul. O adresă xero.lol are nevoie de un cont, pentru ca numele să-ți aparțină.</p>
+        <h3>Trebuie să deschid porturi pe router?</h3>
+        <p>Nu. O adresă xero.lol sau un tunel playit.gg funcționează printr-o singură conexiune de ieșire. Pentru jocul în rețeaua locală, firewall-ul tău trebuie să permită portul Minecraft.</p>
+        <h3>PC-ul meu trebuie să rămână pornit?</h3>
+        <p>Da, atât pentru un server care rulează pe el, cât și pentru controlul lui de pe telefon. Pentru un server Java online non-stop, Fogat îl poate copia pe XeroHost și îl poate păstra pe al tău pe PC.</p>
+        <h3>Câte servere pot crea?</h3>
+        <p>Câte poate gestiona PC-ul tău. Singura limită este pentru adresele publice: <strong>3 nume xero.lol per cont</strong>.</p>
+        <h3>Jucătorii Bedrock se pot alătura unui server Java?</h3>
+        <p>Da, pe motoarele acceptate. Activează Jucători Bedrock în fila Prieteni și Fogat instalează Geyser și Floodgate. Numele lor încep cu un punct, cum ar fi <code>.Name</code>.</p>
+        <h3>Computerul meu este expus pe internet?</h3>
+        <p>Doar serverul tău de Minecraft, plus orice port suplimentar, hartă web sau pagină de invitație activezi singur. Dacă doar prietenii ar trebui să se alăture, folosește lista de permisiuni și păstrează modul online activat.</p>
+        <h3>Funcționează fără internet?</h3>
+        <p>Serverele locale da, odată ce motorul și Java sunt descărcate. Descărcările, adresele publice, invitațiile și aplicația de telefon au nevoie de o conexiune.</p>
+        <h3>Unde raportez o problemă?</h3>
+        <p>Bugurile și ideile merg la <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>. Pentru o problemă de securitate în xero.lol, scrie în privat prin <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">avizele fogat-edge</a>.</p>
+        <nav class="next-links" aria-label="Următor:"><span>Următor:</span> <a href="#troubleshooting">Depanare</a></nav>
+      </section>
+
+      <section id="troubleshooting" aria-labelledby="troubleshooting-title">
+        <h2 id="troubleshooting-title">Depanare</h2>
+        <h3>Java lipsește sau nu se descarcă</h3>
+        <ul><li>Fogat descarcă automat versiunea de Java de care are nevoie fiecare server Java (Temurin de la Adoptium). Doar serverele Java au nevoie de Java; serverul oficial Bedrock nu.</li><li>Dacă descărcarea eșuează, verifică-ți conexiunea la internet și încearcă din nou. Descărcările folosesc doar HTTPS, așa că un proxy, VPN sau firewall care blochează conexiunile Fogat le poate opri.</li><li>Asigură-te că există suficient spațiu liber pe disc pentru runtime-ul Java și server.</li></ul>
+        <h3>Serverul cere EULA-ul</h3>
+        <ul><li>Un server Minecraft Java nu va porni până nu este acceptat EULA-ul. Fogat nu îl acceptă niciodată în locul tău: deschide serverul, citește licența prin intermediul linkului și bifează „Am citit și accept licența Minecraft (EULA)”. Apoi pornește din nou serverul.</li><li>Serverul oficial Bedrock îți cere să-i accepți licența (și politica de confidențialitate a Microsoft) înainte ca Fogat să-l descarce.</li><li>Dacă folosești aplicația de telefon pentru a accepta EULA-ul, acea acțiune are nevoie de permisiunea Administrare (administrator).</li></ul>
+        <h3>Prietenii nu se pot conecta la adresa mea</h3>
+        <ul><li>Verifică dacă serverul rulează, nu este oprit sau blocat. Un server Java adormit se trezește când se alătură un jucător, dar unul oprit nu.</li><li>Verifică dacă adresa publică este activată pentru acel server în fila Prieteni și dacă serverul este încă legat de ea.</li><li>Dă-le prietenilor adresa exactă: <code>name.xero.lol</code> pentru Java și numele de gazdă plus portul afișat în Fogat pentru Bedrock sau Geyser.</li><li>Pentru serverele cu moduri, prietenii au nevoie de versiunea exactă de Minecraft, de loader și de moduri. Trimite-le linkul de invitație; <code>.mrpack</code> de pe el are tot.</li><li>Verifică setările listei de permisiuni și ale modului online. Dacă lista de permisiuni este activată, prietenii trebuie adăugați mai întâi; jucătorii Bedrock apar cu un punct în fața numelui.</li><li>Dacă xero.lol nu funcționează pentru tine, încearcă opțiunea <a href="#playing-with-friends">playit.gg</a> pentru a vedea dacă problema este adresa sau serverul însuși.</li><li>Dacă portul local al PC-ului tău s-a schimbat și jucătorii din rețeaua locală nu se pot conecta, repararea din Fogat le schimbă portul; adresa ta <code>xero.lol</code> nu se schimbă.</li><li>Niciun port nu trebuie deschis pe routerul tău pentru xero.lol sau playit.gg. Dacă rețeaua ta blochează conexiunile de ieșire, adresele publice nu pot funcționa.</li></ul>
+        <h3>Windows SmartScreen sau macOS Gatekeeper blochează Fogat</h3>
+        <ul><li><strong>Windows 10/11:</strong> când SmartScreen spune „Windows ți-a protejat PC-ul”, alege <strong>Mai multe informații</strong> → <strong>Rulează oricum</strong>. Instalatorul nu este semnat încă cu un certificat.</li><li><strong>macOS:</strong> dacă Gatekeeper spune că aplicația nu poate fi deschisă, deschide-o o dată, apoi mergi la <strong>Configurări sistem → Confidențialitate &amp; securitate</strong> și alege <strong>Deschide oricum</strong>. Aplicația nu este notarizată încă.</li><li><strong>Linux AppImage:</strong> fă fișierul executabil înainte de a-l rula: <code>chmod +x Fogat_0.5.1_linux_x86_64.AppImage</code>.</li><li><strong>Android:</strong> permite browserului tău să instaleze aplicații când îți cere.</li><li><strong>iPhone și iPad:</strong> fișierul <code>.ipa</code> este nesemnat și necesită un instrument de semnare cu propriul tău cont Apple. Fără un astfel de instrument, folosește <a href="https://app.xero.lol">app.xero.lol</a> de pe ecranul principal.</li></ul>
+        <h3>Firewall și rețea locală</h3>
+        <ul><li>Pentru jucătorii din rețeaua ta locală, permite Fogat și Java prin firewall-ul sistemului tău de operare în rețelele private și permite portul Minecraft afișat în setările serverului. Pe macOS, acceptă solicitarea pentru conexiunile de intrare când apare.</li><li>Pentru jocul pe internet prin xero.lol sau playit.gg, niciun port de intrare nu este deschis. Firewall-ul tău trebuie doar să permită Fogat să facă conexiuni HTTPS/WSS de ieșire.</li><li>Jucătorii din rețeaua locală folosesc adresa locală a PC-ului tău și portul serverului. Jucătorii de pe internet folosesc adresa publică.</li></ul>
+        <h3>Serverul nu pornește</h3>
+        <ul><li>Verifică dacă EULA-ul este acceptat.</li><li>Citește rezultatele consolei. Fogat citește jurnalul pentru tine și numește de obicei cauza.</li><li><strong>Port deja folosit:</strong> un alt server sau program folosește portul. Fogat poate comuta acest server pe un port nou. Prietenii din rețeaua ta locală vor trebui să scrie portul nou; adresa ta <code>xero.lol</code> nu se schimbă.</li><li><strong>Memorie:</strong> dacă PC-ul are puțin RAM, închide alte servere sau programe sau micșorează memoria acestui server. Dacă serverul rămâne fără memorie în timpul pornirii, dă-i mai multă. Nu uita să lași RAM pentru sistemul de operare.</li><li><strong>Neconcordanță de versiune sau motor:</strong> asigură-te că versiunea motorului se potrivește cu Minecraft și că Java a fost descărcat pentru acea versiune. Poți schimba versiunea sau software-ul din meniul serverului; Fogat face mai întâi o copie de rezervă.</li><li><strong>Mod sau plugin stricat:</strong> anulează ultima modificare sau restaurează o copie de rezervă dinaintea ei.</li><li>Dacă pornește, dar rulează lent, folosește <a href="#startup-metrics">Diagnosticare</a> din fila Metrici pentru a măsura ce îl încetinește.</li></ul>
+        <h3>Blocaje și remedierile Fogat</h3>
+        <ul><li>Fogat citește jurnalele serverului și recunoaște probleme frecvente. Când poate, explică problema în limbaj simplu și arată un buton pentru a aplica rezolvarea obișnuită.</li><li>O ieșire neașteptată cu un cod de eroare sau un raport de blocare în consolă contează ca blocaj. Dacă ai activat <strong>Pornește din nou dacă se închide singur</strong>, Fogat încearcă să repornească serverul de până la 3 ori în 10 minute. Dacă se blochează în continuare, Fogat încetează reîncercările, ca să nu ruleze la infinit, și arată ce a mers prost.</li><li>Verifică explicația, aplică rezolvarea sugerată, apoi pornește din nou serverul. Dacă nu ai înțeles blocajul, păstrează jurnalul și cere ajutor în <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>.</li></ul>
+        <h3>Copii de rezervă și sarcini programate</h3>
+        <ul><li>Copiile de rezervă programate și alte sarcini programate rulează doar cât timp Fogat este deschis. O sarcină care ajunge cu mai bine de 5 minute târziu așteaptă următoarea oră programată.</li><li>Limita „păstrează” numără împreună copiile automate și manuale. Copiile de rezervă blocate nu sunt șterse niciodată automat. Limita de dimensiune se aplică doar copiilor automate.</li><li>Dacă o restaurare a mers prost, fișierele anterioare au fost mutate în coșul de gunoi; restaurează-le de acolo înainte de a-l goli. Golirea coșului eliberează spațiu pe disc definitiv.</li><li>Dacă spațiul pe disc este mic, micșorează câte copii de rezervă sunt păstrate, scurtează păstrarea, șterge copiile vechi de care nu ai nevoie sau golește coșul de gunoi.</li></ul>
+        <h3>Probleme cu aplicația de telefon</h3>
+        <ul><li><strong>„PC-ul tău nu răspunde”:</strong> PC-ul tău trebuie să fie pornit, conectat la internet și să ruleze Fogat. Fogat nu poate trezi sau porni PC-ul.</li><li><strong>Codul nu funcționează:</strong> codurile QR sunt de unică folosință și expiră după 2 minute. Arată un cod nou pe PC și scanează-l din nou.</li><li><strong>Telefonul a fost eliminat:</strong> dacă Fogat spune că PC-ul a eliminat accesul acestui telefon, asociază-l din nou cu un cod QR nou și un nivel de permisiune.</li><li><strong>Camera nu poate fi folosită:</strong> permite accesul la cameră sau lipește în schimb linkul de asociere.</li><li><strong>Nicio notificare pe iPhone sau iPad:</strong> adaugă <code>app.xero.lol</code> pe ecranul principal, deschide-o de acolo și asociază-te din aplicația de pe ecranul principal. Notificările au nevoie și de PC pornit, cu Fogat deschis.</li></ul>
+        <nav class="next-links" aria-label="Următor:"><span>Următor:</span> <a href="#build-from-source">Compilare din sursă</a></nav>
+      </section>
+
+      <section id="build-from-source" aria-labelledby="build-from-source-title">
+        <h2 id="build-from-source-title">Compilare din sursă</h2>
+        <p>Fogat este software GPL-3.0 și se compilează pe Windows, macOS și Linux. Aplicația desktop folosește Rust, Tauri 2 și Vue.</p>
+        <h3>Cerințe</h3>
+        <ul><li><a href="https://rustup.rs">Rust</a> (instalat prin rustup).</li><li><a href="https://nodejs.org">Node.js 22</a>.</li><li>Bibliotecile de sistem de care <a href="https://tauri.app/start/prerequisites/">are nevoie Tauri</a> pentru sistemul tău de operare.</li></ul>
+        <h3>Rulează-o</h3>
+        <pre dir="ltr"><code>git clone https://github.com/raimondarias/Fogat
+cd Fogat
+npm ci
+npm run dev</code></pre>
+        <h3>Verificări</h3>
+        <pre dir="ltr"><code>npm run test:core
+npm run check:messages</code></pre>
+        <ul><li><code>npm run test:core</code> rulează testele unitare pentru nucleul serverului și tunel.</li><li><code>npm run check:messages</code> verifică dacă fiecare limbă este completă, inclusiv mesajele care vin de la Rust.</li><li>CI-ul depozitului rulează și formatarea, clippy, verificări de tipuri, teste frontend și compilări pe Windows, macOS și Linux.</li></ul>
+        <h3>Fă instalatorii</h3>
+        <pre dir="ltr"><code>npm --prefix apps/desktop run build</code></pre>
+        <h3>Structura depozitului</h3>
+        <p class="scroll-hint">Glisează sau derulează tabelul lateral pentru a vedea fiecare coloană.</p><div class="table-scroll" role="region" aria-label="Folderele depozitului" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Folder</th><th scope="col">Ce este acolo</th></tr></thead><tbody><tr><th scope="row"><code>apps/desktop</code>, <code>apps/desktop-frontend</code></th><td>Aplicația desktop: Tauri (Rust) și interfața sa în Vue.</td></tr><tr><th scope="row"><code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code></th><td>Aplicația web pentru telefon, la app.xero.lol (criptarea sa rulează în WebAssembly) și învelișurile Android și iOS.</td></tr><tr><th scope="row"><code>apps/join</code></th><td>Pagina de invitație care se deschide de la adresa publică a unui server.</td></tr><tr><th scope="row"><code>crates/fogat-core</code></th><td>Tot ce ține de servere: instalări, Java, procese, copii de rezervă, conținut, lumi și fișiere. Nu depinde de Tauri.</td></tr><tr><th scope="row"><code>crates/fogat-tunnel</code>, <code>crates/fogat-protocol</code>, <code>crates/fogat-remote</code></th><td>Adrese publice (xero.lol și playit.gg), mesajele și regulile de semnătură partajate cu marginea și controlul la distanță criptat, cu permisiuni și notificări.</td></tr><tr><th scope="row"><code>packages/ui</code>, <code>assets</code></th><td>Piese de interfață și resurse adaptate din Orbiont, păstrându-le licențele și avizele.</td></tr></tbody></table></div>
+        <p>Partea de server a xero.lol trăiește în propriul depozit, <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>. Este compilată cu Rust, un compilator C și Perl (pentru SQLCipher).</p>
+        <nav class="next-links" aria-label="Următor:"><span>Următor:</span> <a href="#license-credits">Licență și credite</a></nav>
+      </section>
+
+      <section id="license-credits" aria-labelledby="license-credits-title">
+        <h2 id="license-credits-title">Licență și credite</h2>
+        <ul><li><strong>Fogat</strong> este software gratuit lansat sub <a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">GNU General Public License v3.0 (GPL-3.0)</a>. Îl poți folosi, studia, partaja și modifica în termenii acelei licențe. Codul sursă este la <a href="https://github.com/raimondarias/Fogat">github.com/raimondarias/Fogat</a>.</li><li><strong>Marginea xero.lol, conturile și releul</strong> (adrese publice și control telefonic la distanță) sunt în <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>, de asemenea sub GPL-3.0.</li><li><strong>Muncă de la terți:</strong> Fogat include părți din alte proiecte open source. Licențele și avizele lor sunt enumerate în <a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">THIRD-PARTY.md</a>. Părți ale interfeței provin din Orbiont și își păstrează licențele, avizele de copyright și notele de copiere.</li><li><strong>Fogat este făcut de <a href="https://www.xerohost.net">XeroHost</a>.</strong> Fogat este un proiect independent și nu este un produs oficial Minecraft.</li><li><strong>Mărci comerciale:</strong> Minecraft este o marcă comercială a Mojang Synergies AB și a Microsoft. Fogat nu este aprobat de Mojang sau Microsoft și nu folosește logo-urile sau mărcile Mojang, Microsoft, Modrinth, CurseForge sau playit.gg ca ale sale.</li></ul>
+        <p>Ai găsit un bug? Deschide un issue la <a href="https://github.com/raimondarias/Fogat/issues">github.com/raimondarias/Fogat/issues</a>. Ai găsit o problemă de securitate în xero.lol? Raporteaz-o în privat prin <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">avizele de securitate fogat-edge</a>.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <img src="../../assets/logo-on-dark.svg" alt="Fogat" width="70" height="30">
+          <p>Servere Minecraft pe propriul tău PC. Realizat de XeroHost.</p>
+        </div>
+        <div>
+          <h2>Fogat</h2>
+          <ul>
+            <li><a href="../#app">Aplicația</a></li>
+            <li><a href="../#engines">Motoare</a></li>
+            <li><a href="../#download">Descarcă</a></li>
+            <li><a href="./">Documentație</a></li>
+            <li><a href="../#faq">Întrebări</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Open-source</h2>
+          <ul>
+            <li><a href="https://github.com/raimondarias/Fogat">Depozit GitHub</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/releases">Lansări</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/issues">Probleme</a></li>
+            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">Licența GPL-3.0</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">Notificări ale terților</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>XeroHost</h2>
+          <ul>
+            <li><a href="https://www.xerohost.net">xerohost.net</a></li>
+            <li><a href="https://panel.xerohost.net">Panoul XeroHost</a></li>
+            <li><a href="./#xerohost-24-7">Găzduire 24/7</a></li>
+            <li><a href="https://app.xero.lol">Aplicația de telefon</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>Fogat nu este un produs oficial Minecraft. Nu este aprobat de Mojang sau Microsoft și nu este asociat cu ei.</p>
+        <p>© 2026 XeroHost. Fogat este software liber publicat sub GPL-3.0.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

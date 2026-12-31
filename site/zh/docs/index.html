@@ -1,0 +1,506 @@
+<!doctype html>
+<!-- Written by scripts/site/build.mjs: change it there, not here. -->
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文档 — Fogat</title>
+  <meta name="description" content="Fogat 文档：安装 Fogat、创建你的第一个 Java 或基岩版服务器、与好友一起游玩、管理玩家、模组和备份、用手机控制它、迁移到 XeroHost 24/7、安全、限制与故障排查。">
+  <meta name="theme-color" content="#15171b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://fogat.xero.lol/zh/docs/">
+  <link rel="alternate" hreflang="en" href="https://fogat.xero.lol/docs/">
+  <link rel="alternate" hreflang="es" href="https://fogat.xero.lol/es/docs/">
+  <link rel="alternate" hreflang="pt" href="https://fogat.xero.lol/pt/docs/">
+  <link rel="alternate" hreflang="fr" href="https://fogat.xero.lol/fr/docs/">
+  <link rel="alternate" hreflang="de" href="https://fogat.xero.lol/de/docs/">
+  <link rel="alternate" hreflang="it" href="https://fogat.xero.lol/it/docs/">
+  <link rel="alternate" hreflang="nl" href="https://fogat.xero.lol/nl/docs/">
+  <link rel="alternate" hreflang="sv" href="https://fogat.xero.lol/sv/docs/">
+  <link rel="alternate" hreflang="pl" href="https://fogat.xero.lol/pl/docs/">
+  <link rel="alternate" hreflang="cs" href="https://fogat.xero.lol/cs/docs/">
+  <link rel="alternate" hreflang="ro" href="https://fogat.xero.lol/ro/docs/">
+  <link rel="alternate" hreflang="hu" href="https://fogat.xero.lol/hu/docs/">
+  <link rel="alternate" hreflang="el" href="https://fogat.xero.lol/el/docs/">
+  <link rel="alternate" hreflang="ru" href="https://fogat.xero.lol/ru/docs/">
+  <link rel="alternate" hreflang="uk" href="https://fogat.xero.lol/uk/docs/">
+  <link rel="alternate" hreflang="tr" href="https://fogat.xero.lol/tr/docs/">
+  <link rel="alternate" hreflang="ar" href="https://fogat.xero.lol/ar/docs/">
+  <link rel="alternate" hreflang="id" href="https://fogat.xero.lol/id/docs/">
+  <link rel="alternate" hreflang="vi" href="https://fogat.xero.lol/vi/docs/">
+  <link rel="alternate" hreflang="zh" href="https://fogat.xero.lol/zh/docs/">
+  <link rel="alternate" hreflang="zh-TW" href="https://fogat.xero.lol/zh-TW/docs/">
+  <link rel="alternate" hreflang="ja" href="https://fogat.xero.lol/ja/docs/">
+  <link rel="alternate" hreflang="ko" href="https://fogat.xero.lol/ko/docs/">
+  <link rel="alternate" hreflang="x-default" href="https://fogat.xero.lol/docs/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Fogat">
+  <meta property="og:title" content="Fogat 文档">
+  <meta property="og:description" content="从你的第一台服务器，到备份、模组、手机控制和 XeroHost 24/7，一应俱全。适用于 Fogat 0.5.1（测试版）。">
+  <meta property="og:url" content="https://fogat.xero.lol/zh/docs/">
+  <meta property="og:image" content="https://fogat.xero.lol/assets/share-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="../../assets/symbol.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="../../assets/icon-512.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到内容</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../"><img src="../../assets/logo-on-dark.svg" alt="Fogat，主页" width="70" height="30"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span>菜单</button>
+      <nav id="site-nav" class="site-nav" aria-label="主菜单">
+        <ul>
+          <li><a href="../#app">应用</a></li>
+          <li><a href="../#engines">引擎</a></li>
+          <li><a href="../#phone">手机</a></li>
+          <li><a href="../#security">安全</a></li>
+          <li><a href="./" aria-current="page">文档</a></li>
+          <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
+        </ul>
+        <div class="header-actions">
+          <div class="lang">
+            <button class="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu"><img class="flag" src="../../assets/flags/zh.svg" alt="" width="24" height="18">简体中文<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+            <div class="lang-menu" id="lang-menu">
+              <a href="../../docs/" lang="en" hreflang="en"><img class="flag" src="../../assets/flags/en.svg" alt="" width="24" height="18">English</a>
+              <a href="../../es/docs/" lang="es" hreflang="es"><img class="flag" src="../../assets/flags/es.svg" alt="" width="24" height="18">Español</a>
+              <a href="../../pt/docs/" lang="pt" hreflang="pt"><img class="flag" src="../../assets/flags/pt.svg" alt="" width="24" height="18">Português (Brasil)</a>
+              <a href="../../fr/docs/" lang="fr" hreflang="fr"><img class="flag" src="../../assets/flags/fr.svg" alt="" width="24" height="18">Français</a>
+              <a href="../../de/docs/" lang="de" hreflang="de"><img class="flag" src="../../assets/flags/de.svg" alt="" width="24" height="18">Deutsch</a>
+              <a href="../../it/docs/" lang="it" hreflang="it"><img class="flag" src="../../assets/flags/it.svg" alt="" width="24" height="18">Italiano</a>
+              <a href="../../nl/docs/" lang="nl" hreflang="nl"><img class="flag" src="../../assets/flags/nl.svg" alt="" width="24" height="18">Nederlands</a>
+              <a href="../../sv/docs/" lang="sv" hreflang="sv"><img class="flag" src="../../assets/flags/sv.svg" alt="" width="24" height="18">Svenska</a>
+              <a href="../../pl/docs/" lang="pl" hreflang="pl"><img class="flag" src="../../assets/flags/pl.svg" alt="" width="24" height="18">Polski</a>
+              <a href="../../cs/docs/" lang="cs" hreflang="cs"><img class="flag" src="../../assets/flags/cs.svg" alt="" width="24" height="18">Čeština</a>
+              <a href="../../ro/docs/" lang="ro" hreflang="ro"><img class="flag" src="../../assets/flags/ro.svg" alt="" width="24" height="18">Română</a>
+              <a href="../../hu/docs/" lang="hu" hreflang="hu"><img class="flag" src="../../assets/flags/hu.svg" alt="" width="24" height="18">Magyar</a>
+              <a href="../../el/docs/" lang="el" hreflang="el"><img class="flag" src="../../assets/flags/el.svg" alt="" width="24" height="18">Ελληνικά</a>
+              <a href="../../ru/docs/" lang="ru" hreflang="ru"><img class="flag" src="../../assets/flags/ru.svg" alt="" width="24" height="18">Русский</a>
+              <a href="../../uk/docs/" lang="uk" hreflang="uk"><img class="flag" src="../../assets/flags/uk.svg" alt="" width="24" height="18">Українська</a>
+              <a href="../../tr/docs/" lang="tr" hreflang="tr"><img class="flag" src="../../assets/flags/tr.svg" alt="" width="24" height="18">Türkçe</a>
+              <a href="../../ar/docs/" lang="ar" hreflang="ar"><img class="flag" src="../../assets/flags/ar.svg" alt="" width="24" height="18">العربية</a>
+              <a href="../../id/docs/" lang="id" hreflang="id"><img class="flag" src="../../assets/flags/id.svg" alt="" width="24" height="18">Bahasa Indonesia</a>
+              <a href="../../vi/docs/" lang="vi" hreflang="vi"><img class="flag" src="../../assets/flags/vi.svg" alt="" width="24" height="18">Tiếng Việt</a>
+              <a href="./" lang="zh" hreflang="zh" aria-current="true"><img class="flag" src="../../assets/flags/zh.svg" alt="" width="24" height="18">简体中文</a>
+              <a href="../../zh-TW/docs/" lang="zh-TW" hreflang="zh-TW"><img class="flag" src="../../assets/flags/zh-TW.svg" alt="" width="24" height="18">繁體中文（台灣）</a>
+              <a href="../../ja/docs/" lang="ja" hreflang="ja"><img class="flag" src="../../assets/flags/ja.svg" alt="" width="24" height="18">日本語</a>
+              <a href="../../ko/docs/" lang="ko" hreflang="ko"><img class="flag" src="../../assets/flags/ko.svg" alt="" width="24" height="18">한국어</a>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="../#download"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap-docs docs-layout" tabindex="-1">
+    <aside class="docs-sidebar">
+      <details class="toc-mobile">
+        <summary>本页内容</summary>
+        <nav class="toc" aria-label="本页内容">
+          <ul>
+              <li><a href="#getting-started">入门</a></li>
+              <li><a href="#playing-with-friends">与好友一起游玩</a></li>
+              <li><a href="#mods-plugins-modpacks">模组、插件和整合包</a></li>
+              <li><a href="#engines">引擎</a></li>
+              <li><a href="#players-whitelist">玩家、白名单和权限</a></li>
+              <li><a href="#backups-worlds-files">备份、世界和文件</a></li>
+              <li><a href="#startup-metrics">启动、休眠和监控</a></li>
+              <li><a href="#phone-app">手机应用</a></li>
+              <li><a href="#access">访问权限：让他人管理服务器</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">安全和隐私</a></li>
+              <li><a href="#streamer-mode">主播和隐私模式</a></li>
+              <li><a href="#limits-accounts">限制和账户</a></li>
+              <li><a href="#faq">常见问题</a></li>
+              <li><a href="#troubleshooting">故障排查</a></li>
+              <li><a href="#build-from-source">从源代码构建</a></li>
+              <li><a href="#license-credits">许可和致谢</a></li>
+          </ul>
+        </nav>
+      </details>
+      <nav class="toc toc-desktop" aria-label="文档章节">
+        <p class="toc-title">本页内容</p>
+        <ul>
+              <li><a href="#getting-started">入门</a></li>
+              <li><a href="#playing-with-friends">与好友一起游玩</a></li>
+              <li><a href="#mods-plugins-modpacks">模组、插件和整合包</a></li>
+              <li><a href="#engines">引擎</a></li>
+              <li><a href="#players-whitelist">玩家、白名单和权限</a></li>
+              <li><a href="#backups-worlds-files">备份、世界和文件</a></li>
+              <li><a href="#startup-metrics">启动、休眠和监控</a></li>
+              <li><a href="#phone-app">手机应用</a></li>
+              <li><a href="#access">访问权限：让他人管理服务器</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">安全和隐私</a></li>
+              <li><a href="#streamer-mode">主播和隐私模式</a></li>
+              <li><a href="#limits-accounts">限制和账户</a></li>
+              <li><a href="#faq">常见问题</a></li>
+              <li><a href="#troubleshooting">故障排查</a></li>
+              <li><a href="#build-from-source">从源代码构建</a></li>
+              <li><a href="#license-credits">许可和致谢</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <article class="docs-content">
+      <header class="docs-intro">
+        <p class="eyebrow">文档</p>
+        <h1>Fogat 文档</h1>
+        <p class="lead">从你的第一台服务器，到备份、模组、手机控制和 XeroHost 24/7，一应俱全。适用于 Fogat 0.5.1（测试版）。</p>
+        <p class="docs-meta">新用户？从 <a href="#getting-started">入门</a>, 开始，或者 <a href="https://github.com/raimondarias/Fogat/releases/latest">下载最新发行版</a>.</p>
+      </header>
+
+      <section id="getting-started" aria-labelledby="getting-started-title">
+        <h2 id="getting-started-title">入门</h2>
+        <p>Fogat 运行在你自己的电脑上，每台服务器保存在各自的文件夹中。除非你开启公共地址或将服务器上传到 XeroHost，否则任何内容都不会发布到互联网。你无需账户即可在电脑上创建和运行服务器。</p>
+        <h3>安装 Fogat</h3>
+        <p>从主页的<a href="../#download">下载部分</a>或<a href="https://github.com/raimondarias/Fogat/releases/latest">GitHub Releases</a>下载适合你系统的文件，然后按你的平台操作：</p>
+        <ol><li><strong>Windows 10 和 11：</strong>运行 <code>Fogat_0.5.1_windows_x64-setup.exe</code> 并按安装程序操作。它尚未用证书签名，因此 SmartScreen 会显示警告：选择<strong>更多信息</strong>，然后<strong>仍要运行</strong>。</li><li><strong>macOS（Apple 芯片和 Intel）：</strong>打开 <code>Fogat_0.5.1_macos_universal.dmg</code> 并打开一次应用。它尚未经过公证，因此 Gatekeeper 可能会阻止首次启动：转到<strong>系统设置 → 隐私与安全性</strong>，然后选择<strong>仍要打开</strong>。</li><li><strong>Linux：</strong>使用你的包管理器安装 <code>Fogat_0.5.1_linux_amd64.deb</code>（Debian、Ubuntu）或 <code>Fogat_0.5.1_linux_x86_64.rpm</code>（Fedora、openSUSE），例如 <code>sudo apt install ./Fogat_0.5.1_linux_amd64.deb</code>。在其他发行版上，将 <code>Fogat_0.5.1_linux_x86_64.AppImage</code> 用 <code>chmod +x</code> 设为可执行并运行它。</li><li><strong>Android 7 或更新版本：</strong>在浏览器中打开 <code>Fogat_0.5.1_android.apk</code>，并在浏览器询问时允许它安装应用。</li><li><strong>iPhone 和 iPad：</strong>尚无已签名应用。在 Safari 中打开 <a href="https://app.xero.lol">app.xero.lol</a> 并将其添加到主屏幕；之后它就像应用一样使用。未签名的 <code>.ipa</code> 需要用你自己的 Apple 账户签名的工具。</li></ol>
+        <p>每个发行版都发布 <code>SHA256SUMS.txt</code>，其中包含每个文件的哈希值，你可以据此检查下载内容是否完整无损。</p>
+        <h3>更新</h3>
+        <p>已安装的 Fogat 会在打开时以及每隔几小时检查新版本。有新版本时，边栏中的横幅会提示。你也可以在<strong>设置 → 关于</strong>中手动检查，当前版本显示在那里。更新会先要求确认：Fogat 会自行关闭并重新打开，运行中的服务器保持开启，通过互联网地址进入的玩家可能会断开几秒钟。</p>
+        <h3>首次运行</h3>
+        <p>第一次打开 Fogat 时，你会进入<strong>我的服务器</strong>，即你的服务器列表。从那里你可以<strong>创建服务器</strong>，或导入已有服务器。左下角的齿轮图标打开<strong>设置</strong>（语言、外观、备份、账户、手机等）。一切都在你的电脑上运行：只有电脑开着且 Fogat 打开时，服务器才能工作。</p>
+        <h3>三分钟引导导览</h3>
+        <p>首次启动时，一个简短的导览会带你创建服务器、安全地启动和停止、邀请好友、模组和插件、备份以及手机应用。使用<strong>下一步</strong>继续，使用<strong>跳过此步</strong>跳过一个界面，或使用<strong>全部跳过</strong>立即结束；勾选<strong>不再显示</strong>即可永久不再显示。如果导览出现时你已经有服务器，Fogat 会直接标记为已完成而不显示。你随时可以从<strong>设置 → 关于</strong>点击<strong>查看欢迎导览</strong>再次观看。</p>
+        <h3>创建你的第一台 Java 服务器</h3>
+        <ol><li>选择<strong>创建服务器</strong>。</li><li>选择<strong>Java 版</strong>和<strong>Paper</strong>。Paper 是与好友一起游玩的好默认选择：速度快且支持插件。选择 Fogat 提供的 Minecraft 版本；最新版本是稳妥的选择，除非某个模组或插件需要旧版本。</li><li>给服务器命名，并查看 <strong>RAM</strong> 建议。Fogat 会根据你电脑的内存提出一个数值。你之后可以在服务器的<a href="#startup-metrics">启动设置</a>中更改。</li><li>确认<strong>创建服务器</strong>。Fogat 会自动下载 Paper 服务器文件，必要时还下载匹配的 Java（Temurin）。你无需自己安装 Java。</li><li>亲自阅读并接受 Minecraft 的<strong>EULA</strong>。打开许可链接，然后勾选“我已阅读并接受 Minecraft 许可协议（EULA）”。Fogat 从不会替你接受，在你接受之前服务器不会启动。</li><li>按下<strong>启动</strong>。当控制台显示 <code>Done</code> 时，服务器已在运行。你可以在同一台电脑的 Minecraft Java 中用地址 <code>localhost</code> 加入，或继续阅读<a href="#playing-with-friends">邀请好友</a>。</li></ol>
+        <h3>创建你的第一台基岩版服务器</h3>
+        <ol><li>选择<strong>创建服务器</strong>，然后选择<strong>基岩版</strong>（官方基岩版服务器）。</li><li>给服务器命名。没有 Java 可选，Mojang 只提供最新版本，因此 Fogat 只显示这一个版本。</li><li>通过链接阅读基岩版许可和 Microsoft 的隐私声明，并勾选“我已阅读并接受 Minecraft 许可协议（EULA）和 Microsoft 隐私声明”。Fogat 从不会替你接受，在你接受之前也不会下载服务器。</li><li>确认<strong>创建服务器</strong>。Fogat 会下载官方基岩版服务器。它可在 Windows 和 Linux 上运行；在 macOS 上，该选项会显示为禁用并说明原因。</li><li>按下<strong>启动</strong>，当控制台提示完成时，从 Minecraft 基岩版中用<strong>好友</strong>标签页显示的地址和端口加入。世界和附加包在各自的标签页中管理；见<a href="#mods-plugins-modpacks">模组、插件和整合包</a>。</li></ol>
+        <h3>RAM 与最初估算</h3>
+        <ul><li>Fogat 根据你电脑的总内存建议 RAM。作为经验法则，供少数好友使用的小型 Paper 服务器用 2–4 GB 就能很好运行，而大型整合包通常需要 4–6 GB 或更多。</li><li>始终为操作系统和电脑上运行的其他程序留出内存。给服务器过多 RAM 会拖慢整台电脑。</li><li>官方基岩版服务器不使用 Java，并有自己的内存设置。</li><li>预设、Java 参数、休眠和崩溃处理见<a href="#startup-metrics">启动、休眠和监控</a>。</li></ul>
+        <h3>安全地启动和停止</h3>
+        <ul><li><strong>停止</strong>会发送 Minecraft 的 <code>stop</code> 命令并等待世界保存。如果服务器不响应，Fogat 会在强制关闭进程前先提醒你。</li><li>关闭 Fogat 不会留下写了一半的世界。</li><li>空闲的 Java 服务器可以在有人尝试加入时<a href="#startup-metrics">休眠并再次唤醒</a>，这样没人游玩时不会占用资源。</li><li>Fogat 可以通过复制来导入已有的服务器文件夹。原文件夹不会被改动。</li></ul>
+        <nav class="next-links" aria-label="下一节："><span>下一节：</span> <a href="#playing-with-friends">与好友一起游玩</a></nav>
+      </section>
+
+      <section id="playing-with-friends" aria-labelledby="playing-with-friends-title">
+        <h2 id="playing-with-friends-title">与好友一起游玩</h2>
+        <h3>在家中，在你的本地网络上</h3>
+        <p>如果所有人都在同一个 Wi-Fi 或网线网络下，你根本不需要地址服务：</p>
+        <ol><li>启动服务器。</li><li>在<strong>好友</strong>标签页中，复制<strong>在你的网络上</strong>下方的地址：本电脑上游玩的玩家用 <code>localhost</code>（非默认端口时加上端口），家中其他设备用你电脑的本地地址。</li><li>在 Minecraft 中，选择<em>多人游戏 → 添加服务器</em>（Java 版）或<em>游戏 → 服务器 → 添加服务器</em>（基岩版），粘贴地址和端口。</li></ol>
+        <p>本地玩家直接连接到你的电脑，因此你的防火墙可能会询问是否允许 Fogat 和 Java 通过专用网络；见<a href="#troubleshooting">故障排查</a>。别处的好友无法使用这些地址：他们需要下方的公共地址。</p>
+        <h3>xero.lol 下的公共地址</h3>
+        <p>公共地址让好友无需在你的路由器上开放任何端口即可从任何地方加入。你的电脑向 xero.lol 边缘节点建立一条出站连接，边缘节点通过这条连接将玩家转给你的 Minecraft 服务器，不会转给任何其他地方。</p>
+        <ol><li>打开你的服务器，进入<strong>好友</strong>标签页。</li><li>选择 <strong>xero.lol</strong> 地址选项并选一个名称。你的服务器将可在 <code>name.xero.lol</code> 访问。</li><li>开启该地址。Java 玩家将 <code>name.xero.lol</code> 输入为服务器地址；基岩版玩家使用相同的主机名和 Fogat 在地址旁边显示的端口。</li></ol>
+        <ul><li><strong>地址规则：</strong>名称为 3 到 24 个字符，使用小写字母 <code>a–z</code>、数字 <code>0–9</code> 和连字符 <code>-</code>。名称不能以连字符开头或结尾，不能包含 <code>--</code>，某些名称如 <code>admin</code>、<code>www</code> 或 <code>xerohost</code> 为保留名称。</li><li><strong>每台服务器一个地址。</strong>一台服务器可以共享其公共地址；该地址只会到达这台服务器。</li><li><strong>账户：</strong>领取 xero.lol 地址需要可选的 Fogat 账户（用 Discord 登录）。每个账户可持有<strong>3 个公共 xero.lol 子域名</strong>。</li><li><strong>可访问时机：</strong>服务器及其公共地址开启时，或者 Java 服务器休眠并在玩家加入时唤醒时。关掉地址或停止服务器，就没有任何可达的入口了。</li></ul>
+        <h3>替代方案：playit.gg</h3>
+        <p>如果你不想依赖 xero.lol，Fogat 也集成了 playit.gg。在<strong>好友</strong>标签页中连接你的 playit.gg 账户（免费层即可），Fogat 会运行官方 playit.gg 代理并为你创建隧道。你的 playit.gg 密钥保存在操作系统的安全存储中。如果 playit.gg 拒绝连接，请查看其网站：账户可能连接了太多程序，或隧道可能在那边被关闭了。</p>
+        <h3>设计邀请页面</h3>
+        <p>邀请是你公共地址上的一个小网页，告诉好友加入所需的一切。从服务器的<strong>邀请好友</strong>部分创建一个，然后选择<strong>设计页面</strong>让它成为你的页面。</p>
+        <ul><li><strong>外观：</strong>从模板中选择一个（Fogat、夜晚、草原、魂、紫水晶、Forge 或 Paper），然后调整背景、区块和强调色的颜色，字体，边角形状，标题对齐，标志，横幅和页面背景。文字颜色会自动调整，使页面保持可读。</li><li><strong>内容：</strong>设置页面标题和描述，并添加或重新排列区块：<em>如何加入</em>、<em>在线玩家</em>、<em>实时地图</em>、<em>文字</em>、<em>规则</em>和<em>图库</em>。每页区块数量有上限。你可以上传自己的图片（PNG 或 JPEG），或使用内置的场景。</li><li><strong>实时或固定链接：</strong>实时邀请始终显示当前版本和模组，服务器开启或休眠时都能打开。固定邀请显示你创建它时的服务器状态；如果你更改了版本或模组，请创建并分享新链接。</li><li><strong>可见性：</strong>任何知道地址的人都能看到服务器名称、版本和模组。切勿在邀请上放密码或隐私信息；页面从不要求密码。</li></ul>
+        <h3>好友如何加入：使用 Orbiont 或手动加入</h3>
+        <ol><li><strong>使用 Orbiont：</strong>好友打开邀请链接并选择<strong>用 Orbiont 打开</strong>。Orbiont 显示服务器所需内容、请求许可、安装确切的 Minecraft 版本和模组，并替他们加入服务器。如果未安装 Orbiont，页面会提供获取它的链接。</li><li><strong>使用整合包：</strong>mod 服务器在邀请页面提供 <code>.mrpack</code> 文件，包含确切的模组、Minecraft 版本和加载器。好友用能接受 <code>.mrpack</code> 文件的启动器打开它，如 Modrinth App、Prism Launcher 或 ATLauncher，并从那里启动游戏。不在 Modrinth 上的模组会按名称列出，好友便知道需要另外获取什么。</li><li><strong>使用原版 Minecraft：</strong>不需要任何模组。好友用显示的确切版本打开 Minecraft Java，并在<em>多人游戏 → 添加服务器</em>中添加服务器地址。</li><li><strong>手动加入，基岩版：</strong>在 Minecraft 基岩版中打开<em>游戏 → 服务器 → 添加服务器</em>，输入邀请中或 Fogat 中显示的地址和端口。</li></ol>
+        <h3>Java 服务器上的基岩版玩家（Geyser）</h3>
+        <p>Fogat 可以用一个开关将 Java 服务器对基岩版玩家开放。在<strong>好友</strong>标签页中开启<strong>基岩版玩家</strong>。Fogat 会为你安装 Geyser 和 Floodgate（当 Paper 服务器不是最新 Minecraft 版本时还会安装 ViaVersion），选择一个基岩版端口，并写入所需的服务器设置。</p>
+        <ul><li>基岩版玩家连接到同一公共地址，并连接到 Fogat 显示的基岩版端口。</li><li>在 Fabric 和 NeoForge 上，基岩版玩家仅在最新 Minecraft 版本上受支持，因为旧版 Geyser 构建无法连接当前基岩版客户端。</li><li>基岩版玩家名称前面有一个点，如 <code>.Name</code>。服务器运行时，Fogat 使用 <code>fwhitelist</code> 进行白名单设置，使基岩版名称也能生效。</li></ul>
+        <nav class="next-links" aria-label="下一节："><span>下一节：</span> <a href="#mods-plugins-modpacks">模组、插件和整合包</a></nav>
+      </section>
+
+      <section id="mods-plugins-modpacks" aria-labelledby="mods-plugins-modpacks-title">
+        <h2 id="mods-plugins-modpacks-title">模组、插件和整合包</h2>
+        <h3>Modrinth</h3>
+        <p>Fogat 内置了 Modrinth 浏览器，带筛选、排序，并为模组、插件、整合包和数据包提供页面。在顶部选择你想要的内容类型；哪些类型适合你的服务器软件会自动显示。</p>
+        <ul><li><strong>依赖：</strong>当你安装需要其他项目的东西时，Fogat 也会安装依赖。安装要么全有要么全无，因此失败不会留下半套文件。</li><li><strong>管理内容：</strong>随时启用或禁用已安装项目，并从你的电脑添加本地 <code>.jar</code> 文件。</li><li><strong>Modrinth 没有世界：</strong>改用 <code>.zip</code> 文件或电脑上的文件夹安装世界。数据包按世界为 Java 服务器安装。</li></ul>
+        <h3>CurseForge</h3>
+        <p>在内容浏览器中选择<strong>Modrinth</strong>旁的<strong>CurseForge</strong>，搜索模组、插件和整合包。Fogat 通过自有目录 <code>catalog.xero.lol</code> 与 CurseForge 通信：CurseForge API 密钥保留在服务器上，你电脑发出的每个请求都用与你 xero.lol 地址相同的设备密钥签名。CurseForge 的任何内容都不会缓存在 Fogat 服务器上也不会存储在那里，下载通过目录流式传输，并在你的电脑上做大小和 SHA-1 检查。</p>
+        <ul><li>支持：模组、插件（Bukkit/Spigot/Paper 服务器）和整合包（CurseForge <code>.zip</code> 包，含清单和覆盖文件）。数据包仅限 Modrinth。</li><li>作者禁用了第三方下载的项目会被隐藏，无法安装。</li><li>CurseForge 并不像 Modrinth 那样提供所有相同筛选，因此分类和端筛选仅对 Modrinth 显示。</li><li>目前 Orbiont 一键邀请包含 Modrinth 模组；CurseForge 模组会列为需额外安装的模组。</li></ul>
+        <h3>整合包</h3>
+        <p>Fogat 从 Modrinth <code>.mrpack</code> 文件和 CurseForge <code>.zip</code> 整合包安装整合包，无论是在应用内下载还是从你的电脑选取。它会设置整合包所要求的确切 Minecraft 版本、模组加载器和模组，应用覆盖文件，并保留所需依赖。你可以用整合包启动新服务器，好友从 mod 服务器邀请链接收到的也是同一整合包。</p>
+        <p>整合包下载和安装在后台运行：你可以离开页面继续使用 Fogat。提示会显示进度并带取消按钮，<strong>我的服务器</strong>中的卡片会提醒你正在进行，完成后你可以继续。只有为服务器制作的整合包才会提供；Modrinth 中未声明可在服务器上工作的整合包会被排除，CurseForge 整合包会安装作者发布的服务器包，但不含其脚本、操作员或 EULA。</p>
+        <h3>更新、安全与撤销</h3>
+        <ul><li>安装或更新模组、插件或其他内容后，Fogat 会检查服务器仍能打开。如果更改导致它无法打开，Fogat 会撤销导致故障的更改。</li><li>更改 Minecraft 版本或服务器软件总是先做备份，这样你就能回到先前配置。</li><li>内容更改要么全应用要么全不应用。如果某一部分失败，那次更改不会留下半安装的文件。</li><li>Fogat 不会为每一次模组、世界或文件编辑单独备份。在进行大的手动更改之前，请使用计划备份或创建手动备份。见<a href="#backups-worlds-files">备份、世界和文件</a>。</li></ul>
+        <h3>基岩版世界和附加包</h3>
+        <ul><li>官方基岩版服务器有自己的世界和附加包标签页。世界使用 <code>.mcworld</code> 文件；附加包使用 <code>.mcpack</code> 或 <code>.mcaddon</code> 文件。</li><li>Fogat 只下载官方服务器提供的最新版本，并在下载前要求你接受其许可。它从不会替你接受许可。</li><li>官方基岩版服务器可在 Windows 和 Linux 上运行。在 macOS 上，该选项会显示为禁用并说明原因。</li><li>基岩版服务器不使用 Java。基岩版服务器运行时备份也能工作。</li></ul>
+        <nav class="next-links" aria-label="下一节："><span>下一节：</span> <a href="#engines">引擎</a></nav>
+      </section>
+
+      <section id="engines" aria-labelledby="engines-title">
+        <h2 id="engines-title">引擎</h2>
+        <p>Fogat 可为多个 Minecraft Java 和基岩版引擎创建服务器。每个都保存自己的文件夹、设置和备份。</p>
+        <p class="scroll-hint">左右滑动或滚动表格，即可查看每一列。</p><div class="table-scroll" role="region" aria-label="支持的引擎" tabindex="0"><table class="data-table"><thead><tr><th scope="col">引擎</th><th scope="col">版本</th><th scope="col">最适合</th><th scope="col">说明</th></tr></thead><tbody><tr><th scope="row">Paper</th><td>Java</td><td>插件和性能</td><td>推荐作为大多数好友服务器的默认选择。支持插件，以及供基岩版玩家加入的 Geyser。</td></tr><tr><th scope="row">Purpur</th><td>Java</td><td>插件和精细调校</td><td>增加了额外配置选项的 Paper 分支。使用插件。</td></tr><tr><th scope="row">Vanilla</th><td>Java</td><td>未修改的生存模式</td><td>官方 Java 服务器，不带插件或模组。</td></tr><tr><th scope="row">Fabric</th><td>Java</td><td>轻量级 mod 服务器</td><td>模组库非常庞大。Geyser 在 Fabric 上仅支持最新 Minecraft 版本。</td></tr><tr><th scope="row">Quilt</th><td>Java</td><td>Mod 服务器</td><td>与许多 Fabric 模组兼容的模组加载器。</td></tr><tr><th scope="row">Forge</th><td>Java</td><td>模组和大型整合包</td><td>比 Fabric 更重；许多成熟整合包都针对 Forge。</td></tr><tr><th scope="row">NeoForge</th><td>Java</td><td>现代整合包</td><td>Forge 的继任者。会启动第二个 Java 进程，Fogat 会与第一个一起管理。Geyser 仅支持最新 Minecraft 版本。</td></tr><tr><th scope="row">Leaf</th><td>Java</td><td>插件和额外性能</td><td>专注于性能的 Paper 分支。加载 Paper、Spigot 和 Bukkit 插件，支持 Geyser。</td></tr><tr><th scope="row">Spigot</th><td>Java</td><td>插件</td><td>经典的 Spigot 服务器。加载 Spigot 和 Bukkit 插件；Geyser 可用。Paper 或 Leaf 是更好的默认选择。</td></tr><tr><th scope="row">Folia</th><td>Java</td><td>按区域分线程的插件 <span class="badge">实验性功能</span></td><td>Paper 的多线程分支。只有为 Folia 编写的插件才能工作，Geyser 不受支持。请保留备份。</td></tr><tr><th scope="row">Arclight</th><td>Java</td><td>混合：插件和模组 <span class="badge">实验性功能</span></td><td>运行 Bukkit/Spigot 插件，以及创建服务器时所选加载器（Forge、NeoForge 或 Fabric；旧版 Minecraft 可能只提供 Forge）的模组。首次启动会下载额外库；Geyser 不受支持。请保留备份。</td></tr><tr><th scope="row">Sponge</th><td>Java</td><td>Sponge 插件 <span class="badge">实验性功能</span></td><td>SpongeVanilla。其插件位于 <code>mods</code> 文件夹中，只有 Sponge 插件能工作。Geyser 不受支持。</td></tr><tr><th scope="row">Endstone</th><td>基岩版</td><td>基岩版上的插件</td><td>计划在后续更新中推出：需要 Python 运行时和自己的基岩版服务器设置。</td></tr><tr><th scope="row">官方基岩版</th><td>基岩版</td><td>仅基岩版服务器</td><td>仅最新版本。Windows 和 Linux（不支持 macOS）。世界和附加包，不使用 Java。</td></tr><tr><th scope="row">Soulshale</th><td>Java</td><td>实验性插件 <span class="badge">实验性功能</span></td><td>来自另一个项目的实验性服务器软件。它使用插件而非模组，一些插件可能无法工作。请保留备份。</td></tr></tbody></table></div>
+        <h3>我该选哪个引擎？</h3>
+        <ul><li><strong>与好友一起游玩，插件：</strong>Paper（或需要更多设置的 Purpur、专注性能的 Paper 分支 Leaf、经典的 Spigot）。</li><li><strong>Mod 生存：</strong>Fabric 或 Quilt 适合较轻的整合包，Forge 或 NeoForge 适合较大的整合包——按整合包所针对的选择。</li><li><strong>仅基岩版玩家：</strong>官方基岩版服务器。对于 Java 服务器上的少数基岩版好友，可改在<strong>好友</strong>标签页开启<strong>基岩版玩家</strong>。</li><li><strong>实验尝试：</strong>需要插件加模组选 Arclight，需要按区域分线程插件选 Folia，需要 Sponge 插件选 Sponge，或者 Soulshale。这些都标为实验性，请保留备份。</li><li><strong>只想玩原版：</strong>Vanilla。</li></ul>
+        <h3>我能运行多少台服务器？</h3>
+        <p>没有一台电脑只能有一台服务器的限制。你可以创建任意多台本地服务器，真正的限制只有硬件：每台运行的服务器都会占用 RAM 和 CPU，因此普通电脑能舒适运行一两台，更大的机器可以运行更多。</p>
+        <p>Fogat 对你账户的唯一限制是针对公共地址：<strong>每个账户 3 个 xero.lol 子域名</strong>。见<a href="#limits-accounts">限制和账户</a>。</p>
+        <nav class="next-links" aria-label="下一节："><span>下一节：</span> <a href="#players-whitelist">玩家、白名单和权限</a></nav>
+      </section>
+
+      <section id="players-whitelist" aria-labelledby="players-whitelist-title">
+        <h2 id="players-whitelist-title">玩家、白名单和权限</h2>
+        <p><strong>玩家</strong>标签页显示谁在你的服务器上、谁以前在这里玩过，并存放访问名单。这里的大多数更改在服务器运行时即生效；少数需要服务器先完成启动。</p>
+        <h3>谁正在游玩</h3>
+        <ul><li>顶部的计数（<em>例如 20 名玩家中的 3 名</em>）是在线玩家数占服务器上限的比例。</li><li><strong>所有曾在此游玩过的人</strong>会列出以往玩家，即使现在无人在线，也显示他们玩了多久以及最后一次出现时间。用<strong>搜索玩家</strong>按名称查找。</li><li>每位玩家会显示他们现在是否正在游玩、是否为管理员、或是否被封禁。基岩版玩家名称以点开头，如 <code>.Name</code>：请完全照此写法输入。</li></ul>
+        <h3>白名单</h3>
+        <p>开启<strong>只有白名单中的玩家可以加入</strong>，只有名单上的名称才能进入；其他任何人都会被拒绝。用<strong>添加</strong>按名称添加玩家，用<strong>移除</strong>移除。名单起初为空，因此只有在添加了想要进入的人之后再打开开关——否则任何人都无法加入，包括你自己。</p>
+        <h3>管理员（ops）</h3>
+        <p>管理员可以使用每一个游戏命令，包括给自己物品或停止服务器。只添加你信任的人，并以同样方式移除该角色：从玩家的开关（<strong>管理员</strong>）或管理员名单中移除。</p>
+        <h3>被封禁的玩家和 IP</h3>
+        <ul><li>从玩家的条目封禁，可加可选原因。他们会被立即踢出，无法用该账户重新加入。</li><li><strong>封禁的 IP</strong>会拒绝从这些地址来的任何人，无论他们使用什么名称。</li><li>解封后，该玩家或地址即可重新进入。被封禁条目会一直列在那里，直到你移除。</li></ul>
+        <h3>对玩家的操作</h3>
+        <ul><li><strong>发送消息：</strong>发送只有该玩家能看到的私信。</li><li><strong>踢出：</strong>他们离开游戏，但可以再次加入。</li><li><strong>封禁：</strong>他们会被踢出，在你解封前无法重新加入。</li><li><strong>更改游戏模式</strong>，在生存、冒险、创造和旁观之间切换。</li><li><strong>管理员</strong>和<strong>在白名单中</strong>开关应用与上方名单相同的更改。</li></ul>
+        <p>服务器启动期间，Fogat 会等到准备好再应用名单更改。如果更改似乎被忽略，请等待控制台显示 <code>Done</code> 后重试。相同的名单也可以由有相应权限的玩家从手机应用管理；见<a href="#phone-app">手机应用</a>。</p>
+        <nav class="next-links" aria-label="下一节："><span>下一节：</span> <a href="#backups-worlds-files">备份、世界和文件</a></nav>
+      </section>
+
+      <section id="backups-worlds-files" aria-labelledby="backups-worlds-files-title">
+        <h2 id="backups-worlds-files-title">备份、世界和文件</h2>
+        <h3>备份和计划</h3>
+        <ul><li><strong>手动备份：</strong>随时从服务器的备份部分创建。手动备份在服务器运行时也能工作。</li><li><strong>计划备份：</strong>默认情况下 Fogat 每 6 小时备份一次，并保留最近 3 个。你可以更改间隔（设为 0 关闭自动备份）、保留数量，以及自动备份的大小限制（默认 2 GB）。</li><li><strong>计数方式：</strong>“保留”数字统计该服务器上的每个备份，包括自动和手动。当新备份会超过上限时，最旧的未锁定备份会被删除。</li><li><strong>已锁定备份</strong>不会被自动删除。请在依赖某个备份前先锁定它。</li><li><strong>运行时一致性：</strong>对于 Java 服务器，Fogat 会短暂暂停世界保存，使副本保持一致。对于官方基岩版服务器，它使用服务器自己的保存保持和查询命令。已压缩文件会直接存储，不会重新压缩。</li><li><strong>计划需要 Fogat 打开：</strong>计划备份和其他计划任务只在 Fogat 打开时运行。迟到超过 5 分钟的任务会等到下一个计划时间。</li></ul>
+        <h3>计划任务</h3>
+        <p><strong>任务</strong>标签页（<em>服务器按时间自动执行的事情</em>）会在 Fogat 打开时替你运行：重启、启动或停止服务器、备份，或运行控制台命令（用 <code>say</code> 发的聊天消息就是命令任务）。</p>
+        <ol><li>选择<strong>新建任务</strong>，或从现成想法开始：每天 5:00 重启、每 6 小时备份一次，或每小时一条聊天消息。</li><li>选择<strong>执行内容</strong>和<strong>时间</strong>：固定时间（选择日期和时间）或按间隔（每 N 分钟或小时重复）。</li><li>保存。任务只在 Fogat 打开时运行；迟到超过 5 分钟的任务会等到下一个计划时间。</li></ol>
+        <h3>恢复和撤销</h3>
+        <ul><li>恢复时，选择一个备份并选择恢复。Fogat 先将服务器当前文件移到垃圾桶，然后还原备份，这样恢复前的状态仍可从垃圾桶找回。</li><li>服务器停止时可以恢复。在手机应用中，请先停止服务器。</li><li>更改 Minecraft 版本或服务器软件会先自动备份。</li><li>对于模组、世界和文件，Fogat 不会在每次更改前都自动备份。大改之前请手动备份，或保持计划备份开启。</li></ul>
+        <h3>世界和数据包</h3>
+        <ul><li>从 <code>.zip</code> 文件或电脑上的文件夹安装 Java 世界，选择服务器使用的世界，并删除不再需要的世界。</li><li>数据包按世界管理。从世界的数据包部分或内容浏览器安装一个。</li><li>官方基岩版服务器上的世界是 <code>.mcworld</code> 文件，在基岩版世界标签页中管理。</li></ul>
+        <h3>文件和编辑器</h3>
+        <ul><li><strong>文件管理器：</strong>浏览、上传、拖放、重命名、编辑和删除文件。路径不能离开服务器文件夹，删除的文件会进入垃圾桶而不是直接消失。</li><li><strong>设置编辑器：</strong>Fogat 用适合其格式的编辑器编辑 <code>server.properties</code> 和其他设置文件。编辑 YAML 或 TOML 不会动文件其余部分，每个设置文件都有自己的界面。</li><li><strong>没有保存按钮：</strong>当你更改内容时，会出现保存栏。离开有未保存更改的页面前，Fogat 会提醒你。</li></ul>
+        <h3>属性和游戏规则</h3>
+        <ul><li><strong>属性：</strong>编辑器按领域（游戏、玩家、世界、性能、连接、管理）对 <code>server.properties</code> 分组，并带搜索框。数字会按有效范围检查。保存后，<strong>已保存。重启服务器后生效。</strong>的提示表示该更改等到下次启动；某些选项还会提醒你先停止服务器。</li><li><strong>游戏规则：</strong>专用编辑器按玩家、生物、世界、掉落物和聊天分组，并带搜索。服务器运行时可更改的规则会立即生效；服务器启动期间的规则会在准备好后出现。</li><li>关闭<strong>在线模式</strong>能让人们无需 Minecraft 账户即可加入，而任何承载该连接的人届时都能读取流量。除非你知道为何要关，否则请保持开启；见<a href="#security-privacy">安全和隐私</a>。</li></ul>
+        <h3>控制台</h3>
+        <ul><li><strong>控制台</strong>标签页实时显示服务器说的话。<strong>仅显示</strong>按文件夹（全部、错误、警告、玩家、信息）筛选，<strong>搜索</strong>查找包含文本的行，复制和清除按钮对当前显示内容生效。</li><li>底部输入框只向 Minecraft 控制台发送命令——绝不会发送到你电脑的终端。服务器停止时不可用。</li><li>当 Fogat 在输出中识别到常见问题时，它会在控制台里用通俗的话解释，并提供按钮应用通常的修复。找到的详情数量显示在筛选器旁边。</li><li>控制台输出也是手机应用远程显示的内容；能从手机发送命令的人就能更改服务器，请留意<a href="#phone-app">手机应用</a>中的手机权限。</li></ul>
+        <nav class="next-links" aria-label="下一节："><span>下一节：</span> <a href="#startup-metrics">启动、休眠和监控</a></nav>
+      </section>
+
+      <section id="startup-metrics" aria-labelledby="startup-metrics-title">
+        <h2 id="startup-metrics-title">启动、休眠和监控</h2>
+        <h3>资源和 Java</h3>
+        <p>服务器的<strong>启动</strong>标签页（在配置下）包含服务器启动方式的一切。运行时所做的更改会在下次启动时生效。</p>
+        <ul><li><strong>内存：</strong>与创建服务器时相同的数量，外加自定义大小。为操作系统留出空间：几乎占用全部 RAM 的服务器会拖慢整台电脑。</li><li><strong>优化预设：</strong>标准（Java 的正常配置）、节省内存、在同一台电脑上游玩、使用模组、大型整合包、大量玩家和世界生成，每种都设置适合该情况的内存和处理器选项；手动更改任一选项会将预设变为自定义。</li><li><strong>垃圾回收器：</strong>通用（G1GC，广为人知的“Aikar 标志”）能减少大多数服务器的卡顿；最低停顿（ZGC）几乎消除停顿，代价是占用更多内存和处理器。</li><li><strong>启动时预留全部内存</strong>可避免服务器成长时的卡顿，但你的电脑从一开始就要让出那部分内存。</li><li><strong>Java 版本：</strong>自动会下载 Minecraft 版本所需的 Temurin Java；Fogat 首次会为你安装。如果缺少 Java，该选项会说明并提供安装。<strong>管理 Java</strong>打开设置 → Java，你可以在那里让 Fogat 使用你自己的 JDK。如果所选 Java 比 Minecraft 版本所需的旧，Fogat 会提醒它可能无法启动。</li><li><strong>参数：</strong>Java 参数放在服务器文件之前；服务器参数放在末尾。如果你更改优化选项，下面的内存和处理器选项会自行更新。</li></ul>
+        <h3>无人时休眠</h3>
+        <p><strong>无人时休眠</strong>会在服务器空闲时释放其内存和处理器。选择<strong>从不</strong>，或无人游玩 <strong>N 分钟后</strong>。有人尝试加入时服务器会唤醒：对方稍等片刻即可再次加入。基岩版玩家无法唤醒它，不在白名单中的玩家也无法唤醒。休眠功能需要 Fogat 保持打开。</p>
+        <h3>崩溃和自动重启</h3>
+        <ul><li>开启<strong>自行关闭后重新启动</strong>，当服务器以错误或崩溃报告退出时 Fogat 会重新启动它：10 分钟内最多 3 次。如果它持续崩溃，Fogat 会停止重试，避免无限循环，控制台会解释出了什么问题。</li><li>你自己停止服务器永远不会触发重启。</li><li>Fogat 读取日志并识别常见问题；能识别时，它会显示通俗解释和应用通常修复的按钮。见<a href="#troubleshooting">故障排查</a>。</li></ul>
+        <h3>监控</h3>
+        <p><strong>监控</strong>标签页在你选择的周期（1h、6h、12h 或 1d）内显示处理器、内存、存储和玩家，并给出每项的平均值和峰值。还会显示该周期内服务器开启了多久，以及已用存储占其上限的多少，你可以在设置 → 备份中更改上限。</p>
+        <h3>运行缓慢时：诊断</h3>
+        <ol><li>启动服务器，正常游玩一会儿。</li><li>在<strong>监控</strong>中按下诊断面板里的<strong>分析</strong>。它会测量服务器一分钟；数据从不离开你的电脑。</li><li>查看结论（<em>服务器运行流畅</em>、<em>运行良好，但有少量卡顿</em>或<em>服务器运行缓慢</em>）和数字：TPS 与其目标、每 tick 用时与预算的对比。</li><li>按建议操作：每个 tick 的时间被哪些领域占用（生物和物品、红石和液体、加载世界、命令方块和数据包、漏斗和农场），哪个插件或模组用得最多，你的电脑是否在忙其他程序，或者 Java 是否花太久清理内存——每一项都附一句话修复，并有按钮跳转到模组、属性或启动。</li></ol>
+        <p>此测量只需要服务器上免费的 <strong>spark</strong> 模组；玩家无需安装任何东西。如果缺少，Fogat 会提供安装（服务器必须为此停止），如果已安装的版本太旧也会提醒。在无法运行 spark 的软件上，面板会说明诊断不可用。</p>
+        <nav class="next-links" aria-label="下一节："><span>下一节：</span> <a href="#phone-app">手机应用</a></nav>
+      </section>
+
+      <section id="phone-app" aria-labelledby="phone-app-title">
+        <h2 id="phone-app-title">手机应用</h2>
+        <p>你的手机可以在没有在电脑上开放端口的情况下，从另一个网络控制 Fogat。应用通过 xero.lol 中继与你的电脑通信，端到端加密。</p>
+        <h3>获取应用</h3>
+        <ul><li><strong>网页应用（PWA）：</strong>在手机浏览器中打开 <a href="https://app.xero.lol">app.xero.lol</a>。你可以像应用一样将其添加到主屏幕。</li><li><strong>Android 7 或更新版本：</strong>从 <a href="https://github.com/raimondarias/Fogat/releases/latest">Releases</a> 安装 <code>android.apk</code>，或使用网页应用。Android 应用以全屏打开 <code>app.xero.lol</code>。</li><li><strong>iPhone 和 iPad：</strong>在 Safari 中打开 <code>app.xero.lol</code> 并添加到主屏幕。从主屏幕应用配对，不要从浏览器标签页配对，这样通知才能到达你那里。</li></ul>
+        <h3>配对你的手机</h3>
+        <ol><li>在你的电脑上打开<strong>设置 → 手机</strong>并显示二维码。</li><li>在手机上打开应用，选择<strong>扫描二维码</strong>，将摄像头对准二维码，或粘贴链接。给手机取个名字——那是你将在电脑上看到的名字。</li><li>检查手机上显示的数字与电脑上的是否相同，然后在电脑上接受这台手机。</li></ol>
+        <ul><li>二维码只能使用一次，2 分钟后过期。每次配对后 Fogat 都会显示新的二维码。</li><li>你可以将多台手机配对到一台电脑（同时最多 16 台连接），一台手机也可以控制多台电脑，一次显示一台。</li><li>每台手机都有自己的密钥和权限级别。</li></ul>
+        <h3>权限</h3>
+        <p>每台手机都有三个权限级别之一。Fogat 会针对它收到的每条消息，在你的电脑上检查该手机的级别。</p>
+        <p class="scroll-hint">左右滑动或滚动表格，即可查看每一列。</p><div class="table-scroll" role="region" aria-label="手机权限级别" tabindex="0"><table class="data-table"><thead><tr><th scope="col">级别</th><th scope="col">它可以做什么</th></tr></thead><tbody><tr><th scope="row">查看</th><td>查看服务器是否在运行以及它们使用多少 CPU 和 RAM，查看在线玩家和备份列表，并接收通知。</td></tr><tr><th scope="row">协管</th><td>查看中的一切，外加实时控制台、启动、停止和重启、白名单开关，以及玩家处置：发送消息、踢出、封禁、解封、允许和拒绝允许。</td></tr><tr><th scope="row">管理（admin）</th><td>协管中的一切，外加发送控制台命令、强制停止服务器、op 和 deop、创建、恢复、删除和锁定备份，以及编辑属性、游戏规则、启动、计划任务、内容、世界和设置文件。某些启动选项如 Java 参数只能在电脑上更改。</td></tr></tbody></table></div>
+        <h3>通知</h3>
+        <p>Fogat 可以在服务器自行关闭（例如崩溃或内存耗尽）或电脑 RAM 不足时通知你的手机。配对时可选择开启通知。在 iPhone 和 iPad 上，只有将 <code>app.xero.lol</code> 添加到主屏幕并从那里配对，通知才能到达。电脑必须开着且 Fogat 打开。</p>
+        <h3>Discord 通知</h3>
+        <p>每台服务器也可以向 Discord 频道发送通知。在服务器的<strong>配置</strong>标签页中，粘贴 webhook 地址（在 Discord 中：频道设置 → 整合 → Webhooks；创建一个并复制其地址），并选择要报告的事件：<strong>服务器上线</strong>、<strong>服务器停止</strong>，以及<strong>服务器崩溃，以及是否会重启</strong>。<strong>发送测试</strong>可检查地址。保存后它会保存在这台电脑的安全存储中，不再显示；粘贴另一个地址即可替换，或将其移除以停止通知。</p>
+        <h3>撤销手机</h3>
+        <p>在电脑的<strong>设置 → 手机</strong>中移除手机。其访问权限立即结束：手机会被告知已被移除，必须用新二维码重新配对。如果手机丢失，请立即撤销。</p>
+        <h3>电脑关闭时</h3>
+        <p>如果电脑关闭、离线、没有互联网或 Fogat 已关闭，手机会提示你的电脑没有响应。Fogat 无法从手机打开你的电脑。使用可选的<a href="#xerohost-24-7">XeroHost 24/7</a>托管后，即使电脑关闭，服务器本身也会继续在 XeroHost 上运行。</p>
+        <h3>与你共享的服务器</h3>
+        <p>别人可以在 Fogat 中该服务器的<strong>访问权限</strong>标签页给你访问权限来管理他们的服务器（见<a href="#access">访问权限</a>）。在手机应用中用 Discord 登录并在那里回应邀请；共享的服务器会出现在你的列表中，你只能做所有者允许的事。第一次使用新设备时，所有者会在其电脑上批准。</p>
+        <nav class="next-links" aria-label="下一节："><span>下一节：</span> <a href="#access">访问权限：让他人管理服务器</a></nav>
+      </section>
+
+      <section id="access" aria-labelledby="access-title">
+        <h2 id="access-title">访问权限：让他人管理服务器</h2>
+        <p><strong>访问权限</strong>标签页（在服务器的配置组中）让他人用自己的 Discord 账户管理这台服务器。他们只能看到这台服务器，也只能做你允许的事。你需要一个已关联 Discord 的 Fogat 账户，这样每个人都能看到是谁在邀请他们。</p>
+        <h3>邀请某人</h3>
+        <ol><li>打开服务器的<strong>访问权限</strong>标签页，选择<strong>授予访问权限</strong>。</li><li>粘贴他们的 Discord ID（17 到 20 位数字，不是用户名）。先在 Discord 中开启<strong>用户设置 → 高级设置 → 开发者模式</strong>，然后右键点击对方，选择<strong>复制用户 ID</strong>。</li><li>选择他们能做什么（见下），以及如果你愿意，访问何时结束：1 天、7 天、30 天或 90 天后，或者仅在你移除时结束。</li><li>选择<strong>发送邀请</strong>，并将标签页显示的地址发给他们。他们用 Discord 登录后，邀请就在等着他们。</li></ol>
+        <h3>他们能做什么</h3>
+        <p>从一个配置文件开始——<strong>协管员</strong>（电源、控制台和玩家）、<strong>开发者</strong>（还包括命令、文件、内容、备份和设置）或<strong>管理员</strong>（全部）——然后调整开关；手工选出的组合会保存为<strong>自定义</strong>。开关包括：</p>
+        <ul><li><strong>电源：</strong>启动、停止和重启服务器。</li><li><strong>查看控制台：</strong>读取服务器写出的内容，但不能发送任何内容。</li><li><strong>发送命令：</strong>任何 Minecraft 命令。他们可以把自己设为操作员。</li><li><strong>玩家：</strong>踢出、封禁、白名单和背包。</li><li><strong>插件和模组：</strong>安装、更新和移除它们。这些是在你电脑上运行的程序：只允许给你完全信任的人。</li><li><strong>世界：</strong>更改世界、删除世界和管理数据包。</li><li><strong>文件：</strong>读取和编辑服务器的设置文件。</li><li><strong>配置：</strong>属性、游戏规则和任务。</li><li><strong>备份：</strong>创建、恢复和删除备份。</li></ul>
+        <p>他们永远无法创建或删除服务器、更改内存、接受许可或看到你电脑的其他部分。每个请求——来自他们的手机或应用——都会在你的电脑上对照你允许的内容检查，移除他们的访问权限会立即切断他们，即使他们还连着。</p>
+        <h3>他们的第一台设备，以及他们做过什么</h3>
+        <ul><li>每次设备第一次使用时，他们会提出请求，你在这里批准：设备名称和数字会出现在两个屏幕上，只有数字相同时你才接受。</li><li>移除设备意味着该设备下次必须重新请求。</li><li><strong>操作记录</strong>记录他们在这台服务器上的活动。</li><li>邀请会显示对方是否已回复，已结束的访问会显示结束日期。在此之前，xero.lol 会保留他们的 Discord ID、服务器名称以及你允许的内容，以便邀请能送达他们。</li></ul>
+        <nav class="next-links" aria-label="下一节："><span>下一节：</span> <a href="#xerohost-24-7">XeroHost 24/7</a></nav>
+      </section>
+
+      <section id="xerohost-24-7" aria-labelledby="xerohost-24-7-title">
+        <h2 id="xerohost-24-7-title">XeroHost 24/7</h2>
+        <p>XeroHost 是由与 Fogat 相同的人制作的托管服务。如果你想让 Java 服务器全天在线，即使电脑关机，Fogat 可以将其上传到 XeroHost 服务器。</p>
+        <h3>开始之前</h3>
+        <ul><li>你需要一个 XeroHost 账户，以及位于 <a href="https://panel.xerohost.net">XeroHost 面板</a>中的目标服务器。</li><li>在面板中创建 API 密钥。Fogat 会将密钥保存在操作系统的安全存储中。</li><li>目标服务器应有足够的内存和磁盘空间容纳你的世界、模组和配置。</li></ul>
+        <h3>迁移服务器</h3>
+        <ol><li>在 Fogat 中打开服务器，选择<strong>迁移到 XeroHost</strong>。</li><li>粘贴你的 API 密钥并连接。从账户提供的列表中选择目标服务器。</li><li>查看目标上已有的内容。上传期间两台服务器都会保持停止；如果目标在线，Fogat 会将其停止，已连接的玩家会断开。</li><li>确认上传，并保持 Fogat 打开直至完成。</li></ol>
+        <h3>你的文件会如何处理</h3>
+        <ul><li><strong>本地副本：</strong>上传后服务器会以停止状态留在你的电脑上。不会被删除，一个副本上的更改不会与另一个同步。</li><li><strong>托管端已有文件：</strong>如果目标已有文件，Fogat 会将它们移到托管端一个带日期的 <code>before-fogat-…</code> 文件夹中，你可以在面板中找到。如果你改为选择删除目标上的一切，该操作无法撤销。</li><li><strong>之后：</strong>托管的服务器会带着你的世界、内容和设置启动。你从 XeroHost 面板管理它；打开面板按钮会带你去那里。</li></ul>
+        <h3>当前限制</h3>
+        <ul><li>只能迁移基于 Java 的服务器，包括 Soulshale。官方基岩版服务器的托管尚不可用。</li><li>迁移取决于 XeroHost 面板 API 和你的 XeroHost 套餐。</li><li>你的本地副本随时仍可在 Fogat 中使用；Fogat 不会让两者保持同步。</li></ul>
+        <nav class="next-links" aria-label="下一节："><span>下一节：</span> <a href="#security-privacy">安全和隐私</a></nav>
+      </section>
+
+      <section id="security-privacy" aria-labelledby="security-privacy-title">
+        <h2 id="security-privacy-title">安全和隐私</h2>
+        <p>Fogat 的设计使得免费的 xero.lol 中继永远无需被信任来处理你的数据，并且你可以从源代码验证这一说法。</p>
+        <h3>远程控制如何受到保护</h3>
+        <ul><li><strong>端到端加密：</strong>手机和你的电脑通过 Noise 协议通信，使用知名的库而不是自制密码学。每台手机都有自己的密钥。</li><li><strong>中继只搬运字节：</strong>它只能看到标识符、大小和时间，永远看不到你的控制台、文件、世界或设置，也不会保留任何内容。</li><li><strong>电脑上的权限：</strong>每条消息都会在你的电脑上对照该手机的权限级别检查。手机和中继都无权决定允许什么。</li><li><strong>配对：</strong>二维码携带一次性代码，2 分钟后过期，代码通过 URL 片段（<code>#</code>）传递，浏览器不会将其发送给网页服务器。你在电脑上批准这台手机。</li><li><strong>没有系统终端：</strong>远程控制只开放 Minecraft 控制台和具体的服务器操作，永远不会开放系统 shell 或终端。</li><li><strong>撤销：</strong>在电脑上移除手机会立即切断其访问权限。</li><li><strong>EULA：</strong>Fogat 从不会替你接受 Minecraft EULA 或基岩版许可。</li></ul>
+        <h3>公共地址如何受到保护</h3>
+        <ul><li><strong>没有开放端口：</strong>你的电脑建立一条出站连接。边缘节点只将玩家转发到你的 Minecraft 服务器——以及你选择共享的任何额外端口或网页地图。它不会到达你的文件、网络或其他程序。</li><li><strong>边缘代码开源：</strong>xero.lol 背后的边缘、账户服务和中继在 <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a> 中以 GPL-3.0 开源。阅读<a href="https://github.com/raimondarias/fogat-edge#readme">fogat-edge README</a>，了解哪些内容会经过以及哪些会存储的完整说明。</li><li><strong>网页地图和邀请：</strong>边缘只提供 BlueMap 或 Dynmap 发布的地图页面，邀请页面将你的电脑以纯文本发送的内容显示出来，因此没人能在 <code>xero.lol</code> 地址上放登录页面。</li><li><strong>边缘保留什么：</strong>子域名、其区域和端口、你电脑的公钥以及最后使用日期。玩家地址仅在内存中保留，用于限制滥用并告诉你的服务器谁加入了。访问日志关闭，尽管网页服务器错误日志可能在故障时记录某个地址。</li></ul>
+        <h3>账户和数据</h3>
+        <ul><li>账户是可选的。本地服务器、LAN 游玩和 playit.gg 都不需要账户。</li><li>如果你为 xero.lol 地址创建账户（用 Discord 登录），服务会存储你的用户名、密码的 Argon2id 哈希、恢复代码摘要、你电脑的标签和公钥，以及如果你关联 Discord，还会存储你的 Discord ID 和名称。没有电子邮件地址，没有真实姓名，没有统计分析，也没有广告。</li><li>账户数据保存在 xero.lol 端的加密（SQLCipher）数据库中。服务自己的密钥在单独文件中，因此光有一份数据库副本什么也看不到。</li></ul>
+        <h3>诚实的局限</h3>
+        <ul><li><strong>Java 在线模式：</strong>Minecraft Java 只在在线模式开启时加密玩家流量。在线模式关闭时，任何承载该连接的人——包括 xero.lol 边缘节点——都可能读取它。请保持在线模式开启。</li><li><strong>边缘能看到什么：</strong>网页地图、额外端口和公共邀请页面会经过边缘并在那里可见。额外端口原样通过。切勿在公共邀请上放秘密信息。</li><li><strong>网页应用：</strong>手机应用由 <code>app.xero.lol</code> 提供，Android 和 iPhone 应用打开的是同一地址。控制该网页服务器的人可以提供不同的页面。在 Fogat 中移除手机仍会立即切断它。</li><li><strong>边缘机器：</strong>数据库加密保护数据库副本；完全控制机器的人可以读取服务本身能读取的内容。</li><li><strong>你有替代选择：</strong>如果你完全不想依赖 XeroHost，Fogat 也支持 playit.gg、你自己开放的端口，或仅在本地网络上运行。</li><li><strong>报告：</strong>Fogat 和 fogat-edge 均为 GPL-3.0。请通过 <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">fogat-edge 安全咨询</a>私下报告安全问题。</li></ul>
+        <h3>你邀请的访客</h3>
+        <p>相同检查同样适用于你通过<a href="#access">访问权限</a>标签页邀请的人：手机或受邀者的每个请求都会在你的电脑上对照你允许的内容检查，收回访问权限会立即将他们排除在外。能安装插件或模组的人会在你的电脑上运行程序，能发送命令的人可以把自己设为操作员，因此只应将这些权限授予完全信任的人。为送达邀请，xero.lol 会保留访客的 Discord ID、服务器名称以及你允许的内容。</p>
+        <nav class="next-links" aria-label="下一节："><span>下一节：</span> <a href="#streamer-mode">主播和隐私模式</a></nav>
+      </section>
+
+      <section id="streamer-mode" aria-labelledby="streamer-mode-title">
+        <h2 id="streamer-mode-title">主播和隐私模式</h2>
+        <p>在分享屏幕或直播前，在<strong>设置 → 外观</strong>中开启<strong>主播模式</strong>。它在屏幕上隐藏敏感细节，同时仍让 Fogat 可以正常使用：</p>
+        <ul><li>服务器地址、端口、公共的 <code>xero.lol</code> 和 playit.gg 地址、邀请链接和复制字段会以占位符代替真实值显示。复制按钮仍会将真实值复制到你的剪贴板。</li><li>文件路径、Java 路径、服务器文件夹路径、命令行和错误消息中的路径、IP 地址、URL 和账户详情都会被遮蔽。</li><li>手机配对二维码会被隐藏，手机名称、账户用户名、Discord 名称、恢复代码和手机操作日志会显示占位符。</li><li>免费子域名建议也会被隐藏。你随时可从同一设置关闭主播模式。</li></ul>
+        <p>主播模式是一种显示辅助手段，不是保证：控制台输出、文件内容和 Minecraft 窗口本身不在其范围内，需要时也请将它们保持在视野之外。</p>
+        <nav class="next-links" aria-label="下一节："><span>下一节：</span> <a href="#limits-accounts">限制和账户</a></nav>
+      </section>
+
+      <section id="limits-accounts" aria-labelledby="limits-accounts-title">
+        <h2 id="limits-accounts-title">限制和账户</h2>
+        <h3>本地服务器</h3>
+        <ul><li><strong>服务器数量不限：</strong>Fogat 不限制你在电脑上创建的服务器数量。没有“一台电脑一台服务器”的规则。</li><li><strong>真正的限制是你的硬件：</strong>每台运行的服务器都使用 RAM 和 CPU，同时运行多台会迅速累积。</li><li><strong>磁盘空间：</strong>每台服务器都有自己的文件夹、世界、模组和备份。备份保留设置和自动备份大小限制有助于控制磁盘占用。</li></ul>
+        <h3>公共 xero.lol 子域名</h3>
+        <ul><li><strong>每个账户 3 个子域名。</strong>已有 3 个时，请先移除一个再创建另一个。</li><li><strong>每个地址一台服务器：</strong>每个公共地址都指向一台服务器。</li><li><strong>名称规则：</strong>3 到 24 个字符；仅小写字母 <code>a–z</code>、数字 <code>0–9</code> 和连字符 <code>-</code>；不能以连字符开头或结尾；不能有双连字符 <code>--</code>；保留名称和以 <code>xerohost</code> 开头的名称不允许。</li><li><strong>playit.gg 独立：</strong>playit.gg 账户及其限制在 playit.gg 上管理，不由 Fogat 管理。</li></ul>
+        <h3>你的 Fogat 账户</h3>
+        <ul><li><strong>可选：</strong>你只有在领取 xero.lol 子域名时才需要账户。本地服务器、LAN 游玩和 playit.gg 都不需要。</li><li><strong>登录：</strong>账户使用 Discord 登录。不存储电子邮件地址或真实姓名。</li><li><strong>存储内容：</strong>用户名、Argon2id 密码哈希、恢复代码摘要、电脑标签和公钥，以及已关联时的 Discord ID 和名称。</li><li><strong>playit.gg 和 XeroHost</strong> 是有各自账户的独立服务。在 Fogat 中连接它们不会将你的 Fogat 账户与它们合并。</li></ul>
+        <h3>删除你的账户</h3>
+        <ul><li>你可以在 Fogat 的账户设置中删除账户。删除会移除账户、其电脑和恢复代码。</li><li>其 xero.lol 名称会保留 14 天，其他人才可接手，这样不会有人意外收到你的玩家。</li><li>你自己电脑上的服务器以及你的 playit.gg 或 XeroHost 账户不受删除 Fogat 账户的影响。</li></ul>
+        <nav class="next-links" aria-label="下一节："><span>下一节：</span> <a href="#faq">常见问题</a></nav>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">常见问题</h2>
+        <h3>Fogat 真的免费吗？</h3>
+        <p>是的。它是 GPL-3.0 下的自由软件。XeroHost 24/7 托管是独立的可选服务，可在电脑关机时保持 Java 服务器在线。</p>
+        <h3>我需要账户吗？</h3>
+        <p>不需要。本地服务器、LAN 游玩和 playit.gg 都不需要。xero.lol 地址需要账户，这样名称才属于你。</p>
+        <h3>我需要在路由器上开放端口吗？</h3>
+        <p>不需要。xero.lol 地址或 playit.gg 隧道通过一条出站连接工作。在本地网络游玩时，你的防火墙需要允许 Minecraft 端口。</p>
+        <h3>我的电脑需要保持开机吗？</h3>
+        <p>需要，无论是运行在其上的服务器还是从手机控制它。对于全天在线的 Java 服务器，Fogat 可以将其复制到 XeroHost，同时在你的电脑上保留你的副本。</p>
+        <h3>我能创建多少台服务器？</h3>
+        <p>取决于你的电脑能承受多少。唯一的限制在公共地址：<strong>每个账户 3 个 xero.lol 名称</strong>。</p>
+        <h3>基岩版玩家能加入 Java 服务器吗？</h3>
+        <p>可以，在受支持的引擎上。在好友标签页开启基岩版玩家，Fogat 会安装 Geyser 和 Floodgate。他们的名称以点开头，如 <code>.Name</code>。</p>
+        <h3>我的电脑会暴露在互联网吗？</h3>
+        <p>只有你的 Minecraft 服务器，以及你自己开启的任何额外端口、网页地图或邀请页面。如果只有好友应该加入，请使用白名单并保持在线模式开启。</p>
+        <h3>没有互联网能用吗？</h3>
+        <p>本地服务器可以，在引擎和 Java 下载完成后。下载、公共地址、邀请和手机应用需要连接。</p>
+        <h3>在哪里报告问题？</h3>
+        <p>Bug 和想法请到 <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>。xero.lol 的安全问题请通过 <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">fogat-edge 安全咨询</a>私下反映。</p>
+        <nav class="next-links" aria-label="下一节："><span>下一节：</span> <a href="#troubleshooting">故障排查</a></nav>
+      </section>
+
+      <section id="troubleshooting" aria-labelledby="troubleshooting-title">
+        <h2 id="troubleshooting-title">故障排查</h2>
+        <h3>Java 缺失或下载失败</h3>
+        <ul><li>Fogat 会自动下载每个 Java 服务器所需的 Java 版本（来自 Adoptium 的 Temurin）。只有 Java 服务器需要 Java；官方基岩版服务器不需要。</li><li>如果下载失败，请检查互联网连接后重试。下载仅使用 HTTPS，因此代理、VPN 或阻止 Fogat 连接的防火墙都可能使其停止。</li><li>确保有足够的空闲磁盘空间供 Java 运行时和服务器使用。</li></ul>
+        <h3>服务器要求接受 EULA</h3>
+        <ul><li>在接受 EULA 之前，Minecraft Java 服务器不会启动。Fogat 从不会替你接受：打开服务器，通过链接阅读许可并勾选“我已阅读并接受 Minecraft 许可协议（EULA）”。然后再次启动服务器。</li><li>官方基岩版服务器要求你在 Fogat 下载之前接受其许可（以及 Microsoft 的隐私声明）。</li><li>如果你使用手机应用接受 EULA，该操作需要“管理（admin）”权限。</li></ul>
+        <h3>好友无法连接我的地址</h3>
+        <ul><li>检查服务器是否在运行，而不是已停止或崩溃。休眠的 Java 服务器会在玩家加入时唤醒，但已停止的不会。</li><li>检查该服务器在好友标签页中的公共地址是否已开启，以及服务器是否仍与之关联。</li><li>给好友确切地址：Java 用 <code>name.xero.lol</code>，基岩版或 Geyser 用 Fogat 中显示的主机名加端口。</li><li>对于 mod 服务器，好友需要确切的 Minecraft 版本、加载器和模组。把邀请链接发给他们；上面的 <code>.mrpack</code> 包含一切所需。</li><li>检查白名单和在线模式设置。如果白名单开启，好友必须先被添加；基岩版玩家名称前面带点。</li><li>如果 xero.lol 对你不起作用，请尝试 <a href="#playing-with-friends">playit.gg</a> 选项，以判断问题出在地址还是服务器本身。</li><li>如果你的电脑的本地端口变了，本地网络玩家无法连接时，Fogat 的修复会为他们更改端口；你的 <code>xero.lol</code> 地址不变。</li><li>xero.lol 或 playit.gg 都不需要在路由器上开放端口。如果你的网络阻止出站连接，公共地址将无法工作。</li></ul>
+        <h3>Windows SmartScreen 或 macOS Gatekeeper 阻止了 Fogat</h3>
+        <ul><li><strong>Windows 10/11：</strong>当 SmartScreen 显示“Windows 已保护你的电脑”时，选择<strong>更多信息</strong> → <strong>仍要运行</strong>。安装程序尚未用证书签名。</li><li><strong>macOS：</strong>如果 Gatekeeper 说无法打开应用，请打开一次，然后转到<strong>系统设置 → 隐私与安全性</strong>，选择<strong>仍要打开</strong>。该应用尚未经过公证。</li><li><strong>Linux AppImage：</strong>运行前请将文件设为可执行：<code>chmod +x Fogat_0.5.1_linux_x86_64.AppImage</code>。</li><li><strong>Android：</strong>在浏览器询问时允许它安装应用。</li><li><strong>iPhone 和 iPad：</strong><code>.ipa</code> 未签名，需要用你自己的 Apple 账户签名的工具。没有的话，请从主屏幕使用 <a href="https://app.xero.lol">app.xero.lol</a>。</li></ul>
+        <h3>防火墙和本地网络</h3>
+        <ul><li>对于本地网络玩家，请允许 Fogat 和 Java 通过操作系统的防火墙在专用网络通信，并允许服务器设置中显示的 Minecraft 端口。在 macOS 上，出现传入连接提示时请接受。</li><li>通过 xero.lol 或 playit.gg 进行互联网游玩无需开放入站端口。你的防火墙只需允许 Fogat 建立出站 HTTPS/WSS 连接。</li><li>本地网络玩家使用你电脑的本地地址和服务器端口。互联网玩家使用公共地址。</li></ul>
+        <h3>服务器无法启动</h3>
+        <ul><li>检查 EULA 是否已接受。</li><li>阅读控制台输出。Fogat 会替你读取日志，通常会指出原因。</li><li><strong>端口已被占用：</strong>另一台服务器或程序正在使用该端口。Fogat 可以将这台服务器切换到新端口。本地网络的好友需要输入新端口；你的 <code>xero.lol</code> 地址不会改变。</li><li><strong>内存：</strong>如果电脑 RAM 不足，请关闭其他服务器或程序，或降低这台服务器的内存。如果服务器启动时内存耗尽，请给它更多。记得为操作系统留 RAM。</li><li><strong>版本或引擎不匹配：</strong>确保引擎版本与 Minecraft 匹配，并且已为该版本下载 Java。你可以在服务器菜单中更改版本或软件；Fogat 会先备份。</li><li><strong>模组或插件损坏：</strong>撤销最新更改，或从更改之前的备份恢复。</li><li>如果能启动但运行缓慢，请用监控标签页中的<a href="#startup-metrics">诊断</a>测量是什么让它变慢。</li></ul>
+        <h3>崩溃和 Fogat 的修复</h3>
+        <ul><li>Fogat 读取服务器日志并识别常见问题。能识别时，它会用通俗语言解释问题并显示应用通常修复的按钮。</li><li>控制台中带错误码或崩溃报告的意外退出算作崩溃。如果你开启了<strong>自行关闭后重新启动</strong>，Fogat 会在 10 分钟内最多尝试重启服务器 3 次。如果持续崩溃，Fogat 会停止重试，避免无限循环，并显示出了什么问题。</li><li>查看解释，应用建议的修复，然后再次启动服务器。如果你没看懂崩溃，请保留日志并在 <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a> 求助。</li></ul>
+        <h3>备份和计划</h3>
+        <ul><li>计划备份和其他计划任务只在 Fogat 打开时运行。迟到超过 5 分钟的任务会等到下一个计划时间。</li><li>“保留”限制将自动和手动备份一起计算。已锁定备份永远不会被自动删除。大小限制仅适用于自动备份。</li><li>如果恢复出错，先前的文件已被移到垃圾桶；在清空垃圾桶前请从那里恢复。清空垃圾桶会永久释放磁盘空间。</li><li>如果磁盘空间不足，请减少保留的备份数量、缩短保留期、删除不需要的旧备份，或清空垃圾桶。</li></ul>
+        <h3>手机应用问题</h3>
+        <ul><li><strong>“你的电脑没有响应”：</strong>你的电脑必须开着、已连接互联网并运行 Fogat。Fogat 无法唤醒或打开电脑电源。</li><li><strong>代码不起作用：</strong>二维码只能使用一次，2 分钟后过期。在电脑上显示新代码并重新扫描。</li><li><strong>手机已被移除：</strong>如果 Fogat 提示电脑移除了这台手机的访问权限，请用新二维码和权限级别重新配对。</li><li><strong>无法使用摄像头：</strong>请允许摄像头访问，或改用粘贴配对链接。</li><li><strong>iPhone 或 iPad 没有通知：</strong>将 <code>app.xero.lol</code> 添加到主屏幕，从那里打开，并从主屏幕应用配对。通知还要求电脑开着且 Fogat 打开。</li></ul>
+        <nav class="next-links" aria-label="下一节："><span>下一节：</span> <a href="#build-from-source">从源代码构建</a></nav>
+      </section>
+
+      <section id="build-from-source" aria-labelledby="build-from-source-title">
+        <h2 id="build-from-source-title">从源代码构建</h2>
+        <p>Fogat 是 GPL-3.0 软件，可在 Windows、macOS 和 Linux 上构建。桌面应用使用 Rust、Tauri 2 和 Vue。</p>
+        <h3>要求</h3>
+        <ul><li><a href="https://rustup.rs">Rust</a>（通过 rustup 安装）。</li><li><a href="https://nodejs.org">Node.js 22</a>。</li><li>你的操作系统所需的 <a href="https://tauri.app/start/prerequisites/">Tauri 系统库</a>。</li></ul>
+        <h3>运行</h3>
+        <pre dir="ltr"><code>git clone https://github.com/raimondarias/Fogat
+cd Fogat
+npm ci
+npm run dev</code></pre>
+        <h3>检查</h3>
+        <pre dir="ltr"><code>npm run test:core
+npm run check:messages</code></pre>
+        <ul><li><code>npm run test:core</code> 运行服务器核心和隧道的单元测试。</li><li><code>npm run check:messages</code> 检查每种语言是否完整，包括来自 Rust 的消息。</li><li>仓库的 CI 还会运行格式化、clippy、类型检查、前端测试，并在 Windows、macOS 和 Linux 上构建。</li></ul>
+        <h3>生成安装包</h3>
+        <pre dir="ltr"><code>npm --prefix apps/desktop run build</code></pre>
+        <h3>仓库结构</h3>
+        <p class="scroll-hint">左右滑动或滚动表格，即可查看每一列。</p><div class="table-scroll" role="region" aria-label="仓库文件夹" tabindex="0"><table class="data-table"><thead><tr><th scope="col">文件夹</th><th scope="col">内容</th></tr></thead><tbody><tr><th scope="row"><code>apps/desktop</code>、<code>apps/desktop-frontend</code></th><td>桌面应用：Tauri（Rust）及其 Vue 界面。</td></tr><tr><th scope="row"><code>apps/mobile</code>、<code>apps/android</code>、<code>apps/ios</code></th><td>手机网页应用（位于 app.xero.lol，其加密在 WebAssembly 中运行）以及 Android 和 iOS 包装层。</td></tr><tr><th scope="row"><code>apps/join</code></th><td>从服务器公共地址打开的邀请页面。</td></tr><tr><th scope="row"><code>crates/fogat-core</code></th><td>服务器的一切：安装、Java、进程、备份、内容、世界和文件。它不依赖 Tauri。</td></tr><tr><th scope="row"><code>crates/fogat-tunnel</code>、<code>crates/fogat-protocol</code>、<code>crates/fogat-remote</code></th><td>公共地址（xero.lol 和 playit.gg）、与边缘共享的消息和签名规则，以及带权限和通知的加密远程控制。</td></tr><tr><th scope="row"><code>packages/ui</code>、<code>assets</code></th><td>从 Orbiont 改编的界面组件和资源，保留其许可和声明。</td></tr></tbody></table></div>
+        <p>xero.lol 的服务器端位于其自己的仓库 <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a> 中。它用 Rust、C 编译器和 Perl（用于 SQLCipher）构建。</p>
+        <nav class="next-links" aria-label="下一节："><span>下一节：</span> <a href="#license-credits">许可和致谢</a></nav>
+      </section>
+
+      <section id="license-credits" aria-labelledby="license-credits-title">
+        <h2 id="license-credits-title">许可和致谢</h2>
+        <ul><li><strong>Fogat</strong> 是在 <a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">GNU 通用公共许可证 v3.0（GPL-3.0）</a>下发布的自由软件。你可以按照该许可的条款使用、研究、分享和修改它。源代码位于 <a href="https://github.com/raimondarias/Fogat">github.com/raimondarias/Fogat</a>。</li><li><strong>xero.lol 边缘、账户和中继</strong>（公共地址和手机远程）位于 <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a> 中，同样属于 GPL-3.0。</li><li><strong>第三方作品：</strong>Fogat 包含其他开源项目的部分内容。其许可和声明列在 <a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">THIRD-PARTY.md</a> 中。界面的部分内容来自 Orbiont，并保留其许可、版权声明和复制说明。</li><li><strong>Fogat 由 <a href="https://www.xerohost.net">XeroHost</a> 制作。</strong>Fogat 是独立项目，不是官方 Minecraft 产品。</li><li><strong>商标：</strong>Minecraft 是 Mojang Synergies AB 和 Microsoft 的商标。Fogat 未获 Mojang 或 Microsoft 批准，也未与它们关联，并且不使用 Mojang、Microsoft、Modrinth、CurseForge 或 playit.gg 的标志或品牌作为自己的。</li></ul>
+        <p>发现 bug？请在 <a href="https://github.com/raimondarias/Fogat/issues">github.com/raimondarias/Fogat/issues</a> 开 issue。发现 xero.lol 的安全问题？请通过 <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">fogat-edge 安全咨询</a>私下报告。</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <img src="../../assets/logo-on-dark.svg" alt="Fogat" width="70" height="30">
+          <p>你自己电脑上的 Minecraft 服务器。由 XeroHost 制作。</p>
+        </div>
+        <div>
+          <h2>Fogat</h2>
+          <ul>
+            <li><a href="../#app">应用</a></li>
+            <li><a href="../#engines">引擎</a></li>
+            <li><a href="../#download">下载</a></li>
+            <li><a href="./">文档</a></li>
+            <li><a href="../#faq">问题</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>开源</h2>
+          <ul>
+            <li><a href="https://github.com/raimondarias/Fogat">GitHub 仓库</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/releases">发布版本</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/issues">问题</a></li>
+            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">GPL-3.0 许可</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">第三方声明</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>XeroHost</h2>
+          <ul>
+            <li><a href="https://www.xerohost.net">xerohost.net</a></li>
+            <li><a href="https://panel.xerohost.net">XeroHost 面板</a></li>
+            <li><a href="./#xerohost-24-7">24/7 托管</a></li>
+            <li><a href="https://app.xero.lol">手机应用</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>Fogat 不是官方 Minecraft 产品。未经 Mojang 或 Microsoft 批准或与之关联。</p>
+        <p>© 2026 XeroHost。Fogat 是按 GPL-3.0 发布的自由软件。</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!doctype html>
+<!-- Written by scripts/site/build.mjs: change it there, not here. -->
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dokumentáció — Fogat</title>
+  <meta name="description" content="Fogat dokumentáció: telepítsd a Fogatot, hozd létre az első Java- vagy Bedrock-szerveredet, játssz a barátaiddal, kezeld a játékosokat, modokat és biztonsági mentéseket, irányítsd a telefonodról, költöztesd XeroHost 24/7-re, biztonság, korlátok és hibaelhárítás.">
+  <meta name="theme-color" content="#15171b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://fogat.xero.lol/hu/docs/">
+  <link rel="alternate" hreflang="en" href="https://fogat.xero.lol/docs/">
+  <link rel="alternate" hreflang="es" href="https://fogat.xero.lol/es/docs/">
+  <link rel="alternate" hreflang="pt" href="https://fogat.xero.lol/pt/docs/">
+  <link rel="alternate" hreflang="fr" href="https://fogat.xero.lol/fr/docs/">
+  <link rel="alternate" hreflang="de" href="https://fogat.xero.lol/de/docs/">
+  <link rel="alternate" hreflang="it" href="https://fogat.xero.lol/it/docs/">
+  <link rel="alternate" hreflang="nl" href="https://fogat.xero.lol/nl/docs/">
+  <link rel="alternate" hreflang="sv" href="https://fogat.xero.lol/sv/docs/">
+  <link rel="alternate" hreflang="pl" href="https://fogat.xero.lol/pl/docs/">
+  <link rel="alternate" hreflang="cs" href="https://fogat.xero.lol/cs/docs/">
+  <link rel="alternate" hreflang="ro" href="https://fogat.xero.lol/ro/docs/">
+  <link rel="alternate" hreflang="hu" href="https://fogat.xero.lol/hu/docs/">
+  <link rel="alternate" hreflang="el" href="https://fogat.xero.lol/el/docs/">
+  <link rel="alternate" hreflang="ru" href="https://fogat.xero.lol/ru/docs/">
+  <link rel="alternate" hreflang="uk" href="https://fogat.xero.lol/uk/docs/">
+  <link rel="alternate" hreflang="tr" href="https://fogat.xero.lol/tr/docs/">
+  <link rel="alternate" hreflang="ar" href="https://fogat.xero.lol/ar/docs/">
+  <link rel="alternate" hreflang="id" href="https://fogat.xero.lol/id/docs/">
+  <link rel="alternate" hreflang="vi" href="https://fogat.xero.lol/vi/docs/">
+  <link rel="alternate" hreflang="zh" href="https://fogat.xero.lol/zh/docs/">
+  <link rel="alternate" hreflang="zh-TW" href="https://fogat.xero.lol/zh-TW/docs/">
+  <link rel="alternate" hreflang="ja" href="https://fogat.xero.lol/ja/docs/">
+  <link rel="alternate" hreflang="ko" href="https://fogat.xero.lol/ko/docs/">
+  <link rel="alternate" hreflang="x-default" href="https://fogat.xero.lol/docs/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Fogat">
+  <meta property="og:title" content="Fogat dokumentáció">
+  <meta property="og:description" content="Minden az első szerveredtől a biztonsági mentésekig, modokig, telefonos vezérlésig és a XeroHost 24/7-ig. A Fogat 0.5.1-hez (béta) írva.">
+  <meta property="og:url" content="https://fogat.xero.lol/hu/docs/">
+  <meta property="og:image" content="https://fogat.xero.lol/assets/share-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="hu_HU">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="../../assets/symbol.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="../../assets/icon-512.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Ugrás a tartalomhoz</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../"><img src="../../assets/logo-on-dark.svg" alt="Fogat, kezdőlap" width="70" height="30"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span>Menü</button>
+      <nav id="site-nav" class="site-nav" aria-label="Főmenü">
+        <ul>
+          <li><a href="../#app">Az alkalmazás</a></li>
+          <li><a href="../#engines">Motorok</a></li>
+          <li><a href="../#phone">Telefon</a></li>
+          <li><a href="../#security">Biztonság</a></li>
+          <li><a href="./" aria-current="page">Dokumentáció</a></li>
+          <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
+        </ul>
+        <div class="header-actions">
+          <div class="lang">
+            <button class="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu"><img class="flag" src="../../assets/flags/hu.svg" alt="" width="24" height="18">Magyar<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+            <div class="lang-menu" id="lang-menu">
+              <a href="../../docs/" lang="en" hreflang="en"><img class="flag" src="../../assets/flags/en.svg" alt="" width="24" height="18">English</a>
+              <a href="../../es/docs/" lang="es" hreflang="es"><img class="flag" src="../../assets/flags/es.svg" alt="" width="24" height="18">Español</a>
+              <a href="../../pt/docs/" lang="pt" hreflang="pt"><img class="flag" src="../../assets/flags/pt.svg" alt="" width="24" height="18">Português (Brasil)</a>
+              <a href="../../fr/docs/" lang="fr" hreflang="fr"><img class="flag" src="../../assets/flags/fr.svg" alt="" width="24" height="18">Français</a>
+              <a href="../../de/docs/" lang="de" hreflang="de"><img class="flag" src="../../assets/flags/de.svg" alt="" width="24" height="18">Deutsch</a>
+              <a href="../../it/docs/" lang="it" hreflang="it"><img class="flag" src="../../assets/flags/it.svg" alt="" width="24" height="18">Italiano</a>
+              <a href="../../nl/docs/" lang="nl" hreflang="nl"><img class="flag" src="../../assets/flags/nl.svg" alt="" width="24" height="18">Nederlands</a>
+              <a href="../../sv/docs/" lang="sv" hreflang="sv"><img class="flag" src="../../assets/flags/sv.svg" alt="" width="24" height="18">Svenska</a>
+              <a href="../../pl/docs/" lang="pl" hreflang="pl"><img class="flag" src="../../assets/flags/pl.svg" alt="" width="24" height="18">Polski</a>
+              <a href="../../cs/docs/" lang="cs" hreflang="cs"><img class="flag" src="../../assets/flags/cs.svg" alt="" width="24" height="18">Čeština</a>
+              <a href="../../ro/docs/" lang="ro" hreflang="ro"><img class="flag" src="../../assets/flags/ro.svg" alt="" width="24" height="18">Română</a>
+              <a href="./" lang="hu" hreflang="hu" aria-current="true"><img class="flag" src="../../assets/flags/hu.svg" alt="" width="24" height="18">Magyar</a>
+              <a href="../../el/docs/" lang="el" hreflang="el"><img class="flag" src="../../assets/flags/el.svg" alt="" width="24" height="18">Ελληνικά</a>
+              <a href="../../ru/docs/" lang="ru" hreflang="ru"><img class="flag" src="../../assets/flags/ru.svg" alt="" width="24" height="18">Русский</a>
+              <a href="../../uk/docs/" lang="uk" hreflang="uk"><img class="flag" src="../../assets/flags/uk.svg" alt="" width="24" height="18">Українська</a>
+              <a href="../../tr/docs/" lang="tr" hreflang="tr"><img class="flag" src="../../assets/flags/tr.svg" alt="" width="24" height="18">Türkçe</a>
+              <a href="../../ar/docs/" lang="ar" hreflang="ar"><img class="flag" src="../../assets/flags/ar.svg" alt="" width="24" height="18">العربية</a>
+              <a href="../../id/docs/" lang="id" hreflang="id"><img class="flag" src="../../assets/flags/id.svg" alt="" width="24" height="18">Bahasa Indonesia</a>
+              <a href="../../vi/docs/" lang="vi" hreflang="vi"><img class="flag" src="../../assets/flags/vi.svg" alt="" width="24" height="18">Tiếng Việt</a>
+              <a href="../../zh/docs/" lang="zh" hreflang="zh"><img class="flag" src="../../assets/flags/zh.svg" alt="" width="24" height="18">简体中文</a>
+              <a href="../../zh-TW/docs/" lang="zh-TW" hreflang="zh-TW"><img class="flag" src="../../assets/flags/zh-TW.svg" alt="" width="24" height="18">繁體中文（台灣）</a>
+              <a href="../../ja/docs/" lang="ja" hreflang="ja"><img class="flag" src="../../assets/flags/ja.svg" alt="" width="24" height="18">日本語</a>
+              <a href="../../ko/docs/" lang="ko" hreflang="ko"><img class="flag" src="../../assets/flags/ko.svg" alt="" width="24" height="18">한국어</a>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="../#download"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Letöltés</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap-docs docs-layout" tabindex="-1">
+    <aside class="docs-sidebar">
+      <details class="toc-mobile">
+        <summary>Ezen az oldalon</summary>
+        <nav class="toc" aria-label="Ezen az oldalon">
+          <ul>
+              <li><a href="#getting-started">Első lépések</a></li>
+              <li><a href="#playing-with-friends">Játék a barátokkal</a></li>
+              <li><a href="#mods-plugins-modpacks">Modok, pluginok és modcsomagok</a></li>
+              <li><a href="#engines">Motorok</a></li>
+              <li><a href="#players-whitelist">Játékosok, engedélyezőlista és jogosultságok</a></li>
+              <li><a href="#backups-worlds-files">Biztonsági mentések, világok és fájlok</a></li>
+              <li><a href="#startup-metrics">Indítás, alvás és mérőszámok</a></li>
+              <li><a href="#phone-app">Telefonos alkalmazás</a></li>
+              <li><a href="#access">Hozzáférés: engedd, hogy mások kezeljenek egy szervert</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">Biztonság és adatvédelem</a></li>
+              <li><a href="#streamer-mode">Közvetítő és adatvédelmi mód</a></li>
+              <li><a href="#limits-accounts">Korlátok és fiókok</a></li>
+              <li><a href="#faq">Gyakran ismételt kérdések</a></li>
+              <li><a href="#troubleshooting">Hibaelhárítás</a></li>
+              <li><a href="#build-from-source">Építsd forrásból</a></li>
+              <li><a href="#license-credits">Licenc és elismerések</a></li>
+          </ul>
+        </nav>
+      </details>
+      <nav class="toc toc-desktop" aria-label="Dokumentációs szakaszok">
+        <p class="toc-title">Ezen az oldalon</p>
+        <ul>
+              <li><a href="#getting-started">Első lépések</a></li>
+              <li><a href="#playing-with-friends">Játék a barátokkal</a></li>
+              <li><a href="#mods-plugins-modpacks">Modok, pluginok és modcsomagok</a></li>
+              <li><a href="#engines">Motorok</a></li>
+              <li><a href="#players-whitelist">Játékosok, engedélyezőlista és jogosultságok</a></li>
+              <li><a href="#backups-worlds-files">Biztonsági mentések, világok és fájlok</a></li>
+              <li><a href="#startup-metrics">Indítás, alvás és mérőszámok</a></li>
+              <li><a href="#phone-app">Telefonos alkalmazás</a></li>
+              <li><a href="#access">Hozzáférés: engedd, hogy mások kezeljenek egy szervert</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">Biztonság és adatvédelem</a></li>
+              <li><a href="#streamer-mode">Közvetítő és adatvédelmi mód</a></li>
+              <li><a href="#limits-accounts">Korlátok és fiókok</a></li>
+              <li><a href="#faq">Gyakran ismételt kérdések</a></li>
+              <li><a href="#troubleshooting">Hibaelhárítás</a></li>
+              <li><a href="#build-from-source">Építsd forrásból</a></li>
+              <li><a href="#license-credits">Licenc és elismerések</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <article class="docs-content">
+      <header class="docs-intro">
+        <p class="eyebrow">Dokumentáció</p>
+        <h1>Fogat dokumentáció</h1>
+        <p class="lead">Minden az első szerveredtől a biztonsági mentésekig, modokig, telefonos vezérlésig és a XeroHost 24/7-ig. A Fogat 0.5.1-hez (béta) írva.</p>
+        <p class="docs-meta">Új vagy itt? Kezdd ezzel: <a href="#getting-started">Első lépések</a>, vagy <a href="https://github.com/raimondarias/Fogat/releases/latest">töltsd le a legújabb kiadást</a>.</p>
+      </header>
+
+      <section id="getting-started" aria-labelledby="getting-started-title">
+        <h2 id="getting-started-title">Első lépések</h2>
+        <p>A Fogat a saját számítógépeden fut, és minden szervert a saját mappájában tart. Semmi sem kerül fel az internetre, hacsak be nem kapcsolasz egy nyilvános címet, vagy fel nem töltesz egy szervert a XeroHostra. A számítógépeden szerverek létrehozásához és futtatásához nincs szükséged fiókra.</p>
+        <h3>A Fogat telepítése</h3>
+        <p>Töltsd le a rendszeredhez tartozó fájlt a kezdőlap <a href="../#download">letöltés szakaszából</a> vagy a <a href="https://github.com/raimondarias/Fogat/releases/latest">GitHub Releases</a> oldalról, majd kövesd a platformodnak megfelelő lépéseket:</p>
+        <ol><li><strong>Windows 10 és 11:</strong> futtasd a <code>Fogat_0.5.1_windows_x64-setup.exe</code> fájlt, és kövesd a telepítőt. Még nincs tanúsítvánnyal aláírva, ezért a SmartScreen figyelmeztetést jelenít meg: válaszd a <strong>További információ</strong>, majd a <strong>Mégis futtatás</strong> lehetőséget.</li><li><strong>macOS (Apple silicon és Intel):</strong> nyisd meg a <code>Fogat_0.5.1_macos_universal.dmg</code> fájlt, és nyisd meg egyszer az alkalmazást. Még nincs hitelesítve (notarised), ezért a Gatekeeper blokkolhatja az első indítást: lépj a <strong>Rendszerbeállítások → Adatvédelem és biztonság</strong> menübe, és válaszd az <strong>Mégis megnyitás</strong> lehetőséget.</li><li><strong>Linux:</strong> telepítsd a <code>Fogat_0.5.1_linux_amd64.deb</code> (Debian, Ubuntu) vagy a <code>Fogat_0.5.1_linux_x86_64.rpm</code> (Fedora, openSUSE) csomagot a csomagkezelőddel, például ezzel: <code>sudo apt install ./Fogat_0.5.1_linux_amd64.deb</code>. Más disztribúciókon tedd futtathatóvá a <code>Fogat_0.5.1_linux_x86_64.AppImage</code> fájlt a <code>chmod +x</code> paranccsal, és futtasd.</li><li><strong>Android 7 vagy újabb:</strong> nyisd meg a <code>Fogat_0.5.1_android.apk</code> fájlt a böngésződben, és ha kérdezi, engedd meg a böngészőnek az alkalmazások telepítését.</li><li><strong>iPhone és iPad:</strong> még nincs aláírt alkalmazás. Nyisd meg az <a href="https://app.xero.lol">app.xero.lol</a> címet a Safari böngészőben, és add hozzá a kezdőképernyődhöz; onnan alkalmazásként viselkedik. Az aláíratlan <code>.ipa</code> fájlhoz a saját Apple-fiókoddal aláíró eszköz szükséges.</li></ol>
+        <p>Minden kiadás közzétesz egy <code>SHA256SUMS.txt</code> fájlt az egyes fájlok hashével, így ellenőrizheted, hogy a letöltött fájl ép.</p>
+        <h3>Frissítések</h3>
+        <p>A telepített Fogat-példányok megnyitáskor és néhány óránként új verziót keresnek. Amikor megjelenik egy új, az oldalsávban egy szalaghirdetés jelzi. Kézzel is ellenőrizheted a <strong>Beállítások → Névjegy</strong> menüben, ahol az aktuális verzió látható. A frissítés előbb megerősítést kér: a Fogat magától bezárul és újra megnyílik, a futó szerverek bekapcsolva maradnak, és az interneten keresztül csatlakozó játékosok néhány másodpercre lekapcsolódhatnak.</p>
+        <h3>Első indítás</h3>
+        <p>Amikor először megnyitod a Fogatot, a <strong>Szervereim</strong> listájára érkezel, ahol a szervereid vannak. Innen <strong>Szerver létrehozása</strong> lehetőséget választhatsz, vagy importálhatsz egy már meglévő szervert. A bal alsó fogaskerék nyitja meg a <strong>Beállítások</strong> menüt (nyelv, megjelenés, biztonsági mentések, fiók, telefon és még sok más). Minden a számítógépeden fut: egy szerver csak addig működik, amíg a számítógép be van kapcsolva és a Fogat nyitva van.</p>
+        <h3>Háromperces bemutató</h3>
+        <p>Az első indításkor egy rövid bemutató végigvezet egy szerver létrehozásán, a biztonságos indításon és leállításon, a barátok meghívásán, a modokon és pluginokon, a biztonsági mentéseken és a telefonos alkalmazáson. A <strong>Következő</strong> gombbal léphetsz tovább, a <strong>Lépés kihagyása</strong> gombbal átugorhatsz egy képernyőt, az <strong>Összes kihagyása</strong> gombbal pedig azonnal befejezheted; jelöld be a <strong>Ne mutasd meg többet</strong> lehetőséget, ha végleg nem akarod látni. Ha már voltak szervereid, amikor a bemutató megérkezett, a Fogat elvégzettként jelöli meg anélkül, hogy megmutatná. Bármikor újranézheted a <strong>Beállítások → Névjegy</strong> menüből az <strong>Üdvözlő bemutató megjelenítése</strong> gombbal.</p>
+        <h3>Hozd létre az első Java-szerveredet</h3>
+        <ol><li>Válaszd a <strong>Szerver létrehozása</strong> lehetőséget.</li><li>Válaszd a <strong>Java Edition</strong> és a <strong>Paper</strong> lehetőséget. A Paper jó alapértelmezés a barátokkal közös játékhoz: gyors, és támogatja a pluginokat. Válaszd ki a Fogat által felkínált Minecraft-verziót; a legújabb biztonságos választás, hacsak egy mod vagy plugin nem igényel régebbet.</li><li>Adj nevet a szervernek, és nézd meg a <strong>RAM</strong> javaslatot. A Fogat a számítógéped memóriája alapján javasol mennyiséget. Később módosíthatod a szerver <a href="#startup-metrics">indítási beállításaiban</a>.</li><li>Erősítsd meg a <strong>Létrehozás</strong> gombbal. A Fogat letölti a Paper-szervert, és szükség esetén automatikusan egy hozzá illő Javát (Temurin) is. Nem kell magadnak telepítened a Javát.</li><li>Olvasd el és fogadd el te magad a Minecraft <strong>EULA</strong>-ját. Nyisd meg a licenc linkjét, majd jelöld be: „Elolvastam és elfogadom a Minecraft licencét (EULA)”. A Fogat soha nem fogadja el helyetted, és a szerver sem indul el, amíg meg nem teszed.</li><li>Nyomd meg az <strong>Indítás</strong> gombot. Amikor a konzolon megjelenik a <code>Done</code> üzenet, a szerver fut. Ugyanazon a számítógépen a Minecraft Javából a <code>localhost</code> címmel csatlakozhatsz, vagy továbbléphetsz a <a href="#playing-with-friends">barátok meghívására</a>.</li></ol>
+        <h3>Hozd létre az első Bedrock-szerveredet</h3>
+        <ol><li>Válaszd a <strong>Szerver létrehozása</strong> lehetőséget, és válaszd a <strong>Bedrock</strong> lehetőséget (a hivatalos Bedrock-szerver).</li><li>Adj nevet a szervernek. Nincs választandó Java, és a Mojang csak a legújabb verziót kínálja, ezért a Fogat csak azt mutatja.</li><li>Olvasd el a Bedrock licencét és a Microsoft adatvédelmi szabályzatát a linkeken keresztül, és jelöld be: „Elolvastam és elfogadom a Minecraft licencét (EULA) és a Microsoft adatvédelmi szabályzatát”. A Fogat soha nem fogadja el helyetted, és addig nem tölti le a szervert, amíg meg nem teszed.</li><li>Erősítsd meg a <strong>Létrehozás</strong> gombbal. A Fogat letölti a hivatalos Bedrock-szervert. Windowson és Linuxon fut; macOS-en ez a lehetőség letiltva jelenik meg az okával együtt.</li><li>Nyomd meg az <strong>Indítás</strong> gombot, és amikor a konzol jelzi, hogy kész, csatlakozz a Minecraft Bedrockból a <strong>Barátok</strong> lapon látható címmel és portszámmal. A világokat és kiegészítőket a saját lapjaikról kezelheted; lásd: <a href="#mods-plugins-modpacks">Modok, pluginok és modcsomagok</a>.</li></ol>
+        <h3>RAM és első becslések</h3>
+        <ul><li>A Fogat a számítógéped teljes memóriája alapján javasol RAM-ot. Ökölszabályként egy kis Paper-szerver néhány barátnak jól fut 2–4 GB-tal, míg a nagy modcsomagok gyakran 4–6 GB-ot vagy többet igényelnek.</li><li>Mindig hagyj memóriát az operációs rendszerednek és minden másnak, ami a számítógépen fut. Ha túl sok RAM-ot adsz egy szervernek, az az egész számítógépet lelassíthatja.</li><li>A hivatalos Bedrock-szerverek nem használnak Javát, és saját memóriabeállításaik vannak.</li><li>Az előbeállításokról, a Java-argumentumokról, az alvásról és az összeomláskezelésről az <a href="#startup-metrics">Indítás, alvás és mérőszámok</a> szakaszban olvashatsz.</li></ul>
+        <h3>Biztonságos indítás és leállítás</h3>
+        <ul><li>A <strong>Leállítás</strong> elküldi a Minecraft <code>stop</code> parancsát, és megvárja, amíg a világ elmentődik. Ha a szerver figyelmen kívül hagyja, a Fogat figyelmeztet, mielőtt erőszakkal lezárja a folyamatot.</li><li>A Fogat bezárása nem hagy félbehagyott világot maga után.</li><li>Az üres Java-szerverek <a href="#startup-metrics">aludhatnak és újra felébredhetnek</a>, amikor valaki csatlakozni próbál, így nem használnak erőforrásokat, amíg senki sem játszik.</li><li>A Fogat egy meglévő szervermappát másolással importálhat. Az eredeti mappa érintetlen marad.</li></ul>
+        <nav class="next-links" aria-label="Következő:"><span>Következő:</span> <a href="#playing-with-friends">Játék a barátokkal</a></nav>
+      </section>
+
+      <section id="playing-with-friends" aria-labelledby="playing-with-friends-title">
+        <h2 id="playing-with-friends-title">Játék a barátokkal</h2>
+        <h3>Otthon, a helyi hálózatodon</h3>
+        <p>Ha mindenki ugyanazon a Wi-Fi-n vagy hálózati kábelen van, egyáltalán nincs szükséged cím szolgáltatásra:</p>
+        <ol><li>Indítsd el a szervert.</li><li>A <strong>Barátok</strong> lapon másold ki az <strong>A saját hálózatodon</strong> alatt található címet: <code>localhost</code> (a portszámmal, ha az nem az alapértelmezett) az ezen a számítógépen játszóknak, vagy a számítógéped helyi címét az otthoni többi eszköznek.</li><li>A Minecraftban válaszd a <em>Többjátékos → Szerver hozzáadása</em> (Java) vagy a <em>Játék → Szerverek → Szerver hozzáadása</em> (Bedrock) lehetőséget, és illeszd be a címet és a portot.</li></ol>
+        <p>A helyi játékosok közvetlenül érik el a számítógépedet, ezért a tűzfalad kérheti, hogy engedélyezd a Fogatot és a Javát a privát hálózatokon; lásd: <a href="#troubleshooting">Hibaelhárítás</a>. Az máshol lévő barátok nem használhatják ezeket a címeket: nekik nyilvános címre van szükségük, alább.</p>
+        <h3>Nyilvános cím a xero.lol alatt</h3>
+        <p>Egy nyilvános cím lehetővé teszi, hogy a barátok bárhonnan csatlakozzanak anélkül, hogy bármilyen portot nyitnál a routereden. A számítógéped egy kimenő kapcsolatot létesít a xero.lol edge-dzsel, és az edge ezen a kapcsolaton keresztül továbbítja a játékosokat a Minecraft-szerveredre, és semmi másra.</p>
+        <ol><li>Nyisd meg a szerveredet, és lépj a <strong>Barátok</strong> lapra.</li><li>Válaszd a <strong>xero.lol</strong> cím lehetőségét, és válassz nevet. A szervered a <code>name.xero.lol</code> címen lesz elérhető.</li><li>Kapcsold be a címet. A Java-játékosok a szerver címeként a <code>name.xero.lol</code> címet írják be; a Bedrock-játékosok ugyanazt a gazdagépnevet használják, és azt a portot, amelyet a Fogat a cím mellett mutat.</li></ol>
+        <ul><li><strong>Címszabályok:</strong> a nevek 3–24 karakter hosszúak, kisbetűket <code>a–z</code>, számjegyeket <code>0–9</code> és a kötőjelet <code>-</code> használhatnak. Nem kezdődhetnek és nem végződhetnek kötőjellel, nem tartalmazhatják a <code>--</code> párost, és egyes nevek, például az <code>admin</code>, a <code>www</code> vagy a <code>xerohost</code> foglaltak.</li><li><strong>Egy cím szerverenként.</strong> Egy szerver megoszthatja a nyilvános címét; a cím csak azt a szervert éri el.</li><li><strong>Fiók:</strong> xero.lol cím igényléséhez a nem kötelező Fogat-fiók szükséges (jelentkezz be a Discorddal). Minden fiók <strong>3 nyilvános xero.lol aldomaént</strong> tarthat.</li><li><strong>Amikor elérhető:</strong> amíg a szerver és a nyilvános címe be van kapcsolva, vagy amíg egy Java-szerver alszik, és felébred, amikor egy játékos csatlakozik. Kapcsold ki a címet, vagy állítsd le a szervert, és nem marad elérhető célpont.</li></ul>
+        <h3>Alternatíva: playit.gg</h3>
+        <p>Ha nem szeretnél a xero.lolra támaszkodni, a Fogat a playit.gg-t is integrálja. A <strong>Barátok</strong> lapon csatlakoztasd a playit.gg-fiókodat (az ingyenes csomag is működik), és a Fogat futtatja a hivatalos playit.gg-ügynököt, és létrehoz neked egy alagutat. A playit.gg-kulcsodat az operációs rendszered biztonságos tárolójában őrzi. Ha a playit.gg elutasítja a kapcsolatot, nézd meg a webhelyét: lehet, hogy túl sok program van csatlakoztatva a fiókhoz, vagy az alagutat ott kikapcsolták.</p>
+        <h3>Tervezd meg a meghívóoldalt</h3>
+        <p>A meghívó a nyilvános címeden lévő kis weboldal, amely mindent elmond a barátaidnak a csatlakozáshoz. Hozz létre egyet a szerver <strong>Hívd meg a barátaidat</strong> szakaszából, majd válaszd az <strong>Oldal megtervezése</strong> lehetőséget, hogy a sajátod legyen.</p>
+        <ul><li><strong>Megjelenés:</strong> válassz egyet a sablonok közül (Fogat, Éjszaka, Rét, Lelkek, Ametiszt, Kovácsműhely vagy Papír), majd állítsd be a színeket a háttérhez, a blokkokhoz és a kiemelőszínhez, a betűtípust, a sarkok formáját, a fejléc igazítását, a logót, a szalagképet és az oldal hátterét. A szövegszínek automatikusan igazodnak, hogy az oldal olvasható maradjon.</li><li><strong>Tartalom:</strong> állítsd be az oldal címét és leírását, és adj hozzá vagy rendezd át a blokkokat: <em>Hogyan csatlakozz</em>, <em>Online játékosok</em>, <em>Élő térkép</em>, <em>Szöveg</em>, <em>Szabályok</em> és <em>Galéria</em>. Oldalanként legfeljebb bizonyos számú blokk lehet. Saját képeket tölthetsz fel (PNG vagy JPEG), vagy használhatod a mellékelt jeleneteket.</li><li><strong>Élő vagy rögzített link:</strong> egy élő meghívó mindig az aktuális verziót és modokat mutatja, és akkor nyílik meg, amikor a szerver be van kapcsolva vagy alszik. Egy rögzített meghívó a szervert úgy mutatja, ahogy a létrehozásakor volt; ha módosítod a verziót vagy a modokat, hozz létre és ossz meg egy új linket.</li><li><strong>Láthatóság:</strong> bárki, aki ismeri a címet, láthatja a szerver nevét, verzióját és modjait. Soha ne tegyél jelszavakat vagy magánadatokat a meghívóra; az oldal soha nem kér jelszavakat.</li></ul>
+        <h3>Hogyan csatlakoznak a barátok: Orbiont vagy kézzel</h3>
+        <ol><li><strong>Az Orbionttal:</strong> egy barát megnyitja a meghívólinket, és az <strong>Megnyitás az Orbionttal</strong> lehetőséget választja. Az Orbiont megmutatja, mire van szüksége a szervernek, engedélyt kér, telepíti a pontos Minecraft-verziót és modokat, és csatlakozik helyette a szerverhez. Ha az Orbiont nincs telepítve, az oldal egy linket kínál a beszerzéséhez.</li><li><strong>Modcsomaggal:</strong> a modolt szerverek egy <code>.mrpack</code> fájlt kínálnak a meghívóoldalon a pontos modokkal, Minecraft-verzióval és betöltővel. A barátok egy olyan indítóval nyitják meg, amely elfogadja a <code>.mrpack</code> fájlokat, például a Modrinth App, a Prism Launcher vagy az ATLauncher alkalmazással, és onnan indítják a játékot. A Modrinthen nem szereplő modok név szerint vannak felsorolva, hogy a barátok tudják, mit kell külön beszerezniük.</li><li><strong>Vanilla Minecrafttal:</strong> nincs szükség modokra. A barátok a pontosan megadott verzióval nyitják meg a Minecraft Javát, és a <em>Többjátékos → Szerver hozzáadása</em> alatt adják hozzá a szerver címét.</li><li><strong>Kézzel, Bedrock:</strong> a Minecraft Bedrockban nyisd meg a <em>Játék → Szerverek → Szerver hozzáadása</em> lehetőséget, és add meg a meghívón vagy a Fogatban látható címet és portot.</li></ol>
+        <h3>Bedrock-játékosok Java-szerveren (Geyser)</h3>
+        <p>A Fogat egyetlen kapcsolóval megnyithat egy Java-szervert a Bedrock-játékosok számára. Kapcsold be a <strong>Bedrock-játékosok</strong> lehetőséget a <strong>Barátok</strong> lapon. A Fogat telepíti neked a Geysert és a Floodgate-et (és a ViaVersiont, amikor egy Paper-szerver nem a legújabb Minecraft-verzión van), kiválaszt egy Bedrock-portot, és elhelyezi a szükséges szerverbeállításokat.</p>
+        <ul><li>A Bedrock-játékosok ugyanahhoz a nyilvános címhez csatlakoznak, és ahhoz a porthoz, amelyet a Fogat a Bedrockhoz mutat.</li><li>Fabricon és NeoForge-on a Bedrock-játékosok csak a legújabb Minecraft-verzión támogatottak, mert a régebbi Geyser-verziók nem tudnak csatlakozni az aktuális Bedrock-klienshez.</li><li>A Bedrock-játékosok nevei ponttal az elejükön jelennek meg, például <code>.Name</code>. Amíg a szerver fut, a Fogat az engedélyezőlistához a <code>fwhitelist</code> parancsot használja, hogy a Bedrock-nevek működjenek.</li></ul>
+        <nav class="next-links" aria-label="Következő:"><span>Következő:</span> <a href="#mods-plugins-modpacks">Modok, pluginok és modcsomagok</a></nav>
+      </section>
+
+      <section id="mods-plugins-modpacks" aria-labelledby="mods-plugins-modpacks-title">
+        <h2 id="mods-plugins-modpacks-title">Modok, pluginok és modcsomagok</h2>
+        <h3>Modrinth</h3>
+        <p>A Fogat beépített Modrinth-böngészőt kínál szűrőkkel, rendezéssel és oldalakkal a modokhoz, pluginokhoz, modcsomagokhoz és adatcsomagokhoz. Válaszd ki fent, milyen tartalmat szeretnél; hogy mely típusok illenek a szervered szoftveréhez, az automatikusan megjelenik.</p>
+        <ul><li><strong>Függőségek:</strong> amikor valami olyat telepítesz, ami más projekteket igényel, a Fogat a függőségeket is telepíti. A telepítések minden vagy semmi alapon történnek, így egy hiba nem hagy félkész fájlkészletet hátra.</li><li><strong>Tartalom kezelése:</strong> bármikor engedélyezheted vagy letilthatod a telepített elemeket, és helyi <code>.jar</code> fájlokat adhatsz hozzá a számítógépedről.</li><li><strong>A Modrinthen nincsenek világok:</strong> a világokat inkább egy <code>.zip</code> fájlból vagy a számítógépeden lévő mappából telepítsd. Az adatcsomagok Java-szervereknél világonként vannak telepítve.</li></ul>
+        <h3>CurseForge</h3>
+        <p>Válaszd a <strong>CurseForge</strong> lehetőséget a tartalomböngészőben a <strong>Modrinth</strong> mellett a modok, pluginok és modcsomagok kereséséhez. A Fogat a saját katalógusán keresztül, a <code>catalog.xero.lol</code> címen beszél a CurseForge-dzsal: a CurseForge API-kulcs a szerveren marad, és a számítógépedről érkező minden kérést ugyanazzal az eszközkulccsal ír alá, amelyet a xero.lol-címeidhez használsz. A CurseForge-tól semmi sem kerül gyorsítótárazásra vagy tárolásra a Fogat szerverein, a letöltések pedig a katalóguson keresztül, méret- és SHA-1-ellenőrzéssel történnek a számítógépeden.</p>
+        <ul><li>Támogatott: modok, pluginok (Bukkit/Spigot/Paper-szerverek) és modcsomagok (CurseForge <code>.zip</code> csomagok, beleértve a jegyzékeket és felülírásokat is). Az adatcsomagok csak Modrinthen érhetők el.</li><li>Azok a projektek, amelyeknek a szerzője letiltotta a harmadik féltől származó letöltéseket, rejtve vannak, és nem telepíthetők.</li><li>A CurseForge nem kínálja fel az összes szűrőt, amelyet a Modrinth igen, ezért a kategória- és oldalszűrők csak a Modrinthnél jelennek meg.</li><li>Az Orbiontnak szóló egykattintásos meghívók jelenleg Modrinth-modokat tartalmaznak; a CurseForge-modok további, telepítendő modként vannak felsorolva.</li></ul>
+        <h3>Modcsomagok</h3>
+        <p>A Fogat Modrinth <code>.mrpack</code> fájlokból és CurseForge <code>.zip</code> modcsomagokból telepít modcsomagokat, függetlenül attól, hogy az alkalmazásban töltötted le őket, vagy a számítógépedről választottad ki. Beállítja a csomag által kért pontos Minecraft-verziót, modbetöltőt és modokat, alkalmazza a felülírásokat, és megtartja a szükséges függőségeket. Egy modcsomaggal új szervert indíthatsz, és ugyanazt a csomagot kapják meg a barátaid egy modolt szerver meghívólinkjéből is.</p>
+        <p>A modcsomagok letöltése és telepítése a háttérben fut: otthagyhatod az oldalt, és tovább használhatod a Fogatot. Egy értesítés mutatja a folyamatot egy megszakítás gombbal, a <strong>Szervereim</strong> között egy kártya emlékeztet rá, hogy folyamatban van, és folytathatod, amikor elkészült. Csak szerverekhez készült modcsomagok kerülnek felkínálásra; azok a Modrinth-csomagok, amelyekről nem szerepel, hogy szerveren működnek, kimaradnak, és egy CurseForge-csomag a szerzője által közzétett szervercsomagot telepíti, a szkriptek, kezelők és EULA nélkül.</p>
+        <h3>Frissítések, biztonság és visszavonás</h3>
+        <ul><li>Modok, pluginok vagy más tartalom telepítése vagy frissítése után a Fogat ellenőrzi, hogy a szerver továbbra is megnyílik-e. Ha a módosítás tönkreteszi, a Fogat visszavonja, ami tönkretette.</li><li>A Minecraft-verzió vagy a szerver szoftverének módosítása mindig előbb biztonsági mentést készít, így visszatérhetsz az előző beállításhoz.</li><li>A tartalommódosítások minden vagy semmi alapon kerülnek alkalmazásra. Ha egy rész meghiúsul, abból a módosításból semmi sem marad félig telepítve.</li><li>A Fogat nem készít külön biztonsági mentést minden mod-, világ- vagy fájlszerkesztéshez. Nagy kézi módosítások előtt használj ütemezett biztonsági mentéseket, vagy hozz létre kézi biztonsági mentést. Lásd: <a href="#backups-worlds-files">Biztonsági mentések, világok és fájlok</a>.</li></ul>
+        <h3>Bedrock-világok és kiegészítők</h3>
+        <ul><li>A hivatalos Bedrock-szervernek saját lapjai vannak a világaihoz és kiegészítőihez. A világok <code>.mcworld</code> fájlokat használnak; a kiegészítők <code>.mcpack</code> vagy <code>.mcaddon</code> fájlokat.</li><li>A Fogat csak a hivatalos szerver által kínált legújabb verziót tölti le, és a letöltés előtt megkéri, hogy fogadd el a licencét. Soha nem fogadja el helyetted a licencet.</li><li>A hivatalos Bedrock-szerver Windowson és Linuxon fut. macOS-en ez a lehetőség letiltva jelenik meg az okával együtt.</li><li>A Bedrock-szerverek nem használnak Javát. A biztonsági mentések Bedrock-szerver futása közben is működnek.</li></ul>
+        <nav class="next-links" aria-label="Következő:"><span>Következő:</span> <a href="#engines">Motorok</a></nav>
+      </section>
+
+      <section id="engines" aria-labelledby="engines-title">
+        <h2 id="engines-title">Motorok</h2>
+        <p>A Fogat több Minecraft Java- és Bedrock-motorhoz tud szervereket létrehozni. Mindegyik megtartja a saját mappáját, beállításait és biztonsági mentéseit.</p>
+        <p class="scroll-hint">Húzd vagy görgesd a táblázatot oldalra, hogy minden oszlopot láss.</p><div class="table-scroll" role="region" aria-label="Támogatott motorok" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Motor</th><th scope="col">Kiadás</th><th scope="col">Mire a legjobb</th><th scope="col">Megjegyzések</th></tr></thead><tbody><tr><th scope="row">Paper</th><td>Java</td><td>Pluginok és teljesítmény</td><td>Ajánlott alapértelmezés a legtöbb baráti szerverhez. Támogatja a pluginokat és a Geysert a Bedrock-játékosokhoz.</td></tr><tr><th scope="row">Purpur</th><td>Java</td><td>Pluginok és finomhangolás</td><td>Paper-ág további konfigurációs lehetőségekkel. Pluginokat használ.</td></tr><tr><th scope="row">Vanilla</th><td>Java</td><td>Módosítatlan túlélés</td><td>A hivatalos Java-szerver, pluginok és modok nélkül.</td></tr><tr><th scope="row">Fabric</th><td>Java</td><td>Könnyű modolt szerverek</td><td>Hatalmas modkönyvtár. A Geyser Fabricon csak a legújabb Minecraft-verziót támogatja.</td></tr><tr><th scope="row">Quilt</th><td>Java</td><td>Modolt szerverek</td><td>Sok Fabric-moddal kompatibilis modbetöltő.</td></tr><tr><th scope="row">Forge</th><td>Java</td><td>Modok és nagy modcsomagok</td><td>Nehezebb, mint a Fabric; sok régi modcsomag a Forge-ot célozza.</td></tr><tr><th scope="row">NeoForge</th><td>Java</td><td>Modern modcsomagok</td><td>A Forge utódja. Egy második Java-folyamatot indít, amelyet a Fogat az elsővel együtt kezel. A Geyser csak a legújabb Minecraft-verziót támogatja.</td></tr><tr><th scope="row">Leaf</th><td>Java</td><td>Pluginok és extra teljesítmény</td><td>Teljesítményre összpontosító Paper-ág. Paper-, Spigot- és Bukkit-pluginokat tölt be, és támogatja a Geysert.</td></tr><tr><th scope="row">Spigot</th><td>Java</td><td>Pluginok</td><td>Klasszikus Spigot-szerver. Spigot- és Bukkit-pluginokat tölt be; a Geyser működik. A Paper vagy a Leaf jobb alapértelmezés.</td></tr><tr><th scope="row">Folia</th><td>Java</td><td>Régiószálas pluginok <span class="badge">Kísérleti</span></td><td>A Paper több szálas ága. Csak a Foliához írt pluginok működnek, és a Geyser nem támogatott. Tartsál meg biztonsági mentéseket.</td></tr><tr><th scope="row">Arclight</th><td>Java</td><td>Hibrid: pluginok és modok <span class="badge">Kísérleti</span></td><td>Bukkit/Spigot-pluginokat futtat a szerver létrehozásakor választott betöltő modjaival (Forge, NeoForge vagy Fabric; a régebbi Minecraft-verziók csak a Forge-ot kínálhatják). Az első indítás további könyvtárakat tölt le; a Geyser nem támogatott. Tartsál meg biztonsági mentéseket.</td></tr><tr><th scope="row">Sponge</th><td>Java</td><td>Sponge-pluginok <span class="badge">Kísérleti</span></td><td>SpongeVanilla. A pluginjai a <code>mods</code> mappában élnek, és csak Sponge-pluginok működnek. A Geyser nem támogatott.</td></tr><tr><th scope="row">Endstone</th><td>Bedrock</td><td>Pluginok Bedrockon</td><td>Későbbi frissítésre tervezve: Python-futtatókörnyezetet és saját Bedrock-szerverbeállítást igényel.</td></tr><tr><th scope="row">Hivatalos Bedrock-szerver</th><td>Bedrock</td><td>Csak Bedrock szerverek</td><td>Csak a legújabb verzió. Windows és Linux (nem macOS). Világok és kiegészítők, nincs Java.</td></tr><tr><th scope="row">Soulshale</th><td>Java</td><td>Kísérleti pluginok <span class="badge">Kísérleti</span></td><td>Kísérleti szerverszoftver egy másik projekttől. Pluginokat használ, nem modokat, és előfordulhat, hogy egyes pluginok nem működnek. Tartsál meg biztonsági mentéseket.</td></tr></tbody></table></div>
+        <h3>Melyik motort válasszam?</h3>
+        <ul><li><strong>Játék a barátokkal, pluginok:</strong> Paper (vagy Purpur több beállításhoz, Leaf teljesítményközpontú Paper-ágként, Spigot klasszikus Spigotként).</li><li><strong>Modolt túlélés:</strong> Fabric vagy Quilt könnyebb csomagokhoz, Forge vagy NeoForge nagyobb modcsomagokhoz — igazítsd ahhoz, amit a csomag céloz.</li><li><strong>Csak Bedrock-játékosok:</strong> a hivatalos Bedrock-szerver. Ha néhány Bedrock-barát is csatlakozna egy Java-szerverhez, helyette kapcsold be a <strong>Bedrock-játékosok</strong> lehetőséget a <strong>Barátok</strong> lapon.</li><li><strong>Kísérletezés:</strong> Arclight pluginokhoz és modokhoz, Folia régiószálas pluginokhoz, Sponge Sponge-pluginokhoz, vagy Soulshale. Ezek kísérletinek vannak jelölve, ezért tartsál meg biztonsági mentéseket.</li><li><strong>Csak vanilla kell:</strong> Vanilla.</li></ul>
+        <h3>Hány szervert futtathatok?</h3>
+        <p>Nincs egy-szerver-egy-számítógép korlát. Annyi helyi szervert hozhatsz létre, amennyit akarsz, és az egyetlen valódi korlát a hardvered: minden futó szerver RAM-ot és CPU-t használ, így egy tipikus számítógép kényelmesen futtat egy-kettőt, és egy nagyobb gép többet is futtathat.</p>
+        <p>Az egyetlen korlát, amelyet a Fogat a fiókodra helyez, a nyilvános címekre vonatkozik: <strong>3 xero.lol aldomain fiókonként</strong>. Lásd: <a href="#limits-accounts">Korlátok és fiókok</a>.</p>
+        <nav class="next-links" aria-label="Következő:"><span>Következő:</span> <a href="#players-whitelist">Játékosok, engedélyezőlista és jogosultságok</a></nav>
+      </section>
+
+      <section id="players-whitelist" aria-labelledby="players-whitelist-title">
+        <h2 id="players-whitelist-title">Játékosok, engedélyezőlista és jogosultságok</h2>
+        <p>A <strong>Játékosok</strong> lap megmutatja, ki van a szervereden, és ki játszott itt korábban, és itt vannak a hozzáférési listák is. Az itt végzett módosítások többsége a szerver futása közben érvényes; néhányhoz előbb be kell fejeznie az indulást a szervernek.</p>
+        <h3>Ki játszik</h3>
+        <ul><li>A fenti szám (<em>20 játékosból 3</em>, például) az online játékosok száma a szerver maximumához viszonyítva.</li><li>A <strong>Mindenki, aki már játszott itt</strong> lista a korábbi játékosokat akkor is felsorolja, amikor senki sincs online, azzal, hogy mennyi ideig játszottak, és mikor látták őket utoljára. A <strong>Játékosok keresése</strong> lehetőséggel kereshetsz valakit név alapján.</li><li>Minden játékosnál látható, hogy éppen játszik-e, adminisztrátor-e, vagy ki van tiltva. A Bedrock-játékosok nevei ponttal kezdődnek, például <code>.Name</code>: pontosan így írd őket.</li></ul>
+        <h3>Engedélyezett lista (allowlist)</h3>
+        <p>Kapcsold be a <strong>Csak engedélyezett játékosok csatlakozhatnak</strong> lehetőséget, és csak az engedélyezett listán szereplő nevek jutnak be; mindenkit mást elutasít. Adj hozzá egy játékost név alapján a <strong>Hozzáadás</strong> gombbal, és távolítsd el a <strong>Eltávolítás</strong> gombbal. A lista eleinte üres, ezért csak azután kapcsold be a kapcsolót, hogy hozzáadtad a beengedni kívánt embereket — különben senki sem csatlakozhat, még te sem.</p>
+        <h3>Adminisztrátorok (ops)</h3>
+        <p>Az adminisztrátorok minden játékparancsot használhatnak, beleértve a tárgyak önmaguknak adását vagy a szerver leállítását. Csak megbízható embereknek add hozzá őket, és ugyanígy távolítsd el a szerepet: a játékos kapcsolóiról (<strong>Adminisztrátor</strong>) vagy az adminisztrátorok listájáról.</p>
+        <h3>Kitiltott játékosok és IP-címek</h3>
+        <ul><li>Tilts ki egy játékost a bejegyzéséből, opcionális indokkal. Azonnal kirúgja őket, és azzal a fiókkal nem tudnak újra csatlakozni.</li><li>A <strong>Kitiltott IP-címek</strong> mindenkit elutasítanak, aki azokról a címekről érkezik, bármilyen nevet is használjanak.</li><li>A kitiltás eltávolítása beengedi újra azt a játékost vagy címet. A kitiltott bejegyzések mindaddig listázva maradnak, amíg el nem távolítod őket.</li></ul>
+        <h3>Műveletek egy játékoson</h3>
+        <ul><li><strong>Üzenet:</strong> magánüzenetet küld, amelyet csak az a játékos lát.</li><li><strong>Kirúgás:</strong> kilép a játékból, de újra csatlakozhat.</li><li><strong>Kitiltás:</strong> kirúgja őket, és nem tudnak újra csatlakozni, amíg el nem távolítod a kitiltást.</li><li><strong>Játékmód módosítása</strong> túlélés, kaland, kreatív és néző között.</li><li>Az <strong>Adminisztrátor</strong> és <strong>Az engedélyezett listán</strong> kapcsolók ugyanazokat a módosításokat alkalmazzák, mint a fenti listák.</li></ul>
+        <p>Amíg a szerver indul, a Fogat visszatartja a listamódosításokat, amíg kész nem lesz. Ha egy módosítás figyelmen kívül hagyottnak tűnik, várd meg, amíg a konzol azt mondja: <code>Done</code>, majd próbáld újra. Ugyanezeket a listákat a telefonos alkalmazásból is kezelhetik a megfelelő jogosultsággal rendelkező játékosok; lásd: <a href="#phone-app">Telefonos alkalmazás</a>.</p>
+        <nav class="next-links" aria-label="Következő:"><span>Következő:</span> <a href="#backups-worlds-files">Biztonsági mentések, világok és fájlok</a></nav>
+      </section>
+
+      <section id="backups-worlds-files" aria-labelledby="backups-worlds-files-title">
+        <h2 id="backups-worlds-files-title">Biztonsági mentések, világok és fájlok</h2>
+        <h3>Biztonsági mentések és ütemezések</h3>
+        <ul><li><strong>Kézi biztonsági mentések:</strong> bármikor létrehozhatsz egyet a szerver biztonsági mentés szakaszából. A kézi biztonsági mentések a szerver futása közben is működnek.</li><li><strong>Ütemezett biztonsági mentések:</strong> alapértelmezés szerint a Fogat 6 óránként készít biztonsági mentést, és a 3 legfrissebbet tartja meg. Módosíthatod az időköz (állítsd 0-ra az automatikus biztonsági mentések kikapcsolásához), a megőrzött példányok számát és az automatikus biztonsági mentések méretkorlátját (alapértelmezés szerint 2 GB).</li><li><strong>Hogyan működik a szám:</strong> a „megtart” szám az adott szerver minden biztonsági mentését számolja, az automatikusakat és a kézieket is. Amikor egy új biztonsági mentés átlépné a korlátot, a legrégebbi feloldott biztonsági mentés törlődik.</li><li><strong>A zárolt biztonsági mentések</strong> soha nem törlődnek automatikusan. Zárolj egy biztonsági mentést, mielőtt rájuk hagyatkoznál.</li><li><strong>Egyenletesség futás közben:</strong> Java-szervereknél a Fogat rövid időre szünetelteti a világ mentését, hogy a másolat egyenletes legyen. A hivatalos Bedrock-szervereknél a szerver saját mentéstartó és lekérdező parancsait használja. A már tömörített fájlok tömörítés nélkül kerülnek tárolásra.</li><li><strong>Az ütemezésekhez nyitott Fogat szükséges:</strong> az ütemezett biztonsági mentések és más ütemezett feladatok csak akkor futnak, amíg a Fogat nyitva van. Egy feladat, amely több mint 5 perccel késik, megvárja a következő ütemezett időpontját.</li></ul>
+        <h3>Ütemezett feladatok</h3>
+        <p>A <strong>Feladatok</strong> lap (<em>Dolgok, amiket a szerver időben magától elvégez</em>) dolgokat futtat helyetted, amíg a Fogat nyitva van: újraindítja, elindítja vagy leállítja a szervert, biztonsági mentést készít, vagy konzolparancsot futtat (egy csevegőüzenet a <code>say</code> paranccsal parancsfeladat).</p>
+        <ol><li>Válaszd az <strong>Új feladat</strong> lehetőséget, vagy indulj ki az egyik kész ötletből: újraindítás minden nap 5:00-kor, biztonsági mentés 6 óránként, vagy csevegőüzenet minden órában.</li><li>Válaszd ki, <strong>mit tesz</strong> és <strong>mikor</strong>: meghatározott időpontban (válaszd ki a napokat és az időt) vagy rendszeres időközönként (ismétlés N percenként vagy óránként).</li><li>Mentsd el. A feladatok csak akkor futnak, amíg a Fogat nyitva van; amelyik több mint 5 perccel késik, megvárja a következő ütemezett időpontját.</li></ol>
+        <h3>Visszaállítás és visszavonás</h3>
+        <ul><li>A visszaállításhoz válassz egy biztonsági mentést, és válaszd a visszaállítást. A Fogat először a szerver aktuális fájljait a kukába teszi, majd visszahelyezi a biztonsági mentést, így a visszaállítás előtti állapot a kukából még helyreállítható.</li><li>A visszaállítás akkor érhető el, amikor a szerver le van állítva. A telefonos alkalmazásban előbb állítsd le a szervert.</li><li>A Minecraft-verzió vagy a szerver szoftverének módosítása előbb automatikus biztonsági mentést készít.</li><li>A modokhoz, világokhoz és fájlokhoz a Fogat nem készít automatikus biztonsági mentést minden módosítás előtt. Nagy szerkesztések előtt készíts kézi biztonsági mentést, vagy tartsd bekapcsolva az ütemezett biztonsági mentéseket.</li></ul>
+        <h3>Világok és adatcsomagok</h3>
+        <ul><li>Telepíts egy Java-világot egy <code>.zip</code> fájlból vagy a számítógépeden lévő mappából, válaszd ki, mely világot használja a szerver, és töröld a már nem szükséges világokat.</li><li>Az adatcsomagok világonként vannak kezelve. Telepíts egyet a világ adatcsomag szakaszából vagy a tartalomböngészőből.</li><li>A hivatalos Bedrock-szerver világai <code>.mcworld</code> fájlok, amelyeket a Bedrock világ lapon kezelhetsz.</li></ul>
+        <h3>Fájlok és a szerkesztő</h3>
+        <ul><li><strong>Fájlkezelő:</strong> böngészés, feltöltés, fogd és vidd, átnevezés, szerkesztés és fájlok törlése. Az útvonalak nem hagyhatják el a szerver mappáját, a törölt fájlok pedig a kukába kerülnek eltűnés helyett.</li><li><strong>Beállítás-szerkesztők:</strong> a Fogat a <code>server.properties</code> fájlt és más beállításfájlokat a formátumuknak megfelelő szerkesztővel szerkeszti. A YAML vagy TOML szerkesztése érintetlenül hagyja a fájl többi részét, és minden beállításfájlnak saját képernyője van.</li><li><strong>Nincs mentés gomb:</strong> amikor módosítasz valamit, megjelenik egy mentéssáv. A Fogat figyelmeztet, mielőtt elhagynál egy oldalt nem mentett módosításokkal.</li></ul>
+        <h3>Tulajdonságok és játékszabályok</h3>
+        <ul><li><strong>Tulajdonságok:</strong> a szerkesztő a <code>server.properties</code> fájlt terület szerint csoportosítja (játék, játékosok, világ, teljesítmény, kapcsolat, adminisztráció), keresőmezővel. A számokat az érvényes tartományukhoz képest ellenőrzi. Mentés után a <strong>Mentve. Indítsd újra a szervert az alkalmazáshoz.</strong> megjegyzés azt jelenti, hogy a módosítás a következő indításra vár; egyes lehetőségek azt is mondják, hogy előbb állítsd le a szervert.</li><li><strong>Játékszabályok:</strong> dedikált szerkesztő játékosok, lények, világ, kieső tárgyak és csevegés szerinti csoportosítással, kereséssel. A futás közben módosítható szabályok azonnal érvényesek; indulás közben akkor jelennek meg, amikor kész lesz.</li><li>Az <strong>online mód</strong> kikapcsolása lehetővé teszi, hogy az emberek Minecraft-fiók nélkül csatlakozzanak, és bárki, aki továbbítja a kapcsolatot, ezután olvashatná a forgalmat. Tartsd bekapcsolva, hacsak nem tudod, miért ne; lásd: <a href="#security-privacy">Biztonság és adatvédelem</a>.</li></ul>
+        <h3>A konzol</h3>
+        <ul><li>A <strong>Konzol</strong> lap mutatja, amit a szerver mond, ahogy történik. A <strong>Csak ezek megjelenítése</strong> mappa szerint szűr (Összes, Hibák, Figyelmeztetések, Játékosok, Információ), a <strong>Keresés</strong> szöveg alapján talál sorokat, a másolás és törlés gombok pedig a mutatottakon működnek.</li><li>Az alsó doboz parancsokat küld csak a Minecraft-konzolra — soha nem terminálra a számítógépeden. Amikor a szerver le van állítva, nem érhető el.</li><li>Amikor a Fogat felismer egy gyakori problémát a kimenetben, közérthetően elmagyarázza azt közvetlenül a konzolban, és egy gombot kínál a szokásos javítás alkalmazásához. A talált részletek száma a szűrők mellett látható.</li><li>A konzolkimenet az is, amit a telefonos alkalmazás távolról mutat; aki telefonról küldhet parancsokat, az módosíthatja a szervert, ezért ügyelj a telefonos jogosultságokra a <a href="#phone-app">Telefonos alkalmazás</a> szakaszban.</li></ul>
+        <nav class="next-links" aria-label="Következő:"><span>Következő:</span> <a href="#startup-metrics">Indítás, alvás és mérőszámok</a></nav>
+      </section>
+
+      <section id="startup-metrics" aria-labelledby="startup-metrics-title">
+        <h2 id="startup-metrics-title">Indítás, alvás és mérőszámok</h2>
+        <h3>Erőforrások és Java</h3>
+        <p>A szerver <strong>Indítás</strong> lapja (a Konfiguráció alatt) mindent tartalmaz arról, hogyan indul a szerver. A futás közben végzett módosítások a következő indításkor érvényesek.</p>
+        <ul><li><strong>Memória:</strong> ugyanazok a mennyiségek, mint a szerver létrehozásakor, plusz egy egyéni méret. Hagyj helyet az operációs rendszerednek: egy szerver, amely majdnem az összes RAM-ot megkapja, lelassíthatja az egész számítógépet.</li><li><strong>Optimalizálási előbeállítások:</strong> a Normál (a Java szokásos konfigurációja), a Memória kímélése, a Játék ugyanazon a gépen, a Modokkal, a Nagy modcsomagok, a Sok játékos és a Világgenerálás egyaránt olyan memória- és processzorbeállításokat állít be, amelyek az adott esethez illenek; ha bármelyiket kézzel módosítod, az előbeállítás Egyénire vált.</li><li><strong>Szemétgyűjtők:</strong> az Általános használat (G1GC, a jól ismert „Aikar-féle jelzők”) csökkenti a szüneteket a legtöbb szerveren; a Minimális szünetek (ZGC) szinte eltávolítja a szüneteket több memória és processzor árán.</li><li><strong>A teljes memória lefoglalása indításkor</strong> elkerüli a szüneteket, amíg a szerver növekszik, de a számítógéped kezdettől fogva lemond erről a memóriáról.</li><li><strong>Java-verzió:</strong> az Automatikus letölti a Minecraft-verzióhoz szükséges Temurin Javát; a Fogat az első alkalommal telepíti neked. Ha egy Java hiányzik, a lehetőség ezt jelzi, és felkínálja a telepítését. A <strong>Java kezelése</strong> megnyitja a Beállítások → Java menüt, ahol a Fogatot egy saját JDK-ra irányíthatod. Ha a kiválasztott Javád régebbi, mint amit a Minecraft-verzió igényel, a Fogat figyelmeztet, hogy valószínűleg nem fog elindulni.</li><li><strong>Argumentumok:</strong> a Java-argumentumok a szerverfájl elé kerülnek; a szerverargumentumok a végére. Ha módosítod az optimalizálást, a memória- és processzorbeállítások maguktól frissülnek alább.</li></ul>
+        <h3>Alvás, amikor senki sincs rajta</h3>
+        <p>Az <strong>Alvás, amikor senki sincs rajta</strong> felszabadítja a szerver memóriáját és processzorát, amíg üres. Válaszd a <strong>Soha</strong> vagy az <strong>N perc után</strong> lehetőséget játékosok nélkül. Amikor valaki csatlakozni próbál, a szerver felébred: vár egy pillanatot, és újra csatlakozik. A Bedrock-játékosok nem tudják felébreszteni, és az engedélyezőlistán nem szereplő játékos sem ébreszti fel. A Fogatnak nyitva kell maradnia ahhoz, hogy az alvás működjön.</p>
+        <h3>Összeomlások és automatikus újraindítás</h3>
+        <ul><li>Kapcsold be az <strong>Újraindítás, ha magától bezárul</strong> lehetőséget, és a Fogat újraindít egy szervert, amely hibával vagy összeomlási jelentéssel kilép: 10 perc alatt legfeljebb 3 alkalommal. Ha továbbra is összeomlik, a Fogat abbahagyja az újrapróbálkozást, hogy ne fusson végtelenül, és a konzol elmagyarázza, mi történt.</li><li>A szerver saját leállítása soha nem váltja ki az újraindítást.</li><li>A Fogat olvassa a naplót, és felismeri a gyakori problémákat; amikor tud, közérthető magyarázatot és egy gombot mutat a szokásos javítás alkalmazásához. Lásd: <a href="#troubleshooting">Hibaelhárítás</a>.</li></ul>
+        <h3>Mérőszámok</h3>
+        <p>A <strong>Mérőszámok</strong> lap a processzort, a memóriát, a tárhelyet és a játékosokat mutatja egy általad választott időszakban (1ó, 6ó, 12ó vagy 1n), mindegyik átlagával és csúcsértékével. Azt is megmondja, mennyi ideig volt bekapcsolva a szerver abban az időszakban, és a tárhely használatát a korlátjához képest, amelyet a Beállítások → Biztonsági mentések menüből módosíthatsz.</p>
+        <h3>Ha lassan fut: Diagnosztika</h3>
+        <ol><li>Indítsd el a szervert, és játssz normálisan egy ideig.</li><li>A <strong>Mérőszámok</strong> között a Diagnosztika panelben nyomd meg az <strong>Elemzés</strong> gombot. Egy percig méri a szervert; az adatok soha nem hagyják el a számítógépedet.</li><li>Olvasd el az ítéletet (<em>gördülékenyen fut</em>, <em>jól fut, némi akadozással</em>, vagy <em>lassan fut</em>) és a számokat: a TPS-t a célhoz képest, és a tickenkénti időt a kerethez képest.</li><li>Kövesd a javaslatokat: mi használja az egyes tickek idejét terület szerint (lények és tárgyak, redstone és folyadékok, a világ betöltése, parancsblokkok és datapackek, garatok és farmok), mely plugin vagy mod használja a legtöbbet, hogy a számítógéped más programokkal van-e elfoglalva, vagy hogy a Java túl sokáig tölt-e a memória tisztításával — mindegyikhez egysoros javítással, és gombokkal, amelyek a Modok, a Tulajdonságok vagy az Indítás lapra ugranak.</li></ol>
+        <p>A méréshez csak a szerveren ingyenes <strong>spark</strong> modra van szükség; a játékosoknak nem kell semmit telepíteniük. Ha hiányzik, a Fogat felkínálja a telepítését (ehhez a szervernek le kell állnia), és figyelmeztet, ha a telepített példány túl régi. Azokon a szoftvereken, amelyeken a spark nem futhat, a panel azt mondja, hogy a diagnosztika nem érhető el.</p>
+        <nav class="next-links" aria-label="Következő:"><span>Következő:</span> <a href="#phone-app">Telefonos alkalmazás</a></nav>
+      </section>
+
+      <section id="phone-app" aria-labelledby="phone-app-title">
+        <h2 id="phone-app-title">Telefonos alkalmazás</h2>
+        <p>A telefonod másik hálózatról is vezérelheti a Fogatot, amíg a számítógépeden nincs nyitva port. Az alkalmazás a xero.lol közvetítőn keresztül beszél a számítógépeddel, végtől végig titkosítva.</p>
+        <h3>Szerezd be az alkalmazást</h3>
+        <ul><li><strong>Webalkalmazás (PWA):</strong> nyisd meg az <a href="https://app.xero.lol">app.xero.lol</a> címet a telefonod böngészőjében. Hozzáadhatod a kezdőképernyődhöz alkalmazásként.</li><li><strong>Android 7 vagy újabb:</strong> telepítsd az <code>android.apk</code> fájlt a <a href="https://github.com/raimondarias/Fogat/releases/latest">Releases</a> oldalról, vagy használd a webalkalmazást. Az Android-alkalmazás teljes képernyőn nyitja meg az <code>app.xero.lol</code> címet.</li><li><strong>iPhone és iPad:</strong> nyisd meg az <code>app.xero.lol</code> címet a Safariban, és add hozzá a kezdőképernyődhöz. A kezdőképernyős alkalmazásból párosíts, ne egy böngészőlapról, hogy az értesítések elérhessenek.</li></ul>
+        <h3>Párosítsd a telefonodat</h3>
+        <ol><li>A számítógépeden nyisd meg a <strong>Beállítások → Telefon</strong> menüt, és mutasd meg a QR-kódot.</li><li>A telefonodon nyisd meg az alkalmazást, válaszd a <strong>Kód beolvasása</strong> lehetőséget, és irányítsd a kamerát a QR-kódra, vagy illeszd be a linket. Adj nevet a telefonnak — ez az a név, amelyet a számítógépeden látsz majd.</li><li>Ellenőrizd, hogy a telefonon látható szám megegyezik-e a számítógépeden lévővel, majd fogadd el a telefont a számítógépeden.</li></ol>
+        <ul><li>A QR-kód egyszer használatos, és 2 perc után lejár. Minden párosítás után a Fogat újat mutat.</li><li>Egy számítógéphez több telefont is párosíthatsz (egyszerre legfeljebb 16 csatlakoztatott), és egy telefon több számítógépet is vezérelhet, egyszerre egyet mutatva.</li><li>Minden telefon saját kulcsot és saját jogosultsági szintet kap.</li></ul>
+        <h3>Jogosultságok</h3>
+        <p>Minden telefonnak három jogosultsági szintje közül az egyik van. A Fogat minden kapott üzenetnél ellenőrzi a telefon szintjét a számítógépeden.</p>
+        <p class="scroll-hint">Húzd vagy görgesd a táblázatot oldalra, hogy minden oszlopot láss.</p><div class="table-scroll" role="region" aria-label="Telefonos jogosultsági szintek" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Szint</th><th scope="col">Mit tehet a telefon</th></tr></thead><tbody><tr><th scope="row">Megtekintés</th><td>Láthatja, hogy a szerverek futnak-e, és mennyi CPU-t és RAM-ot használnak, láthatja az online játékosokat és a biztonsági mentések listáját, és értesítéseket kaphat.</td></tr><tr><th scope="row">Moderálás</th><td>Mindent a Megtekintésből, plusz az élő konzolt, az indítást, a leállítást és újraindítást, az engedélyezőlista kapcsolóját és a játékosműveleteket: üzenet, kirúgás, kitiltás, feloldás, engedélyezés és tiltás.</td></tr><tr><th scope="row">Kezelés (adminisztrátor)</th><td>Mindent a Moderálásból, plusz konzolparancsok küldése, szerver erőszakos leállítása, op és deop, biztonsági mentések létrehozása, visszaállítása, törlése és zárolása, valamint tulajdonságok, játékszabályok, indítás, ütemezett feladatok, tartalom, világok és beállításfájlok szerkesztése. Egyes indítási lehetőségek, például a Java-argumentumok csak a számítógépen módosíthatók.</td></tr></tbody></table></div>
+        <h3>Értesítések</h3>
+        <p>A Fogat értesítheti a telefonodat, amikor egy szerver magától bezárul (például összeomlás után vagy amikor kifogy a memóriából), vagy amikor a számítógépeden kevés a RAM. Az értesítéseket a párosítás közben kínálja fel. iPhone-on és iPaden az értesítések csak akkor érkeznek meg, ha hozzáadtad az <code>app.xero.lol</code> címet a kezdőképernyődhöz, és onnan párosítottál. A számítógépednek bekapcsolva kell lennie, nyitott Fogat mellett.</p>
+        <h3>Discord-értesítések</h3>
+        <p>Minden szerver küldhet értesítéseket egy Discord-csatornára is. A szerver <strong>Konfiguráció</strong> lapján illessz be egy webhooke-címet (a Discordban: csatornabeállítások → Integrációk → Webhookok; hozz létre egyet, és másold ki a címét), és válaszd ki, mely eseményekről számoljon be: <strong>Szerver online</strong>, <strong>Szerver leállítva</strong>, és <strong>Szerver összeomlott, és hogy újraindul-e</strong>. A <strong>Teszt küldése</strong> ellenőrzi a címet. Mentés után ezen a számítógépen, a biztonságos tárolóban marad, és soha többé nem jelenik meg; illessz be egy másik címet a cseréjéhez, vagy távolítsd el az értesítések leállításához.</p>
+        <h3>Vonj vissza egy telefont</h3>
+        <p>Távolítsd el a telefont a <strong>Beállítások → Telefon</strong> menüben a számítógépeden. A hozzáférése azonnal megszűnik: a telefon értesítést kap arról, hogy eltávolították, és új QR-kóddal kell újra párosítania. Ha elveszítesz egy telefont, azonnal vond vissza.</p>
+        <h3>Amikor a számítógéped ki van kapcsolva</h3>
+        <p>Ha a számítógéped ki van kapcsolva, offline van, nincs internet, vagy a Fogat be van zárva, a telefon azt mondja, hogy a számítógéped nem válaszol. A Fogat a telefonról nem tudja bekapcsolni a számítógépedet. A nem kötelező <a href="#xerohost-24-7">XeroHost 24/7</a> tárhelyszolgáltatással maga a szerver a XeroHoston tovább fut, még akkor is, amikor a számítógéped ki van kapcsolva.</p>
+        <h3>Veled megosztott szerverek</h3>
+        <p>Valaki hozzáférést adhat neked a szervere kezeléséhez a Fogatban annak a szervernek a <strong>Hozzáférés</strong> lapján (lásd: <a href="#access">Hozzáférés</a>). A telefonos alkalmazásban jelentkezz be a Discorddal, és válaszolj ott a meghívására; a megosztott szerverek megjelennek a listádban, és csak azt teheted, amit a tulajdonos engedélyezett. Amikor először használsz egy új eszközt, a tulajdonos jóváhagyja azt a számítógépén.</p>
+        <nav class="next-links" aria-label="Következő:"><span>Következő:</span> <a href="#access">Hozzáférés: engedd, hogy mások kezeljenek egy szervert</a></nav>
+      </section>
+
+      <section id="access" aria-labelledby="access-title">
+        <h2 id="access-title">Hozzáférés: engedd, hogy mások kezeljenek egy szervert</h2>
+        <p>A <strong>Hozzáférés</strong> lap (a szerver Konfiguráció csoportjában) lehetővé teszi, hogy mások a saját Discord-fiókjukkal kezeljék ezt az egyetlen szervert. Csak ezt a szervert látják, és csak azt tehetik, amit engedélyezel. Ehhez Discorddal összekapcsolt Fogat-fiókra van szükséged, hogy mindenki lássa, ki hívja meg őket.</p>
+        <h3>Hívj meg valakit</h3>
+        <ol><li>Nyisd meg a szerver <strong>Hozzáférés</strong> lapját, és válaszd a <strong>Hozzáférés adása</strong> lehetőséget.</li><li>Illeszd be a Discord-azonosítójukat (17–20 számjegyű szám, nem a felhasználónevük). A Discordban előbb kapcsold be a <strong>Felhasználói beállítások → Haladó → Fejlesztői mód</strong> lehetőséget, majd kattints jobb gombbal a személyre, és válaszd a <strong>Felhasználói azonosító másolása</strong> lehetőséget.</li><li>Válaszd ki, mit tehetnek (alább), és ha akarod, mikor ér véget a hozzáférés: 1, 7, 30 vagy 90 nap múlva, vagy csak akkor, amikor eltávolítod.</li><li>Válaszd a <strong>Meghívó küldése</strong> lehetőséget, és küldd el nekik a lapon mutatott címet. Ők bejelentkeznek a Discorddal, és a meghívó ott várja őket.</li></ol>
+        <h3>Mit tehetnek</h3>
+        <p>Indulj ki egy profilból — <strong>Moderátor</strong> (hatalom, konzol és játékosok), <strong>Fejlesztő</strong> (plusz parancsok, fájlok, tartalom, biztonsági mentések és beállítások) vagy <strong>Adminisztrátor</strong> (minden) — majd állítsd be a kapcsolókat; a kézzel összeállított keverék <strong>Egyéniként</strong> kerül mentésre. A kapcsolók ezek:</p>
+        <ul><li><strong>Be- és kikapcsolás:</strong> a szerver elindítása, leállítása és újraindítása.</li><li><strong>Konzol megtekintése:</strong> olvashatja, amit a szerver ír, anélkül, hogy bármit is küldene.</li><li><strong>Parancsok küldése:</strong> bármilyen Minecraft-parancs. Adminisztrátorrá teheti saját magát.</li><li><strong>Játékosok:</strong> kirúgás, kitiltás, engedélyezőlista és eszköztárak.</li><li><strong>Pluginok és modok:</strong> telepítésük, frissítésük és eltávolításuk. Ezek a számítógépeden futó programok: csak olyannak engedd, akiben teljesen megbízol.</li><li><strong>Világok:</strong> világváltás, világok törlése és datapackek kezelése.</li><li><strong>Fájlok:</strong> a szerver beállításfájljainak olvasása és szerkesztése.</li><li><strong>Konfiguráció:</strong> tulajdonságok, játékszabályok és feladatok.</li><li><strong>Mentések:</strong> biztonsági mentések készítése, visszaállítása és törlése.</li></ul>
+        <p>Soha nem hozhatnak létre vagy törölhetnek szervert, nem módosíthatják a memóriát, nem fogadhatnak el licenceket, és nem láthatják a számítógéped többi részét. Minden kérelem — a telefonjukról vagy az alkalmazásból — a számítógépeden kerül ellenőrzésre azzal szemben, amit engedélyeztél, és a hozzáférésük elvétele azonnal elvágja őket, akkor is, ha éppen csatlakoztak.</p>
+        <h3>Az első eszközük, és amit tettek</h3>
+        <ul><li>Minden eszközön először kérnek, és te itt hagyod jóvá: az eszköz neve és egy szám jelenik meg mindkét képernyőn, és csak akkor fogadod el, ha megegyeznek.</li><li>Egy eszköz eltávolítása azt jelenti, hogy legközelebb újra engedélyt kell kérnie.</li><li>A <strong>Mit csinált</strong> naplót vezet a szerveren végzett tevékenységükről.</li><li>A meghívók mutatják, hogy a személy válaszolt-e már, és egy véget ért hozzáférés a befejezési dátumát mutatja. Addig a xero.lol megtartja a Discord-azonosítójukat, a szerver nevét és azt, amit engedélyeztél, hogy a meghívó elérhesse őket.</li></ul>
+        <nav class="next-links" aria-label="Következő:"><span>Következő:</span> <a href="#xerohost-24-7">XeroHost 24/7</a></nav>
+      </section>
+
+      <section id="xerohost-24-7" aria-labelledby="xerohost-24-7-title">
+        <h2 id="xerohost-24-7-title">XeroHost 24/7</h2>
+        <p>A XeroHost az ugyanazon emberek által készített tárhelyszolgáltatás, mint a Fogat. Ha azt szeretnéd, hogy egy Java-szerver éjjel-nappal online legyen, még akkor is, amikor a számítógéped ki van kapcsolva, a Fogat fel tudja tölteni egy XeroHost-szerverre.</p>
+        <h3>Mielőtt elkezded</h3>
+        <ul><li>Szükséged van egy XeroHost-fiókra és egy cél-szerverre a <a href="https://panel.xerohost.net">XeroHost panelen</a>.</li><li>Hozz létre egy API-kulcsot a panelen. A Fogat a kulcsot az operációs rendszered biztonságos tárolójában tartja.</li><li>A cél-szervernek legyen elég memóriája és lemezterülete a világodhoz, modjaidhoz és konfigurációdhoz.</li></ul>
+        <h3>Költöztess át egy szervert</h3>
+        <ol><li>Nyisd meg a szervert a Fogatban, és válaszd az <strong>Átköltöztetés a XeroHostra</strong> lehetőséget.</li><li>Illeszd be az API-kulcsodat, és csatlakozz. Válaszd ki a cél-szervert abból a listából, amelyet a fiókod kínál.</li><li>Nézd át, mi van már a célon. Mindkét szerver leállítva marad a feltöltés alatt; ha a cél online volt, a Fogat leállítja, és a csatlakoztatott játékosok lekapcsolódnak.</li><li>Erősítsd meg a feltöltést, és tartsd nyitva a Fogatot, amíg be nem fejeződik.</li></ol>
+        <h3>Mi történik a fájljaiddal</h3>
+        <ul><li><strong>Helyi másolat:</strong> a szerver a feltöltés után a számítógépeden marad leállítva. Nem törlődik, és az egyik példányon végzett módosítások nem szinkronizálódnak a másikkal.</li><li><strong>Már a gazdagépen lévő fájlok:</strong> ha a célon már vannak fájlok, a Fogat egy dátummal ellátott <code>before-fogat-…</code> mappába helyezi őket a gazdagépen, hogy megtaláld őket a panelen. Ha helyette azt választod, hogy mindent törölsz a célon, az a művelet nem vonható vissza.</li><li><strong>Utólag:</strong> a tárhelyen lévő szerver a világoddal, tartalmaddal és beállításaiddal indul. A XeroHost panelről kezeled; a panel megnyitása gomb visz oda.</li></ul>
+        <h3>Aktuális korlátok</h3>
+        <ul><li>Csak Java-alapú szerverek költöztethetők át, beleértve a Soulshale-t is. A hivatalos Bedrock-szerver tárhelye még nem érhető el.</li><li>A költöztetés a XeroHost panel API-jától és a XeroHost-csomagodtól függ.</li><li>A helyi másolatod bármikor használható marad a Fogatban; a Fogat nem tartja szinkronban a kettőt.</li></ul>
+        <nav class="next-links" aria-label="Következő:"><span>Következő:</span> <a href="#security-privacy">Biztonság és adatvédelem</a></nav>
+      </section>
+
+      <section id="security-privacy" aria-labelledby="security-privacy-title">
+        <h2 id="security-privacy-title">Biztonság és adatvédelem</h2>
+        <p>A Fogatot úgy tervezték, hogy az ingyenes xero.lol közvetítőnek soha ne kelljen megbízni az adataiddal, és hogy ezt az állítást a forráskódban ellenőrizhesd.</p>
+        <h3>Hogyan védett a távvezérlés</h3>
+        <ul><li><strong>Végtől végig titkosítás:</strong> a telefon és a számítógéped a Noise protokollon keresztül kommunikál, jól ismert könyvtárat használva házilag készült kriptográfia helyett. Minden telefonnak saját kulcsa van.</li><li><strong>A közvetítő csak bájtokat mozgat:</strong> azonosítókat, méreteket és időket lát, de soha a konzolodat, fájljaidat, világaidat vagy beállításaidat, és semmit sem tart meg.</li><li><strong>Jogosultságok a számítógépeden:</strong> minden üzenetet a számítógépeden ellenőriznek az adott telefon jogosultsági szintje alapján. Sem a telefon, sem a közvetítő nem dönti el, mi engedélyezett.</li><li><strong>Párosítás:</strong> a QR-kód egyszer használatos kódot tartalmaz, amely 2 perc után lejár, és a kód az URL töredékében (<code>#</code>) utazik, amelyet a böngészők nem küldenek el web-szervereknek. A telefont a számítógépeden hagyod jóvá.</li><li><strong>Nincs rendszerterminál:</strong> a távvezérlés a Minecraft-konzolt és konkrét szerverműveleteket tesz ki, soha nem rendszer-shellt vagy terminált.</li><li><strong>Visszavonás:</strong> egy telefon eltávolítása a számítógépeden azonnal elvágja a hozzáférését.</li><li><strong>EULA:</strong> a Fogat soha nem fogadja el helyetted a Minecraft EULA-ját vagy a Bedrock licencét.</li></ul>
+        <h3>Hogyan védettek a nyilvános címek</h3>
+        <ul><li><strong>Nincsenek nyitott portok:</strong> a számítógéped egy kimenő kapcsolatot létesít. Az edge csak a Minecraft-szerveredre továbbítja a játékosokat — és bármelyik további portra vagy webtérképre, amelyet megosztasz. Nem éri el a fájljaidat, a hálózatodat vagy más programokat.</li><li><strong>Nyílt edge-kód:</strong> a xero.lol mögötti edge, fiókszolgáltatás és közvetítő nyílt forráskódú a GPL-3.0 alatt a <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a> oldalon. Olvasd el a <a href="https://github.com/raimondarias/fogat-edge#readme">fogat-edge README</a> fájlt a kapcsolaton áthaladó és tárolt dolgok teljes leírásához.</li><li><strong>Webtérképek és meghívók:</strong> az edge csak olyan térképoldalakat szolgál ki, amelyeket a BlueMap vagy a Dynmap közzétett, és a meghívóoldalak a számítógéped által küldöttet sima szövegként jelenítik meg, így senki sem tehet bejelentkezési oldalt egy <code>xero.lol</code> címre.</li><li><strong>Mit tart meg az edge:</strong> az aldomain nevét, a régióját és portjait, a számítógéped nyilvános kulcsát és azt a napot, amikor utoljára használták. A játékosok címei csak memóriában vannak megtartva a visszaélés korlátozásához és annak elmondásához a szerverednek, ki csatlakozik. A hozzáférési naplók ki vannak kapcsolva, bár egy web-szerver hibanaplója hibánál megnevezhet egy címet.</li></ul>
+        <h3>Fiókok és adatok</h3>
+        <ul><li>A fiók nem kötelező. A helyi szerverekhez, a LAN-játékhoz és a playit.gg-hez nincs szükség rá.</li><li>Ha xero.lol-címekhez fiókot hozol létre (jelentkezz be a Discorddal), a szolgáltatás tárolja a felhasználónevedet, a jelszavad Argon2id hashét, a helyreállítási kódok kivonatait, a számítógépeid címkéit és nyilvános kulcsait, és a Discord-azonosítódat és -nevedet, ha összekapcsolod a Discordot. Nincs e-mail cím, nincs valódi név, nincs analitika és nincs reklám.</li><li>A fiókadatok titkosított (SQLCipher) adatbázisban vannak tárolva a xero.lol oldalán. A szolgáltatás saját kulcsa külön fájlban van, így önmagában az adatbázis másolata semmit sem fed fel.</li></ul>
+        <h3>Őszinte korlátok</h3>
+        <ul><li><strong>Java online mód:</strong> a Minecraft Java csak akkor titkosítja a játékosforgalmat, amíg az online mód be van kapcsolva. Kikapcsolt online móddal bárki, aki továbbítja a kapcsolatot — beleértve a xero.lol edge-t is — olvashatná azt. Tartsd bekapcsolva az online módot.</li><li><strong>Mit láthat az edge:</strong> a webtérképek, a további portok és a nyilvános meghívóoldalak az edge-en keresztül haladnak át, és ott láthatók. A további portok változatlanul kerülnek továbbításra. Soha ne tegyél titkokat nyilvános meghívóra.</li><li><strong>A webalkalmazás:</strong> a telefonos alkalmazást az <code>app.xero.lol</code> címről szolgálják ki, és az Android- és iPhone-alkalmazások ugyanazt a címet nyitják meg. Aki ellenőrizte azt a web-szervert, az másik oldalt is kiszolgálhatna. Egy telefon eltávolítása a Fogatban továbbra is azonnal elvágja azt.</li><li><strong>Az edge gép:</strong> az adatbázis-titkosítás az adatbázis másolatait védi; aki teljes ellenőrzést gyakorol a gép felett, az olvashatja, amit maga a szolgáltatás is olvashat.</li><li><strong>Vannak alternatíváid:</strong> ha egyáltalán nem szeretnél a XeroHostra támaszkodni, a Fogat a playit.gg-vel, egy saját maga által megnyitott porttal, vagy csak a helyi hálózatodon is működik.</li><li><strong>Jelentések:</strong> a Fogat és a fogat-edge GPL-3.0 alatt áll. A biztonsági problémákat bizalmasan jelentsd a <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">fogat-edge biztonsági tanácsadóin</a> keresztül.</li></ul>
+        <h3>Meghívott vendégek</h3>
+        <p>Ugyanezek az ellenőrzések vonatkoznak az <a href="#access">Hozzáférés</a> lapon keresztül meghívott emberekre: minden, telefonról vagy egy szerverre meghívott személytől érkező kérelem a számítógépeden kerül ellenőrzésre azzal szemben, amit engedélyeztél, és a hozzáférés elvétele azonnal kiteszi őket. Aki pluginokat vagy modokat telepíthet, az programokat futtat a számítógépeden, és aki parancsokat küldhet, az adminisztrátorrá teheti magát, ezért ezeket a jogosultságokat csak olyan embereknek add, akikben teljesen megbízol. A meghívó kézbesítéséhez a xero.lol megtartja a vendég Discord-azonosítóját, a szerver nevét és azt, amit engedélyeztél.</p>
+        <nav class="next-links" aria-label="Következő:"><span>Következő:</span> <a href="#streamer-mode">Közvetítő és adatvédelmi mód</a></nav>
+      </section>
+
+      <section id="streamer-mode" aria-labelledby="streamer-mode-title">
+        <h2 id="streamer-mode-title">Közvetítő és adatvédelmi mód</h2>
+        <p>Kapcsold be a <strong>Közvetítő módot</strong> a <strong>Beállítások → Megjelenés</strong> menüben, mielőtt megosztanád a képernyődet vagy streamelnél. Elrejti az érzékeny részleteket a képernyőn, miközben a Fogat használható marad:</p>
+        <ul><li>A szervercímek, portok, nyilvános <code>xero.lol</code> és playit.gg címek, meghívólinkek és másolási mezők helykitöltőt mutatnak a valódi érték helyett. A másolás gomb továbbra is a valódi értéket másolja a vágólapodra.</li><li>A fájlútvonalak, Java-útvonalak, szervermappa-útvonalak, parancssorok és hibaüzenetek útvonalai, IP-címei, URL-jei és fiókadatok maszkoltak.</li><li>A telefonos párosító QR-kódok rejtve vannak, és a telefonnevek, fiókfelhasználónevek, Discord-nevek, helyreállítási kódok és a telefonműveleti napló helykitöltőt mutat.</li><li>Az ingyenes aldomain-javaslatok is rejtve vannak. A Közvetítő módot bármikor kikapcsolhatod ugyanebből a beállításból.</li></ul>
+        <p>A Közvetítő mód megjelenítési segítség, nem garancia: a konzolkimenet, a fájltartalmak és maga a Minecraft-ablak kívül esik a hatókörén, ezért szükség esetén ezeket is tartsd távol a látótértől.</p>
+        <nav class="next-links" aria-label="Következő:"><span>Következő:</span> <a href="#limits-accounts">Korlátok és fiókok</a></nav>
+      </section>
+
+      <section id="limits-accounts" aria-labelledby="limits-accounts-title">
+        <h2 id="limits-accounts-title">Korlátok és fiókok</h2>
+        <h3>Helyi szerverek</h3>
+        <ul><li><strong>Korlátlan szerverek:</strong> a Fogat nem korlátozza, hány szervert hozol létre a számítógépeden. Nincs egy-szerver-egy-számítógép szabály.</li><li><strong>Az igazi korlát a hardvered:</strong> minden futó szerver RAM-ot és CPU-t használ, és ha több fut egyszerre, az gyorsan összeadódik.</li><li><strong>Lemez-terület:</strong> minden szerver megtartja a saját mappáját, világait, modjait és biztonsági mentéseit. A biztonsági mentés megőrzése és az automatikus biztonsági mentés méretkorlátja segít a lemezhasználat ellenőrzés alatt tartásában.</li></ul>
+        <h3>Nyilvános xero.lol aldomain-ek</h3>
+        <ul><li><strong>3 aldomain fiókonként.</strong> Amikor már van 3, távolíts el egyet, mielőtt egy másikat létrehoznál.</li><li><strong>Egy szerver címenként:</strong> minden nyilvános cím egy szerverre mutat.</li><li><strong>Névszabályok:</strong> 3–24 karakter; csak kisbetűk <code>a–z</code>, számjegyek <code>0–9</code> és kötőjel <code>-</code>; nincs vezető vagy trailing kötőjel; nincs dupla kötőjel <code>--</code>; foglalt nevek és az <code>xerohost</code> kezdetű nevek nem engedélyezettek.</li><li><strong>A playit.gg különálló:</strong> a playit.gg-fiókokat és korlátjaikat a playit.gg kezeli, nem a Fogat.</li></ul>
+        <h3>A Fogat-fiókod</h3>
+        <ul><li><strong>Nem kötelező:</strong> csak xero.lol aldomain-ek igényléséhez van szükséged fiókra. A helyi szerverek, a LAN-játék és a playit.gg fiók nélkül is működik.</li><li><strong>Bejelentkezés:</strong> a fiókok Discordos bejelentkezést használnak. E-mail cím és valódi név nincs tárolva.</li><li><strong>Mi kerül tárolásra:</strong> felhasználónév, Argon2id jelszó-hash, helyreállítási kód-kivonatok, a számítógépek címkéi és nyilvános kulcsai, és a Discord-azonosítód és -neved, ha össze van kapcsolva.</li><li>A <strong>playit.gg és a XeroHost</strong> külön szolgáltatások saját fiókokkal. Ezek összekapcsolása a Fogatban nem egyesíti a Fogat-fiókodat velük.</li></ul>
+        <h3>A fiókod törlése</h3>
+        <ul><li>A fiókodat a Fogat fiókbeállításaiból törölheted. A törlése eltávolítja a fiókot, a számítógépeit és a helyreállítási kódjait.</li><li>A xero.lol-nevei 14 napig foglaltak maradnak, mielőtt bárki más átvehetné őket, így senki sem kapja meg meglepetésszerűen a játékosaidat.</li><li>A saját számítógépeden lévő szervereket és a playit.gg- vagy XeroHost-fiókodat a Fogat-fiókod törlése nem érinti.</li></ul>
+        <nav class="next-links" aria-label="Következő:"><span>Következő:</span> <a href="#faq">Gyakran ismételt kérdések</a></nav>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Gyakran ismételt kérdések</h2>
+        <h3>A Fogat tényleg ingyenes?</h3>
+        <p>Igen. Szabad szoftver a GPL-3.0 alatt. A XeroHost 24/7 tárhely külön, nem kötelező szolgáltatás egy Java-szerver online tartására a számítógéped kikapcsolva.</p>
+        <h3>Szükségem van fiókra?</h3>
+        <p>Nem. A helyi szerverek, a LAN-játék és a playit.gg fiók nélkül működik. Egy xero.lol-címhez azért kell fiók, hogy a név a tied legyen.</p>
+        <h3>Portokat kell nyitnom a routeren?</h3>
+        <p>Nem. Egy xero.lol-cím vagy egy playit.gg-alagút egy kimenő kapcsolaton működik. A helyi hálózaton való játékhoz a tűzfaladnak engedélyeznie kell a Minecraft-portot.</p>
+        <h3>A számítógépemnek bekapcsolva kell maradnia?</h3>
+        <p>Igen, mind a rajta futó szerverhez, mind a telefonról való vezérléséhez. Egy éjjel-nappal online Java-szerverhez a Fogat átmásolhatja a XeroHostra, és megtartja a tiédet a számítógépeden.</p>
+        <h3>Hány szervert hozhatok létre?</h3>
+        <p>Annyit, amennyit a számítógéped elbír. Az egyetlen korlát a nyilvános címekre vonatkozik: <strong>3 xero.lol név fiókonként</strong>.</p>
+        <h3>A Bedrock-játékosok csatlakozhatnak egy Java-szerverhez?</h3>
+        <p>Igen, a támogatott motorokon. Kapcsold be a Bedrock-játékosokat a Barátok lapon, és a Fogat telepíti a Geysert és a Floodgate-et. A neveik ponttal kezdődnek, például <code>.Name</code>.</p>
+        <h3>A számítógépem ki van téve az internetnek?</h3>
+        <p>Csak a Minecraft-szervered, plusz bármely további port, webtérkép vagy meghívóoldal, amelyet magad kapcsoltál be. Ha csak barátoknak kellene csatlakozniuk, használd az engedélyezőlistát, és tartsd bekapcsolva az online módot.</p>
+        <h3>Internet nélkül működik?</h3>
+        <p>A helyi szerverek igen, miután a motor és a Java letöltődött. A letöltésekhez, nyilvános címekhez, meghívókhoz és a telefonos alkalmazáshoz kapcsolat szükséges.</p>
+        <h3>Hol jelentsd a problémát?</h3>
+        <p>A hibák és ötletek a <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a> oldalra kerülnek. A xero.lol biztonsági problémájához írj bizalmasan a <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">fogat-edge tanácsadóin</a> keresztül.</p>
+        <nav class="next-links" aria-label="Következő:"><span>Következő:</span> <a href="#troubleshooting">Hibaelhárítás</a></nav>
+      </section>
+
+      <section id="troubleshooting" aria-labelledby="troubleshooting-title">
+        <h2 id="troubleshooting-title">Hibaelhárítás</h2>
+        <h3>A Java hiányzik vagy nem töltődik le</h3>
+        <ul><li>A Fogat automatikusan letölti az egyes Java-szerverekhez szükséges Java-verziót (Temurin az Adoptiumtól). Csak a Java-szervereknek van szükségük Javára; a hivatalos Bedrock-szervernek nincs.</li><li>Ha a letöltés meghiúsul, ellenőrizd az internetkapcsolatodat, és próbáld újra. A letöltések csak HTTPS-t használnak, ezért egy proxy, VPN vagy tűzfal, amely blokkolja a Fogat kapcsolatait, megállíthatja őket.</li><li>Győződj meg róla, hogy van elég szabad lemezterület a Java-futtatókörnyezethez és a szerverhez.</li></ul>
+        <h3>A szerver kéri az EULA-t</h3>
+        <ul><li>Egy Minecraft Java-szerver nem indul el, amíg az EULA-t el nem fogadták. A Fogat soha nem fogadja el helyetted: nyisd meg a szervert, olvasd el a licencet a linken keresztül, és jelöld be: „Elolvastam és elfogadom a Minecraft licencét (EULA)”. Ezután indítsd el újra a szervert.</li><li>A hivatalos Bedrock-szerver megkéri, hogy fogadd el a licencét (és a Microsoft adatvédelmi szabályzatát), mielőtt a Fogat letöltené.</li><li>Ha a telefonos alkalmazással fogadod el az EULA-t, ehhez a művelethez a Kezelés (adminisztrátor) jogosultság szükséges.</li></ul>
+        <h3>A barátok nem tudnak csatlakozni a címedhez</h3>
+        <ul><li>Ellenőrizd, hogy a szerver fut, nem leállított vagy összeomlott. Egy alvó Java-szerver felébred, amikor egy játékos csatlakozik, de egy leállított nem.</li><li>Ellenőrizd, hogy a nyilvános cím be van-e kapcsolva arra a szerverre a Barátok lapon, és hogy a szerver továbbra is össze van-e kapcsolva vele.</li><li>Add meg a barátoknak a pontos címet: <code>name.xero.lol</code> Javához, és a gazdagépnevet plusz a Fogatban mutatott portot Bedrockhoz vagy Geyserhez.</li><li>Modolt szervereknél a barátoknak szükségük van a pontos Minecraft-verzióra, betöltőre és modokra. Küldd el nekik a meghívólinket; a rajta lévő <code>.mrpack</code> mindent tartalmaz.</li><li>Ellenőrizd az engedélyezőlista és az online mód beállításait. Ha az engedélyezőlista be van kapcsolva, a barátokat előbb hozzá kell adni; a Bedrock-játékosok a nevük előtt ponttal jelennek meg.</li><li>Ha a xero.lol nem működik neked, próbáld ki a <a href="#playing-with-friends">playit.gg</a> lehetőséget, hogy lássad, a probléma a cím vagy maga a szerver-e.</li><li>Ha a számítógéped helyi portja megváltozott, és a helyi hálózati játékosok nem tudnak csatlakozni, a Fogat javítása módosítja helyettük a portot; a <code>xero.lol</code> címed nem változik.</li><li>A xero.lolhoz vagy a playit.gg-hez nem kell portot nyitni a routereden. Ha a hálózatod blokkolja a kimenő kapcsolatokat, a nyilvános címek nem működhetnek.</li></ul>
+        <h3>A Windows SmartScreen vagy a macOS Gatekeeper blokkolja a Fogatot</h3>
+        <ul><li><strong>Windows 10/11:</strong> amikor a SmartScreen azt mondja, hogy „A Windows megvédte a számítógépedet”, válaszd a <strong>További információ</strong> → <strong>Mégis futtatás</strong> lehetőséget. A telepítő még nincs tanúsítvánnyal aláírva.</li><li><strong>macOS:</strong> ha a Gatekeeper azt mondja, hogy az alkalmazás nem nyitható meg, nyisd meg egyszer, majd lépj a <strong>Rendszerbeállítások → Adatvédelem és biztonság</strong> menübe, és válaszd az <strong>Mégis megnyitás</strong> lehetőséget. Az alkalmazás még nincs hitelesítve.</li><li><strong>Linux AppImage:</strong> tedd futtathatóvá a fájlt a futtatás előtt: <code>chmod +x Fogat_0.5.1_linux_x86_64.AppImage</code>.</li><li><strong>Android:</strong> engedd meg a böngésződnek az alkalmazások telepítését, amikor kérdezi.</li><li><strong>iPhone és iPad:</strong> az <code>.ipa</code> aláíratlan, és a saját Apple-fiókoddal aláíró eszközt igényel. Enélkül használd az <a href="https://app.xero.lol">app.xero.lol</a> címet a kezdőképernyőről.</li></ul>
+        <h3>Tűzfal és helyi hálózat</h3>
+        <ul><li>A helyi hálózatodon lévő játékosokhoz engedélyezd a Fogatot és a Javát az operációs rendszered tűzfalán a privát hálózatokon, és engedélyezd a szerver beállításaiban mutatott Minecraft-portot. macOS-en fogadd el a bejövő kapcsolatokra vonatkozó felszólítást, amikor megjelenik.</li><li>A xero.lol-on vagy a playit.gg-n keresztüli internetes játékhoz nincs bejövő port megnyitva. A tűzfaladnak csak azt kell engedélyeznie, hogy a Fogat kimenő HTTPS/WSS kapcsolatokat létesítsen.</li><li>A helyi hálózati játékosok a számítógéped helyi címét és a szerverportot használják. Az internetes játékosok a nyilvános címet használják.</li></ul>
+        <h3>A szerver nem indul el</h3>
+        <ul><li>Ellenőrizd, hogy az EULA el van-e fogadva.</li><li>Olvasd el a konzolkimenetet. A Fogat elolvassa helyetted a naplót, és általában megnevezi az okot.</li><li><strong>A port már használatban van:</strong> egy másik szerver vagy program használja a portot. A Fogat átkapcsolhatja ezt a szervert egy új portra. A helyi hálózati barátoknak be kell írniuk az új portot; a <code>xero.lol</code> címed nem változik.</li><li><strong>Memória:</strong> ha kevés a RAM a számítógépen, zárd be más szervereket vagy programokat, vagy csökkentsd ennek a szervernek a memóriáját. Ha a szerver indulás közben kifogy a memóriából, adj neki többet. Ne felejtsd el RAM-ot hagyni az operációs rendszernek.</li><li><strong>Verzió- vagy motoreltérés:</strong> győződj meg róla, hogy a motor verziója illik a Minecrafthoz, és hogy letöltődött a Java ahhoz a verzióhoz. A verziót vagy szoftvert a szerver menüjéből módosíthatod; a Fogat előbb biztonsági mentést készít.</li><li><strong>Hibás mod vagy plugin:</strong> vond vissza a legújabb módosítást, vagy állítsd vissza az azelőtti biztonsági mentést.</li><li>Ha elindul, de lassan fut, használd a <strong>Mérőszámok</strong> lapon elérhető <a href="#startup-metrics">Diagnosztikát</a> annak mérésére, mi lassítja le.</li></ul>
+        <h3>Összeomlások és a Fogat javításai</h3>
+        <ul><li>A Fogat olvassa a szerver naplóit, és felismeri a gyakori problémákat. Amikor tud, közérthetően elmagyarázza a problémát, és egy gombot mutat a szokásos javítás alkalmazásához.</li><li>Egy váratlan kilépés hibakóddal vagy összeomlási jelentéssel a konzolban összeomlásnak számít. Ha bekapcsoltad az <strong>Újraindítás, ha magától bezárul</strong> lehetőséget, a Fogat 10 percen belül legfeljebb 3 alkalommal próbálja újraindítani a szervert. Ha továbbra is összeomlik, a Fogat abbahagyja az újrapróbálkozást, hogy ne fusson végtelenül, és megmutatja, mi történt.</li><li>Nézd át a magyarázatot, alkalmazd a javasolt javítást, majd indítsd el újra a szervert. Ha nem értetted az összeomlást, tartsd meg a naplót, és kérj segítséget a <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a> oldalon.</li></ul>
+        <h3>Biztonsági mentések és ütemezések</h3>
+        <ul><li>Az ütemezett biztonsági mentések és más ütemezett feladatok csak akkor futnak, amíg a Fogat nyitva van. Egy feladat, amely több mint 5 perccel késik, megvárja a következő ütemezett időpontját.</li><li>A „megtart” korlát az automatikus és kézi biztonsági mentéseket együtt számolja. A zárolt biztonsági mentések soha nem törlődnek automatikusan. A méretkorlát csak az automatikus biztonsági mentésekre vonatkozik.</li><li>Ha egy visszaállítás rosszul sikerült, az előző fájlok a kukába kerültek; állítsd vissza őket onnan, mielőtt kiürítenéd. A kuka kiürítése végleg felszabadít lemezterületet.</li><li>Ha kevés a lemezterület, csökkentsd a megtartott biztonsági mentések számát, rövidítsd a megőrzési időt, töröld a már nem szükséges régi biztonsági mentéseket, vagy ürítsd ki a kukát.</li></ul>
+        <h3>Telefonos alkalmazás problémái</h3>
+        <ul><li><strong>„A számítógéped nem válaszol”:</strong> a számítógépednek bekapcsolva, internetre csatlakozva kell lennie, és futtatnia kell a Fogatot. A Fogat nem tudja felébreszteni vagy bekapcsolni a számítógépet.</li><li><strong>A kód nem működik:</strong> a QR-kódok egyszer használatosak, és 2 perc után lejárnak. Mutass egy új kódot a számítógépen, és olvasd be újra.</li><li><strong>A telefont eltávolították:</strong> ha a Fogat azt mondja, hogy a számítógép eltávolította ennek a telefonnak a hozzáférését, párosítsd újra egy új QR-kóddal és jogosultsági szinttel.</li><li><strong>A kamera nem használható:</strong> engedélyezd a kamera-hozzáférést, vagy illeszd be helyette a párosítólinket.</li><li><strong>Nincsenek értesítések iPhone-on vagy iPaden:</strong> add hozzá az <code>app.xero.lol</code> címet a kezdőképernyődhöz, nyisd meg onnan, és párosíts a kezdőképernyős alkalmazásból. Az értesítésekhez a számítógépnek is bekapcsolva kell lennie, nyitott Fogat mellett.</li></ul>
+        <nav class="next-links" aria-label="Következő:"><span>Következő:</span> <a href="#build-from-source">Építsd forrásból</a></nav>
+      </section>
+
+      <section id="build-from-source" aria-labelledby="build-from-source-title">
+        <h2 id="build-from-source-title">Építsd forrásból</h2>
+        <p>A Fogat GPL-3.0 szoftver, és Windowson, macOS-en és Linuxon épül. Az asztali alkalmazás Rustot, Tauri 2-t és Vue-t használ.</p>
+        <h3>Követelmények</h3>
+        <ul><li><a href="https://rustup.rs">Rust</a> (telepítsd a rustuppal).</li><li><a href="https://nodejs.org">Node.js 22</a>.</li><li>Az operációs rendszeredhez a <a href="https://tauri.app/start/prerequisites/">Tauri által igényelt</a> rendszerkönyvtárak.</li></ul>
+        <h3>Futtasd</h3>
+        <pre dir="ltr"><code>git clone https://github.com/raimondarias/Fogat
+cd Fogat
+npm ci
+npm run dev</code></pre>
+        <h3>Ellenőrzések</h3>
+        <pre dir="ltr"><code>npm run test:core
+npm run check:messages</code></pre>
+        <ul><li>Az <code>npm run test:core</code> futtatja a szervermag és az alagút egységtesztjeit.</li><li>Az <code>npm run check:messages</code> ellenőrzi, hogy minden nyelv teljes, beleértve a Rustból érkező üzeneteket is.</li><li>A tároló CI-ja formázást, clippy-t, típusellenőrzéseket, frontend teszteket és buildelést is futtat Windowson, macOS-en és Linuxon.</li></ul>
+        <h3>Készítsd el a telepítőket</h3>
+        <pre dir="ltr"><code>npm --prefix apps/desktop run build</code></pre>
+        <h3>A tároló elrendezése</h3>
+        <p class="scroll-hint">Húzd vagy görgesd a táblázatot oldalra, hogy minden oszlopot láss.</p><div class="table-scroll" role="region" aria-label="Tárolómappák" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Mappa</th><th scope="col">Mi van ott</th></tr></thead><tbody><tr><th scope="row"><code>apps/desktop</code>, <code>apps/desktop-frontend</code></th><td>Az asztali alkalmazás: Tauri (Rust) és a felülete Vue-ban.</td></tr><tr><th scope="row"><code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code></th><td>A telefonos webalkalmazás az app.xero.lol címen (titkosítása WebAssemblyben fut) és az Android- és iOS-csomagolók.</td></tr><tr><th scope="row"><code>apps/join</code></th><td>A meghívóoldal, amely egy szerver nyilvános címéről nyílik meg.</td></tr><tr><th scope="row"><code>crates/fogat-core</code></th><td>Minden a szerverekről: telepítések, Java, folyamatok, biztonsági mentések, tartalom, világok és fájlok. Nem függ a Tauritól.</td></tr><tr><th scope="row"><code>crates/fogat-tunnel</code>, <code>crates/fogat-protocol</code>, <code>crates/fogat-remote</code></th><td>Nyilvános címek (xero.lol és playit.gg), az edge-dzsel megosztott üzenet- és aláírási szabályok, valamint titkosított távvezérlés jogosultságokkal és értesítésekkel.</td></tr><tr><th scope="row"><code>packages/ui</code>, <code>assets</code></th><td>Az Orbiontból adaptált felületelemek és eszközök, licenceiket és értesítéseiket megtartva.</td></tr></tbody></table></div>
+        <p>A xero.lol szerveroldala saját tárolóban él, a <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a> oldalon. Rusttal, C-fordítóval és Perllel (a SQLCipherhez) épül.</p>
+        <nav class="next-links" aria-label="Következő:"><span>Következő:</span> <a href="#license-credits">Licenc és elismerések</a></nav>
+      </section>
+
+      <section id="license-credits" aria-labelledby="license-credits-title">
+        <h2 id="license-credits-title">Licenc és elismerések</h2>
+        <ul><li>A <strong>Fogat</strong> szabad szoftver, amelyet a <a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">GNU General Public License v3.0 (GPL-3.0)</a> alatt adtak ki. Az adott licenc feltételei szerint használhatod, tanulmányozhatod, megoszthatod és módosíthatod. A forráskód itt található: <a href="https://github.com/raimondarias/Fogat">github.com/raimondarias/Fogat</a>.</li><li>A <strong>xero.lol edge, fiókok és közvetítő</strong> (nyilvános címek és telefonos távvezérlés) a <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a> oldalon található, szintén a GPL-3.0 alatt.</li><li><strong>Harmadik féltől származó munka:</strong> a Fogat más nyílt forráskódú projektek részeit tartalmazza. A licenceiket és értesítéseiket a <a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">THIRD-PARTY.md</a> fájl sorolja fel. A felület részei az Orbionttól származnak, és megtartják a licenceiket, szerzői jogi értesítéseiket és másolási megjegyzéseiket.</li><li>A <strong>Fogatot a <a href="https://www.xerohost.net">XeroHost</a> készíti.</strong> A Fogat független projekt, és nem hivatalos Minecraft-termék.</li><li><strong>Védjegyek:</strong> a Minecraft a Mojang Synergies AB és a Microsoft védjegye. A Fogatot a Mojang vagy a Microsoft nem hagyta jóvá, és nem áll kapcsolatban velük, és nem használja a Mojang, a Microsoft, a Modrinth, a CurseForge vagy a playit.gg logóit és márkáit sajátjaként.</li></ul>
+        <p>Találtál egy hibát? Nyiss egy issue-t itt: <a href="https://github.com/raimondarias/Fogat/issues">github.com/raimondarias/Fogat/issues</a>. Találtál biztonsági problémát a xero.lol-ban? Jelentsd bizalmasan a <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">fogat-edge biztonsági tanácsadóin</a> keresztül.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <img src="../../assets/logo-on-dark.svg" alt="Fogat" width="70" height="30">
+          <p>Minecraft-szerverek a saját PC-den. Készítette: XeroHost.</p>
+        </div>
+        <div>
+          <h2>Fogat</h2>
+          <ul>
+            <li><a href="../#app">Az alkalmazás</a></li>
+            <li><a href="../#engines">Motorok</a></li>
+            <li><a href="../#download">Letöltés</a></li>
+            <li><a href="./">Dokumentáció</a></li>
+            <li><a href="../#faq">Kérdések</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Nyílt forráskód</h2>
+          <ul>
+            <li><a href="https://github.com/raimondarias/Fogat">GitHub-adattár</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/releases">Kiadások</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/issues">Problémák</a></li>
+            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">GPL-3.0 licenc</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">Harmadik felek közleményei</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>XeroHost</h2>
+          <ul>
+            <li><a href="https://www.xerohost.net">xerohost.net</a></li>
+            <li><a href="https://panel.xerohost.net">XeroHost panel</a></li>
+            <li><a href="./#xerohost-24-7">24/7 hoszting</a></li>
+            <li><a href="https://app.xero.lol">Telefonos alkalmazás</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>A Fogat nem hivatalos Minecraft termék. A Mojang vagy a Microsoft nem hagyta jóvá, és nem társul velük.</p>
+        <p>© 2026 XeroHost. A Fogat szabad szoftver, GPL-3.0 alatt kiadva.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

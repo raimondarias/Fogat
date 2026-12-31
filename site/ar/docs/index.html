@@ -1,0 +1,506 @@
+<!doctype html>
+<!-- Written by scripts/site/build.mjs: change it there, not here. -->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>التوثيق – Fogat</title>
+  <meta name="description" content="وثائق Fogat: قم بتثبيت Fogat، وإنشاء أول خادم Java أو Bedrock، واللعب مع الأصدقاء، وإدارة اللاعبين، والتعديلات والنسخ الاحتياطية، والتحكم فيه من هاتفك، والانتقال إلى XeroHost 24/7، والأمان، والحدود، واستكشاف الأخطاء وإصلاحها.">
+  <meta name="theme-color" content="#15171b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://fogat.xero.lol/ar/docs/">
+  <link rel="alternate" hreflang="en" href="https://fogat.xero.lol/docs/">
+  <link rel="alternate" hreflang="es" href="https://fogat.xero.lol/es/docs/">
+  <link rel="alternate" hreflang="pt" href="https://fogat.xero.lol/pt/docs/">
+  <link rel="alternate" hreflang="fr" href="https://fogat.xero.lol/fr/docs/">
+  <link rel="alternate" hreflang="de" href="https://fogat.xero.lol/de/docs/">
+  <link rel="alternate" hreflang="it" href="https://fogat.xero.lol/it/docs/">
+  <link rel="alternate" hreflang="nl" href="https://fogat.xero.lol/nl/docs/">
+  <link rel="alternate" hreflang="sv" href="https://fogat.xero.lol/sv/docs/">
+  <link rel="alternate" hreflang="pl" href="https://fogat.xero.lol/pl/docs/">
+  <link rel="alternate" hreflang="cs" href="https://fogat.xero.lol/cs/docs/">
+  <link rel="alternate" hreflang="ro" href="https://fogat.xero.lol/ro/docs/">
+  <link rel="alternate" hreflang="hu" href="https://fogat.xero.lol/hu/docs/">
+  <link rel="alternate" hreflang="el" href="https://fogat.xero.lol/el/docs/">
+  <link rel="alternate" hreflang="ru" href="https://fogat.xero.lol/ru/docs/">
+  <link rel="alternate" hreflang="uk" href="https://fogat.xero.lol/uk/docs/">
+  <link rel="alternate" hreflang="tr" href="https://fogat.xero.lol/tr/docs/">
+  <link rel="alternate" hreflang="ar" href="https://fogat.xero.lol/ar/docs/">
+  <link rel="alternate" hreflang="id" href="https://fogat.xero.lol/id/docs/">
+  <link rel="alternate" hreflang="vi" href="https://fogat.xero.lol/vi/docs/">
+  <link rel="alternate" hreflang="zh" href="https://fogat.xero.lol/zh/docs/">
+  <link rel="alternate" hreflang="zh-TW" href="https://fogat.xero.lol/zh-TW/docs/">
+  <link rel="alternate" hreflang="ja" href="https://fogat.xero.lol/ja/docs/">
+  <link rel="alternate" hreflang="ko" href="https://fogat.xero.lol/ko/docs/">
+  <link rel="alternate" hreflang="x-default" href="https://fogat.xero.lol/docs/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Fogat">
+  <meta property="og:title" content="توثيق Fogat">
+  <meta property="og:description" content="كل شيء بدءًا من خادمك الأول وحتى النسخ الاحتياطية والتعديلات والتحكم في الهاتف وXeroHost على مدار الساعة طوال أيام الأسبوع. مكتوب لـ Fogat 0.5.1 (بيتا).">
+  <meta property="og:url" content="https://fogat.xero.lol/ar/docs/">
+  <meta property="og:image" content="https://fogat.xero.lol/assets/share-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="../../assets/symbol.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="../../assets/icon-512.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../"><img src="../../assets/logo-on-dark.svg" alt="Fogat، الصفحة الرئيسية" width="70" height="30"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span>القائمة</button>
+      <nav id="site-nav" class="site-nav" aria-label="الرئيسية">
+        <ul>
+          <li><a href="../#app">التطبيق</a></li>
+          <li><a href="../#engines">المحركات</a></li>
+          <li><a href="../#phone">الهاتف</a></li>
+          <li><a href="../#security">الأمان</a></li>
+          <li><a href="./" aria-current="page">التوثيق</a></li>
+          <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
+        </ul>
+        <div class="header-actions">
+          <div class="lang">
+            <button class="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu"><img class="flag" src="../../assets/flags/ar.svg" alt="" width="24" height="18">العربية<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+            <div class="lang-menu" id="lang-menu">
+              <a href="../../docs/" lang="en" hreflang="en"><img class="flag" src="../../assets/flags/en.svg" alt="" width="24" height="18">English</a>
+              <a href="../../es/docs/" lang="es" hreflang="es"><img class="flag" src="../../assets/flags/es.svg" alt="" width="24" height="18">Español</a>
+              <a href="../../pt/docs/" lang="pt" hreflang="pt"><img class="flag" src="../../assets/flags/pt.svg" alt="" width="24" height="18">Português (Brasil)</a>
+              <a href="../../fr/docs/" lang="fr" hreflang="fr"><img class="flag" src="../../assets/flags/fr.svg" alt="" width="24" height="18">Français</a>
+              <a href="../../de/docs/" lang="de" hreflang="de"><img class="flag" src="../../assets/flags/de.svg" alt="" width="24" height="18">Deutsch</a>
+              <a href="../../it/docs/" lang="it" hreflang="it"><img class="flag" src="../../assets/flags/it.svg" alt="" width="24" height="18">Italiano</a>
+              <a href="../../nl/docs/" lang="nl" hreflang="nl"><img class="flag" src="../../assets/flags/nl.svg" alt="" width="24" height="18">Nederlands</a>
+              <a href="../../sv/docs/" lang="sv" hreflang="sv"><img class="flag" src="../../assets/flags/sv.svg" alt="" width="24" height="18">Svenska</a>
+              <a href="../../pl/docs/" lang="pl" hreflang="pl"><img class="flag" src="../../assets/flags/pl.svg" alt="" width="24" height="18">Polski</a>
+              <a href="../../cs/docs/" lang="cs" hreflang="cs"><img class="flag" src="../../assets/flags/cs.svg" alt="" width="24" height="18">Čeština</a>
+              <a href="../../ro/docs/" lang="ro" hreflang="ro"><img class="flag" src="../../assets/flags/ro.svg" alt="" width="24" height="18">Română</a>
+              <a href="../../hu/docs/" lang="hu" hreflang="hu"><img class="flag" src="../../assets/flags/hu.svg" alt="" width="24" height="18">Magyar</a>
+              <a href="../../el/docs/" lang="el" hreflang="el"><img class="flag" src="../../assets/flags/el.svg" alt="" width="24" height="18">Ελληνικά</a>
+              <a href="../../ru/docs/" lang="ru" hreflang="ru"><img class="flag" src="../../assets/flags/ru.svg" alt="" width="24" height="18">Русский</a>
+              <a href="../../uk/docs/" lang="uk" hreflang="uk"><img class="flag" src="../../assets/flags/uk.svg" alt="" width="24" height="18">Українська</a>
+              <a href="../../tr/docs/" lang="tr" hreflang="tr"><img class="flag" src="../../assets/flags/tr.svg" alt="" width="24" height="18">Türkçe</a>
+              <a href="./" lang="ar" hreflang="ar" aria-current="true"><img class="flag" src="../../assets/flags/ar.svg" alt="" width="24" height="18">العربية</a>
+              <a href="../../id/docs/" lang="id" hreflang="id"><img class="flag" src="../../assets/flags/id.svg" alt="" width="24" height="18">Bahasa Indonesia</a>
+              <a href="../../vi/docs/" lang="vi" hreflang="vi"><img class="flag" src="../../assets/flags/vi.svg" alt="" width="24" height="18">Tiếng Việt</a>
+              <a href="../../zh/docs/" lang="zh" hreflang="zh"><img class="flag" src="../../assets/flags/zh.svg" alt="" width="24" height="18">简体中文</a>
+              <a href="../../zh-TW/docs/" lang="zh-TW" hreflang="zh-TW"><img class="flag" src="../../assets/flags/zh-TW.svg" alt="" width="24" height="18">繁體中文（台灣）</a>
+              <a href="../../ja/docs/" lang="ja" hreflang="ja"><img class="flag" src="../../assets/flags/ja.svg" alt="" width="24" height="18">日本語</a>
+              <a href="../../ko/docs/" lang="ko" hreflang="ko"><img class="flag" src="../../assets/flags/ko.svg" alt="" width="24" height="18">한국어</a>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="../#download"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>تنزيل</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap-docs docs-layout" tabindex="-1">
+    <aside class="docs-sidebar">
+      <details class="toc-mobile">
+        <summary>في هذه الصفحة</summary>
+        <nav class="toc" aria-label="في هذه الصفحة">
+          <ul>
+              <li><a href="#getting-started">البدء</a></li>
+              <li><a href="#playing-with-friends">اللعب مع الأصدقاء</a></li>
+              <li><a href="#mods-plugins-modpacks">التعديلات والإضافات وحزم التعديلات</a></li>
+              <li><a href="#engines">المحركات</a></li>
+              <li><a href="#players-whitelist">اللاعبون وقائمة المسموح لهم والأذونات</a></li>
+              <li><a href="#backups-worlds-files">النسخ الاحتياطية والعوالم والملفات</a></li>
+              <li><a href="#startup-metrics">التشغيل والنوم والمقاييس</a></li>
+              <li><a href="#phone-app">تطبيق الهاتف</a></li>
+              <li><a href="#access">الوصول: السماح لأشخاص آخرين بإدارة الخادم</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">الأمن والخصوصية</a></li>
+              <li><a href="#streamer-mode">وضع البث والخصوصية</a></li>
+              <li><a href="#limits-accounts">الحدود والحسابات</a></li>
+              <li><a href="#faq">الأسئلة المتداولة</a></li>
+              <li><a href="#troubleshooting">استكشاف الأخطاء وإصلاحها</a></li>
+              <li><a href="#build-from-source">البناء من الشيفرة المصدرية</a></li>
+              <li><a href="#license-credits">الترخيص والاعتمادات</a></li>
+          </ul>
+        </nav>
+      </details>
+      <nav class="toc toc-desktop" aria-label="أقسام التوثيق">
+        <p class="toc-title">في هذه الصفحة</p>
+        <ul>
+              <li><a href="#getting-started">البدء</a></li>
+              <li><a href="#playing-with-friends">اللعب مع الأصدقاء</a></li>
+              <li><a href="#mods-plugins-modpacks">التعديلات والإضافات وحزم التعديلات</a></li>
+              <li><a href="#engines">المحركات</a></li>
+              <li><a href="#players-whitelist">اللاعبون وقائمة المسموح لهم والأذونات</a></li>
+              <li><a href="#backups-worlds-files">النسخ الاحتياطية والعوالم والملفات</a></li>
+              <li><a href="#startup-metrics">التشغيل والنوم والمقاييس</a></li>
+              <li><a href="#phone-app">تطبيق الهاتف</a></li>
+              <li><a href="#access">الوصول: السماح لأشخاص آخرين بإدارة الخادم</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">الأمن والخصوصية</a></li>
+              <li><a href="#streamer-mode">وضع البث والخصوصية</a></li>
+              <li><a href="#limits-accounts">الحدود والحسابات</a></li>
+              <li><a href="#faq">الأسئلة المتداولة</a></li>
+              <li><a href="#troubleshooting">استكشاف الأخطاء وإصلاحها</a></li>
+              <li><a href="#build-from-source">البناء من الشيفرة المصدرية</a></li>
+              <li><a href="#license-credits">الترخيص والاعتمادات</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <article class="docs-content">
+      <header class="docs-intro">
+        <p class="eyebrow">التوثيق</p>
+        <h1>توثيق Fogat</h1>
+        <p class="lead">كل شيء بدءًا من خادمك الأول وحتى النسخ الاحتياطية والتعديلات والتحكم في الهاتف وXeroHost على مدار الساعة طوال أيام الأسبوع. مكتوب لـ Fogat 0.5.1 (بيتا).</p>
+        <p class="docs-meta">جديد هنا؟ ابدأ بـ <a href="#getting-started">البدء</a>, أو <a href="https://github.com/raimondarias/Fogat/releases/latest">تحميل أحدث إصدار</a>.</p>
+      </header>
+
+      <section id="getting-started" aria-labelledby="getting-started-title">
+        <h2 id="getting-started-title">البدء</h2>
+        <p>يعمل Fogat على جهاز الكمبيوتر الخاص بك ويحتفظ بكل خادم في المجلد الخاص به. لا يتم نشر أي شيء على الإنترنت إلا إذا قمت بتشغيل عنوان عام أو تحميل خادم إلى XeroHost. لا تحتاج إلى حساب لإنشاء وتشغيل الخوادم على جهاز الكمبيوتر الخاص بك.</p>
+        <h3>قم بتثبيت Fogat</h3>
+        <p>قم بتنزيل الملف الخاص بنظامك من <a href="../#download">قسم التنزيل</a> في الصفحة الرئيسية أو من <a href="https://github.com/raimondarias/Fogat/releases/latest">GitHub Releases</a>، ثم اتبع الخطوات الخاصة بمنصتك:</p>
+        <ol><li><strong>Windows 10 و11:</strong> قم بتشغيل <code>Fogat_0.5.1_windows_x64-setup.exe</code> واتبع المثبت. لم يتم توقيعه بشهادة بعد، لذلك يعرض SmartScreen تحذيرًا: اختر <strong>مزيد من المعلومات</strong> ثم <strong>تشغيل على أي حال</strong>.</li><li><strong>macOS (Apple silicon وIntel): </strong> افتح <code>Fogat_0.5.1_macos_universal.dmg</code> وافتح التطبيق مرة واحدة. لم يتم توثيقه بعد، لذلك قد يقوم برنامج Gatekeeper بحظر الإطلاق الأول: انتقل إلى <strong> إعدادات النظام → الخصوصية &amp; الأمان</strong> واختر <strong>فتح على أي حال</strong>.</li><li><strong>Linux:</strong> قم بتثبيت <code>Fogat_0.5.1_linux_amd64.deb</code> (Debian, Ubuntu) أو <code>Fogat_0.5.1_linux_x86_64.rpm</code> (Fedora, openSUSE) باستخدام مدير الحزم لديك، على سبيل المثال <code>sudo apt install ./Fogat_0.5.1_linux_amd64.deb</code>. في التوزيعات الأخرى، اجعل <code>Fogat_0.5.1_linux_x86_64.AppImage</code> قابلاً للتنفيذ باستخدام <code>chmod +x</code> وقم بتشغيله.</li><li><strong>Android 7 أو الأحدث: </strong> افتح <code>Fogat_0.5.1_android.apk</code> في متصفحك واسمح للمتصفح بتثبيت التطبيقات عندما يطلب ذلك.</li><li><strong>iPhone وiPad:</strong> لا يوجد تطبيق موقّع حتى الآن. افتح <a href="https://app.xero.lol">app.xero.lol</a> في Safari وأضفه إلى شاشتك الرئيسية؛ يتصرف مثل التطبيق من هناك. يحتاج <code>.ipa</code> غير الموقع إلى أداة توقيع باستخدام حساب Apple الخاص بك.</li></ol>
+        <p>ينشر كل إصدار <code>SHA256SUMS.txt</code> مع تجزئة كل ملف، حتى تتمكن من التحقق من أن ما قمت بتنزيله سليم.</p>
+        <h3>التحديثات</h3>
+        <p>تبحث النسخ المثبتة من Fogat عن إصدار جديد عند فتحها وكل بضع ساعات. عندما يخرج أحد الأشخاص، تظهر لافتة في الشريط الجانبي تقول ذلك. يمكنك أيضًا التحقق يدويًا في <strong>الإعدادات → حول</strong>، حيث يظهر الإصدار الحالي. يتطلب التحديث التأكيد أولاً: يتم إغلاق Fogat وفتحه مرة أخرى من تلقاء نفسه، وتظل الخوادم قيد التشغيل، وقد يتم قطع اتصال اللاعبين الذين يدخلون عبر عنوان إنترنت لبضع ثوانٍ.</p>
+        <h3>التشغيل الأول</h3>
+        <p>في المرة الأولى التي تفتح فيها Fogat، ستصل إلى <strong>خوادمي</strong>، قائمة خوادمك. من هناك يمكنك <strong>إنشاء خادم</strong> أو استيراد خادم لديك بالفعل. يفتح الترس الموجود أسفل اليسار <strong>الإعدادات</strong> (اللغة والمظهر والنسخ الاحتياطية والحساب والهاتف والمزيد). كل شيء يعمل على جهاز الكمبيوتر الخاص بك: الخادم يعمل فقط أثناء تشغيل الكمبيوتر ويكون Fogat مفتوحًا.</p>
+        <h3>جولة إرشادية مدتها ثلاث دقائق</h3>
+        <p>في البداية الأولى، ترشدك جولة قصيرة عبر إنشاء خادم، والبدء والتوقف بأمان، ودعوة الأصدقاء، والتعديلات والإضافات، والنسخ الاحتياطية، وتطبيق الهاتف. استخدم <strong>التالي</strong> للمضي قدمًا، أو <strong>تخطّي الخطوة</strong> لتمرير شاشة واحدة، أو <strong>تخطّي الكل</strong> للانتهاء مرة واحدة؛ حدد <strong> لا تظهر هذا مرة أخرى</strong> إذا كنت تريد أن يختفي إلى الأبد. إذا كانت لديك خوادم بالفعل عند وصول الجولة، فسيقوم Fogat بوضع علامة "تم" عليها دون إظهارها. يمكنك مشاهدته مرة أخرى في أي وقت من خلال <strong>الإعدادات → حول</strong> مع <strong>عرض جولة الترحيب</strong>.</p>
+        <h3>قم بإنشاء خادم Java الأول الخاص بك</h3>
+        <ol><li>اختر <strong>إنشاء خادم</strong>.</li><li>اختر <strong>Java Edition</strong> و<strong>Paper</strong>. يُعد Paper خيارًا افتراضيًا جيدًا للعب مع الأصدقاء: فهو سريع ويدعم الإضافات. اختر إصدار Minecraft الذي يقدمه Fogat؛ الأحدث خيار آمن ما لم تحتج إضافة أو تعديل إلى إصدار أقدم.</li><li>قم بتسمية الخادم وتحقق من اقتراح <strong>RAM</strong>. يقترح Fogat مبلغًا بناءً على ذاكرة جهاز الكمبيوتر الخاص بك. يمكنك تغييره لاحقًا في إعدادات بدء التشغيل <a href="#startup-metrics"> للخادم </a>.</li><li>قم بتأكيد <strong>إنشاء</strong>. يقوم Fogat بتنزيل خادم Paper، وإذا لزم الأمر، يقوم بتنزيل Java (Temurin) المطابق تلقائيًا. ليس عليك تثبيت Java بنفسك.</li><li>اقرأ واقبل Minecraft <strong>EULA</strong> بنفسك. افتح رابط الترخيص، ثم حدد "لقد قرأت وأوافق على ترخيص Minecraft (EULA)". لا يقبل Fogat ذلك نيابةً عنك أبدًا، ولا يبدأ الخادم إلا بعد أن تفعل ذلك.</li><li>اضغط على <strong>تشغيل</strong>. عندما تعرض وحدة التحكم <code>Done</code>، فهذا يعني أن الخادم قيد التشغيل. يمكنك الانضمام من Minecraft Java على نفس جهاز الكمبيوتر باستخدام العنوان <code>localhost</code>، أو الانتقال إلى <a href="#playing-with-friends">دعوة الأصدقاء</a>.</li></ol>
+        <h3>قم بإنشاء خادم Bedrock الأول الخاص بك</h3>
+        <ol><li>اختر <strong>إنشاء خادم</strong> واختر <strong>Bedrock</strong> (خادم Bedrock الرسمي).</li><li>قم بتسمية الخادم. لا توجد لغة Java للاختيار منها، ويقدم Mojang فقط الإصدار الأحدث، لذلك يعرض Fogat هذا الإصدار فقط.</li><li>اقرأ ترخيص Bedrock وسياسة خصوصية Microsoft من خلال الروابط وحدد "لقد قرأت وأوافق على ترخيص Minecraft (EULA) وسياسة خصوصية Microsoft". Fogat لا يقبلها لك أبدًا، ولا يقوم بتحميل السيرفر حتى تقوم بذلك.</li><li>قم بتأكيد <strong>إنشاء</strong>. يقوم Fogat بتنزيل خادم Bedrock الرسمي. يعمل على نظامي التشغيل Windows وLinux؛ في نظام التشغيل macOS، يظهر الخيار معطلاً مع ذكر السبب.</li><li>اضغط على <strong>تشغيل</strong>، وعندما تقول وحدة التحكم أن الأمر قد تم، انضم من Minecraft Bedrock بالعنوان والمنفذ الموضحين في علامة التبويب <strong>الأصدقاء</strong>. تتم إدارة العوالم والوظائف الإضافية من علامات التبويب الخاصة بها؛ راجع <a href="#mods-plugins-modpacks">التعديلات والإضافات وحزم التعديلات</a>.</li></ol>
+        <h3>ذاكرة الوصول العشوائي والتخمينات الأولى</h3>
+        <ul><li>يقترح Fogat ذاكرة الوصول العشوائي (RAM) من إجمالي الذاكرة في جهاز الكمبيوتر الخاص بك. كقاعدة عامة، يعمل خادم Paper الصغير لعدد قليل من الأصدقاء بشكل جيد مع 2 إلى 4 جيجابايت، بينما تحتاج حزم التعديل الكبيرة غالبًا إلى 4 إلى 6 جيجابايت أو أكثر.</li><li>اترك دائمًا ذاكرة لنظام التشغيل الخاص بك وأي شيء آخر يعمل على جهاز الكمبيوتر. يمكن أن يؤدي إعطاء الخادم كمية كبيرة جدًا من ذاكرة الوصول العشوائي (RAM) إلى إبطاء تشغيل الكمبيوتر بالكامل.</li><li>لا تستخدم خوادم Bedrock الرسمية Java ولديها إعدادات الذاكرة الخاصة بها.</li><li>تتم تغطية الإعدادات المسبقة ووسائط Java ومعالجة السكون والتعطل في <a href="#startup-metrics">بدء التشغيل والسكون والمقاييس</a>.</li></ul>
+        <h3>البدء والتوقف بأمان</h3>
+        <ul><li><strong>إيقاف</strong> يرسل أمر Minecraft <code>stop</code> وينتظر حفظ العالم. إذا تجاهل الخادم ذلك، فإن Fogat يحذرك قبل فرض إغلاق العملية.</li><li>إغلاق Fogat لا يترك وراءه عالمًا نصف مكتوب.</li><li>يمكن لخوادم Java الفارغة <a href="#startup-metrics"> أن تنام وتستيقظ </a> مرة أخرى عندما يحاول شخص ما الانضمام، لذلك لا يستخدم الموارد بينما لا يلعب أحد.</li><li>يمكن لـ Fogat استيراد مجلد خادم موجود عن طريق نسخه. يتم ترك المجلد الأصلي دون تغيير.</li></ul>
+        <nav class="next-links" aria-label="التالي:"><span>التالي:</span> <a href="#playing-with-friends">اللعب مع الأصدقاء</a></nav>
+      </section>
+
+      <section id="playing-with-friends" aria-labelledby="playing-with-friends-title">
+        <h2 id="playing-with-friends-title">اللعب مع الأصدقاء</h2>
+        <h3>في المنزل، على شبكتك المحلية</h3>
+        <p>إذا كان الجميع يستخدمون نفس شبكة Wi-Fi أو كابل الشبكة، فلن تحتاج إلى خدمة العناوين على الإطلاق:</p>
+        <ol><li>ابدأ الخادم.</li><li>في علامة التبويب <strong>الأصدقاء</strong>، انسخ العنوان ضمن <strong>على شبكتك</strong>: <code>localhost</code> (مع المنفذ، إذا لم يكن هو الافتراضي) للاعبين الموجودين على نفس جهاز الكمبيوتر، أو العنوان المحلي لجهاز الكمبيوتر الخاص بك للأجهزة الأخرى في المنزل.</li><li>في Minecraft، اختر <em>متعدد اللاعبين → إضافة خادم</em> (Java) أو <em>لعب → الخوادم → إضافة خادم</em> (Bedrock) والصق العنوان والمنفذ.</li></ol>
+        <p>يصل اللاعبون المحليون إلى جهاز الكمبيوتر الخاص بك مباشرةً، لذلك قد يطلب جدار الحماية الخاص بك السماح لـ Fogat وJava بالشبكات الخاصة؛ راجع <a href="#troubleshooting">استكشاف الأخطاء وإصلاحها</a>. لا يمكن للأصدقاء في مكان آخر استخدام هذه العناوين: فهم بحاجة إلى عنوان عام أدناه.</p>
+        <h3>عنوان عام تحت xero.lol</h3>
+        <p>يتيح العنوان العام للأصدقاء الانضمام من أي مكان دون فتح أي منفذ على جهاز التوجيه الخاص بك. يُجري جهاز الكمبيوتر الخاص بك اتصالاً خارجيًا واحدًا بحافة xero.lol، وتقوم الحافة بتمرير اللاعبين عبر هذا الاتصال إلى خادم Minecraft الخاص بك ولا شيء آخر.</p>
+        <ol><li>افتح الخادم الخاص بك وانتقل إلى علامة التبويب <strong>الأصدقاء</strong>.</li><li>اختر خيار عنوان <strong>xero.lol</strong> واختر اسمًا. سيكون الخادم الخاص بك قابلاً للوصول إلى <code>name.xero.lol</code>.</li><li>قم بتشغيل العنوان. تقوم مشغلات Java بكتابة <code>name.xero.lol</code> كعنوان الخادم؛ يستخدم لاعبو Bedrock نفس اسم المضيف ويظهر منفذ Fogat بجوار العنوان.</li></ol>
+        <ul><li><strong>قواعد العنوان:</strong> تتكون الأسماء من 3 إلى 24 حرفًا، باستخدام الأحرف الصغيرة <code>a–z</code> والأرقام <code>0–9</code> والواصلة <code>-</code>. لا يمكن أن تبدأ أو تنتهي بواصلة، ولا يمكن أن تحتوي على <code>--</code>، وبعض الأسماء مثل <code>admin</code>، <code>www</code> أو <code>xerohost</code> محجوزة.</li><li><strong> عنوان واحد لكل خادم. </strong> يمكن للخادم مشاركة عنوانه العام؛ العنوان يصل فقط إلى هذا الخادم.</li><li><strong>الحساب:</strong> تتطلب المطالبة بعنوان xero.lol حساب Fogat الاختياري (سجل الدخول باستخدام Discord). يمكن لكل حساب أن يحمل <strong>3 نطاقات xero.lol العامة الفرعية </strong>.</li><li><strong> عندما يكون من الممكن الوصول إليه: </strong> أثناء تشغيل الخادم وعنوانه العام، أو عندما يكون خادم Java في وضع السكون ويستيقظ عند انضمام اللاعب. قم بإيقاف تشغيل العنوان أو إيقاف الخادم ولن يتبقى شيء للوصول إليه.</li></ul>
+        <h3>البديل: playit.gg</h3>
+        <p>إذا كنت تفضل عدم الاعتماد على xero.lol، فإن Fogat يدمج أيضًا playit.gg. في علامة التبويب <strong>الأصدقاء</strong>، قم بتوصيل حساب playit.gg الخاص بك (الطبقة المجانية تعمل)، ويقوم Fogat بتشغيل وكيل playit.gg الرسمي وإنشاء نفق لك. يتم الاحتفاظ بمفتاح playit.gg الخاص بك في وحدة التخزين الآمنة لنظام التشغيل الخاص بك. إذا رفض موقع playit.gg الاتصال، فتحقق من موقعه على الويب: ربما يحتوي الحساب على عدد كبير جدًا من البرامج المتصلة أو ربما تم إيقاف تشغيل النفق هناك.</p>
+        <h3>تصميم صفحة الدعوة</h3>
+        <p>الدعوة عبارة عن صفحة ويب صغيرة على عنوانك العام تخبر الأصدقاء بكل ما يحتاجون إليه للانضمام. قم بإنشاء واحدة من قسم <strong>ادعُ أصدقاءك</strong> الخاص بالخادم، ثم اختر <strong>تصميم الصفحة</strong> لجعلها ملكًا لك.</p>
+        <ul><li><strong>المظهر:</strong> اختر أحد القوالب (Fogat أو الليل أو المرج أو الأرواح أو الجمشت أو ورشة الحدادة أو الورق)، ثم اضبط ألوان الخلفية والأقسام ولون التمييز ونوع الخط وشكل الزاوية ومحاذاة العنوان والشعار واللافتة وخلفية الصفحة. يتم ضبط ألوان النص تلقائيًا حتى تظل الصفحة قابلة للقراءة.</li><li><strong>المحتوى:</strong> قم بتعيين عنوان الصفحة ووصفها، وإضافة الأقسام أو إعادة ترتيبها: <em>طريقة الانضمام</em>، <em>اللاعبون المتصلون</em>، <em>خريطة مباشرة</em>، <em>نص</em>، <em>القواعد</em> و<em>معرض الصور</em>. يوجد حد أقصى لعدد الأقسام في كل صفحة. يمكنك تحميل صورك الخاصة (PNG أو JPEG) أو استخدام المناظر المضمنة.</li><li><strong> الرابط المباشر أو الثابت: </strong> تعرض الدعوة المباشرة دائمًا الإصدار الحالي والتعديلات ويتم فتحها أثناء تشغيل الخادم أو نومه. تظهر الدعوة الثابتة الخادم كما كان عند إنشائه؛ إذا قمت بتغيير الإصدار أو التعديلات، قم بإنشاء رابط جديد ومشاركته.</li><li><strong>الرؤية:</strong> يمكن لأي شخص يعرف العنوان رؤية اسم الخادم وإصداره وتعديلاته. لا تضع أبدًا كلمات مرور أو تفاصيل خاصة في الدعوة؛ الصفحة لا تطلب كلمات المرور أبدًا.</li></ul>
+        <h3>كيف ينضم الأصدقاء: Orbiont أو باليد</h3>
+        <ol><li><strong>مع Orbiont:</strong> يفتح أحد الأصدقاء رابط الدعوة ويختار <strong>فتح باستخدام Orbiont</strong>. يعرض Orbiont ما يحتاجه الخادم، ويطلب الإذن، ويقوم بتثبيت إصدار وتعديلات Minecraft الدقيقة، وينضم إلى الخادم من أجلهم. إذا لم يتم تثبيت Orbiont، فإن الصفحة توفر رابطًا للحصول عليه.</li><li><strong>مع حزمة تعديلات:</strong> تقدم الخوادم المعدّلة ملف <code>.mrpack</code> على صفحة الدعوة مع التعديلات الدقيقة وإصدار Minecraft والمحمل. يفتحه الأصدقاء باستخدام مشغل يقبل ملفات <code>.mrpack</code>، مثل تطبيق Modrinth أو Prism Launcher أو ATLauncher، ويبدأون اللعبة من هناك. يتم إدراج التعديلات غير الموجودة في Modrinth بالاسم حتى يعرف الأصدقاء ما يجب الحصول عليه بشكل منفصل.</li><li><strong>مع Vanilla Minecraft:</strong> ليست هناك حاجة إلى تعديلات. يقوم الأصدقاء بفتح Minecraft Java بالإصدار الدقيق الموضح وإضافة عنوان الخادم ضمن <em>متعدد اللاعبين → إضافة خادم</em>.</li><li><strong> باليد، Bedrock:</strong> في Minecraft Bedrock، افتح <em>لعب → الخوادم → إضافة خادم</em> وأدخل العنوان والمنفذ الموضحين في الدعوة أو في Fogat.</li></ol>
+        <h3>مشغلات Bedrock على خادم Java (Geyser)</h3>
+        <p>يمكن لـ Fogat فتح خادم Java لمشغلات Bedrock بمفتاح واحد. قم بتشغيل <strong>لاعبو Bedrock</strong> في علامة التبويب <strong>الأصدقاء</strong>. يقوم Fogat بتثبيت Geyser وFloodgate لك (وViaVersion عندما لا يكون خادم Paper موجودًا على أحدث إصدار من Minecraft)، ويختار منفذ Bedrock ويضع إعدادات الخادم المطلوبة في مكانها الصحيح.</p>
+        <ul><li>يتصل لاعبو Bedrock بنفس العنوان العام وبمنفذ عروض Fogat لـ Bedrock.</li><li>في Fabric وNeoForge، يتم دعم مشغلات Bedrock فقط على أحدث إصدار من Minecraft، لأن إصدارات Geyser الأقدم لا يمكنها الاتصال بعميل Bedrock الحالي.</li><li>تظهر أسماء لاعبي Bedrock بنقطة في المقدمة، مثل <code>.Name</code>. أثناء تشغيل الخادم، يستخدم Fogat <code>fwhitelist</code> للقائمة البيضاء حتى تعمل أسماء Bedrock.</li></ul>
+        <nav class="next-links" aria-label="التالي:"><span>التالي:</span> <a href="#mods-plugins-modpacks">التعديلات والإضافات وحزم التعديلات</a></nav>
+      </section>
+
+      <section id="mods-plugins-modpacks" aria-labelledby="mods-plugins-modpacks-title">
+        <h2 id="mods-plugins-modpacks-title">التعديلات والإضافات وحزم التعديلات</h2>
+        <h3>Modrinth</h3>
+        <p>يحتوي Fogat على متصفح مدمج لـ Modrinth مع المرشحات والفرز والصفحات الخاصة بالتعديلات والإضافات وحزم التعديل وحزم البيانات. اختر نوع المحتوى الذي تريده في الأعلى؛ تظهر الأنواع التي تناسب برنامج الخادم الخاص بك تلقائيًا.</p>
+        <ul><li><strong>التبعيات:</strong> عندما تقوم بتثبيت شيء يحتاج إلى مشاريع أخرى، يقوم Fogat بتثبيت التبعيات أيضًا. تكون عمليات التثبيت إما كل شيء أو لا شيء، لذا فإن الفشل لا يترك نصف مجموعة من الملفات خلفك.</li><li><strong>إدارة المحتوى:</strong> تمكين العناصر المثبتة أو تعطيلها في أي وقت، وإضافة ملفات <code>.jar</code> المحلية من جهاز الكمبيوتر الخاص بك.</li><li><strong>Modrinth ليس له عوالم: </strong> قم بتثبيت العوالم من ملف <code>.zip</code> أو مجلد على جهاز الكمبيوتر الخاص بك بدلاً من ذلك. يتم تثبيت حزم البيانات في العالم لخوادم Java.</li></ul>
+        <h3>CurseForge</h3>
+        <p>اختر <strong>CurseForge</strong> بجوار <strong>Modrinth</strong> في متصفح المحتوى للبحث عن التعديلات والإضافات وحزم التعديل. تتحدث Fogat إلى CurseForge من خلال الكتالوج الخاص بها في <code>catalog.xero.lol</code>: يظل مفتاح CurseForge API على الخادم ويتم توقيع كل طلب من جهاز الكمبيوتر الخاص بك باستخدام نفس مفتاح الجهاز المستخدم لعناوين xero.lol الخاصة بك. لا يتم تخزين أي شيء من CurseForge مؤقتًا أو تخزينه على خوادم Fogat، ويتم بث التنزيلات من خلال الكتالوج مع التحقق من الحجم وSHA-1 على جهاز الكمبيوتر الخاص بك.</p>
+        <ul><li>المدعومة: التعديلات والإضافات (خوادم Bukkit/Spigot/Paper) وحزم التعديل (حزم CurseForge <code>.zip</code>، بما في ذلك البيانات والتجاوزات). حزم البيانات Modrinth فقط.</li><li>تكون المشاريع التي قام مؤلفها بتعطيل تنزيلات الجهات الخارجية مخفية ولا يمكن تثبيتها.</li><li>لا يعرض CurseForge جميع المرشحات نفسها مثل Modrinth، لذلك تظهر مرشحات الفئة والجانب لـ Modrinth فقط.</li><li>تتضمن دعوات Orbiont بنقرة واحدة حاليًا تعديلات Modrinth؛ يتم إدراج تعديلات CurseForge كتعديلات إضافية للتثبيت.</li></ul>
+        <h3>حزم التعديلات</h3>
+        <p>يقوم Fogat بتثبيت حزم التعديل من ملفات Modrinth <code>.mrpack</code> وحزم تعديل CurseForge <code>.zip</code>، سواء تم تنزيلها في التطبيق أو تم اختيارها من جهاز الكمبيوتر الخاص بك. فهو يقوم بإعداد إصدار Minecraft الدقيق ومحمل التعديل والتعديلات التي تطلبها الحزمة، ويطبق التجاوزات ويحتفظ بالتبعيات المطلوبة. يمكنك استخدام حزمة تعديلات لبدء خادم جديد، ونفس الحزمة هي ما يتلقاه أصدقاؤك من رابط دعوة لخادم معدل.</p>
+        <p>يتم تشغيل تنزيلات حزم التعديلات وتثبيتاتها في الخلفية: يمكنك مغادرة الصفحة ومواصلة استخدام Fogat. يُظهر الإشعار التقدم باستخدام زر الإلغاء، وتذكرك البطاقة الموجودة في <strong>خوادمي</strong> بأنها جارية، ويمكنك المتابعة عندما تكون جاهزة. يتم تقديم حزم التعديل المخصصة للخوادم فقط؛ يتم استبعاد حزم Modrinth التي لا تشير إلى أنها تعمل على خادم، وتقوم حزمة CurseForge بتثبيت حزمة الخادم التي ينشرها مؤلفها، بدون البرامج النصية أو عوامل التشغيل أو اتفاقية ترخيص المستخدم النهائي (EULA).</p>
+        <h3>التحديثات والسلامة والتراجع</h3>
+        <ul><li>بعد تثبيت أو تحديث التعديلات أو الإضافات أو أي محتوى آخر، يتحقق Fogat من أن الخادم لا يزال مفتوحًا. فإذا كسره التغيير Fogat أبطل ما كسره.</li><li>يؤدي تغيير إصدار Minecraft أو برنامج الخادم دائمًا إلى إجراء نسخة احتياطية أولاً، حتى تتمكن من العودة إلى الإعداد السابق.</li><li>يتم تطبيق تغييرات المحتوى كل شيء أو لا شيء. إذا فشل جزء واحد، فلن يتم ترك أي شيء من هذا التغيير نصف مثبت.</li><li>لا يقوم Fogat بعمل نسخة احتياطية منفصلة لكل تعديل أو عالم أو ملف. قبل إجراء تغييرات يدوية كبيرة، استخدم النسخ الاحتياطية المجدولة أو قم بإنشاء نسخة احتياطية يدوية. راجع <a href="#backups-worlds-files">النسخ الاحتياطية والعوالم والملفات</a>.</li></ul>
+        <h3>عوالم الأساس والإضافات</h3>
+        <ul><li>يحتوي خادم Bedrock الرسمي على علامات تبويب خاصة به لعوالمه وإضافاته. تستخدم العوالم ملفات <code>.mcworld</code>؛ تستخدم الوظائف الإضافية ملفات <code>.mcpack</code> أو <code>.mcaddon</code>.</li><li>يقوم Fogat بتنزيل أحدث إصدار يقدمه الخادم الرسمي فقط، ويطلب منك قبول ترخيصه قبل التنزيل. لا يقبل الترخيص لك أبدًا.</li><li>يعمل خادم Bedrock الرسمي على نظامي التشغيل Windows وLinux. في نظام التشغيل macOS، يظهر الخيار معطلاً مع ذكر السبب.</li><li>لا تستخدم خوادم Bedrock لغة Java. تعمل النسخ الاحتياطية أثناء تشغيل خادم Bedrock.</li></ul>
+        <nav class="next-links" aria-label="التالي:"><span>التالي:</span> <a href="#engines">المحركات</a></nav>
+      </section>
+
+      <section id="engines" aria-labelledby="engines-title">
+        <h2 id="engines-title">المحركات</h2>
+        <p>يستطيع Fogat إنشاء خوادم للعديد من محركات Minecraft Java وBedrock. يحتفظ كل منها بالمجلد والإعدادات والنسخ الاحتياطية الخاصة به.</p>
+        <p class="scroll-hint">قم بتمرير الجدول أو تمريره بشكل جانبي لرؤية كل عمود.</p><div class="table-scroll" role="region" aria-label="المحركات المدعومة" tabindex="0"><table class="data-table"><thead><tr><th scope="col">المحرك</th><th scope="col">الطبعة</th><th scope="col">الأفضل ل</th><th scope="col">ملاحظات</th></tr></thead><tbody><tr><th scope="row">Paper</th><td>Java</td><td>الإضافات والأداء</td><td>يوصى به بشكل افتراضي لمعظم خوادم الأصدقاء. يدعم الإضافات وGeyser لمشغلات Bedrock.</td></tr><tr><th scope="row">Purpur</th><td>Java</td><td>الإضافات والضبط الدقيق</td><td>فرع من Paper مع خيارات تهيئة إضافية. يستخدم الإضافات.</td></tr><tr><th scope="row">Vanilla</th><td>Java</td><td>البقاء على قيد الحياة غير المعدلة</td><td>خادم Java الرسمي، بدون إضافات أو تعديلات.</td></tr><tr><th scope="row">Fabric</th><td>Java</td><td>خوادم معدلة خفيفة الوزن</td><td>مكتبة تعديل ضخمة. يدعم Geyser فقط أحدث إصدار من Minecraft على Fabric.</td></tr><tr><th scope="row">Quilt</th><td>Java</td><td>خوادم معدلة</td><td>محمّل تعديلات متوافق مع العديد من تعديلات Fabric.</td></tr><tr><th scope="row">Forge</th><td>Java</td><td>التعديلات وحزم التعديلات الكبيرة</td><td>أثقل من الFabric؛ تستهدف العديد من حزم التعديل القائمة Forge.</td></tr><tr><th scope="row">NeoForge</th><td>Java</td><td>حزم حزمة تعديلات الحديثة</td><td>خليفة للForge. يبدأ عملية Java ثانية يديرها Fogat مع العملية الأولى. يدعم Geyser أحدث إصدار من Minecraft فقط.</td></tr><tr><th scope="row">Leaf</th><td>Java</td><td>الإضافات والأداء الإضافي</td><td>فرع من Paper يركز على الأداء. يحمّل إضافات Paper وSpigot وBukkit ويدعم Geyser.</td></tr><tr><th scope="row">Spigot</th><td>Java</td><td>الإضافات</td><td>خادم Spigot كلاسيكي. يحمّل إضافات Spigot وBukkit؛ ويدعم Geyser. يُعد Paper أو Leaf من الإعدادات الافتراضية الأفضل.</td></tr><tr><th scope="row">Folia</th><td>Java</td><td>إضافات متعددة الخيوط حسب المنطقة <span class="badge">تجريبي</span></td><td>فرع Paper متعدد الخيوط. تعمل فقط الإضافات المكتوبة لـ Folia، ولا يتم دعم Geyser. احتفظ بالنسخ الاحتياطية.</td></tr><tr><th scope="row">Arclight</th><td>Java</td><td>هجين: الإضافات والتعديلات <span class="badge">تجريبي</span></td><td>تشغيل مكونات Bukkit/Spigot الإضافية مع التعديلات من المُحمل الذي تختاره عند إنشاء الخادم (Forge أو NeoForge أو Fabric؛ قد تقدم إصدارات Minecraft الأقدم Forge فقط). ابدأ أولاً بتنزيل المكتبات الإضافية؛ Geyser غير مدعوم. احتفظ بالنسخ الاحتياطية.</td></tr><tr><th scope="row">Sponge</th><td>Java</td><td>إضافات Sponge <span class="badge">تجريبي</span></td><td>SpongeVanilla. توجد الإضافات الخاصة به في المجلد <code>mods</code> ولا تعمل سوى الإضافات لـ Sponge. Geyser غير مدعوم.</td></tr><tr><th scope="row">Endstone</th><td>Bedrock</td><td>الإضافات على Bedrock</td><td>تم التخطيط لتحديث لاحق: فهو يحتاج إلى وقت تشغيل Python وإعداد خادم Bedrock الخاص به.</td></tr><tr><th scope="row">خادم Bedrock الرسمي</th><td>Bedrock</td><td>خوادم الأساس فقط</td><td>أحدث نسخة فقط. نظامي التشغيل Windows وLinux (وليس نظام التشغيل macOS). عوالم وإضافات، لا Java.</td></tr><tr><th scope="row">Soulshale</th><td>Java</td><td>الإضافات التجريبية <span class="badge"> التجريبية</span></td><td>برنامج خادم تجريبي من مشروع آخر. يستخدم إضافات، وليس تعديلات، وقد لا تعمل بعض الإضافات. احتفظ بالنسخ الاحتياطية.</td></tr></tbody></table></div>
+        <h3>أي محرك يجب أن أختار؟</h3>
+        <ul><li><strong> اللعب مع الأصدقاء، الإضافات: </strong> Paper (أو Purpur لمزيد من الإعدادات، Leaf، فرع Paper الذي يركز على الأداء، Spigot لـ Spigot الكلاسيكي).</li><li><strong>البقاء مع التعديلات:</strong> Fabric أو Quilt للحزم الأخف، أو Forge أو NeoForge لحزم التعديل الأكبر حجمًا - تطابق أيًا كانت أهداف الحزمة.</li><li><strong>لاعبو Bedrock فقط:</strong> خادم Bedrock الرسمي. بالنسبة لبعض أصدقاء Bedrock على خادم Java، قم بتشغيل <strong>لاعبو Bedrock</strong> في علامة التبويب <strong>الأصدقاء</strong> بدلاً من ذلك.</li><li><strong> التجريب: </strong> Arclight للإضافات بالإضافة إلى التعديلات، أو Folia للإضافات المرتبطة بالمنطقة، أو Sponge للإضافات، أو Soulshale. تم وضع علامة تجريبية عليها، لذا احتفظ بنسخ احتياطية.</li><li><strong>أريد Vanilla فقط:</strong> Vanilla.</li></ul>
+        <h3>كم عدد الخوادم التي يمكنني تشغيلها؟</h3>
+        <p>لا يوجد حد لخادم واحد لكل جهاز كمبيوتر. يمكنك إنشاء أي عدد تريده من الخوادم المحلية، والحد الحقيقي الوحيد هو أجهزتك: كل خادم قيد التشغيل يأخذ ذاكرة الوصول العشوائي (RAM) ووحدة المعالجة المركزية (CPU)، لذا فإن جهاز الكمبيوتر العادي يمكنه تشغيل واحد أو اثنين بشكل مريح ويمكن لجهاز أكبر تشغيل المزيد.</p>
+        <p>الحد الوحيد الذي يضعه Fogat على حسابك هو للعناوين العامة: <strong>3 نطاقات xero.lol فرعية لكل حساب</strong>. راجع <a href="#limits-accounts">الحدود والحسابات</a>.</p>
+        <nav class="next-links" aria-label="التالي:"><span>التالي:</span> <a href="#players-whitelist">اللاعبون وقائمة المسموح لهم والأذونات</a></nav>
+      </section>
+
+      <section id="players-whitelist" aria-labelledby="players-whitelist-title">
+        <h2 id="players-whitelist-title">اللاعبون وقائمة المسموح لهم والأذونات</h2>
+        <p>تعرض علامة التبويب <strong>اللاعبون</strong> الأشخاص الموجودين على خادمك والذين لعبوا هنا من قبل، وهي تحتوي على قوائم الوصول. تنطبق معظم التغييرات هنا أثناء تشغيل الخادم؛ يحتاج البعض إلى أن ينتهي الخادم من البداية أولاً.</p>
+        <h3>من يلعب</h3>
+        <ul><li>العدد في الأعلى (<em>3 من 20 لاعبًا</em>، على سبيل المثال) هو عدد اللاعبين عبر الإنترنت الذي يتجاوز الحد الأقصى للخادم.</li><li><strong> كل من لعب هنا</strong> يسرد اللاعبين السابقين حتى عندما لا يكون هناك أحد متصل بالإنترنت، مع مدة اللعب ومتى شوهدوا آخر مرة. استخدم <strong>البحث في اللاعبين</strong> للعثور على شخص ما بالاسم.</li><li>يُظهر كل لاعب ما إذا كان يلعب الآن أم مسؤول أم محظور. تبدأ أسماء لاعبي Bedrock بنقطة، مثل <code>.Name</code>: اكتبهم بهذه الطريقة تمامًا.</li></ul>
+        <h3>القائمة المسموح بها (القائمة البيضاء)</h3>
+        <p>قم بتشغيل <strong>لا يمكن الانضمام إلا للاعبين المسموح لهم</strong> ولا يدخل إلا أصحاب الأسماء الموجودة في القائمة المسموح بها؛ تم رفض الجميع. أضف لاعبًا بالاسم باستخدام <strong>إضافة</strong>، وقم بإزالته باستخدام <strong>إزالة</strong>. القائمة فارغة في البداية، لذا قم بتشغيل المفتاح فقط بعد إضافة الأشخاص الذين تريدهم - وإلا لن يتمكن أحد من الانضمام، ولا حتى أنت.</p>
+        <h3>المشرفون (العمليات)</h3>
+        <p>يمكن للمسؤولين استخدام كل أمر في اللعبة، بما في ذلك منح العناصر لأنفسهم أو إيقاف الخادم. قم بإضافة الأشخاص الذين تثق بهم فقط، وقم بإزالة الدور بنفس الطريقة: من مفاتيح اللاعب (<strong>مسؤول</strong>) أو قائمة المسؤولين.</p>
+        <h3>اللاعبون المحظورون وعناوين IP</h3>
+        <ul><li>منع اللاعب من الدخول لسبب اختياري. يتم طردهم مرة واحدة ولا يمكنهم الانضمام مرة أخرى إلى هذا الحساب.</li><li><strong>عناوين IP المحظورة</strong> يرفضون كل شخص يأتي من تلك العناوين، مهما كان الاسم الذي يستخدمونه.</li><li>تؤدي إزالة الحظر إلى السماح لذلك اللاعب أو العنوان بالعودة. وتظل الإدخالات المحظورة مدرجة حتى تقوم بإزالتها.</li></ul>
+        <h3>الإجراءات على اللاعب</h3>
+        <ul><li><strong>رسالة:</strong> إرسال رسالة خاصة لا يراها إلا هذا اللاعب.</li><li><strong>طرد:</strong> يغادرون اللعبة ولكن يمكنهم الانضمام مرة أخرى.</li><li><strong>حظر:</strong> تم طردهم ولا يمكنهم الانضمام مرة أخرى حتى تقوم بإزالة الحظر.</li><li><strong>تغيير وضع اللعبة</strong> بين البقاء والمغامرة والإبداع والمشاهد.</li><li>تطبق المفاتيح <strong>مسؤول</strong> و <strong>في قائمة المسموح لهم</strong> نفس التغييرات مثل القوائم أعلاه.</li></ul>
+        <p>أثناء بدء تشغيل الخادم، يحتفظ Fogat بتغييرات القائمة حتى تصبح جاهزة. إذا بدا أن التغيير قد تم تجاهله، فانتظر حتى تقول وحدة التحكم <code>Done</code> وحاول مرة أخرى. يمكن إدارة نفس القوائم من تطبيق الهاتف بواسطة اللاعبين الذين لديهم الإذن المناسب؛ راجع <a href="#phone-app">تطبيق الهاتف</a>.</p>
+        <nav class="next-links" aria-label="التالي:"><span>التالي:</span> <a href="#backups-worlds-files">النسخ الاحتياطية والعوالم والملفات</a></nav>
+      </section>
+
+      <section id="backups-worlds-files" aria-labelledby="backups-worlds-files-title">
+        <h2 id="backups-worlds-files-title">النسخ الاحتياطية والعوالم والملفات</h2>
+        <h3>النسخ الاحتياطية والجداول الزمنية</h3>
+        <ul><li><strong> النسخ الاحتياطية اليدوية: </strong> قم بإنشاء واحدة في أي وقت من قسم النسخ الاحتياطية بالخادم. تعمل النسخ الاحتياطية اليدوية أثناء تشغيل الخادم.</li><li><strong> النسخ الاحتياطية المجدولة: </strong> افتراضيًا، يقوم Fogat بعمل نسخة احتياطية كل 6 ساعات ويحتفظ بأحدث 3 منها. يمكنك تغيير الفاصل الزمني (اضبطه على 0 لإيقاف تشغيل النسخ الاحتياطية التلقائية)، وعدد النسخ التي يجب الاحتفاظ بها، والحد الأقصى لحجم النسخ الاحتياطية التلقائية (2 جيجابايت بشكل افتراضي).</li><li><strong>كيف يعمل العد:</strong> يقوم رقم "الاحتفاظ" بحساب كل نسخة احتياطية على هذا الخادم، تلقائيًا ويدويًا. عندما تتجاوز النسخة الاحتياطية الجديدة الحد الأقصى، يتم حذف النسخة الاحتياطية الأقدم غير المؤمّنة.</li><li><strong>النسخ الاحتياطية المقفلة</strong> لا يتم حذفها تلقائيًا أبدًا. تأمين نسخة احتياطية قبل الاعتماد عليها.</li><li><strong>التناسق أثناء التشغيل:</strong> لخوادم Java، يقوم Fogat بإيقاف حفظ العالم مؤقتًا لفترة وجيزة حتى تكون النسخة متسقة. بالنسبة لخوادم Bedrock الرسمية، فإنه يستخدم أوامر الحفظ والاستعلام الخاصة بالخادم. يتم تخزين الملفات المضغوطة بالفعل دون إعادة ضغطها.</li><li><strong>تحتاج المهام المجدولة إلى فتح Fogat:</strong> يتم تشغيل النسخ الاحتياطية المجدولة والمهام المجدولة الأخرى فقط عندما يكون Fogat مفتوحًا. المهمة التي تصل متأخرة بأكثر من 5 دقائق تنتظر الوقت المجدول التالي لها.</li></ul>
+        <h3>المهام المجدولة</h3>
+        <p>تعمل علامة التبويب <strong>المهام</strong> (<em>أشياء يقوم بها الخادم وحده في مواعيد محددة</em>) على تشغيل الأشياء نيابةً عنك عندما يكون Fogat مفتوحًا: إعادة تشغيل الخادم أو تشغيله أو إيقافه أو عمل نسخة احتياطية أو تشغيل أمر وحدة التحكم (رسالة الدردشة مع <code>say</code> هي مهمة أوامر).</p>
+        <ol><li>اختر <strong> مهمة جديدة</strong>، أو ابدأ بإحدى الأفكار الجاهزة: إعادة التشغيل كل يوم في الساعة 5:00، أو نسخة احتياطية كل 6 ساعات، أو رسالة دردشة كل ساعة.</li><li>اختر <strong>ما يفعله</strong> و<strong>متى</strong>: في وقت محدد (اختر الأيام والوقت) أو على فترات (كرر كل N دقيقة أو ساعة).</li><li>احفظه. يتم تشغيل المهام فقط أثناء فتح Fogat؛ الشخص الذي يصل متأخرًا بأكثر من 5 دقائق ينتظر الوقت المحدد التالي.</li></ol>
+        <h3>استعادة والتراجع</h3>
+        <ul><li>للاستعادة، اختر نسخة احتياطية واختر استعادة. يقوم Fogat أولاً بوضع ملفات الخادم الحالية في سلة المهملات، ثم يعيد النسخة الاحتياطية، بحيث لا يزال من الممكن استرداد الحالة التي كانت لديك قبل الاستعادة من سلة المهملات.</li><li>الاستعادة متاحة أثناء توقف الخادم. في تطبيق الهاتف، قم بإيقاف الخادم أولاً.</li><li>يؤدي تغيير إصدار Minecraft أو برنامج الخادم إلى إجراء نسخ احتياطي تلقائي أولاً.</li><li>بالنسبة للتعديلات والعوالم والملفات، لا يقوم Fogat بعمل نسخة احتياطية تلقائية قبل كل تغيير. قم بعمل نسخة احتياطية يدوية قبل إجراء التعديلات الكبيرة أو استمر في تشغيل النسخ الاحتياطية المجدولة.</li></ul>
+        <h3>العوالم وحزم البيانات</h3>
+        <ul><li>قم بتثبيت عالم Java من ملف <code>.zip</code> أو من مجلد على جهاز الكمبيوتر الخاص بك، واختر العالم الذي يستخدمه الخادم، واحذف العوالم التي لم تعد بحاجة إليها.</li><li>تتم إدارة حزم البيانات لكل عالم. قم بتثبيت واحدة من قسم حزم بيانات العالم أو من متصفح المحتوى.</li><li>العوالم الموجودة على خادم Bedrock الرسمي هي ملفات <code>.mcworld</code>، تتم إدارتها من علامة تبويب عوالم Bedrock.</li></ul>
+        <h3>الملفات والمحرر</h3>
+        <ul><li><strong> مدير الملفات: </strong> تصفح الملفات وتحميلها وسحبها وإسقاطها وإعادة تسميتها وتحريرها وحذفها. لا يمكن للمسارات مغادرة مجلد الخادم، وتذهب الملفات المحذوفة إلى سلة المهملات بدلاً من أن تختفي.</li><li><strong> محررو الإعدادات: </strong> يقوم Fogat بتحرير <code>server.properties</code> وملفات الإعدادات الأخرى باستخدام محرر مناسب لتنسيقها. يؤدي تحرير YAML أو TOML إلى إبقاء بقية الملف دون تغيير، ولكل ملف إعدادات شاشته الخاصة.</li><li><strong> لا يوجد زر حفظ:</strong> عندما تقوم بتغيير شيء ما، يظهر شريط حفظ. يحذرك Fogat قبل مغادرة الصفحة التي تحتوي على تغييرات غير محفوظة.</li></ul>
+        <h3>خصائص وقواعد اللعبة</h3>
+        <ul><li><strong>الخصائص:</strong> يجمّع المحرر <code>server.properties</code> حسب المنطقة (اللعبة، اللاعبون، العالم، الأداء، الشبكة، الإدارة)، مع مربع بحث. يتم فحص الأرقام مقابل نطاقها الصحيح. بعد الحفظ، <strong>تم الحفظ. أعد تشغيل الخادم لتطبيقه.</strong> تعني هذه الملاحظة أن التغيير ينتظر التشغيل التالي؛ كما تحذّرك بعض الخيارات من إيقاف الخادم أولًا.</li><li><strong>قواعد اللعبة:</strong> محرر مخصص تم تجميعه حسب اللاعبين والغوغاء والعالم والإسقاطات والدردشة، مع البحث. القواعد التي يمكنك تغييرها أثناء تشغيل الخادم تنطبق على الفور؛ أثناء البدء تظهر بمجرد أن تصبح جاهزة.</li><li>يتيح إيقاف تشغيل <strong>وضع الاتصال بالإنترنت</strong> للأشخاص الانضمام بدون حساب Minecraft، ويمكن لأي شخص يحمل الاتصال قراءة حركة المرور. احتفظ بها إلا إذا كنت تعرف لماذا لا؛ راجع <a href="#security-privacy"> الأمان والخصوصية </a>.</li></ul>
+        <h3>وحدة التحكم</h3>
+        <ul><li>تعرض علامة التبويب <strong>وحدة التحكم</strong> ما يقوله الخادم فور حدوثه. <strong>إظهار فقط</strong> يرشّح حسب المجلد (الكل، الأخطاء، التحذيرات، اللاعبون، المعلومات)، و<strong>بحث</strong> يعثر على الأسطر التي تحتوي على نص، وتعمل أزرار النسخ والمسح على ما هو معروض.</li><li>يرسل المربع الموجود في الأسفل الأوامر إلى وحدة تحكم Minecraft فقط - وليس جهازًا طرفيًا على جهاز الكمبيوتر الخاص بك. وهو غير متوفر أثناء توقف الخادم.</li><li>عندما يتعرف Fogat على مشكلة شائعة في الإخراج، فإنه يشرحها بكلمات واضحة مباشرة في وحدة التحكم ويقدم زرًا لتطبيق الإصلاح المعتاد. يظهر عدد التفاصيل التي تم العثور عليها بجوار المرشحات.</li><li>إخراج وحدة التحكم هو أيضًا ما يعرضه تطبيق الهاتف عن بُعد؛ أي شخص يمكنه إرسال أوامر من الهاتف يمكنه تغيير الخادم، لذا انتبه إلى أذونات الهاتف في <a href="#phone-app">تطبيق الهاتف</a>.</li></ul>
+        <nav class="next-links" aria-label="التالي:"><span>التالي:</span> <a href="#startup-metrics">التشغيل والنوم والمقاييس</a></nav>
+      </section>
+
+      <section id="startup-metrics" aria-labelledby="startup-metrics-title">
+        <h2 id="startup-metrics-title">التشغيل والنوم والمقاييس</h2>
+        <h3>الموارد وJava</h3>
+        <p>تحتوي علامة التبويب <strong>التشغيل</strong> الخاصة بالخادم (ضمن التكوين) على كل شيء يتعلق بكيفية بدء تشغيل الخادم. يتم تطبيق التغييرات التي تم إجراؤها أثناء تشغيله في المرة التالية التي يبدأ فيها.</p>
+        <ul><li><strong>الذاكرة:</strong> نفس المبالغ التي كانت عند إنشاء الخادم، بالإضافة إلى حجم مخصص. اترك مساحة لنظام التشغيل الخاص بك: يمكن للخادم الذي يحتوي على جميع ذاكرة الوصول العشوائي (RAM) تقريبًا أن يبطئ جهاز الكمبيوتر بالكامل.</li><li><strong> الإعدادات المسبقة للتحسين: </strong> قياسي (تكوين Java العادي)، وتوفير الذاكرة، واللعب على الكمبيوتر نفسه، مع التعديلات، وحزم التعديلات الكبيرة، وعدد كبير من اللاعبين وتوليد العالم، كلٌّ منها يضبط خيارات الذاكرة والمعالج المناسبة لهذه الحالة؛ يؤدي تغيير أي منها يدويًا إلى تحويل الإعداد المسبق إلى مخصص.</li><li><strong>جامعو القمامة:</strong> الاستخدام العام (G1GC، "أعلام Aikar" المعروفة) يقلل من التأتأة على معظم الخوادم؛ يؤدي الحد الأدنى من التوقف المؤقت (ZGC) إلى إزالة التوقف المؤقت تقريبًا على حساب المزيد من الذاكرة والمعالج.</li><li><strong>احتفظ بكل الذاكرة عند بدء التشغيل</strong> يتجنب التباطؤ أثناء نمو الخادم، لكن جهاز الكمبيوتر الخاص بك يتخلى عن تلك الذاكرة منذ البداية.</li><li><strong>إصدار Java:</strong> التنزيلات التلقائية لـ Temurin Java التي يحتاجها إصدار Minecraft؛ يقوم Fogat بتثبيته لك في المرة الأولى. إذا كان Java مفقودًا، فإن الخيار يشير إلى ذلك ويعرض تثبيته. <strong>إدارة Java</strong> يفتح الإعدادات → Java، حيث يمكنك توجيه Fogat إلى JDK خاص بك. إذا كانت لغة Java التي اخترتها أقدم مما يحتاجه إصدار Minecraft، فإن Fogat يحذرك من أنها لن تبدأ على الأرجح.</li><li><strong>الوسائط:</strong> تظهر وسيطات Java قبل ملف الخادم؛ وسيطات الخادم تذهب في النهاية. إذا قمت بتغيير التحسين، فسيتم تحديث خيارات الذاكرة والمعالج من تلقاء نفسها أدناه.</li></ul>
+        <h3>النوم عندما لا يكون أحد قيد التشغيل</h3>
+        <p><strong>النوم عندما لا يكون أحد متصلًا</strong> يحرر ذاكرة الخادم ومعالجه عندما يكونان فارغين. اختر <strong>أبدًا</strong> أو <strong>بعد N دقيقة</strong> بدون لاعبين. عندما يحاول شخص ما الانضمام، يستيقظ الخادم: ينتظر لحظة وينضم مرة أخرى. لا يمكن للاعبي Bedrock إيقاظه، ولا يمكن للاعب غير الموجود في القائمة المسموح بها إيقاظه أيضًا. يجب أن يبقى Fogat مفتوحًا ليعمل النوم.</p>
+        <h3>الأعطال وإعادة التشغيل التلقائي</h3>
+        <ul><li>قم بتشغيل <strong>إعادة التشغيل إذا أُغلق من تلقاء نفسه</strong> وقام Fogat بإعادة تشغيل الخادم الذي يخرج مع وجود خطأ أو تقرير عطل: ما يصل إلى 3 مرات في 10 دقائق. إذا استمر في التعطل، يتوقف Fogat عن إعادة المحاولة حتى لا يتكرر إلى الأبد، وتشرح وحدة التحكم الخطأ الذي حدث.</li><li>لا يؤدي إيقاف الخادم بنفسك إلى إعادة التشغيل أبدًا.</li><li>يقرأ Fogat السجل ويتعرف على المشكلات الشائعة؛ وعندما يكون ذلك ممكنًا، فإنه يعرض شرحًا باللغة البسيطة وزرًا لتطبيق الإصلاح المعتاد. راجع <a href="#troubleshooting">استكشاف الأخطاء وإصلاحها</a>.</li></ul>
+        <h3>المقاييس</h3>
+        <p>تعرض علامة التبويب <strong>المقاييس</strong> المعالج والذاكرة ووحدة التخزين واللاعبون خلال الفترة التي تختارها (ساعة واحدة أو 6 ساعات أو 12 ساعة أو 1 يوم)، مع المتوسط والذروة لكل منها. يوضح أيضًا مدة تشغيل الخادم في تلك الفترة، وسعة التخزين المستخدمة مقابل الحد المسموح به، والذي يمكنك تغييره من الإعدادات → النسخ الاحتياطية.</p>
+        <h3>إذا كان يعمل ببطء: التشخيص</h3>
+        <ol><li>قم بتشغيل الخادم واللعب بشكل طبيعي لبعض الوقت.</li><li>في <strong>المقاييس</strong>، اضغط على <strong>تحليل</strong> في لوحة التشخيص. فهو يقيس الخادم لمدة دقيقة؛ البيانات لا تترك جهاز الكمبيوتر الخاص بك أبدًا.</li><li>اقرأ الحكم (<em>يعمل بسلاسة</em>، <em>يعمل بشكل جيد، مع بعض التقطيع</em>، أو <em>يعمل ببطء</em>) والأرقام: TPS مقابل هدفه والوقت لكل تيك مقابل الميزانية.</li><li>اتبع الاقتراحات: ما الذي يستخدم وقت كل تيك حسب المنطقة (المخلوقات والعناصر، والريدستون والسوائل، وتحميل العالم، وكتل الأوامر وحزم البيانات، والقواديس والمزارع)، وما هي الإضافة أو التعديل الأكثر استخدامًا، وما إذا كان جهاز الكمبيوتر الخاص بك مشغولًا ببرامج أخرى، أو ما إذا كانت Java تقضي وقتًا طويلاً في تنظيف الذاكرة - مع إصلاح سطر واحد لكل منها، والأزرار التي تنتقل إلى التعديلات أو الخصائص أو التشغيل.</li></ol>
+        <p>يحتاج القياس إلى تعديل <strong>spark</strong> المجاني على الخادم فقط؛ اللاعبون لا يثبّتون أي شيء. إذا كانت مفقودة، يعرض Fogat تثبيتها (يجب أن يتوقف الخادم لذلك)، ويحذرك إذا كانت النسخة المثبتة قديمة جدًا. في البرامج التي لا يمكن تشغيل spark فيها، تقول اللوحة إن التشخيص غير متوفر.</p>
+        <nav class="next-links" aria-label="التالي:"><span>التالي:</span> <a href="#phone-app">تطبيق الهاتف</a></nav>
+      </section>
+
+      <section id="phone-app" aria-labelledby="phone-app-title">
+        <h2 id="phone-app-title">تطبيق الهاتف</h2>
+        <p>يمكن لهاتفك التحكم في Fogat من شبكة أخرى بينما لا يوجد منفذ مفتوح على جهاز الكمبيوتر الخاص بك. يتحدث التطبيق إلى جهاز الكمبيوتر الخاص بك من خلال تتابع xero.lol، مشفرًا من طرف إلى طرف.</p>
+        <h3>احصل على التطبيق</h3>
+        <ul><li><strong>تطبيق الويب (PWA):</strong> افتح <a href="https://app.xero.lol">app.xero.lol</a> في متصفح هاتفك. يمكنك إضافته إلى شاشتك الرئيسية مثل التطبيق.</li><li><strong>Android 7 أو الأحدث: </strong> قم بتثبيت <code>android.apk</code> من <a href="https://github.com/raimondarias/Fogat/releases/latest">Releases</a>، أو استخدم تطبيق الويب. يفتح تطبيق Android <code>app.xero.lol</code> بملء الشاشة.</li><li><strong>iPhone وiPad:</strong> افتح <code>app.xero.lol</code> في Safari وأضفه إلى شاشتك الرئيسية. يمكنك الاقتران من تطبيق الشاشة الرئيسية، وليس من علامة تبويب المتصفح، حتى تصل إليك الإشعارات.</li></ul>
+        <h3>قم بإقران هاتفك</h3>
+        <ol><li>على جهاز الكمبيوتر الخاص بك، افتح <strong>الإعدادات → الهاتف</strong> وأظهر رمز QR.</li><li>على هاتفك، افتح التطبيق، واختر <strong>مسح الرمز</strong> ووجه الكاميرا نحو رمز QR، أو الصق الرابط. قم بتسمية الهاتف — وهو الاسم الذي ستراه على جهاز الكمبيوتر الخاص بك.</li><li>تأكد من أن الرقم الذي يظهر على الهاتف يطابق الرقم الموجود على جهاز الكمبيوتر الخاص بك، ثم اقبل الهاتف على جهاز الكمبيوتر الخاص بك.</li></ol>
+        <ul><li>رمز الاستجابة السريعة يستخدم مرة واحدة وينتهي بعد دقيقتين. بعد كل اقتران، يظهر Fogat واحدًا جديدًا.</li><li>يمكنك إقران عدة هواتف بجهاز كمبيوتر واحد (ما يصل إلى 16 هاتفًا متصلاً في وقت واحد)، ويمكن لهاتف واحد التحكم في العديد من أجهزة الكمبيوتر، مع عرض جهاز كمبيوتر واحد في كل مرة.</li><li>يحصل كل هاتف على مفتاحه الخاص ومستوى الأذونات الخاص به.</li></ul>
+        <h3>الأذونات</h3>
+        <p>يحتوي كل هاتف على واحد من ثلاثة مستويات للأذونات. يقوم Fogat بفحص مستوى الهاتف على جهاز الكمبيوتر الخاص بك لكل رسالة يتلقاها.</p>
+        <p class="scroll-hint">قم بتمرير الجدول أو تمريره بشكل جانبي لرؤية كل عمود.</p><div class="table-scroll" role="region" aria-label="مستويات إذن الهاتف" tabindex="0"><table class="data-table"><thead><tr><th scope="col">المستوى</th><th scope="col">ما يمكن أن يفعله الهاتف</th></tr></thead><tbody><tr><th scope="row">عرض</th><td>تعرف على ما إذا كانت الخوادم قيد التشغيل ومقدار وحدة المعالجة المركزية وذاكرة الوصول العشوائي التي تستخدمها، وشاهد اللاعبين عبر الإنترنت وقائمة النسخ الاحتياطية، واستقبل الإشعارات.</td></tr><tr><th scope="row">إشراف</th><td>كل شيء في مستوى «عرض»، بالإضافة إلى وحدة التحكم المباشرة، والبدء والإيقاف وإعادة التشغيل، ومفتاح القائمة البيضاء، وإجراءات اللاعب: الرسالة، والطرد، والحظر، ورفع الحظر، والسماح وعدم السماح.</td></tr><tr><th scope="row">إدارة (مسؤول)</th><td>كل شيء في مستوى «إشراف»، بالإضافة إلى إرسال أوامر وحدة التحكم، وإيقاف الخادم بالقوة، ومنح صلاحية مسؤول وسحبها، وإنشاء النسخ الاحتياطية واستعادتها وحذفها وقفلها، وتحرير الخصائص، وقواعد اللعبة، وبدء التشغيل، والمهام المجدولة، والمحتوى، والعوالم، وملفات الإعدادات. لا يمكن تغيير بعض خيارات بدء التشغيل مثل وسيطات Java إلا على جهاز الكمبيوتر.</td></tr></tbody></table></div>
+        <h3>الإخطارات</h3>
+        <p>يمكن لـ Fogat إخطار هاتفك عند إغلاق الخادم من تلقاء نفسه (على سبيل المثال بعد حدوث عطل أو عند نفاد الذاكرة) أو عند انخفاض ذاكرة الوصول العشوائي (RAM) على جهاز الكمبيوتر الخاص بك. يتم تقديم الإخطارات أثناء الاقتران. على iPhone وiPad، لا تصل الإشعارات إلا إذا أضفت <code>app.xero.lol</code> إلى شاشتك الرئيسية وقمت بإقرانها من هناك. يجب أن يكون جهاز الكمبيوتر الخاص بك قيد التشغيل مع فتح Fogat.</p>
+        <h3>اشعارات الخلاف</h3>
+        <p>يمكن لكل خادم أيضًا إرسال إشعارات إلى قناة Discord. في علامة التبويب <strong>التهيئة</strong> الخاصة بالخادم، الصق عنوان Webhook (في Discord: إعدادات القناة → التكاملات → Webhooks؛ أنشئ واحدًا وانسخ عنوانه) واختر الأحداث التي سيتم الإبلاغ عنها: <strong>الخادم متصل</strong>، و<strong>توقف الخادم</strong>، و<strong>تعطّل الخادم، وما إذا كان سيُعاد تشغيله</strong>. <strong>إرسال اختبار</strong> يتحقق من العنوان. بمجرد حفظه، يتم الاحتفاظ به في وحدة التخزين الآمنة لهذا الكمبيوتر ولن يتم عرضه مرة أخرى أبدًا؛ الصق عنوانًا آخر لاستبداله، أو قم بإزالته لإيقاف الإشعارات.</p>
+        <h3>إلغاء الهاتف</h3>
+        <p>قم بإزالة الهاتف في <strong>الإعدادات → الهاتف</strong> على جهاز الكمبيوتر الخاص بك. وينتهي الوصول إليه على الفور: يتم إخبار الهاتف بأنه تمت إزالته ويجب إقرانه مرة أخرى برمز QR جديد. إذا فقدت الهاتف، قم بإلغائه على الفور.</p>
+        <h3>عندما يكون جهاز الكمبيوتر الخاص بك مطفأ</h3>
+        <p>إذا كان جهاز الكمبيوتر الخاص بك متوقفًا عن التشغيل أو غير متصل بالإنترنت أو بدون إنترنت أو كان Fogat مغلقًا، فسيخبرك الهاتف أن جهاز الكمبيوتر الخاص بك لا يجيب. لا يستطيع Fogat تشغيل جهاز الكمبيوتر الخاص بك من الهاتف. مع استضافة <a href="#xerohost-24-7">XeroHost 24/7</a> الاختيارية، يستمر الخادم نفسه في العمل على XeroHost حتى عندما يكون جهاز الكمبيوتر الخاص بك متوقفًا عن العمل.</p>
+        <h3>الخوادم المشتركة معك</h3>
+        <p>يمكن لأي شخص أن يمنحك حق الوصول لإدارة الخادم الخاص به من علامة التبويب <strong>الوصول</strong> لهذا الخادم في Fogat (راجع <a href="#access">الوصول</a>). في تطبيق الهاتف، قم بتسجيل الدخول باستخدام Discord وقم بالرد على دعوتهم هناك؛ تظهر الخوادم المشتركة في قائمتك، ويمكنك فقط القيام بما يسمح به المالك. في المرة الأولى التي تستخدم فيها جهازًا جديدًا، يوافق المالك عليه على جهاز الكمبيوتر الخاص به.</p>
+        <nav class="next-links" aria-label="التالي:"><span>التالي:</span> <a href="#access">الوصول: السماح لأشخاص آخرين بإدارة الخادم</a></nav>
+      </section>
+
+      <section id="access" aria-labelledby="access-title">
+        <h2 id="access-title">الوصول: السماح لأشخاص آخرين بإدارة الخادم</h2>
+        <p>تتيح علامة التبويب <strong>الوصول</strong> (في مجموعة تكوين الخادم) للأشخاص الآخرين إدارة هذا الخادم باستخدام حساب Discord الخاص بهم. إنهم يرون هذا الخادم فقط، ويفعلون ما تسمح به فقط. أنت بحاجة إلى حساب Fogat مرتبط بـ Discord، حتى يرى كل شخص من يدعوه.</p>
+        <h3>قم بدعوة شخص ما</h3>
+        <ol><li>افتح علامة التبويب <strong>الوصول</strong> الخاصة بالخادم واختر <strong>منح الوصول</strong>.</li><li>قم بلصق معرف Discord الخاص بهم (عدد من 17 إلى 20 رقمًا، وليس اسم المستخدم الخاص بهم). في Discord، قم بتشغيل <strong>User Settings → Advanced → Developer Mode</strong> أولاً، ثم انقر بزر الماوس الأيمن فوق الشخص واختر <strong>Copy User ID</strong>.</li><li>اختر ما يمكنهم فعله (أدناه)، وإذا أردت، متى ينتهي الوصول: خلال يوم أو 7 أو 30 أو 90 يومًا، أو فقط عند إزالته.</li><li>اختر <strong>إرسال دعوة</strong> وأرسل لهم العنوان الذي تظهره لك علامة التبويب. يقومون بتسجيل الدخول باستخدام Discord والدعوة في انتظارهم.</li></ol>
+        <h3>ماذا يمكنهم أن يفعلوا</h3>
+        <p>ابدأ من ملف تعريف - <strong>مشرف</strong> (الطاقة ووحدة التحكم واللاعبين)، <strong>مطوّر</strong> (أيضًا الأوامر والملفات والمحتوى والنسخ الاحتياطية والإعدادات) أو <strong>مسؤول</strong> (كل شيء) - ثم اضبط المفاتيح؛ يتم حفظ المزيج المختار يدويًا كـ <strong>مخصص</strong>. المفاتيح هي:</p>
+        <ul><li><strong>التشغيل:</strong> تشغيل الخادم وإيقافه وإعادة تشغيله.</li><li><strong>عرض وحدة التحكم:</strong> اقرأ ما يكتبه الخادم دون إرسال أي شيء.</li><li><strong>إرسال الأوامر:</strong> أي أمر ماينكرافت. يمكنهم أن يجعلوا من أنفسهم عاملين.</li><li><strong>اللاعبون: </strong> الركلة والحظر والقائمة البيضاء والمخزونات.</li><li><strong> الإضافات والتعديلات: </strong> تثبيتها وتحديثها وإزالتها. هذه هي البرامج التي يتم تشغيلها على جهاز الكمبيوتر الخاص بك: لا تسمح بها إلا لشخص تثق به تمامًا.</li><li><strong>العوالم:</strong> تغيير العالم وحذف العوالم وإدارة حزم البيانات.</li><li><strong>الملفات: </strong> قراءة وتحرير ملفات إعدادات الخادم.</li><li><strong>التهيئة:</strong> خصائص وقواعد اللعبة ومهامها.</li><li><strong>النسخ الاحتياطية:</strong> إنشاء النسخ الاحتياطية واستعادتها وحذفها.</li></ul>
+        <p>لا يمكنهم مطلقًا إنشاء خوادم أو حذفها، أو تغيير الذاكرة، أو قبول التراخيص، أو رؤية بقية جهاز الكمبيوتر الخاص بك. يتم فحص كل طلب - من هواتفهم أو من التطبيق - على جهاز الكمبيوتر الخاص بك مقابل ما سمحت به، وإزالة وصولهم يؤدي إلى قطع الاتصال بهم على الفور، حتى أثناء الاتصال.</p>
+        <h3>جهازهم الأول، وماذا فعلوا</h3>
+        <ul><li>في المرة الأولى على كل جهاز، يطلبون منك الموافقة على ذلك هنا: يظهر اسم الجهاز ورقمه على الشاشتين، ولا تقبل إلا في حالة تطابقهما.</li><li>تعني إزالة الجهاز أنه يجب على الجهاز أن يطلب مرة أخرى في المرة القادمة.</li><li><strong>ما فعله</strong> يحتفظ بسجل لأنشطتهم على هذا الخادم.</li><li>تُظهر الدعوات ما إذا كان الشخص قد أجاب بعد أم لا، ويوضح الوصول الذي انتهى تاريخ انتهائه. حتى ذلك الحين، يحتفظ xero.lol بمعرف Discord الخاص به، واسم الخادم وما سمحت به، حتى تصل إليهم الدعوة.</li></ul>
+        <nav class="next-links" aria-label="التالي:"><span>التالي:</span> <a href="#xerohost-24-7">XeroHost 24/7</a></nav>
+      </section>
+
+      <section id="xerohost-24-7" aria-labelledby="xerohost-24-7-title">
+        <h2 id="xerohost-24-7-title">XeroHost 24/7</h2>
+        <p>XeroHost هي خدمة الاستضافة التي أنشأها نفس الأشخاص مثل Fogat. إذا كنت تريد خادم Java متصلاً بالإنترنت على مدار الساعة، حتى مع إيقاف تشغيل جهاز الكمبيوتر الخاص بك، فيمكن لـ Fogat تحميله إلى خادم XeroHost.</p>
+        <h3>قبل أن تبدأ</h3>
+        <ul><li>أنت بحاجة إلى حساب XeroHost وخادم الوجهة في لوحة <a href="https://panel.xerohost.net">XeroHost</a>.</li><li>قم بإنشاء مفتاح API في اللوحة. يحتفظ Fogat بالمفتاح في مساحة التخزين الآمنة لنظام التشغيل الخاص بك.</li><li>يجب أن يحتوي الخادم الوجهة على ذاكرة ومساحة قرص كافية لعالمك وتعديلاتك وتكويناتك.</li></ul>
+        <h3>نقل الخادم</h3>
+        <ol><li>افتح الخادم في Fogat واختر <strong>النقل إلى XeroHost</strong>.</li><li>الصق مفتاح API الخاص بك وقم بالاتصال. اختر الخادم الوجهة من القائمة التي يقدمها حسابك.</li><li>قم بمراجعة ما هو موجود بالفعل في الوجهة. يظل كلا الخادمين متوقفين أثناء التحميل؛ إذا كانت الوجهة متصلة بالإنترنت، فسيقوم Fogat بإيقافها وسيتم قطع اتصال اللاعبين المتصلين.</li><li>قم بتأكيد التحميل واترك Fogat مفتوحًا حتى ينتهي.</li></ol>
+        <h3>ماذا يحدث لملفاتك</h3>
+        <ul><li><strong> نسخة محلية:</strong> يبقى الخادم على جهاز الكمبيوتر الخاص بك، متوقفًا، بعد التحميل. ولا يتم حذفه، ولا تتم مزامنة التغييرات التي تم إجراؤها على نسخة واحدة مع الأخرى.</li><li><strong>الملفات الموجودة بالفعل على الخادم الوجهة:</strong> إذا كانت الوجهة تحتوي بالفعل على ملفات، فسيقوم Fogat بنقلها إلى مجلد <code>before-fogat-…</code> مؤرخ على المضيف حتى تتمكن من العثور عليها في اللوحة. إذا اخترت حذف كل شيء على الوجهة بدلاً من ذلك، فلا يمكن التراجع عن هذا الإجراء.</li><li><strong>بعد ذلك:</strong> يبدأ الخادم المستضاف بعالمك ومحتواك وإعداداتك. يمكنك إدارتها من لوحة XeroHost؛ يأخذك زر اللوحة المفتوحة إلى هناك.</li></ul>
+        <h3>الحدود الحالية</h3>
+        <ul><li>يمكن نقل الخوادم المستندة إلى Java فقط، بما في ذلك Soulshale. الاستضافة لخادم Bedrock الرسمي غير متاحة بعد.</li><li>يعتمد النقل على واجهة برمجة تطبيقات لوحة XeroHost وخطة XeroHost الخاصة بك.</li><li>تظل نسختك المحلية قابلة للاستخدام في Fogat وقتما تشاء؛ لا يبقي Fogat الاثنين متزامنين.</li></ul>
+        <nav class="next-links" aria-label="التالي:"><span>التالي:</span> <a href="#security-privacy">الأمن والخصوصية</a></nav>
+      </section>
+
+      <section id="security-privacy" aria-labelledby="security-privacy-title">
+        <h2 id="security-privacy-title">الأمن والخصوصية</h2>
+        <p>تم تصميم Fogat بحيث لا يمكن الوثوق مطلقًا بمرحل xero.lol المجاني فيما يتعلق ببياناتك، وحتى تتمكن من التحقق من هذا الادعاء في الكود المصدري.</p>
+        <h3>كيف يتم حماية جهاز التحكم عن بعد</h3>
+        <ul><li><strong>التشفير من الطرف إلى الطرف:</strong> يتواصل الهاتف وجهاز الكمبيوتر الخاص بك من خلال بروتوكول Noise، وذلك باستخدام مكتبة معروفة بدلاً من التشفير محلي الصنع. كل هاتف له مفتاحه الخاص.</li><li><strong>المرحّل ينقل البايتات فقط:</strong> فهو يرى المعرفات والأحجام والأوقات، ولا يرى مطلقًا وحدة التحكم أو الملفات أو العوالم أو الإعدادات الخاصة بك، ولا يحتفظ بأي شيء.</li><li><strong>الأذونات على جهاز الكمبيوتر الخاص بك:</strong> يتم فحص كل رسالة على جهاز الكمبيوتر الخاص بك مقابل مستوى إذن هذا الهاتف. لا الهاتف ولا المرحل يقرران ما هو مسموح به.</li><li><strong>الاقتران: </strong> يحمل رمز الاستجابة السريعة رمزًا للاستخدام مرة واحدة تنتهي صلاحيته بعد دقيقتين، وينتقل الرمز في جزء عنوان URL (<code>#</code>)، والذي لا ترسله المتصفحات إلى خوادم الويب. أنت توافق على الهاتف على جهاز الكمبيوتر الخاص بك.</li><li><strong> لا توجد طرفية نظام: </strong> جهاز التحكم عن بعد يعرض وحدة تحكم Minecraft وإجراءات خادم محددة، وليس غلاف النظام أو المحطة الطرفية أبدًا.</li><li><strong>إلغاء الوصول:</strong> تؤدي إزالة الهاتف على جهاز الكمبيوتر الخاص بك إلى قطع الوصول إليه على الفور.</li><li><strong>EULA:</strong> لا تقبل Fogat أبدًا اتفاقية ترخيص المستخدم النهائي لـ Minecraft أو ترخيص Bedrock نيابةً عنك.</li></ul>
+        <h3>كيف تتم حماية العناوين العامة</h3>
+        <ul><li><strong> لا توجد منافذ مفتوحة: </strong> يقوم جهاز الكمبيوتر الخاص بك بإجراء اتصال خارجي واحد. تقوم الحافة بإعادة توجيه اللاعبين فقط إلى خادم Minecraft الخاص بك - وإلى أي منفذ إضافي أو خريطة ويب تختار مشاركتها. ولا يصل إلى ملفاتك أو شبكتك أو البرامج الأخرى.</li><li><strong> الكود المفتوح للحافة: </strong> الحافة وخدمة الحساب والترحيل خلف xero.lol مفتوحة المصدر بموجب GPL-3.0 في <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>. اقرأ <a href="https://github.com/raimondarias/fogat-edge#readme">fogat-edge README</a> للحصول على الوصف الكامل لما يمر وما يتم تخزينه.</li><li><strong> خرائط الويب والدعوات: </strong> تقدم الحافة فقط صفحات الخرائط التي نشرها BlueMap أو Dynmap، وتعرض صفحات الدعوة ما يرسله جهاز الكمبيوتر الخاص بك كنص عادي، لذلك لا يمكن لأي شخص وضع صفحة تسجيل دخول على عنوان <code>xero.lol</code>.</li><li><strong> ما الذي تحتفظ به الحافة: </strong> اسم النطاق الفرعي ومنطقته ومنافذه والمفتاح العام لجهاز الكمبيوتر الخاص بك واليوم الذي تم استخدامه فيه آخر مرة. يتم الاحتفاظ بعناوين اللاعبين في الذاكرة فقط للحد من إساءة الاستخدام وإخبار الخادم الخاص بك بمن ينضم. تم إيقاف سجلات الوصول، على الرغم من أن سجل أخطاء خادم الويب قد يقوم بتسمية عنوان عند فشل شيء ما.</li></ul>
+        <h3>الحسابات والبيانات</h3>
+        <ul><li>الحساب اختياري. لا تحتاج الخوادم المحلية وتشغيل LAN وplayit.gg إلى واحدة.</li><li>إذا قمت بإنشاء حساب (سجل الدخول باستخدام Discord) لعناوين xero.lol، فستقوم الخدمة بتخزين اسم المستخدم الخاص بك، وتجزئة Argon2id لكلمة المرور الخاصة بك، وملخصات رموز الاسترداد، والتسميات والمفاتيح العامة لأجهزة الكمبيوتر الخاصة بك، ومعرف Discord الخاص بك والاسم إذا قمت بربط Discord. لا يوجد عنوان بريد إلكتروني ولا اسم حقيقي ولا تحليلات ولا إعلانات.</li><li>يتم الاحتفاظ ببيانات الحساب في قاعدة بيانات مشفرة (SQLCipher) على جانب xero.lol. المفتاح الخاص بالخدمة موجود في ملف منفصل، لذا فإن نسخة قاعدة البيانات وحدها لا تكشف شيئًا.</li></ul>
+        <h3>حدود صادقة</h3>
+        <ul><li><strong>وضع الاتصال بالإنترنت في Java:</strong> Minecraft Java يقوم فقط بتشفير حركة مرور اللاعب أثناء تشغيل الوضع عبر الإنترنت. مع إيقاف تشغيل وضع الاتصال بالإنترنت، يمكن لأي شخص يحمل الاتصال - بما في ذلك حافة xero.lol - قراءته. حافظ على وضع الاتصال بالإنترنت.</li><li><strong> ما يمكن أن تراه الحافة: </strong> تمر خرائط الويب والمنافذ الإضافية وصفحات الدعوة العامة عبر الحافة وتكون مرئية هناك. يتم تمرير المنافذ الإضافية كما هي. لا تضع أسرارًا أبدًا في دعوة عامة.</li><li><strong>تطبيق الويب:</strong> يتم تقديم تطبيق الهاتف من <code>app.xero.lol</code>، وتفتح تطبيقات Android وiPhone نفس العنوان. من يتحكم في خادم الويب هذا يمكنه أن يخدم صفحة مختلفة. إزالة الهاتف في Fogat لا يزال يقطعه على الفور.</li><li><strong>جهاز الحافة: </strong> تشفير قاعدة البيانات يحمي نسخ قاعدة البيانات؛ يمكن لأي شخص يتحكم بشكل كامل في الجهاز قراءة ما يمكن للخدمة نفسها قراءته.</li><li><strong> لديك بدائل: </strong> إذا كنت تفضل عدم الاعتماد على XeroHost على الإطلاق، فإن Fogat يعمل أيضًا مع playit.gg، وهو منفذ تفتحه بنفسك، أو على شبكتك المحلية فقط.</li><li><strong>التقارير: </strong> Fogat وfogat-edge هما GPL-3.0. قم بالإبلاغ عن المشكلات الأمنية بشكل خاص من خلال <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">النصائح الأمنية الخاصة بـfogat-edge</a>.</li></ul>
+        <h3>الضيوف الذين تدعوهم</h3>
+        <p>نفس الشيكات تشمل الأشخاص الذين تدعوهم من خلال علامة التبويب <a href="#access">الوصول</a>: كل طلب من الهاتف، أو من شخص مدعو إلى الخادم، يتم فحصه على جهاز الكمبيوتر الخاص بك مقابل ما سمحت به، ويؤدي منع الوصول إلى إيقافه على الفور. أي شخص يمكنه تثبيت الإضافات أو التعديلات، يقوم بتشغيل البرامج على جهاز الكمبيوتر الخاص بك، وأي شخص قد يرسل أوامر يمكنه أن يجعل من نفسه مشغلاً، لذا امنح هذه الأذونات فقط للأشخاص الذين تثق بهم تمامًا. لتوصيل دعوة، يحتفظ xero.lol بمعرف Discord الخاص بالضيف واسم الخادم وما سمحت به.</p>
+        <nav class="next-links" aria-label="التالي:"><span>التالي:</span> <a href="#streamer-mode">وضع البث والخصوصية</a></nav>
+      </section>
+
+      <section id="streamer-mode" aria-labelledby="streamer-mode-title">
+        <h2 id="streamer-mode-title">وضع البث والخصوصية</h2>
+        <p>قم بتشغيل <strong>وضع البث</strong> في <strong>الإعدادات → المظهر</strong> قبل مشاركة شاشتك أو البث. يقوم بإخفاء التفاصيل الحساسة على الشاشة مع بقاء Fogat قابلًا للاستخدام:</p>
+        <ul><li>تعرض عناوين الخادم والمنافذ وعناوين <code>xero.lol</code> وplayit.gg العامة وروابط الدعوة وحقول النسخ عنصرًا نائبًا بدلاً من القيمة الحقيقية. لا يزال زر النسخ ينسخ القيمة الحقيقية إلى الحافظة الخاصة بك.</li><li>تحتوي مسارات الملفات ومسارات Java ومسارات مجلد الخادم وأسطر الأوامر ورسائل الخطأ على مسارات وعناوين IP وعناوين URL وتفاصيل الحساب مقنعة.</li><li>تكون رموز QR الخاصة بإقران الهاتف مخفية، وتظهر أسماء الهواتف وأسماء مستخدمي الحساب وأسماء Discord ورموز الاسترداد وسجل إجراءات الهاتف عنصرًا نائبًا.</li><li>اقتراحات النطاق الفرعي المجانية مخفية أيضًا. يمكنك إيقاف تشغيل وضع Streamer في أي وقت من نفس الإعداد.</li></ul>
+        <p>يعد وضع Streamer وسيلة مساعدة للعرض، وليس ضمانًا: إخراج وحدة التحكم ومحتويات الملف ونافذة Minecraft نفسها خارج نطاقه، لذا احتفظ بها بعيدًا عن الأنظار أيضًا عند الحاجة.</p>
+        <nav class="next-links" aria-label="التالي:"><span>التالي:</span> <a href="#limits-accounts">الحدود والحسابات</a></nav>
+      </section>
+
+      <section id="limits-accounts" aria-labelledby="limits-accounts-title">
+        <h2 id="limits-accounts-title">الحدود والحسابات</h2>
+        <h3>خوادم محلية</h3>
+        <ul><li><strong> خوادم غير محدودة: </strong> لا يحد Fogat من عدد الخوادم التي تقوم بإنشائها على جهاز الكمبيوتر الخاص بك. لا توجد قاعدة خادم واحد لكل جهاز كمبيوتر.</li><li><strong> الحد الحقيقي هو أجهزتك: </strong> يستخدم كل خادم قيد التشغيل ذاكرة الوصول العشوائي (RAM) ووحدة المعالجة المركزية (CPU)، ويعمل تشغيل العديد منها في وقت واحد بسرعة.</li><li><strong> مساحة القرص: </strong> يحتفظ كل خادم بمجلده الخاص وعوالمه وتعديلاته ونسخه الاحتياطية. يساعد الاحتفاظ بالنسخ الاحتياطي والحد الأقصى لحجم النسخ الاحتياطي التلقائي في التحكم في استخدام القرص.</li></ul>
+        <h3>النطاقات الفرعية xero.lol العامة</h3>
+        <ul><li><strong>3 نطاقات فرعية لكل حساب. </strong> عندما يكون لديك بالفعل 3، قم بإزالة واحد قبل إنشاء آخر.</li><li><strong> خادم واحد لكل عنوان: </strong> يشير كل عنوان عام إلى خادم واحد.</li><li><strong>قواعد الاسم:</strong> 3 إلى 24 حرفًا؛ الحروف الصغيرة <code>a–z</code> والأرقام <code>0–9</code> والواصلة <code>-</code> فقط؛ لا توجد واصلة بادئة أو زائدة؛ لا توجد واصلة مزدوجة <code>--</code>؛ الأسماء المحجوزة والأسماء التي تبدأ بـ <code>xerohost</code> غير مسموح بها.</li><li><strong>playit.gg منفصل: </strong> playit.gg تتم إدارة حساباتها وحدودها على playit.gg، وليس بواسطة Fogat.</li></ul>
+        <h3>حسابك Fogat</h3>
+        <ul><li><strong>اختياري:</strong> تحتاج فقط إلى حساب للمطالبة بنطاقات xero.lol الفرعية. تعمل الخوادم المحلية وتشغيل LAN وplayit.gg بدون واحد.</li><li><strong>تسجيل الدخول: </strong> تستخدم حسابات Discord لتسجيل الدخول. لا يتم تخزين عنوان البريد الإلكتروني أو الاسم الحقيقي.</li><li><strong> ما يتم تخزينه: </strong> اسم المستخدم، وتجزئة كلمة مرور Argon2id، وملخصات رمز الاسترداد، وتسميات الكمبيوتر والمفاتيح العامة، ومعرف Discord الخاص بك واسمك إذا كان مرتبطًا.</li><li><strong>playit.gg وXeroHost</strong> هما خدمتان منفصلتان بحساباتهما الخاصة. إن توصيلهم في Fogat لا يؤدي إلى دمج حساب Fogat الخاص بك معهم.</li></ul>
+        <h3>حذف حسابك</h3>
+        <ul><li>يمكنك حذف حسابك من إعدادات حساب Fogat. يؤدي حذفه إلى إزالة الحساب وأجهزة الكمبيوتر الخاصة به ورموز الاسترداد الخاصة به.</li><li>تظل أسماء xero.lol الخاصة بها محفوظة لمدة 14 يومًا قبل أن يتمكن أي شخص آخر من أخذها، لذلك لا يفاجئ أحد لاعبيك.</li><li>لا تتأثر الخوادم الموجودة على جهاز الكمبيوتر الخاص بك وحسابات playit.gg أو XeroHost بحذف حساب Fogat الخاص بك.</li></ul>
+        <nav class="next-links" aria-label="التالي:"><span>التالي:</span> <a href="#faq">الأسئلة المتداولة</a></nav>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">الأسئلة المتداولة</h2>
+        <h3>هل Fogat مجاني حقاً؟</h3>
+        <p>نعم. إنه برنامج مجاني تحت GPL-3.0. تعد استضافة XeroHost 24/7 خدمة منفصلة اختيارية للحفاظ على خادم Java متصلاً بالإنترنت مع إيقاف تشغيل الكمبيوتر.</p>
+        <h3>هل أحتاج إلى حساب؟</h3>
+        <p>لا، فالخوادم المحلية وتشغيل LAN وplayit.gg تعمل بدون أي منها. يحتاج عنوان xero.lol إلى حساب حتى يكون الاسم ملكًا لك.</p>
+        <h3>هل يجب علي فتح المنافذ في الراوتر؟</h3>
+        <p>لا، يعمل عنوان xero.lol أو نفق playit.gg عبر اتصال صادر واحد. للعب على شبكتك المحلية، يجب أن يسمح جدار الحماية الخاص بك بمنفذ Minecraft.</p>
+        <h3>هل يجب أن يظل جهاز الكمبيوتر الخاص بي قيد التشغيل؟</h3>
+        <p>نعم، سواء بالنسبة للخادم الذي يعمل عليه أو للتحكم فيه من هاتفك. بالنسبة لخادم Java متصل بالإنترنت على مدار الساعة، يمكن لـ Fogat نسخه إلى XeroHost والاحتفاظ بخادمك على جهاز الكمبيوتر الخاص بك.</p>
+        <h3>كم عدد الخوادم التي يمكنني إنشاؤها؟</h3>
+        <p>بقدر ما يستطيع جهاز الكمبيوتر الخاص بك التعامل معه. الحد الوحيد هو على العناوين العامة: <strong>3 أسماء xero.lol لكل حساب</strong>.</p>
+        <h3>هل يمكن للاعبي Bedrock الانضمام إلى خادم Java؟</h3>
+        <p>نعم، على المحركات المدعومة. قم بتشغيل مشغلات Bedrock في علامة التبويب "الأصدقاء" وسيقوم Fogat بتثبيت Geyser وFloodgate. تبدأ أسمائهم بنقطة، مثل <code>.Name</code>.</p>
+        <h3>هل جهاز الكمبيوتر الخاص بي معرض للإنترنت؟</h3>
+        <p>خادم Minecraft الخاص بك فقط، بالإضافة إلى أي منفذ إضافي أو خريطة ويب أو صفحة دعوة تقوم بتشغيلها بنفسك. إذا كان يجب على الأصدقاء فقط الانضمام، فاستخدم القائمة البيضاء واستمر في تشغيل وضع الاتصال.</p>
+        <h3>هل يعمل بدون انترنت ؟</h3>
+        <p>تقوم الخوادم المحلية بذلك، بمجرد تنزيل المحرك وJava. تحتاج التنزيلات والعناوين العامة والدعوات وتطبيق الهاتف إلى اتصال.</p>
+        <h3>أين يمكنني الإبلاغ عن مشكلة؟</h3>
+        <p>تنتقل الأخطاء والأفكار إلى <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>. بالنسبة لمشكلة أمنية في xero.lol، اكتب بشكل خاص من خلال <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">إرشادات fogat-edge الأمنية</a>.</p>
+        <nav class="next-links" aria-label="التالي:"><span>التالي:</span> <a href="#troubleshooting">استكشاف الأخطاء وإصلاحها</a></nav>
+      </section>
+
+      <section id="troubleshooting" aria-labelledby="troubleshooting-title">
+        <h2 id="troubleshooting-title">استكشاف الأخطاء وإصلاحها</h2>
+        <h3>Java مفقودة أو فشل تنزيلها</h3>
+        <ul><li>يقوم Fogat بتنزيل إصدار Java الذي يحتاجه كل خادم Java (Temurin من Adoptium) تلقائيًا. تحتاج خوادم Java فقط إلى Java؛ خادم Bedrock الرسمي لا يفعل ذلك.</li><li>إذا فشل التنزيل، فتحقق من اتصالك بالإنترنت وحاول مرة أخرى. تستخدم التنزيلات HTTPS فقط، لذا يمكن للخادم الوكيل أو VPN أو جدار الحماية الذي يحظر اتصالات Fogat إيقافها.</li><li>تأكد من وجود مساحة كافية على القرص لوقت تشغيل Java والخادم.</li></ul>
+        <h3>يطلب الخادم اتفاقية ترخيص المستخدم النهائي (EULA).</h3>
+        <ul><li>لن يبدأ خادم Minecraft Java حتى يتم قبول اتفاقية ترخيص المستخدم النهائي (EULA). لا يقبلها Fogat أبدًا نيابةً عنك: افتح الخادم، واقرأ الترخيص من خلال الرابط، ثم حدد "لقد قرأت وأوافق على ترخيص Minecraft (EULA)". ثم قم بتشغيل الخادم مرة أخرى.</li><li>يطلب منك خادم Bedrock الرسمي قبول ترخيصه (وسياسة خصوصية Microsoft) قبل تنزيل Fogat له.</li><li>إذا كنت تستخدم تطبيق الهاتف لقبول اتفاقية ترخيص المستخدم النهائي، فإن هذا الإجراء يحتاج إلى إذن الإدارة (المسؤول).</li></ul>
+        <h3>لا يمكن للأصدقاء الاتصال بعنواني</h3>
+        <ul><li>تأكد من أن الخادم يعمل، ولم يتوقف أو يتعطل. ينشط خادم Java النائم عندما ينضم أحد اللاعبين، لكن الخادم المتوقف لا يفعل ذلك.</li><li>تأكد من تشغيل العنوان العام لهذا الخادم في علامة التبويب "الأصدقاء"، ومن أن الخادم لا يزال مرتبطًا به.</li><li>امنح أصدقائك العنوان الدقيق: <code>name.xero.lol</code> لـ Java، واسم المضيف بالإضافة إلى المنفذ الموضح في Fogat لـ Bedrock أو Geyser.</li><li>بالنسبة للخوادم المعدلة، يحتاج الأصدقاء إلى إصدار Minecraft الدقيق والمحمل والتعديلات. أرسل لهم رابط الدعوة؛ يحتوي <code>.mrpack</code> على كل شيء.</li><li>تحقق من القائمة البيضاء وإعدادات الوضع عبر الإنترنت. إذا كانت القائمة البيضاء قيد التشغيل، فيجب إضافة الأصدقاء أولاً؛ يظهر لاعبو Bedrock بنقطة أمام أسمائهم.</li><li>إذا كان xero.lol لا يعمل لديك، فجرّب الخيار <a href="#playing-with-friends">playit.gg</a> لمعرفة ما إذا كانت المشكلة تكمن في العنوان أم في الخادم نفسه.</li><li>إذا تغير المنفذ المحلي لجهاز الكمبيوتر الخاص بك ولم يتمكن مشغلو الشبكة المحلية من الاتصال، فإن إصلاح Fogat يغير المنفذ لهم؛ عنوان <code>xero.lol</code> الخاص بك لا يتغير.</li><li>لا يلزم فتح أي منفذ على جهاز التوجيه الخاص بك لـ xero.lol أو playit.gg. إذا كانت شبكتك تحظر الاتصالات الصادرة، فلن تتمكن العناوين العامة من العمل.</li></ul>
+        <h3>يقوم Windows SmartScreen أو macOS Gatekeeper بحظر Fogat</h3>
+        <ul><li><strong>Windows 10/11:</strong> عندما تقول SmartScreen "Windows يحمي جهاز الكمبيوتر الخاص بك"، اختر <strong>مزيد من المعلومات</strong> → <strong>تشغيل على أي حال</strong>. لم يتم توقيع المثبت بشهادة بعد.</li><li><strong>macOS:</strong> إذا قال Gatekeeper أن التطبيق لا يمكن فتحه، فافتحه مرة واحدة، ثم انتقل إلى <strong>إعدادات النظام → الخصوصية &amp; الأمان</strong> واختر <strong>فتح على أي حال</strong>. لم يتم توثيق التطبيق بعد.</li><li><strong>Linux AppImage:</strong> اجعل الملف قابلاً للتنفيذ قبل تشغيله: <code>chmod +x Fogat_0.5.1_linux_x86_64.AppImage</code>.</li><li><strong>Android:</strong> يسمح لمتصفحك بتثبيت التطبيقات عندما يطلب ذلك.</li><li><strong>iPhone وiPad:</strong> <code>.ipa</code> غير موقع ويتطلب أداة توقيع باستخدام حساب Apple الخاص بك. بدون ذلك، استخدم <a href="https://app.xero.lol">app.xero.lol</a> من الشاشة الرئيسية.</li></ul>
+        <h3>جدار الحماية والشبكة المحلية</h3>
+        <ul><li>بالنسبة للاعبين على شبكتك المحلية، قم بالسماح لـ Fogat وJava من خلال جدار الحماية الخاص بنظام التشغيل الخاص بك على الشبكات الخاصة، واسمح بمنفذ Minecraft الموضح في إعدادات الخادم. على نظام التشغيل macOS، اقبل مطالبة الاتصالات الواردة عند ظهورها.</li><li>للعب عبر الإنترنت من خلال xero.lol أو playit.gg، لا يتم فتح أي منفذ وارد. يحتاج جدار الحماية الخاص بك فقط إلى السماح لـ Fogat بإجراء اتصالات HTTPS/WSS الصادرة.</li><li>يستخدم مشغلو الشبكة المحلية العنوان المحلي لجهاز الكمبيوتر الخاص بك ومنفذ الخادم. يستخدم مشغلو الإنترنت العنوان العام.</li></ul>
+        <h3>لن يبدأ الخادم</h3>
+        <ul><li>تحقق من قبول اتفاقية ترخيص المستخدم النهائي (EULA).</li><li>قراءة إخراج وحدة التحكم. يقرأ Fogat السجل نيابةً عنك وعادةً ما يذكر السبب.</li><li><strong>المنفذ قيد الاستخدام بالفعل:</strong> خادم أو برنامج آخر يستخدم المنفذ. يمكن لـ Fogat تحويل هذا الخادم إلى منفذ جديد. سيحتاج الأصدقاء على شبكتك المحلية إلى كتابة المنفذ الجديد؛ عنوان <code>xero.lol</code> الخاص بك لا يتغير.</li><li><strong>الذاكرة:</strong> إذا كانت ذاكرة الوصول العشوائي (RAM) منخفضة في جهاز الكمبيوتر، فقم بإغلاق الخوادم أو البرامج الأخرى، أو خفض ذاكرة هذا الخادم. إذا نفدت ذاكرة الخادم أثناء البدء، فامنحه المزيد. تذكر أن تترك ذاكرة الوصول العشوائي (RAM) لنظام التشغيل.</li><li><strong> عدم تطابق الإصدار أو المحرك: </strong> تأكد من تطابق إصدار المحرك مع لعبة Minecraft، ومن تنزيل Java لهذا الإصدار. يمكنك تغيير الإصدار أو البرنامج من قائمة الخادم. يقوم Fogat بعمل نسخة احتياطية أولاً.</li><li><strong> تعديل أو إضافة مكسور: </strong> التراجع عن التغيير الأخير أو استعادة نسخة احتياطية من قبله.</li><li>إذا بدأ ولكنه يعمل ببطء، فاستخدم <a href="#startup-metrics">التشخيص</a> في علامة التبويب "المقاييس" لقياس ما يبطئه.</li></ul>
+        <h3>الأعطال وإصلاحات Fogat</h3>
+        <ul><li>يقرأ Fogat سجلات الخادم ويتعرف على المشكلات الشائعة. عندما يكون ذلك ممكنًا، فإنه يشرح المشكلة بلغة واضحة ويعرض زرًا لتطبيق الإصلاح المعتاد.</li><li>يعتبر الخروج غير المتوقع مع رمز الخطأ أو تقرير الأعطال في وحدة التحكم بمثابة عطل. إذا قمت بتشغيل <strong>إعادة التشغيل إذا أُغلق من تلقاء نفسه</strong>، فسيحاول Fogat إعادة تشغيل الخادم حتى 3 مرات خلال 10 دقائق. إذا استمر في التعطل، يتوقف Fogat عن إعادة المحاولة حتى لا يتكرر إلى الأبد، ويعرض الخطأ الذي حدث.</li><li>قم بمراجعة الشرح، وتطبيق الإصلاح المقترح، ثم قم بتشغيل الخادم مرة أخرى. إذا لم تفهم العطل، فاحتفظ بالسجل واطلب المساعدة في <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>.</li></ul>
+        <h3>النسخ الاحتياطية والجداول الزمنية</h3>
+        <ul><li>يتم تشغيل النسخ الاحتياطية المجدولة والمهام المجدولة الأخرى فقط أثناء فتح Fogat. المهمة التي تصل متأخرة بأكثر من 5 دقائق تنتظر الوقت المجدول التالي لها.</li><li>يقوم حد "الاحتفاظ" باحتساب النسخ الاحتياطية التلقائية واليدوية معًا. لا يتم حذف النسخ الاحتياطية المقفلة تلقائيًا أبدًا. ينطبق حد الحجم على النسخ الاحتياطية التلقائية فقط.</li><li>إذا حدث خطأ في عملية الاستعادة، فسيتم نقل الملفات السابقة إلى سلة المهملات؛ استعادتها من هناك قبل تفريغها. يؤدي إفراغ سلة المهملات إلى تحرير مساحة القرص بشكل دائم.</li><li>إذا كانت مساحة القرص منخفضة، فقم بتقليل عدد النسخ الاحتياطية التي تم الاحتفاظ بها، أو تقصير فترة الاحتفاظ، أو حذف النسخ الاحتياطية القديمة التي لا تحتاج إليها، أو إفراغ سلة المهملات.</li></ul>
+        <h3>مشاكل تطبيقات الهاتف</h3>
+        <ul><li><strong>"جهاز الكمبيوتر الخاص بك لا يجيب":</strong> يجب أن يكون جهاز الكمبيوتر الخاص بك قيد التشغيل ومتصلاً بالإنترنت ويعمل بنظام Fogat. لا يمكن لـ Fogat تنشيط جهاز الكمبيوتر أو تشغيله.</li><li><strong> الكود لا يعمل: </strong> رموز QR تستخدم لمرة واحدة وتنتهي صلاحيتها بعد دقيقتين. أظهر رمزًا جديدًا على جهاز الكمبيوتر وقم بمسحه ضوئيًا مرة أخرى.</li><li><strong> تمت إزالة الهاتف:</strong> إذا قال Fogat أن الكمبيوتر أزال إمكانية الوصول إلى هذا الهاتف، فقم بإقرانه مرة أخرى برمز QR جديد ومستوى الإذن.</li><li><strong>لا يمكن استخدام الكاميرا:</strong> السماح بالوصول إلى الكاميرا أو لصق رابط الاقتران بدلاً من ذلك.</li><li><strong> لا توجد إشعارات على iPhone أو iPad: </strong> أضف <code>app.xero.lol</code> إلى شاشتك الرئيسية، وافتحه من هناك، وقم بالإقران من تطبيق الشاشة الرئيسية. تحتاج الإشعارات أيضًا إلى تشغيل جهاز الكمبيوتر مع فتح Fogat.</li></ul>
+        <nav class="next-links" aria-label="التالي:"><span>التالي:</span> <a href="#build-from-source">البناء من الشيفرة المصدرية</a></nav>
+      </section>
+
+      <section id="build-from-source" aria-labelledby="build-from-source-title">
+        <h2 id="build-from-source-title">البناء من الشيفرة المصدرية</h2>
+        <p>Fogat هو برنامج GPL-3.0 وهو مبني على أنظمة التشغيل Windows وmacOS وLinux. يستخدم تطبيق سطح المكتب Rust وTauri 2 وVue.</p>
+        <h3>المتطلبات</h3>
+        <ul><li><a href="https://rustup.rs">Rust</a> (التثبيت من خلال الصدأ).</li><li><a href="https://nodejs.org">Node.js 22</a>.</li><li>تحتاج مكتبات النظام <a href="https://tauri.app/start/prerequisites/">Tauri إلى </a> لنظام التشغيل الخاص بك.</li></ul>
+        <h3>تشغيله</h3>
+        <pre dir="ltr"><code>git clone https://github.com/raimondarias/Fogat
+cd Fogat
+npm ci
+npm run dev</code></pre>
+        <h3>الشيكات</h3>
+        <pre dir="ltr"><code>npm run test:core
+npm run check:messages</code></pre>
+        <ul><li>يقوم <code>npm run test:core</code> بإجراء اختبارات الوحدة لنواة الخادم والنفق.</li><li><code>npm run check:messages</code> يتحقق من اكتمال كل لغة، بما في ذلك الرسائل التي تأتي من Rust.</li><li>يقوم CI الخاص بالمستودع أيضًا بتشغيل التنسيق والقص والتحقق من النوع واختبارات الواجهة الأمامية ويعتمد على أنظمة التشغيل Windows وmacOS وLinux.</li></ul>
+        <h3>اصنع المثبتات</h3>
+        <pre dir="ltr"><code>npm --prefix apps/desktop run build</code></pre>
+        <h3>تخطيط المستودع</h3>
+        <p class="scroll-hint">قم بتمرير الجدول أو تمريره بشكل جانبي لرؤية كل عمود.</p><div class="table-scroll" role="region" aria-label="مجلدات المستودع" tabindex="0"><table class="data-table"><thead><tr><th scope="col">مجلد</th><th scope="col">ماذا هناك</th></tr></thead><tbody><tr><th scope="row"><code>apps/desktop</code>، <code>apps/desktop-frontend</code></th><td>تطبيق سطح المكتب: Tauri (Rust) وواجهته في Vue.</td></tr><tr><th scope="row"><code>apps/mobile</code>، <code>apps/android</code>، <code>apps/ios</code></th><td>تطبيق ويب الهاتف على app.xero.lol (يتم تشغيل تشفيره في WebAssembly) ومغلفات Android وiOS.</td></tr><tr><th scope="row"><code>apps/join</code></th><td>صفحة الدعوة التي تُفتح من العنوان العام للخادم.</td></tr><tr><th scope="row"><code>crates/fogat-core</code></th><td>كل ما يخص الخوادم: التثبيتات وJava والعمليات والنسخ الاحتياطية والمحتوى والعوالم والملفات. لا يعتمد على Tauri.</td></tr><tr><th scope="row"><code>crates/fogat-tunnel</code> و<code>crates/fogat-protocol</code> و<code>crates/fogat-remote</code></th><td>العناوين العامة (xero.lol وplayit.gg)، والرسائل وقواعد التوقيع المشتركة مع الحافة، والتحكم عن بُعد المشفّر مع الصلاحيات والإشعارات.</td></tr><tr><th scope="row"><code>packages/ui</code> و<code>assets</code></th><td>عناصر واجهة وأصول مُكيّفة من Orbiont، مع الحفاظ على تراخيصها وإشعاراتها.</td></tr></tbody></table></div>
+        <p>يوجد جانب الخادم من xero.lol في مستودعه الخاص، <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>. بُني بـ Rust ومُصرّف C وPerl (لـ SQLCipher).</p>
+        <nav class="next-links" aria-label="التالي:"><span>التالي:</span> <a href="#license-credits">الترخيص والاعتمادات</a></nav>
+      </section>
+
+      <section id="license-credits" aria-labelledby="license-credits-title">
+        <h2 id="license-credits-title">الترخيص والاعتمادات</h2>
+        <ul><li><strong>Fogat</strong> برنامج حر صدر بموجب <a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">رخصة GNU العامة الإصدار 3.0 (GPL-3.0)</a>. يمكنك استخدامه ودراسته ومشاركته وتعديله وفق شروط تلك الرخصة. الشيفرة المصدرية موجودة في <a href="https://github.com/raimondarias/Fogat">github.com/raimondarias/Fogat</a>.</li><li><strong>حافة xero.lol والحسابات والمرحّل</strong> (العناوين العامة والتحكم بالهاتف عن بُعد) موجودة في <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>، بموجب GPL-3.0 أيضًا.</li><li><strong>أعمال طرف ثالث:</strong> يتضمن Fogat أجزاء من مشاريع مفتوحة المصدر أخرى. تُدرج تراخيصها وإشعاراتها في <a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">THIRD-PARTY.md</a>. بعض أجزاء الواجهة أتت من Orbiont واحتفظت بتراخيصها وإشعارات حقوق النشر وملاحظات النسخ.</li><li><strong>صنع <a href="https://www.xerohost.net">XeroHost</a> برنامج Fogat.</strong> Fogat مشروع مستقل وليس منتجًا رسميًا من Minecraft.</li><li><strong>العلامات التجارية:</strong> Minecraft علامة تجارية لشركة Mojang Synergies AB وMicrosoft. لم توافق Mojang أو Microsoft على Fogat ولا يرتبط بهما، ولا يستخدم شعارات Mojang أو Microsoft أو Modrinth أو CurseForge أو playit.gg علاماتٍ خاصة به.</li></ul>
+        <p>وجدت خطأ؟ افتح مشكلة في <a href="https://github.com/raimondarias/Fogat/issues">github.com/raimondarias/Fogat/issues</a>. وجدت مشكلة أمنية في xero.lol؟ بلّغ عنها بسرية عبر <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">إرشادات fogat-edge الأمنية</a>.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <img src="../../assets/logo-on-dark.svg" alt="Fogat" width="70" height="30">
+          <p>خوادم Minecraft على جهازك الخاص. صنعه XeroHost.</p>
+        </div>
+        <div>
+          <h2>Fogat</h2>
+          <ul>
+            <li><a href="../#app">التطبيق</a></li>
+            <li><a href="../#engines">المحركات</a></li>
+            <li><a href="../#download">تنزيل</a></li>
+            <li><a href="./">التوثيق</a></li>
+            <li><a href="../#faq">أسئلة</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>مفتوح المصدر</h2>
+          <ul>
+            <li><a href="https://github.com/raimondarias/Fogat">مستودع GitHub</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/releases">الإصدارات</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/issues">المشكلات</a></li>
+            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">ترخيص GPL-3.0</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">إشعارات الأطراف الثالثة</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>XeroHost</h2>
+          <ul>
+            <li><a href="https://www.xerohost.net">xerohost.net</a></li>
+            <li><a href="https://panel.xerohost.net">لوحة XeroHost</a></li>
+            <li><a href="./#xerohost-24-7">استضافة على مدار الساعة</a></li>
+            <li><a href="https://app.xero.lol">تطبيق الهاتف</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>Fogat ليس منتج Minecraft رسميًا. لم توافق عليه Mojang أو Microsoft ولم يرتبط بهما.</p>
+        <p>© 2026 XeroHost. Fogat برنامج مجاني صادر بموجب GPL-3.0.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

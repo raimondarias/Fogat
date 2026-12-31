@@ -1,0 +1,506 @@
+<!doctype html>
+<!-- Written by scripts/site/build.mjs: change it there, not here. -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài liệu — Fogat</title>
+  <meta name="description" content="Tài liệu Fogat: cài đặt Fogat, tạo máy chủ Java hoặc Bedrock đầu tiên, chơi cùng bạn bè, quản lý người chơi, mod và bản sao lưu, điều khiển từ điện thoại, chuyển lên XeroHost 24/7, bảo mật, giới hạn và khắc phục sự cố.">
+  <meta name="theme-color" content="#15171b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://fogat.xero.lol/vi/docs/">
+  <link rel="alternate" hreflang="en" href="https://fogat.xero.lol/docs/">
+  <link rel="alternate" hreflang="es" href="https://fogat.xero.lol/es/docs/">
+  <link rel="alternate" hreflang="pt" href="https://fogat.xero.lol/pt/docs/">
+  <link rel="alternate" hreflang="fr" href="https://fogat.xero.lol/fr/docs/">
+  <link rel="alternate" hreflang="de" href="https://fogat.xero.lol/de/docs/">
+  <link rel="alternate" hreflang="it" href="https://fogat.xero.lol/it/docs/">
+  <link rel="alternate" hreflang="nl" href="https://fogat.xero.lol/nl/docs/">
+  <link rel="alternate" hreflang="sv" href="https://fogat.xero.lol/sv/docs/">
+  <link rel="alternate" hreflang="pl" href="https://fogat.xero.lol/pl/docs/">
+  <link rel="alternate" hreflang="cs" href="https://fogat.xero.lol/cs/docs/">
+  <link rel="alternate" hreflang="ro" href="https://fogat.xero.lol/ro/docs/">
+  <link rel="alternate" hreflang="hu" href="https://fogat.xero.lol/hu/docs/">
+  <link rel="alternate" hreflang="el" href="https://fogat.xero.lol/el/docs/">
+  <link rel="alternate" hreflang="ru" href="https://fogat.xero.lol/ru/docs/">
+  <link rel="alternate" hreflang="uk" href="https://fogat.xero.lol/uk/docs/">
+  <link rel="alternate" hreflang="tr" href="https://fogat.xero.lol/tr/docs/">
+  <link rel="alternate" hreflang="ar" href="https://fogat.xero.lol/ar/docs/">
+  <link rel="alternate" hreflang="id" href="https://fogat.xero.lol/id/docs/">
+  <link rel="alternate" hreflang="vi" href="https://fogat.xero.lol/vi/docs/">
+  <link rel="alternate" hreflang="zh" href="https://fogat.xero.lol/zh/docs/">
+  <link rel="alternate" hreflang="zh-TW" href="https://fogat.xero.lol/zh-TW/docs/">
+  <link rel="alternate" hreflang="ja" href="https://fogat.xero.lol/ja/docs/">
+  <link rel="alternate" hreflang="ko" href="https://fogat.xero.lol/ko/docs/">
+  <link rel="alternate" hreflang="x-default" href="https://fogat.xero.lol/docs/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Fogat">
+  <meta property="og:title" content="Tài liệu Fogat">
+  <meta property="og:description" content="Mọi thứ từ máy chủ đầu tiên đến bản sao lưu, mod, điều khiển bằng điện thoại và XeroHost 24/7. Viết cho Fogat 0.5.1 (beta).">
+  <meta property="og:url" content="https://fogat.xero.lol/vi/docs/">
+  <meta property="og:image" content="https://fogat.xero.lol/assets/share-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="../../assets/symbol.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="../../assets/icon-512.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua đến nội dung</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../"><img src="../../assets/logo-on-dark.svg" alt="Fogat, trang chủ" width="70" height="30"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span>Menu</button>
+      <nav id="site-nav" class="site-nav" aria-label="Chính">
+        <ul>
+          <li><a href="../#app">Ứng dụng</a></li>
+          <li><a href="../#engines">Công cụ</a></li>
+          <li><a href="../#phone">Điện thoại</a></li>
+          <li><a href="../#security">Bảo mật</a></li>
+          <li><a href="./" aria-current="page">Tài liệu</a></li>
+          <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
+        </ul>
+        <div class="header-actions">
+          <div class="lang">
+            <button class="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu"><img class="flag" src="../../assets/flags/vi.svg" alt="" width="24" height="18">Tiếng Việt<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+            <div class="lang-menu" id="lang-menu">
+              <a href="../../docs/" lang="en" hreflang="en"><img class="flag" src="../../assets/flags/en.svg" alt="" width="24" height="18">English</a>
+              <a href="../../es/docs/" lang="es" hreflang="es"><img class="flag" src="../../assets/flags/es.svg" alt="" width="24" height="18">Español</a>
+              <a href="../../pt/docs/" lang="pt" hreflang="pt"><img class="flag" src="../../assets/flags/pt.svg" alt="" width="24" height="18">Português (Brasil)</a>
+              <a href="../../fr/docs/" lang="fr" hreflang="fr"><img class="flag" src="../../assets/flags/fr.svg" alt="" width="24" height="18">Français</a>
+              <a href="../../de/docs/" lang="de" hreflang="de"><img class="flag" src="../../assets/flags/de.svg" alt="" width="24" height="18">Deutsch</a>
+              <a href="../../it/docs/" lang="it" hreflang="it"><img class="flag" src="../../assets/flags/it.svg" alt="" width="24" height="18">Italiano</a>
+              <a href="../../nl/docs/" lang="nl" hreflang="nl"><img class="flag" src="../../assets/flags/nl.svg" alt="" width="24" height="18">Nederlands</a>
+              <a href="../../sv/docs/" lang="sv" hreflang="sv"><img class="flag" src="../../assets/flags/sv.svg" alt="" width="24" height="18">Svenska</a>
+              <a href="../../pl/docs/" lang="pl" hreflang="pl"><img class="flag" src="../../assets/flags/pl.svg" alt="" width="24" height="18">Polski</a>
+              <a href="../../cs/docs/" lang="cs" hreflang="cs"><img class="flag" src="../../assets/flags/cs.svg" alt="" width="24" height="18">Čeština</a>
+              <a href="../../ro/docs/" lang="ro" hreflang="ro"><img class="flag" src="../../assets/flags/ro.svg" alt="" width="24" height="18">Română</a>
+              <a href="../../hu/docs/" lang="hu" hreflang="hu"><img class="flag" src="../../assets/flags/hu.svg" alt="" width="24" height="18">Magyar</a>
+              <a href="../../el/docs/" lang="el" hreflang="el"><img class="flag" src="../../assets/flags/el.svg" alt="" width="24" height="18">Ελληνικά</a>
+              <a href="../../ru/docs/" lang="ru" hreflang="ru"><img class="flag" src="../../assets/flags/ru.svg" alt="" width="24" height="18">Русский</a>
+              <a href="../../uk/docs/" lang="uk" hreflang="uk"><img class="flag" src="../../assets/flags/uk.svg" alt="" width="24" height="18">Українська</a>
+              <a href="../../tr/docs/" lang="tr" hreflang="tr"><img class="flag" src="../../assets/flags/tr.svg" alt="" width="24" height="18">Türkçe</a>
+              <a href="../../ar/docs/" lang="ar" hreflang="ar"><img class="flag" src="../../assets/flags/ar.svg" alt="" width="24" height="18">العربية</a>
+              <a href="../../id/docs/" lang="id" hreflang="id"><img class="flag" src="../../assets/flags/id.svg" alt="" width="24" height="18">Bahasa Indonesia</a>
+              <a href="./" lang="vi" hreflang="vi" aria-current="true"><img class="flag" src="../../assets/flags/vi.svg" alt="" width="24" height="18">Tiếng Việt</a>
+              <a href="../../zh/docs/" lang="zh" hreflang="zh"><img class="flag" src="../../assets/flags/zh.svg" alt="" width="24" height="18">简体中文</a>
+              <a href="../../zh-TW/docs/" lang="zh-TW" hreflang="zh-TW"><img class="flag" src="../../assets/flags/zh-TW.svg" alt="" width="24" height="18">繁體中文（台灣）</a>
+              <a href="../../ja/docs/" lang="ja" hreflang="ja"><img class="flag" src="../../assets/flags/ja.svg" alt="" width="24" height="18">日本語</a>
+              <a href="../../ko/docs/" lang="ko" hreflang="ko"><img class="flag" src="../../assets/flags/ko.svg" alt="" width="24" height="18">한국어</a>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="../#download"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Tải xuống</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap-docs docs-layout" tabindex="-1">
+    <aside class="docs-sidebar">
+      <details class="toc-mobile">
+        <summary>Trên trang này</summary>
+        <nav class="toc" aria-label="Trên trang này">
+          <ul>
+              <li><a href="#getting-started">Bắt đầu</a></li>
+              <li><a href="#playing-with-friends">Chơi cùng bạn bè</a></li>
+              <li><a href="#mods-plugins-modpacks">Mod, plugin và gói mod</a></li>
+              <li><a href="#engines">Engine</a></li>
+              <li><a href="#players-whitelist">Người chơi, danh sách được phép và quyền</a></li>
+              <li><a href="#backups-worlds-files">Sao lưu, thế giới và tệp</a></li>
+              <li><a href="#startup-metrics">Khởi động, ngủ và chỉ số</a></li>
+              <li><a href="#phone-app">Ứng dụng điện thoại</a></li>
+              <li><a href="#access">Quyền truy cập: để người khác quản lý máy chủ</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">Bảo mật và quyền riêng tư</a></li>
+              <li><a href="#streamer-mode">Chế độ streamer và quyền riêng tư</a></li>
+              <li><a href="#limits-accounts">Giới hạn và tài khoản</a></li>
+              <li><a href="#faq">Câu hỏi thường gặp</a></li>
+              <li><a href="#troubleshooting">Khắc phục sự cố</a></li>
+              <li><a href="#build-from-source">Biên dịch từ mã nguồn</a></li>
+              <li><a href="#license-credits">Giấy phép và công lao</a></li>
+          </ul>
+        </nav>
+      </details>
+      <nav class="toc toc-desktop" aria-label="Các mục tài liệu">
+        <p class="toc-title">Trên trang này</p>
+        <ul>
+              <li><a href="#getting-started">Bắt đầu</a></li>
+              <li><a href="#playing-with-friends">Chơi cùng bạn bè</a></li>
+              <li><a href="#mods-plugins-modpacks">Mod, plugin và gói mod</a></li>
+              <li><a href="#engines">Engine</a></li>
+              <li><a href="#players-whitelist">Người chơi, danh sách được phép và quyền</a></li>
+              <li><a href="#backups-worlds-files">Sao lưu, thế giới và tệp</a></li>
+              <li><a href="#startup-metrics">Khởi động, ngủ và chỉ số</a></li>
+              <li><a href="#phone-app">Ứng dụng điện thoại</a></li>
+              <li><a href="#access">Quyền truy cập: để người khác quản lý máy chủ</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">Bảo mật và quyền riêng tư</a></li>
+              <li><a href="#streamer-mode">Chế độ streamer và quyền riêng tư</a></li>
+              <li><a href="#limits-accounts">Giới hạn và tài khoản</a></li>
+              <li><a href="#faq">Câu hỏi thường gặp</a></li>
+              <li><a href="#troubleshooting">Khắc phục sự cố</a></li>
+              <li><a href="#build-from-source">Biên dịch từ mã nguồn</a></li>
+              <li><a href="#license-credits">Giấy phép và công lao</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <article class="docs-content">
+      <header class="docs-intro">
+        <p class="eyebrow">Tài liệu</p>
+        <h1>Tài liệu Fogat</h1>
+        <p class="lead">Mọi thứ từ máy chủ đầu tiên đến bản sao lưu, mod, điều khiển bằng điện thoại và XeroHost 24/7. Viết cho Fogat 0.5.1 (beta).</p>
+        <p class="docs-meta">Mới ở đây? Hãy bắt đầu với <a href="#getting-started">Bắt đầu</a>, hoặc <a href="https://github.com/raimondarias/Fogat/releases/latest">tải bản phát hành mới nhất</a>.</p>
+      </header>
+
+      <section id="getting-started" aria-labelledby="getting-started-title">
+        <h2 id="getting-started-title">Bắt đầu</h2>
+        <p>Fogat chạy trên máy tính của riêng bạn và giữ mỗi máy chủ trong thư mục riêng. Không gì được công khai lên internet trừ khi bạn bật địa chỉ công khai hoặc tải máy chủ lên XeroHost. Bạn không cần tài khoản để tạo và chạy máy chủ trên PC.</p>
+        <h3>Cài đặt Fogat</h3>
+        <p>Tải tệp dành cho hệ thống của bạn từ <a href="../#download">mục tải xuống</a> trên trang chủ hoặc từ <a href="https://github.com/raimondarias/Fogat/releases/latest">GitHub Releases</a>, rồi làm theo nền tảng của bạn:</p>
+        <ol><li><strong>Windows 10 và 11:</strong> chạy <code>Fogat_0.5.1_windows_x64-setup.exe</code> và làm theo trình cài đặt. Ứng dụng chưa được ký bằng chứng chỉ nên SmartScreen hiện cảnh báo: chọn <strong>Thông tin khác</strong> rồi chọn <strong>Vẫn chạy</strong>.</li><li><strong>macOS (Apple silicon và Intel):</strong> mở <code>Fogat_0.5.1_macos_universal.dmg</code> và mở ứng dụng một lần. Ứng dụng chưa được công chứng nên Gatekeeper có thể chặn lần khởi chạy đầu tiên: vào <strong>Cài đặt hệ thống → Quyền riêng tư &amp; Bảo mật</strong> và chọn <strong>Vẫn mở</strong>.</li><li><strong>Linux:</strong> cài <code>Fogat_0.5.1_linux_amd64.deb</code> (Debian, Ubuntu) hoặc <code>Fogat_0.5.1_linux_x86_64.rpm</code> (Fedora, openSUSE) bằng trình quản lý gói, ví dụ <code>sudo apt install ./Fogat_0.5.1_linux_amd64.deb</code>. Trên các bản phân phối khác, hãy đặt <code>Fogat_0.5.1_linux_x86_64.AppImage</code> thành có thể thực thi bằng <code>chmod +x</code> rồi chạy.</li><li><strong>Android 7 trở lên:</strong> mở <code>Fogat_0.5.1_android.apk</code> trong trình duyệt và cho phép trình duyệt cài ứng dụng khi được hỏi.</li><li><strong>iPhone và iPad:</strong> chưa có ứng dụng đã ký. Mở <a href="https://app.xero.lol">app.xero.lol</a> trong Safari và thêm vào Màn hình chính; từ đó nó hoạt động như một ứng dụng. Tệp <code>.ipa</code> chưa ký cần công cụ ký bằng tài khoản Apple của chính bạn.</li></ol>
+        <p>Mỗi bản phát hành đều công bố <code>SHA256SUMS.txt</code> kèm mã băm của từng tệp, để bạn có thể kiểm tra tệp vừa tải còn nguyên vẹn.</p>
+        <h3>Cập nhật</h3>
+        <p>Các bản Fogat đã cài đặt tìm phiên bản mới khi mở và vài giờ một lần. Khi có bản mới, một biểu ngữ ở thanh bên sẽ thông báo. Bạn cũng có thể kiểm tra thủ công trong <strong>Cài đặt → Giới thiệu</strong>, nơi hiển thị phiên bản hiện tại. Cập nhật sẽ hỏi xác nhận trước: Fogat tự đóng và mở lại, các máy chủ đang chạy vẫn bật, và người chơi vào qua địa chỉ internet có thể bị ngắt kết nối trong vài giây.</p>
+        <h3>Lần chạy đầu tiên</h3>
+        <p>Lần đầu mở Fogat, bạn đến <strong>Máy chủ của tôi</strong>, danh sách các máy chủ của bạn. Từ đó bạn có thể <strong>Tạo máy chủ</strong> hoặc nhập máy chủ đã có. Bánh răng ở góc dưới trái mở <strong>Cài đặt</strong> (ngôn ngữ, giao diện, sao lưu, tài khoản, điện thoại và hơn thế nữa). Mọi thứ chạy trên PC của bạn: máy chủ chỉ hoạt động khi PC bật và Fogat đang mở.</p>
+        <h3>Tour hướng dẫn ba phút</h3>
+        <p>Khi khởi chạy lần đầu, một tour ngắn hướng dẫn bạn tạo máy chủ, khởi động và dừng an toàn, mời bạn bè, mod và plugin, sao lưu và ứng dụng điện thoại. Dùng <strong>Tiếp theo</strong> để chuyển tiếp, <strong>Bỏ qua bước này</strong> để bỏ qua một màn hình, hoặc <strong>Bỏ qua tất cả</strong> để kết thúc ngay; tích <strong>Không hiển thị lại</strong> nếu bạn muốn tour biến mất hẳn. Nếu bạn đã có máy chủ khi tour xuất hiện, Fogat đánh dấu tour đã xong mà không hiển thị. Bạn có thể xem lại bất cứ lúc nào từ <strong>Cài đặt → Giới thiệu</strong> bằng <strong>Xem hướng dẫn chào mừng</strong>.</p>
+        <h3>Tạo máy chủ Java đầu tiên</h3>
+        <ol><li>Chọn <strong>Tạo máy chủ</strong>.</li><li>Chọn <strong>Java Edition</strong> và <strong>Paper</strong>. Paper là lựa chọn mặc định tốt để chơi cùng bạn bè: nhanh và hỗ trợ plugin. Chọn phiên bản Minecraft mà Fogat cung cấp; phiên bản mới nhất là lựa chọn an toàn trừ khi mod hoặc plugin cần phiên bản cũ hơn.</li><li>Đặt tên cho máy chủ và kiểm tra gợi ý <strong>RAM</strong>. Fogat đề xuất lượng dựa trên bộ nhớ PC của bạn. Bạn có thể đổi về sau trong <a href="#startup-metrics">cài đặt khởi động</a> của máy chủ.</li><li>Xác nhận <strong>Tạo máy chủ</strong>. Fogat tự động tải máy chủ Paper và, nếu cần, Java phù hợp (Temurin). Bạn không cần tự cài Java.</li><li>Hãy tự đọc và chấp nhận <strong>EULA</strong> của Minecraft. Mở liên kết giấy phép, rồi tích “Tôi đã đọc và chấp nhận giấy phép Minecraft (EULA)”. Fogat không bao giờ chấp nhận thay bạn, và máy chủ không khởi động cho đến khi bạn chấp nhận.</li><li>Nhấn <strong>Bắt đầu</strong>. Khi bảng điều khiển hiện <code>Done</code>, máy chủ đang chạy. Bạn có thể vào từ Minecraft Java trên cùng PC bằng địa chỉ <code>localhost</code>, hoặc chuyển sang <a href="#playing-with-friends">mời bạn bè</a>.</li></ol>
+        <h3>Tạo máy chủ Bedrock đầu tiên</h3>
+        <ol><li>Chọn <strong>Tạo máy chủ</strong> và chọn <strong>Bedrock</strong> (máy chủ Bedrock chính thức).</li><li>Đặt tên cho máy chủ. Không có Java nào để chọn và Mojang chỉ cung cấp phiên bản mới nhất, nên Fogat chỉ hiện phiên bản đó.</li><li>Đọc giấy phép Bedrock và chính sách quyền riêng tư của Microsoft qua các liên kết và tích “Tôi đã đọc và chấp nhận giấy phép Minecraft (EULA) và chính sách quyền riêng tư của Microsoft”. Fogat không bao giờ chấp nhận thay bạn, và không tải máy chủ cho đến khi bạn chấp nhận.</li><li>Xác nhận <strong>Tạo máy chủ</strong>. Fogat tải máy chủ Bedrock chính thức. Nó chạy trên Windows và Linux; trên macOS lựa chọn hiện bị tắt kèm lý do.</li><li>Nhấn <strong>Bắt đầu</strong>, và khi bảng điều khiển nói đã xong, hãy vào từ Minecraft Bedrock bằng địa chỉ và cổng hiển thị trong thẻ <strong>Bạn bè</strong>. Thế giới và tiện ích bổ sung được quản lý từ các thẻ riêng; xem <a href="#mods-plugins-modpacks">Mod, plugin và gói mod</a>.</li></ol>
+        <h3>RAM và những phỏng đoán đầu tiên</h3>
+        <ul><li>Fogat gợi ý RAM dựa trên tổng bộ nhớ trong PC của bạn. Theo kinh nghiệm, một máy chủ Paper nhỏ cho vài người bạn chạy tốt với 2–4 GB, trong khi các gói mod lớn thường cần 4–6 GB trở lên.</li><li>Luôn chừa bộ nhớ cho hệ điều hành và mọi thứ khác đang chạy trên PC. Cấp quá nhiều RAM cho máy chủ có thể làm chậm toàn bộ máy tính.</li><li>Máy chủ Bedrock chính thức không dùng Java và có cài đặt bộ nhớ riêng.</li><li>Các preset, đối số Java, chế độ ngủ và xử lý sự cố được trình bày trong <a href="#startup-metrics">Khởi động, ngủ và chỉ số</a>.</li></ul>
+        <h3>Khởi động và dừng an toàn</h3>
+        <ul><li><strong>Dừng</strong> gửi lệnh <code>stop</code> của Minecraft và chờ thế giới được lưu. Nếu máy chủ phớt lờ lệnh, Fogat cảnh báo bạn trước khi buộc đóng tiến trình.</li><li>Đóng Fogat không để lại thế giới viết dở dang.</li><li>Các máy chủ Java trống có thể <a href="#startup-metrics">ngủ và tỉnh lại</a> khi có người thử vào, để không tốn tài nguyên khi không ai chơi.</li><li>Fogat có thể nhập thư mục máy chủ sẵn có bằng cách sao chép. Thư mục gốc giữ nguyên không đổi.</li></ul>
+        <nav class="next-links" aria-label="Tiếp theo:"><span>Tiếp theo:</span> <a href="#playing-with-friends">Chơi cùng bạn bè</a></nav>
+      </section>
+
+      <section id="playing-with-friends" aria-labelledby="playing-with-friends-title">
+        <h2 id="playing-with-friends-title">Chơi cùng bạn bè</h2>
+        <h3>Ở nhà, trên mạng cục bộ của bạn</h3>
+        <p>Nếu mọi người đều ở cùng Wi-Fi hoặc cáp mạng, bạn không cần dịch vụ địa chỉ nào cả:</p>
+        <ol><li>Khởi động máy chủ.</li><li>Trong thẻ <strong>Bạn bè</strong>, sao chép địa chỉ dưới <strong>Trên mạng của bạn</strong>: <code>localhost</code> (kèm cổng, nếu không phải mặc định) cho người chơi trên chính PC này, hoặc địa chỉ cục bộ của PC để dùng cho các thiết bị khác ở nhà.</li><li>Trong Minecraft, chọn <em>Multiplayer → Add Server</em> (Java) hoặc <em>Play → Servers → Add Server</em> (Bedrock) và dán địa chỉ cùng cổng.</li></ol>
+        <p>Người chơi cục bộ kết nối trực tiếp đến PC của bạn, nên tường lửa có thể hỏi cho phép Fogat và Java trên mạng riêng; xem <a href="#troubleshooting">Khắc phục sự cố</a>. Bạn bè ở nơi khác không dùng được các địa chỉ này: họ cần địa chỉ công khai, ở dưới đây.</p>
+        <h3>Địa chỉ công khai dưới xero.lol</h3>
+        <p>Địa chỉ công khai cho phép bạn bè vào từ bất cứ đâu mà không cần mở cổng nào trên bộ định tuyến. PC của bạn tạo một kết nối đi tới edge xero.lol, và edge truyền người chơi qua kết nối đó tới máy chủ Minecraft của bạn, không tới đâu khác.</p>
+        <ol><li>Mở máy chủ và vào thẻ <strong>Bạn bè</strong>.</li><li>Chọn tùy chọn địa chỉ <strong>xero.lol</strong> và chọn tên. Máy chủ của bạn sẽ truy cập được tại <code>name.xero.lol</code>.</li><li>Bật địa chỉ. Người chơi Java nhập <code>name.xero.lol</code> làm địa chỉ máy chủ; người chơi Bedrock dùng cùng tên máy chủ và cổng mà Fogat hiện bên cạnh địa chỉ.</li></ol>
+        <ul><li><strong>Quy tắc địa chỉ:</strong> tên dài 3 đến 24 ký tự, dùng chữ thường <code>a–z</code>, chữ số <code>0–9</code> và dấu gạch nối <code>-</code>. Tên không thể bắt đầu hoặc kết thúc bằng dấu gạch nối, không thể chứa <code>--</code>, và một số tên như <code>admin</code>, <code>www</code> hoặc <code>xerohost</code> được giữ riêng.</li><li><strong>Một địa chỉ cho mỗi máy chủ.</strong> Một máy chủ có thể chia sẻ địa chỉ công khai của nó; địa chỉ chỉ đến máy chủ đó.</li><li><strong>Tài khoản:</strong> nhận địa chỉ xero.lol cần tài khoản Fogat tùy chọn (đăng nhập bằng Discord). Mỗi tài khoản giữ được <strong>3 tên miền phụ công khai xero.lol</strong>.</li><li><strong>Khi nào truy cập được:</strong> khi máy chủ và địa chỉ công khai của nó đang bật, hoặc khi máy chủ Java đang ngủ và tỉnh dậy khi người chơi vào. Tắt địa chỉ hoặc dừng máy chủ thì không còn gì để truy cập nữa.</li></ul>
+        <h3>Phương án khác: playit.gg</h3>
+        <p>Nếu bạn không muốn dựa vào xero.lol, Fogat cũng tích hợp playit.gg. Trong thẻ <strong>Bạn bè</strong>, kết nối tài khoản playit.gg (gói miễn phí dùng được), và Fogat chạy agent playit.gg chính thức rồi tạo đường hầm cho bạn. Khóa playit.gg được giữ trong kho bảo mật của hệ điều hành. Nếu playit.gg từ chối kết nối, hãy xem trang web của nó: tài khoản có thể đã kết nối quá nhiều chương trình hoặc đường hầm có thể đã bị tắt ở đó.</p>
+        <h3>Thiết kế trang lời mời</h3>
+        <p>Lời mời là một trang web nhỏ tại địa chỉ công khai của bạn, cho bạn bè biết mọi thứ họ cần để tham gia. Tạo một lời mời từ mục <strong>Mời bạn bè</strong> của máy chủ, rồi chọn <strong>Thiết kế trang</strong> để tùy chỉnh.</p>
+        <ul><li><strong>Giao diện:</strong> chọn một trong các mẫu (Fogat, Đêm, Đồng cỏ, Linh hồn, Thạch anh tím, Forge hoặc Paper), rồi điều chỉnh màu sắc cho nền, khối và điểm nhấn, kiểu chữ, hình dạng góc, căn lề tiêu đề, logo, ảnh bìa và nền trang. Màu chữ tự điều chỉnh để trang vẫn dễ đọc.</li><li><strong>Nội dung:</strong> đặt tiêu đề và mô tả trang, rồi thêm hoặc sắp xếp lại các khối: <em>Cách tham gia</em>, <em>Người chơi đang trực tuyến</em>, <em>Bản đồ trực tiếp</em>, <em>Văn bản</em>, <em>Luật chơi</em> và <em>Thư viện ảnh</em>. Mỗi trang có số khối tối đa. Bạn có thể tải hình ảnh của mình lên (PNG hoặc JPEG) hoặc dùng các cảnh có sẵn.</li><li><strong>Liên kết trực tiếp hoặc cố định:</strong> lời mời trực tiếp luôn hiện phiên bản và mod hiện tại và mở được khi máy chủ đang bật hoặc đang ngủ. Lời mời cố định hiện máy chủ như lúc bạn tạo; nếu bạn đổi phiên bản hoặc mod, hãy tạo và chia sẻ liên kết mới.</li><li><strong>Khả năng xem:</strong> bất kỳ ai biết địa chỉ đều có thể xem tên, phiên bản và mod của máy chủ. Không bao giờ đặt mật khẩu hay thông tin riêng tư lên lời mời; trang không bao giờ hỏi mật khẩu.</li></ul>
+        <h3>Bạn bè tham gia thế nào: Orbiont hay thủ công</h3>
+        <ol><li><strong>Bằng Orbiont:</strong> một người bạn mở liên kết lời mời và chọn <strong>Mở bằng Orbiont</strong>. Orbiont cho biết máy chủ cần gì, xin phép, cài đúng phiên bản Minecraft và mod, rồi giúp họ vào máy chủ. Nếu chưa cài Orbiont, trang sẽ đưa liên kết để tải.</li><li><strong>Bằng gói mod:</strong> máy chủ mod cung cấp tệp <code>.mrpack</code> trên trang lời mời kèm đúng mod, phiên bản Minecraft và loader. Bạn bè mở bằng launcher chấp nhận tệp <code>.mrpack</code>, như Modrinth App, Prism Launcher hoặc ATLauncher, rồi khởi động trò chơi từ đó. Các mod không có trên Modrinth được liệt kê theo tên để bạn bè biết cần lấy riêng gì.</li><li><strong>Bằng Minecraft vanilla:</strong> không cần mod nào. Bạn bè mở Minecraft Java với đúng phiên bản hiển thị và thêm địa chỉ máy chủ dưới <em>Multiplayer → Add Server</em>.</li><li><strong>Thủ công, Bedrock:</strong> trong Minecraft Bedrock, mở <em>Play → Servers → Add Server</em> và nhập địa chỉ cùng cổng hiển thị trên lời mời hoặc trong Fogat.</li></ol>
+        <h3>Người chơi Bedrock trên máy chủ Java (Geyser)</h3>
+        <p>Fogat có thể mở máy chủ Java cho người chơi Bedrock bằng một công tắc duy nhất. Bật <strong>Người chơi Bedrock</strong> trong thẻ <strong>Bạn bè</strong>. Fogat cài Geyser và Floodgate cho bạn (và ViaVersion khi máy chủ Paper không ở phiên bản Minecraft mới nhất), chọn cổng Bedrock và đặt các cài đặt máy chủ cần thiết.</p>
+        <ul><li>Người chơi Bedrock kết nối đến cùng địa chỉ công khai và cổng Fogat hiện cho Bedrock.</li><li>Trên Fabric và NeoForge, người chơi Bedrock chỉ được hỗ trợ trên phiên bản Minecraft mới nhất, vì các bản Geyser cũ hơn không kết nối được với client Bedrock hiện tại.</li><li>Tên người chơi Bedrock xuất hiện với dấu chấm ở trước, như <code>.Name</code>. Khi máy chủ đang chạy, Fogat dùng <code>fwhitelist</code> cho danh sách cho phép để tên Bedrock dùng được.</li></ul>
+        <nav class="next-links" aria-label="Tiếp theo:"><span>Tiếp theo:</span> <a href="#mods-plugins-modpacks">Mod, plugin và gói mod</a></nav>
+      </section>
+
+      <section id="mods-plugins-modpacks" aria-labelledby="mods-plugins-modpacks-title">
+        <h2 id="mods-plugins-modpacks-title">Mod, plugin và gói mod</h2>
+        <h3>Modrinth</h3>
+        <p>Fogat có trình duyệt tích hợp cho Modrinth với bộ lọc, sắp xếp và các trang cho mod, plugin, gói mod và gói dữ liệu. Chọn loại nội dung bạn muốn ở trên cùng; loại nào phù hợp với phần mềm máy chủ của bạn sẽ tự động xuất hiện.</p>
+        <ul><li><strong>Phụ thuộc:</strong> khi bạn cài thứ gì đó cần các dự án khác, Fogat cũng cài các phụ thuộc. Cài đặt là tất cả-hoặc-không, nên thất bại không để lại nửa bộ tệp.</li><li><strong>Quản lý nội dung:</strong> bật hoặc tắt các mục đã cài bất cứ lúc nào, và thêm tệp <code>.jar</code> cục bộ từ PC.</li><li><strong>Modrinth không có thế giới:</strong> hãy cài thế giới từ tệp <code>.zip</code> hoặc thư mục trên PC thay thế. Gói dữ liệu được cài theo từng thế giới cho máy chủ Java.</li></ul>
+        <h3>CurseForge</h3>
+        <p>Chọn <strong>CurseForge</strong> bên cạnh <strong>Modrinth</strong> trong trình duyệt nội dung để tìm mod, plugin và gói mod. Fogat nói chuyện với CurseForge qua danh mục riêng tại <code>catalog.xero.lol</code>: khóa API CurseForge ở lại trên máy chủ và mọi yêu cầu từ PC của bạn được ký bằng cùng khóa thiết bị dùng cho địa chỉ xero.lol. Không gì của CurseForge được lưu đệm hay lưu trên máy chủ của Fogat, và lượt tải được truyền qua danh mục với kiểm tra kích thước và SHA-1 trên PC của bạn.</p>
+        <ul><li>Được hỗ trợ: mod, plugin (máy chủ Bukkit/Spigot/Paper) và gói mod (gói <code>.zip</code> CurseForge, gồm cả manifest và override). Gói dữ liệu chỉ có trên Modrinth.</li><li>Các dự án mà tác giả đã tắt tải xuống của bên thứ ba sẽ bị ẩn và không cài được.</li><li>CurseForge không cung cấp mọi bộ lọc giống Modrinth, nên bộ lọc danh mục và phía chỉ xuất hiện cho Modrinth.</li><li>Lời mời một cú nhấp cho Orbiont hiện gồm mod Modrinth; mod CurseForge được liệt kê là mod bổ sung cần cài.</li></ul>
+        <h3>Gói mod</h3>
+        <p>Fogat cài gói mod từ tệp <code>.mrpack</code> của Modrinth và gói mod <code>.zip</code> của CurseForge, dù tải trong ứng dụng hay chọn từ PC. Nó thiết lập đúng phiên bản Minecraft, mod loader và mod mà gói yêu cầu, áp dụng override và giữ các phụ thuộc bắt buộc. Bạn có thể dùng gói mod để khởi động máy chủ mới, và chính gói đó là thứ bạn bè nhận được từ liên kết lời mời cho máy chủ mod.</p>
+        <p>Việc tải và cài gói mod chạy nền: bạn có thể rời trang và tiếp tục dùng Fogat. Một thông báo hiện tiến trình kèm nút hủy, một thẻ trong <strong>Máy chủ của tôi</strong> nhắc bạn đang chạy, và bạn tiếp tục được khi xong. Chỉ gói mod làm cho máy chủ mới được cung cấp; gói Modrinth không nói chạy được trên máy chủ sẽ bị bỏ qua, và gói CurseForge cài gói máy chủ mà tác giả đăng, không kèm script, operator hay EULA của nó.</p>
+        <h3>Cập nhật, an toàn và hoàn tác</h3>
+        <ul><li>Sau khi cài hoặc cập nhật mod, plugin hay nội dung khác, Fogat kiểm tra máy chủ vẫn mở được. Nếu thay đổi làm hỏng máy chủ, Fogat hoàn tác thứ đã làm hỏng.</li><li>Đổi phiên bản Minecraft hoặc phần mềm máy chủ luôn tạo bản sao lưu trước, để bạn quay lại thiết lập trước đó.</li><li>Thay đổi nội dung được áp dụng tất cả-hoặc-không. Nếu một phần thất bại, không gì của thay đổi đó bị để lại cài dở dang.</li><li>Fogat không tạo bản sao lưu riêng cho mỗi lần sửa mod, thế giới hay tệp. Trước các thay đổi thủ công lớn, hãy dùng sao lưu theo lịch hoặc tạo bản sao lưu thủ công. Xem <a href="#backups-worlds-files">Sao lưu, thế giới và tệp</a>.</li></ul>
+        <h3>Thế giới và tiện ích bổ sung Bedrock</h3>
+        <ul><li>Máy chủ Bedrock chính thức có thẻ riêng cho thế giới và tiện ích bổ sung của nó. Thế giới dùng tệp <code>.mcworld</code>; tiện ích bổ sung dùng tệp <code>.mcpack</code> hoặc <code>.mcaddon</code>.</li><li>Fogat chỉ tải phiên bản mới nhất mà máy chủ chính thức cung cấp, và yêu cầu bạn chấp nhận giấy phép của nó trước khi tải. Nó không bao giờ chấp nhận giấy phép thay bạn.</li><li>Máy chủ Bedrock chính thức chạy trên Windows và Linux. Trên macOS lựa chọn hiện bị tắt kèm lý do.</li><li>Máy chủ Bedrock không dùng Java. Sao lưu hoạt động khi máy chủ Bedrock đang chạy.</li></ul>
+        <nav class="next-links" aria-label="Tiếp theo:"><span>Tiếp theo:</span> <a href="#engines">Engine</a></nav>
+      </section>
+
+      <section id="engines" aria-labelledby="engines-title">
+        <h2 id="engines-title">Engine</h2>
+        <p>Fogat có thể tạo máy chủ cho nhiều engine Minecraft Java và Bedrock. Mỗi máy chủ giữ thư mục, cài đặt và bản sao lưu riêng.</p>
+        <p class="scroll-hint">Vuốt hoặc cuộn bảng sang ngang để xem mọi cột.</p><div class="table-scroll" role="region" aria-label="Các engine được hỗ trợ" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Engine</th><th scope="col">Phiên bản</th><th scope="col">Phù hợp nhất cho</th><th scope="col">Ghi chú</th></tr></thead><tbody><tr><th scope="row">Paper</th><td>Java</td><td>Plugin và hiệu năng</td><td>Mặc định được đề xuất cho hầu hết máy chủ bạn bè. Hỗ trợ plugin và Geyser cho người chơi Bedrock.</td></tr><tr><th scope="row">Purpur</th><td>Java</td><td>Plugin và tinh chỉnh chi tiết</td><td>Một fork của Paper với thêm tùy chọn cấu hình. Dùng plugin.</td></tr><tr><th scope="row">Vanilla</th><td>Java</td><td>Sinh tồn không sửa đổi</td><td>Máy chủ Java chính thức, không plugin hay mod.</td></tr><tr><th scope="row">Fabric</th><td>Java</td><td>Máy chủ mod nhẹ</td><td>Thư viện mod khổng lồ. Geyser chỉ hỗ trợ phiên bản Minecraft mới nhất trên Fabric.</td></tr><tr><th scope="row">Quilt</th><td>Java</td><td>Máy chủ mod</td><td>Mod loader tương thích với nhiều mod Fabric.</td></tr><tr><th scope="row">Forge</th><td>Java</td><td>Mod và gói mod lớn</td><td>Nặng hơn Fabric; nhiều gói mod lâu đời nhắm Forge.</td></tr><tr><th scope="row">NeoForge</th><td>Java</td><td>Gói mod hiện đại</td><td>Kế nhiệm của Forge. Khởi động tiến trình Java thứ hai mà Fogat quản lý cùng tiến trình đầu. Geyser chỉ hỗ trợ phiên bản Minecraft mới nhất.</td></tr><tr><th scope="row">Leaf</th><td>Java</td><td>Plugin và hiệu năng bổ sung</td><td>Fork của Paper tập trung vào hiệu năng. Tải plugin Paper, Spigot và Bukkit, hỗ trợ Geyser.</td></tr><tr><th scope="row">Spigot</th><td>Java</td><td>Plugin</td><td>Máy chủ Spigot cổ điển. Tải plugin Spigot và Bukkit; Geyser hoạt động. Paper hoặc Leaf là mặc định tốt hơn.</td></tr><tr><th scope="row">Folia</th><td>Java</td><td>Plugin luồng theo vùng <span class="badge">Thử nghiệm</span></td><td>Fork đa luồng của Paper. Chỉ plugin viết cho Folia mới hoạt động, và Geyser không được hỗ trợ. Hãy giữ sao lưu.</td></tr><tr><th scope="row">Arclight</th><td>Java</td><td>Lai: plugin và mod <span class="badge">Thử nghiệm</span></td><td>Chạy plugin Bukkit/Spigot cùng mod từ loader bạn chọn khi tạo máy chủ (Forge, NeoForge hoặc Fabric; phiên bản Minecraft cũ hơn có thể chỉ cung cấp Forge). Lần khởi động đầu tải thêm thư viện; Geyser không được hỗ trợ. Hãy giữ sao lưu.</td></tr><tr><th scope="row">Sponge</th><td>Java</td><td>Plugin Sponge <span class="badge">Thử nghiệm</span></td><td>SpongeVanilla. Plugin của nó nằm trong thư mục <code>mods</code> và chỉ plugin Sponge hoạt động. Geyser không được hỗ trợ.</td></tr><tr><th scope="row">Endstone</th><td>Bedrock</td><td>Plugin trên Bedrock</td><td>Dự kiến ở bản cập nhật sau: cần runtime Python và thiết lập máy chủ Bedrock riêng.</td></tr><tr><th scope="row">Bedrock chính thức</th><td>Bedrock</td><td>Máy chủ chỉ Bedrock</td><td>Chỉ phiên bản mới nhất. Windows và Linux (không phải macOS). Thế giới và tiện ích bổ sung, không Java.</td></tr><tr><th scope="row">Soulshale</th><td>Java</td><td>Plugin thử nghiệm <span class="badge">Thử nghiệm</span></td><td>Phần mềm máy chủ thử nghiệm của dự án khác. Nó dùng plugin, không dùng mod, và một số plugin có thể không hoạt động. Hãy giữ sao lưu.</td></tr></tbody></table></div>
+        <h3>Nên chọn engine nào?</h3>
+        <ul><li><strong>Chơi cùng bạn bè, plugin:</strong> Paper (hoặc Purpur để có thêm cài đặt, Leaf cho fork Paper tập trung hiệu năng, Spigot cho Spigot cổ điển).</li><li><strong>Sinh tồn mod:</strong> Fabric hoặc Quilt cho gói nhẹ hơn, Forge hoặc NeoForge cho gói mod lớn hơn — hãy khớp với thứ gói nhắm tới.</li><li><strong>Người chơi chỉ Bedrock:</strong> máy chủ Bedrock chính thức. Với vài người bạn Bedrock trên máy chủ Java, hãy bật <strong>Người chơi Bedrock</strong> trong thẻ <strong>Bạn bè</strong> thay thế.</li><li><strong>Thử nghiệm:</strong> Arclight cho plugin cộng mod, Folia cho plugin luồng theo vùng, Sponge cho plugin Sponge, hoặc Soulshale. Chúng được đánh dấu thử nghiệm, nên hãy giữ sao lưu.</li><li><strong>Chỉ muốn vanilla:</strong> Vanilla.</li></ul>
+        <h3>Tôi chạy được bao nhiêu máy chủ?</h3>
+        <p>Không có giới hạn một máy chủ mỗi PC. Bạn có thể tạo bao nhiêu máy chủ cục bộ tùy thích, và giới hạn thực duy nhất là phần cứng: mỗi máy chủ đang chạy tốn RAM và CPU, nên PC thông thường chạy một hoặc hai thoải mái và máy lớn hơn chạy được nhiều hơn.</p>
+        <p>Giới hạn duy nhất Fogat đặt cho tài khoản của bạn là cho địa chỉ công khai: <strong>3 tên miền phụ xero.lol mỗi tài khoản</strong>. Xem <a href="#limits-accounts">Giới hạn và tài khoản</a>.</p>
+        <nav class="next-links" aria-label="Tiếp theo:"><span>Tiếp theo:</span> <a href="#players-whitelist">Người chơi, danh sách được phép và quyền</a></nav>
+      </section>
+
+      <section id="players-whitelist" aria-labelledby="players-whitelist-title">
+        <h2 id="players-whitelist-title">Người chơi, danh sách được phép và quyền</h2>
+        <p>Thẻ <strong>Người chơi</strong> hiện ai đang ở trên máy chủ và ai đã từng chơi ở đây, đồng thời giữ các danh sách truy cập. Hầu hết thay đổi ở đây áp dụng khi máy chủ đang chạy; vài thay đổi cần máy chủ khởi động xong trước.</p>
+        <h3>Ai đang chơi</h3>
+        <ul><li>Số ở trên cùng (<em>3 trên 20 người chơi</em>, ví dụ) là người chơi trực tuyến trên tối đa của máy chủ.</li><li><strong>Mọi người đã từng chơi ở đây</strong> liệt kê người chơi cũ ngay cả khi không ai trực tuyến, kèm thời gian họ đã chơi và lần cuối nhìn thấy. Dùng <strong>Tìm người chơi</strong> để tìm ai đó theo tên.</li><li>Mỗi người chơi hiện họ đang chơi bây giờ, là quản trị viên, hay bị cấm. Tên người chơi Bedrock bắt đầu bằng dấu chấm, như <code>.Name</code>: hãy nhập đúng như vậy.</li></ul>
+        <h3>Danh sách được phép (whitelist)</h3>
+        <p>Bật <strong>Chỉ người chơi được phép mới vào được</strong> và chỉ những tên trong danh sách được phép mới vào được; mọi người khác bị từ chối. Thêm người chơi theo tên bằng <strong>Thêm</strong>, và xóa bằng <strong>Xóa</strong>. Danh sách trống lúc đầu, nên chỉ bật công tắc sau khi đã thêm những người bạn muốn vào — nếu không không ai vào được, kể cả bạn.</p>
+        <h3>Quản trị viên (ops)</h3>
+        <p>Quản trị viên có thể dùng mọi lệnh trong trò chơi, kể cả tự cấp vật phẩm hoặc dừng máy chủ. Chỉ thêm người bạn tin tưởng, và xóa vai trò theo cách tương tự: từ các công tắc của người chơi (<strong>Quản trị viên</strong>) hoặc danh sách quản trị viên.</p>
+        <h3>Người chơi và IP bị cấm</h3>
+        <ul><li>Cấm người chơi từ mục của họ, kèm lý do tùy chọn. Họ bị đá ngay và không thể vào lại bằng tài khoản đó.</li><li><strong>IP bị cấm</strong> từ chối mọi người đến từ các địa chỉ đó, dù họ dùng tên gì.</li><li>Xóa lệnh cấm cho phép người chơi hoặc địa chỉ đó vào lại. Các mục bị cấm vẫn được liệt kê cho đến khi bạn xóa.</li></ul>
+        <h3>Hành động trên người chơi</h3>
+        <ul><li><strong>Tin nhắn:</strong> gửi tin nhắn riêng mà chỉ người chơi đó thấy.</li><li><strong>Đá:</strong> họ rời trò chơi nhưng có thể vào lại.</li><li><strong>Cấm:</strong> họ bị đá và không thể vào lại cho đến khi bạn xóa lệnh cấm.</li><li><strong>Đổi chế độ chơi</strong> giữa Sinh tồn, Phiêu lưu, Sáng tạo và Khán giả.</li><li>Các công tắc <strong>Quản trị viên</strong> và <strong>Trong danh sách được phép</strong> áp dụng cùng thay đổi như các danh sách ở trên.</li></ul>
+        <p>Khi máy chủ đang khởi động, Fogat giữ các thay đổi danh sách cho đến khi sẵn sàng. Nếu thay đổi có vẻ bị bỏ qua, hãy chờ bảng điều khiển nói <code>Done</code> rồi thử lại. Cùng các danh sách đó có thể quản lý từ ứng dụng điện thoại bởi người chơi có quyền phù hợp; xem <a href="#phone-app">Ứng dụng điện thoại</a>.</p>
+        <nav class="next-links" aria-label="Tiếp theo:"><span>Tiếp theo:</span> <a href="#backups-worlds-files">Sao lưu, thế giới và tệp</a></nav>
+      </section>
+
+      <section id="backups-worlds-files" aria-labelledby="backups-worlds-files-title">
+        <h2 id="backups-worlds-files-title">Sao lưu, thế giới và tệp</h2>
+        <h3>Sao lưu và lịch trình</h3>
+        <ul><li><strong>Sao lưu thủ công:</strong> tạo bất cứ lúc nào từ mục sao lưu của máy chủ. Sao lưu thủ công hoạt động khi máy chủ đang chạy.</li><li><strong>Sao lưu theo lịch:</strong> mặc định Fogat tạo bản sao lưu mỗi 6 giờ và giữ 3 bản gần nhất. Bạn có thể đổi khoảng thời gian (đặt 0 để tắt sao lưu tự động), số bản giữ, và giới hạn kích thước cho sao lưu tự động (mặc định 2 GB).</li><li><strong>Cách đếm hoạt động:</strong> số “giữ” đếm mọi bản sao lưu trên máy chủ đó, tự động và thủ công. Khi bản sao lưu mới vượt giới hạn, bản sao lưu không khóa cũ nhất bị xóa.</li><li><strong>Sao lưu đã khóa</strong> không bao giờ bị xóa tự động. Hãy khóa bản sao lưu trước khi dựa vào nó.</li><li><strong>Nhất quán khi đang chạy:</strong> với máy chủ Java, Fogat tạm dừng lưu thế giới trong giây lát để bản sao nhất quán. Với máy chủ Bedrock chính thức, nó dùng lệnh giữ lưu và truy vấn của chính máy chủ. Các tệp đã nén được lưu mà không nén lại.</li><li><strong>Lịch trình cần Fogat mở:</strong> sao lưu theo lịch và các tác vụ theo lịch khác chỉ chạy khi Fogat mở. Tác vụ đến muộn hơn 5 phút chờ thời gian theo lịch tiếp theo.</li></ul>
+        <h3>Tác vụ theo lịch</h3>
+        <p>Thẻ <strong>Tác vụ</strong> (<em>Những việc máy chủ tự làm, đúng giờ</em>) chạy mọi việc cho bạn khi Fogat mở: khởi động lại, khởi động hoặc dừng máy chủ, tạo bản sao lưu, hoặc chạy lệnh bảng điều khiển (tin nhắn trò chuyện bằng <code>say</code> là tác vụ lệnh).</p>
+        <ol><li>Chọn <strong>Tác vụ mới</strong>, hoặc bắt đầu từ một trong các ý tưởng sẵn có: khởi động lại mỗi ngày lúc 5:00, tạo bản sao lưu mỗi 6 giờ, hoặc tin nhắn trò chuyện mỗi giờ.</li><li>Chọn <strong>nó làm gì</strong> và <strong>khi nào</strong>: vào thời gian cố định (chọn ngày và giờ) hoặc theo khoảng (lặp lại mỗi N phút hoặc giờ).</li><li>Lưu lại. Tác vụ chỉ chạy khi Fogat mở; tác vụ đến muộn hơn 5 phút chờ thời gian theo lịch tiếp theo.</li></ol>
+        <h3>Khôi phục và hoàn tác</h3>
+        <ul><li>Để khôi phục, chọn một bản sao lưu và chọn khôi phục. Fogat trước tiên đưa các tệp hiện tại của máy chủ vào thùng rác, rồi đưa bản sao lưu trở lại, để trạng thái trước khi khôi phục vẫn có thể lấy lại từ thùng rác.</li><li>Khôi phục khả dụng khi máy chủ đã dừng. Trong ứng dụng điện thoại, hãy dừng máy chủ trước.</li><li>Đổi phiên bản Minecraft hoặc phần mềm máy chủ tạo bản sao lưu tự động trước.</li><li>Với mod, thế giới và tệp, Fogat không tạo sao lưu tự động trước mỗi thay đổi. Hãy tạo sao lưu thủ công trước các sửa đổi lớn hoặc giữ sao lưu theo lịch bật.</li></ul>
+        <h3>Thế giới và gói dữ liệu</h3>
+        <ul><li>Cài thế giới Java từ tệp <code>.zip</code> hoặc thư mục trên PC, chọn thế giới máy chủ dùng, và xóa các thế giới không còn cần.</li><li>Gói dữ liệu được quản lý theo từng thế giới. Cài một gói từ mục gói dữ liệu của thế giới hoặc từ trình duyệt nội dung.</li><li>Thế giới trên máy chủ Bedrock chính thức là tệp <code>.mcworld</code>, được quản lý từ thẻ thế giới Bedrock.</li></ul>
+        <h3>Tệp và trình chỉnh sửa</h3>
+        <ul><li><strong>Trình quản lý tệp:</strong> duyệt, tải lên, kéo thả, đổi tên, chỉnh sửa và xóa tệp. Đường dẫn không thể ra khỏi thư mục máy chủ, và tệp đã xóa vào thùng rác thay vì biến mất.</li><li><strong>Trình chỉnh sửa cài đặt:</strong> Fogat chỉnh sửa <code>server.properties</code> và các tệp cài đặt khác bằng trình chỉnh sửa phù hợp với định dạng. Chỉnh sửa YAML hoặc TOML giữ nguyên phần còn lại của tệp, và mỗi tệp cài đặt có màn hình riêng.</li><li><strong>Không có nút lưu:</strong> khi bạn thay đổi gì đó, thanh lưu xuất hiện. Fogat cảnh báo trước khi rời trang có thay đổi chưa lưu.</li></ul>
+        <h3>Thuộc tính và luật chơi</h3>
+        <ul><li><strong>Thuộc tính:</strong> trình chỉnh sửa nhóm <code>server.properties</code> theo khu vực (trò chơi, người chơi, thế giới, hiệu năng, kết nối, quản trị), có ô tìm kiếm. Số được kiểm tra theo khoảng hợp lệ. Sau khi lưu, ghi chú <strong>Đã lưu. Khởi động lại máy chủ để áp dụng.</strong> nghĩa là thay đổi đó chờ lần khởi động tiếp theo; một số tùy chọn cũng cảnh báo bạn dừng máy chủ trước.</li><li><strong>Luật chơi:</strong> trình chỉnh sửa chuyên dùng nhóm theo người chơi, sinh vật, thế giới, vật phẩm rơi và trò chuyện, có tìm kiếm. Luật bạn có thể đổi khi máy chủ đang chạy sẽ áp dụng ngay; khi đang khởi động chúng xuất hiện khi sẵn sàng.</li><li>Tắt <strong>chế độ trực tuyến</strong> cho phép mọi người vào mà không cần tài khoản Minecraft, và bất kỳ ai truyền kết nối đều có thể đọc lưu lượng lúc đó. Hãy giữ bật trừ khi bạn biết vì sao không; xem <a href="#security-privacy">Bảo mật và quyền riêng tư</a>.</li></ul>
+        <h3>Bảng điều khiển</h3>
+        <ul><li>Thẻ <strong>Bảng điều khiển</strong> hiện những gì máy chủ nói ngay khi xảy ra. <strong>Chỉ hiện</strong> lọc theo thư mục (Tất cả, Lỗi, Cảnh báo, Người chơi, Thông tin), <strong>Tìm kiếm</strong> tìm các dòng có văn bản, và nút sao chép cùng xóa làm việc trên phần đang hiện.</li><li>Ô ở dưới chỉ gửi lệnh đến bảng điều khiển Minecraft — không bao giờ đến terminal trên PC. Ô không khả dụng khi máy chủ đã dừng.</li><li>Khi Fogat nhận ra vấn đề phổ biến trong đầu ra, nó giải thích bằng lời dễ hiểu ngay trong bảng điều khiển và đưa nút áp dụng cách sửa thông thường. Số chi tiết tìm thấy hiện bên cạnh bộ lọc.</li><li>Đầu ra bảng điều khiển cũng là thứ ứng dụng điện thoại hiện từ xa; ai gửi được lệnh từ điện thoại có thể thay đổi máy chủ, nên hãy chú ý quyền điện thoại trong <a href="#phone-app">Ứng dụng điện thoại</a>.</li></ul>
+        <nav class="next-links" aria-label="Tiếp theo:"><span>Tiếp theo:</span> <a href="#startup-metrics">Khởi động, ngủ và chỉ số</a></nav>
+      </section>
+
+      <section id="startup-metrics" aria-labelledby="startup-metrics-title">
+        <h2 id="startup-metrics-title">Khởi động, ngủ và chỉ số</h2>
+        <h3>Tài nguyên và Java</h3>
+        <p>Thẻ <strong>Khởi động</strong> của máy chủ (trong Cấu hình) giữ mọi thứ về cách máy chủ khởi động. Thay đổi thực hiện khi đang chạy áp dụng lần khởi động tiếp theo.</p>
+        <ul><li><strong>Bộ nhớ:</strong> cùng các lượng như khi tạo máy chủ, cộng kích thước tùy chỉnh. Chừa chỗ cho hệ điều hành: máy chủ được cấp gần hết RAM có thể làm chậm toàn bộ PC.</li><li><strong>Preset tối ưu hóa:</strong> Tiêu chuẩn (cấu hình thông thường của Java), Tiết kiệm bộ nhớ, Chơi trên cùng một PC, Có mod, Gói mod lớn, Nhiều người chơi và Tạo thế giới mỗi preset đặt tùy chọn bộ nhớ và bộ xử lý phù hợp với trường hợp đó; thay đổi thủ công bất kỳ tùy chọn nào biến preset thành Tùy chỉnh.</li><li><strong>Trình thu gom rác:</strong> Dùng chung (G1GC, “các cờ Aikar” nổi tiếng) giảm giật trên hầu hết máy chủ; Tạm dừng tối thiểu (ZGC) gần như loại bỏ tạm dừng với chi phí bộ nhớ và bộ xử lý cao hơn.</li><li><strong>Dành sẵn toàn bộ bộ nhớ khi khởi động</strong> tránh giật khi máy chủ lớn dần, nhưng PC nhường bộ nhớ đó ngay từ đầu.</li><li><strong>Phiên bản Java:</strong> Tự động tải Java Temurin mà phiên bản Minecraft cần; Fogat cài cho bạn lần đầu. Nếu thiếu Java, tùy chọn sẽ nói như vậy và đề nghị cài. <strong>Quản lý Java</strong> mở Cài đặt → Java, nơi bạn có thể chỉ Fogat đến JDK của riêng mình. Nếu Java bạn chọn cũ hơn mức phiên bản Minecraft cần, Fogat cảnh báo nó có thể sẽ không khởi động.</li><li><strong>Đối số:</strong> đối số Java đặt trước tệp máy chủ; đối số máy chủ đặt cuối. Nếu bạn đổi tối ưu hóa, các tùy chọn bộ nhớ và bộ xử lý tự cập nhật bên dưới.</li></ul>
+        <h3>Ngủ khi không có ai</h3>
+        <p><strong>Ngủ khi không có ai</strong> giải phóng bộ nhớ và bộ xử lý của máy chủ khi trống. Chọn <strong>Không bao giờ</strong> hoặc <strong>Sau N phút</strong> không có người chơi. Khi ai đó thử vào, máy chủ tỉnh dậy: họ chờ một lúc rồi vào lại. Người chơi Bedrock không đánh thức được nó, và người chơi không có trong danh sách được phép cũng không đánh thức. Fogat phải mở để ngủ hoạt động.</p>
+        <h3>Sự cố và khởi động lại tự động</h3>
+        <ul><li>Bật <strong>Khởi động lại nếu tự đóng</strong> và Fogat khởi chạy lại máy chủ thoát với lỗi hoặc báo cáo sự cố: tối đa 3 lần trong 10 phút. Nếu cứ sự cố, Fogat ngừng thử lại để không lặp vô hạn, và bảng điều khiển giải thích điều gì sai.</li><li>Tự bạn dừng máy chủ không bao giờ kích hoạt khởi động lại.</li><li>Fogat đọc log và nhận ra các vấn đề phổ biến; khi có thể, nó hiện giải thích dễ hiểu và nút áp dụng cách sửa thông thường. Xem <a href="#troubleshooting">Khắc phục sự cố</a>.</li></ul>
+        <h3>Chỉ số</h3>
+        <p>Thẻ <strong>Chỉ số</strong> hiện bộ xử lý, bộ nhớ, lưu trữ và người chơi trong khoảng thời gian bạn chọn (1h, 6h, 12h hoặc 1d), với trung bình và cao nhất cho mỗi mục. Nó cũng cho biết máy chủ đã bật bao lâu trong khoảng đó, và lưu trữ đã dùng so với giới hạn, điều bạn có thể đổi từ Cài đặt → Sao lưu.</p>
+        <h3>Nếu chạy chậm: Chẩn đoán</h3>
+        <ol><li>Khởi động máy chủ và chơi như bình thường một chút.</li><li>Trong <strong>Chỉ số</strong>, nhấn <strong>Phân tích</strong> trong bảng Chẩn đoán. Nó đo máy chủ trong một phút; dữ liệu không bao giờ rời PC của bạn.</li><li>Đọc phán quyết (<em>Máy chủ đang chạy mượt</em>, <em>Nó chạy tốt, có vài lần giật</em>, hoặc <em>Máy chủ đang chạy chậm</em>) và các con số: TPS so với mục tiêu và thời gian mỗi tick so với ngân sách.</li><li>Làm theo gợi ý: điều gì dùng thời gian mỗi tick theo khu vực (sinh vật và vật phẩm, redstone và chất lỏng, tải thế giới, khối lệnh và gói dữ liệu, phễu và trang trại), plugin hay mod nào dùng nhiều nhất, PC của bạn có bận với chương trình khác không, hoặc Java có tốn quá lâu để dọn bộ nhớ không — kèm cách sửa một dòng cho mỗi mục, và các nút nhảy đến Mod, Thuộc tính hoặc Khởi động.</li></ol>
+        <p>Đo lường cần mod <strong>spark</strong> miễn phí chỉ trên máy chủ; người chơi không cài gì cả. Nếu thiếu, Fogat đề nghị cài (máy chủ phải dừng cho việc đó), và cảnh báo nếu bản đã cài quá cũ. Trên phần mềm không chạy được spark, bảng sẽ nói chẩn đoán không khả dụng.</p>
+        <nav class="next-links" aria-label="Tiếp theo:"><span>Tiếp theo:</span> <a href="#phone-app">Ứng dụng điện thoại</a></nav>
+      </section>
+
+      <section id="phone-app" aria-labelledby="phone-app-title">
+        <h2 id="phone-app-title">Ứng dụng điện thoại</h2>
+        <p>Điện thoại của bạn có thể điều khiển Fogat từ mạng khác khi không cổng nào mở trên PC. Ứng dụng nói chuyện với PC qua relay xero.lol, mã hóa đầu-cuối.</p>
+        <h3>Tải ứng dụng</h3>
+        <ul><li><strong>Ứng dụng web (PWA):</strong> mở <a href="https://app.xero.lol">app.xero.lol</a> trong trình duyệt điện thoại. Bạn có thể thêm vào Màn hình chính như một ứng dụng.</li><li><strong>Android 7 trở lên:</strong> cài <code>android.apk</code> từ <a href="https://github.com/raimondarias/Fogat/releases/latest">Releases</a>, hoặc dùng ứng dụng web. Ứng dụng Android mở <code>app.xero.lol</code> toàn màn hình.</li><li><strong>iPhone và iPad:</strong> mở <code>app.xero.lol</code> trong Safari và thêm vào Màn hình chính. Hãy ghép đôi từ ứng dụng Màn hình chính, không phải từ thẻ trình duyệt, để thông báo đến được bạn.</li></ul>
+        <h3>Ghép đôi điện thoại</h3>
+        <ol><li>Trên PC, mở <strong>Cài đặt → Điện thoại</strong> và hiện mã QR.</li><li>Trên điện thoại, mở ứng dụng, chọn <strong>Quét mã</strong> và hướng camera vào mã QR, hoặc dán liên kết. Đặt tên cho điện thoại — đó là tên bạn sẽ thấy trên PC.</li><li>Kiểm tra số hiện trên điện thoại khớp với số trên PC, rồi chấp nhận điện thoại trên PC.</li></ol>
+        <ul><li>Mã QR dùng một lần và hết hạn sau 2 phút. Sau mỗi lần ghép đôi Fogat hiện mã mới.</li><li>Bạn có thể ghép nhiều điện thoại với một PC (tối đa 16 kết nối cùng lúc), và một điện thoại điều khiển nhiều PC, hiện một PC mỗi lần.</li><li>Mỗi điện thoại có khóa riêng và cấp quyền riêng.</li></ul>
+        <h3>Quyền</h3>
+        <p>Mỗi điện thoại có một trong ba cấp quyền. Fogat kiểm tra cấp của điện thoại trên PC cho mỗi tin nhắn nhận được.</p>
+        <p class="scroll-hint">Vuốt hoặc cuộn bảng sang ngang để xem mọi cột.</p><div class="table-scroll" role="region" aria-label="Cấp quyền điện thoại" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Cấp</th><th scope="col">Nó có thể làm gì</th></tr></thead><tbody><tr><th scope="row">Xem</th><td>Xem máy chủ có đang chạy không và chúng dùng bao nhiêu CPU và RAM, xem người chơi trực tuyến và danh sách sao lưu, và nhận thông báo.</td></tr><tr><th scope="row">Kiểm duyệt</th><td>Mọi thứ trong Xem, cộng thêm bảng điều khiển trực tiếp, khởi động, dừng và khởi động lại, công tắc danh sách được phép, và hành động người chơi: tin nhắn, đá, cấm, gỡ cấm, cho phép và thu hồi.</td></tr><tr><th scope="row">Quản lý (admin)</th><td>Mọi thứ trong Kiểm duyệt, cộng thêm gửi lệnh bảng điều khiển, buộc dừng máy chủ, op và deop, tạo, khôi phục, xóa và khóa bản sao lưu, và chỉnh sửa thuộc tính, luật chơi, khởi động, tác vụ theo lịch, nội dung, thế giới và tệp cài đặt. Một số tùy chọn khởi động như đối số Java chỉ đổi được trên PC.</td></tr></tbody></table></div>
+        <h3>Thông báo</h3>
+        <p>Fogat có thể thông báo cho điện thoại khi máy chủ tự đóng (ví dụ sau sự cố hoặc hết bộ nhớ) hoặc khi PC thiếu RAM. Thông báo được đề nghị khi ghép đôi. Trên iPhone và iPad, thông báo chỉ đến nếu bạn đã thêm <code>app.xero.lol</code> vào Màn hình chính và ghép đôi từ đó. PC phải bật với Fogat mở.</p>
+        <h3>Thông báo Discord</h3>
+        <p>Mỗi máy chủ cũng có thể gửi thông báo đến kênh Discord. Trong thẻ <strong>Cấu hình</strong> của máy chủ, dán địa chỉ webhook (trong Discord: cài đặt kênh → Tích hợp → Webhooks; tạo một cái và sao chép địa chỉ) và chọn sự kiện nào để báo cáo: <strong>Máy chủ trực tuyến</strong>, <strong>Máy chủ đã dừng</strong>, và <strong>Máy chủ gặp sự cố, và có khởi động lại không</strong>. <strong>Gửi thử</strong> kiểm tra địa chỉ. Sau khi lưu nó được giữ trong kho bảo mật của PC này và không bao giờ hiện lại; dán địa chỉ khác để thay thế, hoặc xóa để dừng thông báo.</p>
+        <h3>Thu hồi điện thoại</h3>
+        <p>Xóa điện thoại trong <strong>Cài đặt → Điện thoại</strong> trên PC. Quyền truy cập của nó kết thúc ngay: điện thoại được thông báo đã bị xóa và phải ghép đôi lại bằng mã QR mới. Nếu mất điện thoại, hãy thu hồi ngay.</p>
+        <h3>Khi PC tắt</h3>
+        <p>Nếu PC tắt, ngoại tuyến, không có internet, hoặc Fogat đã đóng, điện thoại nói PC của bạn không trả lời. Fogat không thể bật PC từ điện thoại. Với hosting tùy chọn <a href="#xerohost-24-7">XeroHost 24/7</a>, chính máy chủ tiếp tục chạy trên XeroHost ngay cả khi PC tắt.</p>
+        <h3>Máy chủ được chia sẻ với bạn</h3>
+        <p>Ai đó có thể cho bạn quyền quản lý máy chủ của họ từ thẻ <strong>Quyền truy cập</strong> của máy chủ đó trong Fogat (xem <a href="#access">Quyền truy cập</a>). Trong ứng dụng điện thoại, đăng nhập bằng Discord và trả lời lời mời ở đó; các máy chủ được chia sẻ xuất hiện trong danh sách của bạn, và bạn chỉ làm được những gì chủ sở hữu cho phép. Lần đầu dùng thiết bị mới, chủ sở hữu phê duyệt trên PC của họ.</p>
+        <nav class="next-links" aria-label="Tiếp theo:"><span>Tiếp theo:</span> <a href="#access">Quyền truy cập: để người khác quản lý máy chủ</a></nav>
+      </section>
+
+      <section id="access" aria-labelledby="access-title">
+        <h2 id="access-title">Quyền truy cập: để người khác quản lý máy chủ</h2>
+        <p>Thẻ <strong>Quyền truy cập</strong> (trong nhóm Cấu hình của máy chủ) cho phép người khác quản lý riêng máy chủ này bằng tài khoản Discord của họ. Họ chỉ thấy máy chủ này, và chỉ làm những gì bạn cho phép. Bạn cần tài khoản Fogat đã liên kết Discord, để mỗi người thấy ai đang mời mình.</p>
+        <h3>Mời ai đó</h3>
+        <ol><li>Mở thẻ <strong>Quyền truy cập</strong> của máy chủ và chọn <strong>Cấp quyền truy cập</strong>.</li><li>Dán ID Discord của họ (con số 17 đến 20 chữ số, không phải tên người dùng). Trong Discord, trước tiên bật <strong>Cài đặt người dùng → Nâng cao → Chế độ nhà phát triển</strong>, rồi nhấp chuột phải vào người đó và chọn <strong>Sao chép ID người dùng</strong>.</li><li>Chọn họ làm được gì (ở dưới) và, nếu muốn, khi quyền truy cập kết thúc: trong 1, 7, 30 hoặc 90 ngày, hoặc chỉ khi bạn xóa.</li><li>Chọn <strong>Gửi lời mời</strong> và gửi cho họ địa chỉ thẻ hiện. Họ đăng nhập bằng Discord và lời mời đang chờ.</li></ol>
+        <h3>Họ có thể làm gì</h3>
+        <p>Bắt đầu từ một hồ sơ — <strong>Người kiểm duyệt</strong> (nguồn, bảng điều khiển và người chơi), <strong>Nhà phát triển</strong> (thêm lệnh, tệp, nội dung, sao lưu và cài đặt) hoặc <strong>Quản trị viên</strong> (mọi thứ) — rồi điều chỉnh các công tắc; một hỗn hợp tự chọn được lưu thành <strong>Tùy chỉnh</strong>. Các công tắc là:</p>
+        <ul><li><strong>Nguồn:</strong> khởi động, dừng và khởi động lại máy chủ.</li><li><strong>Xem bảng điều khiển:</strong> đọc những gì máy chủ ghi ra mà không gửi gì.</li><li><strong>Gửi lệnh:</strong> bất kỳ lệnh Minecraft nào. Họ có thể tự cấp cho mình quyền quản trị.</li><li><strong>Người chơi:</strong> đá, cấm, danh sách được phép và kho đồ.</li><li><strong>Plugin và mod:</strong> cài, cập nhật và xóa chúng. Đây là chương trình chạy trên PC của bạn: chỉ cho phép người bạn hoàn toàn tin tưởng.</li><li><strong>Thế giới:</strong> đổi thế giới, xóa thế giới và quản lý gói dữ liệu.</li><li><strong>Tệp:</strong> đọc và chỉnh sửa các tệp cài đặt của máy chủ.</li><li><strong>Cấu hình:</strong> thuộc tính, luật chơi và tác vụ.</li><li><strong>Sao lưu:</strong> tạo, khôi phục và xóa bản sao lưu.</li></ul>
+        <p>Họ không bao giờ tạo hay xóa máy chủ, đổi bộ nhớ, chấp nhận giấy phép hay thấy phần còn lại của PC. Mọi yêu cầu — từ điện thoại hay ứng dụng của họ — được kiểm tra trên máy tính của bạn theo những gì bạn cho phép, và xóa quyền của họ cắt họ ngay, kể cả khi đang kết nối.</p>
+        <h3>Thiết bị đầu tiên của họ, và những gì họ đã làm</h3>
+        <ul><li>Lần đầu trên mỗi thiết bị, họ xin và bạn phê duyệt ở đây: tên thiết bị và một con số xuất hiện trên cả hai màn hình, và bạn chỉ chấp nhận nếu khớp.</li><li>Xóa thiết bị nghĩa là thiết bị đó phải xin lại lần sau.</li><li><strong>Những gì họ đã làm</strong> giữ nhật ký hoạt động của họ trên máy chủ này.</li><li>Lời mời hiện người đó đã trả lời chưa, và quyền truy cập đã kết thúc hiện ngày kết thúc. Cho đến lúc đó, xero.lol giữ ID Discord của họ, tên máy chủ và những gì bạn cho phép, để lời mời đến được họ.</li></ul>
+        <nav class="next-links" aria-label="Tiếp theo:"><span>Tiếp theo:</span> <a href="#xerohost-24-7">XeroHost 24/7</a></nav>
+      </section>
+
+      <section id="xerohost-24-7" aria-labelledby="xerohost-24-7-title">
+        <h2 id="xerohost-24-7-title">XeroHost 24/7</h2>
+        <p>XeroHost là dịch vụ lưu trữ do cùng những người làm Fogat tạo ra. Nếu bạn muốn máy chủ Java trực tuyến suốt ngày đêm, kể cả khi PC tắt, Fogat có thể tải nó lên máy chủ XeroHost.</p>
+        <h3>Trước khi bắt đầu</h3>
+        <ul><li>Bạn cần tài khoản XeroHost và máy chủ đích trong <a href="https://panel.xerohost.net">bảng XeroHost</a>.</li><li>Tạo khóa API trong bảng. Fogat giữ khóa trong kho bảo mật của hệ điều hành.</li><li>Máy chủ đích nên có đủ bộ nhớ và dung lượng đĩa cho thế giới, mod và cấu hình của bạn.</li></ul>
+        <h3>Chuyển máy chủ</h3>
+        <ol><li>Mở máy chủ trong Fogat và chọn <strong>Chuyển lên XeroHost</strong>.</li><li>Dán khóa API và kết nối. Chọn máy chủ đích từ danh sách tài khoản cung cấp.</li><li>Xem lại những gì đã có trên đích. Cả hai máy chủ đều dừng trong lúc tải lên; nếu đích đang trực tuyến, Fogat dừng nó và người chơi đã kết nối bị ngắt.</li><li>Xác nhận tải lên và giữ Fogat mở cho đến khi xong.</li></ol>
+        <h3>Điều gì xảy ra với tệp của bạn</h3>
+        <ul><li><strong>Bản sao cục bộ:</strong> máy chủ ở lại trên PC của bạn, đã dừng, sau khi tải lên. Nó không bị xóa, và thay đổi trên một bản không đồng bộ với bản kia.</li><li><strong>Tệp đã có trên máy chủ lưu trữ:</strong> nếu đích đã có tệp, Fogat chuyển chúng vào thư mục <code>before-fogat-…</code> có ngày tháng trên máy chủ lưu trữ để bạn tìm thấy trong bảng. Nếu bạn chọn xóa mọi thứ trên đích thay thế, hành động đó không thể hoàn tác.</li><li><strong>Sau đó:</strong> máy chủ được lưu trữ khởi động với thế giới, nội dung và cài đặt của bạn. Bạn quản lý nó từ bảng XeroHost; nút mở bảng đưa bạn tới đó.</li></ul>
+        <h3>Giới hạn hiện tại</h3>
+        <ul><li>Chỉ máy chủ dựa trên Java mới chuyển được, kể cả Soulshale. Lưu trữ cho máy chủ Bedrock chính thức chưa khả dụng.</li><li>Việc chuyển phụ thuộc vào API bảng XeroHost và gói XeroHost của bạn.</li><li>Bản sao cục bộ của bạn vẫn dùng được trong Fogat bất cứ khi nào bạn muốn; Fogat không giữ hai bản đồng bộ.</li></ul>
+        <nav class="next-links" aria-label="Tiếp theo:"><span>Tiếp theo:</span> <a href="#security-privacy">Bảo mật và quyền riêng tư</a></nav>
+      </section>
+
+      <section id="security-privacy" aria-labelledby="security-privacy-title">
+        <h2 id="security-privacy-title">Bảo mật và quyền riêng tư</h2>
+        <p>Fogat được thiết kế để relay xero.lol miễn phí không bao giờ phải được tin cậy với dữ liệu của bạn, và để bạn có thể kiểm tra khẳng định đó trong mã nguồn.</p>
+        <h3>Cách điều khiển từ xa được bảo vệ</h3>
+        <ul><li><strong>Mã hóa đầu-cuối:</strong> điện thoại và PC giao tiếp qua giao thức Noise, dùng thư viện nổi tiếng thay vì mật mã tự chế. Mỗi điện thoại có khóa riêng.</li><li><strong>Relay chỉ chuyển byte:</strong> nó thấy định danh, kích thước và thời gian, không bao giờ thấy bảng điều khiển, tệp, thế giới hay cài đặt của bạn, và không giữ gì cả.</li><li><strong>Quyền trên PC:</strong> mọi tin nhắn được kiểm tra trên máy tính của bạn theo cấp quyền của điện thoại đó. Cả điện thoại lẫn relay đều không quyết định điều gì được phép.</li><li><strong>Ghép đôi:</strong> mã QR mang mã dùng một lần hết hạn sau 2 phút, và mã đi trong đoạn URL (<code>#</code>), thứ trình duyệt không gửi đến máy chủ web. Bạn phê duyệt điện thoại trên PC.</li><li><strong>Không có terminal hệ thống:</strong> điều khiển từ xa phơi bày bảng điều khiển Minecraft và các hành động máy chủ cụ thể, không bao giờ có shell hay terminal hệ thống.</li><li><strong>Thu hồi:</strong> xóa điện thoại trên PC cắt quyền truy cập của nó ngay.</li><li><strong>EULA:</strong> Fogat không bao giờ chấp nhận EULA Minecraft hay giấy phép Bedrock thay bạn.</li></ul>
+        <h3>Cách địa chỉ công khai được bảo vệ</h3>
+        <ul><li><strong>Không cổng mở:</strong> PC của bạn tạo một kết nối đi. Edge chỉ chuyển người chơi đến máy chủ Minecraft của bạn — và đến bất kỳ cổng bổ sung hay bản đồ web nào bạn chọn chia sẻ. Nó không đến được tệp, mạng hay chương trình khác của bạn.</li><li><strong>Mã edge mở:</strong> edge, dịch vụ tài khoản và relay đằng sau xero.lol là mã nguồn mở theo GPL-3.0 tại <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>. Đọc <a href="https://github.com/raimondarias/fogat-edge#readme">README fogat-edge</a> để biết mô tả đầy đủ những gì đi qua và những gì được lưu.</li><li><strong>Bản đồ web và lời mời:</strong> edge chỉ phục vụ các trang bản đồ mà BlueMap hoặc Dynmap công bố, và trang lời mời hiển thị những gì PC gửi dưới dạng văn bản thuần, để không ai đặt được trang đăng nhập tại địa chỉ <code>xero.lol</code>.</li><li><strong>Edge giữ những gì:</strong> tên miền phụ, vùng và cổng của nó, khóa công khai của PC và ngày dùng cuối. Địa chỉ người chơi chỉ giữ trong bộ nhớ để giới hạn lạm dụng và cho máy chủ biết ai đang vào. Nhật ký truy cập tắt, dù nhật ký lỗi máy chủ web có thể nêu địa chỉ khi xảy ra sự cố.</li></ul>
+        <h3>Tài khoản và dữ liệu</h3>
+        <ul><li>Tài khoản là tùy chọn. Máy chủ cục bộ, chơi LAN và playit.gg không cần.</li><li>Nếu bạn tạo tài khoản (đăng nhập bằng Discord) cho địa chỉ xero.lol, dịch vụ lưu tên người dùng, mã băm Argon2id của mật khẩu, bản tóm tắt mã khôi phục, nhãn và khóa công khai của máy tính, và ID cùng tên Discord nếu bạn liên kết Discord. Không có địa chỉ email, không có tên thật, không analytics và không quảng cáo.</li><li>Dữ liệu tài khoản được giữ trong cơ sở dữ liệu mã hóa (SQLCipher) phía xero.lol. Khóa riêng của dịch vụ nằm trong tệp riêng, nên chỉ một bản sao cơ sở dữ liệu không tiết lộ gì.</li></ul>
+        <h3>Giới hạn trung thực</h3>
+        <ul><li><strong>Chế độ trực tuyến Java:</strong> Minecraft Java chỉ mã hóa lưu lượng người chơi khi chế độ trực tuyến bật. Khi tắt, ai truyền kết nối — kể cả edge xero.lol — đều có thể đọc nó. Hãy giữ chế độ trực tuyến bật.</li><li><strong>Edge thấy được gì:</strong> bản đồ web, cổng bổ sung và trang lời mời công khai đi qua edge và nhìn thấy được ở đó. Cổng bổ sung được truyền nguyên như vậy. Không bao giờ đặt bí mật lên lời mời công khai.</li><li><strong>Ứng dụng web:</strong> ứng dụng điện thoại được phục vụ từ <code>app.xero.lol</code>, và ứng dụng Android lẫn iPhone mở cùng địa chỉ đó. Ai kiểm soát máy chủ web đó có thể phục vụ một trang khác. Xóa điện thoại trong Fogat vẫn cắt nó ngay.</li><li><strong>Máy edge:</strong> mã hóa cơ sở dữ liệu bảo vệ các bản sao cơ sở dữ liệu; ai đó kiểm soát toàn bộ máy có thể đọc những gì chính dịch vụ đọc được.</li><li><strong>Bạn có lựa chọn khác:</strong> nếu bạn không muốn dựa vào XeroHost chút nào, Fogat cũng hoạt động với playit.gg, cổng bạn tự mở, hoặc chỉ trên mạng cục bộ.</li><li><strong>Báo cáo:</strong> Fogat và fogat-edge là GPL-3.0. Hãy báo cáo vấn đề bảo mật riêng tư qua <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">thông báo bảo mật fogat-edge</a>.</li></ul>
+        <h3>Khách bạn mời</h3>
+        <p>Cùng các kiểm tra đó bao phủ những người bạn mời qua thẻ <a href="#access">Quyền truy cập</a>: mọi yêu cầu từ điện thoại, hoặc từ người được mời vào máy chủ, đều được kiểm tra trên máy tính của bạn theo những gì bạn cho phép, và lấy đi quyền truy cập sẽ loại họ ra ngay. Ai được cài plugin hay mod sẽ chạy chương trình trên PC của bạn, và ai gửi được lệnh có thể tự làm quản trị viên, nên chỉ cấp những quyền đó cho người bạn hoàn toàn tin tưởng. Để gửi lời mời, xero.lol giữ ID Discord của khách, tên máy chủ và những gì bạn cho phép.</p>
+        <nav class="next-links" aria-label="Tiếp theo:"><span>Tiếp theo:</span> <a href="#streamer-mode">Chế độ streamer và quyền riêng tư</a></nav>
+      </section>
+
+      <section id="streamer-mode" aria-labelledby="streamer-mode-title">
+        <h2 id="streamer-mode-title">Chế độ streamer và quyền riêng tư</h2>
+        <p>Bật <strong>Chế độ streamer</strong> trong <strong>Cài đặt → Giao diện</strong> trước khi chia sẻ màn hình hoặc phát trực tiếp. Nó ẩn các chi tiết nhạy cảm trên màn hình trong khi vẫn để Fogat dùng được:</p>
+        <ul><li>Địa chỉ máy chủ, cổng, địa chỉ công khai <code>xero.lol</code> và playit.gg, liên kết lời mời và trường sao chép hiện một chỗ giữ thay vì giá trị thật. Nút sao chép vẫn sao chép giá trị thật vào khay nhớ tạm của bạn.</li><li>Đường dẫn tệp, đường dẫn Java, đường dẫn thư mục máy chủ, dòng lệnh và thông báo lỗi có đường dẫn, địa chỉ IP, URL và chi tiết tài khoản được che.</li><li>Mã QR ghép đôi điện thoại bị ẩn, và tên điện thoại, tên người dùng tài khoản, tên Discord, mã khôi phục và nhật ký hành động điện thoại hiện chỗ giữ.</li><li>Gợi ý tên miền phụ miễn phí cũng bị ẩn. Bạn có thể tắt Chế độ streamer bất cứ lúc nào từ cùng cài đặt đó.</li></ul>
+        <p>Chế độ streamer là trợ giúp hiển thị, không phải bảo đảm: đầu ra bảng điều khiển, nội dung tệp và chính cửa sổ Minecraft nằm ngoài phạm vi của nó, nên hãy giữ chúng ngoài tầm nhìn khi cần.</p>
+        <nav class="next-links" aria-label="Tiếp theo:"><span>Tiếp theo:</span> <a href="#limits-accounts">Giới hạn và tài khoản</a></nav>
+      </section>
+
+      <section id="limits-accounts" aria-labelledby="limits-accounts-title">
+        <h2 id="limits-accounts-title">Giới hạn và tài khoản</h2>
+        <h3>Máy chủ cục bộ</h3>
+        <ul><li><strong>Máy chủ không giới hạn:</strong> Fogat không giới hạn số máy chủ bạn tạo trên PC. Không có quy tắc một máy chủ mỗi PC.</li><li><strong>Giới hạn thực là phần cứng của bạn:</strong> mỗi máy chủ đang chạy dùng RAM và CPU, và chạy nhiều máy cùng lúc cộng dồn nhanh.</li><li><strong>Dung lượng đĩa:</strong> mỗi máy chủ giữ thư mục, thế giới, mod và bản sao lưu riêng. Việc giữ sao lưu và giới hạn kích thước sao lưu tự động giúp kiểm soát dung lượng đĩa.</li></ul>
+        <h3>Tên miền phụ công khai xero.lol</h3>
+        <ul><li><strong>3 tên miền phụ mỗi tài khoản.</strong> Khi đã có 3, hãy xóa một cái trước khi tạo cái khác.</li><li><strong>Một máy chủ mỗi địa chỉ:</strong> mỗi địa chỉ công khai chỉ đến một máy chủ.</li><li><strong>Quy tắc tên:</strong> 3 đến 24 ký tự; chỉ chữ thường <code>a–z</code>, chữ số <code>0–9</code> và dấu gạch nối <code>-</code>; không gạch nối đầu hay cuối; không gạch nối đôi <code>--</code>; tên giữ riêng và tên bắt đầu bằng <code>xerohost</code> không được phép.</li><li><strong>playit.gg riêng biệt:</strong> tài khoản playit.gg và giới hạn của nó được quản lý trên playit.gg, không phải bởi Fogat.</li></ul>
+        <h3>Tài khoản Fogat của bạn</h3>
+        <ul><li><strong>Tùy chọn:</strong> bạn chỉ cần tài khoản để nhận tên miền phụ xero.lol. Máy chủ cục bộ, chơi LAN và playit.gg hoạt động không cần.</li><li><strong>Đăng nhập:</strong> tài khoản dùng đăng nhập Discord. Không lưu địa chỉ email hay tên thật.</li><li><strong>Được lưu gì:</strong> tên người dùng, mã băm mật khẩu Argon2id, bản tóm tắt mã khôi phục, nhãn và khóa công khai của máy tính, và ID cùng tên Discord nếu đã liên kết.</li><li><strong>playit.gg và XeroHost</strong> là các dịch vụ riêng với tài khoản riêng. Kết nối chúng trong Fogat không gộp tài khoản Fogat của bạn với chúng.</li></ul>
+        <h3>Xóa tài khoản của bạn</h3>
+        <ul><li>Bạn có thể xóa tài khoản từ cài đặt tài khoản Fogat. Xóa sẽ loại bỏ tài khoản, các máy tính của nó và mã khôi phục.</li><li>Tên xero.lol của nó giữ riêng 14 ngày trước khi người khác lấy được, để không ai nhận người chơi của bạn một cách bất ngờ.</li><li>Máy chủ trên PC của bạn và tài khoản playit.gg hay XeroHost không bị ảnh hưởng bởi việc xóa tài khoản Fogat.</li></ul>
+        <nav class="next-links" aria-label="Tiếp theo:"><span>Tiếp theo:</span> <a href="#faq">Câu hỏi thường gặp</a></nav>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Câu hỏi thường gặp</h2>
+        <h3>Fogat có thật miễn phí không?</h3>
+        <p>Có. Nó là phần mềm miễn phí theo GPL-3.0. Lưu trữ XeroHost 24/7 là dịch vụ tùy chọn riêng để giữ máy chủ Java trực tuyến khi PC tắt.</p>
+        <h3>Tôi có cần tài khoản không?</h3>
+        <p>Không. Máy chủ cục bộ, chơi LAN và playit.gg hoạt động không cần. Địa chỉ xero.lol cần tài khoản để tên thuộc về bạn.</p>
+        <h3>Tôi có phải mở cổng trên bộ định tuyến không?</h3>
+        <p>Không. Địa chỉ xero.lol hoặc đường hầm playit.gg hoạt động qua một kết nối đi. Để chơi trên mạng cục bộ, tường lửa phải cho phép cổng Minecraft.</p>
+        <h3>PC của tôi có phải bật liên tục không?</h3>
+        <p>Có, cả cho máy chủ chạy trên đó lẫn để điều khiển từ điện thoại. Với máy chủ Java trực tuyến suốt ngày đêm, Fogat có thể sao chép nó lên XeroHost và giữ bản của bạn trên PC.</p>
+        <h3>Tôi tạo được bao nhiêu máy chủ?</h3>
+        <p>Bao nhiêu tùy PC của bạn chịu được. Giới hạn duy nhất là cho địa chỉ công khai: <strong>3 tên xero.lol mỗi tài khoản</strong>.</p>
+        <h3>Người chơi Bedrock vào máy chủ Java được không?</h3>
+        <p>Có, trên các engine được hỗ trợ. Bật Người chơi Bedrock trong thẻ Bạn bè và Fogat cài Geyser và Floodgate. Tên của họ bắt đầu bằng dấu chấm, như <code>.Name</code>.</p>
+        <h3>Máy tính của tôi có bị phơi bày ra internet không?</h3>
+        <p>Chỉ máy chủ Minecraft của bạn, cộng thêm bất kỳ cổng bổ sung, bản đồ web hay trang lời mời nào bạn tự bật. Nếu chỉ bạn bè nên vào, hãy dùng danh sách được phép và giữ chế độ trực tuyến bật.</p>
+        <h3>Nó có hoạt động không có internet không?</h3>
+        <p>Máy chủ cục bộ thì được, sau khi đã tải engine và Java. Lượt tải, địa chỉ công khai, lời mời và ứng dụng điện thoại cần kết nối.</p>
+        <h3>Tôi báo cáo vấn đề ở đâu?</h3>
+        <p>Lỗi và ý tưởng gửi đến <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>. Với vấn đề bảo mật trong xero.lol, hãy viết riêng tư qua <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">thông báo bảo mật fogat-edge</a>.</p>
+        <nav class="next-links" aria-label="Tiếp theo:"><span>Tiếp theo:</span> <a href="#troubleshooting">Khắc phục sự cố</a></nav>
+      </section>
+
+      <section id="troubleshooting" aria-labelledby="troubleshooting-title">
+        <h2 id="troubleshooting-title">Khắc phục sự cố</h2>
+        <h3>Thiếu Java hoặc tải thất bại</h3>
+        <ul><li>Fogat tự động tải phiên bản Java mỗi máy chủ Java cần (Temurin từ Adoptium). Chỉ máy chủ Java cần Java; máy chủ Bedrock chính thức thì không.</li><li>Nếu tải thất bại, hãy kiểm tra kết nối internet và thử lại. Lượt tải chỉ dùng HTTPS, nên proxy, VPN hoặc tường lửa chặn kết nối của Fogat có thể chặn chúng.</li><li>Hãy chắc có đủ dung lượng đĩa trống cho runtime Java và máy chủ.</li></ul>
+        <h3>Máy chủ yêu cầu EULA</h3>
+        <ul><li>Máy chủ Minecraft Java sẽ không khởi động cho đến khi EULA được chấp nhận. Fogat không bao giờ chấp nhận thay bạn: mở máy chủ, đọc giấy phép qua liên kết và tích “Tôi đã đọc và chấp nhận giấy phép Minecraft (EULA)”. Rồi khởi động máy chủ lại.</li><li>Máy chủ Bedrock chính thức yêu cầu bạn chấp nhận giấy phép của nó (và chính sách quyền riêng tư của Microsoft) trước khi Fogat tải nó.</li><li>Nếu bạn dùng ứng dụng điện thoại để chấp nhận EULA, hành động đó cần quyền Quản lý (admin).</li></ul>
+        <h3>Bạn bè không kết nối được tới địa chỉ của tôi</h3>
+        <ul><li>Kiểm tra máy chủ đang chạy, không dừng hay sự cố. Máy chủ Java đang ngủ tỉnh dậy khi người chơi vào, nhưng máy chủ đã dừng thì không.</li><li>Kiểm tra địa chỉ công khai đã bật cho máy chủ đó trong thẻ Bạn bè, và máy chủ vẫn liên kết với nó.</li><li>Cho bạn bè địa chỉ chính xác: <code>name.xero.lol</code> cho Java, và tên máy chủ cộng cổng hiện trong Fogat cho Bedrock hoặc Geyser.</li><li>Với máy chủ mod, bạn bè cần đúng phiên bản Minecraft, loader và mod. Hãy gửi họ liên kết lời mời; <code>.mrpack</code> trên đó có mọi thứ.</li><li>Kiểm tra cài đặt danh sách được phép và chế độ trực tuyến. Nếu danh sách được phép bật, bạn bè phải được thêm trước; người chơi Bedrock xuất hiện với dấu chấm trước tên.</li><li>Nếu xero.lol không hoạt động với bạn, hãy thử tùy chọn <a href="#playing-with-friends">playit.gg</a> để xem vấn đề là địa chỉ hay chính máy chủ.</li><li>Nếu cổng cục bộ của PC đổi và người chơi mạng cục bộ không kết nối được, sửa chữa của Fogat đổi cổng cho họ; địa chỉ <code>xero.lol</code> của bạn không đổi.</li><li>Không cần mở cổng nào trên bộ định tuyến cho xero.lol hay playit.gg. Nếu mạng của bạn chặn kết nối đi, địa chỉ công khai không hoạt động được.</li></ul>
+        <h3>Windows SmartScreen hoặc macOS Gatekeeper chặn Fogat</h3>
+        <ul><li><strong>Windows 10/11:</strong> khi SmartScreen nói “Windows đã bảo vệ PC của bạn”, chọn <strong>Thông tin khác</strong> → <strong>Vẫn chạy</strong>. Trình cài đặt chưa được ký bằng chứng chỉ.</li><li><strong>macOS:</strong> nếu Gatekeeper nói không mở được ứng dụng, hãy mở một lần, rồi vào <strong>Cài đặt hệ thống → Quyền riêng tư &amp; Bảo mật</strong> và chọn <strong>Vẫn mở</strong>. Ứng dụng chưa được công chứng.</li><li><strong>Linux AppImage:</strong> hãy đặt tệp thành có thể thực thi trước khi chạy: <code>chmod +x Fogat_0.5.1_linux_x86_64.AppImage</code>.</li><li><strong>Android:</strong> cho phép trình duyệt cài ứng dụng khi được hỏi.</li><li><strong>iPhone và iPad:</strong> <code>.ipa</code> chưa ký và cần công cụ ký bằng tài khoản Apple của bạn. Nếu không có, hãy dùng <a href="https://app.xero.lol">app.xero.lol</a> từ Màn hình chính.</li></ul>
+        <h3>Tường lửa và mạng cục bộ</h3>
+        <ul><li>Với người chơi trên mạng cục bộ, hãy cho phép Fogat và Java qua tường lửa của hệ điều hành trên mạng riêng, và cho phép cổng Minecraft hiển thị trong cài đặt máy chủ. Trên macOS, hãy chấp nhận lời nhắc kết nối đến khi nó xuất hiện.</li><li>Để chơi qua internet qua xero.lol hoặc playit.gg, không cổng vào nào được mở. Tường lửa của bạn chỉ cần cho phép Fogat tạo kết nối đi HTTPS/WSS.</li><li>Người chơi mạng cục bộ dùng địa chỉ cục bộ của PC và cổng máy chủ. Người chơi internet dùng địa chỉ công khai.</li></ul>
+        <h3>Máy chủ không khởi động</h3>
+        <ul><li>Kiểm tra EULA đã được chấp nhận.</li><li>Đọc đầu ra bảng điều khiển. Fogat đọc log cho bạn và thường nêu nguyên nhân.</li><li><strong>Cổng đã dùng:</strong> máy chủ hoặc chương trình khác đang dùng cổng đó. Fogat có thể chuyển máy chủ này sang cổng mới. Bạn bè trên mạng cục bộ sẽ cần nhập cổng mới; địa chỉ <code>xero.lol</code> của bạn không đổi.</li><li><strong>Bộ nhớ:</strong> nếu PC thiếu RAM, hãy đóng các máy chủ hoặc chương trình khác, hoặc giảm bộ nhớ của máy chủ này. Nếu máy chủ hết bộ nhớ khi khởi động, hãy cấp thêm. Nhớ chừa RAM cho hệ điều hành.</li><li><strong>Lệch phiên bản hoặc engine:</strong> hãy chắc phiên bản engine khớp Minecraft, và Java đã được tải cho phiên bản đó. Bạn có thể đổi phiên bản hoặc phần mềm từ menu của máy chủ; Fogat tạo bản sao lưu trước.</li><li><strong>Mod hoặc plugin hỏng:</strong> hoàn tác thay đổi mới nhất, hoặc khôi phục bản sao lưu từ trước đó.</li><li>Nếu khởi động nhưng chạy chậm, hãy dùng <a href="#startup-metrics">Chẩn đoán</a> trong thẻ Chỉ số để đo điều gì làm nó chậm.</li></ul>
+        <h3>Sự cố và các sửa chữa của Fogat</h3>
+        <ul><li>Fogat đọc log máy chủ và nhận ra các vấn đề phổ biến. Khi có thể, nó giải thích vấn đề bằng lời dễ hiểu và hiện nút áp dụng cách sửa thông thường.</li><li>Thoát bất ngờ với mã lỗi hoặc báo cáo sự cố trong bảng điều khiển tính là sự cố. Nếu bạn bật <strong>Khởi động lại nếu tự đóng</strong>, Fogat thử khởi động lại máy chủ tối đa 3 lần trong 10 phút. Nếu cứ sự cố, Fogat ngừng thử lại để không lặp vô hạn, và hiện điều gì sai.</li><li>Xem lại giải thích, áp dụng cách sửa được gợi ý, rồi khởi động máy chủ lại. Nếu bạn không hiểu sự cố, hãy giữ log và nhờ giúp đỡ trong <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>.</li></ul>
+        <h3>Sao lưu và lịch trình</h3>
+        <ul><li>Sao lưu theo lịch và các tác vụ theo lịch khác chỉ chạy khi Fogat mở. Tác vụ đến muộn hơn 5 phút chờ thời gian theo lịch tiếp theo.</li><li>Giới hạn “giữ” đếm sao lưu tự động và thủ công cùng nhau. Sao lưu đã khóa không bao giờ bị xóa tự động. Giới hạn kích thước chỉ áp dụng cho sao lưu tự động.</li><li>Nếu khôi phục sai, các tệp trước đó đã được chuyển vào thùng rác; hãy khôi phục từ đó trước khi đổ trống. Đổ trống thùng rác giải phóng dung lượng đĩa vĩnh viễn.</li><li>Nếu dung lượng đĩa thấp, hãy giảm số bản sao lưu được giữ, rút ngắn thời gian giữ, xóa các bản sao lưu cũ không cần, hoặc đổ trống thùng rác.</li></ul>
+        <h3>Vấn đề ứng dụng điện thoại</h3>
+        <ul><li><strong>“PC của bạn không trả lời”:</strong> PC phải bật, kết nối internet và chạy Fogat. Fogat không thể đánh thức hay bật nguồn PC.</li><li><strong>Mã không hoạt động:</strong> mã QR dùng một lần và hết hạn sau 2 phút. Hãy hiện mã mới trên PC và quét lại.</li><li><strong>Điện thoại đã bị xóa:</strong> nếu Fogat nói PC đã xóa quyền truy cập của điện thoại này, hãy ghép đôi lại bằng mã QR và cấp quyền mới.</li><li><strong>Không dùng được camera:</strong> hãy cho phép truy cập camera hoặc thay vào đó dán liên kết ghép đôi.</li><li><strong>Không có thông báo trên iPhone hoặc iPad:</strong> hãy thêm <code>app.xero.lol</code> vào Màn hình chính, mở từ đó, và ghép đôi từ ứng dụng Màn hình chính. Thông báo cũng cần PC bật với Fogat mở.</li></ul>
+        <nav class="next-links" aria-label="Tiếp theo:"><span>Tiếp theo:</span> <a href="#build-from-source">Biên dịch từ mã nguồn</a></nav>
+      </section>
+
+      <section id="build-from-source" aria-labelledby="build-from-source-title">
+        <h2 id="build-from-source-title">Biên dịch từ mã nguồn</h2>
+        <p>Fogat là phần mềm GPL-3.0 và biên dịch trên Windows, macOS và Linux. Ứng dụng desktop dùng Rust, Tauri 2 và Vue.</p>
+        <h3>Yêu cầu</h3>
+        <ul><li><a href="https://rustup.rs">Rust</a> (cài qua rustup).</li><li><a href="https://nodejs.org">Node.js 22</a>.</li><li>Các thư viện hệ thống mà <a href="https://tauri.app/start/prerequisites/">Tauri cần</a> cho hệ điều hành của bạn.</li></ul>
+        <h3>Chạy nó</h3>
+        <pre dir="ltr"><code>git clone https://github.com/raimondarias/Fogat
+cd Fogat
+npm ci
+npm run dev</code></pre>
+        <h3>Kiểm tra</h3>
+        <pre dir="ltr"><code>npm run test:core
+npm run check:messages</code></pre>
+        <ul><li><code>npm run test:core</code> chạy các kiểm thử đơn vị cho lõi máy chủ và đường hầm.</li><li><code>npm run check:messages</code> kiểm tra mọi ngôn ngữ đã đầy đủ, kể cả các thông báo đến từ Rust.</li><li>CI của kho cũng chạy định dạng, clippy, kiểm tra kiểu, kiểm thử giao diện trước và biên dịch trên Windows, macOS và Linux.</li></ul>
+        <h3>Tạo trình cài đặt</h3>
+        <pre dir="ltr"><code>npm --prefix apps/desktop run build</code></pre>
+        <h3>Cấu trúc kho</h3>
+        <p class="scroll-hint">Vuốt hoặc cuộn bảng sang ngang để xem mọi cột.</p><div class="table-scroll" role="region" aria-label="Thư mục kho" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Thư mục</th><th scope="col">Bên trong có gì</th></tr></thead><tbody><tr><th scope="row"><code>apps/desktop</code>, <code>apps/desktop-frontend</code></th><td>Ứng dụng desktop: Tauri (Rust) và giao diện của nó bằng Vue.</td></tr><tr><th scope="row"><code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code></th><td>Ứng dụng web điện thoại tại app.xero.lol (mã hóa của nó chạy trong WebAssembly) và các wrapper Android và iOS.</td></tr><tr><th scope="row"><code>apps/join</code></th><td>Trang lời mời mở từ địa chỉ công khai của máy chủ.</td></tr><tr><th scope="row"><code>crates/fogat-core</code></th><td>Mọi thứ về máy chủ: cài đặt, Java, tiến trình, sao lưu, nội dung, thế giới và tệp. Nó không phụ thuộc Tauri.</td></tr><tr><th scope="row"><code>crates/fogat-tunnel</code>, <code>crates/fogat-protocol</code>, <code>crates/fogat-remote</code></th><td>Địa chỉ công khai (xero.lol và playit.gg), các thông báo và quy tắc chữ ký chia sẻ với edge, và điều khiển từ xa mã hóa với quyền cùng thông báo.</td></tr><tr><th scope="row"><code>packages/ui</code>, <code>assets</code></th><td>Các mảnh giao diện và tài sản được chuyển thể từ Orbiont, giữ nguyên giấy phép và thông báo của chúng.</td></tr></tbody></table></div>
+        <p>Phía máy chủ của xero.lol nằm trong kho riêng, <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>. Nó được biên dịch bằng Rust, trình biên dịch C và Perl (cho SQLCipher).</p>
+        <nav class="next-links" aria-label="Tiếp theo:"><span>Tiếp theo:</span> <a href="#license-credits">Giấy phép và công lao</a></nav>
+      </section>
+
+      <section id="license-credits" aria-labelledby="license-credits-title">
+        <h2 id="license-credits-title">Giấy phép và công lao</h2>
+        <ul><li><strong>Fogat</strong> là phần mềm miễn phí phát hành theo <a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">GNU General Public License v3.0 (GPL-3.0)</a>. Bạn có thể sử dụng, nghiên cứu, chia sẻ và sửa đổi nó theo các điều khoản của giấy phép đó. Mã nguồn có tại <a href="https://github.com/raimondarias/Fogat">github.com/raimondarias/Fogat</a>.</li><li><strong>Edge, tài khoản và relay xero.lol</strong> (địa chỉ công khai và điều khiển điện thoại từ xa) nằm tại <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>, cũng theo GPL-3.0.</li><li><strong>Công trình bên thứ ba:</strong> Fogat gồm các phần của các dự án mã nguồn mở khác. Giấy phép và thông báo của chúng được liệt kê tại <a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">THIRD-PARTY.md</a>. Các phần của giao diện đến từ Orbiont và giữ nguyên giấy phép, thông báo bản quyền và ghi chú sao chép của chúng.</li><li><strong>Fogat do <a href="https://www.xerohost.net">XeroHost</a> tạo ra.</strong> Fogat là dự án độc lập và không phải sản phẩm Minecraft chính thức.</li><li><strong>Thương hiệu:</strong> Minecraft là thương hiệu của Mojang Synergies AB và Microsoft. Fogat không được Mojang hay Microsoft phê duyệt hay liên kết, và không dùng logo hay thương hiệu của Mojang, Microsoft, Modrinth, CurseForge hay playit.gg làm của riêng.</li></ul>
+        <p>Thấy lỗi? Hãy mở vấn đề tại <a href="https://github.com/raimondarias/Fogat/issues">github.com/raimondarias/Fogat/issues</a>. Thấy vấn đề bảo mật trong xero.lol? Hãy báo cáo riêng tư qua <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">thông báo bảo mật fogat-edge</a>.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <img src="../../assets/logo-on-dark.svg" alt="Fogat" width="70" height="30">
+          <p>Máy chủ Minecraft trên PC của riêng bạn. Do XeroHost thực hiện.</p>
+        </div>
+        <div>
+          <h2>Fogat</h2>
+          <ul>
+            <li><a href="../#app">Ứng dụng</a></li>
+            <li><a href="../#engines">Công cụ</a></li>
+            <li><a href="../#download">Tải xuống</a></li>
+            <li><a href="./">Tài liệu</a></li>
+            <li><a href="../#faq">Câu hỏi</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Mã nguồn mở</h2>
+          <ul>
+            <li><a href="https://github.com/raimondarias/Fogat">Kho GitHub</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/releases">Bản phát hành</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/issues">Vấn đề</a></li>
+            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">Giấy phép GPL-3.0</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">Thông báo bên thứ ba</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>XeroHost</h2>
+          <ul>
+            <li><a href="https://www.xerohost.net">xerohost.net</a></li>
+            <li><a href="https://panel.xerohost.net">Bảng XeroHost</a></li>
+            <li><a href="./#xerohost-24-7">Lưu trữ 24/7</a></li>
+            <li><a href="https://app.xero.lol">Ứng dụng điện thoại</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>Fogat không phải sản phẩm Minecraft chính thức. Không được Mojang hay Microsoft phê duyệt hay liên kết.</p>
+        <p>© 2026 XeroHost. Fogat là phần mềm miễn phí phát hành theo GPL-3.0.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
