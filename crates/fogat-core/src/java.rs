@@ -275,6 +275,7 @@ struct DescargaJdk {
 
 /// Temurin's own releases on GitHub, for when Adoptium's API is down. Only
 /// used if GitHub publishes the SHA-256 of the file.
+#[cfg(not(target_os = "android"))]
 fn github_download(major: i64) -> Result<DescargaJdk, CoreError> {
     let (os, arch) = platform_params()?;
     let release: Value = http_client()?
@@ -290,6 +291,7 @@ fn github_download(major: i64) -> Result<DescargaJdk, CoreError> {
     })
 }
 
+#[cfg(not(target_os = "android"))]
 fn pick_github_asset(release: &Value, os: &str, arch: &str) -> Option<DescargaJdk> {
     let wanted = format!("-jdk_{arch}_{os}_hotspot_");
     let extension = if os == "windows" { ".zip" } else { ".tar.gz" };
@@ -315,6 +317,7 @@ fn asset_of(asset: &Value) -> Option<DescargaJdk> {
     })
 }
 
+#[cfg(not(target_os = "android"))]
 fn adoptium_download(major: i64) -> Result<DescargaJdk, CoreError> {
     let (os, arch) = platform_params()?;
     let url = format!(

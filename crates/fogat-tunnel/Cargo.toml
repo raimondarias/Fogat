@@ -9,7 +9,6 @@ edition = "2021"
 [dependencies]
 playit-agent-core = { git = "https://github.com/playit-cloud/playit-agent.git", rev = "b898604f6858ac79cb9479e9e966ca6b403f021c" }
 playit-api-client = { git = "https://github.com/playit-cloud/playit-agent.git", rev = "b898604f6858ac79cb9479e9e966ca6b403f021c" }
-keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust", "vendored"] }
 rand = "0.9"
 fogat-protocol = { path = "../fogat-protocol" }
 bytes = "1"
@@ -22,6 +21,10 @@ reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", features = ["rt-multi-thread", "time", "sync", "macros", "net", "io-util"] }
 tokio-util = "0.7"
+
+# Android has its own storage, which the app reaches by itself.
+[target.'cfg(not(target_os = "android"))'.dependencies]
+keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust", "vendored"] }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["net", "io-util"] }

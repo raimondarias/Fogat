@@ -14,6 +14,12 @@ enum Need {
 }
 
 fn need_of(state: &AppState) -> Need {
+    // Installing takes minutes with the screen off, and one asleep has to hear
+    // whoever joins: a phone would close the app in both cases.
+    #[cfg(mobile)]
+    if state.busy.lock().is_ok_and(|busy| !busy.is_empty()) || !state.sleepers.ids().is_empty() {
+        return Need::Running;
+    }
     let running = state.processes.running_ids();
     let playing = |id: &i64| !state.processes.status(*id).players.is_empty();
     if running.iter().any(playing) {
@@ -39,6 +45,8 @@ pub fn begin(app: &AppHandle) {
             let need = need_of(&state);
             if need != now {
                 // The new one first, so that there is never a gap between them.
+                #[cfg(mobile)]
+                phone::hold(&app, need != Need::Nothing);
                 let fresh = system::ask(need);
                 let _ = std::mem::replace(&mut held, fresh);
                 now = need;

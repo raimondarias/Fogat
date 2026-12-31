@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_channel">Διακομιστές</string>
+    <string name="servers_on">Οι διακομιστές σας λειτουργούν</string>
+    <string name="servers_open">Πατήστε για να ανοίξετε το Fogat</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_channel">Máy chủ</string>
+    <string name="servers_on">Máy chủ của bạn đang bật</string>
+    <string name="servers_open">Chạm để mở Fogat</string>
+</resources>

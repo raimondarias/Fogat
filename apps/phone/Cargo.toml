@@ -20,5 +20,5 @@ tauri-build = { version = "2", features = [] }
 [target.'cfg(target_os = "android")'.dependencies]
 fogat-core = { path = "../../crates/fogat-core" }
 fogat-desktop = { path = "../desktop/src-tauri" }
-tauri = "2"
+tauri = { version = "2", features = [] }
 libc = "0.2" # MIT/Apache-2.0

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_channel">Servidores</string>
+    <string name="servers_on">Seus servidores estão ligados</string>
+    <string name="servers_open">Toque para abrir o Fogat</string>
+</resources>

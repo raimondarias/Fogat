@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_channel">サーバー</string>
+    <string name="servers_on">サーバーが稼働中です</string>
+    <string name="servers_open">タップして Fogat を開く</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_channel">服务器</string>
+    <string name="servers_on">你的服务器正在运行</string>
+    <string name="servers_open">轻触打开 Fogat</string>
+</resources>

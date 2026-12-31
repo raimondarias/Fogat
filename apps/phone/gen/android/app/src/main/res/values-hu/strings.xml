@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_channel">Szerverek</string>
+    <string name="servers_on">A szervereid futnak</string>
+    <string name="servers_open">Koppints a Fogat megnyitásához</string>
+</resources>

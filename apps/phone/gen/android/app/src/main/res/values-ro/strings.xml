@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_channel">Servere</string>
+    <string name="servers_on">Serverele tale sunt pornite</string>
+    <string name="servers_open">Atinge pentru a deschide Fogat</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_channel">الخوادم</string>
+    <string name="servers_on">خوادمك قيد التشغيل</string>
+    <string name="servers_open">المس لفتح Fogat</string>
+</resources>

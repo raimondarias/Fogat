@@ -70,6 +70,7 @@ pub trait KeyStore: Send + Sync {
 /// One secret in the system's secure storage, by its name.
 pub struct SystemKeyStore(pub &'static str);
 
+#[cfg(not(target_os = "android"))]
 fn store_error(err: keyring::Error) -> TunnelError {
     fail(format!(
         "The system's secure storage is not available: {err}"
@@ -79,12 +80,61 @@ fn store_error(err: keyring::Error) -> TunnelError {
 /// Each secret with its own name, as the system keeps them.
 struct Keyring;
 
+/// Android's own storage is only within reach of the app, which gives it here.
+#[cfg(target_os = "android")]
+static PHONE: std::sync::OnceLock<Box<dyn KeyRing>> = std::sync::OnceLock::new();
+
+/// Somewhere to keep secrets by name.
+#[cfg(target_os = "android")]
+pub trait KeyRing: Send + Sync {
+    fn read(&self, name: &str) -> Result<Option<String>, String>;
+    /// Without a value, it is deleted.
+    fn write(&self, name: &str, value: Option<&str>) -> Result<(), String>;
+}
+
+#[cfg(target_os = "android")]
+pub fn set_key_ring(ring: Box<dyn KeyRing>) {
+    let _ = PHONE.set(ring);
+}
+
+#[cfg(target_os = "android")]
+fn phone_error(err: impl std::fmt::Display) -> TunnelError {
+    fail(format!(
+        "The system's secure storage is not available: {err}"
+    ))
+}
+
+#[cfg(target_os = "android")]
+fn phone() -> Result<&'static dyn KeyRing, TunnelError> {
+    PHONE
+        .get()
+        .map(Box::as_ref)
+        .ok_or_else(|| phone_error("closed"))
+}
+
+#[cfg(target_os = "android")]
+impl vault::Items for Keyring {
+    fn get(&self, name: &str) -> Result<Option<String>, TunnelError> {
+        phone()?.read(name).map_err(phone_error)
+    }
+
+    fn set(&self, name: &str, value: &str) -> Result<(), TunnelError> {
+        phone()?.write(name, Some(value)).map_err(phone_error)
+    }
+
+    fn delete(&self, name: &str) -> Result<(), TunnelError> {
+        phone()?.write(name, None).map_err(phone_error)
+    }
+}
+
+#[cfg(not(target_os = "android"))]
 impl Keyring {
     fn entry(name: &str) -> Result<keyring::Entry, TunnelError> {
         keyring::Entry::new(KEYRING_SERVICE, name).map_err(store_error)
     }
 }
 
+#[cfg(not(target_os = "android"))]
 impl vault::Items for Keyring {
     fn get(&self, name: &str) -> Result<Option<String>, TunnelError> {
         match Self::entry(name)?.get_password() {

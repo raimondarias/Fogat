@@ -1,3 +1,7 @@
+//! Fogat with its window. A phone runs the same, with another screen: see `phone`.
+// What only the window of a computer asks for.
+#![cfg_attr(mobile, allow(dead_code, unused_imports))]
+
 use fogat_core::backups::{self, BackupInfo};
 use fogat_core::bds;
 use fogat_core::content;

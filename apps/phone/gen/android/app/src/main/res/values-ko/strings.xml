@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_channel">서버</string>
+    <string name="servers_on">서버가 켜져 있습니다</string>
+    <string name="servers_open">눌러서 Fogat 열기</string>
+</resources>

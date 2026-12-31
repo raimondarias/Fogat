@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_channel">Sunucular</string>
+    <string name="servers_on">Sunucularınız açık</string>
+    <string name="servers_open">Fogat’ı açmak için dokunun</string>
+</resources>

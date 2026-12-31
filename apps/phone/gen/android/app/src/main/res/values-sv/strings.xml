@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="servers_channel">Servrar</string>
+    <string name="servers_on">Dina servrar är igång</string>
+    <string name="servers_open">Tryck för att öppna Fogat</string>
+</resources>
