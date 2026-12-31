@@ -2068,6 +2068,14 @@ async fn list_content_versions(
                 catalog.versions(&project_id, game_version.as_deref(), &loaders, None)
             }
             .map_err(report)?;
+            let mut versions = versions;
+            if bedrock && kind == ContentKind::World {
+                // Some maps publish the packs they need apart: the map goes first.
+                versions.sort_by_key(|version| {
+                    catalog_content::file_of(version, &[".mcworld", ".mctemplate", ".zip"])
+                        .is_none()
+                });
+            }
             return Ok(versions
                 .into_iter()
                 .filter(|version| {
