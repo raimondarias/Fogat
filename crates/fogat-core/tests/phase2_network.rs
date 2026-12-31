@@ -123,6 +123,21 @@ type_tests! {
     installs_quilt => "Quilt",
 }
 
+/// What mcjars answers for the newest version of each type is understood.
+#[test]
+#[ignore = "requires network access"]
+fn every_type_has_a_build_to_install() {
+    use fogat_core::mcjars;
+    for kind in [
+        "Paper", "Leaf", "Purpur", "Spigot", "Folia", "Arclight", "Sponge", "Vanilla", "Fabric",
+        "Quilt", "Forge", "NeoForge",
+    ] {
+        let versions = mcjars::list_versions(kind).unwrap_or_else(|err| panic!("{kind}: {err}"));
+        mcjars::latest_build(kind, &versions[0]).unwrap_or_else(|err| panic!("{kind}: {err}"));
+        mcjars::required_java(&versions[0]).unwrap_or_else(|err| panic!("{kind}: {err}"));
+    }
+}
+
 /// Every optimization starts a real server, also in the newest Java.
 /// `FOGAT_TEST_JDK` works as in the tests above.
 #[test]

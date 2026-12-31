@@ -4,6 +4,7 @@
 //! Built with scripts/build-guest.mjs; it does nothing outside Linux.
 
 #[cfg(any(target_os = "linux", test))]
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 mod dns;
 #[cfg(target_os = "linux")]
 mod linux;

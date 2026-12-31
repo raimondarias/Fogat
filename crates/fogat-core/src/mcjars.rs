@@ -14,9 +14,9 @@ pub struct Build {
     pub uuid: String,
     pub name: String,
     /// Arclight builds carry their loader here, as a `-forge`, `-neoforge`
-    /// or `-fabric` suffix on the project version.
+    /// or `-fabric` suffix on the project version. Types without one of their own say null.
     #[serde(default)]
-    pub project_version_id: String,
+    pub project_version_id: Option<String>,
     #[serde(default)]
     pub installation: Vec<Vec<InstallationStep>>,
 }
@@ -93,9 +93,12 @@ struct BuildsPage {
 /// The newest build of one loader variant (Arclight: forge, neoforge, fabric).
 fn pick_variant<'a>(builds: &'a [Build], variant: &str) -> Option<&'a Build> {
     let suffix = format!("-{variant}");
-    builds
-        .iter()
-        .find(|build| build.project_version_id.ends_with(&suffix))
+    builds.iter().find(|build| {
+        build
+            .project_version_id
+            .as_deref()
+            .is_some_and(|id| id.ends_with(&suffix))
+    })
 }
 
 /// Latest published build of a type for a Minecraft version. With a variant,
@@ -234,9 +237,18 @@ mod tests {
         Build {
             uuid: String::new(),
             name: project_version_id.to_string(),
-            project_version_id: project_version_id.to_string(),
+            project_version_id: Some(project_version_id.to_string()),
             installation: Vec::new(),
         }
+    }
+
+    #[test]
+    fn reads_builds_without_a_project_version() {
+        let answer = r#"{"build":{"uuid":"a","name":"64","project_version_id":null,
+            "installation":[[{"type":"download","url":"https://a/b.jar","file":"b.jar","size":1}]]}}"#;
+        let read: LatestResponse = serde_json::from_str(answer).unwrap();
+        assert_eq!(read.build.project_version_id, None);
+        assert_eq!(read.build.installation.len(), 1);
     }
 
     #[test]
