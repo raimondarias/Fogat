@@ -7,6 +7,9 @@
 set -eu
 cd "$(dirname "$0")/.."
 export FOGAT_TEST_APP=1
+# Signed by nobody, as the published one: without it macOS does not let
+# Bedrock servers start.
+export APPLE_SIGNING_IDENTITY=-
 [ "$(uname)" = Darwin ] && kind=app || kind=
 npm --prefix apps/desktop run build -- ${kind:+--bundles "$kind"} \
   --config '{"productName":"Fogat Test","identifier":"net.xerohost.fogat.test"}'

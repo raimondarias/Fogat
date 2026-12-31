@@ -10,6 +10,8 @@
 //! for whoever starts it, the server: its console is the usual input and
 //! output, and it ends with the code of the server.
 
+// Only a Mac starts that Linux, but its tests run everywhere.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 mod relay;
 
 #[cfg(target_os = "macos")]
