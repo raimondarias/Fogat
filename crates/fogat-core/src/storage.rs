@@ -20,7 +20,7 @@ pub fn folder_size(dir: &Path, gently: bool) -> u64 {
         };
         for entry in entries.flatten() {
             seen = seen.wrapping_add(1);
-            if gently && seen % 256 == 0 {
+            if gently && seen.is_multiple_of(256) {
                 std::thread::sleep(Duration::from_millis(5));
             }
             let Ok(meta) = entry.metadata() else {

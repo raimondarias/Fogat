@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { LANG_ORDER, TEXTS } from './texts.mjs';
 
 /** The version offered for download: the last one published. */
-const VERSION = '0.5.1';
+const VERSION = '0.6.0';
 const REPO = 'https://github.com/raimondarias/Fogat';
 const EDGE = 'https://github.com/raimondarias/fogat-edge';
 const SITE = 'https://fogat.xero.lol/';
@@ -79,11 +79,12 @@ const ENGINES = [
   ['Forge', 'forge.svg', 'mods'],
   ['Quilt', 'quilt.svg', 'mods'],
   ['Soulshale', 'soulshale.svg', 'soulshale', 'experimental'],
-  ['Leaf', 'leaf.svg', 'plugins', 'next'],
-  ['Folia', 'folia.svg', 'plugins', 'next'],
-  ['Spigot', 'spigot.svg', 'plugins', 'next'],
-  ['Sponge', 'sponge.svg', 'plugins', 'next'],
-  ['Arclight', 'arclight.svg', 'both', 'next'],
+  ['Horizon', 'horizon.svg', 'horizon', 'experimental'],
+  ['Leaf', 'leaf.svg', 'plugins'],
+  ['Folia', 'folia.svg', 'plugins', 'experimental'],
+  ['Spigot', 'spigot.svg', 'plugins'],
+  ['Sponge', 'sponge.svg', 'plugins', 'experimental'],
+  ['Arclight', 'arclight.svg', 'both', 'experimental'],
 ];
 const DOWNLOADS = {
   windows: `Fogat_${VERSION}_windows_x64-setup.exe`,

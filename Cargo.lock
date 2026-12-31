@@ -1556,7 +1556,7 @@ checksum = "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1"
 
 [[package]]
 name = "fogat-core"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -1582,7 +1582,7 @@ dependencies = [
 
 [[package]]
 name = "fogat-desktop"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "arboard",
  "fogat-core",
@@ -1608,14 +1608,14 @@ dependencies = [
 
 [[package]]
 name = "fogat-guest"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "fogat-linux"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "block2",
  "dispatch2",
@@ -1628,7 +1628,7 @@ dependencies = [
 
 [[package]]
 name = "fogat-mobile-wasm"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "fogat-remote",
  "getrandom 0.4.4",
@@ -1637,7 +1637,7 @@ dependencies = [
 
 [[package]]
 name = "fogat-protocol"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -1651,7 +1651,7 @@ dependencies = [
 
 [[package]]
 name = "fogat-remote"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -1672,7 +1672,7 @@ dependencies = [
 
 [[package]]
 name = "fogat-tunnel"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "bytes",
  "fogat-protocol",
