@@ -25,6 +25,7 @@ const KINDS: &[&str] = &[
     "Forge",
     "NeoForge",
     "Soulshale",
+    "Horizon",
     "Bedrock",
 ];
 

@@ -500,5 +500,18 @@
   "This server already has too many people with access.": "Den här servern har redan för många personer med åtkomst.",
   "Only a phone of this PC can have notices.": "Bara en telefon som hör till den här datorn kan få aviseringar.",
   "The download was cancelled.": "Nedladdningen avbröts.",
-  "This server pack does not include its mods, so Fogat cannot install it.": "Det här serverpaketet innehåller inte sina moddar, så Fogat kan inte installera det."
+  "This server pack does not include its mods, so Fogat cannot install it.": "Det här serverpaketet innehåller inte sina moddar, så Fogat kan inte installera det.",
+  "Horizon does not work on the processor of this PC.": "Horizon fungerar inte med datorns processor.",
+  "Could not find Horizon on GitHub: {}": "Det gick inte att hitta Horizon på GitHub: {}",
+  "Horizon uses the files of your own copy of Minecraft. Open Minecraft {} once in your launcher on this PC and try again.": "Horizon använder filerna från ditt eget exemplar av Minecraft. Öppna Minecraft {} en gång i din launcher på den här datorn och försök igen.",
+  "Could not ask Mojang about Minecraft {}: {}": "Det gick inte att fråga Mojang om Minecraft {}: {}",
+  "Looking for Horizon…": "Söker efter Horizon…",
+  "Downloading Horizon {}…": "Laddar ner Horizon {}…",
+  "Preparing the files of the game…": "Förbereder spelets filer…",
+  "Preparing the files of the game… {}%": "Förbereder spelets filer… {}%",
+  "Could not prepare the files of Minecraft {}: {}": "Det gick inte att förbereda filerna för Minecraft {}: {}",
+  "Horizon is not available for Minecraft {}.": "Horizon är inte tillgängligt för Minecraft {}.",
+  "Horizon does not accept the properties of the server: {}": "Horizon godtar inte serverns egenskaper: {}",
+  "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "Horizon läser bara in egna moddar. Lägg dem i mappen mods från fliken Filer.",
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost kan inte köra Horizon ännu. Byt serverns programvara först: dess världar är Minecrafts egna."
 }

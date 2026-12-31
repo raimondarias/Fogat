@@ -500,5 +500,18 @@
   "This server already has too many people with access.": "Acest server are deja prea multe persoane cu acces.",
   "Only a phone of this PC can have notices.": "Doar un telefon al acestui PC poate primi notificări.",
   "The download was cancelled.": "Descărcarea a fost anulată.",
-  "This server pack does not include its mods, so Fogat cannot install it.": "Acest pachet de server nu include modurile sale, așa că Fogat nu îl poate instala."
+  "This server pack does not include its mods, so Fogat cannot install it.": "Acest pachet de server nu include modurile sale, așa că Fogat nu îl poate instala.",
+  "Horizon does not work on the processor of this PC.": "Horizon nu funcționează pe procesorul acestui PC.",
+  "Could not find Horizon on GitHub: {}": "Horizon nu a putut fi găsit pe GitHub: {}",
+  "Horizon uses the files of your own copy of Minecraft. Open Minecraft {} once in your launcher on this PC and try again.": "Horizon folosește fișierele propriei tale copii de Minecraft. Deschide Minecraft {} o dată în launcherul tău pe acest PC și încearcă din nou.",
+  "Could not ask Mojang about Minecraft {}: {}": "Mojang nu a putut fi întrebat despre Minecraft {}: {}",
+  "Looking for Horizon…": "Se caută Horizon…",
+  "Downloading Horizon {}…": "Se descarcă Horizon {}…",
+  "Preparing the files of the game…": "Se pregătesc fișierele jocului…",
+  "Preparing the files of the game… {}%": "Se pregătesc fișierele jocului… {}%",
+  "Could not prepare the files of Minecraft {}: {}": "Fișierele Minecraft {} nu au putut fi pregătite: {}",
+  "Horizon is not available for Minecraft {}.": "Horizon nu este disponibil pentru Minecraft {}.",
+  "Horizon does not accept the properties of the server: {}": "Horizon nu acceptă proprietățile serverului: {}",
+  "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "Horizon încarcă doar propriile moduri. Pune-le în dosarul mods din fila Fișiere.",
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost nu poate rula încă Horizon. Schimbă mai întâi software-ul serverului: lumile lui sunt cele din Minecraft."
 }

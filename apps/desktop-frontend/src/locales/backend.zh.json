@@ -500,5 +500,18 @@
   "This server already has too many people with access.": "拥有此服务器访问权限的人已经太多。",
   "Only a phone of this PC can have notices.": "只有这台电脑的手机才能接收通知。",
   "The download was cancelled.": "下载已取消。",
-  "This server pack does not include its mods, so Fogat cannot install it.": "此服务器包不包含模组，因此 Fogat 无法安装。"
+  "This server pack does not include its mods, so Fogat cannot install it.": "此服务器包不包含模组，因此 Fogat 无法安装。",
+  "Horizon does not work on the processor of this PC.": "Horizon 无法在这台电脑的处理器上运行。",
+  "Could not find Horizon on GitHub: {}": "无法在 GitHub 上找到 Horizon：{}",
+  "Horizon uses the files of your own copy of Minecraft. Open Minecraft {} once in your launcher on this PC and try again.": "Horizon 使用你自己的 Minecraft 的文件。请在这台电脑的启动器中打开一次 Minecraft {}，然后重试。",
+  "Could not ask Mojang about Minecraft {}: {}": "无法向 Mojang 查询 Minecraft {}：{}",
+  "Looking for Horizon…": "正在查找 Horizon…",
+  "Downloading Horizon {}…": "正在下载 Horizon {}…",
+  "Preparing the files of the game…": "正在准备游戏文件…",
+  "Preparing the files of the game… {}%": "正在准备游戏文件… {}%",
+  "Could not prepare the files of Minecraft {}: {}": "无法准备 Minecraft {} 的文件：{}",
+  "Horizon is not available for Minecraft {}.": "Horizon 不支持 Minecraft {}。",
+  "Horizon does not accept the properties of the server: {}": "Horizon 不接受服务器的属性：{}",
+  "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "Horizon 只加载它自己的模组。请在“文件”标签页中将它们放入 mods 文件夹。",
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost 暂时无法运行 Horizon。请先更换服务器的软件：它的世界就是 Minecraft 的世界。"
 }

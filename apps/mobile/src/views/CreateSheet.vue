@@ -30,9 +30,9 @@ watch(locale, prepare, { immediate: true });
 const kind = ref('');
 const bedrock = computed(() => kind.value === 'Bedrock');
 /** One program, no Java: no memory to choose. */
-const native = computed(() => bedrock.value || kind.value === 'Soulshale');
+const native = computed(() => bedrock.value || ['Soulshale', 'Horizon'].includes(kind.value));
 /** New engines whose rough edges are still being found. */
-const isExperimental = (one: string) => ['Soulshale', 'Arclight', 'Folia', 'Sponge'].includes(one);
+const isExperimental = (one: string) => ['Soulshale', 'Horizon', 'Arclight', 'Folia', 'Sponge'].includes(one);
 const name = ref('');
 const version = ref('');
 const ramMb = ref(2048);
@@ -109,6 +109,7 @@ async function create() {
     <form v-else ref="top" class="stack" @submit.prevent="create">
       <button type="button" class="button start" :disabled="creating" @click="back"><ArrowLeft class="flip" :size="20" aria-hidden="true" />{{ s('create.changeKind') }}</button>
       <p v-if="kind === 'Soulshale'" class="card warn">{{ s('soulshale.notice') }}</p>
+      <p v-if="kind === 'Horizon'" class="card warn">{{ s('horizon.notice') }}</p>
       <div>
         <label for="new-name" class="label">{{ s('create.name') }}</label>
         <input id="new-name" v-model="name" class="field" type="text" maxlength="60" autocomplete="off" :placeholder="s('create.namePlaceholder')" />

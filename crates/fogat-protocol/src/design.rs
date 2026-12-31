@@ -30,6 +30,7 @@ pub const SCENES: &[&str] = &[
     "forge",
     "neoforge",
     "soulshale",
+    "horizon",
     "bedrock",
     "modpack",
 ];

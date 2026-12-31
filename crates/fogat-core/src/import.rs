@@ -248,6 +248,9 @@ pub fn detect_jar(dir: &Path) -> Option<String> {
     if let Some(program) = crate::soulshale::program(dir) {
         return Some(program.to_string());
     }
+    if let Some(program) = crate::horizon::program(dir) {
+        return Some(program);
+    }
     let preferred = dir.join("server.jar");
     if preferred.is_file() {
         return Some("server.jar".to_string());
@@ -292,6 +295,8 @@ pub fn inspect_folder(dir: &Path) -> Result<FolderInfo, CoreError> {
         Some(crate::bds::KIND)
     } else if crate::soulshale::program(dir).is_some() {
         Some(crate::soulshale::KIND)
+    } else if crate::horizon::was_here(dir) {
+        Some(crate::horizon::KIND)
     } else if has("config/sponge") {
         Some("Sponge")
     } else if has("config/leaf-global.yml") {

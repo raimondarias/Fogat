@@ -17,7 +17,7 @@ import EulaCheckbox from '../components/EulaCheckbox.vue';
 import Notice from '../components/Notice.vue';
 import TabBar from '../components/TabBar.vue';
 import StatusBadge from '../components/StatusBadge.vue';
-import { CONFIG_TABS, isBedrock, isConfigTab, isNative, isSoulshale, menuLook, tabLook, tabOf, type ServerTab } from '../composables/serverTabs';
+import { CONFIG_TABS, isBedrock, isConfigTab, isHorizon, isNative, isSoulshale, menuLook, tabLook, tabOf, type ServerTab } from '../composables/serverTabs';
 import { confirm } from '../composables/feedback';
 import {
   forceStop,
@@ -198,7 +198,7 @@ async function onInstall() {
     <section v-if="!state.installed" class="panel mt-8 max-w-xl">
       <h2 class="panel-title">{{ t('install.title') }}</h2>
       <p class="m-0 mt-1 leading-relaxed text-secondary">
-        {{ t(bedrock ? 'install.textBedrock' : isSoulshale(record.kind) ? 'install.textSoulshale' : 'install.text', { kind: record.kind, version: record.version }) }}
+        {{ t(bedrock ? 'install.textBedrock' : isHorizon(record.kind) ? 'install.textHorizon' : isSoulshale(record.kind) ? 'install.textSoulshale' : 'install.text', { kind: record.kind, version: record.version }) }}
       </p>
       <template v-if="needsLicence">
         <EulaCheckbox v-model="acceptsEula" bedrock class="mt-4" />

@@ -1973,5 +1973,10 @@
   "access.accepted": "{name} 现在可以使用那台设备了。",
   "shared.title": "与我共享",
   "shared.text": "使用 Discord 登录，即可查看他人与你共享的服务器。",
-  "shared.open": "打开"
+  "shared.open": "打开",
+  "kind.horizon": "用 Rust 重写的 Minecraft。无需 Java，使用与 Vanilla 相同的世界。",
+  "horizon.notice": "Horizon 是另一个团队的实验性项目，每天都有新版本。它使用你自己的 Minecraft: Java Edition 的文件，该游戏必须已安装在这台电脑上。请保留世界的备份。",
+  "install.textHorizon": "Fogat 将下载 {kind} {version} 服务器。首次安装时还会准备你的 Minecraft 文件，需要几分钟。",
+  "content.horizonTitle": "Horizon 只加载它自己的模组",
+  "content.horizonText": "Fabric、Forge 和 Paper 的文件在这里无法使用。请在“文件”标签页中将为 Horizon 制作的模组放入 mods 文件夹，然后重启服务器。"
 }

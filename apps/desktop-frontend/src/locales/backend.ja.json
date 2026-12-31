@@ -500,5 +500,18 @@
   "This server already has too many people with access.": "このサーバーにはアクセス権を持つ人がすでに多すぎます。",
   "Only a phone of this PC can have notices.": "通知を受け取れるのは、このPCに登録されたスマートフォンだけです。",
   "The download was cancelled.": "ダウンロードをキャンセルしました。",
-  "This server pack does not include its mods, so Fogat cannot install it.": "このサーバーパックにはModが含まれていないため、Fogatではインストールできません。"
+  "This server pack does not include its mods, so Fogat cannot install it.": "このサーバーパックにはModが含まれていないため、Fogatではインストールできません。",
+  "Horizon does not work on the processor of this PC.": "Horizon はこの PC のプロセッサでは動作しません。",
+  "Could not find Horizon on GitHub: {}": "GitHub で Horizon が見つかりませんでした: {}",
+  "Horizon uses the files of your own copy of Minecraft. Open Minecraft {} once in your launcher on this PC and try again.": "Horizon はあなた自身の Minecraft のファイルを使います。この PC のランチャーで Minecraft {} を一度開いてから、もう一度お試しください。",
+  "Could not ask Mojang about Minecraft {}: {}": "Minecraft {} について Mojang に問い合わせできませんでした: {}",
+  "Looking for Horizon…": "Horizon を探しています…",
+  "Downloading Horizon {}…": "Horizon {} をダウンロードしています…",
+  "Preparing the files of the game…": "ゲームのファイルを準備しています…",
+  "Preparing the files of the game… {}%": "ゲームのファイルを準備しています… {}%",
+  "Could not prepare the files of Minecraft {}: {}": "Minecraft {} のファイルを準備できませんでした: {}",
+  "Horizon is not available for Minecraft {}.": "Horizon は Minecraft {} では利用できません。",
+  "Horizon does not accept the properties of the server: {}": "Horizon がサーバーのプロパティを受け付けません: {}",
+  "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "Horizon は専用の Mod だけを読み込みます。「ファイル」タブから mods フォルダーに入れてください。",
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost ではまだ Horizon を実行できません。先にサーバーのソフトウェアを変更してください。ワールドは Minecraft のものです。"
 }

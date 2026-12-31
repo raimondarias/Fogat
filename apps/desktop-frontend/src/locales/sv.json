@@ -1973,5 +1973,10 @@
   "access.accepted": "{name} kan nu använda den enheten.",
   "shared.title": "Delade med mig",
   "shared.text": "Logga in med Discord för att se de servrar som andra delar med dig.",
-  "shared.open": "Öppna"
+  "shared.open": "Öppna",
+  "kind.horizon": "Minecraft omskrivet i Rust. Behöver ingen Java och använder samma världar som Vanilla.",
+  "horizon.notice": "Horizon är ett experimentellt projekt från ett annat team, med en ny version varje dag. Det använder filerna från ditt eget exemplar av Minecraft: Java Edition, som måste vara installerat på den här datorn. Spara säkerhetskopior av dina världar.",
+  "install.textHorizon": "Fogat laddar ner servern {kind} {version}. Första gången förbereds även filerna från ditt Minecraft, vilket tar några minuter.",
+  "content.horizonTitle": "Horizon läser bara in egna moddar",
+  "content.horizonText": "Filer för Fabric, Forge och Paper fungerar inte här. Lägg moddar gjorda för Horizon i mappen mods, på fliken Filer, och starta om servern."
 }

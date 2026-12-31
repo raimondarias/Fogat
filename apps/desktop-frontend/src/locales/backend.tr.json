@@ -500,5 +500,18 @@
   "This server already has too many people with access.": "Bu sunucuya erişimi olan kişi sayısı zaten çok fazla.",
   "Only a phone of this PC can have notices.": "Yalnızca bu bilgisayara ait bir telefon bildirim alabilir.",
   "The download was cancelled.": "İndirme iptal edildi.",
-  "This server pack does not include its mods, so Fogat cannot install it.": "Bu sunucu paketi modlarını içermiyor, bu yüzden Fogat onu kuramaz."
+  "This server pack does not include its mods, so Fogat cannot install it.": "Bu sunucu paketi modlarını içermiyor, bu yüzden Fogat onu kuramaz.",
+  "Horizon does not work on the processor of this PC.": "Horizon bu bilgisayarın işlemcisinde çalışmaz.",
+  "Could not find Horizon on GitHub: {}": "Horizon GitHub'da bulunamadı: {}",
+  "Horizon uses the files of your own copy of Minecraft. Open Minecraft {} once in your launcher on this PC and try again.": "Horizon kendi Minecraft kopyanızın dosyalarını kullanır. Bu bilgisayardaki başlatıcınızda Minecraft {} sürümünü bir kez açın ve yeniden deneyin.",
+  "Could not ask Mojang about Minecraft {}: {}": "Mojang'a Minecraft {} sorulamadı: {}",
+  "Looking for Horizon…": "Horizon aranıyor…",
+  "Downloading Horizon {}…": "Horizon {} indiriliyor…",
+  "Preparing the files of the game…": "Oyun dosyaları hazırlanıyor…",
+  "Preparing the files of the game… {}%": "Oyun dosyaları hazırlanıyor… %{}",
+  "Could not prepare the files of Minecraft {}: {}": "Minecraft {} dosyaları hazırlanamadı: {}",
+  "Horizon is not available for Minecraft {}.": "Horizon, Minecraft {} için kullanılamıyor.",
+  "Horizon does not accept the properties of the server: {}": "Horizon sunucunun özelliklerini kabul etmiyor: {}",
+  "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "Horizon yalnızca kendi modlarını yükler. Bunları Dosyalar sekmesinden mods klasörüne koyun.",
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost henüz Horizon çalıştıramıyor. Önce sunucunun yazılımını değiştirin: dünyaları Minecraft'ın dünyalarıdır."
 }

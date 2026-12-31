@@ -1995,5 +1995,10 @@
   "access.accepted": "{name} poate folosi acum acel dispozitiv.",
   "shared.title": "Partajate cu mine",
   "shared.text": "Conectează-te cu Discord ca să vezi serverele pe care alții le partajează cu tine.",
-  "shared.open": "Deschide"
+  "shared.open": "Deschide",
+  "kind.horizon": "Minecraft rescris în Rust. Nu are nevoie de Java și folosește aceleași lumi ca Vanilla.",
+  "horizon.notice": "Horizon este un proiect experimental al altei echipe, cu o versiune nouă în fiecare zi. Folosește fișierele propriei tale copii de Minecraft: Java Edition, care trebuie să fie instalată pe acest PC. Păstrează copii de rezervă ale lumilor tale.",
+  "install.textHorizon": "Fogat va descărca serverul {kind} {version}. Prima dată pregătește și fișierele Minecraft-ului tău, ceea ce durează câteva minute.",
+  "content.horizonTitle": "Horizon încarcă doar propriile moduri",
+  "content.horizonText": "Fișierele Fabric, Forge și Paper nu funcționează aici. Pune modurile făcute pentru Horizon în dosarul mods, în fila Fișiere, și repornește serverul."
 }

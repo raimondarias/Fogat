@@ -195,3 +195,62 @@ fn installs_java_8() {
 fn records() -> std::path::PathBuf {
     std::env::temp_dir().join(format!("fogat-phase2-network-{}", std::process::id()))
 }
+
+/// Needs Minecraft installed on this PC, and downloads and prepares for some
+/// minutes. FOGAT_HORIZON is a folder to keep what is shared between tries.
+#[test]
+#[ignore = "needs a copy of Minecraft and downloads 110 MB"]
+fn horizon_installs_opens_and_closes() {
+    use fogat_core::{horizon, java, properties};
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    let root = tempfile::tempdir().unwrap();
+    let shared = std::env::var_os("FOGAT_HORIZON")
+        .map_or_else(|| root.path().join("shared"), std::path::PathBuf::from);
+    let server = root.path().join("server");
+    std::fs::create_dir(&server).unwrap();
+    let version = horizon::versions(&shared).unwrap().remove(0);
+    let find = |major: i64, progress: fogat_core::mcjars::ProgressCallback<'_>| {
+        java::ensure_java(major, &shared.join("jdks"), None, progress)
+    };
+    let mut said = Vec::new();
+    let program = horizon::install(&server, &version, &shared, &find, &mut |text| {
+        said.push(text)
+    })
+    .unwrap();
+    println!("{} steps, last: {:?}", said.len(), said.last());
+    properties::write_eula(&server, true).unwrap();
+    let mut map = properties::read_properties(&server).unwrap();
+    map.insert("server-port".into(), "25633".into());
+    map.insert("motd".into(), "Hola §aFogat".into());
+    map.insert("online-mode".into(), "false".into());
+    properties::write_properties(&server, &map).unwrap();
+    horizon::before_start(&server, &shared).unwrap();
+
+    let started = std::time::Instant::now();
+    let mut child = Command::new(server.join(&program))
+        .arg("run")
+        .current_dir(&server)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let output = std::io::BufReader::new(child.stdout.take().unwrap());
+    let mut input = child.stdin.take().unwrap();
+    let mut opened = false;
+    for line in std::io::BufRead::lines(output).map_while(Result::ok) {
+        if line.contains("Done (") {
+            opened = true;
+            println!("{line} after {:?}", started.elapsed());
+            std::net::TcpStream::connect(("127.0.0.1", 25633)).unwrap();
+            writeln!(input, "stop").unwrap();
+        }
+    }
+    assert!(opened && child.wait().unwrap().success());
+    // It wrote them itself: what it says must be what it was told.
+    let after = properties::read_properties(&server).unwrap();
+    assert_eq!(after.get("server-port").unwrap(), "25633");
+    assert_eq!(after.get("motd").unwrap(), "Hola §aFogat");
+    horizon::before_start(&server, &shared).unwrap();
+}

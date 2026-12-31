@@ -26,7 +26,7 @@ import TabBar from '../../components/TabBar.vue';
 import { confirm } from '../../composables/feedback';
 import { forgetPack } from '../../composables/modpacks';
 import { installModpack, refreshStates, run, useServer } from '../../composables/servers';
-import { isSoulshale, usesPlugins } from '../../composables/serverTabs';
+import { isHorizon, isSoulshale, usesPlugins } from '../../composables/serverTabs';
 import { projectIcons } from '../../composables/projectIcons';
 import { runTask, useProgress } from '../../composables/tasks';
 import { formatSize, t, tBackend, tn } from '../../i18n';
@@ -54,7 +54,9 @@ const loading = ref(true);
 /** Project or file being worked on; only one change at a time. */
 const working = ref<string | null>(null);
 
-const vanilla = computed(() => record.value?.kind === 'Vanilla');
+/** Fogat has nothing to look for: Horizon's mods are only its own. */
+const horizon = computed(() => isHorizon(record.value?.kind));
+const vanilla = computed(() => record.value?.kind === 'Vanilla' || horizon.value);
 const soulshale = computed(() => isSoulshale(record.value?.kind));
 const plugins = computed(() => usesPlugins(record.value?.kind ?? ''));
 const locked = computed(
@@ -330,8 +332,8 @@ onMounted(loadInstalled);
 
 <template>
   <div v-if="vanilla" class="max-w-xl">
-    <h2 class="panel-title">{{ t('content.vanillaTitle') }}</h2>
-    <p class="m-0 mt-1 leading-relaxed text-secondary">{{ t('content.vanillaText') }}</p>
+    <h2 class="panel-title">{{ t(horizon ? 'content.horizonTitle' : 'content.vanillaTitle') }}</h2>
+    <p class="m-0 mt-1 leading-relaxed text-secondary">{{ t(horizon ? 'content.horizonText' : 'content.vanillaText') }}</p>
   </div>
 
   <template v-else>

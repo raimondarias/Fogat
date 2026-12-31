@@ -1973,5 +1973,10 @@
   "access.accepted": "{name} mostantól használhatja ezt az eszközt.",
   "shared.title": "Velem megosztva",
   "shared.text": "Jelentkezz be a Discordoddal, hogy lásd a mások által veled megosztott szervereket.",
-  "shared.open": "Megnyitás"
+  "shared.open": "Megnyitás",
+  "kind.horizon": "A Rust nyelven újraírt Minecraft. Nem kell hozzá Java, és ugyanazokat a világokat használja, mint a Vanilla.",
+  "horizon.notice": "A Horizon egy másik csapat kísérleti projektje, naponta új verzióval. A saját Minecraft: Java Edition példányod fájljait használja, amelynek telepítve kell lennie ezen a gépen. Őrizz biztonsági mentéseket a világaidról.",
+  "install.textHorizon": "A Fogat letölti a(z) {kind} {version} szervert. Első alkalommal a Minecraftod fájljait is előkészíti, ami néhány percig tart.",
+  "content.horizonTitle": "A Horizon csak a saját modjait tölti be",
+  "content.horizonText": "A Fabric-, Forge- és Paper-fájlok itt nem működnek. Tedd a Horizonhoz készült modokat a mods mappába a Fájlok lapon, majd indítsd újra a szervert."
 }

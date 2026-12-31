@@ -1973,5 +1973,10 @@
   "access.accepted": "{name} sekarang bisa menggunakan perangkat itu.",
   "shared.title": "Dibagikan kepada saya",
   "shared.text": "Masuk dengan Discord Anda untuk melihat server yang dibagikan orang lain kepada Anda.",
-  "shared.open": "Buka"
+  "shared.open": "Buka",
+  "kind.horizon": "Minecraft yang ditulis ulang dengan Rust. Tidak butuh Java dan memakai dunia yang sama dengan Vanilla.",
+  "horizon.notice": "Horizon adalah proyek eksperimental dari tim lain, dengan versi baru setiap hari. Horizon memakai berkas dari salinan Minecraft: Java Edition milikmu, yang harus terpasang di PC ini. Simpan cadangan duniamu.",
+  "install.textHorizon": "Fogat akan mengunduh server {kind} {version}. Pertama kali, Fogat juga menyiapkan berkas Minecraft milikmu, yang memakan waktu beberapa menit.",
+  "content.horizonTitle": "Horizon hanya memuat mod miliknya",
+  "content.horizonText": "Berkas Fabric, Forge, dan Paper tidak berfungsi di sini. Taruh mod yang dibuat untuk Horizon di folder mods, di tab Berkas, lalu mulai ulang server."
 }

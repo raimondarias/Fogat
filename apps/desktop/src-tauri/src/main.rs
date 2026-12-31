@@ -6,6 +6,7 @@ use fogat_core::downloads;
 use fogat_core::files;
 use fogat_core::gamerules::{self, GameRules};
 use fogat_core::geyser;
+use fogat_core::horizon;
 use fogat_core::import as importer;
 use fogat_core::java;
 use fogat_core::keeper;
@@ -315,20 +316,23 @@ fn prune_every_server(state: &AppState, limits: backups::Limits) {
 }
 
 /// Mojang only offers its Bedrock server in the newest version.
-fn versions_of(kind: &str) -> Result<Vec<String>, fogat_core::CoreError> {
+fn versions_of(kind: &str, app_data: &Path) -> Result<Vec<String>, fogat_core::CoreError> {
     if kind == bds::KIND {
         return Ok(vec![bds::latest()?.0]);
     }
     if kind == soulshale::KIND {
         return soulshale::versions();
     }
+    if kind == horizon::KIND {
+        return horizon::versions(&app_data.join("horizon"));
+    }
     mcjars::list_versions(kind)
 }
 
 #[tauri::command]
 async fn list_versions(state: State<'_, AppState>, kind: String) -> Result<Vec<String>, String> {
-    let _ = &state;
-    tauri::async_runtime::spawn_blocking(move || versions_of(&kind).map_err(report))
+    let app_data = state.app_data.clone();
+    tauri::async_runtime::spawn_blocking(move || versions_of(&kind, &app_data).map_err(report))
         .await
         .map_err(report)?
 }
@@ -675,6 +679,32 @@ async fn install_files(
         let mut progress = progress_for(app.clone(), server_id);
         return tauri::async_runtime::spawn_blocking(move || {
             let program = soulshale::install(&dir, &version, &mut progress)?;
+            horizon::leave(&dir);
+            progress("Installation finished.".to_string());
+            Ok(Installed {
+                program,
+                java: None,
+                version,
+            })
+        })
+        .await
+        .map_err(report)?
+        .map_err(|err: fogat_core::CoreError| report(err));
+    }
+    if kind == horizon::KIND {
+        let (dir, version) = (dir.to_path_buf(), version.to_string());
+        let shared = state.app_data.join("horizon");
+        let handle = app.clone();
+        return tauri::async_runtime::spawn_blocking(move || {
+            let find = |major: i64, progress: fogat_core::mcjars::ProgressCallback<'_>| {
+                let state = handle.state::<AppState>();
+                let configured = configured_java(&state, major);
+                let base = state.app_data.join("jdks");
+                java::ensure_java(major, &base, configured.as_deref(), progress)
+            };
+            let mut progress = progress_for(handle.clone(), server_id);
+            let program = horizon::install(&dir, &version, &shared, &find, &mut progress)?;
+            soulshale::leave(&dir);
             progress("Installation finished.".to_string());
             Ok(Installed {
                 program,
@@ -713,6 +743,7 @@ async fn install_files(
                 .map_err(report)?;
             downloads::execute_steps(&build.installation, &dir, &mut progress).map_err(report)?;
             soulshale::leave(&dir);
+            horizon::leave(&dir);
             let jar = importer::detect_jar(&dir)
                 .ok_or_else(|| "Installation finished without finding server.jar.".to_string())?;
             if properties::eula_accepted(&dir).is_none() {
@@ -761,7 +792,8 @@ async fn change_version(
     let dir = dir_of(&record, &settings);
     let kind = record.kind.clone();
     let wanted = version.clone();
-    let known = tauri::async_runtime::spawn_blocking(move || versions_of(&kind))
+    let app_data = state.app_data.clone();
+    let known = tauri::async_runtime::spawn_blocking(move || versions_of(&kind, &app_data))
         .await
         .map_err(report)?
         .map_err(report)?;
@@ -831,7 +863,7 @@ async fn reinstall_server(
     if record.kind == bds::KIND {
         // Only its newest version can be downloaded, and it changes the world.
         let version = record.version.clone();
-        let known = blocking(app.clone(), |_| versions_of(bds::KIND).map_err(report)).await?;
+        let known = blocking(app.clone(), |_| Ok(vec![bds::latest().map_err(report)?.0])).await?;
         if !known.contains(&version) {
             return Err(
                 "Bedrock only offers its newest version. Use “Change version” to move to it."
@@ -940,7 +972,8 @@ async fn change_software(
         }
     }
     let asked = kind.clone();
-    let known = tauri::async_runtime::spawn_blocking(move || versions_of(&asked))
+    let app_data = state.app_data.clone();
+    let known = tauri::async_runtime::spawn_blocking(move || versions_of(&asked, &app_data))
         .await
         .map_err(report)?
         .map_err(report)?;
@@ -1132,6 +1165,19 @@ fn resolve_start(state: &AppState, record: &ServerRecord) -> Result<Launch, Stri
             jar: program.clone(),
             java: program,
             arguments: Vec::new(),
+        });
+    }
+    if record.kind == horizon::KIND {
+        let program = dir.join(
+            horizon::program(&dir)
+                .ok_or_else(|| "The server's program is missing; install it again.".to_string())?,
+        );
+        horizon::before_start(&dir, &state.app_data.join("horizon")).map_err(report)?;
+        return Ok(Launch {
+            dir,
+            jar: program.clone(),
+            java: program,
+            arguments: vec!["run".to_string()],
         });
     }
     let jar = dir.join(jar_of(record));
@@ -1667,7 +1713,10 @@ async fn import_server(
     .await
     .map_err(report)??;
     let jar_name = importer::detect_jar(&dest);
-    let java_major = if matches!(input.kind.as_str(), bds::KIND | soulshale::KIND) {
+    let java_major = if matches!(
+        input.kind.as_str(),
+        bds::KIND | soulshale::KIND | horizon::KIND
+    ) {
         None
     } else {
         tauri::async_runtime::spawn_blocking(move || mcjars::required_java(&version_for_java).ok())

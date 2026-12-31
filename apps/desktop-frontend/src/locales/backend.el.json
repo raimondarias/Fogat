@@ -500,5 +500,18 @@
   "This server already has too many people with access.": "Αυτός ο διακομιστής έχει ήδη πάρα πολλά άτομα με πρόσβαση.",
   "Only a phone of this PC can have notices.": "Μόνο ένα τηλέφωνο αυτού του υπολογιστή μπορεί να λαμβάνει ειδοποιήσεις.",
   "The download was cancelled.": "Η λήψη ακυρώθηκε.",
-  "This server pack does not include its mods, so Fogat cannot install it.": "Αυτό το πακέτο διακομιστή δεν περιλαμβάνει τα mod του, οπότε το Fogat δεν μπορεί να το εγκαταστήσει."
+  "This server pack does not include its mods, so Fogat cannot install it.": "Αυτό το πακέτο διακομιστή δεν περιλαμβάνει τα mod του, οπότε το Fogat δεν μπορεί να το εγκαταστήσει.",
+  "Horizon does not work on the processor of this PC.": "Το Horizon δεν λειτουργεί στον επεξεργαστή αυτού του υπολογιστή.",
+  "Could not find Horizon on GitHub: {}": "Δεν ήταν δυνατή η εύρεση του Horizon στο GitHub: {}",
+  "Horizon uses the files of your own copy of Minecraft. Open Minecraft {} once in your launcher on this PC and try again.": "Το Horizon χρησιμοποιεί τα αρχεία του δικού σου αντιγράφου του Minecraft. Άνοιξε το Minecraft {} μία φορά στον launcher σου σε αυτόν τον υπολογιστή και δοκίμασε ξανά.",
+  "Could not ask Mojang about Minecraft {}: {}": "Δεν ήταν δυνατή η ερώτηση στη Mojang για το Minecraft {}: {}",
+  "Looking for Horizon…": "Αναζήτηση του Horizon…",
+  "Downloading Horizon {}…": "Λήψη του Horizon {}…",
+  "Preparing the files of the game…": "Προετοιμασία των αρχείων του παιχνιδιού…",
+  "Preparing the files of the game… {}%": "Προετοιμασία των αρχείων του παιχνιδιού… {}%",
+  "Could not prepare the files of Minecraft {}: {}": "Δεν ήταν δυνατή η προετοιμασία των αρχείων του Minecraft {}: {}",
+  "Horizon is not available for Minecraft {}.": "Το Horizon δεν είναι διαθέσιμο για το Minecraft {}.",
+  "Horizon does not accept the properties of the server: {}": "Το Horizon δεν δέχεται τις ιδιότητες του διακομιστή: {}",
+  "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "Το Horizon φορτώνει μόνο τα δικά του mods. Βάλε τα στον φάκελο mods από την καρτέλα Αρχεία.",
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "Το XeroHost δεν μπορεί ακόμη να εκτελέσει το Horizon. Άλλαξε πρώτα το λογισμικό του διακομιστή: οι κόσμοι του είναι αυτοί του Minecraft."
 }

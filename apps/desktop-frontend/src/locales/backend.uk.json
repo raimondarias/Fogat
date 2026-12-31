@@ -500,5 +500,18 @@
   "This server already has too many people with access.": "Цей сервер уже має забагато людей із доступом.",
   "Only a phone of this PC can have notices.": "Сповіщення може отримувати лише телефон, доданий до цього ПК.",
   "The download was cancelled.": "Завантаження скасовано.",
-  "This server pack does not include its mods, so Fogat cannot install it.": "Цей серверний пакет не містить своїх модів, тому Fogat не може його встановити."
+  "This server pack does not include its mods, so Fogat cannot install it.": "Цей серверний пакет не містить своїх модів, тому Fogat не може його встановити.",
+  "Horizon does not work on the processor of this PC.": "Horizon не працює на процесорі цього ПК.",
+  "Could not find Horizon on GitHub: {}": "Не вдалося знайти Horizon на GitHub: {}",
+  "Horizon uses the files of your own copy of Minecraft. Open Minecraft {} once in your launcher on this PC and try again.": "Horizon використовує файли вашої власної копії Minecraft. Відкрийте Minecraft {} один раз у лаунчері на цьому ПК і спробуйте ще раз.",
+  "Could not ask Mojang about Minecraft {}: {}": "Не вдалося запитати Mojang про Minecraft {}: {}",
+  "Looking for Horizon…": "Пошук Horizon…",
+  "Downloading Horizon {}…": "Завантаження Horizon {}…",
+  "Preparing the files of the game…": "Підготовка файлів гри…",
+  "Preparing the files of the game… {}%": "Підготовка файлів гри… {}%",
+  "Could not prepare the files of Minecraft {}: {}": "Не вдалося підготувати файли Minecraft {}: {}",
+  "Horizon is not available for Minecraft {}.": "Horizon недоступний для Minecraft {}.",
+  "Horizon does not accept the properties of the server: {}": "Horizon не приймає властивості сервера: {}",
+  "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "Horizon завантажує лише власні моди. Покладіть їх у папку mods на вкладці «Файли».",
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost поки не може запускати Horizon. Спершу змініть ПЗ сервера: його світи — це світи Minecraft."
 }

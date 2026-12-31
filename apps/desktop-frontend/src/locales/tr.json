@@ -1973,5 +1973,10 @@
   "access.accepted": "{name} artık bu cihazı kullanabilir.",
   "shared.title": "Benimle paylaşılanlar",
   "shared.text": "Başkalarının sizinle paylaştığı sunucuları görmek için Discord ile giriş yapın.",
-  "shared.open": "Aç"
+  "shared.open": "Aç",
+  "kind.horizon": "Rust ile yeniden yazılmış Minecraft. Java gerektirmez ve Vanilla ile aynı dünyaları kullanır.",
+  "horizon.notice": "Horizon, başka bir ekibin her gün yeni sürüm çıkaran deneysel projesidir. Bu bilgisayarda yüklü olması gereken kendi Minecraft: Java Edition kopyanızın dosyalarını kullanır. Dünyalarınızın yedeklerini saklayın.",
+  "install.textHorizon": "Fogat {kind} {version} sunucusunu indirecek. İlk seferde Minecraft dosyalarınızı da hazırlar; bu birkaç dakika sürer.",
+  "content.horizonTitle": "Horizon yalnızca kendi modlarını yükler",
+  "content.horizonText": "Fabric, Forge ve Paper dosyaları burada çalışmaz. Horizon için yapılmış modları Dosyalar sekmesinde mods klasörüne koyun ve sunucuyu yeniden başlatın."
 }

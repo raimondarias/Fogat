@@ -500,5 +500,18 @@
   "This server already has too many people with access.": "Este servidor ya tiene demasiadas personas con acceso.",
   "Only a phone of this PC can have notices.": "Solo un móvil de esta PC puede recibir avisos.",
   "The download was cancelled.": "La descarga se canceló.",
-  "This server pack does not include its mods, so Fogat cannot install it.": "Este paquete de servidor no incluye sus mods, así que Fogat no puede instalarlo."
+  "This server pack does not include its mods, so Fogat cannot install it.": "Este paquete de servidor no incluye sus mods, así que Fogat no puede instalarlo.",
+  "Horizon does not work on the processor of this PC.": "Horizon no funciona en el procesador de este PC.",
+  "Could not find Horizon on GitHub: {}": "No se pudo encontrar Horizon en GitHub: {}",
+  "Horizon uses the files of your own copy of Minecraft. Open Minecraft {} once in your launcher on this PC and try again.": "Horizon usa los archivos de tu propia copia de Minecraft. Abre Minecraft {} una vez en tu launcher en este PC e inténtalo de nuevo.",
+  "Could not ask Mojang about Minecraft {}: {}": "No se pudo consultar a Mojang sobre Minecraft {}: {}",
+  "Looking for Horizon…": "Buscando Horizon…",
+  "Downloading Horizon {}…": "Descargando Horizon {}…",
+  "Preparing the files of the game…": "Preparando los archivos del juego…",
+  "Preparing the files of the game… {}%": "Preparando los archivos del juego… {}%",
+  "Could not prepare the files of Minecraft {}: {}": "No se pudieron preparar los archivos de Minecraft {}: {}",
+  "Horizon is not available for Minecraft {}.": "Horizon no está disponible para Minecraft {}.",
+  "Horizon does not accept the properties of the server: {}": "Horizon no acepta las propiedades del servidor: {}",
+  "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "Horizon solo carga sus propios mods. Ponlos en la carpeta mods desde la pestaña Archivos.",
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost todavía no puede ejecutar Horizon. Cambia antes el software del servidor: sus mundos son los de Minecraft."
 }

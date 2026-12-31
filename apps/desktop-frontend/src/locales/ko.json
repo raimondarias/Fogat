@@ -1973,5 +1973,10 @@
   "access.accepted": "이제 {name}이(가) 해당 기기를 사용할 수 있습니다.",
   "shared.title": "나와 공유됨",
   "shared.text": "Discord로 로그인하면 다른 사람이 공유한 서버를 볼 수 있습니다.",
-  "shared.open": "열기"
+  "shared.open": "열기",
+  "kind.horizon": "Rust로 다시 작성된 Minecraft입니다. Java가 필요 없고 Vanilla와 같은 월드를 사용합니다.",
+  "horizon.notice": "Horizon은 다른 팀의 실험적 프로젝트로, 매일 새 버전이 나옵니다. 이 PC에 설치되어 있어야 하는 본인 소유의 Minecraft: Java Edition 파일을 사용합니다. 월드 백업을 보관하세요.",
+  "install.textHorizon": "Fogat이 {kind} {version} 서버를 다운로드합니다. 처음에는 Minecraft 파일도 준비하므로 몇 분이 걸립니다.",
+  "content.horizonTitle": "Horizon은 전용 모드만 불러옵니다",
+  "content.horizonText": "Fabric, Forge, Paper 파일은 여기에서 작동하지 않습니다. Horizon용 모드를 파일 탭의 mods 폴더에 넣고 서버를 다시 시작하세요."
 }

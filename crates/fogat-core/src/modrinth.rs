@@ -479,6 +479,9 @@ pub fn loaders_for_kind(kind: &str) -> Result<(&'static str, Vec<&'static str>),
         "Forge" => Ok(("mods", vec!["forge"])),
         "NeoForge" => Ok(("mods", vec!["neoforge"])),
         "Quilt" => Ok(("mods", vec!["quilt", "fabric"])),
+        crate::horizon::KIND => Err(CoreError::message(
+            "Horizon only loads its own mods. Put them in the mods folder from the Files tab.".to_string(),
+        )),
         "Vanilla" => Err(CoreError::message(
             "Vanilla servers cannot load mods or plugins. Create a Paper, Fabric or other loader server first.".to_string(),
         )),

@@ -266,6 +266,7 @@ export type PlayerList = 'whitelist' | 'ops' | 'bannedPlayers' | 'bannedIps';
 export const SERVER_KINDS = [
   'Vanilla',
   'Soulshale',
+  'Horizon',
   'Bedrock',
   'Paper',
   'Purpur',

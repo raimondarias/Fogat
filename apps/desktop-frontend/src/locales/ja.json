@@ -1973,5 +1973,10 @@
   "access.accepted": "{name}はそのデバイスを使えるようになりました。",
   "shared.title": "共有されたサーバー",
   "shared.text": "Discordでログインすると、ほかの人が共有しているサーバーが表示されます。",
-  "shared.open": "開く"
+  "shared.open": "開く",
+  "kind.horizon": "Rust で書き直された Minecraft。Java は不要で、Vanilla と同じワールドを使います。",
+  "horizon.notice": "Horizon は別のチームによる実験的なプロジェクトで、毎日新しいバージョンが出ます。この PC にインストールされている、あなた自身の Minecraft: Java Edition のファイルを使います。ワールドのバックアップを保管してください。",
+  "install.textHorizon": "Fogat が {kind} {version} サーバーをダウンロードします。初回は Minecraft のファイルの準備も行うため、数分かかります。",
+  "content.horizonTitle": "Horizon は専用の Mod だけを読み込みます",
+  "content.horizonText": "Fabric、Forge、Paper のファイルはここでは動作しません。Horizon 用の Mod を「ファイル」タブの mods フォルダーに入れて、サーバーを再起動してください。"
 }

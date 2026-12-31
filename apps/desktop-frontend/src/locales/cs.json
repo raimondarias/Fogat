@@ -1995,5 +1995,10 @@
   "access.accepted": "{name} teď může toto zařízení používat.",
   "shared.title": "Sdíleno se mnou",
   "shared.text": "Přihlaste se přes Discord a uvidíte servery, které s vámi sdílejí ostatní.",
-  "shared.open": "Otevřít"
+  "shared.open": "Otevřít",
+  "kind.horizon": "Minecraft přepsaný v Rustu. Nepotřebuje Javu a používá stejné světy jako Vanilla.",
+  "horizon.notice": "Horizon je experimentální projekt jiného týmu s novou verzí každý den. Používá soubory vaší vlastní kopie Minecraft: Java Edition, která musí být nainstalovaná na tomto počítači. Uchovávejte si zálohy svých světů.",
+  "install.textHorizon": "Fogat stáhne server {kind} {version}. Poprvé také připraví soubory vašeho Minecraftu, což trvá několik minut.",
+  "content.horizonTitle": "Horizon načítá jen vlastní mody",
+  "content.horizonText": "Soubory pro Fabric, Forge a Paper zde nefungují. Vložte mody vytvořené pro Horizon do složky mods na kartě Soubory a restartujte server."
 }

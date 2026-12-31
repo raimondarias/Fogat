@@ -500,5 +500,18 @@
   "This server already has too many people with access.": "Ehhez a szerverhez már túl sokan férnek hozzá.",
   "Only a phone of this PC can have notices.": "Csak ennek a számítógépnek a telefonja kaphat értesítéseket.",
   "The download was cancelled.": "A letöltés megszakítva.",
-  "This server pack does not include its mods, so Fogat cannot install it.": "Ez a szervercsomag nem tartalmazza a modjait, ezért a Fogat nem tudja telepíteni."
+  "This server pack does not include its mods, so Fogat cannot install it.": "Ez a szervercsomag nem tartalmazza a modjait, ezért a Fogat nem tudja telepíteni.",
+  "Horizon does not work on the processor of this PC.": "A Horizon nem működik ennek a gépnek a processzorán.",
+  "Could not find Horizon on GitHub: {}": "A Horizon nem található a GitHubon: {}",
+  "Horizon uses the files of your own copy of Minecraft. Open Minecraft {} once in your launcher on this PC and try again.": "A Horizon a saját Minecraft-példányod fájljait használja. Nyisd meg egyszer a Minecraft {} verziót a launcheredben ezen a gépen, majd próbáld újra.",
+  "Could not ask Mojang about Minecraft {}: {}": "Nem sikerült lekérdezni a Mojangtól a Minecraft {} adatait: {}",
+  "Looking for Horizon…": "A Horizon keresése…",
+  "Downloading Horizon {}…": "A Horizon {} letöltése…",
+  "Preparing the files of the game…": "A játék fájljainak előkészítése…",
+  "Preparing the files of the game… {}%": "A játék fájljainak előkészítése… {}%",
+  "Could not prepare the files of Minecraft {}: {}": "Nem sikerült előkészíteni a Minecraft {} fájljait: {}",
+  "Horizon is not available for Minecraft {}.": "A Horizon nem érhető el a Minecraft {} verzióhoz.",
+  "Horizon does not accept the properties of the server: {}": "A Horizon nem fogadja el a szerver tulajdonságait: {}",
+  "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "A Horizon csak a saját modjait tölti be. Tedd őket a mods mappába a Fájlok lapon.",
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "A XeroHost még nem tudja futtatni a Horizont. Előbb változtasd meg a szerver szoftverét: a világai a Minecraft világai."
 }

@@ -500,5 +500,18 @@
   "This server already has too many people with access.": "لدى هذا الخادم عدد كبير جدًا من الأشخاص الذين لديهم وصول.",
   "Only a phone of this PC can have notices.": "لا يمكن تلقي الإشعارات إلا على هاتف مرتبط بهذا الكمبيوتر.",
   "The download was cancelled.": "أُلغي التنزيل.",
-  "This server pack does not include its mods, so Fogat cannot install it.": "لا تتضمن حزمة الخادم هذه تعديلاتها، لذلك لا يستطيع Fogat تثبيتها."
+  "This server pack does not include its mods, so Fogat cannot install it.": "لا تتضمن حزمة الخادم هذه تعديلاتها، لذلك لا يستطيع Fogat تثبيتها.",
+  "Horizon does not work on the processor of this PC.": "لا يعمل Horizon على معالج هذا الحاسوب.",
+  "Could not find Horizon on GitHub: {}": "تعذّر العثور على Horizon في GitHub: {}",
+  "Horizon uses the files of your own copy of Minecraft. Open Minecraft {} once in your launcher on this PC and try again.": "يستخدم Horizon ملفات نسختك الخاصة من ماينكرافت. افتح Minecraft {} مرة واحدة في المشغّل على هذا الحاسوب ثم حاول مجددًا.",
+  "Could not ask Mojang about Minecraft {}: {}": "تعذّر سؤال Mojang عن Minecraft {}: {}",
+  "Looking for Horizon…": "جارٍ البحث عن Horizon…",
+  "Downloading Horizon {}…": "جارٍ تنزيل Horizon {}…",
+  "Preparing the files of the game…": "جارٍ تجهيز ملفات اللعبة…",
+  "Preparing the files of the game… {}%": "جارٍ تجهيز ملفات اللعبة… {}%",
+  "Could not prepare the files of Minecraft {}: {}": "تعذّر تجهيز ملفات Minecraft {}: {}",
+  "Horizon is not available for Minecraft {}.": "لا يتوفر Horizon لإصدار Minecraft {}.",
+  "Horizon does not accept the properties of the server: {}": "لا يقبل Horizon خصائص الخادم: {}",
+  "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "لا يحمّل Horizon إلا تعديلاته الخاصة. ضعها في مجلد mods من تبويب الملفات.",
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "لا يستطيع XeroHost تشغيل Horizon بعد. غيّر برنامج الخادم أولًا: عوالمه هي عوالم ماينكرافت."
 }

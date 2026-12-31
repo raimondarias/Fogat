@@ -42,10 +42,12 @@ export const usesPlugins = (kind: string) => PLUGIN_KINDS.includes(kind);
 export const isBedrock = (kind?: string) => kind === 'Bedrock';
 /** A server written in Rust by its own project, still a beta. */
 export const isSoulshale = (kind?: string) => kind === 'Soulshale';
+/** Minecraft rewritten in Rust by its own project, with a build every day. */
+export const isHorizon = (kind?: string) => kind === 'Horizon';
 /** New engines whose rough edges are still being found. */
-export const isExperimental = (kind?: string) => kind === 'Soulshale' || kind === 'Arclight' || kind === 'Folia' || kind === 'Sponge';
+export const isExperimental = (kind?: string) => kind === 'Soulshale' || kind === 'Horizon' || kind === 'Arclight' || kind === 'Folia' || kind === 'Sponge';
 /** One program, no Java: no memory nor JVM options to choose. */
-export const isNative = (kind?: string) => isBedrock(kind) || isSoulshale(kind);
+export const isNative = (kind?: string) => isBedrock(kind) || isSoulshale(kind) || isHorizon(kind);
 
 export function tabOf(value: unknown): ServerTab {
   return SERVER_TABS.find((name) => name === value) ?? 'console';

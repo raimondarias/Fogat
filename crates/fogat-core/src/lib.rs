@@ -14,6 +14,7 @@ pub mod files;
 pub mod gamerules;
 pub mod geyser;
 pub mod guests;
+pub mod horizon;
 pub mod hosting;
 pub mod import;
 pub mod invite;
@@ -72,6 +73,7 @@ pub const SERVER_KINDS: &[&str] = &[
     "NeoForge",
     "Quilt",
     "Soulshale",
+    "Horizon",
     "Bedrock",
 ];
 

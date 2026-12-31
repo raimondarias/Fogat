@@ -1973,5 +1973,10 @@
   "access.accepted": "Giờ {name} có thể dùng thiết bị đó.",
   "shared.title": "Được chia sẻ với tôi",
   "shared.text": "Đăng nhập bằng Discord để xem các máy chủ mà người khác chia sẻ với bạn.",
-  "shared.open": "Mở"
+  "shared.open": "Mở",
+  "kind.horizon": "Minecraft được viết lại bằng Rust. Không cần Java và dùng cùng thế giới với Vanilla.",
+  "horizon.notice": "Horizon là dự án thử nghiệm của một nhóm khác, có phiên bản mới mỗi ngày. Nó dùng các tệp từ bản Minecraft: Java Edition của chính bạn, bản này phải được cài trên PC này. Hãy giữ bản sao lưu các thế giới của bạn.",
+  "install.textHorizon": "Fogat sẽ tải máy chủ {kind} {version}. Lần đầu tiên, Fogat cũng chuẩn bị các tệp Minecraft của bạn, việc này mất vài phút.",
+  "content.horizonTitle": "Horizon chỉ tải mod của riêng nó",
+  "content.horizonText": "Tệp của Fabric, Forge và Paper không hoạt động ở đây. Hãy đặt mod làm cho Horizon vào thư mục mods, trong thẻ Tệp, rồi khởi động lại máy chủ."
 }

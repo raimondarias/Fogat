@@ -2061,5 +2061,10 @@
   "access.accepted": "يمكن لـ {name} الآن استخدام ذلك الجهاز.",
   "shared.title": "المشاركة معي",
   "shared.text": "سجّل الدخول باستخدام Discord لترى الخوادم التي يشاركها معك الآخرون.",
-  "shared.open": "فتح"
+  "shared.open": "فتح",
+  "kind.horizon": "ماينكرافت مُعاد كتابتها بلغة Rust. لا تحتاج إلى Java وتستخدم عوالم Vanilla نفسها.",
+  "horizon.notice": "Horizon مشروع تجريبي من فريق آخر، بإصدار جديد كل يوم. يستخدم ملفات نسختك الخاصة من Minecraft: Java Edition، ويجب أن تكون مثبتة على هذا الحاسوب. احتفظ بنسخ احتياطية من عوالمك.",
+  "install.textHorizon": "سينزّل Fogat خادم {kind} {version}. في المرة الأولى يجهّز أيضًا ملفات ماينكرافت لديك، ويستغرق ذلك بضع دقائق.",
+  "content.horizonTitle": "لا يحمّل Horizon إلا تعديلاته الخاصة",
+  "content.horizonText": "ملفات Fabric وForge وPaper لا تعمل هنا. ضع التعديلات المصنوعة لـ Horizon في مجلد mods ضمن تبويب الملفات ثم أعد تشغيل الخادم."
 }

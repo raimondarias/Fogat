@@ -40,7 +40,10 @@ const groups: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
   },
   {
     title: 'create.groupVanilla',
-    kinds: [{ name: 'Vanilla', text: 'kind.vanilla' }],
+    kinds: [
+      { name: 'Vanilla', text: 'kind.vanilla' },
+      { name: 'Horizon', text: 'kind.horizon' },
+    ],
   },
   { title: 'create.groupBedrock', kinds: [{ name: 'Bedrock', text: 'kind.bedrock' }] },
 ];

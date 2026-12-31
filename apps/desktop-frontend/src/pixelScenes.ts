@@ -20,6 +20,7 @@ export type Scene =
   | 'Vanilla'
   | 'Bedrock'
   | 'Soulshale'
+  | 'Horizon'
   | 'modpack'
   | 'welcome';
 
@@ -206,6 +207,28 @@ const scenes: Record<Scene, (paint: Paint, frame: number) => void> = {
     for (let x = 6; x < SCENE_WIDTH; x += 17) paint(x, 44 + (x % 3), 7, 1, '#232938');
     fire(paint, 58, 40, frame, SOUL_FIRE);
     fire(paint, 92, 43, frame + 2, SOUL_FIRE);
+  },
+  Horizon(paint, frame) {
+    // The sun comes up over a flat sea, in the very middle.
+    sky(paint, ['#141d3d', '#2c2f63', '#6a4378', '#b85f70', '#f09a5a']);
+    stars(paint, 16, '#cfd6ff', 41, frame);
+    drift(paint, 18, 9, '#8d5a86', frame, 9);
+    drift(paint, 112, 13, '#a5627f', frame, 7);
+    // Half a sun, one row at a time.
+    [6, 10, 13, 15, 17, 18, 19, 20].forEach((half, i) => paint(80 - half, 22 + i, half * 2, 1, i < 3 ? '#fff0b8' : '#ffd36b'));
+    paint(0, 30, SCENE_WIDTH, SCENE_HEIGHT - 30, '#1d3a63');
+    paint(0, 30, SCENE_WIDTH, 1, '#ffb871');
+    for (let row = 0; row < 5; row++) {
+      const half = 17 - row * 3 + ((Math.floor(frame / 5) + row) % 3);
+      paint(80 - half, 32 + row * 3, half * 2, 1, row % 2 ? '#f09a5a' : '#ffd36b');
+    }
+    for (const [x, y, w] of [[8, 34, 9], [128, 36, 12], [32, 41, 7], [108, 44, 10]] as const) {
+      paint(x + (Math.floor(frame / 6) % 4), y, w, 1, '#35608f');
+    }
+    paint(0, 40, 16, 8, '#12233f');
+    paint(16, 43, 9, 5, '#12233f');
+    paint(142, 39, 18, 9, '#12233f');
+    paint(134, 44, 8, 4, '#12233f');
   },
   Paper(paint, frame) {
     sky(paint, ['#2f6db5', '#4384ca', '#5e9cdb', '#80b5e8', '#a9d0f3']);

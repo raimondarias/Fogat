@@ -500,5 +500,18 @@
   "This server already has too many people with access.": "Sudah terlalu banyak orang yang punya akses ke server ini.",
   "Only a phone of this PC can have notices.": "Hanya ponsel milik PC ini yang bisa menerima notifikasi.",
   "The download was cancelled.": "Unduhan dibatalkan.",
-  "This server pack does not include its mods, so Fogat cannot install it.": "Paket server ini tidak menyertakan mod-nya, jadi Fogat tidak dapat memasangnya."
+  "This server pack does not include its mods, so Fogat cannot install it.": "Paket server ini tidak menyertakan mod-nya, jadi Fogat tidak dapat memasangnya.",
+  "Horizon does not work on the processor of this PC.": "Horizon tidak berfungsi pada prosesor PC ini.",
+  "Could not find Horizon on GitHub: {}": "Tidak dapat menemukan Horizon di GitHub: {}",
+  "Horizon uses the files of your own copy of Minecraft. Open Minecraft {} once in your launcher on this PC and try again.": "Horizon memakai berkas dari salinan Minecraft milikmu. Buka Minecraft {} sekali di launcher pada PC ini, lalu coba lagi.",
+  "Could not ask Mojang about Minecraft {}: {}": "Tidak dapat menanyakan Minecraft {} ke Mojang: {}",
+  "Looking for Horizon…": "Mencari Horizon…",
+  "Downloading Horizon {}…": "Mengunduh Horizon {}…",
+  "Preparing the files of the game…": "Menyiapkan berkas permainan…",
+  "Preparing the files of the game… {}%": "Menyiapkan berkas permainan… {}%",
+  "Could not prepare the files of Minecraft {}: {}": "Tidak dapat menyiapkan berkas Minecraft {}: {}",
+  "Horizon is not available for Minecraft {}.": "Horizon tidak tersedia untuk Minecraft {}.",
+  "Horizon does not accept the properties of the server: {}": "Horizon tidak menerima properti server: {}",
+  "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "Horizon hanya memuat mod miliknya. Taruh di folder mods dari tab Berkas.",
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost belum dapat menjalankan Horizon. Ganti dulu perangkat lunak server: dunianya adalah dunia Minecraft."
 }

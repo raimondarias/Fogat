@@ -1973,5 +1973,10 @@
   "access.accepted": "{name} peut désormais utiliser cet appareil.",
   "shared.title": "Partagés avec moi",
   "shared.text": "Connectez-vous avec votre Discord pour voir les serveurs que d’autres partagent avec vous.",
-  "shared.open": "Ouvrir"
+  "shared.open": "Ouvrir",
+  "kind.horizon": "Minecraft réécrit en Rust. Il n’a pas besoin de Java et utilise les mêmes mondes que Vanilla.",
+  "horizon.notice": "Horizon est un projet expérimental d’une autre équipe, avec une nouvelle version chaque jour. Il utilise les fichiers de votre propre copie de Minecraft: Java Edition, qui doit être installée sur ce PC. Conservez des sauvegardes de vos mondes.",
+  "install.textHorizon": "Fogat va télécharger le serveur {kind} {version}. La première fois, il prépare aussi les fichiers de votre Minecraft, ce qui prend quelques minutes.",
+  "content.horizonTitle": "Horizon ne charge que ses propres mods",
+  "content.horizonText": "Les fichiers de Fabric, Forge et Paper ne fonctionnent pas ici. Placez les mods conçus pour Horizon dans le dossier mods, dans l’onglet Fichiers, puis redémarrez le serveur."
 }
