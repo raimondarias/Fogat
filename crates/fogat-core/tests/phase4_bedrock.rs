@@ -1,6 +1,9 @@
-//! Mojang's Bedrock server from download to restore. Only on Windows or Linux
-//! and only for who has accepted Mojang's terms:
+//! Mojang's Bedrock server from download to restore, only for who has accepted
+//! Mojang's terms:
 //! `BEDROCK_TERMS=accepted cargo test --test phase4_bedrock -- --ignored`
+//! On a Mac also with `FOGAT_MACHINE`, the example `machine` of fogat-linux
+//! already signed (`cargo run -p fogat-linux --example machine` does it), and
+//! `FOGAT_LINUX`, a folder where to keep its Linux.
 use fogat_core::players::{self, PlayerList};
 use fogat_core::processes::ProcessManager;
 use fogat_core::{addons, backups, bds, properties, worlds};
@@ -10,10 +13,27 @@ use std::time::{Duration, Instant};
 
 const LIMIT: Duration = Duration::from_secs(60);
 
+#[cfg(target_os = "macos")]
+fn path_in(name: &str) -> std::path::PathBuf {
+    std::env::var_os(name).expect(name).into()
+}
+
 fn start(manager: &ProcessManager, id: i64, dir: &Path) {
     let program = dir.join(bds::program(dir).unwrap());
+    #[cfg(not(target_os = "macos"))]
+    let (runs, arguments) = (program.clone(), Vec::new());
+    #[cfg(target_os = "macos")]
+    let (runs, arguments) = {
+        let (machine, shared) = (path_in("FOGAT_MACHINE"), path_in("FOGAT_LINUX"));
+        fogat_core::small_linux::ensure(&shared, &mut |_| {}).unwrap();
+        let port = properties::server_port(dir);
+        (
+            machine,
+            fogat_core::small_linux::arguments(&shared, dir, port),
+        )
+    };
     manager
-        .start_with(id, dir, &program, &program, &[])
+        .start_with(id, dir, &program, &runs, &arguments)
         .unwrap();
     let from = Instant::now();
     while !manager.status(id).ready {

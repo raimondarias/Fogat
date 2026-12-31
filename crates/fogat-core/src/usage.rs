@@ -24,6 +24,25 @@ struct Inner {
     system: Option<System>,
     /// The process each history belongs to: a new start begins a new one.
     history: HashMap<i64, (u32, VecDeque<UsageSample>)>,
+    /// Processor time of those that run in a Linux of their own on this Mac.
+    #[cfg(target_os = "macos")]
+    inside: HashMap<u32, (std::time::Instant, u64)>,
+}
+
+/// The same as sysinfo says of the others: share of a core, and bytes.
+#[cfg(target_os = "macos")]
+fn inside_linux(
+    known: &mut HashMap<u32, (std::time::Instant, u64)>,
+    process: u32,
+) -> Option<(f32, u64)> {
+    let (memory_mb, spent) = fogat_linux::usage_of(process)?;
+    let now = std::time::Instant::now();
+    let before = known.insert(process, (now, spent));
+    let cpu = before.map_or(0.0, |(at, had)| {
+        let passed = now.duration_since(at).as_millis().max(1);
+        spent.saturating_sub(had) as f32 * 100.0 / passed as f32
+    });
+    Some((cpu, memory_mb * 1024 * 1024))
 }
 
 pub struct UsageMonitor {
@@ -37,6 +56,8 @@ impl Default for UsageMonitor {
             inner: Mutex::new(Inner {
                 system: System::new().ok(),
                 history: HashMap::new(),
+                #[cfg(target_os = "macos")]
+                inside: HashMap::new(),
             }),
             cores: std::thread::available_parallelism().map_or(1.0, |n| n.get() as f32),
         }
@@ -78,6 +99,10 @@ impl UsageMonitor {
             {
                 cpu += process.cpu_usage();
                 memory += process.memory();
+            }
+            #[cfg(target_os = "macos")]
+            if let Some(used) = inside_linux(&mut inner.inside, root) {
+                (cpu, memory) = used;
             }
             // Processor use compares two readings: the first one says nothing.
             if inner.history.get(&id).is_none_or(|(pid, _)| *pid != root) {

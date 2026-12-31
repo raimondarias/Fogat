@@ -41,6 +41,8 @@ pub mod repair;
 pub mod schedules;
 pub mod skins;
 pub mod sleep;
+#[cfg(target_os = "macos")]
+pub mod small_linux;
 pub mod software;
 pub mod soulshale;
 pub mod soulshale_plugins;

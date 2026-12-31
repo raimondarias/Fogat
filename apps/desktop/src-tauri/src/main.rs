@@ -661,8 +661,12 @@ async fn install_files(
     if kind == bds::KIND {
         let dir = dir.to_path_buf();
         let mut progress = progress_for(app.clone(), server_id);
+        #[cfg(target_os = "macos")]
+        let shared = state.app_data.join("linux");
         return tauri::async_runtime::spawn_blocking(move || {
             let (version, program) = bds::install(&dir, &mut progress)?;
+            #[cfg(target_os = "macos")]
+            fogat_core::small_linux::ensure(&shared, &mut progress)?;
             progress("Installation finished.".to_string());
             Ok(Installed {
                 program,
@@ -1147,7 +1151,11 @@ fn resolve_start(state: &AppState, record: &ServerRecord) -> Result<Launch, Stri
         if let Some(problem) = bds::problem() {
             return Err(problem.to_string());
         }
+        #[cfg(target_os = "macos")]
+        return on_a_mac(state, dir);
+        #[cfg(not(target_os = "macos"))]
         let program = dir.join(bds::program(&dir).unwrap_or("bedrock_server"));
+        #[cfg(not(target_os = "macos"))]
         return Ok(Launch {
             dir,
             jar: program.clone(),
@@ -1202,6 +1210,23 @@ fn resolve_start(state: &AppState, record: &ServerRecord) -> Result<Launch, Stri
         jar,
         java,
         arguments,
+    })
+}
+
+/// The server is Fogat's own program, being the Linux where it runs.
+#[cfg(target_os = "macos")]
+fn on_a_mac(state: &AppState, dir: PathBuf) -> Result<Launch, String> {
+    let jar = dir.join("bedrock_server");
+    if !jar.is_file() {
+        // One brought from Windows, for example.
+        return Err("The server's program is missing; install it again.".to_string());
+    }
+    let port = properties::server_port(&dir);
+    Ok(Launch {
+        arguments: fogat_core::small_linux::arguments(&state.app_data.join("linux"), &dir, port),
+        java: std::env::current_exe().map_err(report)?,
+        dir,
+        jar,
     })
 }
 
@@ -1293,6 +1318,15 @@ async fn launch(app: &AppHandle, state: &AppState, record: &ServerRecord) -> Res
         Ok(())
     })
     .await;
+    #[cfg(target_os = "macos")]
+    if record.kind == bds::KIND {
+        // It may have been made on another PC, or before this Linux changed.
+        blocking(app.clone(), |state| {
+            fogat_core::small_linux::ensure(&state.app_data.join("linux"), &mut |_| {})
+                .map_err(report)
+        })
+        .await?;
+    }
     let start = resolve_start(state, record)?;
     let processes = state.processes.clone();
     let server_id = record.id;
@@ -3319,6 +3353,9 @@ fn main() {
     {
         std::process::exit(keeper::run());
     }
+    // Nor here: it is the Linux where the Bedrock server runs on a Mac.
+    #[cfg(target_os = "macos")]
+    fogat_linux::run_if_asked();
     let builder = tauri::Builder::default();
     // Opening it again shows the one in the background. macOS does it by itself.
     // One under development may be open next to the installed one.
