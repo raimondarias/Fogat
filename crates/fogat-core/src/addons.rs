@@ -240,7 +240,7 @@ pub fn list(server_dir: &Path, world: &str) -> Result<Vec<Addon>, CoreError> {
 
 /// Adds the packs of a file and uses them in the world. One that was already
 /// there is replaced. All are checked before any is put in place.
-pub fn add(server_dir: &Path, world: &str, source: &Path) -> Result<Vec<String>, CoreError> {
+pub fn add(server_dir: &Path, world: &str, source: &Path) -> Result<Vec<Addon>, CoreError> {
     let world = world_folder(server_dir, world)?;
     let staging = Staging::new(server_dir)?;
     let unpacked = staging.path.join("addon");
@@ -278,7 +278,19 @@ pub fn add(server_dir: &Path, world: &str, source: &Path) -> Result<Vec<String>,
         )?;
         use_pack(&world, pack, true)?;
     }
-    Ok(found.into_iter().map(|p| p.name).collect())
+    Ok(found)
+}
+
+/// Whether a file of Bedrock brings a world, and not packs.
+pub fn has_world(source: &Path) -> bool {
+    std::fs::File::open(source)
+        .ok()
+        .and_then(|file| zip::ZipArchive::new(file).ok())
+        .is_some_and(|zip| {
+            zip.file_names()
+                .flatten()
+                .any(|name| name.ends_with("level.dat") || name.ends_with(".mcworld"))
+        })
 }
 
 fn one(server_dir: &Path, world: &str, id: &str) -> Result<Addon, CoreError> {

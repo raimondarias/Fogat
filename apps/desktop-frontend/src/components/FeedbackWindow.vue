@@ -118,15 +118,14 @@ async function send() {
           <li v-for="file in files" :key="file.path" class="flex items-center gap-3 rounded-xl border border-solid border-surface-5 bg-surface-2 py-1.5 ps-3 pe-1.5">
             <span class="min-w-0 flex-1 truncate text-contrast" dir="auto">{{ file.name }}</span>
             <span class="shrink-0 text-sm text-secondary">{{ formatSize(file.size) }}</span>
-            <button
-              type="button"
-              class="icon-button"
+            <Button
+              icon-only
               :aria-label="t('feedback.removeFile', { name: file.name })"
               :disabled="sending"
               @click="files = files.filter((one) => one !== file)"
             >
               <XIcon class="size-icon-sm" aria-hidden="true" />
-            </button>
+            </Button>
           </li>
         </ul>
       </div>

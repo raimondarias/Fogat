@@ -1,6 +1,6 @@
 [package]
 name = "fogat-phone"
-version = "0.5.1"
+version = "0.6.0"
 edition = "2021"
 description = "Fogat on an Android phone, with the servers on the phone itself"
 

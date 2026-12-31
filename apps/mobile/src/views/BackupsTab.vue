@@ -4,8 +4,8 @@ import { onMounted, onUnmounted, ref, watch } from 'vue';
 
 import Sheet from '../components/Sheet.vue';
 import { confirm, run } from '../feedback';
-import { formatDate, formatSize, problem, t } from '../i18n';
-import { ask, may, link, onWelcome, type Backup, type Server } from '../link';
+import { formatDate, formatSize, problem, s, t } from '../i18n';
+import { ask, may, mustStop, link, onWelcome, type Backup, type Server } from '../link';
 
 const props = defineProps<{ server: Server }>();
 const backups = ref<Backup[] | null>(null);
@@ -35,7 +35,10 @@ async function restore(backup: Backup) {
   chosen.value = null;
   const yes = await confirm({
     title: t('backups.restoreTitle'),
-    text: t(link.guest ? 'guest.restoreText' : 'backups.restoreText', { date: formatDate(backup.createdAt) }),
+    text: [
+      t(link.guest ? 'guest.restoreText' : 'backups.restoreText', { date: formatDate(backup.createdAt) }),
+      props.server.running ? s('running.restarts') : '',
+    ].filter(Boolean).join(' '),
     yes: t('backups.restore'),
     danger: true,
   });
@@ -80,7 +83,7 @@ async function remove(backup: Backup) {
     </template>
     <p v-else-if="!backups.length" class="card soft">{{ t('backups.empty') }}</p>
     <template v-else>
-      <p v-if="may(server.id, 'backups') && server.running" class="soft small">{{ t('backups.stopFirst') }}</p>
+      <p v-if="may(server.id, 'backups') && mustStop(server)" class="soft small">{{ t('backups.stopFirst') }}</p>
       <TransitionGroup tag="ul" name="copy" class="stack copies">
         <li v-for="b in backups" :key="b.fileName" class="card row copy">
           <span class="what" aria-hidden="true"><Archive :size="20" /></span>
@@ -103,9 +106,9 @@ async function remove(backup: Backup) {
     </template>
     <Transition name="sheet" appear>
       <Sheet v-if="chosen" :title="formatDate(chosen.createdAt)" @close="chosen = null">
-        <p v-if="server.running" class="soft small">{{ t('backups.stopFirst') }}</p>
+        <p v-if="mustStop(server)" class="soft small">{{ t('backups.stopFirst') }}</p>
         <ul class="list">
-          <li><button type="button" class="item row" :disabled="server.running || server.busy" @click="restore(chosen)"><RotateCcw :size="20" aria-hidden="true" />{{ t('backups.restore') }}</button></li>
+          <li><button type="button" class="item row" :disabled="mustStop(server) || server.busy" @click="restore(chosen)"><RotateCcw :size="20" aria-hidden="true" />{{ t('backups.restore') }}</button></li>
           <template v-if="link.features">
             <li><button type="button" class="item row" :disabled="server.busy" @click="lock(chosen)"><component :is="chosen.locked ? LockOpen : Lock" :size="20" aria-hidden="true" />{{ t(chosen.locked ? 'backups.unlock' : 'backups.lock') }}</button></li>
             <li v-if="!chosen.locked"><button type="button" class="item row bad" :disabled="server.busy" @click="remove(chosen)"><Trash2 :size="20" aria-hidden="true" />{{ t('backups.delete') }}</button></li>

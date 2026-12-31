@@ -7,8 +7,8 @@ use std::collections::BTreeMap;
 /// How much this PC lets a phone do, so that a newer app hides what an older
 /// Fogat does not know: 1 adds properties, game rules, startup and tasks; 2,
 /// plugins, mods, worlds and datapacks; 3, files, what players carry and new
-/// servers.
-pub const FEATURES: u32 = 3;
+/// servers; 4, all of it with the server on.
+pub const FEATURES: u32 = 4;
 /// The longest text of a file, in bytes.
 const LONGEST_FILE: usize = 128 * 1024;
 

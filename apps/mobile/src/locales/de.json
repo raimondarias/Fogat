@@ -231,5 +231,7 @@
   "guest.install": "Der Besitzer muss die Installation dieses Servers abschließen.",
   "guest.eula": "Der Besitzer muss noch die Minecraft-Lizenz akzeptieren.",
   "guest.lost": "Die Verbindung wurde unterbrochen. Prüfe, ob es ausgeführt wurde, bevor du es erneut versuchst.",
-  "guest.restoreText": "Der Server wird auf den Stand von {date} zurückgesetzt. Der jetzige Stand kommt in den Papierkorb des Besitzers."
+  "guest.restoreText": "Der Server wird auf den Stand von {date} zurückgesetzt. Der jetzige Stand kommt in den Papierkorb des Besitzers.",
+  "battery.offer": "Android kann deine Server schließen, um Akku zu sparen. Lass Fogat ohne Einschränkungen laufen, damit sie an bleiben.",
+  "battery.allow": "Erlauben"
 }

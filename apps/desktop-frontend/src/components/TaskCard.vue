@@ -42,9 +42,9 @@ function goOn() {
         </p>
         <p v-else class="m-0 break-words text-sm" aria-live="polite">{{ task.text }}</p>
       </div>
-      <button v-if="task.state !== 'running'" type="button" class="icon-button self-start" :aria-label="t('common.close')" @click="dismissTask(task.id)">
+      <Button v-if="task.state !== 'running'" icon-only size="sm" class="self-start" :aria-label="t('common.close')" @click="dismissTask(task.id)">
         <XIcon class="size-icon-sm" aria-hidden="true" />
-      </button>
+      </Button>
     </div>
     <ProgressBar v-if="task.state === 'running'" :percent="percent" :label="task.title" class="mt-3" />
     <div v-if="task.state === 'running' && task.cancel" class="mt-3 flex justify-end">

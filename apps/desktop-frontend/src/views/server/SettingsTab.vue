@@ -7,7 +7,6 @@ import SaveBar from '../../components/SaveBar.vue';
 import Select from '../../components/Select.vue';
 import ServerDiscord from '../../components/ServerDiscord.vue';
 import SoftwareWindow from '../../components/SoftwareWindow.vue';
-import StopFirst from '../../components/StopFirst.vue';
 import { confirm, guardUnsaved } from '../../composables/feedback';
 import { renameServer, useServerActions } from '../../composables/serverActions';
 import { changeSoftware, changeVersion, reinstall } from '../../composables/servers';
@@ -19,7 +18,7 @@ import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
 const props = defineProps<{ serverId: number }>();
 const { record, state, moving, hostingBlocked, hosting, openHosting, remove } = useServerActions(() => props.serverId);
-const locked = computed(() => Boolean(state.value?.running || state.value?.busy));
+const locked = computed(() => Boolean(state.value?.busy));
 
 // Name
 const name = ref('');
@@ -44,6 +43,7 @@ async function saveGeneral() {
 }
 
 // Version
+const withRestart = (text: string) => (state.value?.running ? `${text} ${t('running.restarts')}` : text);
 const versions = ref<string[]>([]);
 const version = ref('');
 const versionOptions = computed(() => versions.value.map((v) => ({ value: v, label: v })));
@@ -72,7 +72,7 @@ async function applyVersion() {
   const older = versions.value.indexOf(version.value) > versions.value.indexOf(current.version);
   const { confirmed, option } = await confirm({
     title: t('version.title', { version: version.value }),
-    text: older ? t('version.older') : t('version.newer'),
+    text: withRestart(t(older ? 'version.older' : 'version.newer')),
     confirmLabel: t('version.button'),
     option: t('version.backup'),
     optionOn: true,
@@ -86,7 +86,7 @@ async function applyReinstall() {
   if (!current) return;
   const { confirmed } = await confirm({
     title: t('reinstall.title', { kind: current.kind, version: current.version }),
-    text: t('reinstall.text'),
+    text: withRestart(t('reinstall.text')),
     confirmLabel: t('reinstall.button'),
   });
   if (confirmed) await reinstall(props.serverId);
@@ -104,8 +104,6 @@ watch(() => `${record.value?.kind} ${record.value?.version}`, () => void loadVer
 </script>
 
 <template>
-  <StopFirst v-if="state?.running" :server-id="serverId" :text="t('settings.stopFirst')" class="mb-5" />
-
   <form class="panel" novalidate @submit.prevent="saveGeneral">
     <label for="set-name" class="panel-title block">{{ t('create.name') }}</label>
     <Input id="set-name" v-model="name" wrapper-class="mt-3 w-full max-w-md" :maxlength="60" :error="!valid" />

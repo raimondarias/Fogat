@@ -235,9 +235,9 @@ defineExpose({ openFind });
         @keydown.escape.stop="closeFind"
       >
         <div class="flex items-center gap-1">
-          <button type="button" class="icon-button" :disabled="readonly" :aria-label="t('files.replace')" :title="t('files.replace')" :aria-expanded="replacing" @click="replacing = !replacing">
+          <Button icon-only size="sm" :disabled="readonly" :aria-label="t('files.replace')" :title="t('files.replace')" :aria-expanded="replacing" @click="replacing = !replacing">
             <ChevronRightIcon class="size-icon-sm flip transition-transform" :class="replacing ? 'rotate-90 rtl:-rotate-90' : ''" aria-hidden="true" />
-          </button>
+          </Button>
           <Input
             v-model="needle"
             size="small"
@@ -252,15 +252,15 @@ defineExpose({ openFind });
           <span class="min-w-20 px-1 text-sm tabular-nums text-secondary" aria-live="polite">
             {{ needle ? (matches ? t('files.matches', { current: match, total: matches }) : t('files.noMatches')) : '' }}
           </span>
-          <button type="button" class="icon-button" :disabled="!matches" :aria-label="t('files.previous')" :title="t('files.previous')" @click="step(-1)">
+          <Button icon-only size="sm" :disabled="!matches" :aria-label="t('files.previous')" :title="t('files.previous')" @click="step(-1)">
             <ChevronUpIcon class="size-icon-sm" aria-hidden="true" />
-          </button>
-          <button type="button" class="icon-button" :disabled="!matches" :aria-label="t('files.next')" :title="t('files.next')" @click="step(1)">
+          </Button>
+          <Button icon-only size="sm" :disabled="!matches" :aria-label="t('files.next')" :title="t('files.next')" @click="step(1)">
             <ChevronDownIcon class="size-icon-sm" aria-hidden="true" />
-          </button>
-          <button type="button" class="icon-button" :aria-label="t('common.close')" :title="t('common.close')" @click="closeFind">
+          </Button>
+          <Button icon-only size="sm" :aria-label="t('common.close')" :title="t('common.close')" @click="closeFind">
             <XIcon class="size-icon-sm" aria-hidden="true" />
-          </button>
+          </Button>
         </div>
         <div v-if="replacing" class="flex items-center gap-1.5 ps-8">
           <Input

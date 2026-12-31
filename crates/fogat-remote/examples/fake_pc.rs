@@ -404,7 +404,7 @@ impl Kept {
         Some(Ok(match request {
             Request::Creating => {
                 let problem = std::env::var_os("FAKE_NO_BEDROCK").map(|_| {
-                    "The official Bedrock server only works on Windows and Linux. On a Mac, create a Paper server and turn on Bedrock players in Friends."
+                    "The official Bedrock server needs macOS 13 or later. On this Mac, create a Paper server and turn on Bedrock players in Friends."
                 });
                 json!({ "kinds": ["Vanilla", "Paper", "Purpur", "Fabric", "Forge", "NeoForge", "Quilt", "Bedrock"],
                     "bedrockProblem": problem, "totalMb": 16384, "suggestedMb": 4096 })

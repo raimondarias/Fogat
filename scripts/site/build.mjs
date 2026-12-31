@@ -1,6 +1,6 @@
 /**
- * Writes the website: the home page in each language, and the header and
- * footer of the documentation, which is otherwise edited by hand.
+ * Writes the website: the home page in each language, and the documentation
+ * in the languages that have it (DOC_LANGS below).
  *
  *   npm run build:site        # after changing texts.mjs, scenes.ts or this
  *   npm run build:site -- --check   # fails if something was not rebuilt
@@ -10,10 +10,14 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { DOCS } from './docs-texts.mjs';
 import { LANG_ORDER, TEXTS } from './texts.mjs';
 
+/** Languages whose documentation page exists; the rest link to the English one. */
+const DOC_LANGS = LANG_ORDER;
+
 /** The version offered for download: the last one published. */
-const VERSION = '0.5.1';
+const VERSION = '0.6.0';
 const REPO = 'https://github.com/raimondarias/Fogat';
 const EDGE = 'https://github.com/raimondarias/fogat-edge';
 const SITE = 'https://fogat.xero.lol/';
@@ -54,6 +58,7 @@ function assertComplete() {
     }
   };
   for (const lang of LANG_ORDER) if (lang !== 'en') walk(TEXTS.en, TEXTS[lang], '', lang);
+  for (const lang of DOC_LANGS) if (lang !== 'en') walk(DOCS.en, DOCS[lang], '', lang);
   if (missing.length) throw new Error(`Missing texts:\n${missing.join('\n')}`);
 }
 
@@ -79,11 +84,12 @@ const ENGINES = [
   ['Forge', 'forge.svg', 'mods'],
   ['Quilt', 'quilt.svg', 'mods'],
   ['Soulshale', 'soulshale.svg', 'soulshale', 'experimental'],
-  ['Leaf', 'leaf.svg', 'plugins', 'next'],
-  ['Folia', 'folia.svg', 'plugins', 'next'],
-  ['Spigot', 'spigot.svg', 'plugins', 'next'],
-  ['Sponge', 'sponge.svg', 'plugins', 'next'],
-  ['Arclight', 'arclight.svg', 'both', 'next'],
+  ['Horizon', 'horizon.svg', 'horizon', 'experimental'],
+  ['Leaf', 'leaf.svg', 'plugins'],
+  ['Folia', 'folia.svg', 'plugins', 'experimental'],
+  ['Spigot', 'spigot.svg', 'plugins'],
+  ['Sponge', 'sponge.svg', 'plugins', 'experimental'],
+  ['Arclight', 'arclight.svg', 'both', 'experimental'],
 ];
 const DOWNLOADS = {
   windows: `Fogat_${VERSION}_windows_x64-setup.exe`,
@@ -128,12 +134,11 @@ const LANG_META = {
  */
 function header(t, lang, { up, home, docs }) {
   const at = (id) => `${home}#${t.ids[id]}`;
-  // The documentation only exists in English and Spanish; from a page in
-  // another language its home is the destination, from the documentation
-  // itself the other one's documentation is.
+  // From a documentation page, a language with documentation goes to its
+  // own; from anywhere else, each language goes to its home page.
   const urls = (l) => {
     if (l === lang) return './';
-    if (docs && (l === 'en' || l === 'es')) return l === 'en' ? `${up}docs/` : `${up}es/docs/`;
+    if (docs && DOC_LANGS.includes(l)) return l === 'en' ? `${up}docs/` : `${up}${l}/docs/`;
     return l === 'en' ? up : `${up}${l}/`;
   };
   const flag = (l) => `<img class="flag" src="${up}assets/flags/${l}.svg" alt="" width="24" height="18">`;
@@ -147,7 +152,7 @@ function header(t, lang, { up, home, docs }) {
           <li><a href="${at('engines')}">${t.nav.engines}</a></li>
           <li><a href="${at('phone')}">${t.nav.phone}</a></li>
           <li><a href="${at('security')}">${t.nav.security}</a></li>
-          <li><a href="${docs ? './' : lang === 'en' || lang === 'es' ? 'docs/' : `${up}docs/`}"${docs ? ' aria-current="page"' : ''}>${t.nav.docs}</a></li>
+          <li><a href="${docs ? './' : DOC_LANGS.includes(lang) ? 'docs/' : `${up}docs/`}"${docs ? ' aria-current="page"' : ''}>${t.nav.docs}</a></li>
           <li><a href="${REPO}">GitHub</a></li>
         </ul>
         <div class="header-actions">
@@ -166,8 +171,8 @@ function header(t, lang, { up, home, docs }) {
 
 function footer(t, lang, { up, home, docs }) {
   const at = (id) => `${home}#${t.ids[id]}`;
-  const guide = docs ? './' : lang === 'en' || lang === 'es' ? 'docs/' : `${up}docs/`;
-  const docAnchor = (id) => (lang === 'en' || lang === 'es' ? t.docs[id] : TEXTS.en.docs[id]);
+  const guide = docs ? './' : DOC_LANGS.includes(lang) ? 'docs/' : `${up}docs/`;
+  const docAnchor = (id) => (DOC_LANGS.includes(lang) ? t.docs[id] : TEXTS.en.docs[id]);
   const list = (title, links) => `<div>
           <h2>${title}</h2>
           <ul>
@@ -200,8 +205,8 @@ function page(t, lang) {
   // Screenshots and the share image only exist in English and Spanish.
   const shotLang = lang === 'en' || lang === 'es' ? lang : 'en';
   // The documentation anchors belong to its own language's page.
-  const docT = lang === 'en' || lang === 'es' ? t : TEXTS.en;
-  const docsBase = lang === 'en' || lang === 'es' ? 'docs/' : `${up}docs/`;
+  const docT = DOC_LANGS.includes(lang) ? t : TEXTS.en;
+  const docsBase = DOC_LANGS.includes(lang) ? 'docs/' : `${up}docs/`;
   const id = t.ids;
   const file = (key) => FILES + DOWNLOADS[key];
 
@@ -438,15 +443,118 @@ function page(t, lang) {
 `;
 }
 
-/** The documentation keeps its text; only what surrounds it comes from here. */
-function docs(t, lang) {
-  const path = join(site, lang === 'en' ? 'docs' : 'es/docs', 'index.html');
-  const where = lang === 'en' ? { up: '../', home: '../', docs: true } : { up: '../../', home: '../', docs: true };
-  const text = readFileSync(path, 'utf8')
-    .replace(/<header class="site-header">[\s\S]*?<\/header>/, () => header(t, lang, where))
-    .replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => footer(t, lang, where))
-    .replace(/(<meta property="og:image" content=")[^"]*/, `$1${SITE}assets/share-${lang}.jpg`);
-  write(path, text);
+/** One block of a documentation section, as written in docs-texts/. */
+function blockHtml(block, t) {
+  const [kind, body] = block;
+  if (kind === 'p') return `<p>${body}</p>`;
+  if (kind === 'h') return `<h3>${body}</h3>`;
+  if (kind === 'steps') return `<ol>${body.map((line) => `<li>${line}</li>`).join('')}</ol>`;
+  if (kind === 'list') return `<ul>${body.map((line) => `<li>${line}</li>`).join('')}</ul>`;
+  if (kind === 'code') {
+    const text = body.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return `<pre dir="ltr"><code>${text}</code></pre>`;
+  }
+  if (kind === 'table') {
+    const head = body.heads.map((cell) => `<th scope="col">${cell}</th>`).join('');
+    const rows = body.rows
+      .map((row) => `<tr>${row.map((cell, i) => (i === 0 ? `<th scope="row">${cell}</th>` : `<td>${cell}</td>`)).join('')}</tr>`)
+      .join('');
+    return `<p class="scroll-hint">${t.scrollHint}</p><div class="table-scroll" role="region" aria-label="${body.label}" tabindex="0"><table class="data-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  throw new Error(`Unknown documentation block: ${kind}`);
+}
+
+function docsPage(t, lang) {
+  const lt = TEXTS[lang];
+  const up = lang === 'en' ? '../' : '../../';
+  const a = `${up}assets/`;
+  const where = { up, home: '../', docs: true };
+  const url = lang === 'en' ? `${SITE}docs/` : `${SITE}${lang}/docs/`;
+  const shotLang = lang === 'es' ? 'es' : 'en';
+  const toc = t.sections
+    .map((s) => `<li><a href="#${s.id}">${s.title}</a></li>`)
+    .join('\n              ');
+  const sections = t.sections
+    .map((s, i) => {
+      const next = t.sections[i + 1];
+      const nav = next
+        ? `\n        <nav class="next-links" aria-label="${t.nextLabel}"><span>${t.nextLabel}</span> <a href="#${next.id}">${next.title}</a></nav>`
+        : '';
+      const blocks = s.blocks.map((b) => blockHtml(b, t)).join('\n        ');
+      return `<section id="${s.id}" aria-labelledby="${s.id}-title">\n        <h2 id="${s.id}-title">${s.title}</h2>\n        ${blocks}${nav}\n      </section>`;
+    })
+    .join('\n\n      ');
+  return `<!doctype html>
+<!-- Written by scripts/site/build.mjs: change it there, not here. -->
+<html lang="${lang}"${lang === 'ar' ? ' dir="rtl"' : ''}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${t.meta.title}</title>
+  <meta name="description" content="${t.meta.description}">
+  <meta name="theme-color" content="#15171b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="${url}">
+  ${DOC_LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${l === 'en' ? `${SITE}docs/` : `${SITE}${l}/docs/`}">`).join('\n  ')}
+  <link rel="alternate" hreflang="x-default" href="${SITE}docs/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Fogat">
+  <meta property="og:title" content="${t.meta.shareTitle}">
+  <meta property="og:description" content="${t.lead}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${SITE}assets/share-${shotLang}.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="${LANG_META[lang][1]}">
+  ${['en', 'es'].filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${LANG_META[l][1]}">`).join('\n  ')}
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="${a}favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="${a}symbol.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="${a}icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="${a}icon-512.png">
+  <link rel="apple-touch-icon" href="${a}apple-touch-icon.png">
+  <link rel="stylesheet" href="${a}site.css">
+  <script src="${a}site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#${lt.ids.main}">${lt.skip}</a>
+
+  ${header(lt, lang, where)}
+
+  <main id="${lt.ids.main}" class="wrap-docs docs-layout" tabindex="-1">
+    <aside class="docs-sidebar">
+      <details class="toc-mobile">
+        <summary>${t.tocTitle}</summary>
+        <nav class="toc" aria-label="${t.tocTitle}">
+          <ul>
+              ${toc}
+          </ul>
+        </nav>
+      </details>
+      <nav class="toc toc-desktop" aria-label="${t.sectionsLabel}">
+        <p class="toc-title">${t.tocTitle}</p>
+        <ul>
+              ${toc}
+        </ul>
+      </nav>
+    </aside>
+
+    <article class="docs-content">
+      <header class="docs-intro">
+        <p class="eyebrow">${t.eyebrow}</p>
+        <h1>${t.heading}</h1>
+        <p class="lead">${t.lead}</p>
+        <p class="docs-meta">${t.intro.before} <a href="#${t.sections[0].id}">${t.intro.start}</a>, ${t.intro.middle} <a href="https://github.com/raimondarias/Fogat/releases/latest">${t.intro.download}</a>.</p>
+      </header>
+
+      ${sections}
+    </article>
+  </main>
+
+  ${footer(lt, lang, where)}
+</body>
+</html>
+`;
 }
 
 const scenes = await build({
@@ -462,6 +570,7 @@ write(join(site, 'assets/scenes.js'), scenes.outputFiles[0].text);
 for (const lang of LANG_ORDER) {
   write(join(site, lang === 'en' ? 'index.html' : `${lang}/index.html`), page(TEXTS[lang], lang));
 }
-docs(TEXTS.en, 'en');
-docs(TEXTS.es, 'es');
+for (const lang of DOC_LANGS) {
+  write(join(site, lang === 'en' ? 'docs/index.html' : `${lang}/docs/index.html`), docsPage(DOCS[lang], lang).replaceAll('{version}', VERSION));
+}
 if (check && stale) process.exit(1);

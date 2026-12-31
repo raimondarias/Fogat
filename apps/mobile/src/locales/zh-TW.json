@@ -231,5 +231,7 @@
   "guest.install": "擁有者必須完成此伺服器的安裝。",
   "guest.eula": "擁有者仍需接受 Minecraft 授權合約。",
   "guest.lost": "連線中斷。重試前請先確認操作是否已完成。",
-  "guest.restoreText": "伺服器會回到 {date} 的狀態。目前內容會移到擁有者的垃圾桶。"
+  "guest.restoreText": "伺服器會回到 {date} 的狀態。目前內容會移到擁有者的垃圾桶。",
+  "battery.offer": "Android 可能會為了省電而關閉你的伺服器。允許 Fogat 不受限制地執行，讓伺服器保持開啟。",
+  "battery.allow": "允許"
 }

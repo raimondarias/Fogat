@@ -1,0 +1,506 @@
+<!doctype html>
+<!-- Written by scripts/site/build.mjs: change it there, not here. -->
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentatie — Fogat</title>
+  <meta name="description" content="Fogat-documentatie: installeer Fogat, maak je eerste Java- of Bedrock-server aan, speel met vrienden, beheer spelers, mods en back-ups, bedien hem vanaf je telefoon, verhuis naar XeroHost 24/7, veiligheid, limieten en probleemoplossing.">
+  <meta name="theme-color" content="#15171b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://fogat.xero.lol/nl/docs/">
+  <link rel="alternate" hreflang="en" href="https://fogat.xero.lol/docs/">
+  <link rel="alternate" hreflang="es" href="https://fogat.xero.lol/es/docs/">
+  <link rel="alternate" hreflang="pt" href="https://fogat.xero.lol/pt/docs/">
+  <link rel="alternate" hreflang="fr" href="https://fogat.xero.lol/fr/docs/">
+  <link rel="alternate" hreflang="de" href="https://fogat.xero.lol/de/docs/">
+  <link rel="alternate" hreflang="it" href="https://fogat.xero.lol/it/docs/">
+  <link rel="alternate" hreflang="nl" href="https://fogat.xero.lol/nl/docs/">
+  <link rel="alternate" hreflang="sv" href="https://fogat.xero.lol/sv/docs/">
+  <link rel="alternate" hreflang="pl" href="https://fogat.xero.lol/pl/docs/">
+  <link rel="alternate" hreflang="cs" href="https://fogat.xero.lol/cs/docs/">
+  <link rel="alternate" hreflang="ro" href="https://fogat.xero.lol/ro/docs/">
+  <link rel="alternate" hreflang="hu" href="https://fogat.xero.lol/hu/docs/">
+  <link rel="alternate" hreflang="el" href="https://fogat.xero.lol/el/docs/">
+  <link rel="alternate" hreflang="ru" href="https://fogat.xero.lol/ru/docs/">
+  <link rel="alternate" hreflang="uk" href="https://fogat.xero.lol/uk/docs/">
+  <link rel="alternate" hreflang="tr" href="https://fogat.xero.lol/tr/docs/">
+  <link rel="alternate" hreflang="ar" href="https://fogat.xero.lol/ar/docs/">
+  <link rel="alternate" hreflang="id" href="https://fogat.xero.lol/id/docs/">
+  <link rel="alternate" hreflang="vi" href="https://fogat.xero.lol/vi/docs/">
+  <link rel="alternate" hreflang="zh" href="https://fogat.xero.lol/zh/docs/">
+  <link rel="alternate" hreflang="zh-TW" href="https://fogat.xero.lol/zh-TW/docs/">
+  <link rel="alternate" hreflang="ja" href="https://fogat.xero.lol/ja/docs/">
+  <link rel="alternate" hreflang="ko" href="https://fogat.xero.lol/ko/docs/">
+  <link rel="alternate" hreflang="x-default" href="https://fogat.xero.lol/docs/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Fogat">
+  <meta property="og:title" content="Fogat-documentatie">
+  <meta property="og:description" content="Alles van je eerste server tot back-ups, mods, telefoonbediening en XeroHost 24/7. Geschreven voor Fogat 0.6.0 (bèta).">
+  <meta property="og:url" content="https://fogat.xero.lol/nl/docs/">
+  <meta property="og:image" content="https://fogat.xero.lol/assets/share-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="nl_NL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="../../assets/symbol.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="../../assets/icon-512.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Direct naar de inhoud</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../"><img src="../../assets/logo-on-dark.svg" alt="Fogat, startpagina" width="70" height="30"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span>Menu</button>
+      <nav id="site-nav" class="site-nav" aria-label="Hoofdmenu">
+        <ul>
+          <li><a href="../#app">De app</a></li>
+          <li><a href="../#engines">Engines</a></li>
+          <li><a href="../#phone">Telefoon</a></li>
+          <li><a href="../#security">Beveiliging</a></li>
+          <li><a href="./" aria-current="page">Docs</a></li>
+          <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
+        </ul>
+        <div class="header-actions">
+          <div class="lang">
+            <button class="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu"><img class="flag" src="../../assets/flags/nl.svg" alt="" width="24" height="18">Nederlands<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+            <div class="lang-menu" id="lang-menu">
+              <a href="../../docs/" lang="en" hreflang="en"><img class="flag" src="../../assets/flags/en.svg" alt="" width="24" height="18">English</a>
+              <a href="../../es/docs/" lang="es" hreflang="es"><img class="flag" src="../../assets/flags/es.svg" alt="" width="24" height="18">Español</a>
+              <a href="../../pt/docs/" lang="pt" hreflang="pt"><img class="flag" src="../../assets/flags/pt.svg" alt="" width="24" height="18">Português (Brasil)</a>
+              <a href="../../fr/docs/" lang="fr" hreflang="fr"><img class="flag" src="../../assets/flags/fr.svg" alt="" width="24" height="18">Français</a>
+              <a href="../../de/docs/" lang="de" hreflang="de"><img class="flag" src="../../assets/flags/de.svg" alt="" width="24" height="18">Deutsch</a>
+              <a href="../../it/docs/" lang="it" hreflang="it"><img class="flag" src="../../assets/flags/it.svg" alt="" width="24" height="18">Italiano</a>
+              <a href="./" lang="nl" hreflang="nl" aria-current="true"><img class="flag" src="../../assets/flags/nl.svg" alt="" width="24" height="18">Nederlands</a>
+              <a href="../../sv/docs/" lang="sv" hreflang="sv"><img class="flag" src="../../assets/flags/sv.svg" alt="" width="24" height="18">Svenska</a>
+              <a href="../../pl/docs/" lang="pl" hreflang="pl"><img class="flag" src="../../assets/flags/pl.svg" alt="" width="24" height="18">Polski</a>
+              <a href="../../cs/docs/" lang="cs" hreflang="cs"><img class="flag" src="../../assets/flags/cs.svg" alt="" width="24" height="18">Čeština</a>
+              <a href="../../ro/docs/" lang="ro" hreflang="ro"><img class="flag" src="../../assets/flags/ro.svg" alt="" width="24" height="18">Română</a>
+              <a href="../../hu/docs/" lang="hu" hreflang="hu"><img class="flag" src="../../assets/flags/hu.svg" alt="" width="24" height="18">Magyar</a>
+              <a href="../../el/docs/" lang="el" hreflang="el"><img class="flag" src="../../assets/flags/el.svg" alt="" width="24" height="18">Ελληνικά</a>
+              <a href="../../ru/docs/" lang="ru" hreflang="ru"><img class="flag" src="../../assets/flags/ru.svg" alt="" width="24" height="18">Русский</a>
+              <a href="../../uk/docs/" lang="uk" hreflang="uk"><img class="flag" src="../../assets/flags/uk.svg" alt="" width="24" height="18">Українська</a>
+              <a href="../../tr/docs/" lang="tr" hreflang="tr"><img class="flag" src="../../assets/flags/tr.svg" alt="" width="24" height="18">Türkçe</a>
+              <a href="../../ar/docs/" lang="ar" hreflang="ar"><img class="flag" src="../../assets/flags/ar.svg" alt="" width="24" height="18">العربية</a>
+              <a href="../../id/docs/" lang="id" hreflang="id"><img class="flag" src="../../assets/flags/id.svg" alt="" width="24" height="18">Bahasa Indonesia</a>
+              <a href="../../vi/docs/" lang="vi" hreflang="vi"><img class="flag" src="../../assets/flags/vi.svg" alt="" width="24" height="18">Tiếng Việt</a>
+              <a href="../../zh/docs/" lang="zh" hreflang="zh"><img class="flag" src="../../assets/flags/zh.svg" alt="" width="24" height="18">简体中文</a>
+              <a href="../../zh-TW/docs/" lang="zh-TW" hreflang="zh-TW"><img class="flag" src="../../assets/flags/zh-TW.svg" alt="" width="24" height="18">繁體中文（台灣）</a>
+              <a href="../../ja/docs/" lang="ja" hreflang="ja"><img class="flag" src="../../assets/flags/ja.svg" alt="" width="24" height="18">日本語</a>
+              <a href="../../ko/docs/" lang="ko" hreflang="ko"><img class="flag" src="../../assets/flags/ko.svg" alt="" width="24" height="18">한국어</a>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="../#download"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Downloaden</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap-docs docs-layout" tabindex="-1">
+    <aside class="docs-sidebar">
+      <details class="toc-mobile">
+        <summary>Op deze pagina</summary>
+        <nav class="toc" aria-label="Op deze pagina">
+          <ul>
+              <li><a href="#getting-started">Aan de slag</a></li>
+              <li><a href="#playing-with-friends">Spelen met vrienden</a></li>
+              <li><a href="#mods-plugins-modpacks">Mods, plugins en modpacks</a></li>
+              <li><a href="#engines">Engines</a></li>
+              <li><a href="#players-whitelist">Spelers, witte lijst en rechten</a></li>
+              <li><a href="#backups-worlds-files">Back-ups, werelden en bestanden</a></li>
+              <li><a href="#startup-metrics">Opstarten, slaapstand en statistieken</a></li>
+              <li><a href="#phone-app">Telefoonapp</a></li>
+              <li><a href="#access">Toegang: laat anderen een server beheren</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">Veiligheid en privacy</a></li>
+              <li><a href="#streamer-mode">Streamer- en privacymodus</a></li>
+              <li><a href="#limits-accounts">Limieten en accounts</a></li>
+              <li><a href="#faq">Veelgestelde vragen</a></li>
+              <li><a href="#troubleshooting">Probleemoplossing</a></li>
+              <li><a href="#build-from-source">Vanuit de broncode bouwen</a></li>
+              <li><a href="#license-credits">Licentie en credits</a></li>
+          </ul>
+        </nav>
+      </details>
+      <nav class="toc toc-desktop" aria-label="Documentatieonderdelen">
+        <p class="toc-title">Op deze pagina</p>
+        <ul>
+              <li><a href="#getting-started">Aan de slag</a></li>
+              <li><a href="#playing-with-friends">Spelen met vrienden</a></li>
+              <li><a href="#mods-plugins-modpacks">Mods, plugins en modpacks</a></li>
+              <li><a href="#engines">Engines</a></li>
+              <li><a href="#players-whitelist">Spelers, witte lijst en rechten</a></li>
+              <li><a href="#backups-worlds-files">Back-ups, werelden en bestanden</a></li>
+              <li><a href="#startup-metrics">Opstarten, slaapstand en statistieken</a></li>
+              <li><a href="#phone-app">Telefoonapp</a></li>
+              <li><a href="#access">Toegang: laat anderen een server beheren</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">Veiligheid en privacy</a></li>
+              <li><a href="#streamer-mode">Streamer- en privacymodus</a></li>
+              <li><a href="#limits-accounts">Limieten en accounts</a></li>
+              <li><a href="#faq">Veelgestelde vragen</a></li>
+              <li><a href="#troubleshooting">Probleemoplossing</a></li>
+              <li><a href="#build-from-source">Vanuit de broncode bouwen</a></li>
+              <li><a href="#license-credits">Licentie en credits</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <article class="docs-content">
+      <header class="docs-intro">
+        <p class="eyebrow">Documentatie</p>
+        <h1>Fogat-documentatie</h1>
+        <p class="lead">Alles van je eerste server tot back-ups, mods, telefoonbediening en XeroHost 24/7. Geschreven voor Fogat 0.6.0 (bèta).</p>
+        <p class="docs-meta">Nieuw hier? Begin met <a href="#getting-started">Aan de slag</a>, of <a href="https://github.com/raimondarias/Fogat/releases/latest">download de nieuwste versie</a>.</p>
+      </header>
+
+      <section id="getting-started" aria-labelledby="getting-started-title">
+        <h2 id="getting-started-title">Aan de slag</h2>
+        <p>Fogat draait op je eigen computer en bewaart elke server in zijn eigen map. Niets wordt naar internet gepubliceerd, tenzij je een openbaar adres inschakelt of een server naar XeroHost uploadt. Je hebt geen account nodig om servers op je pc aan te maken en uit te voeren.</p>
+        <h3>Fogat installeren</h3>
+        <p>Download het bestand voor je systeem uit de <a href="../#download">downloadsectie</a> van de startpagina of van <a href="https://github.com/raimondarias/Fogat/releases/latest">GitHub Releases</a>, en volg daarna je platform:</p>
+        <ol><li><strong>Windows 10 en 11:</strong> voer <code>Fogat_0.6.0_windows_x64-setup.exe</code> uit en volg het installatieprogramma. Het is nog niet gesigneerd met een certificaat, dus SmartScreen toont een waarschuwing: kies <strong>Meer informatie</strong> en daarna <strong>Toch uitvoeren</strong>.</li><li><strong>macOS (Apple silicon en Intel):</strong> open <code>Fogat_0.6.0_macos_universal.dmg</code> en open de app een keer. Hij is nog niet genotariseerd, dus Gatekeeper kan de eerste start blokkeren: ga naar <strong>Systeeminstellingen → Privacy en beveiliging</strong> en kies <strong>Open toch</strong>.</li><li><strong>Linux:</strong> installeer <code>Fogat_0.6.0_linux_amd64.deb</code> (Debian, Ubuntu) of <code>Fogat_0.6.0_linux_x86_64.rpm</code> (Fedora, openSUSE) met je pakketbeheerder, bijvoorbeeld <code>sudo apt install ./Fogat_0.6.0_linux_amd64.deb</code>. Op andere distributies maak je <code>Fogat_0.6.0_linux_x86_64.AppImage</code> uitvoerbaar met <code>chmod +x</code> en voer je hem uit.</li><li><strong>Android 7 of nieuwer:</strong> open <code>Fogat_0.6.0_android.apk</code> in je browser en sta de browser toe om apps te installeren wanneer dat wordt gevraagd.</li><li><strong>iPhone en iPad:</strong> er is nog geen gesigneerde app. Open <a href="https://app.xero.lol">app.xero.lol</a> in Safari en voeg hem toe aan je beginscherm; vanaf daar gedraagt hij zich als een app. De niet-gesigneerde <code>.ipa</code> heeft een signeertool met je eigen Apple-account nodig.</li></ol>
+        <p>Elke versie publiceert <code>SHA256SUMS.txt</code> met de hash van elk bestand, zodat je kunt controleren dat wat je hebt gedownload intact is.</p>
+        <h3>Updates</h3>
+        <p>Geïnstalleerde kopieën van Fogat zoeken bij het openen en elke paar uur naar een nieuwe versie. Wanneer er een uit is, zegt een banner in de zijbalk dat. Je kunt ook handmatig controleren in <strong>Instellingen → Over</strong>, waar de huidige versie wordt getoond. Bijwerken vraagt eerst om bevestiging: Fogat sluit en opent daarna vanzelf opnieuw, draaiende servers blijven aanstaan en spelers die via een internetadres binnenkomen, kunnen een paar seconden worden losgekoppeld.</p>
+        <h3>Eerste keer starten</h3>
+        <p>De eerste keer dat je Fogat opent, kom je op <strong>Mijn servers</strong>, de lijst van je servers. Van daaruit kun je <strong>Server aanmaken</strong> of er een importeren die je al hebt. Het tandwiel linksonder opent <strong>Instellingen</strong> (taal, uiterlijk, back-ups, account, telefoon en meer). Alles draait op je pc: een server werkt zolang de pc aan staat. Als je Fogat sluit, blijven de servers die aan staan gewoon aan, en je vindt ze terug wanneer je het opent.</p>
+        <h3>Een rondleiding van drie minuten</h3>
+        <p>Bij een eerste start leidt een korte rondleiding je door het aanmaken van een server, veilig starten en stoppen, vrienden uitnodigen, mods en plugins, back-ups en de telefoonapp. Gebruik <strong>Volgende</strong> om door te gaan, <strong>Stap overslaan</strong> om een scherm over te slaan, of <strong>Alles overslaan</strong> om meteen klaar te zijn; vink <strong>Niet meer tonen</strong> aan als je hem nooit meer wilt zien. Als je al servers had toen de rondleiding verscheen, markeert Fogat hem als klaar zonder hem te tonen. Je kunt hem altijd opnieuw bekijken vanuit <strong>Instellingen → Over</strong> met <strong>Welkomstrondleiding tonen</strong>.</p>
+        <h3>Maak je eerste Java-server aan</h3>
+        <ol><li>Kies <strong>Server aanmaken</strong>.</li><li>Kies <strong>Paper</strong>. Dat is een goede standaardkeuze om met vrienden te spelen: hij is snel en ondersteunt plugins. Kies de Minecraft-versie die Fogat aanbiedt; de nieuwste is een veilige keuze, tenzij een mod of plugin een oudere nodig heeft.</li><li>Geef de server een naam en controleer het <strong>RAM</strong>-advies. Fogat stelt een hoeveelheid voor op basis van het geheugen van je pc. Je kunt dit later wijzigen in de <a href="#startup-metrics">opstartinstellingen</a> van de server.</li><li>Kies <strong>Aanmaken en starten</strong>. Fogat downloadt de Paper-server en, indien nodig, een bijpassende Java (Temurin) automatisch. Je hoeft Java niet zelf te installeren.</li><li>Lees en accepteer zelf de Minecraft-<strong>EULA</strong>. Open de licentielink en vink daarna “Ik heb de Minecraft-licentie (EULA) gelezen en accepteer deze” aan. Fogat accepteert hem nooit voor je, en de server start pas als jij dat doet.</li><li>Druk op <strong>Starten</strong>. Wanneer de console <code>Done</code> toont, draait de server. Je kunt deelnemen vanuit Minecraft Java op dezelfde pc met het adres <code>localhost</code>, of doorgaan naar <a href="#playing-with-friends">vrienden uitnodigen</a>.</li></ol>
+        <h3>Maak je eerste Bedrock-server aan</h3>
+        <ol><li>Kies <strong>Server aanmaken</strong> en kies <strong>Bedrock</strong> (de officiële Bedrock-server).</li><li>Geef de server een naam. Er valt geen Java te kiezen en Mojang biedt alleen de nieuwste versie aan, dus Fogat toont alleen die.</li><li>Lees de Bedrock-licentie en het privacybeleid van Microsoft via de links en vink “Ik heb de Minecraft-licentie (EULA) en het privacybeleid van Microsoft gelezen en accepteer deze” aan. Fogat accepteert hem nooit voor je en downloadt de server pas als jij dat doet.</li><li>Kies <strong>Aanmaken en starten</strong>. Fogat downloadt de officiële Bedrock-server. Hij draait op Windows en Linux, en op een Mac binnen een heel klein Linux dat Fogat de eerste keer downloadt.</li><li>Druk op <strong>Starten</strong> en neem, wanneer de console zegt dat hij klaar is, deel vanuit Minecraft Bedrock met het adres en de poort die op het tabblad <strong>Vrienden</strong> worden getoond. Werelden en add-ons worden beheerd vanuit hun eigen tabbladen; zie <a href="#mods-plugins-modpacks">Mods, plugins en modpacks</a>.</li></ol>
+        <h3>RAM en eerste schattingen</h3>
+        <ul><li>Fogat stelt RAM voor op basis van het totale geheugen in je pc. Als vuistregel draait een kleine Paper-server voor een paar vrienden goed met 2–4 GB, terwijl grote modpacks vaak 4–6 GB of meer nodig hebben.</li><li>Laat altijd geheugen over voor je besturingssysteem en alles wat er verder op de pc draait. Een server te veel RAM geven, kan de hele computer vertragen.</li><li>Officiële Bedrock-servers gebruiken geen Java en hebben hun eigen geheugeninstellingen.</li><li>Presets, Java-argumenten, slaapstand en crashafhandeling staan in <a href="#startup-metrics">Opstarten, slaapstand en statistieken</a>.</li></ul>
+        <h3>Veilig starten en stoppen</h3>
+        <ul><li><strong>Stoppen</strong> stuurt de Minecraft-opdracht <code>stop</code> en wacht tot de wereld is opgeslagen. Als de server dat negeert, waarschuwt Fogat je voordat het proces geforceerd wordt gesloten.</li><li>Fogat sluiten of bijwerken stopt je servers niet: ze blijven aan, en hun werelden zijn veilig.</li><li>Lege Java-servers kunnen <a href="#startup-metrics">in slaapstand gaan en weer wakker worden</a> wanneer iemand probeert deel te nemen, zodat ze geen bronnen gebruiken terwijl niemand speelt.</li><li>Fogat kan een bestaande servermap importeren door hem te kopiëren. De oorspronkelijke map blijft onaangeroerd.</li></ul>
+        <nav class="next-links" aria-label="Volgende:"><span>Volgende:</span> <a href="#playing-with-friends">Spelen met vrienden</a></nav>
+      </section>
+
+      <section id="playing-with-friends" aria-labelledby="playing-with-friends-title">
+        <h2 id="playing-with-friends-title">Spelen met vrienden</h2>
+        <h3>Thuis, op je lokale netwerk</h3>
+        <p>Als iedereen op dezelfde wifi of netwerkkabel zit, heb je helemaal geen adresdienst nodig:</p>
+        <ol><li>Start de server.</li><li>Kopieer op het tabblad <strong>Vrienden</strong> het adres onder <strong>Op je netwerk</strong>: <code>localhost</code> (met de poort, als die niet de standaard is) voor spelers op deze zelfde pc, of het lokale adres van je pc voor andere apparaten thuis.</li><li>Kies in Minecraft <em>Multiplayer → Server toevoegen</em> (Java) of <em>Spelen → Servers → Server toevoegen</em> (Bedrock) en plak het adres en de poort.</li></ol>
+        <p>Lokale spelers bereiken je pc rechtstreeks, dus je firewall kan vragen om Fogat en Java toe te staan op privatenetwerken; zie <a href="#troubleshooting">Probleemoplossing</a>. Vrienden ergens anders kunnen deze adressen niet gebruiken: zij hebben een openbaar adres nodig, hieronder.</p>
+        <h3>Een openbaar adres onder xero.lol</h3>
+        <p>Met een openbaar adres kunnen vrienden van overal deelnemen zonder een poort op je router te openen. Je pc maakt één uitgaande verbinding naar de edge van xero.lol, en de edge geeft spelers langs die verbinding door aan je Minecraft-server en verder niets.</p>
+        <ol><li>Open je server en ga naar het tabblad <strong>Vrienden</strong>.</li><li>Kies de adresoptie <strong>xero.lol</strong> en kies een naam. Je server is bereikbaar op <code>naam.xero.lol</code>.</li><li>Schakel het adres in. Java-spelers typen <code>naam.xero.lol</code> als serveradres; Bedrock-spelers gebruiken dezelfde hostnaam en de poort die Fogat naast het adres toont.</li></ol>
+        <ul><li><strong>Adresregels:</strong> namen zijn 3 tot 24 tekens en gebruiken kleine letters <code>a–z</code>, cijfers <code>0–9</code> en het koppelteken <code>-</code>. Ze kunnen niet beginnen of eindigen met een koppelteken, kunnen geen <code>--</code> bevatten, en sommige namen zoals <code>admin</code>, <code>www</code> of <code>xerohost</code> zijn gereserveerd.</li><li><strong>Eén adres per server.</strong> Een server kan zijn openbare adres delen; het adres bereikt alleen die server.</li><li><strong>Account:</strong> een xero.lol-adres claimen vereist het optionele Fogat-account (inloggen met Discord). Elk account kan <strong>3 openbare xero.lol-subdomeinen</strong> bevatten.</li><li><strong>Wanneer het bereikbaar is:</strong> zolang de server en zijn openbare adres aan staan, of terwijl een Java-server in slaapstand is en wakker wordt wanneer een speler deelneemt. Zet het adres uit of stop de server en er valt niets meer te bereiken.</li></ul>
+        <h3>Alternatief: playit.gg</h3>
+        <p>Als je liever niet op xero.lol vertrouwt, integreert Fogat ook playit.gg. Koppel op het tabblad <strong>Vrienden</strong> je playit.gg-account (het gratis niveau werkt) en Fogat voert de officiële playit.gg-agent uit en maakt een tunnel voor je aan. Je playit.gg-sleutel wordt bewaard in de beveiligde opslag van je besturingssysteem. Als playit.gg de verbinding weigert, controleer dan zijn website: het account heeft mogelijk te veel gekoppelde programma’s, of de tunnel is daar uitgeschakeld.</p>
+        <h3>De uitnodigingspagina ontwerpen</h3>
+        <p>Een uitnodiging is een kleine webpagina op je openbare adres die vrienden alles vertelt wat ze nodig hebben om deel te nemen. Maak er een aan vanuit de sectie <strong>Nodig je vrienden uit</strong> van de server en kies daarna <strong>De pagina ontwerpen</strong> om hem van jezelf te maken.</p>
+        <ul><li><strong>Uiterlijk:</strong> kies een van de sjablonen (Fogat, Nacht, Weide, Zielen, Amethist, Smidse of Papier) en pas daarna kleuren aan voor de achtergrond, blokken en accent, lettertype, hoekvorm, kopuitlijning, logo, banner en paginaachtergrond. Tekstkleuren passen zich automatisch aan zodat de pagina leesbaar blijft.</li><li><strong>Inhoud:</strong> stel de paginatitel en -beschrijving in en voeg blokken toe of herschik ze: <em>Zo doe je mee</em>, <em>Spelers online</em>, <em>Live kaart</em>, <em>Tekst</em>, <em>Regels</em> en <em>Galerij</em>. Er is een maximum aantal blokken per pagina. Je kunt je eigen afbeeldingen uploaden (PNG of JPEG) of de meegeleverde landschappen gebruiken.</li><li><strong>Live of vaste link:</strong> een live uitnodiging toont altijd de huidige versie en mods en opent zolang de server aan staat of in slaapstand is. Een vaste uitnodiging toont de server zoals hij was toen je hem aanmaakte; als je de versie of mods wijzigt, maak en deel dan een nieuwe link.</li><li><strong>Zichtbaarheid:</strong> iedereen die het adres kent, kan de naam, versie en mods van de server zien. Zet nooit wachtwoorden of privégegevens op een uitnodiging; de pagina vraagt nooit om wachtwoorden.</li></ul>
+        <h3>Hoe vrienden deelnemen: Orbiont of handmatig</h3>
+        <ol><li><strong>Met Orbiont:</strong> een vriend opent de uitnodigingslink en kiest <strong>Openen met Orbiont</strong>. Orbiont toont wat de server nodig heeft, vraagt om toestemming, installeert de exacte Minecraft-versie en mods en laat de vriend deelnemen aan de server. Als Orbiont niet is geïnstalleerd, biedt de pagina een link om hem te krijgen.</li><li><strong>Met een modpack:</strong> modservers bieden een <code>.mrpack</code>-bestand aan op de uitnodigingspagina met de exacte mods, Minecraft-versie en loader. Vrienden openen het met een launcher die <code>.mrpack</code>-bestanden accepteert, zoals Modrinth App, Prism Launcher of ATLauncher, en starten het spel daarvandaan. Mods die niet op Modrinth staan, worden bij naam vermeld, zodat vrienden weten wat ze apart moeten halen.</li><li><strong>Met vanilla Minecraft:</strong> er zijn geen mods nodig. Vrienden openen Minecraft Java met de exacte getoonde versie en voegen het serveradres toe onder <em>Multiplayer → Server toevoegen</em>.</li><li><strong>Handmatig, Bedrock:</strong> open in Minecraft Bedrock <em>Spelen → Servers → Server toevoegen</em> en vul het adres en de poort in die op de uitnodiging of in Fogat worden getoond.</li></ol>
+        <h3>Bedrock-spelers op een Java-server (Geyser)</h3>
+        <p>Fogat kan een Java-server met één schakelaar openen voor Bedrock-spelers. Schakel <strong>Bedrock-spelers</strong> in op het tabblad <strong>Vrienden</strong>. Fogat installeert Geyser en Floodgate voor je (en ViaVersion wanneer een Paper-server niet op de nieuwste Minecraft-versie zit), kiest een Bedrock-poort en zet de benodigde serverinstellingen klaar.</p>
+        <ul><li>Bedrock-spelers verbinden met hetzelfde openbare adres en met de poort die Fogat voor Bedrock toont.</li><li>Op Fabric en NeoForge worden Bedrock-spelers alleen ondersteund op de nieuwste Minecraft-versie, omdat oudere Geyser-builds niet met de huidige Bedrock-client kunnen verbinden.</li><li>Namen van Bedrock-spelers verschijnen met een punt ervoor, zoals <code>.Naam</code>. Terwijl de server draait, gebruikt Fogat <code>fwhitelist</code> voor de witte lijst zodat Bedrock-namen werken.</li></ul>
+        <nav class="next-links" aria-label="Volgende:"><span>Volgende:</span> <a href="#mods-plugins-modpacks">Mods, plugins en modpacks</a></nav>
+      </section>
+
+      <section id="mods-plugins-modpacks" aria-labelledby="mods-plugins-modpacks-title">
+        <h2 id="mods-plugins-modpacks-title">Mods, plugins en modpacks</h2>
+        <h3>Modrinth</h3>
+        <p>Fogat heeft een ingebouwde browser voor Modrinth met filters, sorteren en pagina’s voor mods, plugins, modpacks en datapacks. Kies bovenaan wat voor inhoud je wilt; welke soorten bij de software van je server passen, verschijnt automatisch.</p>
+        <ul><li><strong>Afhankelijkheden:</strong> wanneer je iets installeert dat andere projecten nodig heeft, installeert Fogat ook de afhankelijkheden. Installaties zijn alles-of-niets, zodat een mislukking geen halve set bestanden achterlaat.</li><li><strong>Content beheren:</strong> schakel geïnstalleerde items op elk moment in of uit en voeg lokale <code>.jar</code>-bestanden vanaf je pc toe.</li><li><strong>Werelden:</strong> Modrinth heeft er geen. Haal ze van CurseForge, of uit een <code>.zip</code>-bestand of een map op je pc. Datapacks worden bij Java-servers per wereld geïnstalleerd.</li></ul>
+        <h3>CurseForge</h3>
+        <p>Kies <strong>CurseForge</strong> naast <strong>Modrinth</strong> in de contentbrowser om mods, plugins, modpacks, werelden en datapacks te zoeken, en kaarten, add-ons en textures voor Bedrock. Fogat praat met CurseForge via zijn eigen catalogus op <code>catalog.xero.lol</code>: de CurseForge-API-sleutel blijft op de server en elk verzoek vanaf je pc wordt gesigneerd met dezelfde apparaatsleutel die voor je xero.lol-adressen wordt gebruikt. Niets van CurseForge wordt in de cache opgeslagen of op de servers van Fogat bewaard, en downloads worden via de catalogus gestreamd met grootte- en SHA-1-controles op je pc.</p>
+        <ul><li>Ondersteund: mods, plugins (Bukkit/Spigot/Paper-servers) en modpacks (CurseForge <code>.zip</code>-packs, inclusief manifesten en overrides). Elke server toont alleen wat hij kan gebruiken.</li><li>Projecten waarvan de maker downloads van derden heeft uitgeschakeld, zijn verborgen en kunnen niet worden geïnstalleerd.</li><li>CurseForge biedt niet dezelfde filters als Modrinth, dus categorie- en omgevingsfilters verschijnen alleen voor Modrinth.</li><li>Uitnodigingen met één klik voor Orbiont bevatten momenteel Modrinth-mods; CurseForge-mods worden vermeld als aanvullende te installeren mods.</li></ul>
+        <h3>Modpacks</h3>
+        <p>Fogat installeert modpacks vanuit Modrinth <code>.mrpack</code>-bestanden en CurseForge <code>.zip</code>-modpacks, of ze nu in de app zijn gedownload of vanaf je pc zijn gekozen. Hij richt de exacte Minecraft-versie, modloader en mods in die het pack vraagt, past overrides toe en behoudt vereiste afhankelijkheden. Je kunt een modpack gebruiken om een nieuwe server te starten, en hetzelfde pack is wat je vrienden ontvangen via een uitnodigingslink voor een modserver.</p>
+        <p>Downloads en installaties van modpacks draaien op de achtergrond: je kunt de pagina verlaten en Fogat blijven gebruiken. Een melding toont de voortgang met een annuleerknop, een kaart in <strong>Mijn servers</strong> herinnert je eraan dat hij bezig is, en je kunt doorgaan zodra hij klaar is. Alleen modpacks die voor servers zijn gemaakt, worden aangeboden; Modrinth-packs die niet zeggen dat ze op een server werken, worden weggelaten, en een CurseForge-pack installeert het serverpack dat de maker publiceert, zonder scripts, operators of EULA.</p>
+        <h3>Updates, veiligheid en ongedaan maken</h3>
+        <ul><li>Na het installeren of bijwerken van mods, plugins of andere content controleert Fogat of de server nog opent. Als de wijziging hem breekt, maakt Fogat ongedaan wat hem heeft gebroken.</li><li>De Minecraft-versie of de serversoftware wijzigen maakt altijd eerst een back-up, zodat je terug kunt naar de vorige opstelling.</li><li>Contentwijzigingen worden alles-of-niets toegepast. Als één deel mislukt, blijft niets van die wijziging half geïnstalleerd achter.</li><li>Fogat maakt geen aparte back-up voor elke mod-, wereld- of bestandsbewerking. Gebruik vóór grote handmatige wijzigingen geplande back-ups of maak een handmatige back-up. Zie <a href="#backups-worlds-files">Back-ups, werelden en bestanden</a>.</li></ul>
+        <h3>Bedrock-werelden en add-ons</h3>
+        <ul><li>De officiële Bedrock-server heeft eigen tabbladen voor zijn werelden en add-ons. Werelden gebruiken <code>.mcworld</code>-bestanden; add-ons gebruiken <code>.mcpack</code>- of <code>.mcaddon</code>-bestanden.</li><li>Fogat downloadt alleen de nieuwste versie die de officiële server aanbiedt en vraagt je om zijn licentie te accepteren voordat hij downloadt. Hij accepteert de licentie nooit voor je.</li><li>De officiële Bedrock-server draait op Windows en Linux. Op een Mac draait Fogat hem binnen een eigen, heel klein Linux, dat het de eerste keer downloadt (ongeveer 15 MB).</li><li>Bedrock-servers gebruiken geen Java. Back-ups werken terwijl een Bedrock-server draait.</li></ul>
+        <nav class="next-links" aria-label="Volgende:"><span>Volgende:</span> <a href="#engines">Engines</a></nav>
+      </section>
+
+      <section id="engines" aria-labelledby="engines-title">
+        <h2 id="engines-title">Engines</h2>
+        <p>Fogat kan servers maken voor verschillende Minecraft Java- en Bedrock-engines. Elke behoudt zijn eigen map, instellingen en back-ups.</p>
+        <p class="scroll-hint">Veeg of schuif de tabel opzij om elke kolom te zien.</p><div class="table-scroll" role="region" aria-label="Ondersteunde engines" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Engine</th><th scope="col">Editie</th><th scope="col">Het beste voor</th><th scope="col">Opmerkingen</th></tr></thead><tbody><tr><th scope="row">Paper</th><td>Java</td><td>Plugins en prestaties</td><td>Aanbevolen standaard voor de meeste vriendenservers. Ondersteunt plugins en Geyser voor Bedrock-spelers.</td></tr><tr><th scope="row">Purpur</th><td>Java</td><td>Plugins en fijnafstelling</td><td>Een Paper-fork met extra configuratieopties. Gebruikt plugins.</td></tr><tr><th scope="row">Vanilla</th><td>Java</td><td>Ongewijzigde overleving</td><td>De officiële Java-server, zonder plugins of mods.</td></tr><tr><th scope="row">Fabric</th><td>Java</td><td>Lichte modservers</td><td>Enorme modbibliotheek. Geyser ondersteunt alleen de nieuwste Minecraft-versie op Fabric.</td></tr><tr><th scope="row">Quilt</th><td>Java</td><td>Modservers</td><td>Modloader die compatibel is met veel Fabric-mods.</td></tr><tr><th scope="row">Forge</th><td>Java</td><td>Mods en grote modpacks</td><td>Zwaarder dan Fabric; veel gevestigde modpacks zijn op Forge gericht.</td></tr><tr><th scope="row">NeoForge</th><td>Java</td><td>Moderne modpacks</td><td>Opvolger van Forge. Start een tweede Java-proces dat Fogat samen met het eerste beheert. Geyser ondersteunt alleen de nieuwste Minecraft-versie.</td></tr><tr><th scope="row">Leaf</th><td>Java</td><td>Plugins en extra prestaties</td><td>Paper-fork gericht op prestaties. Laadt Paper-, Spigot- en Bukkit-plugins en ondersteunt Geyser.</td></tr><tr><th scope="row">Spigot</th><td>Java</td><td>Plugins</td><td>Klassieke Spigot-server. Laadt Spigot- en Bukkit-plugins; Geyser werkt. Paper of Leaf zijn betere standaarden.</td></tr><tr><th scope="row">Folia</th><td>Java</td><td>Plugins met regionale threading <span class="badge">Experimenteel</span></td><td>De multithreaded fork van Paper. Alleen plugins die voor Folia zijn geschreven, werken, en Geyser wordt niet ondersteund. Bewaar back-ups.</td></tr><tr><th scope="row">Arclight</th><td>Java</td><td>Hybride: plugins en mods <span class="badge">Experimenteel</span></td><td>Draait Bukkit/Spigot-plugins met mods van de loader die je kiest bij het aanmaken van de server (Forge, NeoForge of Fabric; oudere Minecraft-versies bieden mogelijk alleen Forge). De eerste start downloadt extra bibliotheken; Geyser wordt niet ondersteund. Bewaar back-ups.</td></tr><tr><th scope="row">Sponge</th><td>Java</td><td>Sponge-plugins <span class="badge">Experimenteel</span></td><td>SpongeVanilla. Zijn plugins leven in de map <code>mods</code> en alleen Sponge-plugins werken. Geyser wordt niet ondersteund.</td></tr><tr><th scope="row">Officiële Bedrock</th><td>Bedrock</td><td>Servers alleen voor Bedrock</td><td>Alleen de nieuwste versie. Windows, Linux en macOS. Werelden en add-ons, geen Java.</td></tr><tr><th scope="row">Soulshale</th><td>Java en Bedrock</td><td>Beide edities op één poort <span class="badge">Experimenteel</span></td><td>Een nieuwe server, door een ander project in Rust geschreven. Java- en Bedrock-spelers komen binnen via hetzelfde adres. Hij heeft eigen plugins en geen mods, en delen van het spel ontbreken nog. Bewaar back-ups.</td></tr><tr><th scope="row">Horizon</th><td>Java</td><td>Iets nieuws proberen <span class="badge">Experimenteel</span></td><td>Minecraft door een ander project herschreven in Rust, met elke dag een nieuwe versie. Hij heeft je eigen exemplaar van Minecraft op de pc nodig, gebruikt dezelfde werelden als Vanilla en heeft geen plugins. Bewaar back-ups.</td></tr></tbody></table></div>
+        <h3>Welke engine moet ik kiezen?</h3>
+        <ul><li><strong>Spelen met vrienden, plugins:</strong> Paper (of Purpur voor meer instellingen, Leaf voor een op prestaties gerichte Paper-fork, Spigot voor klassieke Spigot).</li><li><strong>Modoverleving:</strong> Fabric of Quilt voor lichtere packs, Forge of NeoForge voor grotere modpacks — stem af op wat het pack beoogt.</li><li><strong>Alleen Bedrock-spelers:</strong> de officiële Bedrock-server. Zet voor een paar Bedrock-vrienden op een Java-server in plaats daarvan <strong>Bedrock-spelers</strong> aan op het tabblad <strong>Vrienden</strong>.</li><li><strong>Experimenteren:</strong> Arclight voor plugins plus mods, Folia voor plugins met regionale threading, Sponge voor Sponge-plugins, of Soulshale en Horizon, geschreven in Rust. Deze zijn gemarkeerd als experimenteel, dus bewaar back-ups.</li><li><strong>Gewoon vanilla:</strong> Vanilla.</li></ul>
+        <h3>Hoeveel servers kan ik draaien?</h3>
+        <p>Er is geen limiet van één server per pc. Je kunt zoveel lokale servers aanmaken als je wilt, en de enige echte limiet is je hardware: elke draaiende server neemt RAM en CPU, dus een typische pc draait er één of twee comfortabel en een grotere machine kan er meer draaien.</p>
+        <p>De enige limiet die Fogat op je account legt, geldt voor openbare adressen: <strong>3 xero.lol-subdomeinen per account</strong>. Zie <a href="#limits-accounts">Limieten en accounts</a>.</p>
+        <nav class="next-links" aria-label="Volgende:"><span>Volgende:</span> <a href="#players-whitelist">Spelers, witte lijst en rechten</a></nav>
+      </section>
+
+      <section id="players-whitelist" aria-labelledby="players-whitelist-title">
+        <h2 id="players-whitelist-title">Spelers, witte lijst en rechten</h2>
+        <p>Het tabblad <strong>Spelers</strong> toont wie er op je server zit en wie hier eerder heeft gespeeld, en het bevat de toegangslijsten. De meeste wijzigingen hier gelden terwijl de server draait; een paar vereisen dat de server eerst klaar is met starten.</p>
+        <h3>Wie er speelt</h3>
+        <ul><li>De teller bovenaan (<em>3 van 20 spelers</em>, bijvoorbeeld) is het aantal online spelers ten opzichte van het maximum van de server.</li><li><strong>Iedereen die hier heeft gespeeld</strong> vermeldt eerdere spelers zelfs wanneer niemand online is, met hoe lang ze speelden en wanneer ze voor het laatst zijn gezien. Gebruik <strong>Spelers zoeken</strong> om iemand op naam te vinden.</li><li>Elke speler toont of hij nu speelt, beheerder is of verbannen is. Namen van Bedrock-spelers beginnen met een punt, zoals <code>.Naam</code>: schrijf ze precies zo.</li></ul>
+        <h3>Witte lijst</h3>
+        <p>Schakel <strong>Alleen spelers op de witte lijst kunnen deelnemen</strong> in en alleen de namen op de witte lijst komen binnen; iedereen anders wordt geweigerd. Voeg een speler op naam toe met <strong>Toevoegen</strong> en verwijder hem met <strong>Verwijderen</strong>. De lijst is in het begin leeg, dus schakel de schakelaar pas in nadat je de mensen hebt toegevoegd die je binnen wilt — anders kan niemand deelnemen, jijzelf niet eens.</p>
+        <h3>Beheerders (ops)</h3>
+        <p>Beheerders kunnen elke spelopdracht gebruiken, inclusief zichzelf voorwerpen geven of de server stoppen. Voeg alleen mensen toe die je vertrouwt en verwijder de rol op dezelfde manier: via de schakelaars van de speler (<strong>Beheerder</strong>) of de beheerderslijst.</p>
+        <h3>Verbannen spelers en IP’s</h3>
+        <ul><li>Verban een speler vanuit zijn invoer, met een optionele reden. Hij wordt meteen gekickt en kan met dat account niet opnieuw deelnemen.</li><li><strong>Verbannen IP’s</strong> weigeren iedereen die vanaf die adressen komt, welke naam hij ook gebruikt.</li><li>Een verbod opheffen laat die speler of dat adres weer binnen. Verbannen invoer blijft vermeld staan tot je hem verwijdert.</li></ul>
+        <h3>Acties op een speler</h3>
+        <ul><li><strong>Bericht:</strong> stuur een privébericht dat alleen die speler ziet.</li><li><strong>Kicken:</strong> hij verlaat het spel, maar kan opnieuw deelnemen.</li><li><strong>Verbannen:</strong> hij wordt gekickt en kan niet terugkomen tot je het verbod opheft.</li><li><strong>Spelmodus wijzigen</strong> tussen overleven, avontuur, creatief en toeschouwer.</li><li>De schakelaars <strong>Beheerder</strong> en <strong>Op de witte lijst</strong> passen dezelfde wijzigingen toe als de lijsten hierboven.</li></ul>
+        <p>Terwijl de server start, houdt Fogat wijzigingen in de lijsten vast tot hij klaar is. Als een wijziging wordt genegeerd, wacht je tot de console <code>Done</code> zegt en probeer je het opnieuw. Dezelfde lijsten kunnen vanuit de telefoonapp worden beheerd door spelers met het juiste recht; zie <a href="#phone-app">Telefoonapp</a>.</p>
+        <nav class="next-links" aria-label="Volgende:"><span>Volgende:</span> <a href="#backups-worlds-files">Back-ups, werelden en bestanden</a></nav>
+      </section>
+
+      <section id="backups-worlds-files" aria-labelledby="backups-worlds-files-title">
+        <h2 id="backups-worlds-files-title">Back-ups, werelden en bestanden</h2>
+        <h3>Back-ups en schema’s</h3>
+        <ul><li><strong>Handmatige back-ups:</strong> maak er op elk moment een aan vanuit de back-upsectie van de server. Handmatige back-ups werken terwijl de server draait.</li><li><strong>Geplande back-ups:</strong> standaard maakt Fogat elke 6 uur een back-up en bewaart hij de 3 nieuwste. Je kunt het interval wijzigen (zet het op 0 om automatische back-ups uit te schakelen), hoeveel hij bewaart, en een groottelimiet voor automatische back-ups (standaard 2 GB).</li><li><strong>Hoe het aantal werkt:</strong> het aantal “bewaren” telt elke back-up op die server, automatisch en handmatig. Wanneer een nieuwe back-up over de limiet zou gaan, wordt de oudste ontgrendelde back-up verwijderd.</li><li><strong>Vergrendelde back-ups</strong> worden nooit automatisch verwijderd. Vergrendel een back-up voordat je erop vertrouwt.</li><li><strong>Consistentie tijdens het draaien:</strong> voor Java-servers pauzeert Fogat het opslaan van de wereld kort zodat de kopie consistent is. Voor officiële Bedrock-servers gebruikt hij de eigen opslagpauze- en queryopdrachten van de server. Bestanden die al zijn gecomprimeerd, worden bewaard zonder ze opnieuw te comprimeren.</li><li><strong>Schema’s hebben Fogat open nodig:</strong> geplande back-ups en andere geplande taken draaien alleen zolang Fogat open is. Een taak die meer dan 5 minuten te laat komt, wacht op zijn volgende geplande tijd.</li></ul>
+        <h3>Geplande taken</h3>
+        <p>Het tabblad <strong>Taken</strong> (<em>Dingen die de server vanzelf op tijd doet</em>) voert dingen voor je uit terwijl Fogat open is: de server herstarten, starten of stoppen, een back-up maken, of een consoleopdracht uitvoeren (een chatbericht met <code>say</code> is een opdracht-taak).</p>
+        <ol><li>Kies <strong>Nieuwe taak</strong>, of begin met een van de kant-en-klare ideeën: elke dag om 5:00 herstarten, elke 6 uur een back-up maken, of elk uur een chatbericht.</li><li>Kies <strong>wat hij doet</strong> en <strong>wanneer</strong>: op een vast tijdstip (kies de dagen en de tijd) of met tussenpozen (elke N minuten of uren herhalen).</li><li>Sla hem op. Taken draaien alleen terwijl Fogat open is; een die meer dan 5 minuten te laat komt, wacht op zijn volgende geplande tijd.</li></ol>
+        <h3>Herstellen en ongedaan maken</h3>
+        <ul><li>Kies om te herstellen een back-up en kies herstellen. Fogat zet eerst de huidige bestanden van de server in de prullenbak en brengt daarna de back-up terug, zodat de staat van vóór het herstellen nog uit de prullenbak kan worden hersteld.</li><li>Als de server aan staat, stopt Fogat hem, herstelt de back-up en start hem weer.</li><li>De Minecraft-versie of de serversoftware wijzigen maakt eerst een automatische back-up.</li><li>Voor mods, werelden en bestanden maakt Fogat niet vóór elke wijziging een automatische back-up. Maak een handmatige back-up vóór grote bewerkingen of laat geplande back-ups aanstaan.</li></ul>
+        <h3>Werelden en datapacks</h3>
+        <ul><li>Installeer een Java-wereld vanuit een <code>.zip</code>-bestand of vanuit een map op je pc, kies welke wereld de server gebruikt, en verwijder werelden die je niet meer nodig hebt.</li><li>Datapacks worden per wereld beheerd. Installeer er een vanuit de datapacksectie van de wereld of vanuit de contentbrowser.</li><li>Werelden op de officiële Bedrock-server zijn <code>.mcworld</code>-bestanden, beheerd vanuit het Bedrock-wereldtabblad.</li></ul>
+        <h3>Bestanden en de editor</h3>
+        <ul><li><strong>Bestandsbeheerder:</strong> blader, upload, sleep en zet neer, hernoem, bewerk en verwijder bestanden. Paden kunnen de map van de server niet verlaten, en verwijderde bestanden gaan naar de prullenbak in plaats van te verdwijnen.</li><li><strong>Instellingeneditors:</strong> Fogat bewerkt <code>server.properties</code> en andere instellingenbestanden met een echte editor voor hun formaat. YAML of TOML bewerken laat de rest van het bestand onaangeroerd, en elk instellingenbestand heeft zijn eigen scherm.</li><li><strong>Geen opslaanknop:</strong> wanneer je iets wijzigt, verschijnt er een opslaanbalk. Fogat waarschuwt je voordat je een pagina met niet-opgeslagen wijzigingen verlaat.</li></ul>
+        <h3>Eigenschappen en spelregels</h3>
+        <ul><li><strong>Eigenschappen:</strong> de editor groepeert <code>server.properties</code> per gebied (spel, spelers, wereld, prestaties, verbinding, beheer), met een zoekvak. Getallen worden gecontroleerd op hun geldige bereik. Na het opslaan betekent de melding <strong>Opgeslagen. Herstart de server om de wijziging toe te passen.</strong> dat die wijziging wacht op de volgende start. Niets is vergrendeld terwijl de server aan staat.</li><li><strong>Spelregels:</strong> een aparte editor gegroepeerd per spelers, mobs, wereld, drops en chat, met zoeken. Regels die je kunt wijzigen terwijl de server draait, gelden meteen; terwijl hij start, verschijnen ze zodra hij klaar is.</li><li><strong>Online modus</strong> uitschakelen laat mensen deelnemen zonder een Minecraft-account, en wie de verbinding draagt, kan het verkeer dan lezen. Laat hem aanstaan, tenzij je weet waarom niet; zie <a href="#security-privacy">Veiligheid en privacy</a>.</li></ul>
+        <h3>De console</h3>
+        <ul><li>Het tabblad <strong>Console</strong> toont wat de server zegt terwijl het gebeurt. <strong>Alleen tonen</strong> filtert per map (Alle, Fouten, Waarschuwingen, Spelers, Informatie), <strong>Zoeken</strong> vindt regels met tekst, en de kopieer- en wisknoppen werken op wat er wordt getoond.</li><li>Het vak onderaan stuurt opdrachten alleen naar de Minecraft-console — nooit naar een terminal op je pc. Het is niet beschikbaar terwijl de server gestopt is.</li><li>Wanneer Fogat een veelvoorkomend probleem in de uitvoer herkent, legt hij het in gewone woorden uit, recht in de console, en biedt hij een knop om de gebruikelijke oplossing toe te passen. Het aantal gevonden details wordt naast de filters getoond.</li><li>Console-uitvoer is ook wat de telefoonapp op afstand toont; wie vanaf een telefoon opdrachten kan sturen, kan de server wijzigen, dus let op de telefoonrechten in <a href="#phone-app">Telefoonapp</a>.</li></ul>
+        <nav class="next-links" aria-label="Volgende:"><span>Volgende:</span> <a href="#startup-metrics">Opstarten, slaapstand en statistieken</a></nav>
+      </section>
+
+      <section id="startup-metrics" aria-labelledby="startup-metrics-title">
+        <h2 id="startup-metrics-title">Opstarten, slaapstand en statistieken</h2>
+        <h3>Bronnen en Java</h3>
+        <p>Het tabblad <strong>Opstarten</strong> van de server (onder Configuratie) bevat alles over hoe de server start. Wijzigingen terwijl hij draait, gelden de volgende keer dat hij start.</p>
+        <ul><li><strong>Geheugen:</strong> dezelfde hoeveelheden als bij het aanmaken van de server, plus een aangepaste grootte. Laat ruimte over voor je besturingssysteem: een server waaraan bijna alle RAM is gegeven, kan de hele pc vertragen.</li><li><strong>Optimalisatiepresets:</strong> Standaard (de normale configuratie van Java), Geheugen besparen, Spelen op dezelfde pc, Met mods, Grote modpacks, Veel spelers en Wereldgeneratie stellen elk geheugen- en processopties in die bij dat geval passen; een daarvan handmatig wijzigen maakt van de preset Aangepast.</li><li><strong>Garbagecollectors:</strong> Algemeen gebruik (G1GC, de bekende “Aikar’s flags”) vermindert haperingen op de meeste servers; Minimale pauzes (ZGC) neemt pauzes bijna weg in ruil voor meer geheugen en processor.</li><li><strong>Al het geheugen bij het opstarten reserveren</strong> voorkomt haperingen terwijl de server groeit, maar je pc staat dat geheugen vanaf het begin af.</li><li><strong>Java-versie:</strong> Automatisch downloadt de Temurin-Java die de Minecraft-versie nodig heeft; Fogat installeert hem de eerste keer voor je. Als een Java ontbreekt, zegt de optie dat en biedt hij aan hem te installeren. <strong>Java beheren</strong> opent Instellingen → Java, waar je Fogat naar een eigen JDK kunt wijzen. Als je gekozen Java ouder is dan de Minecraft-versie nodig heeft, waarschuwt Fogat je dat hij waarschijnlijk niet start.</li><li><strong>Argumenten:</strong> Java-argumenten gaan vóór het serverbestand; serverargumenten gaan aan het einde. Als je de optimalisatie wijzigt, werken de geheugen- en processopties hieronder vanzelf bij.</li></ul>
+        <h3>In slaapstand als er niemand online is</h3>
+        <p><strong>In slaapstand als er niemand online is</strong> maakt het geheugen en de processor van de server vrij terwijl hij leeg is. Kies <strong>Nooit</strong> of <strong>Na N minuten</strong> zonder spelers. Wanneer iemand probeert deel te nemen, wordt de server wakker: hij wacht even en neemt opnieuw deel. Bedrock-spelers kunnen hem niet wekken, en een speler die niet op de witte lijst staat, wekt hem ook niet. Fogat moet open blijven om slaapstand te laten werken.</p>
+        <h3>Crashes en automatisch herstarten</h3>
+        <ul><li>Schakel <strong>Opnieuw starten als hij vanzelf sluit</strong> in en Fogat start een server die met een fout of crashrapport afsluit opnieuw: tot 3 keer in 10 minuten. Als hij blijft crashen, stopt Fogat met opnieuw proberen zodat hij niet eindeloos blijft lussen, en de console legt uit wat er misging.</li><li>De server zelf stoppen activeert de herstart nooit.</li><li>Fogat leest het logboek en herkent veelvoorkomende problemen; wanneer hij kan, toont hij een uitleg in gewone taal en een knop om de gebruikelijke oplossing toe te passen. Zie <a href="#troubleshooting">Probleemoplossing</a>.</li></ul>
+        <h3>Statistieken</h3>
+        <p>Het tabblad <strong>Statistieken</strong> toont processor, geheugen, opslag en spelers over een periode die je kiest (1 u, 6 u, 12 u of 1 d), met het gemiddelde en de piek van elk. Het zegt ook hoe lang de server in die periode aan was, en gebruikte opslag ten opzichte van zijn limiet, die je kunt wijzigen vanuit Instellingen → Back-ups.</p>
+        <h3>Als hij traag draait: Diagnose</h3>
+        <ol><li>Start de server en speel een poosje normaal.</li><li>Druk in <strong>Statistieken</strong> op <strong>Analyseren</strong> in het diagnosepaneel. Hij meet de server een minuut; de gegevens verlaten je pc nooit.</li><li>Lees het oordeel (<em>draait soepel</em>, <em>draait goed, met wat haperingen</em>, of <em>draait traag</em>) en de getallen: TPS ten opzichte van zijn doel en tijd per tick ten opzichte van het budget.</li><li>Volg de suggesties: wat de tijd van elke tick gebruikt per gebied (wezens en voorwerpen, redstone en vloeistoffen, de wereld laden, opdrachtblokken en datapacks, hoppers en farms), welke plugin of mod het meest gebruikt, of je pc het druk heeft met andere programma’s, of Java te lang bezig is met het opruimen van geheugen — met een oplossing in één regel voor elk, en knoppen die naar Mods, Eigenschappen of Opstarten springen.</li></ol>
+        <p>De meting heeft alleen de gratis mod <strong>spark</strong> op de server nodig; spelers installeren niets. Als hij ontbreekt, biedt Fogat aan hem te installeren (de server wordt daarvoor opnieuw gestart) en waarschuwt hij je als de geïnstalleerde kopie te oud is. Op software waar spark niet kan draaien, zegt het paneel dat diagnose niet beschikbaar is.</p>
+        <nav class="next-links" aria-label="Volgende:"><span>Volgende:</span> <a href="#phone-app">Telefoonapp</a></nav>
+      </section>
+
+      <section id="phone-app" aria-labelledby="phone-app-title">
+        <h2 id="phone-app-title">Telefoonapp</h2>
+        <p>Je telefoon kan Fogat vanuit een ander netwerk bedienen terwijl er geen poort openstaat op je pc. De app praat met je pc via de xero.lol-relay, end-to-end versleuteld.</p>
+        <h3>De app halen</h3>
+        <ul><li><strong>Webapp (PWA):</strong> open <a href="https://app.xero.lol">app.xero.lol</a> in de browser van je telefoon. Je kunt hem toevoegen aan je beginscherm, als een app.</li><li><strong>Android 7 of nieuwer:</strong> installeer <code>android.apk</code> vanuit <a href="https://github.com/raimondarias/Fogat/releases/latest">Releases</a>, of gebruik de webapp. De Android-app opent <code>app.xero.lol</code> op volledig scherm.</li><li><strong>iPhone en iPad:</strong> open <code>app.xero.lol</code> in Safari en voeg hem toe aan je beginscherm. Koppel vanuit de app op het beginscherm, niet vanuit een browsertabblad, zodat meldingen je kunnen bereiken.</li></ul>
+        <h3>Je telefoon koppelen</h3>
+        <ol><li>Open op je pc <strong>Instellingen → Telefoon</strong> en toon de QR-code.</li><li>Open op je telefoon de app, kies <strong>Scan hem met de telefoon</strong> en richt de camera op de QR-code, of plak de link. Geef de telefoon een naam — dat is de naam die je op je pc zult zien.</li><li>Controleer of het getal op de telefoon overeenkomt met dat op je pc en accepteer daarna de telefoon op je pc.</li></ol>
+        <ul><li>De QR-code is eenmalig en verloopt na 2 minuten. Na elke koppeling toont Fogat een nieuwe.</li><li>Je kunt meerdere telefoons aan één pc koppelen (tot 16 tegelijk verbonden) en één telefoon kan meerdere pc’s bedienen, waarbij hij er één tegelijk toont.</li><li>Elke telefoon krijgt zijn eigen sleutel en zijn eigen rechtenniveau.</li></ul>
+        <h3>Rechten</h3>
+        <p>Elke telefoon heeft één van drie rechtenniveaus. Fogat controleert het niveau van de telefoon op je pc voor elk ontvangen bericht.</p>
+        <p class="scroll-hint">Veeg of schuif de tabel opzij om elke kolom te zien.</p><div class="table-scroll" role="region" aria-label="Rechtenniveaus van de telefoon" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Niveau</th><th scope="col">Wat de telefoon kan doen</th></tr></thead><tbody><tr><th scope="row">Bekijken</th><td>Zien of servers draaien en hoeveel CPU en RAM ze gebruiken, online spelers en de back-uplijst zien, en meldingen ontvangen.</td></tr><tr><th scope="row">Modereren</th><td>Alles in Bekijken, plus de liveconsole, starten, stoppen en herstarten, de schakelaar voor de witte lijst, en spelersacties: bericht, kicken, verbannen, verbannen opheffen, toelaten en niet toelaten.</td></tr><tr><th scope="row">Beheren (admin)</th><td>Alles in Modereren, plus consoleopdrachten versturen, een server geforceerd stoppen, op en deop, back-ups maken, terugzetten, verwijderen en vergrendelen, en eigenschappen, spelregels, opstarten, geplande taken, content, werelden en instellingenbestanden bewerken. Sommige opstartopties zoals Java-argumenten kunnen alleen op de pc worden gewijzigd.</td></tr></tbody></table></div>
+        <h3>Meldingen</h3>
+        <p>Fogat kan je telefoon melden wanneer een server vanzelf sluit (bijvoorbeeld na een crash of wanneer hij zonder geheugen komt te zitten) of wanneer je pc weinig RAM heeft. Meldingen worden aangeboden tijdens het koppelen. Op iPhone en iPad komen meldingen alleen aan als je <code>app.xero.lol</code> aan je beginscherm hebt toegevoegd en van daaruit hebt gekoppeld. Je pc moet aan staan met Fogat open.</p>
+        <h3>Discord-berichten</h3>
+        <p>Elke server kan ook berichten naar een Discord-kanaal sturen. Plak in het tabblad <strong>Configuratie</strong> van de server een webhookadres (in Discord: kanaalinstellingen → Integraties → Webhooks; maak er een aan en kopieer het adres) en kies welke gebeurtenissen hij meldt: <strong>Server online</strong>, <strong>Server gestopt</strong> en <strong>Server gecrasht, en of hij herstart</strong>. <strong>Testbericht sturen</strong> controleert het adres. Eenmaal opgeslagen wordt hij bewaard in de beveiligde opslag van deze pc en nooit opnieuw getoond; plak een ander adres om hem te vervangen, of verwijder hem om de berichten te stoppen.</p>
+        <h3>Een telefoon intrekken</h3>
+        <p>Verwijder de telefoon in <strong>Instellingen → Telefoon</strong> op je pc. Zijn toegang eindigt meteen: de telefoon krijgt te horen dat hij is verwijderd en moet opnieuw koppelen met een nieuwe QR-code. Als je een telefoon verliest, trek hem meteen in.</p>
+        <h3>Wanneer je pc uit staat</h3>
+        <p>Als je pc uit staat, offline is, geen internet heeft of Fogat gesloten is, zegt de telefoon dat je pc niet antwoordt. Fogat kan je pc niet vanaf de telefoon aanzetten. Met de optionele hosting <a href="#xerohost-24-7">XeroHost 24/7</a> blijft de server zelf op XeroHost draaien, zelfs als je pc uit staat.</p>
+        <h3>Servers die met je zijn gedeeld</h3>
+        <p>Iemand kan je toegang geven om zijn server te beheren vanuit het tabblad <strong>Toegang</strong> van die server in Fogat (zie <a href="#access">Toegang</a>). Log in de telefoonapp in met Discord en beantwoord daar zijn uitnodiging; de gedeelde servers verschijnen in je lijst en je kunt alleen doen wat de eigenaar heeft toegestaan. De eerste keer dat je een nieuw apparaat gebruikt, keurt de eigenaar dat op zijn pc goed.</p>
+        <nav class="next-links" aria-label="Volgende:"><span>Volgende:</span> <a href="#access">Toegang: laat anderen een server beheren</a></nav>
+      </section>
+
+      <section id="access" aria-labelledby="access-title">
+        <h2 id="access-title">Toegang: laat anderen een server beheren</h2>
+        <p>Met het tabblad <strong>Toegang</strong> (in de configuratiegroep van de server) kunnen anderen deze ene server beheren met hun eigen Discord-account. Ze zien alleen deze server en doen alleen wat je toestaat. Je hebt een Fogat-account met gekoppelde Discord nodig, zodat iedereen ziet wie hem uitnodigt.</p>
+        <h3>Iemand uitnodigen</h3>
+        <ol><li>Open het tabblad <strong>Toegang</strong> van de server en kies <strong>Toegang geven</strong>.</li><li>Plak zijn Discord-ID (een getal van 17 tot 20 cijfers, niet zijn gebruikersnaam). Schakel in Discord eerst <strong>Gebruikersinstellingen → Geavanceerd → Ontwikkelaarsmodus</strong> in, klik daarna met de rechtermuisknop op de persoon en kies <strong>Gebruikers-ID kopiëren</strong>.</li><li>Kies wat de persoon kan doen (hieronder) en, als je wilt, wanneer de toegang eindigt: over 1, 7, 30 of 90 dagen, of pas wanneer je hem verwijdert.</li><li>Kies <strong>Uitnodiging versturen</strong> en stuur hem het adres dat het tabblad je toont. Hij logt in met Discord en de uitnodiging wacht daar op hem.</li></ol>
+        <h3>Wat de persoon kan doen</h3>
+        <p>Begin met een profiel — <strong>Moderator</strong> (aan/uit, console en spelers), <strong>Ontwikkelaar</strong> (ook opdrachten, bestanden, content, back-ups en instellingen) of <strong>Beheerder</strong> (alles) — en pas daarna de schakelaars aan; een handmatig gekozen mix wordt opgeslagen als <strong>Aangepast</strong>. De schakelaars zijn:</p>
+        <ul><li><strong>Aan/uit:</strong> de server starten, stoppen en herstarten.</li><li><strong>Console bekijken:</strong> lezen wat de server schrijft, zonder iets te versturen.</li><li><strong>Opdrachten versturen:</strong> elke Minecraft-opdracht. De persoon kan zichzelf beheerder maken.</li><li><strong>Spelers:</strong> kicken, verbannen, witte lijst en inventarissen.</li><li><strong>Plugins en mods:</strong> ze installeren, bijwerken en verwijderen. Dit zijn programma’s die op je pc draaien: sta dit alleen toe aan iemand die je volledig vertrouwt.</li><li><strong>Werelden:</strong> van wereld wisselen, werelden verwijderen en datapacks beheren.</li><li><strong>Bestanden:</strong> de instellingenbestanden van de server lezen en bewerken.</li><li><strong>Configuratie:</strong> eigenschappen, spelregels en taken.</li><li><strong>Back-ups:</strong> back-ups maken, terugzetten en verwijderen.</li></ul>
+        <p>De persoon kan nooit servers aanmaken of verwijderen, het geheugen wijzigen, licenties accepteren of de rest van je pc zien. Elk verzoek — vanaf zijn telefoon of vanuit de app — wordt op je computer gecontroleerd op wat je hebt toegestaan, en toegang verwijderen snijdt hem meteen af, zelfs terwijl hij verbonden is.</p>
+        <h3>Zijn eerste apparaat, en wat hij heeft gedaan</h3>
+        <ul><li>De eerste keer op elk apparaat vraagt de persoon en keur jij het hier goed: de apparaatnaam en een getal verschijnen op beide schermen, en je accepteert alleen als ze overeenkomen.</li><li>Een apparaat verwijderen betekent dat dat apparaat de volgende keer opnieuw moet vragen.</li><li><strong>Wat de persoon heeft gedaan</strong> bewaart een logboek van zijn activiteit op deze server.</li><li>Uitnodigingen tonen of de persoon al heeft geantwoord, en een toegang die is geëindigd, toont zijn einddatum. Tot dan bewaart xero.lol zijn Discord-ID, de naam van de server en wat je hebt toegestaan, zodat de uitnodiging hem kan bereiken.</li></ul>
+        <nav class="next-links" aria-label="Volgende:"><span>Volgende:</span> <a href="#xerohost-24-7">XeroHost 24/7</a></nav>
+      </section>
+
+      <section id="xerohost-24-7" aria-labelledby="xerohost-24-7-title">
+        <h2 id="xerohost-24-7-title">XeroHost 24/7</h2>
+        <p>XeroHost is de hostingdienst van dezelfde makers als Fogat. Als je een Java-server de klok rond online wilt, zelfs met je pc uit, kan Fogat hem naar een XeroHost-server uploaden.</p>
+        <h3>Voordat je begint</h3>
+        <ul><li>Je hebt een XeroHost-account en een doelserver nodig in het <a href="https://panel.xerohost.net">XeroHost-paneel</a>.</li><li>Maak een API-sleutel aan in het paneel. Fogat bewaart de sleutel in de beveiligde opslag van je besturingssysteem.</li><li>De doelserver moet genoeg geheugen en schijfruimte hebben voor je wereld, mods en configuratie.</li></ul>
+        <h3>Een server verhuizen</h3>
+        <ol><li>Open de server in Fogat en kies <strong>Naar XeroHost verhuizen</strong>.</li><li>Plak je API-sleutel en maak verbinding. Kies de doelserver uit de lijst die je account aanbiedt.</li><li>Bekijk wat er al op de bestemming staat. Beide servers blijven uitgeschakeld tijdens de upload; als de bestemming online was, stopt Fogat hem en worden verbonden spelers losgekoppeld.</li><li>Bevestig de upload en houd Fogat open tot hij klaar is.</li></ol>
+        <h3>Wat er met je bestanden gebeurt</h3>
+        <ul><li><strong>Lokale kopie:</strong> de server blijft na de upload gestopt op je pc staan. Hij wordt niet verwijderd en wijzigingen in de ene kopie worden niet met de andere gesynchroniseerd.</li><li><strong>Bestanden die al op de host staan:</strong> als de bestemming al bestanden heeft, verplaatst Fogat ze naar een map met datum <code>before-fogat-…</code> op de host, zodat je ze in het paneel kunt vinden. Als je in plaats daarvan ervoor kiest alles op de bestemming te verwijderen, kan die actie niet ongedaan worden gemaakt.</li><li><strong>Daarna:</strong> de gehoste server start met je wereld, content en instellingen. Je beheert hem vanuit het XeroHost-paneel; de knop om het paneel te openen brengt je daarheen.</li></ul>
+        <h3>Huidige limieten</h3>
+        <ul><li>Alleen Java-gebaseerde servers kunnen worden verhuisd, inclusief Soulshale. Hosting voor de officiële Bedrock-server is nog niet beschikbaar.</li><li>Verhuizen hangt af van de XeroHost-paneel-API en je XeroHost-pakket.</li><li>Je lokale kopie blijft in Fogat bruikbaar wanneer je wilt; Fogat houdt de twee niet synchroon.</li></ul>
+        <nav class="next-links" aria-label="Volgende:"><span>Volgende:</span> <a href="#security-privacy">Veiligheid en privacy</a></nav>
+      </section>
+
+      <section id="security-privacy" aria-labelledby="security-privacy-title">
+        <h2 id="security-privacy-title">Veiligheid en privacy</h2>
+        <p>Fogat is ontworpen zodat de gratis xero.lol-relay nooit met je gegevens hoeft te worden vertrouwd, en zodat je die bewering in de broncode kunt controleren.</p>
+        <h3>Hoe bediening op afstand is beschermd</h3>
+        <ul><li><strong>End-to-end versleuteling:</strong> de telefoon en je pc communiceren via het Noise-protocol, met een bekende bibliotheek in plaats van zelfgemaakte cryptografie. Elke telefoon heeft zijn eigen sleutel.</li><li><strong>De relay verplaatst alleen bytes:</strong> hij ziet identificatoren, groottes en tijden, nooit je console, bestanden, werelden of instellingen, en hij bewaart niets.</li><li><strong>Rechten op je pc:</strong> elk bericht wordt op je computer gecontroleerd op het rechtenniveau van die telefoon. Noch de telefoon, noch de relay beslist wat is toegestaan.</li><li><strong>Koppelen:</strong> de QR-code draagt een eenmalige code die na 2 minuten verloopt, en de code reist in het URL-fragment (<code>#</code>), dat browsers niet naar webservers sturen. Je keurt de telefoon op je pc goed.</li><li><strong>Geen systeemterminal:</strong> bediening op afstand stelt de Minecraft-console en specifieke serveracties bloot, nooit een systeem-shell of -terminal.</li><li><strong>Intrekken:</strong> een telefoon op je pc verwijderen snijdt zijn toegang meteen af.</li><li><strong>EULA:</strong> Fogat accepteert de Minecraft-EULA of de Bedrock-licentie nooit voor je.</li></ul>
+        <h3>Hoe openbare adressen zijn beschermd</h3>
+        <ul><li><strong>Geen open poorten:</strong> je pc maakt één uitgaande verbinding. De edge geeft spelers alleen door aan je Minecraft-server — en aan elke extra poort of webkaart die je kiest te delen. Hij bereikt je bestanden, je netwerk of andere programma’s niet.</li><li><strong>Open edge-code:</strong> de edge, accountdienst en relay achter xero.lol zijn open source onder GPL-3.0 in <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>. Lees de <a href="https://github.com/raimondarias/fogat-edge#readme">README van fogat-edge</a> voor de volledige beschrijving van wat er passeert en wat er wordt bewaard.</li><li><strong>Webkaarten en uitnodigingen:</strong> de edge serveert alleen kaartpagina’s die BlueMap of Dynmap hebben gepubliceerd, en uitnodigingspagina’s tonen wat je pc stuurt als gewone tekst, zodat niemand een inlogpagina op een <code>xero.lol</code>-adres kan zetten.</li><li><strong>Wat de edge bewaart:</strong> de subdomeinnaam, zijn regio en poorten, de openbare sleutel van je pc en de dag waarop hij voor het laatst is gebruikt. Adressen van spelers worden alleen in het geheugen bewaard om misbruik te beperken en je server te vertellen wie er deelneemt. Toegangslogboeken staan uit, hoewel een foutenlogboek van de webserver een adres kan noemen wanneer iets mislukt.</li></ul>
+        <h3>Accounts en gegevens</h3>
+        <ul><li>Een account is optioneel. Lokale servers, LAN-spel en playit.gg hebben er geen nodig.</li><li>Als je een account aanmaakt (inloggen met Discord) voor xero.lol-adressen, bewaart de dienst je gebruikersnaam, een Argon2id-hash van je wachtwoord, digests van herstelcodes, de labels en openbare sleutels van je computers, en je Discord-ID en -naam als je Discord koppelt. Er is geen e-mailadres, geen echte naam, geen analytics en geen reclame.</li><li>Accountgegevens worden bewaard in een versleutelde (SQLCipher) database aan de xero.lol-kant. De eigen sleutel van de dienst staat in een apart bestand, zodat een kopie van alleen de database niets onthult.</li></ul>
+        <h3>Eerlijke limieten</h3>
+        <ul><li><strong>Java online modus:</strong> Minecraft Java versleutelt het verkeer van spelers alleen terwijl de online modus aan staat. Met de online modus uit kan wie de verbinding draagt — inclusief de edge van xero.lol — het lezen. Houd de online modus aan.</li><li><strong>Wat de edge kan zien:</strong> webkaarten, extra poorten en openbare uitnodigingspagina’s passeren de edge en zijn daar zichtbaar. Extra poorten worden doorgegeven zoals ze zijn. Zet nooit geheimen op een openbare uitnodiging.</li><li><strong>De webapp:</strong> de telefoonapp wordt geserveerd vanaf <code>app.xero.lol</code> en de Android- en iPhone-apps openen datzelfde adres. Wie die webserver beheert, zou een andere pagina kunnen serveren. Een telefoon in Fogat verwijderen snijdt hem toch meteen af.</li><li><strong>De edge-machine:</strong> databaseversleuteling beschermt kopieën van de database; wie volledige controle over de machine heeft, kan lezen wat de dienst zelf kan lezen.</li><li><strong>Je hebt alternatieven:</strong> als je liever helemaal niet op XeroHost vertrouwt, werkt Fogat ook met playit.gg, een poort die je zelf opent, of alleen op je lokale netwerk.</li><li><strong>Meldingen:</strong> Fogat en fogat-edge zijn GPL-3.0. Meld beveiligingsproblemen privé via <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">de beveiligingsadviezen van fogat-edge</a>.</li></ul>
+        <h3>Gasten die je uitnodigt</h3>
+        <p>Dezelfde controles dekken mensen die je uitnodigt via het tabblad <a href="#access">Toegang</a>: elk verzoek vanaf een telefoon, of van iemand die tot een server is uitgenodigd, wordt op je computer gecontroleerd op wat je hebt toegestaan, en toegang intrekken zet hen er meteen uit. Wie plugins of mods mag installeren, voert programma’s uit op je pc, en wie opdrachten mag sturen, kan zichzelf beheerder maken, dus geef die rechten alleen aan mensen die je volledig vertrouwt. Om een uitnodiging af te leveren, bewaart xero.lol het Discord-ID van de gast, de naam van de server en wat je hebt toegestaan.</p>
+        <nav class="next-links" aria-label="Volgende:"><span>Volgende:</span> <a href="#streamer-mode">Streamer- en privacymodus</a></nav>
+      </section>
+
+      <section id="streamer-mode" aria-labelledby="streamer-mode-title">
+        <h2 id="streamer-mode-title">Streamer- en privacymodus</h2>
+        <p>Schakel <strong>Streamermodus</strong> in <strong>Instellingen → Weergave</strong> in voordat je je scherm deelt of streamt. Hij verbergt gevoelige details op het scherm, terwijl Fogat bruikbaar blijft:</p>
+        <ul><li>Serveradressen, poorten, openbare <code>xero.lol</code>- en playit.gg-adressen, uitnodigingslinks en kopieervelden tonen een plaatshouder in plaats van de echte waarde. De kopieerknop kopieert nog steeds de echte waarde naar je klembord.</li><li>Bestandspaden, Java-paden, servermappaden, opdrachtregels en foutmeldingen hebben paden, IP-adressen, URL’s en accountgegevens gemaskeerd.</li><li>QR-codes voor het koppelen van telefoons zijn verborgen, en telefoonnamen, accountgebruikersnamen, Discord-namen, herstelcodes en het actielogboek van de telefoon tonen een plaatshouder.</li><li>Ook gratis subdomeinsuggesties zijn verborgen. Je kunt de streamermodus op elk moment vanuit dezelfde instelling uitschakelen.</li></ul>
+        <p>De streamermodus is een hulpmiddel voor weergave, geen garantie: console-uitvoer, bestandsinhoud en het Minecraft-venster zelf vallen buiten zijn bereik, dus houd die ook buiten beeld wanneer nodig.</p>
+        <nav class="next-links" aria-label="Volgende:"><span>Volgende:</span> <a href="#limits-accounts">Limieten en accounts</a></nav>
+      </section>
+
+      <section id="limits-accounts" aria-labelledby="limits-accounts-title">
+        <h2 id="limits-accounts-title">Limieten en accounts</h2>
+        <h3>Lokale servers</h3>
+        <ul><li><strong>Onbeperkt servers:</strong> Fogat beperkt niet hoeveel servers je op je pc aanmaakt. Er is geen regel van één server per pc.</li><li><strong>De echte limiet is je hardware:</strong> elke draaiende server gebruikt RAM en CPU, en er meerdere tegelijk draaien, telt snel op.</li><li><strong>Schijfruimte:</strong> elke server bewaart zijn eigen map, werelden, mods en back-ups. Back-upbewaring en de groottelimiet voor automatische back-ups helpen het schijfgebruik onder controle te houden.</li></ul>
+        <h3>Openbare xero.lol-subdomeinen</h3>
+        <ul><li><strong>3 subdomeinen per account.</strong> Wanneer je er al 3 hebt, verwijder er dan een voordat je er een andere aanmaakt.</li><li><strong>Eén server per adres:</strong> elk openbaar adres wijst naar één server.</li><li><strong>Naamregels:</strong> 3 tot 24 tekens; alleen kleine letters <code>a–z</code>, cijfers <code>0–9</code> en koppelteken <code>-</code>; geen voor- of achterkoppelteken; geen dubbel koppelteken <code>--</code>; gereserveerde namen en namen die beginnen met <code>xerohost</code> zijn niet toegestaan.</li><li><strong>playit.gg is apart:</strong> playit.gg-accounts en hun limieten worden beheerd op playit.gg, niet door Fogat.</li></ul>
+        <h3>Je Fogat-account</h3>
+        <ul><li><strong>Optioneel:</strong> je hebt alleen een account nodig om xero.lol-subdomeinen te claimen. Lokale servers, LAN-spel en playit.gg werken zonder.</li><li><strong>Inloggen:</strong> accounts gebruiken inloggen met Discord. Er wordt geen e-mailadres of echte naam bewaard.</li><li><strong>Wat er wordt bewaard:</strong> gebruikersnaam, Argon2id-wachtwoordhash, digests van herstelcodes, computerlabels en openbare sleutels, en je Discord-ID en -naam als gekoppeld.</li><li><strong>playit.gg en XeroHost</strong> zijn aparte diensten met hun eigen accounts. Ze koppelen in Fogat voegt je Fogat-account niet met hen samen.</li></ul>
+        <h3>Je account verwijderen</h3>
+        <ul><li>Je kunt je account verwijderen vanuit de accountinstellingen van Fogat. Het verwijderen ervan verwijdert het account, zijn computers en zijn herstelcodes.</li><li>Zijn xero.lol-namen blijven 14 dagen gereserveerd voordat iemand anders ze kan nemen, zodat niemand je spelers bij verrassing ontvangt.</li><li>Servers op je eigen pc en je playit.gg- of XeroHost-accounts worden niet beïnvloed door het verwijderen van je Fogat-account.</li></ul>
+        <nav class="next-links" aria-label="Volgende:"><span>Volgende:</span> <a href="#faq">Veelgestelde vragen</a></nav>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Veelgestelde vragen</h2>
+        <h3>Is Fogat echt gratis?</h3>
+        <p>Ja. Het is gratis software onder GPL-3.0. XeroHost 24/7-hosting is een aparte, optionele dienst om een Java-server online te houden met je pc uit.</p>
+        <h3>Heb ik een account nodig?</h3>
+        <p>Nee. Lokale servers, LAN-spel en playit.gg werken zonder. Een xero.lol-adres heeft een account nodig zodat de naam van jou is.</p>
+        <h3>Moet ik poorten openen op de router?</h3>
+        <p>Nee. Een xero.lol-adres of een playit.gg-tunnel werkt via één uitgaande verbinding. Om op je lokale netwerk te spelen, moet je firewall de Minecraft-poort toestaan.</p>
+        <h3>Moet mijn pc aan blijven staan?</h3>
+        <p>Ja, zowel voor een server die erop draait als om hem vanaf je telefoon te bedienen. Voor een Java-server die de klok rond online is, kan Fogat hem naar XeroHost kopiëren en die van jou op je pc houden.</p>
+        <h3>Hoeveel servers kan ik aanmaken?</h3>
+        <p>Zoveel als je pc aankan. De enige limiet geldt voor openbare adressen: <strong>3 xero.lol-namen per account</strong>.</p>
+        <h3>Kunnen Bedrock-spelers deelnemen aan een Java-server?</h3>
+        <p>Ja, op ondersteunde engines. Schakel Bedrock-spelers in op het tabblad Vrienden en Fogat installeert Geyser en Floodgate. Hun namen beginnen met een punt, zoals <code>.Naam</code>.</p>
+        <h3>Staat mijn computer bloot aan internet?</h3>
+        <p>Alleen je Minecraft-server, plus elke extra poort, webkaart of uitnodigingspagina die je zelf inschakelt. Als alleen vrienden moeten deelnemen, gebruik dan de witte lijst en houd de online modus aan.</p>
+        <h3>Werkt het zonder internet?</h3>
+        <p>Lokale servers wel, zodra de engine en Java zijn gedownload. Downloads, openbare adressen, uitnodigingen en de telefoonapp hebben een verbinding nodig.</p>
+        <h3>Waar meld ik een probleem?</h3>
+        <p>Bugs en ideeën gaan naar <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>. Voor een beveiligingsprobleem in xero.lol schrijf je privé via <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">de adviezen van fogat-edge</a>.</p>
+        <nav class="next-links" aria-label="Volgende:"><span>Volgende:</span> <a href="#troubleshooting">Probleemoplossing</a></nav>
+      </section>
+
+      <section id="troubleshooting" aria-labelledby="troubleshooting-title">
+        <h2 id="troubleshooting-title">Probleemoplossing</h2>
+        <h3>Java ontbreekt of kan niet worden gedownload</h3>
+        <ul><li>Fogat downloadt automatisch de Java-versie die elke Java-server nodig heeft (Temurin van Adoptium). Alleen Java-servers hebben Java nodig; de officiële Bedrock-server niet.</li><li>Als de download mislukt, controleer je internetverbinding en probeer je het opnieuw. Downloads gebruiken alleen HTTPS, dus een proxy, VPN of firewall die de verbindingen van Fogat blokkeert, kan ze stoppen.</li><li>Zorg dat er genoeg vrije schijfruimte is voor de Java-runtime en de server.</li></ul>
+        <h3>De server vraagt om de EULA</h3>
+        <ul><li>Een Minecraft Java-server start pas als de EULA is geaccepteerd. Fogat accepteert hem nooit voor je: open de server, lees de licentie via de link en vink “Ik heb de Minecraft-licentie (EULA) gelezen en accepteer deze” aan. Start daarna de server opnieuw.</li><li>De officiële Bedrock-server vraagt je om zijn licentie (en het privacybeleid van Microsoft) te accepteren voordat Fogat hem downloadt.</li><li>Als je de telefoonapp gebruikt om de EULA te accepteren, heeft die actie het recht Beheren (admin) nodig.</li></ul>
+        <h3>Vrienden kunnen geen verbinding maken met mijn adres</h3>
+        <ul><li>Controleer of de server draait en niet gestopt of gecrasht is. Een Java-server in slaapstand wordt wakker wanneer een speler deelneemt, maar een gestopte niet.</li><li>Controleer of het openbare adres is ingeschakeld voor die server op het tabblad Vrienden en of de server er nog aan is gekoppeld.</li><li>Geef vrienden het exacte adres: <code>naam.xero.lol</code> voor Java, en de hostnaam plus de poort die Fogat voor Bedrock of Geyser toont.</li><li>Voor modservers hebben vrienden de exacte Minecraft-versie, loader en mods nodig. Stuur ze de uitnodigingslink; de <code>.mrpack</code> erop bevat alles.</li><li>Controleer de instellingen voor de witte lijst en de online modus. Als de witte lijst aan staat, moeten vrienden eerst worden toegevoegd; Bedrock-spelers verschijnen met een punt voor hun naam.</li><li>Als xero.lol voor je niet werkt, probeer de optie <a href="#playing-with-friends">playit.gg</a> om te zien of het probleem het adres of de server zelf is.</li><li>Als de lokale poort van je pc is veranderd en spelers in het lokale netwerk geen verbinding kunnen maken, wijzigt de reparatie van Fogat de poort voor hen; je <code>xero.lol</code>-adres verandert niet.</li><li>Er hoeft geen poort op je router te worden geopend voor xero.lol of playit.gg. Als je netwerk uitgaande verbindingen blokkeert, kunnen openbare adressen niet werken.</li></ul>
+        <h3>Windows SmartScreen of macOS Gatekeeper blokkeert Fogat</h3>
+        <ul><li><strong>Windows 10/11:</strong> wanneer SmartScreen zegt “Windows heeft je pc beschermd”, kies je <strong>Meer informatie</strong> → <strong>Toch uitvoeren</strong>. Het installatieprogramma is nog niet gesigneerd met een certificaat.</li><li><strong>macOS:</strong> als Gatekeeper zegt dat de app niet kan worden geopend, open hem een keer en ga daarna naar <strong>Systeeminstellingen → Privacy en beveiliging</strong> en kies <strong>Open toch</strong>. De app is nog niet genotariseerd.</li><li><strong>Linux AppImage:</strong> maak het bestand uitvoerbaar voordat je het uitvoert: <code>chmod +x Fogat_0.6.0_linux_x86_64.AppImage</code>.</li><li><strong>Android:</strong> sta je browser toe om apps te installeren wanneer dat wordt gevraagd.</li><li><strong>iPhone en iPad:</strong> de <code>.ipa</code> is niet gesigneerd en vereist een signeertool met je eigen Apple-account. Zonder dat gebruik je <a href="https://app.xero.lol">app.xero.lol</a> vanaf het beginscherm.</li></ul>
+        <h3>Firewall en lokaal netwerk</h3>
+        <ul><li>Sta voor spelers op je lokale netwerk Fogat en Java toe via de firewall van je besturingssysteem op privatenetwerken, en sta de Minecraft-poort toe die in de serverinstellingen wordt getoond. Accepteer op macOS de prompt voor inkomende verbindingen wanneer die verschijnt.</li><li>Voor internetspel via xero.lol of playit.gg wordt er geen inkomende poort geopend. Je firewall hoeft Fogat alleen uitgaande HTTPS/WSS-verbindingen te laten maken.</li><li>Spelers in het lokale netwerk gebruiken het lokale adres van je pc en de serverpoort. Internetspelers gebruiken het openbare adres.</li></ul>
+        <h3>De server start niet</h3>
+        <ul><li>Controleer of de EULA is geaccepteerd.</li><li>Lees de console-uitvoer. Fogat leest het logboek voor je en noemt meestal de oorzaak.</li><li><strong>Poort al in gebruik:</strong> een andere server of een ander programma gebruikt de poort. Fogat kan deze server naar een nieuwe poort schakelen. Vrienden op je lokale netwerk moeten de nieuwe poort typen; je <code>xero.lol</code>-adres verandert niet.</li><li><strong>Geheugen:</strong> als de pc weinig RAM heeft, sluit je andere servers of programma’s, of verlaag je het geheugen van deze server. Als de server tijdens het starten zonder geheugen komt te zitten, geef je hem meer. Vergeet niet RAM over te laten voor het besturingssysteem.</li><li><strong>Versie- of enginemismatch:</strong> zorg dat de engineversie overeenkomt met Minecraft en dat Java voor die versie is gedownload. Je kunt de versie of software wijzigen vanuit het menu van de server; Fogat maakt eerst een back-up.</li><li><strong>Gebroken mod of plugin:</strong> maak de nieuwste wijziging ongedaan, of herstel een back-up van vóór die wijziging.</li><li>Als hij start maar traag draait, gebruik je <a href="#startup-metrics">Diagnose</a> op het tabblad Statistieken om te meten wat hem vertraagt.</li></ul>
+        <h3>Crashes en de oplossingen van Fogat</h3>
+        <ul><li>Fogat leest serverlogboeken en herkent veelvoorkomende problemen. Wanneer hij kan, legt hij het probleem uit in gewone taal en toont hij een knop om de gebruikelijke oplossing toe te passen.</li><li>Een onverwachte afsluiting met een foutcode of crashrapport in de console telt als een crash. Als je <strong>Opnieuw starten als hij vanzelf sluit</strong> hebt ingeschakeld, probeert Fogat de server tot 3 keer binnen 10 minuten opnieuw te starten. Als hij blijft crashen, stopt Fogat met opnieuw proberen zodat hij niet eindeloos blijft lussen, en toont hij wat er misging.</li><li>Bekijk de uitleg, pas de voorgestelde oplossing toe en start daarna de server opnieuw. Als je de crash niet begreep, bewaar het logboek en vraag om hulp in <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>.</li></ul>
+        <h3>Back-ups en schema’s</h3>
+        <ul><li>Geplande back-ups en andere geplande taken draaien alleen zolang Fogat open is. Een taak die meer dan 5 minuten te laat komt, wacht op zijn volgende geplande tijd.</li><li>De limiet “bewaren” telt automatische en handmatige back-ups samen. Vergrendelde back-ups worden nooit automatisch verwijderd. De groottelimiet geldt alleen voor automatische back-ups.</li><li>Als een herstel misging, zijn de vorige bestanden naar de prullenbak verplaatst; herstel ze daarvandaan voordat je die leegt. De prullenbak legen maakt schijfruimte permanent vrij.</li><li>Als de schijfruimte laag is, verminder je hoeveel back-ups worden bewaard, verkort je de bewaring, verwijder je oude back-ups die je niet nodig hebt, of leeg je de prullenbak.</li></ul>
+        <h3>Problemen met de telefoonapp</h3>
+        <ul><li><strong>“Je pc antwoordt niet”:</strong> je pc moet aan staan, met internet verbonden zijn en Fogat draaien. Fogat kan de pc niet wekken of aanzetten.</li><li><strong>De code werkt niet:</strong> QR-codes zijn eenmalig en verlopen na 2 minuten. Toon een nieuwe code op de pc en scan hem opnieuw.</li><li><strong>De telefoon is verwijderd:</strong> als Fogat zegt dat de pc de toegang van deze telefoon heeft verwijderd, koppel hem dan opnieuw met een nieuwe QR-code en rechtenniveau.</li><li><strong>De camera kan niet worden gebruikt:</strong> sta cameratoegang toe of plak in plaats daarvan de koppelingslink.</li><li><strong>Geen meldingen op iPhone of iPad:</strong> voeg <code>app.xero.lol</code> toe aan je beginscherm, open hem van daaruit en koppel vanuit de app op het beginscherm. Meldingen vereisen ook dat de pc aan staat met Fogat open.</li></ul>
+        <nav class="next-links" aria-label="Volgende:"><span>Volgende:</span> <a href="#build-from-source">Vanuit de broncode bouwen</a></nav>
+      </section>
+
+      <section id="build-from-source" aria-labelledby="build-from-source-title">
+        <h2 id="build-from-source-title">Vanuit de broncode bouwen</h2>
+        <p>Fogat is GPL-3.0-software en bouwt op Windows, macOS en Linux. De desktopapp gebruikt Rust, Tauri 2 en Vue.</p>
+        <h3>Vereisten</h3>
+        <ul><li><a href="https://rustup.rs">Rust</a> (installeren via rustup).</li><li><a href="https://nodejs.org">Node.js 22</a>.</li><li>De systeembibliotheken die <a href="https://tauri.app/start/prerequisites/">Tauri nodig heeft</a> voor je besturingssysteem.</li></ul>
+        <h3>Uitvoeren</h3>
+        <pre dir="ltr"><code>git clone https://github.com/raimondarias/Fogat
+cd Fogat
+npm ci
+npm run dev</code></pre>
+        <h3>Controles</h3>
+        <pre dir="ltr"><code>npm run test:core
+npm run check:messages</code></pre>
+        <ul><li><code>npm run test:core</code> voert de unittests voor de serverkern en de tunnel uit.</li><li><code>npm run check:messages</code> controleert dat elke taal volledig is, inclusief de berichten die vanuit Rust komen.</li><li>De CI van de repository voert ook formattering, clippy, typecontroles, frontendtests en builds op Windows, macOS en Linux uit.</li></ul>
+        <h3>De installateurs maken</h3>
+        <pre dir="ltr"><code>npm --prefix apps/desktop run build</code></pre>
+        <h3>Indeling van de repository</h3>
+        <p class="scroll-hint">Veeg of schuif de tabel opzij om elke kolom te zien.</p><div class="table-scroll" role="region" aria-label="Repositorymappen" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Map</th><th scope="col">Wat erin staat</th></tr></thead><tbody><tr><th scope="row"><code>apps/desktop</code>, <code>apps/desktop-frontend</code></th><td>De desktopapp: Tauri (Rust) en zijn interface in Vue.</td></tr><tr><th scope="row"><code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code></th><td>De telefoonwebapp op app.xero.lol (zijn versleuteling draait in WebAssembly) en de Android- en iOS-wrappers.</td></tr><tr><th scope="row"><code>apps/join</code></th><td>De uitnodigingspagina die opent vanaf het openbare adres van een server.</td></tr><tr><th scope="row"><code>crates/fogat-core</code></th><td>Alles over servers: installaties, Java, processen, back-ups, content, werelden en bestanden. Hij hangt niet af van Tauri.</td></tr><tr><th scope="row"><code>crates/fogat-linux</code>, <code>crates/fogat-guest</code></th><td>Het heel kleine Linux waarin de officiële Bedrock-server op een Mac draait.</td></tr><tr><th scope="row"><code>crates/fogat-tunnel</code>, <code>crates/fogat-protocol</code>, <code>crates/fogat-remote</code></th><td>Openbare adressen (xero.lol en playit.gg), de berichten en signeerregels die met de edge worden gedeeld, en versleutelde bediening op afstand met rechten en meldingen.</td></tr><tr><th scope="row"><code>packages/ui</code>, <code>assets</code></th><td>Interfaceonderdelen en assets aangepast vanuit Orbiont, met behoud van hun licenties en meldingen.</td></tr></tbody></table></div>
+        <p>De serverkant van xero.lol leeft in zijn eigen repository, <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>. Hij wordt gebouwd met Rust, een C-compiler en Perl (voor SQLCipher).</p>
+        <nav class="next-links" aria-label="Volgende:"><span>Volgende:</span> <a href="#license-credits">Licentie en credits</a></nav>
+      </section>
+
+      <section id="license-credits" aria-labelledby="license-credits-title">
+        <h2 id="license-credits-title">Licentie en credits</h2>
+        <ul><li><strong>Fogat</strong> is gratis software die is uitgebracht onder de <a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">GNU General Public License v3.0 (GPL-3.0)</a>. Je kunt hem gebruiken, bestuderen, delen en wijzigen onder de voorwaarden van die licentie. De broncode staat op <a href="https://github.com/raimondarias/Fogat">github.com/raimondarias/Fogat</a>.</li><li><strong>De xero.lol-edge, accounts en relay</strong> (openbare adressen en telefoon op afstand) staan in <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>, ook onder GPL-3.0.</li><li><strong>Werk van derden:</strong> Fogat bevat delen van andere open-sourceprojecten. Hun licenties en meldingen staan vermeld in <a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">THIRD-PARTY.md</a>. Delen van de interface komen van Orbiont en behouden hun licenties, copyrightmeldingen en kopieernotities.</li><li><strong>Fogat wordt gemaakt door <a href="https://www.xerohost.net">XeroHost</a>.</strong> Fogat is een onafhankelijk project en is geen officieel Minecraft-product.</li><li><strong>Handelsmerken:</strong> Minecraft is een handelsmerk van Mojang Synergies AB en Microsoft. Fogat is niet goedgekeurd door of verbonden met Mojang of Microsoft, en gebruikt de logo’s of merken van Mojang, Microsoft, Modrinth, CurseForge of playit.gg niet als eigen.</li></ul>
+        <p>Een bug gevonden? Open een issue op <a href="https://github.com/raimondarias/Fogat/issues">github.com/raimondarias/Fogat/issues</a>. Een beveiligingsprobleem in xero.lol gevonden? Meld het privé via <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">de beveiligingsadviezen van fogat-edge</a>.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <img src="../../assets/logo-on-dark.svg" alt="Fogat" width="70" height="30">
+          <p>Minecraft-servers op je eigen pc. Gemaakt door XeroHost.</p>
+        </div>
+        <div>
+          <h2>Fogat</h2>
+          <ul>
+            <li><a href="../#app">De app</a></li>
+            <li><a href="../#engines">Engines</a></li>
+            <li><a href="../#download">Downloaden</a></li>
+            <li><a href="./">Documentatie</a></li>
+            <li><a href="../#faq">Vragen</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Open source</h2>
+          <ul>
+            <li><a href="https://github.com/raimondarias/Fogat">GitHub-repository</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/releases">Releases</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/issues">Issues</a></li>
+            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">GPL-3.0-licentie</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">Kennisgevingen van derden</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>XeroHost</h2>
+          <ul>
+            <li><a href="https://www.xerohost.net">xerohost.net</a></li>
+            <li><a href="https://panel.xerohost.net">XeroHost-paneel</a></li>
+            <li><a href="./#xerohost-24-7">Hosting 24/7</a></li>
+            <li><a href="https://app.xero.lol">Telefoonapp</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>Fogat is geen officieel Minecraft-product. Niet goedgekeurd door of verbonden met Mojang of Microsoft.</p>
+        <p>© 2026 XeroHost. Fogat is vrije software uitgebracht onder GPL-3.0.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

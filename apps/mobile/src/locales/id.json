@@ -231,5 +231,7 @@
   "guest.install": "Pemiliknya harus menyelesaikan pemasangan server ini.",
   "guest.eula": "Pemiliknya masih harus menerima lisensi Minecraft.",
   "guest.lost": "Koneksi terputus. Periksa apakah sudah dilakukan sebelum mencoba lagi.",
-  "guest.restoreText": "Server kembali ke {date}. Isi yang ada sekarang masuk ke tempat sampah pemiliknya."
+  "guest.restoreText": "Server kembali ke {date}. Isi yang ada sekarang masuk ke tempat sampah pemiliknya.",
+  "battery.offer": "Android dapat menutup server Anda untuk menghemat baterai. Izinkan Fogat berjalan tanpa batasan agar server tetap menyala.",
+  "battery.allow": "Izinkan"
 }

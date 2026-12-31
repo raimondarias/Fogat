@@ -250,9 +250,8 @@ fn android_download(major: i64) -> Result<DescargaJdk, CoreError> {
         .and_then(|resp| resp.error_for_status())
         .and_then(|resp| resp.json())
         .map_err(|err| CoreError::message(format!("Could not look for Java: {err}")))?;
-    pick_android_asset(&release, major, arch).ok_or_else(|| {
-        CoreError::message(format!("There is no Java {major} for this phone."))
-    })
+    pick_android_asset(&release, major, arch)
+        .ok_or_else(|| CoreError::message(format!("There is no Java {major} for this phone.")))
 }
 
 #[cfg(any(target_os = "android", test))]

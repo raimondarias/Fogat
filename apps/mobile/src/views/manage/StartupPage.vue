@@ -14,7 +14,7 @@ const { data, failed, load } = useAnswer<StartupInfo>(() => ({ do: 'startup', se
 /** Sleeping needs a server that speaks Java Edition. */
 const bedrock = computed(() => props.server.kind.toLowerCase().includes('bedrock'));
 /** Bedrock's server and Soulshale have no Java nor memory to choose. */
-const native = computed(() => bedrock.value || props.server.kind === 'Soulshale');
+const native = computed(() => bedrock.value || ['Soulshale', 'Horizon'].includes(props.server.kind));
 
 const pick = ({ ramMb, preset, cpuCores, reserveRam, autoStart, restartOnCrash, sleepAfter }: Startup): Startup => ({
   ramMb,

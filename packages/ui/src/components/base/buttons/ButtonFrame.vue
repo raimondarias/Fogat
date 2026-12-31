@@ -144,7 +144,7 @@ defineExpose({ element })
 
 .button-frame--colored {
 	box-shadow:
-		0 0 0 1px color-mix(in srgb, var(--button-color) 30%, transparent),
+		inset 0 0 0 1px color-mix(in srgb, var(--button-color) 70%, #000000),
 		0 2px 4px rgba(0, 0, 0, 0.04),
 		0 5px 8px rgba(0, 0, 0, 0.04),
 		0 10px 18px rgba(0, 0, 0, 0.03),
@@ -167,7 +167,7 @@ defineExpose({ element })
 }
 
 .button-frame--outlined {
-	box-shadow: 0 0 0 1px var(--button-color, var(--surface-5));
+	box-shadow: inset 0 0 0 1px var(--button-color, var(--surface-5));
 }
 
 .button-frame--quiet {

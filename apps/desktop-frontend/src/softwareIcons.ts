@@ -3,6 +3,7 @@ import bedrockIcon from './assets/software/bedrock.svg?url';
 import fabricIcon from './assets/software/fabric.svg?url';
 import foliaIcon from './assets/software/folia.svg?url';
 import forgeIcon from './assets/software/forge.svg?url';
+import horizonIcon from './assets/software/horizon.svg?url';
 import leafIcon from './assets/software/leaf.svg?url';
 import neoforgeIcon from './assets/software/neoforge.svg?url';
 import paperIcon from './assets/software/paper.svg?url';
@@ -28,6 +29,7 @@ const icons: Record<string, string> = {
   NeoForge: neoforgeIcon,
   Quilt: quiltIcon,
   Soulshale: soulshaleIcon,
+  Horizon: horizonIcon,
 };
 
 /** Fogat's own pixel icon for each software, shown beside its name. */

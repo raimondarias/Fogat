@@ -445,6 +445,11 @@ const bridge = (window as { __TAURI__?: Bridge }).__TAURI__;
 export const HERE = 'here';
 const here: store.Link | null = bridge ? { room: HERE, pc: new Uint8Array(), pcName: '', sealed: new ArrayBuffer(0), iv: new Uint8Array() } : null;
 
+/** Whether Android lets the servers of this phone go on without saving battery. */
+export const batteryIsFree = (): Promise<boolean> => bridge?.core.invoke<boolean>('here_battery') ?? Promise.resolve(true);
+/** Android asks the person, with its own question. */
+export const askBattery = (): Promise<void> => bridge?.core.invoke<void>('here_ask_battery') ?? Promise.resolve();
+
 /** Like `Line_`, with the servers of this same phone: nothing leaves it. */
 class Inside implements Talk {
   private ended = false;
@@ -748,3 +753,6 @@ export async function forget(room: string) {
   }
   await dropNotices(room);
 }
+
+/** Before Fogat could change things with the server on, it had to be off. */
+export const mustStop = (server: Server): boolean => server.running && link.features < 4;

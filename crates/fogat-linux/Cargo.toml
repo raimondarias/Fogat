@@ -1,0 +1,18 @@
+[package]
+name = "fogat-linux"
+version = "0.6.0"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "Runs Mojang's Bedrock server on a Mac, inside a small Linux without network"
+
+[dependencies]
+fogat-protocol = { path = "../fogat-protocol" }
+
+# All of them MIT, or MIT/Apache-2.0/Zlib.
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+dispatch2 = "0.3"
+libc = "0.2"
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-virtualization = "0.3"

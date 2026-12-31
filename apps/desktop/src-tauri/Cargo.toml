@@ -1,6 +1,6 @@
 [package]
 name = "fogat-desktop"
-version = "0.5.1"
+version = "0.6.0"
 edition = "2021"
 
 # What the system shows as the name of the app (the Dock, for example).
@@ -45,6 +45,7 @@ tauri-plugin-single-instance = "2"
 
 # MIT, and objc2-app-kit also Zlib/Apache-2.0.
 [target.'cfg(target_os = "macos")'.dependencies]
+fogat-linux = { path = "../../../crates/fogat-linux" }
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSImage", "NSResponder"] }
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSData", "NSProcessInfo", "NSString"] }

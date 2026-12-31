@@ -12,16 +12,17 @@ https://github.com/user-attachments/assets/9358c621-5c93-483f-a70a-c87d8884577a
 
 ## What it does
 
-- **Java and Bedrock servers:** Paper, Purpur, Leaf, Spigot, Folia (experimental), Arclight (experimental), Sponge (experimental), Vanilla, Fabric, Quilt, Forge, NeoForge, the official Bedrock server, and Soulshale (experimental). Java is installed for you.
-- **Mods, plugins, modpacks, data packs and add-ons** from Modrinth and CurseForge. After an update, Fogat checks that the server still opens and undoes what breaks it.
+- **Java and Bedrock servers:** Paper, Purpur, Leaf, Spigot, Folia (experimental), Arclight (experimental), Sponge (experimental), Vanilla, Fabric, Quilt, Forge, NeoForge, the official Bedrock server (on a Mac too), Soulshale (experimental) and Horizon (experimental). Java is installed for you.
+- **Mods, plugins, modpacks, worlds, data packs and add-ons** from Modrinth and CurseForge. After an update, Fogat checks that the server still opens and undoes what breaks it.
 - **Players:** who is on, what they carry, bans, whitelist and operators.
 - **Worlds, files, game rules and properties**, with an editor for every settings file.
 - **Backups and scheduled tasks.**
 - **A public address** under `xero.lol`, or through playit.gg, without opening ports.
 - **Invitations:** a page of your own design where friends get the address, the version and the mods.
+- **Access for other people** to a single server, with only what you allow.
 - **Your phone as a remote control**, end-to-end encrypted. Your computer checks every permission.
 - **Crashes explained**, with a button that fixes the usual ones.
-- **Guided 3-minute onboarding** and a Simple interface for beginners, with all advanced options a click away.
+- **Guided 3-minute onboarding**.
 - **Streamer mode** that hides addresses, paths and accounts on screen.
 - **23 languages.**
 

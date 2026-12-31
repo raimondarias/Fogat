@@ -179,6 +179,24 @@ fn find_worlds(dir: &Path, depth: usize, found: &mut Vec<PathBuf>) {
     }
 }
 
+fn unzip_inside(dir: &Path, depth: usize) -> Result<(), CoreError> {
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
+        if path.is_dir() && depth < MAX_DEPTH && name != "__macosx" {
+            unzip_inside(&path, depth + 1)?;
+        } else if path.is_file() && (name.ends_with(".zip") || name.ends_with(".mcworld")) {
+            // The folder gives the world its name.
+            let mut inner = path.with_extension("");
+            if inner.exists() {
+                inner = path.with_extension("unpacked");
+            }
+            unzip_to(&path, &inner)?;
+        }
+    }
+    Ok(())
+}
+
 /// A folder name that works everywhere and is not taken, based on `wanted`.
 fn free_name(server_dir: &Path, wanted: &str) -> String {
     let clean: String = wanted
@@ -242,6 +260,11 @@ pub fn install_world(
 
     let mut found = Vec::new();
     find_worlds(&unpacked, 0, &mut found);
+    if found.is_empty() {
+        // Some maps come zipped again next to their instructions.
+        unzip_inside(&unpacked, 0)?;
+        find_worlds(&unpacked, 0, &mut found);
+    }
     let world = match found.as_slice() {
         [world] => world,
         [] if bds::is_bedrock(server_dir) => {

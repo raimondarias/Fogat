@@ -149,12 +149,12 @@ onUnmounted(() => clearInterval(timer));
         {{ t('schedules.run') }}
       </Button>
       <span class="flex">
-        <button type="button" class="icon-button !size-9" :aria-label="`${t('schedules.edit')}: ${describeAction(schedule.plan)}`" :title="t('schedules.edit')" @click="editing = { id: schedule.id, plan: schedule.plan }">
+        <Button icon-only :aria-label="`${t('schedules.edit')}: ${describeAction(schedule.plan)}`" :title="t('schedules.edit')" @click="editing = { id: schedule.id, plan: schedule.plan }">
           <PencilIcon class="size-icon-sm" aria-hidden="true" />
-        </button>
-        <button type="button" class="icon-button !size-9" :aria-label="`${t('schedules.delete')}: ${describeAction(schedule.plan)}`" :title="t('schedules.delete')" @click="remove(schedule)">
+        </Button>
+        <Button icon-only :aria-label="`${t('schedules.delete')}: ${describeAction(schedule.plan)}`" :title="t('schedules.delete')" @click="remove(schedule)">
           <TrashIcon class="size-icon-sm" aria-hidden="true" />
-        </button>
+        </Button>
       </span>
       <Toggle
         :model-value="schedule.plan.enabled"

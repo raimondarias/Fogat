@@ -231,5 +231,7 @@
   "guest.install": "Su dueño tiene que terminar de instalar este servidor.",
   "guest.eula": "Falta que su dueño acepte la licencia de Minecraft.",
   "guest.lost": "Se ha perdido la conexión. Comprueba si se ha hecho antes de repetirlo.",
-  "guest.restoreText": "El servidor vuelve al {date}. Lo que hay ahora va a la papelera de su dueño."
+  "guest.restoreText": "El servidor vuelve al {date}. Lo que hay ahora va a la papelera de su dueño.",
+  "battery.offer": "Android puede cerrar tus servidores para ahorrar batería. Deja que Fogat funcione sin límites para que sigan encendidos.",
+  "battery.allow": "Permitir"
 }

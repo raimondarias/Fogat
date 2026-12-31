@@ -1,7 +1,8 @@
 //! Add-ons of Mojang's Bedrock server, and whether it works on this PC.
 
 use super::*;
-use fogat_core::addons::{self, Addon};
+use catalog_content::{addon_row, AddonView};
+use fogat_core::addons;
 
 /// Why this PC cannot run Mojang's Bedrock server, if it cannot.
 #[tauri::command]
@@ -17,10 +18,11 @@ fn place_of(state: &AppState, server_id: i64) -> Result<(PathBuf, String), Strin
 }
 
 #[tauri::command]
-pub async fn list_addons(app: AppHandle, server_id: i64) -> Result<Vec<Addon>, String> {
+pub async fn list_addons(app: AppHandle, server_id: i64) -> Result<Vec<AddonView>, String> {
     blocking(app, move |state| {
         let (dir, world) = place_of(state, server_id)?;
-        addons::list(&dir, &world).map_err(report)
+        let packs = addons::list(&dir, &world).map_err(report)?;
+        catalog_content::with_projects(state, server_id, packs)
     })
     .await
 }
@@ -33,17 +35,21 @@ pub async fn add_addons(
     server_id: i64,
     paths: Vec<String>,
 ) -> Result<usize, String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let (dir, world) = place_of(&state, server_id)?;
     let sources = paths.iter().map(PathBuf::from).collect();
     metrics::require_room(&app, server_id, sources).await?;
-    blocking(app, move |_| {
+    blocking(app, move |state| {
         let mut added = 0;
         for path in paths {
-            added += addons::add(&dir, &world, Path::new(&path))
-                .map_err(report)?
-                .len();
+            let packs = addons::add(&dir, &world, Path::new(&path)).map_err(report)?;
+            added += packs.len();
+            for pack in packs {
+                // One that replaces another is no longer the one of its project.
+                with_db(state, |db| {
+                    db.delete_installed_mod(server_id, &addon_row(&pack.id))
+                })?;
+            }
         }
         Ok(added)
     })
@@ -58,7 +64,6 @@ pub async fn set_addon_active(
     id: String,
     active: bool,
 ) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let (dir, world) = place_of(&state, server_id)?;
     blocking(app, move |_| {
@@ -74,12 +79,14 @@ pub async fn remove_addon(
     server_id: i64,
     id: String,
 ) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let (dir, world) = place_of(&state, server_id)?;
-    blocking(app, move |_| {
+    blocking(app, move |state| {
         let folder = addons::forget(&dir, &world, &id).map_err(report)?;
-        move_to_trash(&folder)
+        move_to_trash(&folder)?;
+        with_db(state, |db| {
+            db.delete_installed_mod(server_id, &addon_row(&id))
+        })
     })
     .await
 }

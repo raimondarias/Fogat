@@ -24,6 +24,7 @@ import { run, useServer } from '../../composables/servers';
 import { isBedrock } from '../../composables/serverTabs';
 import { formatDate, formatPlayed, t, tn } from '../../i18n';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
+import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 const props = defineProps<{ serverId: number }>();
 const { record, state } = useServer(() => props.serverId);
@@ -183,30 +184,28 @@ onMounted(load);
           </span>
         </button>
         <template v-if="isOnline(player.name) && state?.ready">
-          <button
-            type="button"
-            class="icon-button !size-9"
+          <Button
+            icon-only
             :disabled="working"
             :aria-label="t('players.messageTitle', { name: player.name })"
             :title="t('players.message')"
             @click="message(player.name)"
           >
             <MessageIcon class="size-icon-sm" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            class="icon-button !size-9"
+          </Button>
+          <Button
+            icon-only
             :disabled="working"
             :aria-label="`${t('players.kick')}: ${player.name}`"
             :title="t('players.kick')"
             @click="kick(player.name)"
           >
             <LogOutIcon class="flip size-icon-sm" aria-hidden="true" />
-          </button>
+          </Button>
         </template>
-        <button type="button" class="icon-button !size-9" tabindex="-1" aria-hidden="true" @click="selected = player">
+        <Button icon-only tabindex="-1" aria-hidden="true" @click="selected = player">
           <ChevronRightIcon class="flip size-icon-sm" />
-        </button>
+        </Button>
       </li>
     </ul>
   </section>

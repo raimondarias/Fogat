@@ -10,6 +10,7 @@ import { collapsed, windowButtons } from '../composables/shell';
 import { t, tn } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
 import FogatLogo from './FogatLogo.vue';
+import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 /** Bar over everything: it also moves the window. Adapted from Orbiont's status bar. */
 const props = defineProps<{ server?: ServerRecord }>();
@@ -53,22 +54,22 @@ const running = computed(() => servers.value.filter((server) => states.value[ser
       <RouterLink to="/" class="rounded-lg" :aria-label="`Fogat: ${t('nav.servers')}`"><FogatLogo :scale="2" /></RouterLink>
     </div>
     <div data-tauri-drag-region class="flex shrink-0 items-center gap-2">
-      <button
-        type="button"
-        class="bar-button"
+      <Button
+        icon-only
+        size="sm"
         :aria-label="collapsed ? t('nav.expand') : t('nav.collapse')"
         :title="collapsed ? t('nav.expand') : t('nav.collapse')"
         :aria-expanded="!collapsed"
         @click="collapsed = !collapsed"
       >
         <PanelLeftIcon class="flip size-icon-sm" aria-hidden="true" />
-      </button>
-      <button type="button" class="bar-button" :disabled="!can.back" :aria-label="t('nav.goBack')" :title="t('nav.goBack')" @click="router.back()">
+      </Button>
+      <Button icon-only size="sm" :disabled="!can.back" :aria-label="t('nav.goBack')" :title="t('nav.goBack')" @click="router.back()">
         <ChevronLeftIcon class="flip size-icon-sm" aria-hidden="true" />
-      </button>
-      <button type="button" class="bar-button" :disabled="!can.forward" :aria-label="t('nav.goForward')" :title="t('nav.goForward')" @click="router.forward()">
+      </Button>
+      <Button icon-only size="sm" :disabled="!can.forward" :aria-label="t('nav.goForward')" :title="t('nav.goForward')" @click="router.forward()">
         <ChevronRightIcon class="flip size-icon-sm" aria-hidden="true" />
-      </button>
+      </Button>
     </div>
     <nav data-tauri-drag-region class="min-w-0 flex-1" :aria-label="t('nav.path')">
       <ol data-tauri-drag-region class="m-0 flex min-w-0 list-none items-center gap-1.5 p-0">
@@ -110,29 +111,5 @@ const running = computed(() => servers.value.filter((server) => states.value[ser
 /* The buttons of the window stay on the left, at the other end of the bar. */
 [dir='rtl'] .brand-wide.brand-mac {
   min-width: calc(var(--sidebar) - 1rem);
-}
-.bar-button {
-  display: inline-flex;
-  width: 1.75rem;
-  height: 1.75rem;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--surface-5);
-  border-radius: 0.5rem;
-  background: transparent;
-  padding: 0;
-  color: var(--color-text-default);
-  cursor: pointer;
-  transition:
-    background-color 0.12s,
-    color 0.12s;
-}
-.bar-button:hover:not(:disabled) {
-  background: var(--surface-4);
-  color: var(--color-text-primary);
-}
-.bar-button:disabled {
-  cursor: default;
-  color: color-mix(in srgb, var(--color-text-default) 35%, transparent);
 }
 </style>

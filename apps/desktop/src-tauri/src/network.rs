@@ -399,7 +399,6 @@ pub async fn network_share_map(
     consent: bool,
 ) -> Result<(), String> {
     if let Some(map) = install {
-        require_stopped(&state, server_id)?;
         let _guard = reserve(&state, server_id)?;
         install_content(&app, &state, server_id, map.project(), None).await?;
     }

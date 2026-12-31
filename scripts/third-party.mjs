@@ -55,6 +55,8 @@ The interface includes components and icons from Modrinth's open source code (GP
 
 Fogat downloads Java (Eclipse Temurin), servers, mods and plugins from their own sites when asked to;
 they are not part of it and have their own licences.
+On a Mac, the official Bedrock server runs in a small Linux that is downloaded the same way, made by
+\`scripts/build-guest.mjs\`; its README says where the source code of each part is.
 
 ## Packages
 

@@ -9,11 +9,19 @@ pub async fn duplicate_server(
     server_id: i64,
     name: String,
 ) -> Result<ServerRecord, String> {
+    let state = app.state::<AppState>();
+    let _guard = reserve(&state, server_id)?;
+    let bedrock = record_of(&state, server_id)?.kind == bds::KIND;
     let handle = app.clone();
-    blocking(app, move |state| {
+    let work = blocking(app.clone(), move |state| {
         duplicate(handle, state, server_id, name.trim())
-    })
-    .await
+    });
+    if bedrock {
+        // It cannot be told to leave its files still as Java can.
+        live::while_off(&app, &state, server_id, work).await
+    } else {
+        work.await
+    }
 }
 
 fn duplicate(
@@ -25,19 +33,26 @@ fn duplicate(
     if name.is_empty() {
         return Err("The server name cannot be empty.".to_string());
     }
-    let _guard = reserve(state, server_id)?;
-    require_stopped(state, server_id)?;
     let record = record_of(state, server_id)?;
     if !record.installed {
         return Err("Install the server first.".to_string());
     }
     let settings = with_db(state, |db| db.get_settings())?;
-    let dir = importer::duplicate_folder(
-        &dir_of(&record, &settings),
-        Path::new(&settings.servers_dir),
-        name,
-        &mut progress_for(app, server_id),
-    )
+    let mut progress = progress_for(app, server_id);
+    let mut copy = || {
+        importer::duplicate_folder(
+            &dir_of(&record, &settings),
+            Path::new(&settings.servers_dir),
+            name,
+            &mut progress,
+        )
+    };
+    let dir = if state.processes.is_running(server_id) {
+        let limit = Duration::from_secs(120);
+        state.processes.with_saving_paused(server_id, limit, copy)
+    } else {
+        copy()
+    }
     .map_err(report)?;
     let copy = register(state, &record, name, &dir, &settings);
     if copy.is_err() {

@@ -208,12 +208,35 @@ pub fn install_curseforge(
         loaders: &loaders,
         extension: ".jar",
     };
+    let outcome = install_from_catalog(
+        catalog,
+        &target,
+        version,
+        game_version,
+        title,
+        installed,
+        progress,
+    )?;
+    if soulshale {
+        crate::soulshale_plugins::turn_on(server_dir)?;
+    }
+    Ok(outcome)
+}
+
+fn install_from_catalog(
+    catalog: &Catalog,
+    target: &Target<'_>,
+    version: &VersionInfo,
+    game_version: &str,
+    title: Option<String>,
+    installed: &[InstalledModRecord],
+    progress: ProgressCallback<'_>,
+) -> Result<InstallOutcome, CoreError> {
     let dest_dir = &target.dest_dir;
-    let staging = Staging::new(server_dir)?;
+    let staging = Staging::new(target.server_dir)?;
     let mut files: Vec<InstalledModRecord> = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
-    let mut queue: std::collections::VecDeque<(VersionInfo, Option<String>)> =
-        std::collections::VecDeque::new();
+    let mut queue: VecDeque<(VersionInfo, Option<String>)> = VecDeque::new();
     seen.insert(version.project_id.clone());
     queue.push_back((version.clone(), title));
     while let Some((current, title)) = queue.pop_front() {
@@ -263,16 +286,13 @@ pub fn install_curseforge(
             queue.push_back((chosen, None));
         }
     }
-    let outcome = commit(&staging.path, dest_dir, files, installed)?;
-    if soulshale {
-        crate::soulshale_plugins::turn_on(server_dir)?;
-    }
-    Ok(outcome)
+    commit(&staging.path, dest_dir, files, installed)
 }
 
 /// Same for a datapack, into the `datapacks` folder of a world. `installed`
-/// are the ones already in that folder.
+/// are the ones already in that folder. With a catalog, it is one of CurseForge.
 pub fn install_datapack(
+    catalog: Option<&Catalog>,
     server_dir: &Path,
     dest_dir: PathBuf,
     version: &VersionInfo,
@@ -286,7 +306,20 @@ pub fn install_datapack(
         loaders: &["datapack"],
         extension: ".zip",
     };
-    install_with_dependencies(&target, version, game_version, None, installed, progress)
+    match catalog {
+        Some(catalog) => install_from_catalog(
+            catalog,
+            &target,
+            version,
+            game_version,
+            None,
+            installed,
+            progress,
+        ),
+        None => {
+            install_with_dependencies(&target, version, game_version, None, installed, progress)
+        }
+    }
 }
 
 struct Target<'a> {
@@ -447,6 +480,23 @@ pub fn add_local(
         });
     }
     Ok(commit(&staging.path, &server_dir.join(folder), files, &[])?.files)
+}
+
+/// Whether a jar is a mod and not a plugin, by the description inside.
+pub fn is_mod(path: &Path) -> bool {
+    let Some(zip) = std::fs::File::open(path)
+        .ok()
+        .and_then(|file| zip::ZipArchive::new(file).ok())
+    else {
+        return false;
+    };
+    let has = |names: &[&str]| names.iter().any(|name| zip.index_for_name(name).is_some());
+    !has(&["plugin.yml", "paper-plugin.yml"])
+        && has(&[
+            "fabric.mod.json",
+            "META-INF/mods.toml",
+            "META-INF/neoforge.mods.toml",
+        ])
 }
 
 pub fn sha1_of(path: &Path) -> Result<String, CoreError> {
@@ -1413,6 +1463,28 @@ mod tests {
             "files": [], "dependencies": []
         }))
         .unwrap()
+    }
+
+    #[test]
+    fn a_jar_says_whether_it_is_a_mod_or_a_plugin() {
+        let path = std::env::temp_dir().join(format!("fogat-jar-{}.jar", std::process::id()));
+        for (inside, wanted) in [
+            (vec!["fabric.mod.json"], true),
+            (vec!["META-INF/neoforge.mods.toml"], true),
+            (vec!["plugin.yml"], false),
+            // One file for both is a plugin wherever plugins are loaded.
+            (vec!["plugin.yml", "META-INF/mods.toml"], false),
+            (vec!["readme.txt"], false),
+        ] {
+            let mut zip = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+            for name in &inside {
+                zip.start_file(*name, zip::write::SimpleFileOptions::default())
+                    .unwrap();
+            }
+            zip.finish().unwrap();
+            assert_eq!(is_mod(&path), wanted, "{inside:?}");
+        }
+        std::fs::remove_file(&path).unwrap();
     }
 
     #[test]

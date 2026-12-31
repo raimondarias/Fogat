@@ -5,10 +5,10 @@ import { computed, ref } from 'vue';
 import * as api from '../api';
 import type { TrashItem } from '../api';
 import { confirm, toast } from '../composables/feedback';
+import { needsRestart } from '../composables/restart';
 import { run, useServer } from '../composables/servers';
 import { formatDate, formatSize, t, tn } from '../i18n';
 import ModalWindow from './ModalWindow.vue';
-import StopFirst from './StopFirst.vue';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 /** What was deleted in the file manager and can still come back. */
@@ -40,6 +40,7 @@ async function change(action: () => Promise<unknown>) {
 const restore = (item: TrashItem) =>
   change(async () => {
     const path = await api.restoreTrash(props.serverId, item.id);
+    needsRestart(props.serverId);
     toast(
       'success',
       path === item.path ? t('trash.restored', { name: nameOf(item) }) : t('trash.restoredAs', { path }),
@@ -61,7 +62,6 @@ async function erase(items: TrashItem[], title: string) {
 <template>
   <ModalWindow :title="t('trash.title')" @close="emit('close')">
     <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4">
-      <StopFirst v-if="state?.running && items.length" :server-id="serverId" :text="t('trash.stopFirst')" class="mb-3" />
       <p v-if="!items.length" class="m-0 py-6 text-center text-secondary">{{ t('trash.empty') }}</p>
       <ul v-else class="m-0 list-none p-0">
         <li v-for="item in items" :key="item.id" class="row">
@@ -73,19 +73,18 @@ async function erase(items: TrashItem[], title: string) {
               {{ formatDate(new Date(item.deletedAt * 1000).toISOString(), true) }}<template v-if="days"> · {{ left(item) }}</template>
             </span>
           </span>
-          <Button :disabled="locked || state?.running" :aria-label="`${t('trash.restore')}: ${nameOf(item)}`" @click="restore(item)">
+          <Button :disabled="locked" :aria-label="`${t('trash.restore')}: ${nameOf(item)}`" @click="restore(item)">
             <HistoryIcon aria-hidden="true" /> {{ t('trash.restore') }}
           </Button>
-          <button
-            type="button"
-            class="icon-button disabled:opacity-50"
+          <Button
+            icon-only
             :disabled="locked"
             :aria-label="`${t('trash.delete')}: ${nameOf(item)}`"
             :title="t('trash.delete')"
             @click="erase([item], t('trash.deleteTitle', { name: nameOf(item) }))"
           >
             <TrashIcon class="size-icon-sm" aria-hidden="true" />
-          </button>
+          </Button>
         </li>
       </ul>
     </div>

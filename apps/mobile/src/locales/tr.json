@@ -231,5 +231,7 @@
   "guest.install": "Sunucu sahibinin bu sunucunun kurulumunu tamamlaması gerekiyor.",
   "guest.eula": "Sunucu sahibinin Minecraft lisansını henüz kabul etmesi gerekiyor.",
   "guest.lost": "Bağlantı kesildi. Tekrar denemeden önce işlemin yapılıp yapılmadığını kontrol edin.",
-  "guest.restoreText": "Sunucu {date} tarihine döner. Şu anda oradaki her şey sunucu sahibinin çöp kutusuna gider."
+  "guest.restoreText": "Sunucu {date} tarihine döner. Şu anda oradaki her şey sunucu sahibinin çöp kutusuna gider.",
+  "battery.offer": "Android pil tasarrufu için sunucularınızı kapatabilir. Açık kalmaları için Fogat’ın sınırsız çalışmasına izin verin.",
+  "battery.allow": "İzin ver"
 }

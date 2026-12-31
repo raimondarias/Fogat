@@ -252,6 +252,11 @@ impl Panel {
         cancel: &Arc<AtomicBool>,
         progress: ProgressCallback<'_>,
     ) -> Result<Moved, CoreError> {
+        if what.kind == crate::horizon::KIND {
+            return Err(message_text(
+                "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.",
+            ));
+        }
         let server = self.server(id)?;
         let fork = what.kind.to_ascii_lowercase();
         progress("Looking at the server on XeroHost…".into());

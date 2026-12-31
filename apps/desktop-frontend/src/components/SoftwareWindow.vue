@@ -4,7 +4,8 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
 import * as api from '../api';
 import type { NewSoftware, OldFiles, ServerRecord } from '../api';
-import { isBedrock, isSoulshale } from '../composables/serverTabs';
+import { states } from '../composables/servers';
+import { isBedrock, isHorizon, isSoulshale } from '../composables/serverTabs';
 import { useVersions } from '../composables/versions';
 import { t, type TextKey } from '../i18n';
 import EulaCheckbox from './EulaCheckbox.vue';
@@ -134,6 +135,7 @@ onMounted(async () => {
           <div v-else-if="step === 1" class="max-w-lg">
             <h3 tabindex="-1" class="panel-title">{{ t('software.versionTitle', { kind }) }}</h3>
             <Notice v-if="isSoulshale(kind)" kind="warning" class="mt-4">{{ t('soulshale.notice') }}</Notice>
+            <Notice v-if="isHorizon(kind)" kind="warning" class="mt-4">{{ t('horizon.notice') }}</Notice>
             <label for="software-version" class="field-label mt-4">{{ t('create.version') }}</label>
             <VersionField
               id="software-version"
@@ -196,6 +198,7 @@ onMounted(async () => {
       </Transition>
     </div>
 
+    <Notice v-if="step === 2 && states[server.id]?.running" kind="warning" class="mx-6 mb-4">{{ t('running.restarts') }}</Notice>
     <footer class="flex justify-end gap-2 border-0 border-t border-solid border-surface-5 px-6 py-4">
       <Button v-if="step" class="me-auto" @click="go(step - 1)">{{ t('software.back') }}</Button>
       <Button type="colored" :color="step === 2 && files === 'erase' ? 'red' : 'brand'" :disabled="!complete" @click="submit">

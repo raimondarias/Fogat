@@ -14,6 +14,7 @@ pub mod files;
 pub mod gamerules;
 pub mod geyser;
 pub mod guests;
+pub mod horizon;
 pub mod hosting;
 pub mod import;
 pub mod invite;
@@ -40,6 +41,8 @@ pub mod repair;
 pub mod schedules;
 pub mod skins;
 pub mod sleep;
+#[cfg(target_os = "macos")]
+pub mod small_linux;
 pub mod software;
 pub mod soulshale;
 pub mod soulshale_plugins;
@@ -72,6 +75,7 @@ pub const SERVER_KINDS: &[&str] = &[
     "NeoForge",
     "Quilt",
     "Soulshale",
+    "Horizon",
     "Bedrock",
 ];
 
@@ -374,13 +378,95 @@ impl Database {
             params![name, input.kind, version, input.ram_mb, variant],
         )?;
         let id = self.connection.last_insert_rowid();
-        let dir_path = folder.join(format!("server-{id}"));
+        let dir_path = self.free_folder(&folder, name)?;
         self.connection.execute(
             "UPDATE servers SET dir_path = ?1 WHERE id = ?2",
             params![dir_path.to_string_lossy(), id],
         )?;
         self.get_server(id)?
             .ok_or_else(|| message_text("The server was saved but could not be read back."))
+    }
+
+    /// A folder for a server with this name that neither the disk nor another
+    /// server, maybe not installed yet, already has.
+    fn free_folder(&self, base: &Path, name: &str) -> Result<PathBuf, CoreError> {
+        // On most systems `A` and `a` are the same folder.
+        let same = |path: &Path| path.to_string_lossy().to_lowercase();
+        let known: Vec<String> = self
+            .list_servers()?
+            .iter()
+            .map(|server| same(Path::new(&server.dir_path)))
+            .collect();
+        Ok(import::free_folder(base, name, |path| {
+            std::fs::symlink_metadata(path).is_ok() || known.contains(&same(path))
+        }))
+    }
+
+    /// Gives the folder of a server its name, if Fogat chose that folder. Only
+    /// with the server off and nothing else working in it.
+    pub fn name_folder(&self, id: i64) -> Result<ServerRecord, CoreError> {
+        let record = self
+            .get_server(id)?
+            .ok_or_else(|| message_text("That server was not found."))?;
+        let mut dir = PathBuf::from(&record.dir_path);
+        let moving = format!("moving_{id}");
+        // Fogat was closed right between moving it and writing it down.
+        if !dir.is_dir() {
+            match self.get_meta(&moving)?.map(PathBuf::from) {
+                Some(moved) if moved.is_dir() => {
+                    self.set_folder(id, &moved)?;
+                    dir = moved;
+                }
+                _ => return Ok(record),
+            }
+        }
+        let done = || {
+            self.get_server(id)?
+                .ok_or_else(|| message_text("That server was not found."))
+        };
+        let current = dir.file_name().unwrap_or_default().to_string_lossy();
+        let Some(base) = dir.parent() else {
+            return done();
+        };
+        let ours = base == Path::new(&self.get_settings()?.servers_dir)
+            || current == format!("server-{id}");
+        // Someone may have written the whole path in the startup options.
+        let written = self
+            .get_meta(&format!("startup_{id}"))?
+            .is_some_and(|startup| startup.contains(current.as_ref()));
+        if !record.installed || !ours || written || import::is_named_after(&current, &record.name) {
+            return done();
+        }
+        let wanted = base.join(import::folder_name(&record.name));
+        // Only its capital letters change: what is there is this same folder.
+        let itself = dir
+            .canonicalize()
+            .is_ok_and(|here| wanted.canonicalize().is_ok_and(|there| here == there));
+        let target = if itself {
+            wanted
+        } else {
+            self.free_folder(base, &record.name)?
+        };
+        self.set_meta(&moving, &target.to_string_lossy())?;
+        std::fs::rename(&dir, &target)
+            .map_err(|err| message_text(&format!("Could not rename it: {err}")))?;
+        if let Err(err) = self.set_folder(id, &target) {
+            let _ = std::fs::rename(&target, &dir);
+            return Err(err);
+        }
+        done()
+    }
+
+    fn set_folder(&self, id: i64, dir: &Path) -> Result<(), CoreError> {
+        self.connection.execute(
+            "UPDATE servers SET dir_path = ?1 WHERE id = ?2",
+            params![dir.to_string_lossy(), id],
+        )?;
+        self.connection.execute(
+            "DELETE FROM settings WHERE key = ?1",
+            params![format!("moving_{id}")],
+        )?;
+        Ok(())
     }
 
     pub fn register_imported(
@@ -1022,6 +1108,59 @@ mod tests {
         let list = db.list_servers().unwrap();
         assert_eq!(list.len(), 1);
         assert_eq!(list[0].id, created.id);
+    }
+
+    #[test]
+    fn folders_follow_the_name_of_their_server() {
+        let root = tempfile::tempdir().unwrap();
+        let base = root.path().join("servers");
+        let db = Database::open(
+            &root.path().join("fogat.db"),
+            base.to_string_lossy().into_owned(),
+        )
+        .unwrap();
+        let at = |id| PathBuf::from(db.get_server(id).unwrap().unwrap().dir_path);
+        let one = db.create_server(&sample_input("Lobby")).unwrap().id;
+        let two = db.create_server(&sample_input("lobby")).unwrap().id;
+        assert_eq!(at(one), base.join("Lobby"));
+        assert_eq!(at(two), base.join("lobby (2)"));
+
+        // One of before, with its number.
+        let old = base.join(format!("server-{one}"));
+        std::fs::create_dir_all(old.join("world")).unwrap();
+        db.mark_installed(one, &old.to_string_lossy(), "server.jar", None)
+            .unwrap();
+        db.name_folder(one).unwrap();
+        assert_eq!(at(one), base.join("Lobby"));
+        assert!(base.join("Lobby/world").is_dir() && !old.exists());
+
+        // Only its capital letters, and a name that is taken on the disk.
+        db.rename_server(one, "LOBBY").unwrap();
+        db.name_folder(one).unwrap();
+        assert_eq!(at(one), base.join("LOBBY"));
+        std::fs::create_dir_all(base.join("Hub")).unwrap();
+        db.rename_server(one, "Hub").unwrap();
+        db.name_folder(one).unwrap();
+        db.name_folder(one).unwrap();
+        assert_eq!(at(one), base.join("Hub (2)"));
+        assert!(base.join("Hub (2)/world").is_dir());
+
+        // Closed in the middle of the move.
+        let moved = base.join("Moved");
+        db.set_meta(&format!("moving_{one}"), &moved.to_string_lossy())
+            .unwrap();
+        std::fs::rename(base.join("Hub (2)"), &moved).unwrap();
+        db.rename_server(one, "Moved").unwrap();
+        db.name_folder(one).unwrap();
+        assert_eq!(at(one), moved);
+
+        // A folder that the person keeps somewhere else stays as it is.
+        let own = root.path().join("mine");
+        std::fs::create_dir_all(&own).unwrap();
+        db.mark_installed(two, &own.to_string_lossy(), "server.jar", None)
+            .unwrap();
+        db.name_folder(two).unwrap();
+        assert_eq!(at(two), own);
     }
 
     #[test]

@@ -278,15 +278,15 @@ onBeforeUnmount(() => {
       >
         <div class="flex items-start justify-between gap-3">
           <p class="m-0 pt-1 text-xs font-semibold uppercase tracking-wide text-secondary">{{ stepText }}</p>
-          <button
-            type="button"
-            class="icon-button -me-1 -mt-1"
+          <Button
+            icon-only
+            class="-me-1 -mt-1"
             :aria-label="t('tour.skipAll')"
             :title="t('tour.skipAll')"
             @click="skipAllTour"
           >
             <XIcon class="size-icon-sm" aria-hidden="true" />
-          </button>
+          </Button>
         </div>
 
         <div

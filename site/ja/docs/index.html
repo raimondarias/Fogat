@@ -1,0 +1,506 @@
+<!doctype html>
+<!-- Written by scripts/site/build.mjs: change it there, not here. -->
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ドキュメント — Fogat</title>
+  <meta name="description" content="Fogatのドキュメント: Fogatのインストール、最初のJava版またはBedrock版サーバーの作成、フレンドとのプレイ、プレイヤー・MOD・バックアップの管理、スマートフォンからの操作、XeroHost 24/7への移行、セキュリティ、制限、トラブルシューティング。">
+  <meta name="theme-color" content="#15171b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://fogat.xero.lol/ja/docs/">
+  <link rel="alternate" hreflang="en" href="https://fogat.xero.lol/docs/">
+  <link rel="alternate" hreflang="es" href="https://fogat.xero.lol/es/docs/">
+  <link rel="alternate" hreflang="pt" href="https://fogat.xero.lol/pt/docs/">
+  <link rel="alternate" hreflang="fr" href="https://fogat.xero.lol/fr/docs/">
+  <link rel="alternate" hreflang="de" href="https://fogat.xero.lol/de/docs/">
+  <link rel="alternate" hreflang="it" href="https://fogat.xero.lol/it/docs/">
+  <link rel="alternate" hreflang="nl" href="https://fogat.xero.lol/nl/docs/">
+  <link rel="alternate" hreflang="sv" href="https://fogat.xero.lol/sv/docs/">
+  <link rel="alternate" hreflang="pl" href="https://fogat.xero.lol/pl/docs/">
+  <link rel="alternate" hreflang="cs" href="https://fogat.xero.lol/cs/docs/">
+  <link rel="alternate" hreflang="ro" href="https://fogat.xero.lol/ro/docs/">
+  <link rel="alternate" hreflang="hu" href="https://fogat.xero.lol/hu/docs/">
+  <link rel="alternate" hreflang="el" href="https://fogat.xero.lol/el/docs/">
+  <link rel="alternate" hreflang="ru" href="https://fogat.xero.lol/ru/docs/">
+  <link rel="alternate" hreflang="uk" href="https://fogat.xero.lol/uk/docs/">
+  <link rel="alternate" hreflang="tr" href="https://fogat.xero.lol/tr/docs/">
+  <link rel="alternate" hreflang="ar" href="https://fogat.xero.lol/ar/docs/">
+  <link rel="alternate" hreflang="id" href="https://fogat.xero.lol/id/docs/">
+  <link rel="alternate" hreflang="vi" href="https://fogat.xero.lol/vi/docs/">
+  <link rel="alternate" hreflang="zh" href="https://fogat.xero.lol/zh/docs/">
+  <link rel="alternate" hreflang="zh-TW" href="https://fogat.xero.lol/zh-TW/docs/">
+  <link rel="alternate" hreflang="ja" href="https://fogat.xero.lol/ja/docs/">
+  <link rel="alternate" hreflang="ko" href="https://fogat.xero.lol/ko/docs/">
+  <link rel="alternate" hreflang="x-default" href="https://fogat.xero.lol/docs/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Fogat">
+  <meta property="og:title" content="Fogatドキュメント">
+  <meta property="og:description" content="最初のサーバーからバックアップ、MOD、スマートフォン操作、XeroHost 24/7までのすべてを解説します。Fogat 0.6.0（ベータ版）向けです。">
+  <meta property="og:url" content="https://fogat.xero.lol/ja/docs/">
+  <meta property="og:image" content="https://fogat.xero.lol/assets/share-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="../../assets/symbol.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="../../assets/icon-512.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">コンテンツへスキップ</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../"><img src="../../assets/logo-on-dark.svg" alt="Fogat、ホーム" width="70" height="30"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span>メニュー</button>
+      <nav id="site-nav" class="site-nav" aria-label="メイン">
+        <ul>
+          <li><a href="../#app">アプリ</a></li>
+          <li><a href="../#engines">エンジン</a></li>
+          <li><a href="../#phone">スマホ</a></li>
+          <li><a href="../#security">セキュリティ</a></li>
+          <li><a href="./" aria-current="page">ドキュメント</a></li>
+          <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
+        </ul>
+        <div class="header-actions">
+          <div class="lang">
+            <button class="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu"><img class="flag" src="../../assets/flags/ja.svg" alt="" width="24" height="18">日本語<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+            <div class="lang-menu" id="lang-menu">
+              <a href="../../docs/" lang="en" hreflang="en"><img class="flag" src="../../assets/flags/en.svg" alt="" width="24" height="18">English</a>
+              <a href="../../es/docs/" lang="es" hreflang="es"><img class="flag" src="../../assets/flags/es.svg" alt="" width="24" height="18">Español</a>
+              <a href="../../pt/docs/" lang="pt" hreflang="pt"><img class="flag" src="../../assets/flags/pt.svg" alt="" width="24" height="18">Português (Brasil)</a>
+              <a href="../../fr/docs/" lang="fr" hreflang="fr"><img class="flag" src="../../assets/flags/fr.svg" alt="" width="24" height="18">Français</a>
+              <a href="../../de/docs/" lang="de" hreflang="de"><img class="flag" src="../../assets/flags/de.svg" alt="" width="24" height="18">Deutsch</a>
+              <a href="../../it/docs/" lang="it" hreflang="it"><img class="flag" src="../../assets/flags/it.svg" alt="" width="24" height="18">Italiano</a>
+              <a href="../../nl/docs/" lang="nl" hreflang="nl"><img class="flag" src="../../assets/flags/nl.svg" alt="" width="24" height="18">Nederlands</a>
+              <a href="../../sv/docs/" lang="sv" hreflang="sv"><img class="flag" src="../../assets/flags/sv.svg" alt="" width="24" height="18">Svenska</a>
+              <a href="../../pl/docs/" lang="pl" hreflang="pl"><img class="flag" src="../../assets/flags/pl.svg" alt="" width="24" height="18">Polski</a>
+              <a href="../../cs/docs/" lang="cs" hreflang="cs"><img class="flag" src="../../assets/flags/cs.svg" alt="" width="24" height="18">Čeština</a>
+              <a href="../../ro/docs/" lang="ro" hreflang="ro"><img class="flag" src="../../assets/flags/ro.svg" alt="" width="24" height="18">Română</a>
+              <a href="../../hu/docs/" lang="hu" hreflang="hu"><img class="flag" src="../../assets/flags/hu.svg" alt="" width="24" height="18">Magyar</a>
+              <a href="../../el/docs/" lang="el" hreflang="el"><img class="flag" src="../../assets/flags/el.svg" alt="" width="24" height="18">Ελληνικά</a>
+              <a href="../../ru/docs/" lang="ru" hreflang="ru"><img class="flag" src="../../assets/flags/ru.svg" alt="" width="24" height="18">Русский</a>
+              <a href="../../uk/docs/" lang="uk" hreflang="uk"><img class="flag" src="../../assets/flags/uk.svg" alt="" width="24" height="18">Українська</a>
+              <a href="../../tr/docs/" lang="tr" hreflang="tr"><img class="flag" src="../../assets/flags/tr.svg" alt="" width="24" height="18">Türkçe</a>
+              <a href="../../ar/docs/" lang="ar" hreflang="ar"><img class="flag" src="../../assets/flags/ar.svg" alt="" width="24" height="18">العربية</a>
+              <a href="../../id/docs/" lang="id" hreflang="id"><img class="flag" src="../../assets/flags/id.svg" alt="" width="24" height="18">Bahasa Indonesia</a>
+              <a href="../../vi/docs/" lang="vi" hreflang="vi"><img class="flag" src="../../assets/flags/vi.svg" alt="" width="24" height="18">Tiếng Việt</a>
+              <a href="../../zh/docs/" lang="zh" hreflang="zh"><img class="flag" src="../../assets/flags/zh.svg" alt="" width="24" height="18">简体中文</a>
+              <a href="../../zh-TW/docs/" lang="zh-TW" hreflang="zh-TW"><img class="flag" src="../../assets/flags/zh-TW.svg" alt="" width="24" height="18">繁體中文（台灣）</a>
+              <a href="./" lang="ja" hreflang="ja" aria-current="true"><img class="flag" src="../../assets/flags/ja.svg" alt="" width="24" height="18">日本語</a>
+              <a href="../../ko/docs/" lang="ko" hreflang="ko"><img class="flag" src="../../assets/flags/ko.svg" alt="" width="24" height="18">한국어</a>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="../#download"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>ダウンロード</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap-docs docs-layout" tabindex="-1">
+    <aside class="docs-sidebar">
+      <details class="toc-mobile">
+        <summary>このページの内容</summary>
+        <nav class="toc" aria-label="このページの内容">
+          <ul>
+              <li><a href="#getting-started">はじめに</a></li>
+              <li><a href="#playing-with-friends">フレンドと遊ぶ</a></li>
+              <li><a href="#mods-plugins-modpacks">MOD、プラグイン、MODパック</a></li>
+              <li><a href="#engines">エンジン</a></li>
+              <li><a href="#players-whitelist">プレイヤー、ホワイトリスト、権限</a></li>
+              <li><a href="#backups-worlds-files">バックアップ、ワールド、ファイル</a></li>
+              <li><a href="#startup-metrics">起動、スリープ、メトリクス</a></li>
+              <li><a href="#phone-app">スマートフォンアプリ</a></li>
+              <li><a href="#access">アクセス権：他の人にサーバー管理を許可する</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">セキュリティとプライバシー</a></li>
+              <li><a href="#streamer-mode">配信者モードとプライバシーモード</a></li>
+              <li><a href="#limits-accounts">制限とアカウント</a></li>
+              <li><a href="#faq">よくある質問</a></li>
+              <li><a href="#troubleshooting">トラブルシューティング</a></li>
+              <li><a href="#build-from-source">ソースからビルドする</a></li>
+              <li><a href="#license-credits">ライセンスとクレジット</a></li>
+          </ul>
+        </nav>
+      </details>
+      <nav class="toc toc-desktop" aria-label="ドキュメントのセクション">
+        <p class="toc-title">このページの内容</p>
+        <ul>
+              <li><a href="#getting-started">はじめに</a></li>
+              <li><a href="#playing-with-friends">フレンドと遊ぶ</a></li>
+              <li><a href="#mods-plugins-modpacks">MOD、プラグイン、MODパック</a></li>
+              <li><a href="#engines">エンジン</a></li>
+              <li><a href="#players-whitelist">プレイヤー、ホワイトリスト、権限</a></li>
+              <li><a href="#backups-worlds-files">バックアップ、ワールド、ファイル</a></li>
+              <li><a href="#startup-metrics">起動、スリープ、メトリクス</a></li>
+              <li><a href="#phone-app">スマートフォンアプリ</a></li>
+              <li><a href="#access">アクセス権：他の人にサーバー管理を許可する</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">セキュリティとプライバシー</a></li>
+              <li><a href="#streamer-mode">配信者モードとプライバシーモード</a></li>
+              <li><a href="#limits-accounts">制限とアカウント</a></li>
+              <li><a href="#faq">よくある質問</a></li>
+              <li><a href="#troubleshooting">トラブルシューティング</a></li>
+              <li><a href="#build-from-source">ソースからビルドする</a></li>
+              <li><a href="#license-credits">ライセンスとクレジット</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <article class="docs-content">
+      <header class="docs-intro">
+        <p class="eyebrow">ドキュメント</p>
+        <h1>Fogatドキュメント</h1>
+        <p class="lead">最初のサーバーからバックアップ、MOD、スマートフォン操作、XeroHost 24/7までのすべてを解説します。Fogat 0.6.0（ベータ版）向けです。</p>
+        <p class="docs-meta">はじめての方へ？ <a href="#getting-started">はじめに</a>, から始めるか、 <a href="https://github.com/raimondarias/Fogat/releases/latest">最新リリースをダウンロード</a>.</p>
+      </header>
+
+      <section id="getting-started" aria-labelledby="getting-started-title">
+        <h2 id="getting-started-title">はじめに</h2>
+        <p>FogatはあなたのPC上で動作し、各サーバーを専用のフォルダーに保存します。公開アドレスを有効にしたり、サーバーをXeroHostにアップロードしたりしない限り、インターネットに公開されるものはありません。PC上でサーバーを作成・実行するのにアカウントは必要ありません。</p>
+        <h3>Fogatをインストールする</h3>
+        <p>ホームページの<a href="../#download">ダウンロードセクション</a>または<a href="https://github.com/raimondarias/Fogat/releases/latest">GitHub Releases</a>からお使いのシステム用ファイルをダウンロードして、お使いのプラットフォームに従ってください:</p>
+        <ol><li><strong>Windows 10と11:</strong> <code>Fogat_0.6.0_windows_x64-setup.exe</code>を実行し、インストーラーの手順に従います。まだ証明書で署名されていないため、SmartScreenに警告が表示されます。<strong>詳細情報</strong>を選んでから<strong>実行</strong>を選んでください。</li><li><strong>macOS（Apple siliconとIntel）:</strong> <code>Fogat_0.6.0_macos_universal.dmg</code>を開き、アプリを一度開きます。まだ公証されていないため、Gatekeeperが初回起動をブロックすることがあります。<strong>システム設定 → プライバシーとセキュリティ</strong>に移動し、<strong>このまま開く</strong>を選んでください。</li><li><strong>Linux:</strong> パッケージマネージャーで<code>Fogat_0.6.0_linux_amd64.deb</code>（Debian、Ubuntu）または<code>Fogat_0.6.0_linux_x86_64.rpm</code>（Fedora、openSUSE）をインストールします。例: <code>sudo apt install ./Fogat_0.6.0_linux_amd64.deb</code>。その他のディストリビューションでは、<code>Fogat_0.6.0_linux_x86_64.AppImage</code>を<code>chmod +x</code>で実行可能にして実行してください。</li><li><strong>Android 7以降:</strong> ブラウザーで<code>Fogat_0.6.0_android.apk</code>を開き、プロンプトが表示されたらブラウザーにアプリのインストールを許可してください。</li><li><strong>iPhoneとiPad:</strong> 署名済みアプリはまだありません。Safariで<a href="https://app.xero.lol">app.xero.lol</a>を開き、ホーム画面に追加してください。そこからはアプリのように振る舞います。署名なしの<code>.ipa</code>には、あなた自身のAppleアカウントを使った署名ツールをが必要です。</li></ol>
+        <p>各リリースでは、各ファイルのハッシュを記した<code>SHA256SUMS.txt</code>も公開されるので、ダウンロードしたファイルが完全であることを確認できます。</p>
+        <h3>更新</h3>
+        <p>インストール済みのFogatは、起動時と数時間ごとに新しいバージョンを探します。新しいバージョンがある場合、サイドバーにバナーが表示されます。<strong>設定 → 情報</strong>で手動で確認することもできます。そこには現在のバージョンが表示されます。更新する前に確認が求められます。Fogatは自動で閉じて再び開き、実行中のサーバーはそのまま動き、インターネットアドレスから入るプレイヤーは数秒切断されることがあります。</p>
+        <h3>初回起動</h3>
+        <p>Fogatを初めて開くと、サーバーの一覧である<strong>マイサーバー</strong>が表示されます。そこから<strong>サーバーを作成</strong>したり、すでに持っているサーバーをインポートしたりできます。左下の歯車アイコンで<strong>設定</strong>（言語、外観、バックアップ、アカウント、スマートフォンなど）が開きます。すべてPC上で動作します。サーバーはPCの電源が入っている間は動作します。Fogatを閉じても起動中のサーバーは動き続け、次に開いたときにまた確認できます。</p>
+        <h3>3分間の案内ツアー</h3>
+        <p>初回起動時、短いツアーでサーバーの作成、安全な起動と停止、フレンドの招待、MODとプラグイン、バックアップ、スマートフォンアプリを案内します。<strong>次へ</strong>で進み、<strong>このステップをスキップ</strong>で1画面を飛ばし、<strong>すべてスキップ</strong>で一気に終了します。二度と表示したくない場合は<strong>今後表示しない</strong>にチェックしてください。ツアーが届いた時点で既にサーバーを持っていた場合、Fogatは表示せずに完了として印を付けます。いつでも<strong>設定 → 情報</strong>の<strong>ウェルカムツアーを見る</strong>からもう一度見られます。</p>
+        <h3>最初のJavaサーバーを作成する</h3>
+        <ol><li><strong>サーバーを作成</strong>を選びます。</li><li><strong>Paper</strong>を選びます。フレンドと遊ぶのに良いデフォルトです。高速でプラグインに対応しています。Fogatが提供するMinecraftのバージョンを選びます。MODやプラグインが古いものを必要とする場合を除き、最新版が安全な選択です。</li><li>サーバーに名前を付け、<strong>RAM</strong>の提案を確認します。FogatはPCのメモリに基づいて量を提案します。後からサーバーの<a href="#startup-metrics">起動設定</a>で変更できます。</li><li><strong>作成して起動</strong>を選びます。FogatはPaperサーバーと、必要に応じて対応するJava（Temurin）を自動でダウンロードします。Javaを自分でインストールする必要はありません。</li><li>Minecraftの<strong>EULA</strong>を自分で読み、同意します。ライセンスのリンクを開き、「Minecraftの使用許諾契約（EULA）を読み、同意しました」にチェックを入れます。Fogatが代わりに同意することは決してなく、あなたが同意するまでサーバーは起動しません。</li><li><strong>起動</strong>を押します。コンソールに<code>Done</code>と表示されればサーバーが動作中です。同じPCのMinecraft Javaからアドレス<code>localhost</code>で参加するか、<a href="#playing-with-friends">フレンドの招待</a>へ進みます。</li></ol>
+        <h3>最初のBedrockサーバーを作成する</h3>
+        <ol><li><strong>サーバーを作成</strong>を選び、<strong>Bedrock</strong>（公式Bedrockサーバー）を選びます。</li><li>サーバーに名前を付けます。選ぶJavaはなく、Mojangは最新バージョンしか提供しないため、Fogatはそれだけを表示します。</li><li>リンクからBedrockライセンスとMicrosoftのプライバシーポリシーを読み、「Minecraftの使用許諾契約（EULA）とMicrosoftのプライバシーポリシーを読み、同意します」にチェックを入れます。Fogatが代わりに同意することは決してなく、あなたが同意するまでサーバーをダウンロードしません。</li><li><strong>作成して起動</strong>を選びます。Fogatは公式Bedrockサーバーをダウンロードします。WindowsとLinuxで動作し、Macでは初回にFogatがダウンロードする非常に小さなLinuxの中で動作します。</li><li><strong>起動</strong>を押し、コンソールで完了と表示されたら、<strong>フレンド</strong>タブに表示されるアドレスとポートでMinecraft Bedrockから参加します。ワールドとアドオンはそれぞれのタブで管理します。<a href="#mods-plugins-modpacks">MOD、プラグイン、MODパック</a>をご覧ください。</li></ol>
+        <h3>RAMと最初の目安</h3>
+        <ul><li>FogatはPCのメモリ総量からRAMを提案します。目安として、フレンド数人向けの小さなPaperサーバーは2–4 GBで快適に動き、大きなMODパックには4–6 GB以上が必要になることがよくあります。</li><li>オペレーティングシステムやPCで動作している他のもののために、常にメモリを残してください。サーバーにRAMを与えすぎるとPC全体が遅くなることがあります。</li><li>公式BedrockサーバーはJavaを使わず、メモリ設定も独自です。</li><li>プリセット、Java引数、スリープ、クラッシュ処理については<a href="#startup-metrics">起動、スリープ、メトリクス</a>をご覧ください。</li></ul>
+        <h3>安全に起動・停止する</h3>
+        <ul><li><strong>停止</strong>はMinecraftの<code>stop</code>コマンドを送信し、ワールドの保存を待ちます。サーバーが応答しない場合、Fogatはプロセスを強制終了する前に警告します。</li><li>Fogatを閉じても更新しても、サーバーは停止しません。起動したままで、ワールドも安全です。</li><li>空のJavaサーバーは、誰かが参加しようとしたときに再び<a href="#startup-metrics">スリープから起きる</a>ことができるので、誰も遊んでいない間にリソースを使いません。</li><li>Fogatは既存のサーバーフォルダーをコピーしてインポートできます。元のフォルダーはそのまま残ります。</li></ul>
+        <nav class="next-links" aria-label="次へ:"><span>次へ:</span> <a href="#playing-with-friends">フレンドと遊ぶ</a></nav>
+      </section>
+
+      <section id="playing-with-friends" aria-labelledby="playing-with-friends-title">
+        <h2 id="playing-with-friends-title">フレンドと遊ぶ</h2>
+        <h3>自宅で、ローカルネットワーク上</h3>
+        <p>全員が同じWi-Fiやネットワークケーブル上にある場合、アドレスサービスは一切必要ありません:</p>
+        <ol><li>サーバーを起動します。</li><li><strong>フレンド</strong>タブで、<strong>あなたのネットワーク内</strong>にあるアドレスをコピーします。同じPCのプレイヤーは<code>localhost</code>（デフォルトでない場合はポート付き）、自宅の他のデバイスのプレイヤーはPCのローカルアドレスを使います。</li><li>Minecraftで、<em>マルチプレイ → サーバーを追加</em>（Java版）または<em>プレイ → サーバー → サーバーを追加</em>（Bedrock版）を選んで、アドレスとポートを貼り付けます。</li></ol>
+        <p>ローカルのプレイヤーはPCに直接つながるため、ファイアウォールがプライベートネットワーク上でFogatとJavaを許可するよう求めることがあります。<a href="#troubleshooting">トラブルシューティング</a>をご覧ください。遠くにいるフレンドはこれらのアドレスを使えません。フレンドには下記の公開アドレスが必要です。</p>
+        <h3>xero.lolの公開アドレス</h3>
+        <p>公開アドレスにより、ルーターのポートを開かずにどこからでもフレンドが参加できます。PCはxero.lolエッジへ1本の送信接続を作り、エッジはその接続を通してプレイヤーをMinecraftサーバーへ渡します。それ以外には何もしません。</p>
+        <ol><li>サーバーを開き、<strong>フレンド</strong>タブに移動します。</li><li><strong>xero.lol</strong>アドレスのオプションを選び、名前を選びます。サーバーは<code>name.xero.lol</code>で到達可能になります。</li><li>アドレスをオンにします。Java版のプレイヤーはサーバーアドレスとして<code>name.xero.lol</code>と入力します。Bedrock版のプレイヤーは同じホスト名と、Fogatがアドレスの横に表示するポートを使います。</li></ol>
+        <ul><li><strong>アドレスのルール:</strong> 名前は3〜24文字で、小文字<code>a–z</code>、数字<code>0–9</code>、ハイフン<code>-</code>のみ使えます。ハイフンで始まったり終わったりできず、<code>--</code>を含めず、<code>admin</code>、<code>www</code>、<code>xerohost</code>などの名前は予約されています。</li><li><strong>サーバーごとに1つのアドレス。</strong> サーバーは公開アドレスを共有できます。アドレスが届く先はそのサーバーだけです。</li><li><strong>アカウント:</strong> xero.lolアドレスを主張するには任意のFogatアカウント（Discordでログイン）が必要です。各アカウントは<strong>3つの公開xero.lolサブドメイン</strong>を持てます。</li><li><strong>到達可能なとき:</strong> サーバーと公開アドレスがオンの間、またはJavaサーバーがスリープ中でプレイヤーの参加時に起きるときです。アドレスをオフにするかサーバーを停止すると、到達先は残りません。</li></ul>
+        <h3>代替案: playit.gg</h3>
+        <p>xero.lolに頼りたくない場合、Fogatはplayit.ggも統合しています。<strong>フレンド</strong>タブでplayit.ggアカウントを接続し（無料プランで動作します）、Fogatが公式playit.ggエージェントを実行し、あなたのためにトンネルを作成します。playit.ggのキーはオペレーティングシステムのセキュアストレージに保持されます。playit.ggが接続を拒否する場合は、そのウェブサイトを確認してください。アカウントに接続されたプログラムが多すぎるか、トンネルがそちらでオフになっている可能性があります。</p>
+        <h3>招待ページをデザインする</h3>
+        <p>招待は、公開アドレスにある小さなウェブページで、フレンドに必要な参加方法をすべて伝えます。サーバーの<strong>フレンドを招待</strong>セクションから作成し、<strong>ページをデザイン</strong>を選んで自分のものにします。</p>
+        <ul><li><strong>外観:</strong> テンプレート（Fogat、夜、草原、魂、アメジスト、鍛冶場、紙）の1つを選び、背景・ブロック・アクセントの色、文字、角の形、見出しの配置、ロゴ、バナー、ページ背景を調整します。文字色は自動調整され、ページの可読性が保たれます。</li><li><strong>内容:</strong> ページのタイトルと説明を設定し、ブロックを追加または並べ替えます: <em>参加方法</em>、<em>オンラインのプレイヤー</em>、<em>ライブマップ</em>、<em>テキスト</em>、<em>ルール</em>、<em>ギャラリー</em>。ページごとのブロック数には上限があります。自分の画像（PNGまたはJPEG）をアップロードすることも、含まれているシーンを使うこともできます。</li><li><strong>ライブリンクか固定リンクか:</strong> ライブ招待は常に現在のバージョンとMODを表示し、サーバーがオンまたはスリープ中の間に開けます。固定招待は作成時のサーバーの状態を表示します。バージョンやMODを変更した場合は、新しいリンクを作成して共有してください。</li><li><strong>可視性:</strong> アドレスを知っている人は誰でも、サーバー名、バージョン、MODを見ることができます。招待にパスワードや個人情報を決して書かないでください。ページがパスワードを求めることはありません。</li></ul>
+        <h3>フレンドの参加方法：Orbiontを使うか手動で</h3>
+        <ol><li><strong>Orbiontを使う場合:</strong> フレンドが招待リンクを開き、<strong>Orbiontで開く</strong>を選びます。Orbiontはサーバーに必要なものを表示し、許可を求め、正確なMinecraftのバージョンとMODをインストールして、その人の代わりにサーバーへ参加します。Orbiontがインストールされていない場合、ページに入手リンクが表示されます。</li><li><strong>MODパックを使う場合:</strong> MOD導入サーバーは、正確なMOD、Minecraftのバージョン、ローダーをまとめた<code>.mrpack</code>ファイルを招待ページで提供します。フレンドはModrinth App、Prism Launcher、ATLauncherなど、<code>.mrpack</code>ファイルを受け付けるランチャーでそれを開き、そこからゲームを起動します。ModrinthにないMODは名前で列挙されるので、フレンドは別に入手すべきものを知ることができます。</li><li><strong>VanillaのMinecraftを使う場合:</strong> MODは必要ありません。フレンドは表示された正確なバージョンでMinecraft Java版を開き、<em>マルチプレイ → サーバーを追加</em>にサーバーアドレスを追加します。</li><li><strong>手動で、Bedrock:</strong> Minecraft Bedrockで、<em>プレイ → サーバー → サーバーを追加</em>を開き、招待またはFogatに表示されたアドレスとポートを入力します。</li></ol>
+        <h3>JavaサーバーにBedrockプレイヤー（Geyser）</h3>
+        <p>Fogatは1つのスイッチでJavaサーバーをBedrockプレイヤーに開放できます。<strong>フレンド</strong>タブで<strong>Bedrock版のプレイヤー</strong>をオンにします。FogatはGeyserとFloodgateをインストールし（Paperサーバーが最新Minecraftバージョンでない場合はViaVersionも）、Bedrockポートを選び、必要なサーバー設定を入れます。</p>
+        <ul><li>Bedrockプレイヤーは同じ公開アドレスと、FogatがBedrock版に表示するポートに接続します。</li><li>FabricとNeoForgeでは、Bedrockプレイヤーは最新Minecraftバージョンでのみ対応しています。古いGeyserビルドでは現在のBedrockクライアントに接続できないためです。</li><li>Bedrockプレイヤーの名前は<code>.Name</code>のようにドットの前に表示されます。サーバー実行中、Fogatはホワイトリストに<code>fwhitelist</code>を使ってBedrock名が動作するようにします。</li></ul>
+        <nav class="next-links" aria-label="次へ:"><span>次へ:</span> <a href="#mods-plugins-modpacks">MOD、プラグイン、MODパック</a></nav>
+      </section>
+
+      <section id="mods-plugins-modpacks" aria-labelledby="mods-plugins-modpacks-title">
+        <h2 id="mods-plugins-modpacks-title">MOD、プラグイン、MODパック</h2>
+        <h3>Modrinth</h3>
+        <p>Fogatには、フィルター、ソート、ページ付きのModrinth用ブラウザーが内蔵されています。MOD、プラグイン、MODパック、データパックを閲覧できます。上部で欲しいコンテンツの種類を選びます。サーバーのソフトウェアに合う種類は自動で表示されます。</p>
+        <ul><li><strong>依存関係:</strong> 他のプロジェクトを必要とするものをインストールすると、Fogatが依存関係もインストールします。インストールはすべてか無かであるため、失敗してもファイルの一部だけが残ることはありません。</li><li><strong>コンテンツの管理:</strong> インストール済みの項目はいつでも有効化・無効化でき、PCからローカルな<code>.jar</code>ファイルを追加できます。</li><li><strong>ワールド:</strong> Modrinthにはありません。CurseForgeから入手するか、PCの<code>.zip</code>ファイルやフォルダーからインストールしてください。データパックはJavaサーバーではワールドごとにインストールします。</li></ul>
+        <h3>CurseForge</h3>
+        <p>コンテンツブラウザーで<strong>Modrinth</strong>の横にある<strong>CurseForge</strong>を選ぶと、MOD、プラグイン、MODパック、ワールド、データパックに加え、Bedrock向けのマップ、アドオン、テクスチャを検索できます。Fogatは独自のカタログ<code>catalog.xero.lol</code>を通してCurseForgeと通信します。CurseForge APIキーはサーバー側に残り、PCからのすべてのリクエストはxero.lolアドレスと同じデバイスキーで署名されます。CurseForgeのものはFogatのサーバーにキャッシュも保存もされず、ダウンロードはカタログを通してストリームされ、PC上でサイズとSHA-1のチェックが行われます。</p>
+        <ul><li>対応: MOD、プラグイン（Bukkit/Spigot/Paperサーバー）、MODパック（CurseForgeの<code>.zip</code>パック、マニフェストとオーバーライドを含む）。各サーバーには、そのサーバーで使えるものだけが表示されます。</li><li>作者がサードパーティのダウンロードを無効にしたプロジェクトは隠され、インストールできません。</li><li>CurseForgeではModrinthと同じフィルターがすべて提供されるわけではないため、カテゴリとサイドのフィルターはModrinth専用です。</li><li>現在、Orbiont向けのワンクリック招待にはModrinthのMODが含まれます。CurseForgeのMODは追加でインストールすべきMODとして列挙されます。</li></ul>
+        <h3>MODパック</h3>
+        <p>FogatはModrinthの<code>.mrpack</code>ファイルとCurseForgeの<code>.zip</code>MODパックからMODパックをインストールします。アプリ内でダウンロードした場合でも、PCから選んだ場合でも同じです。パックが求める正確なMinecraftのバージョン、MODローダー、MODを設定し、オーバーライドを適用し、必須の依存関係を保持します。MODパックを使って新しいサーバーを始められ、同じパックがMOD導入サーバーの招待リンクからフレンドが受け取るものです。</p>
+        <p>MODパックのダウンロードとインストールはバックグラウンドで実行されます。ページを離れてFogatを使い続けられます。通知に進捗とキャンセルボタンが表示され、<strong>マイサーバー</strong>のカードが進行中であることを思い出させ、準備ができたら続けられます。提供されるのはサーバー向けに作られたMODパックだけです。サーバーで動作すると記載されていないModrinthパックは除外され、CurseForgeパックでは作者が公開するサーバーパックが、スクリプト、オペレーター、EULAなしでインストールされます。</p>
+        <h3>更新、安全性、元に戻す</h3>
+        <ul><li>MOD、プラグイン、その他のコンテンツをインストールまたは更新した後、Fogatはサーバーがまだ開けるか確認します。変更で壊れた場合、その変更を取り消します。</li><li>Minecraftのバージョンやサーバーのソフトウェアを変更すると、必ず先にバックアップを作成するので、以前の構成に戻れます。</li><li>コンテンツの変更はすべてか無かであるため、一部が失敗しても、その変更の一部だけがインストールされたまま残ることはありません。</li><li>FogatはMOD、ワールド、ファイルの編集ごとに個別のバックアップを作成しません。大きな手動変更の前に、スケジュールバックアップを使うか手動バックアップを作成してください。<a href="#backups-worlds-files">バックアップ、ワールド、ファイル</a>をご覧ください。</li></ul>
+        <h3>Bedrockのワールドとアドオン</h3>
+        <ul><li>公式Bedrockサーバーには、ワールドとアドオン専用のタブがあります。ワールドは<code>.mcworld</code>ファイルを使い、アドオンは<code>.mcpack</code>または<code>.mcaddon</code>ファイルを使います。</li><li>Fogatは公式サーバーが提供する最新バージョンだけをダウンロードし、ダウンロード前にライセンスへの同意を求めます。Fogatが代わりにライセンスに同意することは決してありません。</li><li>公式BedrockサーバーはWindowsとLinuxで動作します。Macでは、Fogat専用の非常に小さなLinuxの中で実行します。このLinuxは初回にダウンロードされます（約15 MB）。</li><li>BedrockサーバーはJavaを使いません。Bedrockサーバーの実行中もバックアップは動作します。</li></ul>
+        <nav class="next-links" aria-label="次へ:"><span>次へ:</span> <a href="#engines">エンジン</a></nav>
+      </section>
+
+      <section id="engines" aria-labelledby="engines-title">
+        <h2 id="engines-title">エンジン</h2>
+        <p>FogatはいくつかのMinecraft Java版とBedrock版のエンジンでサーバーを作成できます。各サーバーは専用のフォルダー、設定、バックアップを持ちます。</p>
+        <p class="scroll-hint">表を左右にスワイプまたはスクロールすると、すべての列が見えます。</p><div class="table-scroll" role="region" aria-label="対応エンジン" tabindex="0"><table class="data-table"><thead><tr><th scope="col">エンジン</th><th scope="col">エディション</th><th scope="col">最適な用途</th><th scope="col">備考</th></tr></thead><tbody><tr><th scope="row">Paper</th><td>Java</td><td>プラグインとパフォーマンス</td><td>ほとんどのフレンドサーバーに推奨されるデフォルト。プラグインとBedrockプレイヤー向けGeyserに対応。</td></tr><tr><th scope="row">Purpur</th><td>Java</td><td>プラグインと細かい調整</td><td>追加の設定オプションを持つPaperフォーク。プラグインを使います。</td></tr><tr><th scope="row">Vanilla</th><td>Java</td><td>改造なしのサバイバル</td><td>公式Javaサーバー。プラグインもMODもなし。</td></tr><tr><th scope="row">Fabric</th><td>Java</td><td>軽量なMOD導入サーバー</td><td>膨大なMODライブラリ。GeyserはFabricで最新Minecraftバージョンのみ対応。</td></tr><tr><th scope="row">Quilt</th><td>Java</td><td>MOD導入サーバー</td><td>多くのFabric MODと互換性のあるMODローダー。</td></tr><tr><th scope="row">Forge</th><td>Java</td><td>MODと大規模MODパック</td><td>Fabricより重く、多くの確立されたMODパックがForgeを対象としています。</td></tr><tr><th scope="row">NeoForge</th><td>Java</td><td>現代のMODパック</td><td>Forgeの後継。2つ目のJavaプロセスを起動し、Fogatが1つ目と一緒に管理します。Geyserは最新Minecraftバージョンのみ対応。</td></tr><tr><th scope="row">Leaf</th><td>Java</td><td>プラグインと追加パフォーマンス</td><td>パフォーマンスに重点を置いたPaperフォーク。Paper、Spigot、Bukkitプラグインを読み込み、Geyserに対応。</td></tr><tr><th scope="row">Spigot</th><td>Java</td><td>プラグイン</td><td>クラシックなSpigotサーバー。SpigotとBukkitプラグインを読み込みます。Geyserは動作します。より良いデフォルトはPaperまたはLeafです。</td></tr><tr><th scope="row">Folia</th><td>Java</td><td>リージョンスレッド型プラグイン <span class="badge">実験的</span></td><td>Paperのマルチスレッドフォーク。Folia向けに書かれたプラグインしか動作せず、Geyserには対応していません。バックアップを保持してください。</td></tr><tr><th scope="row">Arclight</th><td>Java</td><td>ハイブリッド: プラグインとMOD <span class="badge">実験的</span></td><td>サーバー作成時に選んだローダー（Forge、NeoForge、Fabric。古いMinecraftバージョンではForgeのみの場合があります）で、Bukkit/SpigotプラグインとMODを実行します。初回起動で追加ライブラリをダウンロードします。Geyserには対応していません。バックアップを保持してください。</td></tr><tr><th scope="row">Sponge</th><td>Java</td><td>Spongeプラグイン <span class="badge">実験的</span></td><td>SpongeVanilla。プラグインは<code>mods</code>フォルダーにあり、Spongeプラグインしか動作しません。Geyserには対応していません。</td></tr><tr><th scope="row">Official Bedrock</th><td>Bedrock</td><td>Bedrock専用サーバー</td><td>最新バージョンのみ。Windows、Linux、macOSに対応。ワールドとアドオンがあり、Javaなし。</td></tr><tr><th scope="row">Soulshale</th><td>JavaとBedrock</td><td>1つのポートで両エディション <span class="badge">実験的</span></td><td>別のプロジェクトがRustで書いた新しいサーバーです。JavaとBedrockのプレイヤーが同じアドレスに参加します。独自のプラグインがあり、MODは使えません。ゲームにはまだ足りない部分があります。バックアップを保持してください。</td></tr><tr><th scope="row">Horizon</th><td>Java</td><td>新しいものを試す <span class="badge">実験的</span></td><td>別のプロジェクトがRustで書き直したMinecraftで、毎日新しいバージョンが出ます。PCに自分のMinecraftが必要で、Vanillaと同じワールドを使い、プラグインはありません。バックアップを保持してください。</td></tr></tbody></table></div>
+        <h3>どのエンジンを選ぶべき？</h3>
+        <ul><li><strong>フレンドと遊ぶ、プラグイン:</strong> Paper（設定を増やしたい場合はPurpur、パフォーマンス重視のPaperフォークならLeaf、クラシックなSpigotならSpigot）。</li><li><strong>MOD導入サバイバル:</strong> 軽いパックならFabricまたはQuilt、大きなMODパックならForgeまたはNeoForge——パックが対象とするものに合わせてください。</li><li><strong>Bedrock専用プレイヤー:</strong> 公式Bedrockサーバー。Javaサーバーに一部のBedrockフレンドを入れるには、代わりに<strong>フレンド</strong>タブで<strong>Bedrock版のプレイヤー</strong>をオンにしてください。</li><li><strong>実験する:</strong> プラグインとMODならArclight、リージョンスレッド型プラグインならFolia、SpongeプラグインならSponge、またはRustで書かれたSoulshaleとHorizon。実験的として印が付いているので、バックアップを保持してください。</li><li><strong>とにかくVanillaが欲しい:</strong> Vanilla。</li></ul>
+        <h3>サーバーはいくつ実行できる？</h3>
+        <p>PCにつき1サーバーという制限はありません。ローカルサーバーを好きなだけ作成でき、唯一の実際の制限はハードウェアです。実行中のサーバーはそれぞれRAMとCPUを使います。そのため、一般的なPCでは1〜2台が快適に動き、より大きなマシンではもっと多く実行できます。</p>
+        <p>Fogatがアカウントに課す唯一の制限は公開アドレスです: <strong>アカウントごとに3つのxero.lolサブドメイン</strong>。<a href="#limits-accounts">制限とアカウント</a>をご覧ください。</p>
+        <nav class="next-links" aria-label="次へ:"><span>次へ:</span> <a href="#players-whitelist">プレイヤー、ホワイトリスト、権限</a></nav>
+      </section>
+
+      <section id="players-whitelist" aria-labelledby="players-whitelist-title">
+        <h2 id="players-whitelist-title">プレイヤー、ホワイトリスト、権限</h2>
+        <p><strong>プレイヤー</strong>タブには、サーバーにいる人とこれまで遊んだ人が表示され、アクセスリストが収められています。ここでの変更のほとんどはサーバー実行中に適用されますが、いくつかはサーバーの起動完了を待つ必要があります。</p>
+        <h3>誰が遊んでいるか</h3>
+        <ul><li>上部の人数（例: <em>3 / 20 プレイヤー</em>）は、サーバーの上限に対するオンラインプレイヤー数です。</li><li><strong>これまでに参加したすべてのプレイヤー</strong>は、誰もオンラインでない場合でも過去のプレイヤーを、遊んだ時間と最後に見られた時刻とともに列挙します。<strong>プレイヤーを検索</strong>で名前から探せます。</li><li>各プレイヤーは、今遊んでいるか、管理者であるか、BANされているかが表示されます。Bedrockプレイヤーの名前は<code>.Name</code>のようにドットで始まります。そのまま正確に入力してください。</li></ul>
+        <h3>許可リスト（ホワイトリスト）</h3>
+        <p><strong>ホワイトリストのプレイヤーのみ参加可能</strong>をオンにすると、許可リストにある名前だけが入り、それ以外はすべて拒否されます。<strong>追加</strong>で名前でプレイヤーを追加し、<strong>削除</strong>で外します。リストは最初空なので、入れたい人を追加してからスイッチをオンにしてください。そうしないと、あなた自身も含め誰も参加できません。</p>
+        <h3>管理者（オペレーター）</h3>
+        <p>管理者は、アイテムを自分に与えたりサーバーを停止したりするなど、すべてのゲームコマンドを使えます。信頼できる人だけを追加し、役割は同じ方法で外してください。プレイヤーのスイッチ（<strong>管理者</strong>）または管理者リストからです。</p>
+        <h3>BANされたプレイヤーとIP</h3>
+        <ul><li>プレイヤーのエントリからBANします。任意の理由を付けられます。その人は即座にキックされ、そのアカウントでは再参加できません。</li><li><strong>BANされたIP</strong>は、どの名前を使っても、それらのアドレスから来る全員を拒否します。</li><li>BANを解除すると、そのプレイヤーやアドレスが戻ってこられます。BANされたエントリは外すまで一覧に残ります。</li></ul>
+        <h3>プレイヤーへのアクション</h3>
+        <ul><li><strong>メッセージ:</strong> そのプレイヤーだけが見える非公開メッセージを送ります。</li><li><strong>キック:</strong> ゲームから退出しますが、再び参加できます。</li><li><strong>BAN:</strong> キックされ、BANを解除するまで戻ってこられません。</li><li><strong>ゲームモードを変更</strong>: サバイバル、アドベンチャー、クリエイティブ、スペクテイターの間です。</li><li><strong>オペレーター</strong>と<strong>ホワイトリストに登録</strong>のスイッチは、上記のリストと同じ変更を適用します。</li></ul>
+        <p>サーバーの起動中、Fogatはリストの変更を準備ができるまで保留します。変更が無視されているように見える場合は、コンソールに<code>Done</code>と表示されるまで待って、もう一度試してください。同じリストは、適切な権限を持つプレイヤーがスマートフォンアプリからも管理できます。<a href="#phone-app">スマートフォンアプリ</a>をご覧ください。</p>
+        <nav class="next-links" aria-label="次へ:"><span>次へ:</span> <a href="#backups-worlds-files">バックアップ、ワールド、ファイル</a></nav>
+      </section>
+
+      <section id="backups-worlds-files" aria-labelledby="backups-worlds-files-title">
+        <h2 id="backups-worlds-files-title">バックアップ、ワールド、ファイル</h2>
+        <h3>バックアップとスケジュール</h3>
+        <ul><li><strong>手動バックアップ:</strong> サーバーのバックアップセクションからいつでも作成できます。手動バックアップはサーバー実行中も動作します。</li><li><strong>スケジュールバックアップ:</strong> デフォルトではFogatは6時間ごとにバックアップし、最新の3件を保持します。間隔（0にすると自動バックアップがオフになります）、保持数、自動バックアップの容量上限（デフォルト2 GB）を変更できます。</li><li><strong>件数の仕組み:</strong> 「保持」数は、そのサーバー上のすべてのバックアップを数えます。自動も手動もです。新しいバックアップで上限を超える場合、最も古いロックされていないバックアップが削除されます。</li><li><strong>ロックされたバックアップ</strong>は自動で削除されることは決してありません。頼りにする前にバックアップをロックしてください。</li><li><strong>実行中の整合性:</strong> Javaサーバーでは、Fogatはコピーが整合的になるよう短時間ワールドの保存を一時停止します。公式Bedrockサーバーではサーバー自体の保存ホールドとクエリコマンドを使います。既に圧縮されたファイルは再圧縮せずに保存されます。</li><li><strong>スケジュールにはFogatを開いていることが必要:</strong> スケジュールバックアップやその他のスケジュールタスクは、Fogatが開いている間だけ実行されます。5分以上遅れて到着したタスクは、次の予定時刻を待ちます。</li></ul>
+        <h3>スケジュールタスク</h3>
+        <p><strong>タスク</strong>タブ（<em>サーバーが時間どおりに自動で行うこと</em>）は、Fogatが開いている間にあなたのために実行します。サーバーの再起動、起動、停止、バックアップの作成、コンソールコマンドの実行です（<code>say</code>でチャットメッセージを送るのはコマンドタスクです）。</p>
+        <ol><li><strong>新しいタスク</strong>を選びます。または用意されたアイデアの1つから始めます。毎日5:00に再起動、6時間ごとにバックアップ、1時間ごとにチャットメッセージです。</li><li><strong>実行内容</strong>と<strong>タイミング</strong>を選びます。固定時刻（曜日と時刻を選ぶ）か、間隔（N分またはN時間ごとに繰り返す）かです。</li><li>保存します。タスクはFogatが開いている間だけ実行されます。5分以上遅れて到着したタスクは、次の予定時刻を待ちます。</li></ol>
+        <h3>復元と取り消し</h3>
+        <ul><li>復元するにはバックアップを選び、復元を選びます。Fogatはまずサーバーの現在のファイルをゴミ箱に入れてからバックアップを持ち戻すので、復元前の状態はゴミ箱からまだ回復できます。</li><li>サーバーが起動中の場合、Fogatはサーバーを停止し、バックアップを復元してから再び起動します。</li><li>Minecraftのバージョンやサーバーのソフトウェアを変更すると、自動バックアップが先に作成されます。</li><li>MOD、ワールド、ファイルについては、Fogatは変更前に自動バックアップを作成しません。大きな編集の前に手動バックアップを取るか、スケジュールバックアップをオンのままにしてください。</li></ul>
+        <h3>ワールドとデータパック</h3>
+        <ul><li>JavaワールドをPCの<code>.zip</code>ファイルまたはフォルダーからインストールし、サーバーが使うワールドを選び、もう不要なワールドを削除します。</li><li>データパックはワールドごとに管理します。ワールドのデータパックセクションかコンテンツブラウザーからインストールしてください。</li><li>公式Bedrockサーバーのワールドは<code>.mcworld</code>ファイルで、Bedrockのワールドタブから管理します。</li></ul>
+        <h3>ファイルとエディター</h3>
+        <ul><li><strong>ファイルマネージャー:</strong> ファイルの閲覧、アップロード、ドラッグアンドドロップ、名前変更、編集、削除です。パスがサーバーのフォルダーの外に出ることはなく、削除されたファイルは消えずにゴミ箱に行きます。</li><li><strong>設定エディター:</strong> Fogatは<code>server.properties</code>やその他の設定ファイルを、その形式に合ったエディターで編集します。YAMLやTOMLを編集しても、ファイルの残りはそのまま残り、各設定ファイルには専用の画面があります。</li><li><strong>保存ボタンなし:</strong> 何かを変更すると、保存バーが表示されます。保存されていない変更があるページを離れる前に、Fogatが警告します。</li></ul>
+        <h3>プロパティとゲームルール</h3>
+        <ul><li><strong>プロパティ:</strong> エディターは<code>server.properties</code>を領域別（ゲーム、プレイヤー、ワールド、パフォーマンス、ネットワーク、管理）にまとめ、検索ボックスがあります。数値は有効範囲でチェックされます。保存後、<strong>保存しました。反映するにはサーバーを再起動してください。</strong>というメモは、その変更が次の起動を待つという意味です。サーバーの起動中も、ロックされる項目はありません。</li><li><strong>ゲームルール:</strong> プレイヤー、モブ、ワールド、ドロップ、チャット別にまとめた専用エディターに検索機能があります。サーバー実行中に変更できるルールはすぐに適用されます。起動中は準備ができてから表示されます。</li><li><strong>オンラインモード</strong>をオフにすると、Minecraftアカウントなしで参加できるようになりますが、接続を運ぶ人は誰でもトラフィックを読めるようになります。理由が分からない限りオンのままにしてください。<a href="#security-privacy">セキュリティとプライバシー</a>をご覧ください。</li></ul>
+        <h3>コンソール</h3>
+        <ul><li><strong>コンソール</strong>タブには、サーバーが言うことがそのまま表示されます。<strong>表示する種類</strong>でフォルダー別にフィルターし（すべて、エラー、警告、プレイヤー、情報）、<strong>検索</strong>でテキストの行を探し、コピーとクリアのボタンは表示中のものに作用します。</li><li>下部のボックスはMinecraftコンソールにだけコマンドを送ります——PCのターミナルに送ることは決してありません。サーバー停止中は使えません。</li><li>Fogatが出力中のよくある問題を認識すると、コンソールの中で平易な言葉で説明し、いつもの対処を適用するボタンを出します。見つかった詳細の数はフィルターの横に表示されます。</li><li>コンソール出力はスマートフォンアプリが遠隔で表示するものでもあります。スマートフォンからコマンドを送れる人はサーバーを変更できてしまうので、<a href="#phone-app">スマートフォンアプリ</a>のスマートフォンの権限に注意してください。</li></ul>
+        <nav class="next-links" aria-label="次へ:"><span>次へ:</span> <a href="#startup-metrics">起動、スリープ、メトリクス</a></nav>
+      </section>
+
+      <section id="startup-metrics" aria-labelledby="startup-metrics-title">
+        <h2 id="startup-metrics-title">起動、スリープ、メトリクス</h2>
+        <h3>リソースとJava</h3>
+        <p>サーバーの<strong>起動設定</strong>タブ（「設定」グループの下）に、サーバーの起動方法に関するすべてが入っています。実行中に行った変更は、次回の起動時に適用されます。</p>
+        <ul><li><strong>メモリ:</strong> サーバー作成時と同じ量に、カスタムサイズを加えたものです。オペレーティングシステムのために余裕を残してください。サーバーにほぼすべてのRAMを渡すと、PC全体が遅くなることがあります。</li><li><strong>最適化プリセット:</strong> 標準（Javaの通常設定）、メモリ節約、同じPCでゲームをする、MODを使う、大型MODパック、大人数、ワールド生成は、それぞれの状況に合ったメモリとプロセッサのオプションを設定します。どれかを手動で変更すると、プリセットはカスタムになります。</li><li><strong>ガベージコレクター:</strong> 汎用（G1GC、よく知られた「Aikarのフラグ」）はほとんどのサーバーでカクつきを減らします。最小の一時停止（ZGC）はメモリとプロセッサを多く使う代わりにポーズをほぼなくします。</li><li><strong>起動時に全メモリを確保する</strong>ことで、サーバーの成長中のカクつきを避けられますが、PCは最初からそのメモリを手放すことになります。</li><li><strong>Javaのバージョン:</strong> 自動はMinecraftのバージョンに必要なTemurin Javaをダウンロードします。初回はFogatがインストールします。Javaが不足している場合、オプションにその旨が表示され、インストールが提案されます。<strong>Javaを管理</strong>で設定 → Javaが開き、独自のJDKをFogatに指定できます。選んだJavaがMinecraftのバージョンに必要なものより古い場合、Fogatは起動しない可能性が高いと警告します。</li><li><strong>引数:</strong> Java引数はサーバーファイルの前に、サーバー引数は最後に入ります。最適化を変更すると、メモリとプロセッサのオプションが下で自動更新されます。</li></ul>
+        <h3>誰もいないときにスリープ</h3>
+        <p><strong>誰もいないときにスリープ</strong>は、サーバーが空の間にメモリとプロセッサを解放します。<strong>しない</strong>か、プレイヤーがいなくなって<strong>N分後</strong>を選べます。誰かが参加しようとするとサーバーは起きます。その人は少し待って、もう一度参加します。Bedrockプレイヤーは起こせず、許可リストにいないプレイヤーも起こしません。スリープが動作するにはFogatを開いたままにする必要があります。</p>
+        <h3>クラッシュと自動再起動</h3>
+        <ul><li><strong>予期せず終了したら再起動</strong>をオンにすると、エラーやクラッシュレポートで終了したサーバーをFogatが再起動します。10分以内に最大3回です。クラッシュが続く場合、Fogatは無限ループしないようリトライを止め、コンソールに何が起きたかを説明します。</li><li>自分でサーバーを停止しても、再起動が引き起こされることは決してありません。</li><li>Fogatはログを読み、よくある問題を認識します。できる場合、平易な言葉での説明と、いつもの対処を適用するボタンを表示します。<a href="#troubleshooting">トラブルシューティング</a>をご覧ください。</li></ul>
+        <h3>メトリクス</h3>
+        <p><strong>メトリクス</strong>タブには、選んだ期間（1h、6h、12h、1d）のプロセッサ、メモリ、ストレージ、プレイヤーが、各項目の平均と最大値とともに表示されます。その期間サーバーが何時間オンだったかや、ストレージ上限に対する使用量も表示され、上限は設定 → バックアップから変更できます。</p>
+        <h3>動作が遅いときは：診断</h3>
+        <ol><li>サーバーを起動し、しばらく普段どおり遊びます。</li><li><strong>メトリクス</strong>で、診断パネルの<strong>分析</strong>を押します。サーバーを1分間計測します。データがPCの外に出ることは決してありません。</li><li>判定（<em>サーバーは快適に動作しています</em>、<em>動作は良好ですが、多少のカクつきがあります</em>、<em>サーバーの動作が遅くなっています</em>）と数値を読みます。TPSと目標の比較、ティックあたりの時間と予算です。</li><li>提案に従います。各ティックの時間が領域別にどこで使われているか（モブとアイテム、レッドストーンと液体、ワールドの読み込み、コマンドブロックとデータパック、ホッパーと農場）、最も多く使うプラグインやMOD、PCが他のプログラムで忙しいかどうか、Javaがメモリ解放に時間を使いすぎていないかどうか——それぞれに1行の対処法があり、MOD、プロパティ、起動設定へ飛ぶボタンがあります。</li></ol>
+        <p>計測にはサーバー上の無料の<strong>spark</strong> MODだけが必要です。プレイヤーは何もインストールしません。不足している場合、Fogatはインストールを提案し（そのためにサーバーは再起動します）、インストール済みのコピーが古すぎる場合に警告します。sparkを実行できないソフトウェアでは、診断は利用できませんとパネルに表示されます。</p>
+        <nav class="next-links" aria-label="次へ:"><span>次へ:</span> <a href="#phone-app">スマートフォンアプリ</a></nav>
+      </section>
+
+      <section id="phone-app" aria-labelledby="phone-app-title">
+        <h2 id="phone-app-title">スマートフォンアプリ</h2>
+        <p>スマートフォンは、PCでポートが開いていない状態でも、別のネットワークからFogatを操作できます。アプリはxero.lolリレー経由でPCと通信し、エンドツーエンドで暗号化されます。</p>
+        <h3>アプリを入手する</h3>
+        <ul><li><strong>ウェブアプリ（PWA）:</strong> スマートフォンのブラウザーで<a href="https://app.xero.lol">app.xero.lol</a>を開きます。アプリのようにホーム画面に追加できます。</li><li><strong>Android 7以降:</strong> <code>android.apk</code>を<a href="https://github.com/raimondarias/Fogat/releases/latest">Releases</a>からインストールするか、ウェブアプリを使います。Androidアプリは<code>app.xero.lol</code>を全画面で開きます。</li><li><strong>iPhoneとiPad:</strong> Safariで<code>app.xero.lol</code>を開き、ホーム画面に追加します。ブラウザータブからではなく、ホーム画面のアプリからペアリングしてください。通知が届くようになります。</li></ul>
+        <h3>スマートフォンをペアリングする</h3>
+        <ol><li>PCで<strong>設定 → スマートフォン</strong>を開き、QRコードを表示します。</li><li>スマートフォンでアプリを開き、<strong>コードをスキャン</strong>を選び、カメラをQRコードに向けます。またはリンクを貼り付けてください。スマートフォンに名前を付けます——その名前がPCで表示されます。</li><li>スマートフォンに表示される番号がPCの番号と一致することを確認し、PCでそのスマートフォンを承認します。</li></ol>
+        <ul><li>QRコードは一度だけ使え、2分で期限切れになります。各ペアリングの後、Fogatは新しいコードを表示します。</li><li>複数のスマートフォンを1台のPCにペアリングでき（同時に最大16台接続）、1台のスマートフォンで複数のPCを操作でき、表示されるのは1台のPCだけです。</li><li>各スマートフォンには独自のキーと独自の権限レベルがあります。</li></ul>
+        <h3>権限</h3>
+        <p>すべてのスマートフォンには3つの権限レベルのいずれか1つがあります。Fogatは受け取るすべてのメッセージについて、PC上でそのスマートフォンのレベルを確認します。</p>
+        <p class="scroll-hint">表を左右にスワイプまたはスクロールすると、すべての列が見えます。</p><div class="table-scroll" role="region" aria-label="スマートフォンの権限レベル" tabindex="0"><table class="data-table"><thead><tr><th scope="col">レベル</th><th scope="col">スマートフォンにできること</th></tr></thead><tbody><tr><th scope="row">閲覧</th><td>サーバーが動作中かどうかとCPU・RAMの使用量を見て、オンラインプレイヤーとバックアップ一覧を見て、通知を受け取ります。</td></tr><tr><th scope="row">モデレート</th><td>閲覧のすべてに加え、ライブコンソール、起動・停止・再起動、ホワイトリストのスイッチ、プレイヤーへのアクション（メッセージ、キック、BAN、BAN解除、許可、許可取り消し）ができます。</td></tr><tr><th scope="row">管理</th><td>モデレートのすべてに加え、コンソールコマンドの送信、サーバーの強制終了、オペレーター設定と解除、バックアップの作成・復元・削除・ロック、プロパティ、ゲームルール、起動設定、スケジュールタスク、コンテンツ、ワールド、設定ファイルの編集ができます。Java引数などの一部の起動オプションはPCでしか変更できません。</td></tr></tbody></table></div>
+        <h3>通知</h3>
+        <p>サーバーが予期せず終了したとき（例: クラッシュ後やメモリ不足時）や、PCのRAMが不足しそうなときに、Fogatはスマートフォンに通知できます。通知はペアリング中に提案されます。iPhoneとiPadでは、<code>app.xero.lol</code>をホーム画面に追加し、そこからペアリングした場合にのみ通知が届きます。PCの電源が入っていてFogatが開いている必要があります。</p>
+        <h3>Discord通知</h3>
+        <p>各サーバーはDiscordチャンネルに通知を送ることもできます。サーバーの<strong>設定</strong>タブで、ウェブフックアドレスを貼り付けます（Discordでは: チャンネル設定 → 連携 → Webhook。1つ作成してそのアドレスをコピーしてください）。報告するイベントを選びます。<strong>サーバーがオンライン</strong>、<strong>サーバーが停止</strong>、<strong>サーバーがクラッシュし、再起動するかどうか</strong>です。<strong>テストを送信</strong>でアドレスを確認します。保存後、そのアドレスはこのPCのセキュアストレージに保持され、二度と表示されません。別のアドレスを貼り付けて置き換えるか、削除して通知を止めます。</p>
+        <h3>スマートフォンを取り消す</h3>
+        <p>PCの<strong>設定 → スマートフォン</strong>でスマートフォンを削除します。そのアクセスはすぐに終了します。スマートフォンには削除されたことが伝えられ、新しいQRコードで再ペアリングする必要があります。スマートフォンを紛失したら、すぐに取り消してください。</p>
+        <h3>PCの電源が切れているとき</h3>
+        <p>PCの電源が切れている、オフライン、インターネットに接続されていない、またはFogatが閉じている場合、スマートフォンはPCが応答しないと表示します。FogatはスマートフォンからPCの電源を入れることはできません。任意の<a href="#xerohost-24-7">XeroHost 24/7</a>ホスティングがあれば、PCがオフでもサーバー自体はXeroHostで動き続けます。</p>
+        <h3>共有されたサーバー</h3>
+        <p>誰かがFogatのそのサーバーの<strong>アクセス権</strong>タブから、あなたの管理アクセスを付与できます（<a href="#access">アクセス権</a>をご覧ください）。スマートフォンアプリではDiscordでログインし、そこで招待に答えてください。共有されたサーバーが一覧に表示され、所有者が許可したことだけができます。新しいデバイスを初めて使うとき、所有者は自分のPCでそれを承認します。</p>
+        <nav class="next-links" aria-label="次へ:"><span>次へ:</span> <a href="#access">アクセス権：他の人にサーバー管理を許可する</a></nav>
+      </section>
+
+      <section id="access" aria-labelledby="access-title">
+        <h2 id="access-title">アクセス権：他の人にサーバー管理を許可する</h2>
+        <p><strong>アクセス権</strong>タブ（サーバーの設定グループ内）により、他の人が自分のDiscordアカウントでこの1台のサーバーだけを管理できます。相手はこのサーバーしか見えず、あなたが許可したことだけができます。相手が誰からの招待か分かるよう、Discordを連携したFogatアカウントが必要です。</p>
+        <h3>誰かを招待する</h3>
+        <ol><li>サーバーの<strong>アクセス権</strong>タブを開き、<strong>アクセス権を付与</strong>を選びます。</li><li>相手のDiscord IDを貼り付けます（ユーザー名ではなく、17〜20桁の数字です）。Discordでは、先に<strong>ユーザー設定 → 詳細設定 → 開発者モード</strong>をオンにし、相手を右クリックして<strong>ユーザーIDをコピー</strong>を選びます。</li><li>相手にできることを選び（下記）、よければアクセスがいつ終わるかも選びます。1、7、30、90日後、または削除するまでです。</li><li><strong>招待を送信</strong>を選び、タブに表示されるアドレスを相手に送ります。Discordでログインすると、招待が待っています。</li></ol>
+        <h3>相手にできること</h3>
+        <p>プロファイルから始めます——<strong>モデレーター</strong>（権限、コンソール、プレイヤー）、<strong>開発者</strong>（コマンド、ファイル、コンテンツ、バックアップ、設定も）、<strong>管理者</strong>（すべて）——そしてスイッチを調整します。手作業で選んだ組み合わせは<strong>カスタム</strong>として保存されます。スイッチは次のとおりです:</p>
+        <ul><li><strong>電源:</strong> サーバーの起動、停止、再起動。</li><li><strong>コンソールの閲覧:</strong> 何も送信せずに、サーバーが書き出すものだけを読むこと。</li><li><strong>コマンドの送信:</strong> 任意のMinecraftコマンド。自分をオペレーターにできます。</li><li><strong>プレイヤー:</strong> キック、BAN、ホワイトリスト、インベントリ。</li><li><strong>プラグインとMOD:</strong> インストール、更新、削除。これらはあなたのPCで動作するプログラムです。完全に信頼できる人にだけ許可してください。</li><li><strong>ワールド:</strong> ワールドの変更、ワールドの削除、データパックの管理。</li><li><strong>ファイル:</strong> サーバーの設定ファイルの読み取りと編集。</li><li><strong>設定:</strong> プロパティ、ゲームルール、タスク。</li><li><strong>バックアップ:</strong> バックアップの作成、復元、削除。</li></ul>
+        <p>相手はサーバーを作成・削除したり、メモリを変更したり、ライセンスに同意したり、PCの他の部分を見たりすることは決してできません。すべてのリクエストは——スマートフォンからでもアプリからでも——あなたのコンピューター上で、あなたが許可した内容に対して確認されます。アクセスを取り上げると、接続中でも即座に遮断されます。</p>
+        <h3>相手の最初のデバイスと、相手の行ったこと</h3>
+        <ul><li>各デバイスで初めて使うとき、相手は要求しあなたがここで承認します。デバイス名と番号が両画面に表示され、一致する場合にのみ承認します。</li><li>デバイスを削除すると、そのデバイスは次回再び要求しなければなりません。</li><li><strong>操作の履歴</strong>は、このサーバーでの相手のアクティビティのログを保持します。</li><li>招待には、相手がまだ答えていないかどうかが表示され、終了したアクセスには終了日が表示されます。それまでは、招待が届くよう、xero.lolは相手のDiscord ID、サーバー名、あなたが許可した内容を保持します。</li></ul>
+        <nav class="next-links" aria-label="次へ:"><span>次へ:</span> <a href="#xerohost-24-7">XeroHost 24/7</a></nav>
+      </section>
+
+      <section id="xerohost-24-7" aria-labelledby="xerohost-24-7-title">
+        <h2 id="xerohost-24-7-title">XeroHost 24/7</h2>
+        <p>XeroHostはFogatと同じ人々が作ったホスティングサービスです。PCの電源が切れていてもJavaサーバーを24時間オンラインにしたい場合、FogatでXeroHostサーバーにアップロードできます。</p>
+        <h3>始める前に</h3>
+        <ul><li>XeroHostアカウントと、<a href="https://panel.xerohost.net">XeroHostパネル</a>にある宛先サーバーが必要です。</li><li>パネルでAPIキーを作成します。Fogatはキーをオペレーティングシステムのセキュアストレージに保持します。</li><li>宛先サーバーには、ワールド、MOD、設定のための十分なメモリとディスク容量があるべきです。</li></ul>
+        <h3>サーバーを移行する</h3>
+        <ol><li>Fogatでサーバーを開き、<strong>XeroHostへ移行</strong>を選びます。</li><li>APIキーを貼り付けて接続します。アカウントが提供する一覧から宛先サーバーを選びます。</li><li>宛先にすでに何があるか確認します。アップロード中は両方のサーバーが停止したままになります。宛先がオンラインだった場合、Fogatが停止し、接続中のプレイヤーは切断されます。</li><li>アップロードを確認し、完了するまでFogatを開いたままにします。</li></ol>
+        <h3>ファイルはどうなるか</h3>
+        <ul><li><strong>ローカルコピー:</strong> アップロード後もサーバーはPCに停止したまま残ります。削除されず、一方のコピーでの変更はもう一方と同期されません。</li><li><strong>ホストにすでにあったファイル:</strong> 宛先にすでにファイルがある場合、Fogatはそれらをホスト上の日付付き<code>before-fogat-…</code>フォルダーに移動するので、パネルで見つけられます。代わりに宛先のすべてを削除するよう選ぶと、その操作は元に戻せません。</li><li><strong>その後:</strong> ホストされたサーバーはあなたのワールド、コンテンツ、設定で起動します。XeroHostパネルから管理します。パネルを開くボタンでそこへ移動します。</li></ul>
+        <h3>現在の制限</h3>
+        <ul><li>移行できるのはJavaベースのサーバーだけです。Soulshaleも含まれます。公式Bedrockサーバーのホスティングはまだ利用できません。</li><li>移行はXeroHostパネルAPIとあなたのXeroHostプランに依存します。</li><li>ローカルコピーは好きなときにいつでもFogatで使えます。Fogatは両者を同期し続けません。</li></ul>
+        <nav class="next-links" aria-label="次へ:"><span>次へ:</span> <a href="#security-privacy">セキュリティとプライバシー</a></nav>
+      </section>
+
+      <section id="security-privacy" aria-labelledby="security-privacy-title">
+        <h2 id="security-privacy-title">セキュリティとプライバシー</h2>
+        <p>Fogatは、無料のxero.lolリレーをあなたのデータで信頼する必要が決してないよう設計されており、その主張をソースコードで確認できます。</p>
+        <h3>リモート操作はどう保護されるか</h3>
+        <ul><li><strong>エンドツーエンド暗号化:</strong> スマートフォンとPCはNoiseプロトコルで通信し、自作の暗号ではなくよく知られたライブラリを使います。各スマートフォンには独自のキーがあります。</li><li><strong>リレーはバイトを運ぶだけ:</strong> 識別子、サイズ、時刻は見えますが、コンソール、ファイル、ワールド、設定は決して見えず、何も保持しません。</li><li><strong>PC上の権限:</strong> すべてのメッセージはあなたのコンピューター上で、そのスマートフォンの権限レベルに対して確認されます。スマートフォンもリレーも、許可されることを決めません。</li><li><strong>ペアリング:</strong> QRコードには一度だけ使えるコードが含まれ、2分で期限切れになります。コードはURLフラグメント（<code>#</code>）で運ばれ、ブラウザーがウェブサーバーに送ることはありません。PCでスマートフォンを承認します。</li><li><strong>システムターミナルなし:</strong> リモート操作はMinecraftコンソールと特定のサーバーアクションを公開します。システムシェルやターミナルを公開することは決してありません。</li><li><strong>取り消し:</strong> PCでスマートフォンを削除すると、そのアクセスはすぐに遮断されます。</li><li><strong>EULA:</strong> Fogatが代わりにMinecraft EULAやBedrockライセンスに同意することは決してありません。</li></ul>
+        <h3>公開アドレスはどう保護されるか</h3>
+        <ul><li><strong>ポートを開かない:</strong> PCは1本の送信接続を作ります。エッジはプレイヤーをあなたのMinecraftサーバーへだけ転送します——そして、共有するのに選んだ追加ポートやウェブマップへもです。あなたのファイル、ネットワーク、他のプログラムには届きません。</li><li><strong>エッジのコードはオープン:</strong> xero.lolの背後にあるエッジ、アカウントサービス、リレーは<a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>でGPL-3.0のもとオープンソースです。通過するものと保存されるものの詳細は<a href="https://github.com/raimondarias/fogat-edge#readme">fogat-edge README</a>をご覧ください。</li><li><strong>ウェブマップと招待:</strong> エッジはBlueMapまたはDynmapが公開したマップページだけを提供し、招待ページはPCが送る内容をプレーンテキストとして表示するので、誰も<code>xero.lol</code>アドレスにサインインページを置くことはできません。</li><li><strong>エッジが保持するもの:</strong> サブドメイン名、そのリージョンとポート、PCの公開キー、最後に使われた日です。プレイヤーのアドレスは、悪用を制限し、サーバーに誰が参加しているか伝えるために、メモリにのみ保持されます。アクセスログはオフですが、何か失敗したときはウェブサーバーのエラーログにアドレスが名前で出ることがあります。</li></ul>
+        <h3>アカウントとデータ</h3>
+        <ul><li>アカウントは任意です。ローカルサーバー、LANプレイ、playit.ggにはアカウントは必要ありません。</li><li>xero.lolアドレスのためにアカウントを作成する（Discordでログインする）と、サービスはユーザー名、パスワードのArgon2idハッシュ、復元コードのダイジェスト、コンピューターのラベルと公開キー、そしてDiscordを連携すればDiscord IDと名前を保存します。メールアドレスも、実名も、アナリティクスも、広告もありません。</li><li>アカウントデータはxero.lol側の暗号化された（SQLCipher）データベースに保持されます。サービス自体のキーは別のファイルにあるため、データベースのコピーだけでは何も分かりません。</li></ul>
+        <h3>正直な制限</h3>
+        <ul><li><strong>Javaオンラインモード:</strong> Minecraft Javaはオンラインモードがオンの間だけプレイヤートラフィックを暗号化します。オンラインモードがオフのときは、xero.lolエッジを含む接続を運ぶ誰でもそれを読める可能性があります。オンラインモードはオンのままにしてください。</li><li><strong>エッジが見えるもの:</strong> ウェブマップ、追加ポート、公開招待ページはエッジを通ってそこに見えます。追加ポートはそのまま通過します。公開招待に秘密を決して書かないでください。</li><li><strong>ウェブアプリ:</strong> スマートフォンアプリは<code>app.xero.lol</code>から提供され、AndroidアプリとiPhoneアプリも同じアドレスを開きます。そのウェブサーバーを制御する人は、別のページを提供できる可能性があります。Fogatでスマートフォンを削除すれば、すぐに遮断されます。</li><li><strong>エッジのマシン:</strong> データベース暗号化はデータベースのコピーを保護します。マシンを完全に制御する人は、サービス自体が読めるものは読めます。</li><li><strong>あなたには代替案がある:</strong> XeroHostに完全に頼りたくなければ、Fogatはplayit.gg、自分で開くポート、ローカルネットワークのみでも動作します。</li><li><strong>報告:</strong> Fogatとfogat-edgeはGPL-3.0です。セキュリティの問題は<a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">fogat-edgeのセキュリティアドバイザリ</a>を通して非公開で報告してください。</li></ul>
+        <h3>招待したゲスト</h3>
+        <p>同じチェックは<a href="#access">アクセス権</a>タブを通して招待した人にも及びます。スマートフォンからでも、サーバーに招待された人からでも、すべてのリクエストはあなたのコンピューター上で、あなたが許可した内容に対して確認され、アクセスを取り上げると即座に外されます。プラグインやMODをインストールできる人はPCでプログラムを実行し、コマンドを送れる人は自分をオペレーターにできます。ですから、それらの権限は完全に信頼できる人にだけ与えてください。招待を届けるため、xero.lolはゲストのDiscord ID、サーバー名、あなたが許可した内容を保持します。</p>
+        <nav class="next-links" aria-label="次へ:"><span>次へ:</span> <a href="#streamer-mode">配信者モードとプライバシーモード</a></nav>
+      </section>
+
+      <section id="streamer-mode" aria-labelledby="streamer-mode-title">
+        <h2 id="streamer-mode-title">配信者モードとプライバシーモード</h2>
+        <p>画面を共有したり配信したりする前に、<strong>設定 → 外観</strong>で<strong>配信者モード</strong>をオンにしてください。画面上の機密情報を隠しながら、Fogatを使いやすく保ちます:</p>
+        <ul><li>サーバーアドレス、ポート、公開<code>xero.lol</code>とplayit.ggアドレス、招待リンク、コピーフィールドは、実際の値の代わりにプレースホルダーを表示します。コピーボタンは実際の値をクリップボードにコピーします。</li><li>ファイルパス、Javaパス、サーバーフォルダーのパス、コマンドライン、エラーメッセージでは、パス、IPアドレス、URL、アカウントの詳細がマスクされます。</li><li>スマートフォンのペアリングQRコードは隠され、スマートフォン名、アカウントのユーザー名、Discord名、復元コード、スマートフォンのアクションログはプレースホルダーを表示します。</li><li>無料サブドメインの提案も隠されます。同じ設定からいつでも配信者モードをオフにできます。</li></ul>
+        <p>配信者モードは表示補助であり、保証ではありません。コンソール出力、ファイルの内容、Minecraftウィンドウ自体はその範囲外なので、必要に応じてそれらも見えないようにしてください。</p>
+        <nav class="next-links" aria-label="次へ:"><span>次へ:</span> <a href="#limits-accounts">制限とアカウント</a></nav>
+      </section>
+
+      <section id="limits-accounts" aria-labelledby="limits-accounts-title">
+        <h2 id="limits-accounts-title">制限とアカウント</h2>
+        <h3>ローカルサーバー</h3>
+        <ul><li><strong>サーバー数に無制限:</strong> FogatはPCで作成できるサーバー数を制限しません。PCにつき1サーバーというルールはありません。</li><li><strong>実際の制限はハードウェア:</strong> 実行中のサーバーはそれぞれRAMとCPUを使い、複数を同時に実行するとすぐに合計が大きくなります。</li><li><strong>ディスク容量:</strong> 各サーバーは専用のフォルダー、ワールド、MOD、バックアップを保持します。バックアップの保持と自動バックアップの容量上限がディスク使用量を抑える助けになります。</li></ul>
+        <h3>公開xero.lolサブドメイン</h3>
+        <ul><li><strong>アカウントごとに3サブドメイン。</strong> すでに3つある場合は、もう1つ作成する前に1つ削除してください。</li><li><strong>アドレスごとに1サーバー:</strong> 各公開アドレスは1台のサーバーを指します。</li><li><strong>名前のルール:</strong> 3〜24文字。小文字<code>a–z</code>、数字<code>0–9</code>、ハイフン<code>-</code>のみ。ハイフンで始まったり終わったりしない。ダブルハイフン<code>--</code>なし。予約名と<code>xerohost</code>で始まる名前は許可されません。</li><li><strong>playit.ggは別:</strong> playit.ggアカウントとその制限はFogatではなくplayit.ggで管理されます。</li></ul>
+        <h3>あなたのFogatアカウント</h3>
+        <ul><li><strong>任意:</strong> アカウントが必要なのはxero.lolサブドメインを主張するときだけです。ローカルサーバー、LANプレイ、playit.ggはアカウントなしで動作します。</li><li><strong>ログイン:</strong> アカウントはDiscordログインを使います。メールアドレスも実名も保存されません。</li><li><strong>保存されるもの:</strong> ユーザー名、Argon2idパスワードハッシュ、復元コードのダイジェスト、コンピューターのラベルと公開キー、そして連携すればDiscord IDと名前です。</li><li><strong>playit.ggとXeroHost</strong>は独自のアカウントを持つ別サービスです。Fogatで接続しても、あなたのFogatアカウントがそれらとマージされることはありません。</li></ul>
+        <h3>アカウントを削除する</h3>
+        <ul><li>Fogatのアカウント設定からアカウントを削除できます。削除すると、アカウント、そのコンピューター、復元コードが除去されます。</li><li>そのxero.lol名は14日間予約されたままになり、その後に他の人が取得できるようになるので、誰もあなたのプレイヤーを不意に受け取ることはありません。</li><li>PC上のサーバーと、playit.ggやXeroHostのアカウントは、Fogatアカウントを削除しても影響を受けません。</li></ul>
+        <nav class="next-links" aria-label="次へ:"><span>次へ:</span> <a href="#faq">よくある質問</a></nav>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">よくある質問</h2>
+        <h3>Fogatは本当に無料ですか？</h3>
+        <p>はい。GPL-3.0のフリーソフトウェアです。XeroHost 24/7ホスティングは、PCをオフにしてもJavaサーバーをオンラインに保つための、別途ある任意のサービスです。</p>
+        <h3>アカウントは必要ですか？</h3>
+        <p>いいえ。ローカルサーバー、LANプレイ、playit.ggはアカウントなしで動作します。xero.lolアドレスは、その名前があなたに属するようアカウントが必要です。</p>
+        <h3>ルーターでポートを開く必要がありますか？</h3>
+        <p>いいえ。xero.lolアドレスやplayit.ggトンネルは1本の送信接続で動作します。ローカルネットワークで遊ぶには、ファイアウォールがMinecraftポートを許可する必要があります。</p>
+        <h3>PCはつけっぱなしにする必要がありますか？</h3>
+        <p>はい。その上で動作するサーバーについても、スマートフォンから操作することについてもそうです。Javaサーバーを24時間オンラインにするには、FogatでXeroHostにコピーし、あなたの分はPCに残すことができます。</p>
+        <h3>サーバーはいくつ作成できますか？</h3>
+        <p>PCが処理できるだけです。唯一の制限は公開アドレスです: <strong>アカウントごとに3つのxero.lol名</strong>。</p>
+        <h3>BedrockプレイヤーはJavaサーバーに参加できますか？</h3>
+        <p>はい。対応エンジンではできます。フレンドタブでBedrock版のプレイヤーをオンにすると、FogatがGeyserとFloodgateをインストールします。名前は<code>.Name</code>のようにドットで始まります。</p>
+        <h3>私のコンピューターはインターネットにさらされますか？</h3>
+        <p>あなたのMinecraftサーバーだけがさらされ、加えて自分でオンにする追加ポート、ウェブマップ、招待ページもです。フレンドだけが参加すべき場合は、ホワイトリストを使い、オンラインモードをオンのままにしてください。</p>
+        <h3>インターネットなしで動作しますか？</h3>
+        <p>エンジンとJavaをダウンロードしてしまえば、ローカルサーバーは動作します。ダウンロード、公開アドレス、招待、スマートフォンアプリには接続が必要です。</p>
+        <h3>問題はどこに報告すれば？</h3>
+        <p>バグやアイデアは<a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>へ。xero.lolのセキュリティ問題については、<a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">fogat-edgeアドバイザリ</a>を通して非公開で書いてください。</p>
+        <nav class="next-links" aria-label="次へ:"><span>次へ:</span> <a href="#troubleshooting">トラブルシューティング</a></nav>
+      </section>
+
+      <section id="troubleshooting" aria-labelledby="troubleshooting-title">
+        <h2 id="troubleshooting-title">トラブルシューティング</h2>
+        <h3>Javaがない、またはダウンロードに失敗する</h3>
+        <ul><li>Fogatは各Javaサーバーに必要なJavaバージョン（AdoptiumのTemurin）を自動でダウンロードします。Javaが必要なのはJavaサーバーだけです。公式Bedrockサーバーは必要ありません。</li><li>ダウンロードに失敗した場合は、インターネット接続を確認して再試行してください。ダウンロードはHTTPSのみを使うため、Fogatの接続をブロックするプロキシ、VPN、ファイアウォールがダウンロードを止めることがあります。</li><li>Javaランタイムとサーバーのために十分な空きディスク容量があることを確認してください。</li></ul>
+        <h3>サーバーがEULAを求める</h3>
+        <ul><li>Minecraft Javaサーバーは、EULAに同意するまで起動しません。Fogatが代わりに同意することは決してありません。サーバーを開き、リンクからライセンスを読み、「Minecraftの使用許諾契約（EULA）を読み、同意しました」にチェックを入れてください。その後サーバーを再起動します。</li><li>公式Bedrockサーバーは、Fogatがダウンロードする前に、そのライセンス（とMicrosoftのプライバシーポリシー）への同意を求めます。</li><li>スマートフォンアプリでEULAに同意する場合、その操作には管理（管理者）権限が必要です。</li></ul>
+        <h3>フレンドが私のアドレスに接続できない</h3>
+        <ul><li>サーバーが停止やクラッシュではなく、動作中であることを確認してください。スリープ中のJavaサーバーはプレイヤーの参加時に起きますが、停止したサーバーは起きません。</li><li>そのサーバーについて公開アドレスがフレンドタブでオンになっているか、サーバーがまだそれにリンクされているか確認してください。</li><li>フレンドに正確なアドレスを与えてください。Java版は<code>name.xero.lol</code>、Bedrock版またはGeyserはFogatに表示されるホスト名とポートです。</li><li>MOD導入サーバーでは、フレンドには正確なMinecraftのバージョン、ローダー、MODが必要です。招待リンクを送ってください。その<code>.mrpack</code>にすべてが入っています。</li><li>ホワイトリストとオンラインモードの設定を確認してください。ホワイトリストがオンの場合、フレンドは先に追加されなければなりません。Bedrockプレイヤーは名前の前にドットが付いて表示されます。</li><li>xero.lolがあなたで動作しない場合は、問題がアドレスなのかサーバー自体なのかを見極めるために<a href="#playing-with-friends">playit.gg</a>オプションを試してください。</li><li>PCのローカルポートが変わってローカルネットワークのプレイヤーが接続できない場合、Fogatの修復がそのプレイヤーのためにポートを変更します。あなたの<code>xero.lol</code>アドレスは変わりません。</li><li>xero.lolやplayit.ggのためにルーターでポートを開く必要はありません。ネットワークが送信接続をブロックしている場合、公開アドレスは動作しません。</li></ul>
+        <h3>Windows SmartScreenやmacOS GatekeeperがFogatをブロックする</h3>
+        <ul><li><strong>Windows 10/11:</strong> SmartScreenが「WindowsによってPCが保護されました」と言う場合、<strong>詳細情報</strong> → <strong>実行</strong>を選びます。インストーラーはまだ証明書で署名されていません。</li><li><strong>macOS:</strong> Gatekeeperがアプリを開けないと言う場合、一度開いてから、<strong>システム設定 → プライバシーとセキュリティ</strong>に移動し、<strong>このまま開く</strong>を選びます。アプリはまだ公証されていません。</li><li><strong>Linux AppImage:</strong> 実行する前にファイルを実行可能にします: <code>chmod +x Fogat_0.6.0_linux_x86_64.AppImage</code>。</li><li><strong>Android:</strong> プロンプトが表示されたらブラウザーにアプリのインストールを許可してください。</li><li><strong>iPhoneとiPad:</strong> <code>.ipa</code>は署名なしで、あなた自身のAppleアカウントを使った署名ツールが必要です。それなしでは、ホーム画面から<a href="https://app.xero.lol">app.xero.lol</a>を使ってください。</li></ul>
+        <h3>ファイアウォールとローカルネットワーク</h3>
+        <ul><li>ローカルネットワークのプレイヤーについては、プライベートネットワーク上でFogatとJavaをオペレーティングシステムのファイアウォールで許可し、サーバー設定に表示されるMinecraftポートを許可してください。macOSでは、着信接続のプロンプトが表示されたら受け入れてください。</li><li>xero.lolまたはplayit.ggを通したインターネットプレイでは、着信ポートは開かれません。ファイアウォールはFogatが送信HTTPS/WSS接続を行うことを許可するだけで十分です。</li><li>ローカルネットワークのプレイヤーはPCのローカルアドレスとサーバーポートを使います。インターネットのプレイヤーは公開アドレスを使います。</li></ul>
+        <h3>サーバーが起動しない</h3>
+        <ul><li>EULAに同意しているか確認してください。</li><li>コンソール出力を読んでください。Fogatがログを読んで、通常は原因を示します。</li><li><strong>ポートが既使用:</strong> 別のサーバーやプログラムがそのポートを使っています。Fogatはこのサーバーを新しいポートに切り替えられます。ローカルネットワークのフレンドは新しいポートを入力する必要があります。あなたの<code>xero.lol</code>アドレスは変わりません。</li><li><strong>メモリ:</strong> PCのRAMが不足している場合、他のサーバーやプログラムを閉じるか、このサーバーのメモリを下げてください。サーバーが起動中にメモリ不足になる場合は、メモリを増やしてください。オペレーティングシステムのためにRAMを残すことを忘れないでください。</li><li><strong>バージョンやエンジンの不一致:</strong> エンジンのバージョンがMinecraftに合っていること、そのバージョン用にJavaがダウンロードされたことを確認してください。サーバーのメニューからバージョンやソフトウェアを変更できます。Fogatは先にバックアップを作成します。</li><li><strong>壊れたMODやプラグイン:</strong> 最新の変更を取り消すか、その前のバックアップを復元してください。</li><li>起動するけれど遅く動く場合は、<a href="#startup-metrics">メトリクス</a>タブの診断で、遅くしているものを計測してください。</li></ul>
+        <h3>クラッシュとFogatの対処</h3>
+        <ul><li>Fogatはサーバーログを読み、よくある問題を認識します。できる場合、問題を平易な言葉で説明し、いつもの対処を適用するボタンを表示します。</li><li>コンソールにエラーコードやクラッシュレポートがある予期せぬ終了はクラッシュと数えます。<strong>予期せず終了したら再起動</strong>をオンにした場合、Fogatは10分以内に最大3回サーバーの再起動を試みます。クラッシュが続く場合、Fogatは無限ループさせないようリトライを止め、何が起きたかを表示します。</li><li>説明を確認し、提案された対処を適用してから、サーバーを再び起動してください。クラッシュが理解できなかった場合は、ログを保持し、<a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>で助けを求めてください。</li></ul>
+        <h3>バックアップとスケジュール</h3>
+        <ul><li>スケジュールバックアップやその他のスケジュールタスクは、Fogatが開いている間だけ実行されます。5分以上遅れて到着したタスクは、次の予定時刻を待ちます。</li><li>「保持」上限は自動バックアップと手動バックアップを合わせて数えます。ロックされたバックアップは自動で削除されることは決してありません。容量上限は自動バックアップにのみ適用されます。</li><li>復元がうまくいかなかった場合、以前のファイルはゴミ箱に移動されています。ゴミ箱を空にする前に、そこから復元してください。ゴミ箱を空にするとディスク容量が恒久的に解放されます。</li><li>ディスク容量が不足している場合は、保持するバックアップ数を減らす、保持期間を短縮する、不要な古いバックアップを削除する、ゴミ箱を空にする、のいずれかを行ってください。</li></ul>
+        <h3>スマートフォンアプリの問題</h3>
+        <ul><li><strong>「PCが応答しません」:</strong> PCの電源が入っていて、インターネットに接続され、Fogatが動作している必要があります。FogatはPCを起こしたり電源を入れたりできません。</li><li><strong>コードが動作しない:</strong> QRコードは一度だけ使え、2分で期限切れになります。PCで新しいコードを表示し、再スキャンしてください。</li><li><strong>スマートフォンが削除された:</strong> FogatがPCがこのスマートフォンのアクセスを取り上げたと言う場合、新しいQRコードと権限レベルで再ペアリングしてください。</li><li><strong>カメラが使えない:</strong> カメラへのアクセスを許可するか、代わりにペアリングリンクを貼り付けてください。</li><li><strong>iPhoneやiPadで通知がない:</strong> <code>app.xero.lol</code>をホーム画面に追加し、そこから開き、ホーム画面アプリからペアリングしてください。通知にはPCがオンでFogatが開いていることも必要です。</li></ul>
+        <nav class="next-links" aria-label="次へ:"><span>次へ:</span> <a href="#build-from-source">ソースからビルドする</a></nav>
+      </section>
+
+      <section id="build-from-source" aria-labelledby="build-from-source-title">
+        <h2 id="build-from-source-title">ソースからビルドする</h2>
+        <p>FogatはGPL-3.0のソフトウェアで、Windows、macOS、Linuxでビルドできます。デスクトップアプリはRust、Tauri 2、Vueを使います。</p>
+        <h3>要件</h3>
+        <ul><li><a href="https://rustup.rs">Rust</a>（rustup経由でインストール）。</li><li><a href="https://nodejs.org">Node.js 22</a>。</li><li>お使いのオペレーティングシステムに<a href="https://tauri.app/start/prerequisites/">Tauriが必要とする</a>システムライブラリ。</li></ul>
+        <h3>実行する</h3>
+        <pre dir="ltr"><code>git clone https://github.com/raimondarias/Fogat
+cd Fogat
+npm ci
+npm run dev</code></pre>
+        <h3>チェック</h3>
+        <pre dir="ltr"><code>npm run test:core
+npm run check:messages</code></pre>
+        <ul><li><code>npm run test:core</code>はサーバーコアとトンネルのユニットテストを実行します。</li><li><code>npm run check:messages</code>は、Rustから来るメッセージを含め、すべての言語が完全であることを確認します。</li><li>リポジトリのCIでは、Windows、macOS、Linuxでの整形、clippy、型チェック、フロントエンドテスト、ビルドも実行されます。</li></ul>
+        <h3>インストーラーを作る</h3>
+        <pre dir="ltr"><code>npm --prefix apps/desktop run build</code></pre>
+        <h3>リポジトリの構成</h3>
+        <p class="scroll-hint">表を左右にスワイプまたはスクロールすると、すべての列が見えます。</p><div class="table-scroll" role="region" aria-label="リポジトリのフォルダー" tabindex="0"><table class="data-table"><thead><tr><th scope="col">フォルダー</th><th scope="col">内容</th></tr></thead><tbody><tr><th scope="row"><code>apps/desktop</code>, <code>apps/desktop-frontend</code></th><td>デスクトップアプリ: Tauri（Rust）とそのVueインターフェイス。</td></tr><tr><th scope="row"><code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code></th><td>app.xero.lolのスマートフォンウェブアプリ（暗号化はWebAssemblyで実行）とAndroidおよびiOSラッパー。</td></tr><tr><th scope="row"><code>apps/join</code></th><td>サーバーの公開アドレスから開く招待ページ。</td></tr><tr><th scope="row"><code>crates/fogat-core</code></th><td>サーバーに関するすべて: インストール、Java、プロセス、バックアップ、コンテンツ、ワールド、ファイル。Tauriには依存しません。</td></tr><tr><th scope="row"><code>crates/fogat-linux</code>, <code>crates/fogat-guest</code></th><td>公式BedrockサーバーをMacで動かすための非常に小さなLinux。</td></tr><tr><th scope="row"><code>crates/fogat-tunnel</code>, <code>crates/fogat-protocol</code>, <code>crates/fogat-remote</code></th><td>公開アドレス（xero.lolとplayit.gg）、エッジと共有されるメッセージと署名ルール、権限と通知付きの暗号化リモート操作。</td></tr><tr><th scope="row"><code>packages/ui</code>, <code>assets</code></th><td>Orbiontから改変されたインターフェイス部品とアセット。ライセンスと注意事項を保持しています。</td></tr></tbody></table></div>
+        <p>xero.lolのサーバー側は専用のリポジトリ<a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>にあります。Rust、Cコンパイラ、Perl（SQLCipher用）でビルドされます。</p>
+        <nav class="next-links" aria-label="次へ:"><span>次へ:</span> <a href="#license-credits">ライセンスとクレジット</a></nav>
+      </section>
+
+      <section id="license-credits" aria-labelledby="license-credits-title">
+        <h2 id="license-credits-title">ライセンスとクレジット</h2>
+        <ul><li><strong>Fogat</strong>は<a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">GNU General Public License v3.0（GPL-3.0）</a>のもとで公開されるフリーソフトウェアです。そのライセンスの条件のもとで、使用、研究、共有、変更できます。ソースコードは<a href="https://github.com/raimondarias/Fogat">github.com/raimondarias/Fogat</a>にあります。</li><li><strong>xero.lolエッジ、アカウント、リレー</strong>（公開アドレスとスマートフォンのリモート操作）は<a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>にあり、こちらもGPL-3.0です。</li><li><strong>サードパーティの成果物:</strong> Fogatには他のオープンソースプロジェクトの一部が含まれます。そのライセンスと注意事項は<a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">THIRD-PARTY.md</a>に列挙されています。インターフェイスの一部はOrbiontから来ており、そのライセンス、著作権表示、コピーに関する注意事項を保持しています。</li><li><strong>Fogatは<a href="https://www.xerohost.net">XeroHost</a>が作っています。</strong> Fogatは独立したプロジェクトであり、公式のMinecraft製品ではありません。</li><li><strong>商標:</strong> MinecraftはMojang Synergies ABとMicrosoftの商標です。FogatはMojangやMicrosoftに承認されたものではなく、関連もありません。また、Mojang、Microsoft、Modrinth、CurseForge、playit.ggのロゴやブランドを自分のものとして使いません。</li></ul>
+        <p>バグを見つけましたか？ <a href="https://github.com/raimondarias/Fogat/issues">github.com/raimondarias/Fogat/issues</a>にissueを開いてください。xero.lolのセキュリティ問題を見つけましたか？ <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">fogat-edgeのセキュリティアドバイザリ</a>を通して非公開で報告してください。</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <img src="../../assets/logo-on-dark.svg" alt="Fogat" width="70" height="30">
+          <p>あなたのPCで動くMinecraftサーバー。XeroHostが作りました。</p>
+        </div>
+        <div>
+          <h2>Fogat</h2>
+          <ul>
+            <li><a href="../#app">アプリ</a></li>
+            <li><a href="../#engines">エンジン</a></li>
+            <li><a href="../#download">ダウンロード</a></li>
+            <li><a href="./">ドキュメント</a></li>
+            <li><a href="../#faq">よくある質問</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>オープンソース</h2>
+          <ul>
+            <li><a href="https://github.com/raimondarias/Fogat">GitHubリポジトリ</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/releases">リリース</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/issues">イシュー</a></li>
+            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">GPL-3.0ライセンス</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">第三者に関する通知</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>XeroHost</h2>
+          <ul>
+            <li><a href="https://www.xerohost.net">xerohost.net</a></li>
+            <li><a href="https://panel.xerohost.net">XeroHostパネル</a></li>
+            <li><a href="./#xerohost-24-7">24/7ホスティング</a></li>
+            <li><a href="https://app.xero.lol">スマホアプリ</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>Fogatは公式のMinecraft製品ではありません。MojangやMicrosoftに承認されたものではなく、関連もありません。</p>
+        <p>© 2026 XeroHost。FogatはGPL-3.0で公開されているフリーソフトウェアです。</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

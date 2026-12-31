@@ -7,9 +7,9 @@ import * as api from '../../api';
 import SaveBar from '../../components/SaveBar.vue';
 import SettingRow from '../../components/SettingRow.vue';
 import Select from '../../components/Select.vue';
-import StopFirst from '../../components/StopFirst.vue';
 import { applyConfig, formatOf, parseConfig, type ConfigEntry } from '../../configFormat';
 import { guardUnsaved } from '../../composables/feedback';
+import { runChange } from '../../composables/restart';
 import { refreshServers, run, useServer } from '../../composables/servers';
 import { t, tOptional, type TextKey } from '../../i18n';
 import { groupProperties, propertyOf } from '../../properties';
@@ -49,9 +49,7 @@ interface Row {
   max?: number;
 }
 
-const locked = computed(
-  () => Boolean(state.value?.busy) || (current.value === MAIN && Boolean(state.value?.running)),
-);
+const locked = computed(() => Boolean(state.value?.busy));
 const changed = computed(() =>
   Object.keys(values.value).filter((id) => values.value[id] !== saved.value[id]),
 );
@@ -168,7 +166,7 @@ async function save() {
   if (invalid.value || !changed.value.length) return;
   saving.value = true;
   const changes = Object.fromEntries(changed.value.map((id) => [id, (values.value[id] ?? '').trim()]));
-  await run(async () => {
+  await runChange(props.serverId, async () => {
     if (current.value === MAIN) {
       // Starts from the file as it is now, so nothing else in it is lost.
       const next = { ...saved.value, ...(await api.getProperties(props.serverId)), ...changes };
@@ -187,7 +185,7 @@ async function save() {
       source.value.revision,
     );
     showConfig();
-  }, state.value?.running ? t('props.savedRestart') : t('settings.saved'));
+  }, t('settings.saved'));
   saving.value = false;
 }
 
@@ -212,12 +210,6 @@ onMounted(async () => {
 </script>
 
 <template>
-  <StopFirst
-    v-if="current === MAIN && state?.running"
-    :server-id="serverId"
-    :text="t('props.stopFirst')"
-    class="mb-4"
-  />
   <p v-if="current !== MAIN" class="m-0 mb-4 text-secondary">
     {{ tOptional(`config.${current.split('/').pop()}`) ?? '' }}
     <RouterLink :to="{ query: { tab: 'files', file: current } }" class="link-button ms-2 align-middle">

@@ -231,5 +231,7 @@
   "guest.install": "Il proprietario deve completare l'installazione di questo server.",
   "guest.eula": "Il proprietario deve ancora accettare la licenza di Minecraft.",
   "guest.lost": "La connessione si è interrotta. Controlla se l'operazione è stata eseguita prima di riprovare.",
-  "guest.restoreText": "Il server torna al {date}. Quello che c'è ora finisce nel cestino del proprietario."
+  "guest.restoreText": "Il server torna al {date}. Quello che c'è ora finisce nel cestino del proprietario.",
+  "battery.offer": "Android può chiudere i tuoi server per risparmiare batteria. Lascia che Fogat funzioni senza limiti perché restino accesi.",
+  "battery.allow": "Consenti"
 }

@@ -231,5 +231,7 @@
   "guest.install": "Chủ máy chủ phải cài đặt xong máy chủ này.",
   "guest.eula": "Chủ máy chủ vẫn phải chấp nhận giấy phép Minecraft.",
   "guest.lost": "Đã mất kết nối. Hãy kiểm tra xem thao tác đã xong chưa trước khi thử lại.",
-  "guest.restoreText": "Máy chủ trở về {date}. Những gì đang có sẽ chuyển vào thùng rác của chủ máy chủ."
+  "guest.restoreText": "Máy chủ trở về {date}. Những gì đang có sẽ chuyển vào thùng rác của chủ máy chủ.",
+  "battery.offer": "Android có thể đóng máy chủ của bạn để tiết kiệm pin. Hãy cho phép Fogat chạy không giới hạn để chúng luôn bật.",
+  "battery.allow": "Cho phép"
 }

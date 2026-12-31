@@ -18,5 +18,5 @@ export const pagesOf = (server: Server): Page[] =>
     if (link.guest && !(need && may(server.id, need))) return false;
     if (page === 'files') return link.features >= 3;
     if (page !== 'content' && page !== 'worlds') return true;
-    return link.features >= 2 && (page === 'worlds' || !['Vanilla', 'Bedrock'].includes(server.kind));
+    return link.features >= 2 && (page === 'worlds' || !['Vanilla', 'Horizon', 'Bedrock'].includes(server.kind));
   });

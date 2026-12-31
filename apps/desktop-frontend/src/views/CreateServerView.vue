@@ -15,7 +15,7 @@ import VersionField from '../components/VersionField.vue';
 import { loadMemory } from '../composables/memory';
 import { forgetPack, packs } from '../composables/modpacks';
 import { refreshServers, run, setUp } from '../composables/servers';
-import { isBedrock, isNative, isSoulshale } from '../composables/serverTabs';
+import { isBedrock, isHorizon, isNative, isSoulshale } from '../composables/serverTabs';
 import { useVersions } from '../composables/versions';
 import { t } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
@@ -167,6 +167,7 @@ onMounted(async () => {
     </h1>
     <form class="mt-6 flex max-w-lg flex-col gap-6" novalidate @submit.prevent="submit">
       <Notice v-if="isSoulshale(kind)" kind="warning">{{ t('soulshale.notice') }}</Notice>
+      <Notice v-if="isHorizon(kind)" kind="warning">{{ t('horizon.notice') }}</Notice>
       <div>
         <label for="field-name" class="field-label">{{ t('create.name') }}</label>
         <Input

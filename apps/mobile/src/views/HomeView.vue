@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { BellRing, ChevronsUpDown, Play, Plus, Server as ServerIcon, Settings, UserPlus, Users, X } from 'lucide-vue-next';
-import { computed, ref, watch } from 'vue';
+import { BatteryWarning, BellRing, ChevronsUpDown, Play, Plus, Server as ServerIcon, Settings, UserPlus, Users, X } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import { pending } from '../account';
 import Installing from '../components/Installing.vue';
@@ -8,7 +8,7 @@ import Logo from '../components/Logo.vue';
 import Scene from '../components/Scene.vue';
 import { run } from '../feedback';
 import { t } from '../i18n';
-import { ask, can, HERE, link, may, type Server } from '../link';
+import { ask, askBattery, batteryIsFree, can, HERE, link, may, type Server } from '../link';
 import { buzz } from '../motion';
 import { push, turnOn } from '../push';
 import { openServer } from '../route';
@@ -23,6 +23,15 @@ function notNow() {
   later.value = true;
   localStorage.setItem(KEY, '1');
 }
+
+/** Android would close the servers of this phone. It changes outside the app. */
+const saving = ref(false);
+async function lookAtBattery() {
+  if (!document.hidden) saving.value = link.room === HERE && !(await batteryIsFree().catch(() => true));
+}
+onMounted(() => document.addEventListener('visibilitychange', lookAtBattery));
+onBeforeUnmount(() => document.removeEventListener('visibilitychange', lookAtBattery));
+watch(() => link.room, lookAtBattery, { immediate: true });
 
 const on = computed(() => link.servers?.filter((s) => s.running).length ?? 0);
 const playing = computed(() => link.servers?.reduce((sum, s) => sum + s.players.length, 0) ?? 0);
@@ -83,6 +92,16 @@ async function start(server: Server) {
         <div class="grow stack ask">
           <p>{{ t('notices.offer') }}</p>
           <div><button type="button" class="button" @click="run(turnOn)">{{ t('notices.turnOn') }}</button></div>
+        </div>
+        <button type="button" class="icon close" :aria-label="t('common.notNow')" @click="notNow"><X :size="20" aria-hidden="true" /></button>
+      </section>
+    </Transition>
+    <Transition name="fade">
+      <section v-if="saving && !later && link.servers?.length" class="card row">
+        <BatteryWarning :size="22" class="bell still" aria-hidden="true" />
+        <div class="grow stack ask">
+          <p>{{ t('battery.offer') }}</p>
+          <div><button type="button" class="button" @click="run(askBattery)">{{ t('battery.allow') }}</button></div>
         </div>
         <button type="button" class="icon close" :aria-label="t('common.notNow')" @click="notNow"><X :size="20" aria-hidden="true" /></button>
       </section>
@@ -229,6 +248,9 @@ async function start(server: Server) {
   align-self: flex-start;
   transform-origin: 50% 10%;
   animation: ring 1.2s 0.6s ease-in-out;
+}
+.still {
+  animation: none;
 }
 @keyframes ring {
   20%,

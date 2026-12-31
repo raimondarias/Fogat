@@ -10,6 +10,7 @@ use fogat_core::downloads;
 use fogat_core::files;
 use fogat_core::gamerules::{self, GameRules};
 use fogat_core::geyser;
+use fogat_core::horizon;
 use fogat_core::import as importer;
 use fogat_core::java;
 use fogat_core::keeper;
@@ -46,6 +47,7 @@ mod app_icon;
 mod automation;
 mod awake;
 mod bedrock;
+mod catalog_content;
 #[cfg(desktop)]
 mod closing;
 mod diagnosis;
@@ -54,6 +56,7 @@ mod duplicate;
 mod guests;
 mod hosting;
 mod inviting;
+mod live;
 mod metrics;
 mod network;
 mod people;
@@ -88,6 +91,7 @@ struct AppState {
     leaving: AtomicBool,
     sleepers: Sleepers,
     discord: discord::Discord,
+    opened: live::Opened,
     /// Modpacks being downloaded, to cancel them.
     pack_downloads: Mutex<HashMap<i64, Arc<AtomicBool>>>,
 }
@@ -324,20 +328,23 @@ fn prune_every_server(state: &AppState, limits: backups::Limits) {
 }
 
 /// Mojang only offers its Bedrock server in the newest version.
-fn versions_of(kind: &str) -> Result<Vec<String>, fogat_core::CoreError> {
+fn versions_of(kind: &str, app_data: &Path) -> Result<Vec<String>, fogat_core::CoreError> {
     if kind == bds::KIND {
         return Ok(vec![bds::latest()?.0]);
     }
     if kind == soulshale::KIND {
         return soulshale::versions();
     }
+    if kind == horizon::KIND {
+        return horizon::versions(&app_data.join("horizon"));
+    }
     mcjars::list_versions(kind)
 }
 
 #[tauri::command]
 async fn list_versions(state: State<'_, AppState>, kind: String) -> Result<Vec<String>, String> {
-    let _ = &state;
-    tauri::async_runtime::spawn_blocking(move || versions_of(&kind).map_err(report))
+    let app_data = state.app_data.clone();
+    tauri::async_runtime::spawn_blocking(move || versions_of(&kind, &app_data).map_err(report))
         .await
         .map_err(report)?
 }
@@ -509,7 +516,25 @@ fn rename_server(
     server_id: i64,
     name: String,
 ) -> Result<ServerRecord, String> {
-    with_db(&state, |db| db.rename_server(server_id, &name))
+    let renamed = with_db(&state, |db| db.rename_server(server_id, &name))?;
+    // Busy or on, its folder gets the name the next time it starts.
+    let Ok(_guard) = reserve(&state, server_id) else {
+        return Ok(renamed);
+    };
+    if state.sleepers.is_asleep(server_id) {
+        return Ok(renamed);
+    }
+    name_folder(&state, server_id);
+    record_of(&state, server_id)
+}
+
+/// Calls the folder of a server like the server. It goes on with the name it
+/// has if that is not possible. The caller has the server reserved.
+fn name_folder(state: &AppState, server_id: i64) {
+    if state.processes.is_running(server_id) || state.trials.is_on(server_id) {
+        return;
+    }
+    let _ = with_db(state, |db| db.name_folder(server_id));
 }
 
 /// Removes a server from Fogat. Its folder (with its backups) goes to the
@@ -520,8 +545,10 @@ fn delete_server(
     server_id: i64,
     delete_files: bool,
 ) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
+    if state.processes.is_running(server_id) {
+        stop_politely(&state.processes, server_id)?;
+    }
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
@@ -555,8 +582,7 @@ fn check_is_server(state: &AppState, dir: &Path, settings: &Settings) -> Result<
 /// A phone has no bin: whoever deletes there is told that it is for good.
 #[cfg(mobile)]
 fn move_to_trash(dir: &Path) -> Result<(), String> {
-    std::fs::remove_dir_all(dir)
-        .map_err(|err| report(format!("Could not delete the folder: {err}")))
+    std::fs::remove_dir_all(dir).map_err(|err| report(format!("Could not delete it: {err}")))
 }
 
 #[cfg(desktop)]
@@ -674,8 +700,12 @@ async fn install_files(
     if kind == bds::KIND {
         let dir = dir.to_path_buf();
         let mut progress = progress_for(app.clone(), server_id);
+        #[cfg(target_os = "macos")]
+        let shared = state.app_data.join("linux");
         return tauri::async_runtime::spawn_blocking(move || {
             let (version, program) = bds::install(&dir, &mut progress)?;
+            #[cfg(target_os = "macos")]
+            fogat_core::small_linux::ensure(&shared, &mut progress)?;
             progress("Installation finished.".to_string());
             Ok(Installed {
                 program,
@@ -692,6 +722,32 @@ async fn install_files(
         let mut progress = progress_for(app.clone(), server_id);
         return tauri::async_runtime::spawn_blocking(move || {
             let program = soulshale::install(&dir, &version, &mut progress)?;
+            horizon::leave(&dir);
+            progress("Installation finished.".to_string());
+            Ok(Installed {
+                program,
+                java: None,
+                version,
+            })
+        })
+        .await
+        .map_err(report)?
+        .map_err(|err: fogat_core::CoreError| report(err));
+    }
+    if kind == horizon::KIND {
+        let (dir, version) = (dir.to_path_buf(), version.to_string());
+        let shared = state.app_data.join("horizon");
+        let handle = app.clone();
+        return tauri::async_runtime::spawn_blocking(move || {
+            let find = |major: i64, progress: fogat_core::mcjars::ProgressCallback<'_>| {
+                let state = handle.state::<AppState>();
+                let configured = configured_java(&state, major);
+                let base = state.app_data.join("jdks");
+                java::ensure_java(major, &base, configured.as_deref(), progress)
+            };
+            let mut progress = progress_for(handle.clone(), server_id);
+            let program = horizon::install(&dir, &version, &shared, &find, &mut progress)?;
+            soulshale::leave(&dir);
             progress("Installation finished.".to_string());
             Ok(Installed {
                 program,
@@ -730,6 +786,7 @@ async fn install_files(
                 .map_err(report)?;
             downloads::execute_steps(&build.installation, &dir, &mut progress).map_err(report)?;
             soulshale::leave(&dir);
+            horizon::leave(&dir);
             let jar = importer::detect_jar(&dir)
                 .ok_or_else(|| "Installation finished without finding server.jar.".to_string())?;
             if properties::eula_accepted(&dir).is_none() {
@@ -771,58 +828,61 @@ async fn change_version(
     version: String,
     keep_backup: bool,
 ) -> Result<ServerRecord, String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
     let kind = record.kind.clone();
     let wanted = version.clone();
-    let known = tauri::async_runtime::spawn_blocking(move || versions_of(&kind))
+    let app_data = state.app_data.clone();
+    let known = tauri::async_runtime::spawn_blocking(move || versions_of(&kind, &app_data))
         .await
         .map_err(report)?
         .map_err(report)?;
     if !known.contains(&wanted) {
         return Err(format!("{} has no version {wanted}.", record.kind));
     }
-    // Always made: it is what undoes the change if the installation fails.
-    let backup = backup_now(
-        &state,
-        server_id,
-        &dir,
-        "version",
-        None,
-        progress_for(app.clone(), server_id),
-    )
-    .await?;
-    match install_files(
-        &app,
-        &state,
-        server_id,
-        &record.kind,
-        &version,
-        record.variant.as_deref(),
-        &dir,
-    )
-    .await
-    {
-        Ok(done) => {
-            if keep_backup {
-                prune(&dir, settings.backup_limits());
-            } else if let Err(err) = backups::delete_backup(&dir, &backup.file_name) {
-                logs::error(&err.to_string());
+    let work = async {
+        // Always made: it is what undoes the change if the installation fails.
+        let backup = backup_now(
+            &state,
+            server_id,
+            &dir,
+            "version",
+            None,
+            progress_for(app.clone(), server_id),
+        )
+        .await?;
+        match install_files(
+            &app,
+            &state,
+            server_id,
+            &record.kind,
+            &version,
+            record.variant.as_deref(),
+            &dir,
+        )
+        .await
+        {
+            Ok(done) => {
+                if keep_backup {
+                    prune(&dir, settings.backup_limits());
+                } else if let Err(err) = backups::delete_backup(&dir, &backup.file_name) {
+                    logs::error(&err.to_string());
+                }
+                with_db(&state, |db| {
+                    db.set_server_version(server_id, &done.version, Some(&done.program), done.java)
+                })
             }
-            with_db(&state, |db| {
-                db.set_server_version(server_id, &done.version, Some(&done.program), done.java)
-            })
+            Err(err) => {
+                undo_with(&dir, backup.file_name, !keep_backup).await?;
+                Err(format!(
+                    "The version was not changed and the server is as it was: {err}"
+                ))
+            }
         }
-        Err(err) => {
-            undo_with(&dir, backup.file_name, !keep_backup).await?;
-            Err(format!(
-                "The version was not changed and the server is as it was: {err}"
-            ))
-        }
-    }
+    };
+    live::while_off(&app, &state, server_id, work).await
 }
 
 /// Settings of the person that an installation brings again.
@@ -837,7 +897,6 @@ async fn reinstall_server(
     state: State<'_, AppState>,
     server_id: i64,
 ) -> Result<ServerRecord, String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
@@ -848,7 +907,7 @@ async fn reinstall_server(
     if record.kind == bds::KIND {
         // Only its newest version can be downloaded, and it changes the world.
         let version = record.version.clone();
-        let known = blocking(app.clone(), |_| versions_of(bds::KIND).map_err(report)).await?;
+        let known = blocking(app.clone(), |_| Ok(vec![bds::latest().map_err(report)?.0])).await?;
         if !known.contains(&version) {
             return Err(
                 "Bedrock only offers its newest version. Use “Change version” to move to it."
@@ -856,25 +915,28 @@ async fn reinstall_server(
             );
         }
     }
-    let theirs = std::fs::read(dir.join(THEIRS)).ok();
-    let done = install_files(
-        &app,
-        &state,
-        server_id,
-        &record.kind,
-        &record.version,
-        record.variant.as_deref(),
-        &dir,
-    )
-    .await;
-    if let Some(theirs) = theirs {
-        std::fs::write(dir.join(THEIRS), theirs)
-            .map_err(|err| report(format!("Failed to write the file: {err}")))?;
-    }
-    let done = done?;
-    with_db(&state, |db| {
-        db.set_server_version(server_id, &done.version, Some(&done.program), done.java)
-    })
+    let work = async {
+        let theirs = std::fs::read(dir.join(THEIRS)).ok();
+        let done = install_files(
+            &app,
+            &state,
+            server_id,
+            &record.kind,
+            &record.version,
+            record.variant.as_deref(),
+            &dir,
+        )
+        .await;
+        if let Some(theirs) = theirs {
+            std::fs::write(dir.join(THEIRS), theirs)
+                .map_err(|err| report(format!("Failed to write the file: {err}")))?;
+        }
+        let done = done?;
+        with_db(&state, |db| {
+            db.set_server_version(server_id, &done.version, Some(&done.program), done.java)
+        })
+    };
+    live::while_off(&app, &state, server_id, work).await
 }
 
 /// Puts back what a failed installation left half done.
@@ -926,7 +988,6 @@ async fn change_software(
     server_id: i64,
     wanted: NewSoftware,
 ) -> Result<ServerRecord, String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
@@ -957,92 +1018,96 @@ async fn change_software(
         }
     }
     let asked = kind.clone();
-    let known = tauri::async_runtime::spawn_blocking(move || versions_of(&asked))
+    let app_data = state.app_data.clone();
+    let known = tauri::async_runtime::spawn_blocking(move || versions_of(&asked, &app_data))
         .await
         .map_err(report)?
         .map_err(report)?;
     if !known.contains(&version) {
         return Err(format!("{kind} has no version {version}."));
     }
+    let work = async {
+        let backup = if files == OldFiles::Erase {
+            None
+        } else {
+            let progress = progress_for(app.clone(), server_id);
+            Some(backup_now(&state, server_id, &dir, "software", None, progress).await?)
+        };
+        if files == OldFiles::Keep {
+            let done =
+                match install_files(&app, &state, server_id, &kind, &version, None, &dir).await {
+                    Ok(done) => done,
+                    Err(err) => {
+                        if let Some(backup) = backup {
+                            undo_with(&dir, backup.file_name, true).await?;
+                        }
+                        return Err(not_changed(&err));
+                    }
+                };
+            prune(&dir, settings.backup_limits());
+            return with_db(&state, |db| {
+                let Installed {
+                    version,
+                    program,
+                    java,
+                } = &done;
+                db.set_software(server_id, &kind, version, program, *java, false)
+            });
+        }
 
-    let backup = if files == OldFiles::Erase {
-        None
-    } else {
-        let progress = progress_for(app.clone(), server_id);
-        Some(backup_now(&state, server_id, &dir, "software", None, progress).await?)
-    };
-    if files == OldFiles::Keep {
-        let done = match install_files(&app, &state, server_id, &kind, &version, None, &dir).await {
-            Ok(done) => done,
+        check_is_server(&state, &dir, &settings)?;
+        let aside = software::set_aside(&dir).map_err(report)?;
+        let installed = async {
+            if wanted.accept_eula {
+                properties::write_eula(&dir, true).map_err(report)?;
+            }
+            let done = install_files(&app, &state, server_id, &kind, &version, None, &dir).await?;
+            first_settings(&state, server_id, &kind, &record.name, &dir, &settings)?;
+            with_db(&state, |db| {
+                let Installed {
+                    version,
+                    program,
+                    java,
+                } = &done;
+                db.set_software(server_id, &kind, version, program, *java, true)
+            })
+        }
+        .await;
+        let saved = match installed {
+            Ok(saved) => saved,
             Err(err) => {
+                software::put_back(&dir, &aside).map_err(report)?;
                 if let Some(backup) = backup {
-                    undo_with(&dir, backup.file_name, true).await?;
+                    if let Err(err) = backups::delete_backup(&dir, &backup.file_name) {
+                        logs::error(&err.to_string());
+                    }
                 }
                 return Err(not_changed(&err));
             }
         };
-        prune(&dir, settings.backup_limits());
-        return with_db(&state, |db| {
-            let Installed {
-                version,
-                program,
-                java,
-            } = &done;
-            db.set_software(server_id, &kind, version, program, *java, false)
-        });
-    }
-
-    check_is_server(&state, &dir, &settings)?;
-    let aside = software::set_aside(&dir).map_err(report)?;
-    let installed = async {
-        if wanted.accept_eula {
-            properties::write_eula(&dir, true).map_err(report)?;
+        // It is the only way back: the automatic cleaning must not take it.
+        if let Some(backup) = &backup {
+            backups::lock_backup(&dir, &backup.file_name, true).map_err(report)?;
+            prune(&dir, settings.backup_limits());
         }
-        let done = install_files(&app, &state, server_id, &kind, &version, None, &dir).await?;
-        first_settings(&state, server_id, &kind, &record.name, &dir, &settings)?;
-        with_db(&state, |db| {
-            let Installed {
-                version,
-                program,
-                java,
-            } = &done;
-            db.set_software(server_id, &kind, version, program, *java, true)
-        })
-    }
-    .await;
-    let saved = match installed {
-        Ok(saved) => saved,
-        Err(err) => {
-            software::put_back(&dir, &aside).map_err(report)?;
-            if let Some(backup) = backup {
-                if let Err(err) = backups::delete_backup(&dir, &backup.file_name) {
-                    logs::error(&err.to_string());
-                }
+        let erase = files == OldFiles::Erase;
+        tauri::async_runtime::spawn_blocking(move || {
+            std::fs::remove_dir_all(&aside).map_err(|err| {
+                report(format!(
+                    "The software was changed, but some old files stayed in {}: {err}",
+                    aside.display()
+                ))
+            })?;
+            if erase {
+                software::erase_traces(&dir, wanted.erase_backups).map_err(report)?;
             }
-            return Err(not_changed(&err));
-        }
+            Ok::<(), String>(())
+        })
+        .await
+        .map_err(report)??;
+        Ok(saved)
     };
-    // It is the only way back: the automatic cleaning must not take it.
-    if let Some(backup) = &backup {
-        backups::lock_backup(&dir, &backup.file_name, true).map_err(report)?;
-        prune(&dir, settings.backup_limits());
-    }
-    let erase = files == OldFiles::Erase;
-    tauri::async_runtime::spawn_blocking(move || {
-        std::fs::remove_dir_all(&aside).map_err(|err| {
-            report(format!(
-                "The software was changed, but some old files stayed in {}: {err}",
-                aside.display()
-            ))
-        })?;
-        if erase {
-            software::erase_traces(&dir, wanted.erase_backups).map_err(report)?;
-        }
-        Ok::<(), String>(())
-    })
-    .await
-    .map_err(report)??;
-    Ok(saved)
+    live::while_off(&app, &state, server_id, work).await
 }
 
 fn not_changed(err: &str) -> String {
@@ -1131,7 +1196,11 @@ fn resolve_start(state: &AppState, record: &ServerRecord) -> Result<Launch, Stri
         if let Some(problem) = bds::problem() {
             return Err(problem.to_string());
         }
+        #[cfg(target_os = "macos")]
+        return on_a_mac(state, dir);
+        #[cfg(not(target_os = "macos"))]
         let program = dir.join(bds::program(&dir).unwrap_or("bedrock_server"));
+        #[cfg(not(target_os = "macos"))]
         return Ok(Launch {
             dir,
             jar: program.clone(),
@@ -1149,6 +1218,19 @@ fn resolve_start(state: &AppState, record: &ServerRecord) -> Result<Launch, Stri
             jar: program.clone(),
             java: program,
             arguments: Vec::new(),
+        });
+    }
+    if record.kind == horizon::KIND {
+        let program = dir.join(
+            horizon::program(&dir)
+                .ok_or_else(|| "The server's program is missing; install it again.".to_string())?,
+        );
+        horizon::before_start(&dir, &state.app_data.join("horizon")).map_err(report)?;
+        return Ok(Launch {
+            dir,
+            jar: program.clone(),
+            java: program,
+            arguments: vec!["run".to_string()],
         });
     }
     let jar = dir.join(jar_of(record));
@@ -1173,6 +1255,23 @@ fn resolve_start(state: &AppState, record: &ServerRecord) -> Result<Launch, Stri
         jar,
         java,
         arguments,
+    })
+}
+
+/// The server is Fogat's own program, being the Linux where it runs.
+#[cfg(target_os = "macos")]
+fn on_a_mac(state: &AppState, dir: PathBuf) -> Result<Launch, String> {
+    let jar = dir.join("bedrock_server");
+    if !jar.is_file() {
+        // One brought from Windows, for example.
+        return Err("The server's program is missing; install it again.".to_string());
+    }
+    let port = properties::server_port(&dir);
+    Ok(Launch {
+        arguments: fogat_core::small_linux::arguments(&state.app_data.join("linux"), &dir, port),
+        java: std::env::current_exe().map_err(report)?,
+        dir,
+        jar,
     })
 }
 
@@ -1238,13 +1337,15 @@ async fn start_server(
     server_id: i64,
 ) -> Result<(), String> {
     let _guard = reserve(&state, server_id)?;
-    let record = record_of(&state, server_id)?;
     if state.processes.is_running(server_id) {
         return Err("This server is already running.".to_string());
     }
     if let Ok(mut recoveries) = state.recoveries.lock() {
         recoveries.remove(&server_id);
     }
+    state.sleepers.rouse(server_id);
+    name_folder(&state, server_id);
+    let record = record_of(&state, server_id)?;
     launch(&app, &state, &record).await
 }
 
@@ -1264,6 +1365,15 @@ async fn launch(app: &AppHandle, state: &AppState, record: &ServerRecord) -> Res
         Ok(())
     })
     .await;
+    #[cfg(target_os = "macos")]
+    if record.kind == bds::KIND {
+        // It may have been made on another PC, or before this Linux changed.
+        blocking(app.clone(), |state| {
+            fogat_core::small_linux::ensure(&state.app_data.join("linux"), &mut |_| {})
+                .map_err(report)
+        })
+        .await?;
+    }
     let start = resolve_start(state, record)?;
     let processes = state.processes.clone();
     let server_id = record.id;
@@ -1336,11 +1446,12 @@ async fn restart_server(
     server_id: i64,
 ) -> Result<(), String> {
     let _guard = reserve(&state, server_id)?;
-    let record = record_of(&state, server_id)?;
     let processes = state.processes.clone();
     tauri::async_runtime::spawn_blocking(move || stop_politely(&processes, server_id))
         .await
         .map_err(report)??;
+    name_folder(&state, server_id);
+    let record = record_of(&state, server_id)?;
     launch(&app, &state, &record).await
 }
 
@@ -1556,12 +1667,11 @@ fn save_properties(
     server_id: i64,
     properties_map: BTreeMap<String, String>,
 ) -> Result<(), String> {
-    // A running server rewrites this file with its own values.
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
+    live::note_world(&state, server_id, &dir);
     properties::write_properties(&dir, &properties_map).map_err(report)
 }
 
@@ -1684,7 +1794,10 @@ async fn import_server(
     .await
     .map_err(report)??;
     let jar_name = importer::detect_jar(&dest);
-    let java_major = if matches!(input.kind.as_str(), bds::KIND | soulshale::KIND) {
+    let java_major = if matches!(
+        input.kind.as_str(),
+        bds::KIND | soulshale::KIND | horizon::KIND
+    ) {
         None
     } else {
         tauri::async_runtime::spawn_blocking(move || mcjars::required_java(&version_for_java).ok())
@@ -1785,30 +1898,32 @@ async fn restore_backup(
     server_id: i64,
     file_name: String,
 ) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
-    // Goes with the previous state, which ends in the trash.
-    let manifest = with_db(&state, |db| db.manifest(server_id))?;
-    let restore_dir = dir.clone();
-    progress_for(app, server_id)("Restoring the backup…".to_string());
-    let trashed = tauri::async_runtime::spawn_blocking(move || {
-        manifest.write(&restore_dir)?;
-        let previous = backups::restore_backup(&restore_dir, &file_name)?;
-        Ok::<_, fogat_core::CoreError>(move_to_trash(&previous).map_err(|err| {
-            format!(
-                "The backup was restored, but the previous state stayed in {}: {err}",
-                previous.display()
-            )
-        }))
-    })
-    .await
-    .map_err(report)?
-    .map_err(report)?;
-    with_db(&state, |db| db.apply_restored(server_id, &dir))?;
-    trashed
+    let work = async {
+        // Goes with the previous state, which ends in the trash.
+        let manifest = with_db(&state, |db| db.manifest(server_id))?;
+        let restore_dir = dir.clone();
+        progress_for(app.clone(), server_id)("Restoring the backup…".to_string());
+        let trashed = tauri::async_runtime::spawn_blocking(move || {
+            manifest.write(&restore_dir)?;
+            let previous = backups::restore_backup(&restore_dir, &file_name)?;
+            Ok::<_, fogat_core::CoreError>(move_to_trash(&previous).map_err(|err| {
+                format!(
+                    "The backup was restored, but the previous state stayed in {}: {err}",
+                    previous.display()
+                )
+            }))
+        })
+        .await
+        .map_err(report)?
+        .map_err(report)?;
+        with_db(&state, |db| db.apply_restored(server_id, &dir))?;
+        trashed
+    };
+    live::while_off(&app, &state, server_id, work).await
 }
 
 #[tauri::command(async)]
@@ -1866,23 +1981,68 @@ async fn search_content(
         let fitting = loaders_for(state, server_id, kind)?;
         // Never something for another type of server.
         filters.loaders.retain(|l| fitting.contains(&l.as_str()));
-        if filters.loaders.is_empty() && kind != ContentKind::Datapack && server_id.is_some() {
+        let is_jar = matches!(kind, ContentKind::Mod | ContentKind::Plugin);
+        if filters.loaders.is_empty() && is_jar && server_id.is_some() {
             filters.loaders = fitting.iter().map(|l| l.to_string()).collect();
         }
         if provider.as_deref() == Some("curseforge") {
-            let plugin = match server_id {
-                Some(id) => {
-                    let (folder, _) =
-                        modrinth::loaders_for_kind(&record_of(state, id)?.kind).map_err(report)?;
-                    folder == "plugins"
-                }
-                None => false,
-            };
-            return catalog()?.search(kind, plugin, &filters).map_err(report);
+            let bedrock = server_id
+                .map(|id| record_of(state, id))
+                .transpose()?
+                .is_some_and(|record| record.kind == bds::KIND);
+            if is_jar && !modrinth::is_on_curseforge(&fitting) {
+                return Ok(SearchPage {
+                    hits: Vec::new(),
+                    total: 0,
+                });
+            }
+            let plugin = fitting.contains(&"bukkit");
+            let what = catalog_content::name_in_catalog(kind, plugin, bedrock);
+            return catalog()?.search(what, &filters).map_err(report);
         }
         modrinth::search(kind, &filters).map_err(report)
     })
     .await
+}
+
+/// What the server is for its mods or for its plugins: only an Arclight has
+/// both.
+fn kind_for(record: &ServerRecord, mods: bool) -> &str {
+    modrinth::mods_of_hybrid(&record.kind, record.variant.as_deref())
+        .filter(|_| mods)
+        .unwrap_or(&record.kind)
+}
+
+/// The same for something that will be installed: a version says what it is
+/// for, and what is already there is in its folder.
+fn kind_for_install(
+    record: &ServerRecord,
+    dir: &Path,
+    installed: &[InstalledModRecord],
+    project_id: &str,
+    version: Option<&modrinth::VersionInfo>,
+) -> String {
+    let mods = match version {
+        Some(version) => {
+            let is_for = |loaders: &[&str]| {
+                version
+                    .loaders
+                    .iter()
+                    .any(|one| loaders.iter().any(|l| l.eq_ignore_ascii_case(one)))
+            };
+            let loaders = |mods| {
+                modrinth::loaders_for_kind(kind_for(record, mods))
+                    .map(|(_, loaders)| loaders)
+                    .unwrap_or_default()
+            };
+            is_for(&loaders(true)) && !is_for(&loaders(false))
+        }
+        None => installed.iter().any(|row| {
+            row.project_id.as_deref() == Some(project_id)
+                && dir.join("mods").join(&row.file_name).is_file()
+        }),
+    };
+    kind_for(record, mods).to_string()
 }
 
 fn loaders_for(
@@ -1892,10 +2052,15 @@ fn loaders_for(
 ) -> Result<Vec<&'static str>, String> {
     match (kind, server_id) {
         (ContentKind::Datapack, _) => Ok(vec!["datapack"]),
+        (ContentKind::World | ContentKind::Addon | ContentKind::Texture, _) => Ok(Vec::new()),
         (_, None) => Ok(vec!["fabric", "neoforge", "forge", "quilt"]),
-        (_, Some(id)) => modrinth::loaders_for_kind(&record_of(state, id)?.kind)
-            .map(|(_, loaders)| loaders)
-            .map_err(report),
+        (_, Some(id)) => {
+            let record = record_of(state, id)?;
+            let mods = matches!(kind, ContentKind::Mod | ContentKind::Modpack);
+            modrinth::loaders_for_kind(kind_for(&record, mods))
+                .map(|(_, loaders)| loaders)
+                .map_err(report)
+        }
     }
 }
 
@@ -1924,18 +2089,15 @@ async fn list_content_versions(
     blocking(app, move |state| {
         let loaders = loaders_for(state, server_id, kind)?;
         if curseforge::is_curseforge(&project_id) {
-            if kind == ContentKind::Datapack {
-                return Err(report("CurseForge does not have data packs."));
-            }
-            let extension = match kind {
-                ContentKind::Mod => ".jar",
-                ContentKind::Modpack => ".zip",
-                ContentKind::Datapack => ".zip",
-            };
-            let game_version = match server_id {
-                Some(id) => Some(record_of(state, id)?.version),
-                None => None,
-            };
+            let record = server_id.map(|id| record_of(state, id)).transpose()?;
+            let bedrock = record.as_ref().is_some_and(|r| r.kind == bds::KIND);
+            let endings = catalog_content::endings(kind, bedrock);
+            // Worlds and packs of an older version open in a newer server.
+            let by_version = matches!(
+                kind,
+                ContentKind::Mod | ContentKind::Plugin | ContentKind::Modpack
+            );
+            let game_version = record.filter(|_| by_version).map(|r| r.version);
             let catalog = catalog()?;
             let versions = if kind == ContentKind::Modpack {
                 catalog.server_packs(&project_id, game_version.as_deref())
@@ -1943,17 +2105,26 @@ async fn list_content_versions(
                 catalog.versions(&project_id, game_version.as_deref(), &loaders, None)
             }
             .map_err(report)?;
+            let mut versions = versions;
+            if bedrock && kind == ContentKind::World {
+                // Some maps publish the packs they need apart: the map goes first.
+                versions.sort_by_key(|version| {
+                    catalog_content::file_of(version, &[".mcworld", ".mctemplate", ".zip"])
+                        .is_none()
+                });
+            }
             return Ok(versions
                 .into_iter()
                 .filter(|version| {
-                    version.loaders.is_empty()
+                    !by_version
+                        || version.loaders.is_empty()
                         || version
                             .loaders
                             .iter()
                             .any(|l| loaders.contains(&l.as_str()))
                 })
                 .filter_map(|version| {
-                    let size = version.file_ending_in(extension).ok()?.size;
+                    let size = catalog_content::file_of(&version, endings)?.size;
                     Some(VersionSummary {
                         id: version.id,
                         version_number: version.version_number,
@@ -1968,9 +2139,9 @@ async fn list_content_versions(
                 .collect());
         }
         let extension = match kind {
-            ContentKind::Mod => ".jar",
+            ContentKind::Mod | ContentKind::Plugin => ".jar",
             ContentKind::Modpack => ".mrpack",
-            ContentKind::Datapack => ".zip",
+            _ => ".zip",
         };
         let versions = modrinth::all_versions(&project_id, &loaders).map_err(report)?;
         Ok(versions
@@ -2007,7 +2178,6 @@ async fn install_mod(
     project_id: String,
     version_id: Option<String>,
 ) -> Result<Vec<String>, String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     install_content(&app, &state, server_id, &project_id, version_id).await
 }
@@ -2059,7 +2229,8 @@ async fn install_curseforge_content(
     let dir = dir_of(&record, &settings);
     let mut installed = with_db(state, |db| db.list_installed_mods(server_id))?;
     installed.retain(|row| !row.file_name.starts_with(DATAPACK_ROW));
-    let (kind, game_version) = (record.kind.clone(), record.version.clone());
+    let game_version = record.version.clone();
+    let kind = kind_for_install(&record, &dir, &installed, project_id, None);
     let (_, loaders) = modrinth::loaders_for_kind(&kind).map_err(report)?;
     let wanted_project = project_id.to_string();
     let wanted_version = version_id.clone();
@@ -2098,7 +2269,7 @@ async fn install_curseforge_content(
     })
     .await?;
     let mut progress = progress_for(app.clone(), server_id);
-    let record_kind = record.kind.clone();
+    let record_kind = kind_for_install(&record, &dir, &installed, project_id, Some(&version));
     let dir_for_install = dir.clone();
     let installed_for_install = installed.clone();
     let outcome = tauri::async_runtime::spawn_blocking(move || {
@@ -2147,7 +2318,8 @@ async fn install_content(
     let mut installed = with_db(state, |db| db.list_installed_mods(server_id))?;
     installed.retain(|row| !row.file_name.starts_with(DATAPACK_ROW));
     let project_id = project_id.to_string();
-    let (kind, game_version) = (record.kind.clone(), record.version.clone());
+    let game_version = record.version.clone();
+    let kind = kind_for_install(&record, &dir, &installed, &project_id, None);
     let version = tauri::async_runtime::spawn_blocking(move || match version_id {
         Some(id) => modrinth::version_by_id(&id),
         None => {
@@ -2171,10 +2343,17 @@ async fn install_content(
     })
     .await?;
     let mut progress = progress_for(app.clone(), server_id);
+    let kind = kind_for_install(
+        &record,
+        &dir,
+        &installed,
+        &version.project_id,
+        Some(&version),
+    );
     let outcome = tauri::async_runtime::spawn_blocking(move || {
         content::install_version(
             &dir,
-            &record.kind,
+            &kind,
             &version,
             &record.version,
             None,
@@ -2199,6 +2378,8 @@ struct InstalledModView {
     record: InstalledModRecord,
     size_bytes: u64,
     enabled: bool,
+    /// In the folder of mods; an Arclight has plugins too.
+    is_mod: bool,
 }
 
 #[derive(Clone, Serialize)]
@@ -2245,6 +2426,7 @@ fn list_installed_mods(
                 enabled: content::is_enabled(&record.file_name),
                 record,
                 size_bytes: entry.metadata().map(|m| m.len()).unwrap_or(0),
+                is_mod: folder == "mods",
             });
         }
     }
@@ -2275,9 +2457,12 @@ async fn check_mod_updates(app: AppHandle, server_id: i64) -> Result<Vec<ModUpda
 
 fn newer_versions(state: &AppState, server_id: i64) -> Result<Vec<ModUpdate>, String> {
     let record = record_of(state, server_id)?;
-    let Ok((_, loaders)) = modrinth::loaders_for_kind(&record.kind) else {
+    let Ok((_, own)) = modrinth::loaders_for_kind(&record.kind) else {
         return Ok(Vec::new());
     };
+    let of_mods = modrinth::loaders_for_kind(kind_for(&record, true))
+        .map(|(_, loaders)| loaders)
+        .unwrap_or_default();
     let settings = with_db(state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
     let mut rows = with_db(state, |db| db.list_installed_mods(server_id))?;
@@ -2296,7 +2481,9 @@ fn newer_versions(state: &AppState, server_id: i64) -> Result<Vec<ModUpdate>, St
             let tasks: Vec<_> = chunk
                 .iter()
                 .map(|row| {
-                    let (loaders, version) = (&loaders, &record.version);
+                    let is_mod = dir.join("mods").join(&row.file_name).is_file();
+                    let loaders = if is_mod { &of_mods } else { &own };
+                    let version = &record.version;
                     scope.spawn(move || {
                         let project = row.project_id.as_ref()?;
                         let latest = if curseforge::is_curseforge(project) {
@@ -2362,7 +2549,6 @@ async fn update_mod(
     server_id: i64,
     file_name: String,
 ) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let project_id = with_db(&state, |db| db.list_installed_mods(server_id))?
         .into_iter()
@@ -2383,15 +2569,15 @@ async fn remove_mod(
     server_id: i64,
     file_name: String,
 ) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
     let path = installed_file_path(&dir, &file_name)?;
-    tauri::async_runtime::spawn_blocking(move || move_to_trash(&path))
+    let removed = tauri::async_runtime::spawn_blocking(move || move_to_trash(&path))
         .await
-        .map_err(report)??;
+        .map_err(report)?;
+    live::explained(&state, server_id, removed)?;
     with_db(&state, |db| db.delete_installed_mod(server_id, &file_name))
 }
 
@@ -2409,7 +2595,6 @@ async fn import_mrpack(
     server_id: i64,
     mrpack_path: String,
 ) -> Result<MrpackOutcomeView, String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
@@ -2424,7 +2609,7 @@ async fn import_mrpack(
         content::import_modpack(
             &catalog,
             &dir,
-            &record.kind,
+            kind_for(&record, true),
             &record.version,
             &path,
             &installed,
@@ -2454,7 +2639,6 @@ async fn update_all_mods(
     server_id: i64,
     file_names: Vec<String>,
 ) -> Result<usize, String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let mut done = 0;
     for name in &file_names {
@@ -2479,7 +2663,6 @@ fn set_mod_enabled(
     file_name: String,
     enabled: bool,
 ) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let dir = server_dir(&state, server_id)?;
     let path = installed_file_path(&dir, &file_name)?;
@@ -2487,7 +2670,11 @@ fn set_mod_enabled(
         fogat_core::soulshale_plugins::turn_on(&dir).map_err(report)?;
     }
     // Nothing is lost and it is undone the same way, so no backup is needed.
-    let new_name = content::set_enabled(&path, enabled).map_err(report)?;
+    let new_name = live::explained(
+        &state,
+        server_id,
+        content::set_enabled(&path, enabled).map_err(report),
+    )?;
     let known = with_db(&state, |db| db.list_installed_mods(server_id))?
         .into_iter()
         .find(|row| row.file_name == file_name);
@@ -2507,7 +2694,6 @@ async fn add_local_mods(
     server_id: i64,
     paths: Vec<String>,
 ) -> Result<usize, String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
@@ -2516,7 +2702,18 @@ async fn add_local_mods(
     metrics::require_room(&app, server_id, sources).await?;
     let files = tauri::async_runtime::spawn_blocking(move || {
         let sources: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
-        content::add_local(&dir, &record.kind, &sources).map_err(report)
+        let (mods, plugins): (Vec<_>, Vec<_>) =
+            sources.into_iter().partition(|path| content::is_mod(path));
+        let mut files = Vec::new();
+        for (kind, sources) in [
+            (kind_for(&record, true), mods),
+            (record.kind.as_str(), plugins),
+        ] {
+            if !sources.is_empty() {
+                files.extend(content::add_local(&dir, kind, &sources).map_err(report)?);
+            }
+        }
+        Ok::<_, String>(files)
     })
     .await
     .map_err(report)??;
@@ -2725,15 +2922,7 @@ fn write_file(
     revision: String,
 ) -> Result<files::TextFile, String> {
     let _guard = reserve(&state, server_id)?;
-    let running = state.processes.is_running(server_id);
-    files::write_text(
-        &server_dir(&state, server_id)?,
-        &path,
-        &text,
-        &revision,
-        running,
-    )
-    .map_err(report)
+    files::write_text(&server_dir(&state, server_id)?, &path, &text, &revision).map_err(report)
 }
 
 #[tauri::command(async)]
@@ -2755,10 +2944,10 @@ async fn rename_file(
     path: String,
     name: String,
 ) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let dir = server_dir(&state, server_id)?;
-    files::rename(&dir, &path, &name).map_err(report)
+    let renamed = files::rename(&dir, &path, &name).map_err(report);
+    live::explained(&state, server_id, renamed)
 }
 
 #[tauri::command]
@@ -2767,13 +2956,14 @@ async fn delete_file(
     server_id: i64,
     path: String,
 ) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let dir = server_dir(&state, server_id)?;
     files::resolve_item(&dir, &path).map_err(report)?;
-    tauri::async_runtime::spawn_blocking(move || bin::put(&dir, &path).map_err(report))
-        .await
-        .map_err(report)?
+    let deleted =
+        tauri::async_runtime::spawn_blocking(move || bin::put(&dir, &path).map_err(report))
+            .await
+            .map_err(report)?;
+    live::explained(&state, server_id, deleted)
 }
 
 #[tauri::command]
@@ -2788,7 +2978,6 @@ async fn list_trash(app: AppHandle, server_id: i64) -> Result<Vec<bin::TrashItem
 #[tauri::command]
 async fn restore_trash(app: AppHandle, server_id: i64, id: String) -> Result<String, String> {
     blocking(app, move |state| {
-        require_stopped(state, server_id)?;
         let _guard = reserve(state, server_id)?;
         bin::restore(&server_dir(state, server_id)?, &id).map_err(report)
     })
@@ -2828,7 +3017,6 @@ async fn upload_files(
     folder: String,
     paths: Vec<String>,
 ) -> Result<usize, String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let dir = server_dir(&state, server_id)?;
     let sources: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
@@ -2857,12 +3045,14 @@ async fn install_world(
     path: String,
     activate: bool,
 ) -> Result<String, String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
     metrics::require_room(&app, server_id, vec![PathBuf::from(&path)]).await?;
+    if activate {
+        live::note_world(&state, server_id, &dir);
+    }
     let mut progress = progress_for(app, server_id);
     tauri::async_runtime::spawn_blocking(move || {
         let source = Path::new(&path);
@@ -2880,26 +3070,35 @@ async fn install_world(
 /// Nothing is deleted: the world in use until now stays in its folder.
 #[tauri::command(async)]
 fn activate_world(state: State<'_, AppState>, server_id: i64, name: String) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
-    worlds::set_active(&server_dir(&state, server_id)?, &name).map_err(report)
+    let dir = server_dir(&state, server_id)?;
+    live::note_world(&state, server_id, &dir);
+    worlds::set_active(&dir, &name).map_err(report)
 }
 
 #[tauri::command]
 async fn delete_world(
+    app: AppHandle,
     state: State<'_, AppState>,
     server_id: i64,
     name: String,
 ) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let dir = server_dir(&state, server_id)?;
     let folders = worlds::world_folders(&dir, &name).map_err(report)?;
-    tauri::async_runtime::spawn_blocking(move || {
-        folders.iter().try_for_each(|folder| move_to_trash(folder))
-    })
-    .await
-    .map_err(report)??;
+    let open = live::has_open(&state, server_id, &dir, &name);
+    let work = async {
+        tauri::async_runtime::spawn_blocking(move || {
+            folders.iter().try_for_each(|folder| move_to_trash(folder))
+        })
+        .await
+        .map_err(report)?
+    };
+    if open {
+        live::while_off(&app, &state, server_id, work).await?;
+    } else {
+        work.await?;
+    }
     let prefix = datapack_row(&name, "");
     for row in with_db(&state, |db| db.list_installed_mods(server_id))? {
         if row.file_name.starts_with(&prefix) {
@@ -2977,7 +3176,6 @@ async fn install_datapack(
     world: String,
     version_id: String,
 ) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
@@ -2986,11 +3184,27 @@ async fn install_datapack(
     let dest = worlds::datapacks_dir(&dir, &world).map_err(report)?;
     let mut progress = progress_for(app.clone(), server_id);
     let outcome = tauri::async_runtime::spawn_blocking(move || {
-        let version = modrinth::version_by_id(&version_id)?;
+        let catalog = if curseforge::is_curseforge(&version_id) {
+            Some(catalog().map_err(fogat_core::CoreError::message)?)
+        } else {
+            None
+        };
+        let version = match &catalog {
+            Some(catalog) => catalog.file("", &version_id)?,
+            None => modrinth::version_by_id(&version_id)?,
+        };
         require_room_for_new(&app.state(), server_id, &version, ".zip", &installed)
             .map_err(fogat_core::CoreError::message)?;
         let game = &record.version;
-        content::install_datapack(&dir, dest, &version, game, &installed, &mut progress)
+        content::install_datapack(
+            catalog.as_ref(),
+            &dir,
+            dest,
+            &version,
+            game,
+            &installed,
+            &mut progress,
+        )
     })
     .await
     .map_err(report)?
@@ -3019,7 +3233,6 @@ async fn add_datapacks(
     world: String,
     paths: Vec<String>,
 ) -> Result<usize, String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let dir = server_dir(&state, server_id)?;
     let sources: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
@@ -3051,7 +3264,6 @@ async fn remove_datapack(
     world: String,
     file_name: String,
 ) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let dir = server_dir(&state, server_id)?;
     let path = worlds::datapack_path(&dir, &world, &file_name).map_err(report)?;
@@ -3292,6 +3504,7 @@ fn begin(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         .map_err(|err| -> Box<dyn std::error::Error> { err.to_string().into() })?;
     // Modpacks downloaded for something that was not finished.
     let _ = std::fs::remove_dir_all(app_dir.join("modpacks"));
+    let _ = std::fs::remove_dir_all(app_dir.join("downloads"));
     let handle = app.app_handle().clone();
     let on_line = Arc::new(move |server_id, line| {
         remote::on_line(&handle, server_id, &line);
@@ -3302,9 +3515,8 @@ fn begin(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     #[cfg(desktop)]
     let programs = app_dir.join("keeper");
     #[cfg(desktop)]
-    let launcher = Arc::new(move |order: &keeper::Order| {
-        keeper::launch(&keeper_program(&programs)?, order)
-    });
+    let launcher =
+        Arc::new(move |order: &keeper::Order| keeper::launch(&keeper_program(&programs)?, order));
     #[cfg(mobile)]
     let launcher = Arc::new(|order: &keeper::Order| keeper::launch(&java::runner()?, order));
     let processes = ProcessManager::new(app_dir.join("running"), launcher, on_line);
@@ -3321,6 +3533,7 @@ fn begin(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         tunnel: TunnelManager::default(),
         public: XeroTunnel::default(),
         usage: UsageMonitor::default(),
+        opened: live::Opened::default(),
         metrics: metrics::Monitor::default(),
         diagnosis: diagnosis::Desk::default(),
         recoveries: Mutex::default(),
@@ -3351,6 +3564,10 @@ fn begin(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     });
     let state = app.state::<AppState>();
     let servers = with_db(&state, |db| db.list_servers()).unwrap_or_default();
+    // Those of before had a number. Nothing works with them yet.
+    for server in &servers {
+        name_folder(&state, server.id);
+    }
     if servers.iter().any(|s| tunnel_enabled(&state, s.id)) {
         connect_tunnel(app.handle().clone());
     }
@@ -3375,6 +3592,9 @@ pub fn run(context: tauri::Context) {
     {
         std::process::exit(keeper::run());
     }
+    // Nor here: it is the Linux where the Bedrock server runs on a Mac.
+    #[cfg(target_os = "macos")]
+    fogat_linux::run_if_asked();
     let builder = tauri::Builder::default();
     // Opening it again shows the one in the background. macOS does it by itself.
     // One under development may be open next to the installed one.
@@ -3424,6 +3644,7 @@ pub fn run(context: tauri::Context) {
             tunnel_enable,
             tunnel_disable,
             addons::official_bedrock_problem,
+            catalog_content::install_from_curseforge,
             addons::list_addons,
             addons::add_addons,
             addons::set_addon_active,

@@ -231,5 +231,7 @@
   "guest.install": "所有者需要完成此服务器的安装。",
   "guest.eula": "所有者还需接受 Minecraft 许可协议。",
   "guest.lost": "连接已断开。重试前请先确认操作是否已完成。",
-  "guest.restoreText": "服务器将回到 {date} 的状态。当前内容会移到所有者的回收站。"
+  "guest.restoreText": "服务器将回到 {date} 的状态。当前内容会移到所有者的回收站。",
+  "battery.offer": "Android 可能会为了省电而关闭你的服务器。允许 Fogat 不受限制地运行，让服务器保持开启。",
+  "battery.allow": "允许"
 }

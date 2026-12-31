@@ -120,16 +120,6 @@
   .link-button {
     @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 self-start rounded-[10px] border-0 bg-surface-4 px-2.5 text-sm font-semibold leading-5 text-contrast no-underline shadow-[inset_0_0_0_1px_var(--surface-5)] transition-[background-color,color,filter,transform] duration-150 ease-out enabled:active:scale-[0.97] hover:brightness-110 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50;
   }
-  .icon-button {
-    @apply inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 text-secondary hover:bg-surface-4 hover:text-contrast disabled:cursor-not-allowed disabled:opacity-40;
-    transition:
-      background-color 0.15s,
-      color 0.15s,
-      transform 0.1s;
-  }
-  .icon-button:active:not(:disabled) {
-    transform: scale(0.97);
-  }
   .row {
     @apply flex flex-wrap items-center gap-x-4 gap-y-2 border-0 border-b border-solid border-surface-5 py-3 last:border-b-0 short:py-2;
   }

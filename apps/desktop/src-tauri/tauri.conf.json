@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Fogat",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "identifier": "net.xerohost.fogat",
   "build": {
     "beforeDevCommand": "npm --prefix ../desktop-frontend run dev",
@@ -51,6 +51,7 @@
     "shortDescription": "Create and manage Minecraft servers on your computer",
     "longDescription": "Create and manage Minecraft Java and Bedrock servers on your own computer, and control them from your phone.",
     "resources": { "../../../LICENSE": "LICENSE", "../../../THIRD-PARTY.md": "THIRD-PARTY.md" },
+    "macOS": { "entitlements": "installer/mac.entitlements" },
     "linux": {
       "deb": { "files": { "/usr/share/metainfo/net.xerohost.fogat.metainfo.xml": "installer/net.xerohost.fogat.metainfo.xml" } },
       "rpm": { "files": { "/usr/share/metainfo/net.xerohost.fogat.metainfo.xml": "installer/net.xerohost.fogat.metainfo.xml" } },

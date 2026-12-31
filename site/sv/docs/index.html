@@ -1,0 +1,506 @@
+<!doctype html>
+<!-- Written by scripts/site/build.mjs: change it there, not here. -->
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dokumentation — Fogat</title>
+  <meta name="description" content="Fogat-dokumentation: installera Fogat, skapa din första Java- eller Bedrock-server, spela med vänner, hantera spelare, moddar och säkerhetskopior, styr den från din telefon, flytta till XeroHost 24/7, säkerhet, gränser och felsökning.">
+  <meta name="theme-color" content="#15171b">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://fogat.xero.lol/sv/docs/">
+  <link rel="alternate" hreflang="en" href="https://fogat.xero.lol/docs/">
+  <link rel="alternate" hreflang="es" href="https://fogat.xero.lol/es/docs/">
+  <link rel="alternate" hreflang="pt" href="https://fogat.xero.lol/pt/docs/">
+  <link rel="alternate" hreflang="fr" href="https://fogat.xero.lol/fr/docs/">
+  <link rel="alternate" hreflang="de" href="https://fogat.xero.lol/de/docs/">
+  <link rel="alternate" hreflang="it" href="https://fogat.xero.lol/it/docs/">
+  <link rel="alternate" hreflang="nl" href="https://fogat.xero.lol/nl/docs/">
+  <link rel="alternate" hreflang="sv" href="https://fogat.xero.lol/sv/docs/">
+  <link rel="alternate" hreflang="pl" href="https://fogat.xero.lol/pl/docs/">
+  <link rel="alternate" hreflang="cs" href="https://fogat.xero.lol/cs/docs/">
+  <link rel="alternate" hreflang="ro" href="https://fogat.xero.lol/ro/docs/">
+  <link rel="alternate" hreflang="hu" href="https://fogat.xero.lol/hu/docs/">
+  <link rel="alternate" hreflang="el" href="https://fogat.xero.lol/el/docs/">
+  <link rel="alternate" hreflang="ru" href="https://fogat.xero.lol/ru/docs/">
+  <link rel="alternate" hreflang="uk" href="https://fogat.xero.lol/uk/docs/">
+  <link rel="alternate" hreflang="tr" href="https://fogat.xero.lol/tr/docs/">
+  <link rel="alternate" hreflang="ar" href="https://fogat.xero.lol/ar/docs/">
+  <link rel="alternate" hreflang="id" href="https://fogat.xero.lol/id/docs/">
+  <link rel="alternate" hreflang="vi" href="https://fogat.xero.lol/vi/docs/">
+  <link rel="alternate" hreflang="zh" href="https://fogat.xero.lol/zh/docs/">
+  <link rel="alternate" hreflang="zh-TW" href="https://fogat.xero.lol/zh-TW/docs/">
+  <link rel="alternate" hreflang="ja" href="https://fogat.xero.lol/ja/docs/">
+  <link rel="alternate" hreflang="ko" href="https://fogat.xero.lol/ko/docs/">
+  <link rel="alternate" hreflang="x-default" href="https://fogat.xero.lol/docs/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Fogat">
+  <meta property="og:title" content="Fogat-dokumentation">
+  <meta property="og:description" content="Allt från din första server till säkerhetskopior, moddar, telefonstyrning och XeroHost 24/7. Skrivet för Fogat 0.6.0 (beta).">
+  <meta property="og:url" content="https://fogat.xero.lol/sv/docs/">
+  <meta property="og:image" content="https://fogat.xero.lol/assets/share-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="../../assets/symbol.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="../../assets/icon-512.png">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Hoppa till innehållet</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../"><img src="../../assets/logo-on-dark.svg" alt="Fogat, startsida" width="70" height="30"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-bars" aria-hidden="true"></span>Meny</button>
+      <nav id="site-nav" class="site-nav" aria-label="Huvudmeny">
+        <ul>
+          <li><a href="../#app">Appen</a></li>
+          <li><a href="../#engines">Motorer</a></li>
+          <li><a href="../#phone">Telefonen</a></li>
+          <li><a href="../#security">Säkerhet</a></li>
+          <li><a href="./" aria-current="page">Dokumentation</a></li>
+          <li><a href="https://github.com/raimondarias/Fogat">GitHub</a></li>
+        </ul>
+        <div class="header-actions">
+          <div class="lang">
+            <button class="lang-btn" type="button" aria-expanded="false" aria-controls="lang-menu"><img class="flag" src="../../assets/flags/sv.svg" alt="" width="24" height="18">Svenska<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
+            <div class="lang-menu" id="lang-menu">
+              <a href="../../docs/" lang="en" hreflang="en"><img class="flag" src="../../assets/flags/en.svg" alt="" width="24" height="18">English</a>
+              <a href="../../es/docs/" lang="es" hreflang="es"><img class="flag" src="../../assets/flags/es.svg" alt="" width="24" height="18">Español</a>
+              <a href="../../pt/docs/" lang="pt" hreflang="pt"><img class="flag" src="../../assets/flags/pt.svg" alt="" width="24" height="18">Português (Brasil)</a>
+              <a href="../../fr/docs/" lang="fr" hreflang="fr"><img class="flag" src="../../assets/flags/fr.svg" alt="" width="24" height="18">Français</a>
+              <a href="../../de/docs/" lang="de" hreflang="de"><img class="flag" src="../../assets/flags/de.svg" alt="" width="24" height="18">Deutsch</a>
+              <a href="../../it/docs/" lang="it" hreflang="it"><img class="flag" src="../../assets/flags/it.svg" alt="" width="24" height="18">Italiano</a>
+              <a href="../../nl/docs/" lang="nl" hreflang="nl"><img class="flag" src="../../assets/flags/nl.svg" alt="" width="24" height="18">Nederlands</a>
+              <a href="./" lang="sv" hreflang="sv" aria-current="true"><img class="flag" src="../../assets/flags/sv.svg" alt="" width="24" height="18">Svenska</a>
+              <a href="../../pl/docs/" lang="pl" hreflang="pl"><img class="flag" src="../../assets/flags/pl.svg" alt="" width="24" height="18">Polski</a>
+              <a href="../../cs/docs/" lang="cs" hreflang="cs"><img class="flag" src="../../assets/flags/cs.svg" alt="" width="24" height="18">Čeština</a>
+              <a href="../../ro/docs/" lang="ro" hreflang="ro"><img class="flag" src="../../assets/flags/ro.svg" alt="" width="24" height="18">Română</a>
+              <a href="../../hu/docs/" lang="hu" hreflang="hu"><img class="flag" src="../../assets/flags/hu.svg" alt="" width="24" height="18">Magyar</a>
+              <a href="../../el/docs/" lang="el" hreflang="el"><img class="flag" src="../../assets/flags/el.svg" alt="" width="24" height="18">Ελληνικά</a>
+              <a href="../../ru/docs/" lang="ru" hreflang="ru"><img class="flag" src="../../assets/flags/ru.svg" alt="" width="24" height="18">Русский</a>
+              <a href="../../uk/docs/" lang="uk" hreflang="uk"><img class="flag" src="../../assets/flags/uk.svg" alt="" width="24" height="18">Українська</a>
+              <a href="../../tr/docs/" lang="tr" hreflang="tr"><img class="flag" src="../../assets/flags/tr.svg" alt="" width="24" height="18">Türkçe</a>
+              <a href="../../ar/docs/" lang="ar" hreflang="ar"><img class="flag" src="../../assets/flags/ar.svg" alt="" width="24" height="18">العربية</a>
+              <a href="../../id/docs/" lang="id" hreflang="id"><img class="flag" src="../../assets/flags/id.svg" alt="" width="24" height="18">Bahasa Indonesia</a>
+              <a href="../../vi/docs/" lang="vi" hreflang="vi"><img class="flag" src="../../assets/flags/vi.svg" alt="" width="24" height="18">Tiếng Việt</a>
+              <a href="../../zh/docs/" lang="zh" hreflang="zh"><img class="flag" src="../../assets/flags/zh.svg" alt="" width="24" height="18">简体中文</a>
+              <a href="../../zh-TW/docs/" lang="zh-TW" hreflang="zh-TW"><img class="flag" src="../../assets/flags/zh-TW.svg" alt="" width="24" height="18">繁體中文（台灣）</a>
+              <a href="../../ja/docs/" lang="ja" hreflang="ja"><img class="flag" src="../../assets/flags/ja.svg" alt="" width="24" height="18">日本語</a>
+              <a href="../../ko/docs/" lang="ko" hreflang="ko"><img class="flag" src="../../assets/flags/ko.svg" alt="" width="24" height="18">한국어</a>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="../#download"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>Ladda ner</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap-docs docs-layout" tabindex="-1">
+    <aside class="docs-sidebar">
+      <details class="toc-mobile">
+        <summary>På den här sidan</summary>
+        <nav class="toc" aria-label="På den här sidan">
+          <ul>
+              <li><a href="#getting-started">Kom igång</a></li>
+              <li><a href="#playing-with-friends">Spela med vänner</a></li>
+              <li><a href="#mods-plugins-modpacks">Moddar, plugins och modpack</a></li>
+              <li><a href="#engines">Motorer</a></li>
+              <li><a href="#players-whitelist">Spelare, vitlista och behörigheter</a></li>
+              <li><a href="#backups-worlds-files">Säkerhetskopior, världar och filer</a></li>
+              <li><a href="#startup-metrics">Uppstart, vila och mätvärden</a></li>
+              <li><a href="#phone-app">Telefonappen</a></li>
+              <li><a href="#access">Åtkomst: låt andra hantera en server</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">Säkerhet och integritet</a></li>
+              <li><a href="#streamer-mode">Streamer- och integritetsläge</a></li>
+              <li><a href="#limits-accounts">Gränser och konton</a></li>
+              <li><a href="#faq">Vanliga frågor</a></li>
+              <li><a href="#troubleshooting">Felsökning</a></li>
+              <li><a href="#build-from-source">Bygg från källkoden</a></li>
+              <li><a href="#license-credits">Licens och krediter</a></li>
+          </ul>
+        </nav>
+      </details>
+      <nav class="toc toc-desktop" aria-label="Dokumentationsavsnitt">
+        <p class="toc-title">På den här sidan</p>
+        <ul>
+              <li><a href="#getting-started">Kom igång</a></li>
+              <li><a href="#playing-with-friends">Spela med vänner</a></li>
+              <li><a href="#mods-plugins-modpacks">Moddar, plugins och modpack</a></li>
+              <li><a href="#engines">Motorer</a></li>
+              <li><a href="#players-whitelist">Spelare, vitlista och behörigheter</a></li>
+              <li><a href="#backups-worlds-files">Säkerhetskopior, världar och filer</a></li>
+              <li><a href="#startup-metrics">Uppstart, vila och mätvärden</a></li>
+              <li><a href="#phone-app">Telefonappen</a></li>
+              <li><a href="#access">Åtkomst: låt andra hantera en server</a></li>
+              <li><a href="#xerohost-24-7">XeroHost 24/7</a></li>
+              <li><a href="#security-privacy">Säkerhet och integritet</a></li>
+              <li><a href="#streamer-mode">Streamer- och integritetsläge</a></li>
+              <li><a href="#limits-accounts">Gränser och konton</a></li>
+              <li><a href="#faq">Vanliga frågor</a></li>
+              <li><a href="#troubleshooting">Felsökning</a></li>
+              <li><a href="#build-from-source">Bygg från källkoden</a></li>
+              <li><a href="#license-credits">Licens och krediter</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <article class="docs-content">
+      <header class="docs-intro">
+        <p class="eyebrow">Dokumentation</p>
+        <h1>Fogat-dokumentation</h1>
+        <p class="lead">Allt från din första server till säkerhetskopior, moddar, telefonstyrning och XeroHost 24/7. Skrivet för Fogat 0.6.0 (beta).</p>
+        <p class="docs-meta">Ny här? Börja med <a href="#getting-started">Kom igång</a>, eller <a href="https://github.com/raimondarias/Fogat/releases/latest">ladda ner den senaste versionen</a>.</p>
+      </header>
+
+      <section id="getting-started" aria-labelledby="getting-started-title">
+        <h2 id="getting-started-title">Kom igång</h2>
+        <p>Fogat körs på din egen dator och sparar varje server i sin egen mapp. Ingenting publiceras på internet om du inte slår på en offentlig adress eller laddar upp en server till XeroHost. Du behöver inget konto för att skapa och köra servrar på din dator.</p>
+        <h3>Installera Fogat</h3>
+        <p>Ladda ner filen för ditt system från <a href="../#download">nedladdningsavsnittet</a> på startsidan eller från <a href="https://github.com/raimondarias/Fogat/releases/latest">GitHub Releases</a> och följ sedan din plattform:</p>
+        <ol><li><strong>Windows 10 och 11:</strong> kör <code>Fogat_0.6.0_windows_x64-setup.exe</code> och följ installationsprogrammet. Det är inte signerat med ett certifikat än, så SmartScreen visar en varning: välj <strong>Mer information</strong> och sedan <strong>Kör ändå</strong>.</li><li><strong>macOS (Apple silicon och Intel):</strong> öppna <code>Fogat_0.6.0_macos_universal.dmg</code> och öppna appen en gång. Den är inte notarisierad än, så Gatekeeper kan blockera den första starten: gå till <strong>Systeminställningar → Integritet och säkerhet</strong> och välj <strong>Öppna ändå</strong>.</li><li><strong>Linux:</strong> installera <code>Fogat_0.6.0_linux_amd64.deb</code> (Debian, Ubuntu) eller <code>Fogat_0.6.0_linux_x86_64.rpm</code> (Fedora, openSUSE) med ditt pakethanteringsprogram, till exempel <code>sudo apt install ./Fogat_0.6.0_linux_amd64.deb</code>. På andra distributioner gör du <code>Fogat_0.6.0_linux_x86_64.AppImage</code> körbar med <code>chmod +x</code> och kör den.</li><li><strong>Android 7 eller nyare:</strong> öppna <code>Fogat_0.6.0_android.apk</code> i din webbläsare och tillåt webbläsaren att installera appar när den frågar.</li><li><strong>iPhone och iPad:</strong> det finns ingen signerad app än. Öppna <a href="https://app.xero.lol">app.xero.lol</a> i Safari och lägg till den på din hemskärm; därifrån beter den sig som en app. Den osignerade <code>.ipa</code> behöver ett signeringsverktyg med ditt eget Apple-konto.</li></ol>
+        <p>Varje version publicerar <code>SHA256SUMS.txt</code> med hashvärdet för varje fil, så att du kan kontrollera att det du laddade ner är intakt.</p>
+        <h3>Uppdateringar</h3>
+        <p>Installerade kopior av Fogat letar efter en ny version när de öppnas och var några timmar. När en finns ute säger en banner i sidopanelen det. Du kan också kontrollera för hand i <strong>Inställningar → Om</strong>, där den aktuella versionen visas. Uppdateringen ber om bekräftelse först: Fogat stängs och öppnas igen av sig självt, servrar som kör håller sig igång, och spelare som kommer in via en internetadress kan kopplas från i några sekunder.</p>
+        <h3>Första start</h3>
+        <p>Första gången du öppnar Fogat hamnar du på <strong>Mina servrar</strong>, listan över dina servrar. Därifrån kan du <strong>Skapa server</strong> eller importera en som du redan har. Kugghjulet längst ner till vänster öppnar <strong>Inställningar</strong> (språk, utseende, säkerhetskopior, konto, telefon med mera). Allt körs på din dator: en server fungerar medan datorn är på. Om du stänger Fogat fortsätter de servrar som är på att vara på, och du hittar dem igen när du öppnar det.</p>
+        <h3>En guidad tur på tre minuter</h3>
+        <p>Vid en första start går en kort tur igenom hur du skapar en server, startar och stoppar säkert, bjuder in vänner, moddar och plugins, säkerhetskopior och telefonappen. Använd <strong>Nästa</strong> för att gå vidare, <strong>Hoppa över steget</strong> för att passera en skärm, eller <strong>Hoppa över allt</strong> för att bli klar på en gång; markera <strong>Visa inte detta igen</strong> om du vill att den aldrig ska visas mer. Om du redan hade servrar när turen kom markerar Fogat den som klar utan att visa den. Du kan titta på den igen när som helst från <strong>Inställningar → Om</strong> med <strong>Visa välkomstrundturen</strong>.</p>
+        <h3>Skapa din första Java-server</h3>
+        <ol><li>Välj <strong>Skapa server</strong>.</li><li>Välj <strong>Paper</strong>. Den är ett bra standardval för att spela med vänner: den är snabb och stöder plugins. Välj den Minecraft-version som Fogat erbjuder; den senaste är ett säkert val om inte en modd eller plugin behöver en äldre.</li><li>Ge servern ett namn och kontrollera förslaget för <strong>RAM</strong>. Fogat föreslår en mängd utifrån datorns minne. Du kan ändra det senare i serverns <a href="#startup-metrics">uppstartsinställningar</a>.</li><li>Välj <strong>Skapa och starta</strong>. Fogat laddar automatiskt ner Paper-servern och, om det behövs, ett matchande Java (Temurin). Du behöver inte installera Java själv.</li><li>Läs och godkänn själv Minecrafts <strong>EULA</strong>. Öppna licenslänken och markera sedan ”Jag har läst och godkänner Minecraft-licensen (EULA)”. Fogat godkänner den aldrig åt dig, och servern startar inte förrän du gör det.</li><li>Tryck på <strong>Starta</strong>. När konsolen visar <code>Done</code> körs servern. Du kan ansluta från Minecraft Java på samma dator med adressen <code>localhost</code>, eller gå vidare till <a href="#playing-with-friends">bjuda in vänner</a>.</li></ol>
+        <h3>Skapa din första Bedrock-server</h3>
+        <ol><li>Välj <strong>Skapa server</strong> och välj <strong>Bedrock</strong> (den officiella Bedrock-servern).</li><li>Ge servern ett namn. Det finns inget Java att välja och Mojang erbjuder bara den nyaste versionen, så Fogat visar bara den.</li><li>Läs Bedrock-licensen och Microsofts integritetspolicy via länkarna och markera ”Jag har läst och godkänner Minecraft-licensen (EULA) och Microsofts integritetspolicy”. Fogat godkänner den aldrig åt dig, och laddar inte ner servern förrän du gör det.</li><li>Välj <strong>Skapa och starta</strong>. Fogat laddar ner den officiella Bedrock-servern. Den körs på Windows och Linux, och på en Mac inuti ett mycket litet Linux som Fogat laddar ner första gången.</li><li>Tryck på <strong>Starta</strong> och anslut, när konsolen säger att den är klar, från Minecraft Bedrock med adressen och porten som visas på fliken <strong>Vänner</strong>. Världar och tillägg hanteras på sina egna flikar; se <a href="#mods-plugins-modpacks">Moddar, plugins och modpack</a>.</li></ol>
+        <h3>RAM och första gissningar</h3>
+        <ul><li>Fogat föreslår RAM utifrån det totala minnet i din dator. Som tumregel fungerar en liten Paper-server för några vänner bra med 2–4 GB, medan stora modpack ofta behöver 4–6 GB eller mer.</li><li>Lämna alltid minne till operativsystemet och allt annat som kör på datorn. Att ge en server för mycket RAM kan göra hela datorn långsam.</li><li>Officiella Bedrock-servrar använder inte Java och har sina egna minnesinställningar.</li><li>Förinställningar, Java-argument, vila och kraschhantering tas upp i <a href="#startup-metrics">Uppstart, vila och mätvärden</a>.</li></ul>
+        <h3>Starta och stoppa säkert</h3>
+        <ul><li><strong>Stoppa</strong> skickar Minecraft-kommandot <code>stop</code> och väntar tills världen har sparats. Om servern ignorerar det varnar Fogat dig innan processen tvångsavslutas.</li><li>Att stänga eller uppdatera Fogat stoppar inte dina servrar: de förblir på, och deras världar är trygga.</li><li>Tomma Java-servrar kan <a href="#startup-metrics">vila och vakna igen</a> när någon försöker ansluta, så de använder inga resurser medan ingen spelar.</li><li>Fogat kan importera en befintlig servermapp genom att kopiera den. Originalmappen lämnas orörd.</li></ul>
+        <nav class="next-links" aria-label="Nästa:"><span>Nästa:</span> <a href="#playing-with-friends">Spela med vänner</a></nav>
+      </section>
+
+      <section id="playing-with-friends" aria-labelledby="playing-with-friends-title">
+        <h2 id="playing-with-friends-title">Spela med vänner</h2>
+        <h3>Hemma, på ditt lokala nätverk</h3>
+        <p>Om alla är på samma Wi-Fi eller nätverkskabel behöver du ingen adresstjänst alls:</p>
+        <ol><li>Starta servern.</li><li>Kopiera på fliken <strong>Vänner</strong> adressen under <strong>I ditt nätverk</strong>: <code>localhost</code> (med porten, om den inte är standard) för spelare på den här datorn, eller datorns lokala adress för andra enheter hemma.</li><li>Välj i Minecraft <em>Multiplayer → Lägg till server</em> (Java) eller <em>Spela → Servrar → Lägg till server</em> (Bedrock) och klistra in adressen och porten.</li></ol>
+        <p>Lokala spelare når din dator direkt, så brandväggen kan fråga om den får tillåta Fogat och Java på privata nätverk; se <a href="#troubleshooting">Felsökning</a>. Vänner någon annanstans kan inte använda de här adresserna: de behöver en offentlig adress, nedan.</p>
+        <h3>En offentlig adress under xero.lol</h3>
+        <p>En offentlig adress låter vänner ansluta varifrån som helst utan att öppna någon port på din router. Din dator gör en utgående anslutning till xero.lols kant, och kanten skickar spelarna längs den anslutningen till din Minecraft-server och inget annat.</p>
+        <ol><li>Öppna din server och gå till fliken <strong>Vänner</strong>.</li><li>Välj adressalternativet <strong>xero.lol</strong> och välj ett namn. Din server blir nåbar på <code>namn.xero.lol</code>.</li><li>Slå på adressen. Java-spelare skriver <code>namn.xero.lol</code> som serveradress; Bedrock-spelare använder samma värdnamn och porten som Fogat visar bredvid adressen.</li></ol>
+        <ul><li><strong>Adressregler:</strong> namn är 3 till 24 tecken, med gemener <code>a–z</code>, siffror <code>0–9</code> och bindestreck <code>-</code>. De kan inte börja eller sluta med bindestreck, kan inte innehålla <code>--</code>, och vissa namn som <code>admin</code>, <code>www</code> eller <code>xerohost</code> är reserverade.</li><li><strong>En adress per server.</strong> En server kan dela sin offentliga adress; adressen når bara den servern.</li><li><strong>Konto:</strong> att göra anspråk på en xero.lol-adress kräver det valfria Fogat-kontot (logga in med Discord). Varje konto kan ha <strong>3 offentliga xero.lol-subdomäner</strong>.</li><li><strong>När den är nåbar:</strong> medan servern och dess offentliga adress är på, eller medan en Java-server vilar och vaknar när en spelare ansluter. Stäng av adressen eller stoppa servern så finns det inget kvar att nå.</li></ul>
+        <h3>Alternativ: playit.gg</h3>
+        <p>Om du hellre inte vill förlita dig på xero.lol integrerar Fogat även playit.gg. Anslut ditt playit.gg-konto på fliken <strong>Vänner</strong> (gratisnivån fungerar), så kör Fogat den officiella playit.gg-agenten och skapar en tunnel åt dig. Din playit.gg-nyckel sparas i operativsystemets säkra förvaring. Om playit.gg avvisar anslutningen bör du kontrollera deras webbplats: kontot kan ha för många anslutna program eller tunneln kan ha stängts av där.</p>
+        <h3>Utforma inbjudningssidan</h3>
+        <p>En inbjudan är en liten webbsida på din offentliga adress som berättar allt dina vänner behöver för att ansluta. Skapa en från serverns avsnitt <strong>Bjud in dina vänner</strong> och välj sedan <strong>Utforma sidan</strong> för att göra den till din.</p>
+        <ul><li><strong>Utseende:</strong> välj en av mallarna (Fogat, Natt, Äng, Själar, Ametist, Smedja eller Papper), justera sedan färger för bakgrund, block och accent, typsnitt, hörnform, rubrikjustering, logotyp, banner och sidans bakgrund. Textfärger anpassas automatiskt så att sidan förblir läsbar.</li><li><strong>Innehåll:</strong> ange sidans titel och beskrivning och lägg till eller ordna om block: <em>Så går du med</em>, <em>Spelare online</em>, <em>Livekarta</em>, <em>Text</em>, <em>Regler</em> och <em>Galleri</em>. Det finns ett maximalt antal block per sida. Du kan ladda upp egna bilder (PNG eller JPEG) eller använda de medföljande landskapen.</li><li><strong>Live- eller fast länk:</strong> en live-inbjudan visar alltid den aktuella versionen och moddarna och öppnas medan servern är igång eller vilar. En fast inbjudan visar servern som den var när du skapade den; om du byter version eller moddar bör du skapa och dela en ny länk.</li><li><strong>Synlighet:</strong> alla som känner till adressen kan se serverns namn, version och moddar. Lägg aldrig lösenord eller privata uppgifter på en inbjudan; sidan frågar aldrig efter lösenord.</li></ul>
+        <h3>Så ansluter vänner: Orbiont eller för hand</h3>
+        <ol><li><strong>Med Orbiont:</strong> en vän öppnar inbjudningslänken och väljer <strong>Öppna med Orbiont</strong>. Orbiont visar vad servern behöver, ber om tillåtelse, installerar exakt den versionen av Minecraft och moddarna och ansluter dem till servern. Om Orbiont inte är installerat erbjuder sidan en länk för att skaffa det.</li><li><strong>Med ett modpack:</strong> moddade servrar erbjuder en <code>.mrpack</code>-fil på inbjudningssidan med exakta moddar, Minecraft-version och laddare. Vänner öppnar den med en launcher som accepterar <code>.mrpack</code>-filer, som Modrinth App, Prism Launcher eller ATLauncher, och startar spelet därifrån. Moddar som inte finns på Modrinth listas med namn så att vänner vet vad de ska skaffa separat.</li><li><strong>Med vanilla Minecraft:</strong> inga moddar behövs. Vänner öppnar Minecraft Java med exakt den versionen som visas och lägger till serveradressen under <em>Multiplayer → Lägg till server</em>.</li><li><strong>För hand, Bedrock:</strong> öppna i Minecraft Bedrock <em>Spela → Servrar → Lägg till server</em> och ange adressen och porten som visas på inbjudan eller i Fogat.</li></ol>
+        <h3>Bedrock-spelare på en Java-server (Geyser)</h3>
+        <p>Fogat kan öppna en Java-server för Bedrock-spelare med en enda switch. Slå på <strong>Bedrock-spelare</strong> på fliken <strong>Vänner</strong>. Fogat installerar Geyser och Floodgate åt dig (och ViaVersion när en Paper-server inte är på den senaste Minecraft-versionen), väljer en Bedrock-port och sätter in de nödvändiga serverinställningarna.</p>
+        <ul><li>Bedrock-spelare ansluter till samma offentliga adress och till porten som Fogat visar för Bedrock.</li><li>På Fabric och NeoForge stöds Bedrock-spelare bara på den senaste Minecraft-versionen, eftersom äldre Geyser-byggen inte kan ansluta till den aktuella Bedrock-klienten.</li><li>Bedrock-spelares namn visas med en punkt framför, som <code>.Namn</code>. Medan servern kör använder Fogat <code>fwhitelist</code> för vitlistan så att Bedrock-namn fungerar.</li></ul>
+        <nav class="next-links" aria-label="Nästa:"><span>Nästa:</span> <a href="#mods-plugins-modpacks">Moddar, plugins och modpack</a></nav>
+      </section>
+
+      <section id="mods-plugins-modpacks" aria-labelledby="mods-plugins-modpacks-title">
+        <h2 id="mods-plugins-modpacks-title">Moddar, plugins och modpack</h2>
+        <h3>Modrinth</h3>
+        <p>Fogat har en inbyggd webbläsare för Modrinth med filter, sortering och sidor för moddar, plugins, modpack och datapaket. Välj högst upp vilken sorts innehåll du vill ha; vilka sorter som passar din servers programvara visas automatiskt.</p>
+        <ul><li><strong>Beroenden:</strong> när du installerar något som behöver andra projekt installerar Fogat även beroendena. Installationer är allt-eller-inget, så ett misslyckande lämnar inte halva filuppsättningar efter sig.</li><li><strong>Hantera innehåll:</strong> aktivera eller inaktivera installerade objekt när som helst, och lägg till lokala <code>.jar</code>-filer från din dator.</li><li><strong>Världar:</strong> Modrinth har inga. Hämta dem från CurseForge, eller från en <code>.zip</code>-fil eller en mapp på din dator. Datapaket installeras per värld på Java-servrar.</li></ul>
+        <h3>CurseForge</h3>
+        <p>Välj <strong>CurseForge</strong> bredvid <strong>Modrinth</strong> i innehållswebbläsaren för att söka moddar, plugins, modpack, världar och datapaket, samt kartor, tillägg och texturer för Bedrock. Fogat pratar med CurseForge via sin egen katalog på <code>catalog.xero.lol</code>: CurseForge API-nyckeln stannar på servern och varje begäran från din dator signeras med samma enhetsnyckel som används för dina xero.lol-adresser. Inget från CurseForge cachas eller sparas på Fogats servrar, och nedladdningar strömmas genom katalogen med storleks- och SHA-1-kontroller på din dator.</p>
+        <ul><li>Stöds: moddar, plugins (Bukkit/Spigot/Paper-servrar) och modpack (CurseForge <code>.zip</code>-paket, inklusive manifest och overrides). Varje server visar bara det den kan använda.</li><li>Projekt vars skapare har inaktiverat tredjepartsnedladdningar är dolda och kan inte installeras.</li><li>CurseForge exponerar inte samma filter som Modrinth, så kategori- och miljöfilter visas bara för Modrinth.</li><li>Enklicksinbjudningar för Orbiont inkluderar för närvarande Modrinth-moddar; CurseForge-moddar listas som ytterligare moddar att installera.</li></ul>
+        <h3>Modpack</h3>
+        <p>Fogat installerar modpack från Modrinth <code>.mrpack</code>-filer och CurseForge <code>.zip</code>-modpack, oavsett om de laddades ner i appen eller valdes från din dator. Den ställer in exakt den Minecraft-version, moddladdare och moddar som paketet ber om, tillämpar overrides och behåller nödvändiga beroenden. Du kan använda ett modpack för att starta en ny server, och samma paket är det som dina vänner får från en inbjudningslänk för en moddad server.</p>
+        <p>Nedladdningar och installationer av modpack körs i bakgrunden: du kan lämna sidan och fortsätta använda Fogat. Ett meddelande visar förloppet med en avbryt-knapp, ett kort i <strong>Mina servrar</strong> påminner dig om att det pågår, och du kan fortsätta när det är klart. Bara modpack som skapats för servrar erbjuds; Modrinth-paket som inte säger att de fungerar på en server lämnas utanför, och ett CurseForge-paket installerar serverpaketet som dess skapare publicerar, utan skript, operatörer eller EULA.</p>
+        <h3>Uppdateringar, säkerhet och ångra</h3>
+        <ul><li>Efter att du har installerat eller uppdaterat moddar, plugins eller annat innehåll kontrollerar Fogat att servern fortfarande öppnas. Om ändringen går sönder den ångrar Fogat det som orsakade felet.</li><li>Att byta Minecraft-version eller serverprogramvara gör alltid en säkerhetskopia först, så att du kan gå tillbaka till den tidigare uppsättningen.</li><li>Innehållsändringar tillämpas allt-eller-inget. Om en del misslyckas lämnas ingenting från den ändringen halvinstallerat.</li><li>Fogat gör ingen separat säkerhetskopia för varje modd-, världs- eller filredigering. Använd schemalagda säkerhetskopior eller skapa en manuell säkerhetskopia före stora manuella ändringar. Se <a href="#backups-worlds-files">Säkerhetskopior, världar och filer</a>.</li></ul>
+        <h3>Bedrock-världar och tillägg</h3>
+        <ul><li>Den officiella Bedrock-servern har egna flikar för sina världar och tillägg. Världar använder <code>.mcworld</code>-filer; tillägg använder <code>.mcpack</code>- eller <code>.mcaddon</code>-filer.</li><li>Fogat laddar bara ner den senaste versionen som den officiella servern erbjuder och ber dig godkänna dess licens innan nedladdning. Den godkänner aldrig licensen åt dig.</li><li>Den officiella Bedrock-servern körs på Windows och Linux. På en Mac kör Fogat den inuti ett eget mycket litet Linux, som det laddar ner första gången (cirka 15 MB).</li><li>Bedrock-servrar använder inte Java. Säkerhetskopior fungerar medan en Bedrock-server kör.</li></ul>
+        <nav class="next-links" aria-label="Nästa:"><span>Nästa:</span> <a href="#engines">Motorer</a></nav>
+      </section>
+
+      <section id="engines" aria-labelledby="engines-title">
+        <h2 id="engines-title">Motorer</h2>
+        <p>Fogat kan skapa servrar för flera Minecraft Java- och Bedrock-motorer. Varje behåller sin egen mapp, inställningar och säkerhetskopior.</p>
+        <p class="scroll-hint">Svep eller rulla tabellen åt sidan för att se varje kolumn.</p><div class="table-scroll" role="region" aria-label="Stödda motorer" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Motor</th><th scope="col">Utgåva</th><th scope="col">Bäst för</th><th scope="col">Anmärkningar</th></tr></thead><tbody><tr><th scope="row">Paper</th><td>Java</td><td>Plugins och prestanda</td><td>Rekommenderat standardval för de flesta kompisservrar. Stöder plugins och Geyser för Bedrock-spelare.</td></tr><tr><th scope="row">Purpur</th><td>Java</td><td>Plugins och finjustering</td><td>En Paper-fork med extra konfigurationsalternativ. Använder plugins.</td></tr><tr><th scope="row">Vanilla</th><td>Java</td><td>Oförändrad överlevnad</td><td>Den officiella Java-servern, utan plugins eller moddar.</td></tr><tr><th scope="row">Fabric</th><td>Java</td><td>Lätta moddade servrar</td><td>Enormt modbibliotek. Geyser stöder bara den senaste Minecraft-versionen på Fabric.</td></tr><tr><th scope="row">Quilt</th><td>Java</td><td>Moddade servrar</td><td>Moddladdare kompatibel med många Fabric-moddar.</td></tr><tr><th scope="row">Forge</th><td>Java</td><td>Moddar och stora modpack</td><td>Tyngre än Fabric; många etablerade modpack siktar på Forge.</td></tr><tr><th scope="row">NeoForge</th><td>Java</td><td>Moderna modpack</td><td>Efterträdare till Forge. Startar en andra Java-process som Fogat hanterar tillsammans med den första. Geyser stöder bara den senaste Minecraft-versionen.</td></tr><tr><th scope="row">Leaf</th><td>Java</td><td>Plugins och extra prestanda</td><td>Paper-fork med fokus på prestanda. Läser in Paper-, Spigot- och Bukkit-plugins och stöder Geyser.</td></tr><tr><th scope="row">Spigot</th><td>Java</td><td>Plugins</td><td>Klassisk Spigot-server. Läser in Spigot- och Bukkit-plugins; Geyser fungerar. Paper eller Leaf är bättre standardval.</td></tr><tr><th scope="row">Folia</th><td>Java</td><td>Plugins med regional flertrådning <span class="badge">Experimentell</span></td><td>Papers flertrådiga fork. Bara plugins skrivna för Folia fungerar, och Geyser stöds inte. Behåll säkerhetskopior.</td></tr><tr><th scope="row">Arclight</th><td>Java</td><td>Hybrid: plugins och moddar <span class="badge">Experimentell</span></td><td>Kör Bukkit/Spigot-plugins med moddar från laddaren du väljer när du skapar servern (Forge, NeoForge eller Fabric; äldre Minecraft-versioner kan bara erbjuda Forge). Första starten laddar ner extra bibliotek; Geyser stöds inte. Behåll säkerhetskopior.</td></tr><tr><th scope="row">Sponge</th><td>Java</td><td>Sponge-plugins <span class="badge">Experimentell</span></td><td>SpongeVanilla. Dess plugins bor i mappen <code>mods</code> och bara Sponge-plugins fungerar. Geyser stöds inte.</td></tr><tr><th scope="row">Officiella Bedrock</th><td>Bedrock</td><td>Servrar bara för Bedrock</td><td>Bara senaste versionen. Windows, Linux och macOS. Världar och tillägg, inget Java.</td></tr><tr><th scope="row">Soulshale</th><td>Java och Bedrock</td><td>Båda utgåvorna på en port <span class="badge">Experimentell</span></td><td>En ny server skriven i Rust av ett annat projekt. Java- och Bedrock-spelare går med via samma adress. Den har egna plugins och inga moddar, och den saknar fortfarande delar av spelet. Behåll säkerhetskopior.</td></tr><tr><th scope="row">Horizon</th><td>Java</td><td>Prova något nytt <span class="badge">Experimentell</span></td><td>Minecraft omskrivet i Rust av ett annat projekt, med en ny version varje dag. Den behöver din egen kopia av Minecraft på datorn, använder samma världar som Vanilla och har inga plugins. Behåll säkerhetskopior.</td></tr></tbody></table></div>
+        <h3>Vilken motor ska jag välja?</h3>
+        <ul><li><strong>Spela med vänner, plugins:</strong> Paper (eller Purpur för fler inställningar, Leaf för en prestandafokuserad Paper-fork, Spigot för klassisk Spigot).</li><li><strong>Moddad överlevnad:</strong> Fabric eller Quilt för lättare paket, Forge eller NeoForge för större modpack — matcha det som paketet siktar på.</li><li><strong>Bara Bedrock-spelare:</strong> den officiella Bedrock-servern. Slå i stället på <strong>Bedrock-spelare</strong> på fliken <strong>Vänner</strong> för några Bedrock-vänner på en Java-server.</li><li><strong>Experimentera:</strong> Arclight för plugins plus moddar, Folia för plugins med regional flertrådning, Sponge för Sponge-plugins, eller Soulshale och Horizon, skrivna i Rust. De är markerade som experimentella, så behåll säkerhetskopior.</li><li><strong>Bara vanilla:</strong> Vanilla.</li></ul>
+        <h3>Hur många servrar kan jag köra?</h3>
+        <p>Det finns ingen gräns på en server per dator. Du kan skapa så många lokala servrar du vill, och den enda verkliga gränsen är din hårdvara: varje server som kör tar RAM och processor, så en typisk dator kör en eller två bekvämt och en större maskin kan köra fler.</p>
+        <p>Den enda gräns som Fogat sätter på ditt konto gäller offentliga adresser: <strong>3 xero.lol-subdomäner per konto</strong>. Se <a href="#limits-accounts">Gränser och konton</a>.</p>
+        <nav class="next-links" aria-label="Nästa:"><span>Nästa:</span> <a href="#players-whitelist">Spelare, vitlista och behörigheter</a></nav>
+      </section>
+
+      <section id="players-whitelist" aria-labelledby="players-whitelist-title">
+        <h2 id="players-whitelist-title">Spelare, vitlista och behörigheter</h2>
+        <p>Fliken <strong>Spelare</strong> visar vilka som är på din server och vilka som har spelat här förut, och den innehåller åtkomstlistorna. De flesta ändringar här tillämpas medan servern kör; några kräver att servern först har startat klart.</p>
+        <h3>Vilka som spelar</h3>
+        <ul><li>Räkningen högst upp (<em>3 av 20 spelare</em>, till exempel) är de online spelarna av serverns max.</li><li><strong>Alla som har spelat här</strong> listar tidigare spelare även när ingen är online, med hur länge de spelade och när de sågs senast. Använd <strong>Sök spelare</strong> för att hitta någon efter namn.</li><li>Varje spelare visar om de spelar nu, är administratör, eller är bannlyst. Bedrock-spelares namn börjar med en punkt, som <code>.Namn</code>: skriv dem exakt så.</li></ul>
+        <h3>Lista över tillåtna (vitlista)</h3>
+        <p>Slå på <strong>Endast tillåtna spelare kan ansluta</strong> så kommer bara namnen på listan över tillåtna in; alla andra avvisas. Lägg till en spelare efter namn med <strong>Lägg till</strong> och ta bort dem med <strong>Ta bort</strong>. Listan är tom i början, så slå på strömbrytaren först efter att du har lagt till de personer du vill ha in — annars kan ingen ansluta, inte ens du.</p>
+        <h3>Administratörer (ops)</h3>
+        <p>Administratörer kan använda alla spelkommandon, inklusive att ge sig själva föremål eller stoppa servern. Lägg bara till personer du litar på och ta bort rollen på samma sätt: från spelarens strömbrytare (<strong>Administratör</strong>) eller administratörslistan.</p>
+        <h3>Bannlysta spelare och IP-adresser</h3>
+        <ul><li>Bannlys en spelare från dess post, med en valfri anledning. De sparkas direkt och kan inte ansluta igen med det kontot.</li><li><strong>Bannlysta IP-adresser</strong> avvisar alla som kommer från de adresserna, oavsett vilket namn de använder.</li><li>Att ta bort en bannlysning låter den spelaren eller adressen komma in igen. Bannlysta poster förblir listade tills du tar bort dem.</li></ul>
+        <h3>Åtgärder på en spelare</h3>
+        <ul><li><strong>Meddelande:</strong> skicka ett privat meddelande som bara den spelaren ser.</li><li><strong>Sparka:</strong> de lämnar spelet men kan ansluta igen.</li><li><strong>Bannlys:</strong> de sparkas och kan inte ansluta igen förrän du tar bort bannlysningen.</li><li><strong>Byt spelläge</strong> mellan överlevnad, äventyr, kreativ och åskådare.</li><li>Strömbrytarna <strong>Administratör</strong> och <strong>På listan över tillåtna</strong> tillämpar samma ändringar som listorna ovan.</li></ul>
+        <p>Medan servern startar håller Fogat tillbaka liständringar tills den är klar. Om en ändring verkar ignorerad bör du vänta tills konsolen säger <code>Done</code> och försöka igen. Samma listor kan hanteras från telefonappen av spelare med rätt behörighet; se <a href="#phone-app">Telefonappen</a>.</p>
+        <nav class="next-links" aria-label="Nästa:"><span>Nästa:</span> <a href="#backups-worlds-files">Säkerhetskopior, världar och filer</a></nav>
+      </section>
+
+      <section id="backups-worlds-files" aria-labelledby="backups-worlds-files-title">
+        <h2 id="backups-worlds-files-title">Säkerhetskopior, världar och filer</h2>
+        <h3>Säkerhetskopior och scheman</h3>
+        <ul><li><strong>Manuella säkerhetskopior:</strong> skapa en när som helst från serverns avsnitt för säkerhetskopior. Manuella säkerhetskopior fungerar medan servern kör.</li><li><strong>Schemalagda säkerhetskopior:</strong> som standard gör Fogat en säkerhetskopia var sjätte timme och behåller de 3 senaste. Du kan ändra intervallet (sätt det på 0 för att stänga av automatiska säkerhetskopior), hur många som behålls och en storleksgräns för automatiska säkerhetskopior (2 GB som standard).</li><li><strong>Så fungerar räkningen:</strong> talet ”behåll” räknar varje säkerhetskopia på den servern, automatisk och manuell. När en ny säkerhetskopia skulle gå över gränsen raderas den äldsta upplåsta säkerhetskopian.</li><li><strong>Låsta säkerhetskopior</strong> raderas aldrig automatiskt. Lås en säkerhetskopia innan du förlitar dig på den.</li><li><strong>Konsistens medan den kör:</strong> för Java-servrar pausar Fogat världssparningen kort så att kopian är konsistent. För officiella Bedrock-servrar använder den serverns egna kommandon för att hålla sparningen och fråga. Filer som redan är komprimerade sparas utan att komprimeras om.</li><li><strong>Scheman behöver Fogat öppet:</strong> schemalagda säkerhetskopior och andra schemalagda uppgifter körs bara medan Fogat är öppet. En uppgift som kommer mer än 5 minuter för sent väntar på sin nästa schemalagda tid.</li></ul>
+        <h3>Schemalagda uppgifter</h3>
+        <p>Fliken <strong>Uppgifter</strong> (<em>Saker som servern gör av sig själv, på bestämda tider</em>) kör saker åt dig medan Fogat är öppet: starta om, starta eller stoppa servern, göra en säkerhetskopia eller köra ett konsolkommando (ett chattmeddelande med <code>say</code> är en kommandouppgift).</p>
+        <ol><li>Välj <strong>Ny uppgift</strong>, eller börja från en av de färdiga idéerna: starta om varje dag kl. 5:00, en säkerhetskopia var sjätte timme, eller ett chattmeddelande varje timme.</li><li>Välj <strong>vad den gör</strong> och <strong>när</strong>: vid en bestämd tid (välj dagarna och tiden) eller med jämna mellanrum (upprepa var N-te minut eller timme).</li><li>Spara den. Uppgifter körs bara medan Fogat är öppet; en som kommer mer än 5 minuter för sent väntar på sin nästa schemalagda tid.</li></ol>
+        <h3>Återställa och ångra</h3>
+        <ul><li>För att återställa väljer du en säkerhetskopia och väljer återställ. Fogat lägger först serverns aktuella filer i papperskorgen och tar sedan tillbaka säkerhetskopian, så att tillståndet du hade före återställningen fortfarande kan återvinnas från papperskorgen.</li><li>Om servern är på stoppar Fogat den, återställer säkerhetskopian och startar den igen.</li><li>Att byta Minecraft-version eller serverprogramvara gör en automatisk säkerhetskopia först.</li><li>För moddar, världar och filer gör Fogat ingen automatisk säkerhetskopia före varje ändring. Gör en manuell säkerhetskopia före stora redigeringar eller behåll schemalagda säkerhetskopior påslagna.</li></ul>
+        <h3>Världar och datapaket</h3>
+        <ul><li>Installera en Java-värld från en <code>.zip</code>-fil eller från en mapp på din dator, välj vilken värld servern använder och radera världar du inte längre behöver.</li><li>Datapaket hanteras per värld. Installera ett från världens avsnitt för datapaket eller från innehållswebbläsaren.</li><li>Världar på den officiella Bedrock-servern är <code>.mcworld</code>-filer, som hanteras på Bedrock-världsfliken.</li></ul>
+        <h3>Filer och redigeraren</h3>
+        <ul><li><strong>Filhanterare:</strong> bläddra, ladda upp, dra och släpp, byt namn på, redigera och radera filer. Sökvägar kan inte lämna serverns mapp, och raderade filer hamnar i papperskorgen i stället för att försvinna.</li><li><strong>Inställningsredigerare:</strong> Fogat redigerar <code>server.properties</code> och andra inställningsfiler med en riktig redigerare för deras format. Att redigera YAML eller TOML lämnar resten av filen orörd, och varje inställningsfil har sin egen skärm.</li><li><strong>Ingen spara-knapp:</strong> när du ändrar något visas en sparningsrad. Fogat varnar dig innan du lämnar en sida med osparade ändringar.</li></ul>
+        <h3>Egenskaper och spelregler</h3>
+        <ul><li><strong>Egenskaper:</strong> redigeraren grupperar <code>server.properties</code> efter område (spel, spelare, värld, prestanda, anslutning, administration), med en sökruta. Tal kontrolleras mot sitt giltiga intervall. Efter sparning betyder meddelandet <strong>Sparat. Starta om servern för att tillämpa det.</strong> att den ändringen väntar på nästa start. Ingenting är låst medan servern är på.</li><li><strong>Spelregler:</strong> en dedikerad redigerare grupperad efter spelare, varelser, värld, droppar och chatt, med sökning. Regler du kan ändra medan servern kör tillämpas direkt; medan den startar visas de när den är klar.</li><li>Att stänga av <strong>online-läget</strong> låter personer ansluta utan ett Minecraft-konto, och vem som helst som bär anslutningen kunde då läsa trafiken. Behåll det påslaget om du inte vet varför inte; se <a href="#security-privacy">Säkerhet och integritet</a>.</li></ul>
+        <h3>Konsolen</h3>
+        <ul><li>Fliken <strong>Konsol</strong> visar vad servern säger i realtid. <strong>Visa endast</strong> filtrerar efter mapp (Alla, Fel, Varningar, Spelare, Information), <strong>Sök</strong> hittar rader med text, och kopiera- och rensaknapparna fungerar på det som visas.</li><li>Rutan längst ner skickar kommandon bara till Minecraft-konsolen — aldrig till en terminal på din dator. Den är otillgänglig medan servern är stoppad.</li><li>När Fogat känner igen ett vanligt problem i utdatan förklarar den det med enkla ord direkt i konsolen och erbjuder en knapp för att tillämpa den vanliga åtgärden. Antalet hittade detaljer visas bredvid filtren.</li><li>Konsolens utdata är också det som telefonappen visar på distans; den som kan skicka kommandon från en telefon kan ändra servern, så var uppmärksam på telefonbehörigheterna i <a href="#phone-app">Telefonappen</a>.</li></ul>
+        <nav class="next-links" aria-label="Nästa:"><span>Nästa:</span> <a href="#startup-metrics">Uppstart, vila och mätvärden</a></nav>
+      </section>
+
+      <section id="startup-metrics" aria-labelledby="startup-metrics-title">
+        <h2 id="startup-metrics-title">Uppstart, vila och mätvärden</h2>
+        <h3>Resurser och Java</h3>
+        <p>Serverns flik <strong>Uppstart</strong> (under Konfiguration) innehåller allt om hur servern startar. Ändringar som görs medan den kör tillämpas nästa gång den startar.</p>
+        <ul><li><strong>Minne:</strong> samma mängder som när servern skapades, plus en anpassad storlek. Lämna utrymme för operativsystemet: en server som ges nästan allt RAM kan göra hela datorn långsam.</li><li><strong>Optimeringsförinställningar:</strong> Standard (Javas normala konfiguration), Spara minne, Spela på samma dator, Med moddar, Stora modpack, Många spelare och Världsgenerering ställer var och en in minnes- och processoralternativ som passar det fallet; att ändra någon av dem för hand förvandlar förinställningen till Anpassat.</li><li><strong>Skräpsamling:</strong> Allmän användning (G1GC, de välkända ”Aikars flaggor”) minskar hack på de flesta servrar; Minimala pauser (ZGC) tar nästan bort pauserna på bekostnad av mer minne och processor.</li><li><strong>Reservera allt minne vid start</strong> undviker hack medan servern växer, men datorn ger upp det minnet från början.</li><li><strong>Java-version:</strong> Automatiskt laddar ner det Temurin-Java som Minecraft-versionen behöver; Fogat installerar det åt dig första gången. Om ett Java saknas säger alternativet det och erbjuder att installera det. <strong>Hantera Java</strong> öppnar Inställningar → Java, där du kan peka Fogat mot ett eget JDK. Om ditt valda Java är äldre än Minecraft-versionen behöver varnar Fogat dig för att det förmodligen inte startar.</li><li><strong>Argument:</strong> Java-argument går före serverfilen; serverargument går i slutet. Om du ändrar optimeringen uppdateras minnes- och processoralternativen av sig själva nedan.</li></ul>
+        <h3>Sov när ingen är ansluten</h3>
+        <p><strong>Sov när ingen är ansluten</strong> frigör serverns minne och processor medan den är tom. Välj <strong>Aldrig</strong> eller <strong>Efter N minuter</strong> utan spelare. När någon försöker ansluta vaknar servern: de väntar en stund och ansluter igen. Bedrock-spelare kan inte väcka den, och en spelare som inte står på listan över tillåtna väcker den inte heller. Fogat måste vara öppet för att vilan ska fungera.</p>
+        <h3>Krascher och automatisk omstart</h3>
+        <ul><li>Slå på <strong>Starta igen om den stängs av sig själv</strong> så startar Fogat om en server som avslutas med ett fel eller en kraschrapport: upp till 3 gånger på 10 minuter. Om den fortsätter krascha slutar Fogat försöka så att den inte loopar för evigt, och konsolen förklarar vad som gick fel.</li><li>Att stoppa servern själv utlöser aldrig omstarten.</li><li>Fogat läser loggen och känner igen vanliga problem; när den kan visar den en förklaring på enkelt språk och en knapp för att tillämpa den vanliga åtgärden. Se <a href="#troubleshooting">Felsökning</a>.</li></ul>
+        <h3>Mätvärden</h3>
+        <p>Fliken <strong>Mätvärden</strong> visar processor, minne, lagring och spelare under en period du väljer (1 tim, 6 tim, 12 tim eller 1 d), med genomsnitt och topp för var och en. Den säger också hur länge servern var igång under den perioden, och använd lagring mot dess gräns, som du kan ändra från Inställningar → Säkerhetskopior.</p>
+        <h3>Om den går långsamt: Diagnos</h3>
+        <ol><li>Starta servern och spela som vanligt en stund.</li><li>Tryck i <strong>Mätvärden</strong> på <strong>Analysera</strong> i diagnospanelen. Den mäter servern i en minut; datan lämnar aldrig din dator.</li><li>Läs utslaget (<em>går smidigt</em>, <em>går bra, med vissa hack</em>, eller <em>går långsamt</em>) och siffrorna: TPS mot dess mål och tid per tick mot budgeten.</li><li>Följ förslagen: vad varje ticks tid går åt till efter område (varelser och föremål, redstone och vätskor, laddar världen, kommandoblock och datapaket, trattar och farmar), vilken plugin eller modd som använder mest, om din dator är upptagen med andra program, eller om Java lägger för mycket tid på att rensa minne — med en åtgärd på en rad för var och en, och knappar som hoppar till Moddar, Egenskaper eller Uppstart.</li></ol>
+        <p>Mätningen behöver den gratis modden <strong>spark</strong> bara på servern; spelarna installerar ingenting. Om den saknas erbjuder Fogat att installera den (servern startas om för det) och varnar dig om den installerade kopian är för gammal. På programvara där spark inte kan köras säger panelen att diagnos inte är tillgänglig.</p>
+        <nav class="next-links" aria-label="Nästa:"><span>Nästa:</span> <a href="#phone-app">Telefonappen</a></nav>
+      </section>
+
+      <section id="phone-app" aria-labelledby="phone-app-title">
+        <h2 id="phone-app-title">Telefonappen</h2>
+        <p>Din telefon kan styra Fogat från ett annat nätverk medan ingen port är öppen på din dator. Appen pratar med din dator via xero.lol-reläet, krypterat från ände till ände.</p>
+        <h3>Skaffa appen</h3>
+        <ul><li><strong>Webbapp (PWA):</strong> öppna <a href="https://app.xero.lol">app.xero.lol</a> i telefonens webbläsare. Du kan lägga till den på din hemskärm som en app.</li><li><strong>Android 7 eller nyare:</strong> installera <code>android.apk</code> från <a href="https://github.com/raimondarias/Fogat/releases/latest">Releases</a>, eller använd webbappen. Android-appen öppnar <code>app.xero.lol</code> i helskärm.</li><li><strong>iPhone och iPad:</strong> öppna <code>app.xero.lol</code> i Safari och lägg till den på din hemskärm. Para ihop från hemskärmens app, inte från en webbläsarflik, så att aviseringar kan nå dig.</li></ul>
+        <h3>Para ihop din telefon</h3>
+        <ol><li>Öppna på din dator <strong>Inställningar → Telefon</strong> och visa QR-koden.</li><li>Öppna på din telefon appen, välj <strong>Skanna den med telefonen</strong> och rikta kameran mot QR-koden, eller klistra in länken. Ge telefonen ett namn — det är namnet du ser på din dator.</li><li>Kontrollera att numret som visas på telefonen matchar det på din dator och godkänn sedan telefonen på din dator.</li></ol>
+        <ul><li>QR-koden är engångs och går ut efter 2 minuter. Efter varje ihopparning visar Fogat en ny.</li><li>Du kan para ihop flera telefoner med en dator (upp till 16 anslutna åt gången), och en telefon kan styra flera datorer och visa en dator åt gången.</li><li>Varje telefon får sin egen nyckel och sin egen behörighetsnivå.</li></ul>
+        <h3>Behörigheter</h3>
+        <p>Varje telefon har en av tre behörighetsnivåer. Fogat kontrollerar telefonens nivå på din dator för varje meddelande den tar emot.</p>
+        <p class="scroll-hint">Svep eller rulla tabellen åt sidan för att se varje kolumn.</p><div class="table-scroll" role="region" aria-label="Telefonens behörighetsnivåer" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Nivå</th><th scope="col">Vad telefonen kan göra</th></tr></thead><tbody><tr><th scope="row">Visa</th><td>Se om servrar kör och hur mycket CPU och RAM de använder, se online spelare och listan över säkerhetskopior, och få aviseringar.</td></tr><tr><th scope="row">Moderera</th><td>Allt i Visa, plus den direkta konsolen, starta, stoppa och starta om, strömbrytaren för vitlistan, och spelaråtgärder: meddelande, sparka, bannlys, ta bort bannlysning, tillåt och ta bort från listan över tillåtna.</td></tr><tr><th scope="row">Hantera (admin)</th><td>Allt i Moderera, plus skicka konsolkommandon, tvångsstoppa en server, op och deop, skapa, återställa, radera och låsa säkerhetskopior, och redigera egenskaper, spelregler, uppstart, schemalagda uppgifter, innehåll, världar och inställningsfiler. Vissa uppstartsalternativ som Java-argument kan bara ändras på datorn.</td></tr></tbody></table></div>
+        <h3>Aviseringar</h3>
+        <p>Fogat kan avisera din telefon när en server stängs av sig själv (till exempel efter en krasch eller när minnet tar slut) eller när din dator har lite RAM kvar. Aviseringar erbjuds medan du parar ihop. På iPhone och iPad kommer aviseringar bara fram om du har lagt till <code>app.xero.lol</code> på din hemskärm och parat ihop därifrån. Din dator måste vara på med Fogat öppet.</p>
+        <h3>Discord-aviseringar</h3>
+        <p>Varje server kan också skicka aviseringar till en Discord-kanal. Klistra in en webhook-adress på serverns flik <strong>Konfiguration</strong> (i Discord: kanalinställningar → Integrationer → Webhooks; skapa en och kopiera dess adress) och välj vilka händelser som ska rapporteras: <strong>Servern är online</strong>, <strong>Servern stoppades</strong> och <strong>Servern kraschade, och om den startar om</strong>. <strong>Skicka ett test</strong> kontrollerar adressen. När den har sparats behålls den i den här datorns säkra förvaring och visas aldrig igen; klistra in en annan adress för att ersätta den, eller ta bort den för att stoppa aviseringarna.</p>
+        <h3>Återkalla en telefon</h3>
+        <p>Ta bort telefonen i <strong>Inställningar → Telefon</strong> på din dator. Åtkomsten upphör direkt: telefonen får veta att den har tagits bort och måste para ihop igen med en ny QR-kod. Om du förlorar en telefon bör du återkalla den direkt.</p>
+        <h3>När din dator är avstängd</h3>
+        <p>Om din dator är avstängd, offline, utan internet, eller Fogat är stängt säger telefonen att din dator inte svarar. Fogat kan inte slå på din dator från telefonen. Med den valfria <a href="#xerohost-24-7">XeroHost 24/7</a>-hostingen fortsätter själva servern att köras på XeroHost även när din dator är avstängd.</p>
+        <h3>Servrar som delats med dig</h3>
+        <p>Någon kan ge dig åtkomst att hantera deras server från fliken <strong>Åtkomst</strong> för den servern i Fogat (se <a href="#access">Åtkomst</a>). Logga in med Discord i telefonappen och svara på deras inbjudan där; de delade servrarna visas i din lista, och du kan bara göra det som ägaren tillät. Första gången du använder en ny enhet godkänner ägaren den på sin dator.</p>
+        <nav class="next-links" aria-label="Nästa:"><span>Nästa:</span> <a href="#access">Åtkomst: låt andra hantera en server</a></nav>
+      </section>
+
+      <section id="access" aria-labelledby="access-title">
+        <h2 id="access-title">Åtkomst: låt andra hantera en server</h2>
+        <p>Fliken <strong>Åtkomst</strong> (i serverns konfigurationsgrupp) låter andra hantera bara den här servern med sitt eget Discord-konto. De ser bara den här servern och kan bara göra det du tillåter. Du behöver ett Fogat-konto med länkat Discord, så att varje person ser vem som bjuder in.</p>
+        <h3>Bjud in någon</h3>
+        <ol><li>Öppna serverns flik <strong>Åtkomst</strong> och välj <strong>Ge åtkomst</strong>.</li><li>Klistra in deras Discord-ID (ett tal med 17 till 20 siffror, inte användarnamnet). Slå på <strong>Användarinställningar → Avancerat → Utvecklarläge</strong> i Discord först, högerklicka sedan på personen och välj <strong>Kopiera användar-ID</strong>.</li><li>Välj vad de får göra (nedan) och, om du vill, när åtkomsten upphör: om 1, 7, 30 eller 90 dagar, eller bara när du tar bort den.</li><li>Välj <strong>Skicka inbjudan</strong> och skicka dem adressen som fliken visar dig. De loggar in med Discord och inbjudan väntar där på dem.</li></ol>
+        <h3>Vad de får göra</h3>
+        <p>Börja från en profil — <strong>Moderator</strong> (av och på, konsol och spelare), <strong>Utvecklare</strong> (även kommandon, filer, innehåll, säkerhetskopior och inställningar) eller <strong>Administratör</strong> (allt) — justera sedan strömbrytarna; en handplockad mix sparas som <strong>Anpassad</strong>. Strömbrytarna är:</p>
+        <ul><li><strong>Av och på:</strong> starta, stoppa och starta om servern.</li><li><strong>Visa konsolen:</strong> läsa vad servern skriver, utan att skicka något.</li><li><strong>Skicka kommandon:</strong> valfritt Minecraft-kommando. De kan göra sig själva till administratör.</li><li><strong>Spelare:</strong> sparka, bannlys, vitlista och förråd.</li><li><strong>Plugins och moddar:</strong> installera, uppdatera och ta bort dem. Det här är program som körs på din dator: tillåt det bara för någon du litar helt på.</li><li><strong>Världar:</strong> byta värld, radera världar och hantera datapacks.</li><li><strong>Filer:</strong> läsa och redigera serverns inställningsfiler.</li><li><strong>Konfiguration:</strong> egenskaper, spelregler och uppgifter.</li><li><strong>Säkerhetskopior:</strong> skapa, återställa och radera säkerhetskopior.</li></ul>
+        <p>De kan aldrig skapa eller radera servrar, ändra minnet, godkänna licenser eller se resten av din dator. Varje begäran — från deras telefon eller från appen — kontrolleras på din dator mot vad du tillät, och att ta bort deras åtkomst stänger ute dem direkt, även medan de är anslutna.</p>
+        <h3>Deras första enhet, och vad de har gjort</h3>
+        <ul><li>Första gången på varje enhet frågar de och du godkänner här: enhetsnamnet och ett nummer visas på båda skärmarna, och du godkänner bara om de matchar.</li><li>Att ta bort en enhet innebär att enheten måste fråga igen nästa gång.</li><li><strong>Vad personen har gjort</strong> behåller en logg över deras aktivitet på den här servern.</li><li>Inbjudningar visar om personen har svarat än, och en åtkomst som upphört visar dess slutdatum. Tills dess behåller xero.lol deras Discord-ID, serverns namn och vad du tillät, så att inbjudan kan nå dem.</li></ul>
+        <nav class="next-links" aria-label="Nästa:"><span>Nästa:</span> <a href="#xerohost-24-7">XeroHost 24/7</a></nav>
+      </section>
+
+      <section id="xerohost-24-7" aria-labelledby="xerohost-24-7-title">
+        <h2 id="xerohost-24-7-title">XeroHost 24/7</h2>
+        <p>XeroHost är hostingtjänsten som skapats av samma personer som Fogat. Om du vill ha en Java-server online dygnet runt, även med datorn avstängd, kan Fogat ladda upp den till en XeroHost-server.</p>
+        <h3>Innan du börjar</h3>
+        <ul><li>Du behöver ett XeroHost-konto och en målserver i <a href="https://panel.xerohost.net">XeroHost-panelen</a>.</li><li>Skapa en API-nyckel i panelen. Fogat sparar nyckeln i operativsystemets säkra förvaring.</li><li>Målservern bör ha tillräckligt med minne och diskutrymme för din värld, moddar och konfiguration.</li></ul>
+        <h3>Flytta en server</h3>
+        <ol><li>Öppna servern i Fogat och välj <strong>Flytta till XeroHost</strong>.</li><li>Klistra in din API-nyckel och anslut. Välj målservern från listan som ditt konto erbjuder.</li><li>Kontrollera vad som redan finns på målet. Båda servrarna förblir stoppade under uppladdningen; om målet var online stoppar Fogat det och anslutna spelare kopplas från.</li><li>Bekräfta uppladdningen och håll Fogat öppet tills den är klar.</li></ol>
+        <h3>Vad som händer med dina filer</h3>
+        <ul><li><strong>Lokal kopia:</strong> servern stannar på din dator, stoppad, efter uppladdningen. Den raderas inte, och ändringar i den ena kopian synkas inte med den andra.</li><li><strong>Filer som redan finns på värden:</strong> om målet redan har filer flyttar Fogat dem till en daterad mapp <code>before-fogat-…</code> på värden så att du kan hitta dem i panelen. Om du i stället väljer att radera allt på målet kan den åtgärden inte ångras.</li><li><strong>Efteråt:</strong> den hostade servern startar med din värld, ditt innehåll och dina inställningar. Du hanterar den från XeroHost-panelen; knappen för att öppna panelen tar dig dit.</li></ul>
+        <h3>Nuvarande gränser</h3>
+        <ul><li>Bara Java-baserade servrar kan flyttas, inklusive Soulshale. Hosting för den officiella Bedrock-servern är inte tillgängligt än.</li><li>Flyttning beror på XeroHost-panelens API och din XeroHost-plan.</li><li>Din lokala kopia förblir användbar i Fogat när du vill; Fogat håller de två inte synkade.</li></ul>
+        <nav class="next-links" aria-label="Nästa:"><span>Nästa:</span> <a href="#security-privacy">Säkerhet och integritet</a></nav>
+      </section>
+
+      <section id="security-privacy" aria-labelledby="security-privacy-title">
+        <h2 id="security-privacy-title">Säkerhet och integritet</h2>
+        <p>Fogat är utformat så att det gratis xero.lol-reläet aldrig behöver anförtros dina data, och så att du kan kontrollera det påståendet i källkoden.</p>
+        <h3>Så skyddas fjärrstyrning</h3>
+        <ul><li><strong>Kryptering från ände till ände:</strong> telefonen och din dator kommunicerar via Noise-protokollet, med ett välkänt bibliotek i stället för hemmagjord kryptografi. Varje telefon har sin egen nyckel.</li><li><strong>Reläet flyttar bara bytes:</strong> det ser identifierare, storlekar och tider, aldrig din konsol, filer, världar eller inställningar, och det behåller ingenting.</li><li><strong>Behörigheter på din dator:</strong> varje meddelande kontrolleras på din dator mot den telefonens behörighetsnivå. Varken telefonen eller reläet avgör vad som är tillåtet.</li><li><strong>Ihopparning:</strong> QR-koden bär en engångskod som går ut efter 2 minuter, och koden färdas i URL-fragmentet (<code>#</code>), som webbläsare inte skickar till webbservrar. Du godkänner telefonen på din dator.</li><li><strong>Ingen systemterminal:</strong> fjärrstyrning exponerar Minecraft-konsolen och specifika serveråtgärder, aldrig ett systemskal eller en systemterminal.</li><li><strong>Återkallande:</strong> att ta bort en telefon på din dator stänger av dess åtkomst direkt.</li><li><strong>EULA:</strong> Fogat godkänner aldrig Minecrafts EULA eller Bedrock-licensen åt dig.</li></ul>
+        <h3>Så skyddas offentliga adresser</h3>
+        <ul><li><strong>Inga öppna portar:</strong> din dator gör en utgående anslutning. Kanten vidarebefordrar spelare bara till din Minecraft-server — och till varje extra port eller webbkarta du väljer att dela. Den når inte dina filer, ditt nätverk eller andra program.</li><li><strong>Öppen kantkod:</strong> kanten, kontotjänsten och reläet bakom xero.lol är öppen källkod under GPL-3.0 i <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>. Läs <a href="https://github.com/raimondarias/fogat-edge#readme">README-filen för fogat-edge</a> för den fullständiga beskrivningen av vad som passerar och vad som sparas.</li><li><strong>Webbkartor och inbjudningar:</strong> kanten serverar bara kartsidor som BlueMap eller Dynmap har publicerat, och inbjudningssidor visar det din dator skickar som vanlig text, så att ingen kan lägga en inloggningssida på en <code>xero.lol</code>-adress.</li><li><strong>Vad kanten behåller:</strong> subdomännamnet, dess region och portar, din dators offentliga nyckel och dagen den användes senast. Spelares adresser hålls bara i minnet för att begränsa missbruk och berätta för din server vem som ansluter. Åtkomstloggar är av, men en logg över webbserverfel kan nämna en adress när något misslyckas.</li></ul>
+        <h3>Konton och data</h3>
+        <ul><li>Ett konto är valfritt. Lokala servrar, LAN-spel och playit.gg behöver inget.</li><li>Om du skapar ett konto (loggar in med Discord) för xero.lol-adresser sparar tjänsten ditt användarnamn, en Argon2id-hash av ditt lösenord, hashvärden av återställningskoder, etiketter och offentliga nycklar för dina datorer, och ditt Discord-ID och -namn om du länkar Discord. Det finns ingen e-postadress, inget riktigt namn, ingen analys och ingen reklam.</li><li>Kontodata förvaras i en krypterad (SQLCipher) databas på xero.lols sida. Tjänstens egen nyckel finns i en separat fil, så en kopia av bara databasen avslöjar ingenting.</li></ul>
+        <h3>Ärliga gränser</h3>
+        <ul><li><strong>Java online-läge:</strong> Minecraft Java krypterar spelarnas trafik bara medan online-läget är på. Med online-läget av kunde den som bär anslutningen — inklusive xero.lol-kanten — läsa den. Behåll online-läget påslaget.</li><li><strong>Vad kanten kan se:</strong> webbkartor, extra portar och offentliga inbjudningssidor passerar kanten och är synliga där. Extra portar skickas vidare som de är. Lägg aldrig hemligheter på en offentlig inbjudan.</li><li><strong>Webbappen:</strong> telefonappen serveras från <code>app.xero.lol</code>, och Android- och iPhone-apparna öppnar samma adress. Den som kontrollerade den webbservern kunde servera en annan sida. Att ta bort en telefon i Fogat stänger den ändå av direkt.</li><li><strong>Kantmaskinen:</strong> databaskryptering skyddar kopior av databasen; någon med full kontroll över maskinen kan läsa det som tjänsten själv kan läsa.</li><li><strong>Du har alternativ:</strong> om du hellre inte vill förlita dig på XeroHost alls fungerar Fogat även med playit.gg, en port du öppnar själv, eller bara på ditt lokala nätverk.</li><li><strong>Rapporter:</strong> Fogat och fogat-edge är GPL-3.0. Rapportera säkerhetsproblem privat via <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">fogat-edges säkerhetsråd</a>.</li></ul>
+        <h3>Gäster du bjuder in</h3>
+        <p>Samma kontroller täcker personer som du bjuder in via fliken <a href="#access">Åtkomst</a>: varje begäran från en telefon, eller från någon som bjudits in till en server, kontrolleras på din dator mot vad du tillät, och att ta bort åtkomsten stänger ute dem direkt. Den som får installera plugins eller moddar kör program på din dator, och den som får skicka kommandon kan göra sig själv till administratör, så ge de behörigheterna bara till personer du litar helt på. För att leverera en inbjudan behåller xero.lol gästens Discord-ID, serverns namn och vad du tillät.</p>
+        <nav class="next-links" aria-label="Nästa:"><span>Nästa:</span> <a href="#streamer-mode">Streamer- och integritetsläge</a></nav>
+      </section>
+
+      <section id="streamer-mode" aria-labelledby="streamer-mode-title">
+        <h2 id="streamer-mode-title">Streamer- och integritetsläge</h2>
+        <p>Slå på <strong>Streamer-läge</strong> i <strong>Inställningar → Utseende</strong> innan du delar din skärm eller strömmar. Det döljer känsliga detaljer på skärmen medan Fogat förblir användbart:</p>
+        <ul><li>Serveradresser, portar, offentliga <code>xero.lol</code>- och playit.gg-adresser, inbjudningslänkar och kopieringsfält visar en platshållare i stället för det riktiga värdet. Kopieringsknappen kopierar fortfarande det riktiga värdet till ditt urklipp.</li><li>Filsökvägar, Java-sökvägar, servermappsökvägar, kommandorader och felmeddelanden har sökvägar, IP-adresser, URL:er och kontodetaljer maskerade.</li><li>Telefonernas QR-koder för ihopparning är dolda, och telefonnamn, kontonamn, Discord-namn, återställningskoder och telefonens åtgärdslogg visar en platshållare.</li><li>Även förslag på gratis subdomäner är dolda. Du kan stänga av Streamer-läge när som helst från samma inställning.</li></ul>
+        <p>Streamer-läge är ett visningshjälpmedel, ingen garanti: konsolens utdata, filinnehåll och själva Minecraft-fönstret ligger utanför dess omfattning, så håll även de utom synhåll när det behövs.</p>
+        <nav class="next-links" aria-label="Nästa:"><span>Nästa:</span> <a href="#limits-accounts">Gränser och konton</a></nav>
+      </section>
+
+      <section id="limits-accounts" aria-labelledby="limits-accounts-title">
+        <h2 id="limits-accounts-title">Gränser och konton</h2>
+        <h3>Lokala servrar</h3>
+        <ul><li><strong>Obegränsat servrar:</strong> Fogat begränsar inte hur många servrar du skapar på din dator. Det finns ingen regel om en server per dator.</li><li><strong>Den verkliga gränsen är din hårdvara:</strong> varje server som kör använder RAM och processor, och att köra flera samtidigt summeras snabbt.</li><li><strong>Diskutrymme:</strong> varje server behåller sin egen mapp, världar, moddar och säkerhetskopior. Bevarande av säkerhetskopior och storleksgränsen för automatiska säkerhetskopior hjälper till att hålla diskanvändningen under kontroll.</li></ul>
+        <h3>Offentliga xero.lol-subdomäner</h3>
+        <ul><li><strong>3 subdomäner per konto.</strong> När du redan har 3 bör du ta bort en innan du skapar en annan.</li><li><strong>En server per adress:</strong> varje offentlig adress pekar på en server.</li><li><strong>Namnregler:</strong> 3 till 24 tecken; bara gemener <code>a–z</code>, siffror <code>0–9</code> och bindestreck <code>-</code>; inget ledande eller avslutande bindestreck; inget dubbelt bindestreck <code>--</code>; reserverade namn och namn som börjar med <code>xerohost</code> är inte tillåtna.</li><li><strong>playit.gg är separat:</strong> playit.gg-konton och deras gränser hanteras på playit.gg, inte av Fogat.</li></ul>
+        <h3>Ditt Fogat-konto</h3>
+        <ul><li><strong>Valfritt:</strong> du behöver bara ett konto för att göra anspråk på xero.lol-subdomäner. Lokala servrar, LAN-spel och playit.gg fungerar utan ett.</li><li><strong>Inloggning:</strong> konton använder inloggning med Discord. Ingen e-postadress eller riktigt namn sparas.</li><li><strong>Vad som sparas:</strong> användarnamn, Argon2id-lösenordshash, hashvärden av återställningskoder, datoretiketter och offentliga nycklar, och ditt Discord-ID och -namn om länkat.</li><li><strong>playit.gg och XeroHost</strong> är separata tjänster med sina egna konton. Att länka dem i Fogat slår inte ihop ditt Fogat-konto med dem.</li></ul>
+        <h3>Radera ditt konto</h3>
+        <ul><li>Du kan radera ditt konto från Fogats kontoinställningar. Att radera det tar bort kontot, dess datorer och dess återställningskoder.</li><li>Dess xero.lol-namn förblir reserverade i 14 dagar innan någon annan kan ta dem, så att ingen får dina spelare överraskande.</li><li>Servrar på din egen dator och dina playit.gg- eller XeroHost-konton påverkas inte av att du raderar ditt Fogat-konto.</li></ul>
+        <nav class="next-links" aria-label="Nästa:"><span>Nästa:</span> <a href="#faq">Vanliga frågor</a></nav>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Vanliga frågor</h2>
+        <h3>Är Fogat verkligen gratis?</h3>
+        <p>Ja. Det är fri programvara under GPL-3.0. XeroHost 24/7-hosting är en separat, valfri tjänst för att hålla en Java-server online med datorn avstängd.</p>
+        <h3>Behöver jag ett konto?</h3>
+        <p>Nej. Lokala servrar, LAN-spel och playit.gg fungerar utan ett. En xero.lol-adress behöver ett konto så att namnet tillhör dig.</p>
+        <h3>Måste jag öppna portar på routern?</h3>
+        <p>Nej. En xero.lol-adress eller en playit.gg-tunnel fungerar över en utgående anslutning. För att spela på ditt lokala nätverk måste brandväggen tillåta Minecraft-porten.</p>
+        <h3>Måste min dator vara påslagen?</h3>
+        <p>Ja, både för en server som körs på den och för att styra den från din telefon. För en Java-server online dygnet runt kan Fogat kopiera den till XeroHost och behålla din på din dator.</p>
+        <h3>Hur många servrar kan jag skapa?</h3>
+        <p>Så många som din dator klarar av. Den enda gränsen gäller offentliga adresser: <strong>3 xero.lol-namn per konto</strong>.</p>
+        <h3>Kan Bedrock-spelare ansluta till en Java-server?</h3>
+        <p>Ja, på stödda motorer. Slå på Bedrock-spelare på fliken Vänner så installerar Fogat Geyser och Floodgate. Deras namn börjar med en punkt, som <code>.Namn</code>.</p>
+        <h3>Är min dator exponerad mot internet?</h3>
+        <p>Bara din Minecraft-server, plus varje extra port, webbkarta eller inbjudningssida som du själv slår på. Om bara vänner ska ansluta bör du använda vitlistan och behålla online-läget påslaget.</p>
+        <h3>Fungerar det utan internet?</h3>
+        <p>Lokala servrar gör det, när motorn och Java har laddats ner. Nedladdningar, offentliga adresser, inbjudningar och telefonappen behöver en anslutning.</p>
+        <h3>Var rapporterar jag ett problem?</h3>
+        <p>Buggar och idéer går till <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>. För ett säkerhetsproblem i xero.lol skriver du privat via <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">fogat-edges råd</a>.</p>
+        <nav class="next-links" aria-label="Nästa:"><span>Nästa:</span> <a href="#troubleshooting">Felsökning</a></nav>
+      </section>
+
+      <section id="troubleshooting" aria-labelledby="troubleshooting-title">
+        <h2 id="troubleshooting-title">Felsökning</h2>
+        <h3>Java saknas eller misslyckas att ladda ner</h3>
+        <ul><li>Fogat laddar automatiskt ner den Java-version som varje Java-server behöver (Temurin från Adoptium). Bara Java-servrar behöver Java; den officiella Bedrock-servern gör det inte.</li><li>Om nedladdningen misslyckas bör du kontrollera din internetanslutning och försöka igen. Nedladdningar använder bara HTTPS, så en proxy, VPN eller brandvägg som blockerar Fogats anslutningar kan stoppa dem.</li><li>Se till att det finns tillräckligt med ledigt diskutrymme för Java-runtime och servern.</li></ul>
+        <h3>Servern ber om EULA</h3>
+        <ul><li>En Minecraft Java-server startar inte förrän EULA har godkänts. Fogat godkänner den aldrig åt dig: öppna servern, läs licensen via länken och markera ”Jag har läst och godkänner Minecraft-licensen (EULA)”. Starta sedan servern igen.</li><li>Den officiella Bedrock-servern ber dig godkänna dess licens (och Microsofts integritetspolicy) innan Fogat laddar ner den.</li><li>Om du använder telefonappen för att godkänna EULA behöver den åtgärden behörigheten Hantera (admin).</li></ul>
+        <h3>Vänner kan inte ansluta till min adress</h3>
+        <ul><li>Kontrollera att servern kör, inte är stoppad eller kraschad. En vilande Java-server vaknar när en spelare ansluter, men en stoppad gör det inte.</li><li>Kontrollera att den offentliga adressen är påslagen för den servern på fliken Vänner, och att servern fortfarande är länkad till den.</li><li>Ge vänner exakt den adressen: <code>namn.xero.lol</code> för Java, och värdnamnet plus porten som Fogat visar för Bedrock eller Geyser.</li><li>För moddade servrar behöver vänner exakt Minecraft-version, laddare och moddar. Skicka dem inbjudningslänken; <code>.mrpack</code> på den innehåller allt.</li><li>Kontrollera inställningarna för vitlistan och online-läget. Om vitlistan är på måste vänner läggas till först; Bedrock-spelare visas med en punkt framför sitt namn.</li><li>Om xero.lol inte fungerar för dig bör du prova alternativet <a href="#playing-with-friends">playit.gg</a> för att se om problemet är adressen eller själva servern.</li><li>Om datorns lokala port ändrades och spelare på det lokala nätverket inte kan ansluta ändrar Fogats reparation porten för dem; din <code>xero.lol</code>-adress ändras inte.</li><li>Ingen port behöver öppnas på din router för xero.lol eller playit.gg. Om ditt nätverk blockerar utgående anslutningar kan offentliga adresser inte fungera.</li></ul>
+        <h3>Windows SmartScreen eller macOS Gatekeeper blockerar Fogat</h3>
+        <ul><li><strong>Windows 10/11:</strong> när SmartScreen säger ”Windows skyddade din dator” väljer du <strong>Mer information</strong> → <strong>Kör ändå</strong>. Installationsprogrammet är inte signerat med ett certifikat än.</li><li><strong>macOS:</strong> om Gatekeeper säger att appen inte kan öppnas öppnar du den en gång och går sedan till <strong>Systeminställningar → Integritet och säkerhet</strong> och väljer <strong>Öppna ändå</strong>. Appen är inte notarisierad än.</li><li><strong>Linux AppImage:</strong> gör filen körbar innan du kör den: <code>chmod +x Fogat_0.6.0_linux_x86_64.AppImage</code>.</li><li><strong>Android:</strong> tillåt din webbläsare att installera appar när den frågar.</li><li><strong>iPhone och iPad:</strong> <code>.ipa</code> är osignerad och kräver ett signeringsverktyg med ditt eget Apple-konto. Utan det använder du <a href="https://app.xero.lol">app.xero.lol</a> från hemskärmen.</li></ul>
+        <h3>Brandvägg och lokalt nätverk</h3>
+        <ul><li>Tillåt för spelare på ditt lokala nätverk Fogat och Java genom operativsystemets brandvägg på privata nätverk, och tillåt Minecraft-porten som visas i serverinställningarna. Godkänn på macOS prompten för inkommande anslutningar när den visas.</li><li>För internetspel via xero.lol eller playit.gg öppnas ingen inkommande port. Brandväggen behöver bara tillåta Fogat att skapa utgående HTTPS/WSS-anslutningar.</li><li>Spelare på det lokala nätverket använder datorns lokala adress och serverporten. Internetspelare använder den offentliga adressen.</li></ul>
+        <h3>Servern startar inte</h3>
+        <ul><li>Kontrollera att EULA är godkänd.</li><li>Läs konsolens utdata. Fogat läser loggen åt dig och nämner oftast orsaken.</li><li><strong>Porten används redan:</strong> en annan server eller ett annat program använder porten. Fogat kan växla den här servern till en ny port. Vänner på ditt lokala nätverk måste skriva den nya porten; din <code>xero.lol</code>-adress ändras inte.</li><li><strong>Minne:</strong> om datorn har lite RAM bör du stänga andra servrar eller program, eller sänka den här serverns minne. Om servern får slut på minne under starten ger du den mer. Kom ihåg att lämna RAM till operativsystemet.</li><li><strong>Versions- eller motorfelpassning:</strong> se till att motorversionen matchar Minecraft och att Java laddades ner för den versionen. Du kan byta version eller programvara från serverns meny; Fogat gör en säkerhetskopia först.</li><li><strong>Trasig modd eller plugin:</strong> ångra den senaste ändringen, eller återställ en säkerhetskopia från före den.</li><li>Om den startar men går långsamt använder du <a href="#startup-metrics">Diagnos</a> på fliken Mätvärden för att mäta vad som gör den långsam.</li></ul>
+        <h3>Krascher och Fogats åtgärder</h3>
+        <ul><li>Fogat läser serverloggar och känner igen vanliga problem. När den kan förklarar den problemet på enkelt språk och visar en knapp för att tillämpa den vanliga åtgärden.</li><li>En oväntad avslutning med en felkod eller kraschrapport i konsolen räknas som en krasch. Om du slog på <strong>Starta igen om den stängs av sig själv</strong> försöker Fogat starta om servern upp till 3 gånger inom 10 minuter. Om den fortsätter krascha slutar Fogat försöka så att den inte loopar för evigt, och visar vad som gick fel.</li><li>Läs förklaringen, tillämpa den föreslagna åtgärden och starta sedan servern igen. Om du inte förstod kraschen bör du behålla loggen och be om hjälp i <a href="https://github.com/raimondarias/Fogat/issues">GitHub Issues</a>.</li></ul>
+        <h3>Säkerhetskopior och scheman</h3>
+        <ul><li>Schemalagda säkerhetskopior och andra schemalagda uppgifter körs bara medan Fogat är öppet. En uppgift som kommer mer än 5 minuter för sent väntar på sin nästa schemalagda tid.</li><li>Gränsen ”behåll” räknar automatiska och manuella säkerhetskopior tillsammans. Låsta säkerhetskopior raderas aldrig automatiskt. Storleksgränsen gäller bara automatiska säkerhetskopior.</li><li>Om en återställning gick fel flyttades de tidigare filerna till papperskorgen; återställ dem därifrån innan du tömmer den. Att tömma papperskorgen frigör diskutrymme permanent.</li><li>Om diskutrymmet är lågt bör du minska hur många säkerhetskopior som behålls, förkorta bevarandet, radera gamla säkerhetskopior du inte behöver, eller tömma papperskorgen.</li></ul>
+        <h3>Problem med telefonappen</h3>
+        <ul><li><strong>”Din dator svarar inte”:</strong> din dator måste vara på, ansluten till internet och köra Fogat. Fogat kan inte väcka eller slå på datorn.</li><li><strong>Koden fungerar inte:</strong> QR-koder är engångs och går ut efter 2 minuter. Visa en ny kod på datorn och skanna den igen.</li><li><strong>Telefonen togs bort:</strong> om Fogat säger att datorn tog bort den här telefonens åtkomst parar du ihop den igen med en ny QR-kod och behörighetsnivå.</li><li><strong>Kameran kan inte användas:</strong> tillåt kameraåtkomst eller klistra in ihopparningslänken i stället.</li><li><strong>Inga aviseringar på iPhone eller iPad:</strong> lägg till <code>app.xero.lol</code> på din hemskärm, öppna den därifrån och para ihop från hemskärmens app. Aviseringar behöver också datorn på med Fogat öppet.</li></ul>
+        <nav class="next-links" aria-label="Nästa:"><span>Nästa:</span> <a href="#build-from-source">Bygg från källkoden</a></nav>
+      </section>
+
+      <section id="build-from-source" aria-labelledby="build-from-source-title">
+        <h2 id="build-from-source-title">Bygg från källkoden</h2>
+        <p>Fogat är programvara under GPL-3.0 och byggs på Windows, macOS och Linux. Desktopappen använder Rust, Tauri 2 och Vue.</p>
+        <h3>Krav</h3>
+        <ul><li><a href="https://rustup.rs">Rust</a> (installera via rustup).</li><li><a href="https://nodejs.org">Node.js 22</a>.</li><li>De systembibliotek som <a href="https://tauri.app/start/prerequisites/">Tauri behöver</a> för ditt operativsystem.</li></ul>
+        <h3>Kör den</h3>
+        <pre dir="ltr"><code>git clone https://github.com/raimondarias/Fogat
+cd Fogat
+npm ci
+npm run dev</code></pre>
+        <h3>Kontroller</h3>
+        <pre dir="ltr"><code>npm run test:core
+npm run check:messages</code></pre>
+        <ul><li><code>npm run test:core</code> kör enhetstesterna för serverkärnan och tunneln.</li><li><code>npm run check:messages</code> kontrollerar att varje språk är komplett, inklusive meddelandena som kommer från Rust.</li><li>Repots CI kör även formatering, clippy, typkontroller, frontendtester och byggen på Windows, macOS och Linux.</li></ul>
+        <h3>Skapa installationsprogrammen</h3>
+        <pre dir="ltr"><code>npm --prefix apps/desktop run build</code></pre>
+        <h3>Repots layout</h3>
+        <p class="scroll-hint">Svep eller rulla tabellen åt sidan för att se varje kolumn.</p><div class="table-scroll" role="region" aria-label="Repots mappar" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Mapp</th><th scope="col">Vad som finns där</th></tr></thead><tbody><tr><th scope="row"><code>apps/desktop</code>, <code>apps/desktop-frontend</code></th><td>Desktopappen: Tauri (Rust) och dess gränssnitt i Vue.</td></tr><tr><th scope="row"><code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code></th><td>Telefonens webbapp på app.xero.lol (dess kryptering körs i WebAssembly) och Android- och iOS-omslagen.</td></tr><tr><th scope="row"><code>apps/join</code></th><td>Inbjudningssidan som öppnas från en servers offentliga adress.</td></tr><tr><th scope="row"><code>crates/fogat-core</code></th><td>Allt om servrar: installationer, Java, processer, säkerhetskopior, innehåll, världar och filer. Den beror inte på Tauri.</td></tr><tr><th scope="row"><code>crates/fogat-linux</code>, <code>crates/fogat-guest</code></th><td>Det mycket lilla Linux där den officiella Bedrock-servern körs på en Mac.</td></tr><tr><th scope="row"><code>crates/fogat-tunnel</code>, <code>crates/fogat-protocol</code>, <code>crates/fogat-remote</code></th><td>Offentliga adresser (xero.lol och playit.gg), meddelandena och signeringsreglerna som delas med kanten, och krypterad fjärrstyrning med behörigheter och aviseringar.</td></tr><tr><th scope="row"><code>packages/ui</code>, <code>assets</code></th><td>Gränssnittsdelar och tillgångar anpassade från Orbiont, med bibehållna licenser och meddelanden.</td></tr></tbody></table></div>
+        <p>Serversidan av xero.lol bor i sitt eget repo, <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>. Den byggs med Rust, en C-kompilator och Perl (för SQLCipher).</p>
+        <nav class="next-links" aria-label="Nästa:"><span>Nästa:</span> <a href="#license-credits">Licens och krediter</a></nav>
+      </section>
+
+      <section id="license-credits" aria-labelledby="license-credits-title">
+        <h2 id="license-credits-title">Licens och krediter</h2>
+        <ul><li><strong>Fogat</strong> är fri programvara som släpptes under <a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">GNU General Public License v3.0 (GPL-3.0)</a>. Du kan använda, studera, dela och modifiera den enligt villkoren i den licensen. Källkoden finns på <a href="https://github.com/raimondarias/Fogat">github.com/raimondarias/Fogat</a>.</li><li><strong>xero.lol-kanten, konton och reläet</strong> (offentliga adresser och telefon på distans) finns i <a href="https://github.com/raimondarias/fogat-edge">raimondarias/fogat-edge</a>, även under GPL-3.0.</li><li><strong>Tredjepartsarbete:</strong> Fogat inkluderar delar av andra projekt med öppen källkod. Deras licenser och meddelanden listas i <a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">THIRD-PARTY.md</a>. Delar av gränssnittet kommer från Orbiont och behåller sina licenser, upphovsrättsmeddelanden och kopieringsanteckningar.</li><li><strong>Fogat skapas av <a href="https://www.xerohost.net">XeroHost</a>.</strong> Fogat är ett självständigt projekt och är inte en officiell Minecraft-produkt.</li><li><strong>Varumärken:</strong> Minecraft är ett varumärke som tillhör Mojang Synergies AB och Microsoft. Fogat är inte godkänt av eller associerat med Mojang eller Microsoft, och använder inte logotyperna eller varumärkena från Mojang, Microsoft, Modrinth, CurseForge eller playit.gg som sina egna.</li></ul>
+        <p>Hittade du en bugg? Öppna ett ärende på <a href="https://github.com/raimondarias/Fogat/issues">github.com/raimondarias/Fogat/issues</a>. Hittade du ett säkerhetsproblem i xero.lol? Rapportera det privat via <a href="https://github.com/raimondarias/fogat-edge/security/advisories/new">fogat-edges säkerhetsråd</a>.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <img src="../../assets/logo-on-dark.svg" alt="Fogat" width="70" height="30">
+          <p>Minecraft-servrar på din egen dator. Gjord av XeroHost.</p>
+        </div>
+        <div>
+          <h2>Fogat</h2>
+          <ul>
+            <li><a href="../#app">Appen</a></li>
+            <li><a href="../#engines">Motorer</a></li>
+            <li><a href="../#download">Ladda ner</a></li>
+            <li><a href="./">Dokumentation</a></li>
+            <li><a href="../#faq">Frågor</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Öppen källkod</h2>
+          <ul>
+            <li><a href="https://github.com/raimondarias/Fogat">GitHub-repositorium</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/releases">Utgåvor</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/issues">Problem</a></li>
+            <li><a href="https://github.com/raimondarias/fogat-edge">fogat-edge</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/LICENSE">GPL-3.0-licens</a></li>
+            <li><a href="https://github.com/raimondarias/Fogat/blob/main/THIRD-PARTY.md">Meddelanden om tredje part</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>XeroHost</h2>
+          <ul>
+            <li><a href="https://www.xerohost.net">xerohost.net</a></li>
+            <li><a href="https://panel.xerohost.net">XeroHost-panel</a></li>
+            <li><a href="./#xerohost-24-7">Hosting dygnet runt</a></li>
+            <li><a href="https://app.xero.lol">Telefonapp</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <p>Fogat är inte en officiell Minecraft-produkt. Inte godkänd av eller associerad med Mojang eller Microsoft.</p>
+        <p>© 2026 XeroHost. Fogat är fri programvara som släppts under GPL-3.0.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

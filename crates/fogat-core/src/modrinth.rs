@@ -212,9 +212,16 @@ fn get<T: serde::de::DeserializeOwned>(
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum ContentKind {
+    /// In a server that has only one of the two, mods and plugins are the same.
     Mod,
+    Plugin,
     Modpack,
     Datapack,
+    /// Maps to play, for Java or for Bedrock: only on CurseForge.
+    World,
+    /// Behaviour and resource packs of Bedrock: only on CurseForge.
+    Addon,
+    Texture,
 }
 
 /// Whether the players need it too.
@@ -323,9 +330,12 @@ fn facets(kind: ContentKind, filters: &Filters) -> Result<String, CoreError> {
         return Err(CoreError::message("That filter is not valid.".to_string()));
     }
     let types: &[&str] = match kind {
-        ContentKind::Mod => &["project_type:mod", "project_type:plugin"],
+        ContentKind::Mod | ContentKind::Plugin => &["project_type:mod", "project_type:plugin"],
         ContentKind::Modpack => &["project_type:modpack"],
         ContentKind::Datapack => &["project_type:datapack"],
+        ContentKind::World | ContentKind::Addon | ContentKind::Texture => {
+            return Err(CoreError::message("That filter is not valid.".to_string()))
+        }
     };
     let mut groups = vec![types.iter().map(|t| t.to_string()).collect::<Vec<_>>()];
     groups.push(match filters.side {
@@ -479,6 +489,9 @@ pub fn loaders_for_kind(kind: &str) -> Result<(&'static str, Vec<&'static str>),
         "Forge" => Ok(("mods", vec!["forge"])),
         "NeoForge" => Ok(("mods", vec!["neoforge"])),
         "Quilt" => Ok(("mods", vec!["quilt", "fabric"])),
+        crate::horizon::KIND => Err(CoreError::message(
+            "Horizon only loads its own mods. Put them in the mods folder from the Files tab.".to_string(),
+        )),
         "Vanilla" => Err(CoreError::message(
             "Vanilla servers cannot load mods or plugins. Create a Paper, Fabric or other loader server first.".to_string(),
         )),
@@ -486,9 +499,52 @@ pub fn loaders_for_kind(kind: &str) -> Result<(&'static str, Vec<&'static str>),
     }
 }
 
+/// The server whose mods an Arclight loads, besides its plugins. `None` for
+/// the rest, that load only one of the two.
+pub fn mods_of_hybrid(kind: &str, variant: Option<&str>) -> Option<&'static str> {
+    match (kind, variant?.to_ascii_lowercase().as_str()) {
+        ("Arclight", "fabric") => Some("Fabric"),
+        ("Arclight", "forge") => Some("Forge"),
+        ("Arclight", "neoforge") => Some("NeoForge"),
+        _ => None,
+    }
+}
+
+/// Whether CurseForge has something for these loaders. Its plugins are the
+/// ones of Bukkit: neither Folia nor Sponge runs them.
+pub fn is_on_curseforge(loaders: &[&str]) -> bool {
+    loaders
+        .iter()
+        .any(|one| ["bukkit", "fabric", "forge", "neoforge", "quilt"].contains(one))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_arclight_has_plugins_and_the_mods_of_its_variant() {
+        assert_eq!(
+            mods_of_hybrid("Arclight", Some("neoforge")),
+            Some("NeoForge")
+        );
+        assert_eq!(mods_of_hybrid("Arclight", None), None);
+        assert_eq!(mods_of_hybrid("Paper", Some("forge")), None);
+    }
+
+    #[test]
+    fn curseforge_only_for_the_servers_that_run_what_it_has() {
+        for (kind, wanted) in [
+            ("Paper", true),
+            ("Arclight", true),
+            ("Quilt", true),
+            ("Folia", false),
+            ("Sponge", false),
+        ] {
+            let (_, loaders) = loaders_for_kind(kind).unwrap();
+            assert_eq!(is_on_curseforge(&loaders), wanted, "{kind}");
+        }
+    }
 
     #[test]
     fn engines_use_their_own_folder_and_loaders() {

@@ -117,15 +117,15 @@ async function addPictures(block: PageBlock & { kind: 'gallery' }, event: Event)
             <component :is="icons[block.kind]" class="size-icon-sm shrink-0 text-secondary" aria-hidden="true" />
             <span dir="auto" class="min-w-0 flex-1 truncate text-start">{{ nameOf(block) }}</span>
           </button>
-          <button type="button" data-move class="icon-button" :disabled="i === 0" :aria-label="t('design.up', { name: nameOf(block) })" :title="t('design.up', { name: nameOf(block) })" @click="move(i, -1)">
+          <Button icon-only size="sm" data-move :disabled="i === 0" :aria-label="t('design.up', { name: nameOf(block) })" :title="t('design.up', { name: nameOf(block) })" @click="move(i, -1)">
             <ChevronUpIcon class="size-icon-sm" aria-hidden="true" />
-          </button>
-          <button type="button" data-move class="icon-button" :disabled="i === blocks.length - 1" :aria-label="t('design.down', { name: nameOf(block) })" :title="t('design.down', { name: nameOf(block) })" @click="move(i, 1)">
+          </Button>
+          <Button icon-only size="sm" data-move :disabled="i === blocks.length - 1" :aria-label="t('design.down', { name: nameOf(block) })" :title="t('design.down', { name: nameOf(block) })" @click="move(i, 1)">
             <ChevronDownIcon class="size-icon-sm" aria-hidden="true" />
-          </button>
-          <button v-if="block.kind !== 'join'" type="button" class="icon-button" :aria-label="t('design.remove', { name: nameOf(block) })" :title="t('design.remove', { name: nameOf(block) })" @click="remove(i)">
+          </Button>
+          <Button v-if="block.kind !== 'join'" icon-only size="sm" :aria-label="t('design.remove', { name: nameOf(block) })" :title="t('design.remove', { name: nameOf(block) })" @click="remove(i)">
             <TrashIcon class="size-icon-sm" aria-hidden="true" />
-          </button>
+          </Button>
         </div>
 
         <div v-if="open === i" :id="`${id}-${i}`" class="flex flex-col gap-3 border-0 border-t border-solid border-surface-5 p-3">
@@ -186,9 +186,9 @@ async function addPictures(block: PageBlock & { kind: 'gallery' }, event: Event)
                 />
                 <p v-if="link.url && !isSecure(link.url)" class="field-error" role="alert">{{ t('design.linkBad') }}</p>
               </div>
-              <button type="button" class="icon-button" :aria-label="t('design.removeLink', { number: j + 1 })" :title="t('design.removeLink', { number: j + 1 })" @click="block.links.splice(j, 1)">
+              <Button icon-only size="sm" :aria-label="t('design.removeLink', { number: j + 1 })" :title="t('design.removeLink', { number: j + 1 })" @click="block.links.splice(j, 1)">
                 <TrashIcon class="size-icon-sm" aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <Button class="self-start" :disabled="block.links.length >= MOST_ITEMS" @click="block.links.push({ label: '', url: '' })">
               <PlusIcon aria-hidden="true" /> {{ t('design.addLink') }}
@@ -203,9 +203,9 @@ async function addPictures(block: PageBlock & { kind: 'gallery' }, event: Event)
                 <label :for="`${id}-${i}-${j}-answer`" class="field-label mt-2">{{ t('design.answer') }}</label>
                 <textarea :id="`${id}-${i}-${j}-answer`" v-model="item.answer" class="area" rows="3" maxlength="2000" dir="auto" />
               </div>
-              <button type="button" class="icon-button" :aria-label="t('design.removeQuestion', { number: j + 1 })" :title="t('design.removeQuestion', { number: j + 1 })" @click="block.items.splice(j, 1)">
+              <Button icon-only size="sm" :aria-label="t('design.removeQuestion', { number: j + 1 })" :title="t('design.removeQuestion', { number: j + 1 })" @click="block.items.splice(j, 1)">
                 <TrashIcon class="size-icon-sm" aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             <Button class="self-start" :disabled="block.items.length >= MOST_ITEMS" @click="block.items.push({ question: '', answer: '' })">
               <PlusIcon aria-hidden="true" /> {{ t('design.addQuestion') }}

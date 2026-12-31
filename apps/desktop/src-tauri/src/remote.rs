@@ -725,9 +725,9 @@ async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String
                 .await
                 .map(done)
         }
-        Request::DeleteWorld { server, world } => {
-            delete_world(state, server, world).await.map(done)
-        }
+        Request::DeleteWorld { server, world } => delete_world(app.clone(), state, server, world)
+            .await
+            .map(done),
         Request::Datapacks { server, world } => {
             Ok(json!(list_datapacks(app.clone(), server, world).await?))
         }
@@ -764,9 +764,8 @@ async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String
             revision,
         } => on_state(app, move |state| {
             let _guard = reserve(&state, server)?;
-            let running = state.processes.is_running(server);
             let dir = server_dir(&state, server)?;
-            reach::write(&dir, &path, &text, &revision, running).map_err(report)
+            reach::write(&dir, &path, &text, &revision).map_err(report)
         })
         .await
         .map(Value::from),
@@ -783,14 +782,12 @@ async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String
         .await
         .map(done),
         Request::RenameFile { server, path, name } => on_state(app, move |state| {
-            require_stopped(&state, server)?;
             let _guard = reserve(&state, server)?;
             reach::rename(&server_dir(&state, server)?, &path, &name).map_err(report)
         })
         .await
         .map(done),
         Request::DeleteFile { server, path } => on_state(app, move |state| {
-            require_stopped(&state, server)?;
             let _guard = reserve(&state, server)?;
             reach::remove(&server_dir(&state, server)?, &path).map_err(report)
         })
@@ -983,7 +980,8 @@ async fn install_and_start(app: &AppHandle, id: i64, eula: bool) -> Result<(), S
 
 fn kind_of(kind: Kind) -> ContentKind {
     match kind {
-        Kind::Mod => ContentKind::Mod,
+        // Only an Arclight has both, and there the phone shows its plugins.
+        Kind::Mod => ContentKind::Plugin,
         Kind::Datapack => ContentKind::Datapack,
     }
 }

@@ -231,5 +231,7 @@
   "guest.install": "A tulajdonosnak be kell fejeznie a szerver telepítését.",
   "guest.eula": "A tulajdonosnak még el kell fogadnia a Minecraft licencet.",
   "guest.lost": "Megszakadt a kapcsolat. Mielőtt újrapróbálod, ellenőrizd, hogy megtörtént-e.",
-  "guest.restoreText": "A szerver visszatér erre az időpontra: {date}. A jelenlegi állapot a tulajdonos kukájába kerül."
+  "guest.restoreText": "A szerver visszatér erre az időpontra: {date}. A jelenlegi állapot a tulajdonos kukájába kerül.",
+  "battery.offer": "Az Android bezárhatja a szervereidet, hogy kímélje az akkumulátort. Engedd a Fogatot korlátozás nélkül futni, hogy bekapcsolva maradjanak.",
+  "battery.allow": "Engedélyezés"
 }

@@ -231,5 +231,7 @@
   "guest.install": "Majitel musí dokončit instalaci tohoto serveru.",
   "guest.eula": "Majitel ještě musí přijmout licenci Minecraftu.",
   "guest.lost": "Spojení se přerušilo. Než to zkusíte znovu, ověřte, zda se akce provedla.",
-  "guest.restoreText": "Server se vrátí k {date}. Co je tam nyní, půjde do koše majitele."
+  "guest.restoreText": "Server se vrátí k {date}. Co je tam nyní, půjde do koše majitele.",
+  "battery.offer": "Android může vaše servery zavřít, aby šetřil baterii. Nechte Fogat běžet bez omezení, aby zůstaly zapnuté.",
+  "battery.allow": "Povolit"
 }

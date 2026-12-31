@@ -231,5 +231,7 @@
   "guest.install": "Właściciel musi dokończyć instalację tego serwera.",
   "guest.eula": "Właściciel musi jeszcze zaakceptować licencję Minecrafta.",
   "guest.lost": "Połączenie zostało przerwane. Zanim spróbujesz ponownie, sprawdź, czy operacja została wykonana.",
-  "guest.restoreText": "Serwer wróci do stanu z {date}. To, co jest teraz, trafi do kosza właściciela."
+  "guest.restoreText": "Serwer wróci do stanu z {date}. To, co jest teraz, trafi do kosza właściciela.",
+  "battery.offer": "Android może zamknąć Twoje serwery, aby oszczędzać baterię. Pozwól Fogatowi działać bez ograniczeń, aby pozostały włączone.",
+  "battery.allow": "Zezwól"
 }

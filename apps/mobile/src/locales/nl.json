@@ -231,5 +231,7 @@
   "guest.install": "De eigenaar moet de installatie van deze server afronden.",
   "guest.eula": "De eigenaar moet de Minecraft-licentie nog accepteren.",
   "guest.lost": "De verbinding is verbroken. Controleer of het gelukt is voordat je het opnieuw probeert.",
-  "guest.restoreText": "De server gaat terug naar {date}. Wat er nu staat, gaat naar de prullenbak van de eigenaar."
+  "guest.restoreText": "De server gaat terug naar {date}. Wat er nu staat, gaat naar de prullenbak van de eigenaar.",
+  "battery.offer": "Android kan je servers sluiten om batterij te sparen. Laat Fogat zonder beperkingen werken zodat ze aan blijven.",
+  "battery.allow": "Toestaan"
 }

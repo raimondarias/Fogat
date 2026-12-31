@@ -231,5 +231,7 @@
   "guest.install": "Its owner has to finish installing this server.",
   "guest.eula": "Its owner still has to accept the Minecraft license.",
   "guest.lost": "The connection was lost. Check whether it was done before trying again.",
-  "guest.restoreText": "The server goes back to {date}. What is there now goes to its owner's trash."
+  "guest.restoreText": "The server goes back to {date}. What is there now goes to its owner's trash.",
+  "battery.offer": "Android may close your servers to save battery. Let Fogat run without limits so they stay on.",
+  "battery.allow": "Allow"
 }
