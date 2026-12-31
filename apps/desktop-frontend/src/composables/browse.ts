@@ -49,6 +49,7 @@ export function useBrowse(options: {
   serverId: () => number | null;
   kind: ContentKind;
   gameVersion: string | null;
+  provider: ContentProvider;
   hide: () => string[];
 }) {
   const filters = reactive({
@@ -59,7 +60,7 @@ export function useBrowse(options: {
     side: null as ContentFilters['side'],
     sort: 'relevance' as ContentFilters['sort'],
   });
-  const provider = ref<ContentProvider>('modrinth');
+  const provider = ref<ContentProvider>(options.provider);
   const page = ref(1);
   const results = ref<ProjectSummary[]>([]);
   const total = ref(0);

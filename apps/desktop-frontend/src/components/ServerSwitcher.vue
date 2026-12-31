@@ -28,7 +28,7 @@ function go(to: string) {
       :class="compact ? 'justify-center !px-0' : ''"
       aria-haspopup="menu"
       :aria-expanded="open"
-      :title="server.name"
+      :title="compact ? server.name : undefined"
       @click.stop="toggle"
     >
       <span class="sr-only">{{ t('nav.switch') }}:<template v-if="compact"> {{ server.name }}</template></span>

@@ -7,7 +7,7 @@ import Sheet from '../../components/Sheet.vue';
 import Switch from '../../components/Switch.vue';
 import { confirm, run, toast } from '../../feedback';
 import { formatSize, s, t } from '../../i18n';
-import { ask, link, type Content, type ContentUpdate, type Installed, type Server } from '../../link';
+import { ask, link, mustStop, type Content, type ContentUpdate, type Installed, type Server } from '../../link';
 import BrowseSheet from './BrowseSheet.vue';
 import { useAnswer } from './load';
 import StopFirst from './StopFirst.vue';
@@ -37,7 +37,7 @@ watch(
 
 /** The file being worked on, or `all`. */
 const working = ref<string | null>(null);
-const locked = computed(() => props.server.running || props.server.busy || working.value !== null || link.phase !== 'online');
+const locked = computed(() => mustStop(props.server) || props.server.busy || working.value !== null || link.phase !== 'online');
 const baseName = (item: Installed) => item.fileName.replace(/\.disabled$/i, '');
 const nameOf = (item: Installed) => item.title ?? baseName(item);
 const iconOf = (item: Installed) => data.value?.icons[item.projectId ?? ''];
@@ -125,7 +125,7 @@ async function remove(item: Installed) {
     </template>
     <Transition name="sheet" appear>
       <Sheet v-if="chosen" :title="nameOf(chosen)" @close="chosen = null">
-        <p v-if="server.running" class="soft small">{{ s('content.stopFirst') }}</p>
+        <p v-if="mustStop(server)" class="soft small">{{ s('content.stopFirst') }}</p>
         <ul class="list">
           <li v-if="updates[chosen.fileName]"><button type="button" class="item row" :disabled="locked" @click="updateOne(chosen)"><RefreshCw :size="20" aria-hidden="true" />{{ s('content.updateTo', { version: updates[chosen.fileName] ?? '' }) }}</button></li>
           <li><button type="button" class="item row wrong" :disabled="locked" @click="remove(chosen)"><Trash2 :size="20" aria-hidden="true" />{{ s('content.remove') }}</button></li>

@@ -7,13 +7,13 @@ import type { World } from '../../link';
 import DatapackList from './DatapackList.vue';
 
 /** What can be done with one world. Bedrock has no datapacks. */
-defineProps<{ server: number; world: World; datapacks: boolean; running: boolean; locked: boolean; stopText: string }>();
+defineProps<{ server: number; world: World; datapacks: boolean; mustStop: boolean; locked: boolean; stopText: string }>();
 const emit = defineEmits<{ use: []; remove: []; close: [] }>();
 </script>
 
 <template>
   <Sheet :title="world.name" @close="emit('close')">
-    <p v-if="running" class="soft small">{{ stopText }}</p>
+    <p v-if="mustStop" class="soft small">{{ stopText }}</p>
     <ul class="list">
       <li v-if="world.active"><p class="item row used"><Check :size="20" aria-hidden="true" />{{ s('worlds.inUse') }}</p></li>
       <template v-else>

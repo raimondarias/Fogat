@@ -12,13 +12,13 @@ import {
   type DiagnosisArea,
   type DiagnosisCause,
 } from '../api';
+import { needsRestart } from '../composables/restart';
 import { copyText, useServer } from '../composables/servers';
 import type { ServerTab } from '../composables/serverTabs';
 import { comma, formatTime, formatLocale, t, type TextKey } from '../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Notice from './Notice.vue';
 import ProgressBar from './ProgressBar.vue';
-import StopFirst from './StopFirst.vue';
 
 const props = defineProps<{ serverId: number }>();
 const router = useRouter();
@@ -29,6 +29,11 @@ const error = ref('');
 /** A measure asked from here that has not answered yet. */
 const asked = ref(false);
 const installing = ref(false);
+/** When the server that does not have spark yet started. */
+const sparkAfter = ref<number | null>(null);
+const canMeasure = computed(
+  () => Boolean(state.value?.ready) && (sparkAfter.value === null || sparkAfter.value !== state.value?.startedAt),
+);
 let timer: ReturnType<typeof setTimeout> | undefined;
 let round = 0;
 
@@ -75,6 +80,9 @@ async function installSpark() {
   installing.value = true;
   try {
     await diagnosisInstall(id);
+    // A server that is on does not have it until it starts again.
+    sparkAfter.value = state.value?.running ? state.value.startedAt : null;
+    needsRestart(id);
   } catch (failure) {
     if (id === props.serverId) error.value = errorMessage(failure);
   }
@@ -89,6 +97,7 @@ watch(
   () => {
     forget();
     [data.value, error.value, asked.value, installing.value] = [null, '', false, false];
+    sparkAfter.value = null;
     void refresh();
   },
 );
@@ -211,7 +220,7 @@ const bars = computed(() => {
           {{ t('diagnosis.startFirst') }}
         </p>
       </div>
-      <Button v-if="data?.support === 'ready'" type="colored" :disabled="measuring || !state?.ready" @click="analyse">
+      <Button v-if="data?.support === 'ready'" type="colored" :disabled="measuring || !canMeasure" @click="analyse">
         {{ t('diagnosis.analyse') }}
       </Button>
     </div>
@@ -220,8 +229,7 @@ const bars = computed(() => {
 
     <template v-if="data?.support === 'install'">
       <p class="m-0 mt-4 leading-relaxed text-secondary">{{ t('diagnosis.needsSpark') }}</p>
-      <StopFirst v-if="state?.running" :server-id="serverId" :text="t('diagnosis.stopToInstall')" class="mt-3" />
-      <Button v-else type="colored" class="mt-3" :loading="installing" :disabled="state?.busy" @click="installSpark">
+      <Button type="colored" class="mt-3" :loading="installing" :disabled="state?.busy" @click="installSpark">
         {{ t('diagnosis.install') }}
       </Button>
     </template>

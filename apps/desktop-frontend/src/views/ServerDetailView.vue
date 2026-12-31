@@ -17,8 +17,9 @@ import EulaCheckbox from '../components/EulaCheckbox.vue';
 import Notice from '../components/Notice.vue';
 import TabBar from '../components/TabBar.vue';
 import StatusBadge from '../components/StatusBadge.vue';
-import { CONFIG_TABS, isBedrock, isConfigTab, isHorizon, isNative, isSoulshale, menuLook, tabLook, tabOf, type ServerTab } from '../composables/serverTabs';
+import { CONFIG_TABS, hasTab, isBedrock, isConfigTab, isHorizon, isNative, isSoulshale, menuLook, tabLook, tabOf, type ServerTab } from '../composables/serverTabs';
 import { confirm } from '../composables/feedback';
+import { isBehind } from '../composables/restart';
 import {
   forceStop,
   install,
@@ -39,6 +40,7 @@ import AddonsTab from './server/AddonsTab.vue';
 import BackupsTab from './server/BackupsTab.vue';
 import ConsoleTab from './server/ConsoleTab.vue';
 import ContentTab from './server/ContentTab.vue';
+import DatapacksTab from './server/DatapacksTab.vue';
 import FriendsTab from './server/FriendsTab.vue';
 import WorldsTab from './server/WorldsTab.vue';
 import FilesTab from './server/FilesTab.vue';
@@ -64,7 +66,10 @@ const needsLicence = computed(() => bedrock.value && state.value?.eula !== true)
 const slowStop = computed(() => Boolean(state.value?.running && slowStops.value[id.value]));
 
 /** The section lives in the address; the sidebar links to it. */
-const tab = computed(() => tabOf(route.query.tab));
+const tab = computed(() => {
+  const wanted = tabOf(route.query.tab);
+  return hasTab(wanted, record.value?.kind) ? wanted : 'console';
+});
 const component = computed(
   () =>
     ({
@@ -72,6 +77,7 @@ const component = computed(
       metrics: MetricsTab,
       players: PlayersTab,
       content: bedrock.value ? AddonsTab : ContentTab,
+      datapacks: DatapacksTab,
       worlds: WorldsTab,
       files: FilesTab,
       properties: PropertiesTab,
@@ -231,6 +237,14 @@ async function onInstall() {
         </template>
       </Notice>
       <Notice v-if="status === 'asleep' && (tab === 'console' || tab === 'friends')" class="mt-6">{{ t('sleep.now') }}</Notice>
+      <Notice v-if="isBehind(id) && !slowStop && status !== 'stopping'" class="mt-6">
+        {{ t('restart.pending') }}
+        <template #actions>
+          <Button :loading="pending[id] !== undefined || state.busy" :disabled="!state.ready" @click="restart(id)">
+            <RefreshCwIcon aria-hidden="true" /> {{ t('actions.restart') }}
+          </Button>
+        </template>
+      </Notice>
       <Notice v-if="slowStop" kind="warning" class="mt-6">{{ t('force.hint') }}</Notice>
 
       <section class="mt-6 flex min-h-0 flex-1 flex-col short:mt-4" :aria-labelledby="`section-${id}`">

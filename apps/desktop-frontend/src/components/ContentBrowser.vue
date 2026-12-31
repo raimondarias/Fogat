@@ -5,7 +5,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import * as api from '../api';
 import type { ContentKind, ContentVersion, ProjectSummary } from '../api';
 import { CATEGORIES, PAGE_SIZES, useBrowse } from '../composables/browse';
-import { usesPlugins } from '../composables/serverTabs';
+import { isBedrock, isOnCurseforge } from '../composables/serverTabs';
 import { formatDate, formatLocale, formatNumber, t, type TextKey } from '../i18n';
 import FilterGroup from './FilterGroup.vue';
 import FilterOption from './FilterOption.vue';
@@ -19,7 +19,7 @@ import VersionsWindow from './VersionsWindow.vue';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
-/** Modrinth with filters, order and pages. Layout adapted from Orbiont's browse tab. */
+/** Modrinth and CurseForge with filters, order and pages. Layout adapted from Orbiont's browse tab. */
 const props = defineProps<{
   kind: ContentKind;
   /** `null` to look for something for a server that does not exist yet. */
@@ -31,23 +31,27 @@ const props = defineProps<{
   /** Project being installed. */
   working?: string | null;
   locked?: boolean;
-  lockedText?: string;
   actionLabel?: string;
   searchLabel?: string;
 }>();
 const emit = defineEmits<{ choose: [project: ProjectSummary, version: ContentVersion] }>();
+
+/** Neither the worlds nor what is for Bedrock are on Modrinth. */
+const onlyCurseforge = ['world', 'addon', 'texture'].includes(props.kind);
+/** Its files name the version of the game in another way than the servers. */
+const forBedrock = isBedrock(props.serverKind);
 
 const hideInstalled = ref(false);
 const { filters, provider, page, pages, pageSize, results, total, searching, error, search } = useBrowse({
   serverId: () => props.serverId,
   kind: props.kind,
   gameVersion: props.gameVersion ?? null,
+  provider: onlyCurseforge ? 'curseforge' : 'modrinth',
   hide: () => (hideInstalled.value ? (props.installed ?? []) : []),
 });
-/** Data packs only exist on Modrinth. */
 const providers = computed(() => [
-  { value: 'modrinth' as const, label: t('browse.sourceModrinth') },
-  ...(props.kind === 'datapack' ? [] : [{ value: 'curseforge' as const, label: t('browse.sourceCurseforge') }]),
+  ...(onlyCurseforge ? [] : [{ value: 'modrinth' as const, label: t('browse.sourceModrinth') }]),
+  ...(props.kind === 'plugin' && !isOnCurseforge(props.serverKind) ? [] : [{ value: 'curseforge' as const, label: t('browse.sourceCurseforge') }]),
 ]);
 const fromCurseforge = computed(() => provider.value === 'curseforge');
 
@@ -82,11 +86,11 @@ const LOADER_NAMES: Record<string, string> = {
   neoforge: 'NeoForge',
 };
 const loaders = computed(() => {
-  if (props.kind === 'datapack') return [];
+  if (onlyCurseforge || props.kind === 'datapack') return [];
+  if (props.kind === 'mod' && props.serverKind === 'Arclight') return [];
   if (props.serverId === null) return ['fabric', 'neoforge', 'forge', 'quilt'];
   return LOADERS[props.serverKind ?? ''] ?? [];
 });
-const plugins = computed(() => usesPlugins(props.serverKind ?? ''));
 const categories = computed(() => CATEGORIES[props.kind === 'modpack' ? 'modpack' : 'mod']);
 /** What a project says it is, as short labels: what it does first, then its loaders. */
 function tagsOf(project: ProjectSummary): string[] {
@@ -144,6 +148,7 @@ function choose(version: ContentVersion) {
 }
 
 onMounted(async () => {
+  if (forBedrock) return;
   try {
     gameVersions.value = await api.listVersions(props.serverKind ?? 'Vanilla');
   } catch {
@@ -161,8 +166,8 @@ onMounted(async () => {
       clearable :clear-label="t('common.clear')"
       :icon="SearchIcon"
       wrapper-class="min-w-56 flex-1"
-      :aria-label="searchLabel ?? t('content.search')"
-      :placeholder="searchLabel ?? t('content.search')"
+      :aria-label="searchLabel ?? t('common.search')"
+      :placeholder="searchLabel ?? t('common.search')"
     />
     <slot name="actions" />
   </div>
@@ -184,7 +189,7 @@ onMounted(async () => {
       :aria-label="t('browse.show')"
       @update:model-value="pageSize = Number($event)"
     />
-    <Button class="lg:!hidden" :aria-expanded="showFilters" @click="showFilters = !showFilters">
+    <Button v-if="!forBedrock" class="lg:!hidden" :aria-expanded="showFilters" @click="showFilters = !showFilters">
       <ListFilterIcon aria-hidden="true" />
       {{ active ? t('browse.filtersActive', { count: active }) : t('browse.filters') }}
     </Button>
@@ -193,6 +198,7 @@ onMounted(async () => {
 
   <div class="mt-4 flex items-start gap-5 max-lg:flex-col">
     <aside
+      v-if="!forBedrock"
       class="panel w-60 shrink-0 !px-4 !py-1 max-lg:w-full"
       :class="showFilters ? '' : 'max-lg:hidden'"
       :aria-label="t('browse.filters')"
@@ -220,7 +226,7 @@ onMounted(async () => {
           />
         </div>
       </FilterGroup>
-      <FilterGroup v-if="kind !== 'datapack' && !plugins && !fromCurseforge" :title="t('browse.side')" :count="filters.side ? 1 : 0">
+      <FilterGroup v-if="kind !== 'datapack' && kind !== 'plugin' && !fromCurseforge" :title="t('browse.side')" :count="filters.side ? 1 : 0">
         <FilterOption
           v-for="side in sides"
           :key="side"
@@ -258,7 +264,7 @@ onMounted(async () => {
           <div class="project-text min-w-0">
             <h3 class="m-0 break-words text-lg font-bold leading-snug text-contrast">
               <bdi>{{ project.title }}</bdi>
-              <span v-if="project.author" class="text-base font-medium text-secondary">{{ t('browse.by', { author: project.author }) }}</span>
+              <span v-if="project.author" class="ms-1.5 text-base font-medium text-secondary">{{ t('browse.by', { author: project.author }) }}</span>
             </h3>
             <p class="m-0 mt-1 line-clamp-2 leading-snug" dir="auto">{{ project.description }}</p>
           </div>
@@ -309,7 +315,6 @@ onMounted(async () => {
     :game-version="gameVersion ?? filters.gameVersion"
     :action-label="actionLabel ?? t('content.install')"
     :locked="locked"
-    :locked-text="lockedText"
     @close="chosen = null"
     @choose="choose"
   />

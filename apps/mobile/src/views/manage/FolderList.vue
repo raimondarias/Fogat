@@ -5,7 +5,7 @@ import { computed, ref, watch } from 'vue';
 import Sheet from '../../components/Sheet.vue';
 import { confirm, run } from '../../feedback';
 import { formatDate, formatSize, isolated, s, t } from '../../i18n';
-import { ask, link, type FileEntry, type Folder, type Server } from '../../link';
+import { ask, link, mustStop, type FileEntry, type Folder, type Server } from '../../link';
 import { openFile, openFolder } from '../../route';
 import { useAnswer } from './load';
 import StopFirst from './StopFirst.vue';
@@ -38,8 +38,7 @@ function open(one: FileEntry) {
 
 const working = ref(false);
 const offline = computed(() => link.phase !== 'online' || working.value);
-/** Renaming and deleting wait for the server to be off. */
-const locked = computed(() => props.server.running || props.server.busy || offline.value);
+const locked = computed(() => mustStop(props.server) || props.server.busy || offline.value);
 
 const chosen = ref<FileEntry | null>(null);
 const renaming = ref(false);

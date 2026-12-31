@@ -20,7 +20,6 @@ const props = defineProps<{
   gameVersion: string | null;
   actionLabel: string;
   locked?: boolean;
-  lockedText?: string;
 }>();
 const emit = defineEmits<{ close: []; choose: [version: ContentVersion] }>();
 
@@ -57,7 +56,6 @@ onMounted(load);
     <template #icon><ProjectIcon :url="project.iconUrl" class="size-10" /></template>
     <div class="px-6 pb-1 pt-4">
       <p class="m-0 text-secondary">{{ t('versions.text') }}</p>
-      <Notice v-if="locked && lockedText" class="mt-3">{{ lockedText }}</Notice>
       <Switch
         v-if="gameVersion && versions && fitting.length < versions.length"
         v-model="onlyFitting"

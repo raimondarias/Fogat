@@ -10,6 +10,7 @@ import Notice from '../../components/Notice.vue';
 import PortWindow from '../../components/PortWindow.vue';
 import { confirm } from '../../composables/feedback';
 import { DOMAIN } from '../../composables/publicAddress';
+import { needsRestart } from '../../composables/restart';
 import { run, useServer } from '../../composables/servers';
 import { t } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
@@ -28,8 +29,6 @@ const consent = ref(false);
 /** The map waiting for the person to accept the download of the textures. */
 const asking = ref<{ install: api.MapKind | null } | null>(null);
 const working = ref('');
-/** Set up while running: it takes effect on the next start. */
-const pending = ref(false);
 const editing = ref<api.NetworkPort | 'new' | 'voice' | null>(null);
 
 async function load() {
@@ -53,14 +52,9 @@ watch(
     network.value = undefined;
     maps.value = undefined;
     asking.value = null;
-    pending.value = false;
     void load();
   },
   { immediate: true },
-);
-watch(
-  () => state.value?.running,
-  () => (pending.value = false),
 );
 
 const running = computed(() => Boolean(state.value?.running));
@@ -85,11 +79,10 @@ function share(install: api.MapKind | null) {
 }
 
 async function finishSharing(install: api.MapKind | null) {
-  const wasRunning = running.value;
   const worked = await act(install ?? 'share', () => api.networkShareMap(props.serverId, install, consent.value), t('network.mapShared'));
   if (!worked) return;
   asking.value = null;
-  pending.value = wasRunning;
+  needsRestart(props.serverId);
 }
 
 const hide = () => act('share', () => api.networkHideMap(props.serverId));
@@ -106,7 +99,7 @@ async function remove(port: api.NetworkPort) {
 
 async function onSaved(voice: boolean) {
   editing.value = null;
-  if (voice && running.value) pending.value = true;
+  if (voice) needsRestart(props.serverId);
   await load();
 }
 
@@ -124,7 +117,6 @@ const nameOf = (port: api.NetworkPort) => (port.voice ? 'Simple Voice Chat' : po
   <p v-if="!network && !error" class="m-0 text-secondary">{{ t('common.loading') }}</p>
 
   <template v-if="network">
-    <Notice v-if="pending" kind="warning" class="mb-4">{{ t('props.savedRestart') }}</Notice>
     <Notice v-if="!network.name" class="mb-4">
       {{ t('network.noName') }}
       <template #actions>
@@ -172,10 +164,9 @@ const nameOf = (port: api.NetworkPort) => (port.voice ? 'Simple Voice Chat' : po
               <p class="m-0 mt-0.5 text-sm text-secondary">{{ t(`network.about.${kind}`) }}</p>
               <p v-if="!fits" class="m-0 mt-0.5 text-sm text-secondary">{{ t('network.noVersion', { version: `${record?.kind} ${record?.version}` }) }}</p>
             </div>
-            <Button :loading="working === kind" :disabled="!fits || running || Boolean(working)" @click="share(kind)">{{ t('network.installMap') }}</Button>
+            <Button :loading="working === kind" :disabled="!fits || Boolean(working)" @click="share(kind)">{{ t('network.installMap') }}</Button>
           </li>
         </ul>
-        <p v-if="running" class="m-0 text-sm text-secondary">{{ t('network.stopToInstall') }}</p>
       </template>
     </section>
 

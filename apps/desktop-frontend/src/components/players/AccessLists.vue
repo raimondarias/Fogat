@@ -125,16 +125,15 @@ watch(current, () => {
             {{ t('players.bannedUntil', { date: formatMoment(untilOf(entry)!) }) }}
           </span>
         </span>
-        <button
-          type="button"
-          class="icon-button disabled:opacity-50"
+        <Button
+          icon-only
           :disabled="working || blocked"
           :aria-label="t('players.remove', { name: entry.name })"
           :title="t('players.remove', { name: entry.name })"
           @click="setList(entry.name, current, false)"
         >
           <XIcon class="size-icon-sm" aria-hidden="true" />
-        </button>
+        </Button>
       </li>
     </ul>
     <p v-else class="m-0 mt-4 text-secondary">{{ t(LISTS[current].empty) }}</p>

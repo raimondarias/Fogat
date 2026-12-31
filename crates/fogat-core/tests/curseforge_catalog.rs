@@ -2,7 +2,7 @@
 //! streams downloads through it. These tests use a catalog on this PC.
 
 use fogat_core::curseforge::{self, Catalog};
-use fogat_core::modrinth::{ContentKind, Filters, Sort};
+use fogat_core::modrinth::{Filters, Sort};
 use fogat_protocol::keys;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Read, Write};
@@ -160,7 +160,7 @@ fn search_versions_and_icons() {
         limit: 20,
         ..Filters::default()
     };
-    let page = catalog.search(ContentKind::Mod, false, &filters).unwrap();
+    let page = catalog.search("mod", &filters).unwrap();
     assert_eq!((page.total, page.hits.len()), (1, 1));
     assert_eq!(page.hits[0].project_id, "cf:42");
     assert_eq!(page.hits[0].title, "Sodium");

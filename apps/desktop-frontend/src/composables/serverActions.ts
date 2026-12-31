@@ -17,14 +17,10 @@ export function useServerActions(serverId: () => number) {
 
   // Why each one cannot be done now; nothing when it can.
   const duplicateBlocked = computed<TextKey | undefined>(() => {
-    if (state.value?.running) return 'duplicate.stopFirst';
     if (state.value?.busy) return 'serverMenu.busy';
     return state.value?.installed ? undefined : 'serverMenu.notInstalled';
   });
-  const deleteBlocked = computed<TextKey | undefined>(() => {
-    if (state.value?.running) return 'serverMenu.stopToDelete';
-    return state.value?.busy ? 'serverMenu.busy' : undefined;
-  });
+  const deleteBlocked = computed<TextKey | undefined>(() => (state.value?.busy ? 'serverMenu.busy' : undefined));
   const hostingBlocked = computed<TextKey | undefined>(() => {
     const kind = record.value?.kind;
     if (isBedrock(kind)) return 'hosting.bedrock';
@@ -47,7 +43,7 @@ export function useServerActions(serverId: () => number) {
     const hadTunnel = state.value?.tunnelEnabled;
     const { confirmed, option } = await confirm({
       title: t('delete.title', { name: current.name }),
-      text: t('delete.text'),
+      text: [t('delete.text'), state.value?.running ? t('delete.running') : ''].filter(Boolean).join(' '),
       option: t('delete.files'),
       confirmLabel: t('delete.button'),
       danger: true,

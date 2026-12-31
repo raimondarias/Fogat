@@ -190,7 +190,6 @@
   "Could not open the file: {}": "Nie udało się otworzyć pliku: {}",
   "This file is too large to edit here.": "Ten plik jest zbyt duży, aby edytować go tutaj.",
   "This is not a text file.": "To nie jest plik tekstowy.",
-  "Minecraft rewrites this file while it runs. Stop the server to edit it.": "Minecraft nadpisuje ten plik podczas działania. Zatrzymaj serwer, aby go edytować.",
   "This file changed after you opened it. Open it again before saving.": "Ten plik zmienił się po otwarciu. Otwórz go ponownie przed zapisaniem.",
   "There is already something called {} here.": "Coś o nazwie {} już tu istnieje.",
   "A folder cannot be copied inside itself.": "Folderu nie można skopiować do niego samego.",
@@ -462,8 +461,6 @@
   "Could not read the catalog answer: {}": "Nie udało się odczytać odpowiedzi katalogu: {}",
   "CurseForge could not complete the request (HTTP {}).": "CurseForge nie mogło dokończyć żądania (HTTP {}).",
   "CurseForge could not complete the request. Try again later.": "CurseForge nie mogło dokończyć żądania. Spróbuj później.",
-  "CurseForge does not have data packs.": "CurseForge nie ma pakietów danych.",
-  "CurseForge does not have data packs. Search Modrinth for those.": "CurseForge nie ma pakietów danych. Szukaj ich w Modrinth.",
   "Fogat could not sign the request to its catalog. Update the clock or reopen Fogat.": "Fogat nie mógł podpisać żądania do swojego katalogu. Popraw zegar lub otwórz Fogat ponownie.",
   "Invalid answer from the catalog: {}": "Nieprawidłowa odpowiedź z katalogu: {}",
   "Invalid project from the catalog: {}": "Nieprawidłowy projekt z katalogu: {}",
@@ -514,5 +511,10 @@
   "Horizon is not available for Minecraft {}.": "Horizon nie jest dostępny dla Minecraft {}.",
   "Horizon does not accept the properties of the server: {}": "Horizon nie akceptuje właściwości serwera: {}",
   "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "Horizon wczytuje tylko własne mody. Umieść je w folderze mods na karcie Pliki.",
-  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost nie może jeszcze uruchamiać Horizon. Najpierw zmień oprogramowanie serwera: jego światy to światy Minecrafta."
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost nie może jeszcze uruchamiać Horizon. Najpierw zmień oprogramowanie serwera: jego światy to światy Minecrafta.",
+  "Stopping the server…": "Zatrzymywanie serwera…",
+  "The change was made, but the server could not be started again: {}": "Zmiana została wprowadzona, ale nie udało się ponownie uruchomić serwera: {}",
+  "The server is using this file. Stop it and try again: {}": "Serwer używa tego pliku. Zatrzymaj go i spróbuj ponownie: {}",
+  "This only works on Bedrock servers.": "To działa tylko na serwerach Bedrock.",
+  "This version has no file that a server can use.": "Ta wersja nie ma pliku, którego serwer mógłby użyć."
 }

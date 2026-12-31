@@ -12,16 +12,6 @@ const MAX_TEXT_BYTES: u64 = 2 * 1024 * 1024;
 /// Fogat's own data: shown elsewhere (backups) or of no use to a person.
 const HIDDEN_AT_ROOT: &[&str] = &["backups", own::DIR, ".fogat-backups", ".fogat-staging"];
 
-/// Files a running server rewrites from memory: editing them would be lost.
-const OWNED_WHILE_RUNNING: &[&str] = &[
-    "server.properties",
-    "whitelist.json",
-    "ops.json",
-    "banned-players.json",
-    "banned-ips.json",
-    "usercache.json",
-];
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FileEntry {
@@ -94,7 +84,7 @@ pub fn resolve_item(server_dir: &Path, relative: &str) -> Result<PathBuf, CoreEr
 }
 
 /// A name that works on Windows, macOS and Linux.
-pub(crate) fn check_new_name(name: &str) -> Result<&str, CoreError> {
+pub fn check_new_name(name: &str) -> Result<&str, CoreError> {
     let name = name.trim();
     let valid = !name.is_empty()
         && name.len() <= 200
@@ -178,13 +168,7 @@ pub fn write_text(
     relative: &str,
     text: &str,
     revision: &str,
-    running: bool,
 ) -> Result<TextFile, CoreError> {
-    if running && OWNED_WHILE_RUNNING.contains(&relative) {
-        return Err(CoreError::message(
-            "Minecraft rewrites this file while it runs. Stop the server to edit it.".to_string(),
-        ));
-    }
     let path = resolve_item(server_dir, relative)?;
     if read_text(server_dir, relative)?.revision != revision {
         return Err(CoreError::message(
@@ -383,7 +367,7 @@ mod tests {
         let dir = server("save");
         let path = "plugins/Essentials/config.yml";
         let opened = read_text(&dir, path).unwrap();
-        let saved = write_text(&dir, path, "a: 2\n", &opened.revision, true).unwrap();
+        let saved = write_text(&dir, path, "a: 2\n", &opened.revision).unwrap();
         assert_eq!(read_text(&dir, path).unwrap(), saved);
         let copies: Vec<_> = std::fs::read_dir(dir.join(own::EDITS))
             .unwrap()
@@ -391,11 +375,11 @@ mod tests {
             .collect();
         assert_eq!(std::fs::read_to_string(copies[0].path()).unwrap(), "a: 1\n");
         // Still has the old revision: someone else saved in between.
-        assert!(write_text(&dir, path, "a: 3\n", &opened.revision, false).is_err());
+        assert!(write_text(&dir, path, "a: 3\n", &opened.revision).is_err());
         assert_eq!(read_text(&dir, path).unwrap().text, "a: 2\n");
         std::fs::write(dir.join("ops.json"), "[]").unwrap();
         let ops = read_text(&dir, "ops.json").unwrap();
-        assert!(write_text(&dir, "ops.json", "[1]", &ops.revision, true).is_err());
+        write_text(&dir, "ops.json", "[1]", &ops.revision).unwrap();
         std::fs::write(dir.join("x.bin"), [0u8, 159, 1]).unwrap();
         assert!(read_text(&dir, "x.bin").is_err());
         std::fs::remove_dir_all(&dir).unwrap();

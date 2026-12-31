@@ -12,6 +12,7 @@ import {
   ScrollTextIcon,
   ServerIcon,
   SlidersHorizontalIcon,
+  SparklesIcon,
   TerminalSquareIcon,
   UsersIcon,
   WorldIcon,
@@ -23,7 +24,7 @@ import type { TextKey } from '../i18n';
 /** Sections of a server, by what they are for. The first group has no heading. */
 export const TAB_GROUPS = [
   { id: 'nav-main', label: 'nav.group.main', title: null, tabs: ['console', 'metrics', 'players', 'friends'] },
-  { id: 'nav-content', label: 'nav.group.content', title: 'nav.group.content', tabs: ['files', 'content', 'worlds'] },
+  { id: 'nav-content', label: 'nav.group.content', title: 'nav.group.content', tabs: ['content', 'datapacks', 'worlds', 'files'] },
   { id: 'nav-care', label: 'nav.group.care', title: 'nav.group.care', tabs: ['backups', 'schedules', 'access', 'settings'] },
 ] as const;
 /** Pages behind the one "Configuration" entry of the menu, which links to the first. */
@@ -36,7 +37,16 @@ export const isConfigTab = (tab: ServerTab) => (CONFIG_TABS as readonly ServerTa
 export const menuOf = (tab: ServerTab): ServerTab => (isConfigTab(tab) ? 'settings' : tab);
 
 const PLUGIN_KINDS = ['Paper', 'Purpur', 'Leaf', 'Arclight', 'Spigot', 'Folia', 'Sponge', 'Soulshale'];
-export const usesPlugins = (kind: string) => PLUGIN_KINDS.includes(kind);
+const MOD_KINDS = ['Fabric', 'Forge', 'NeoForge', 'Quilt'];
+export type JarKind = 'plugin' | 'mod';
+/** What a server loads, if anything: an Arclight also has the mods of its variant. */
+export function jarsOf(kind = '', variant?: string | null): JarKind[] {
+  if (kind === 'Arclight' && variant) return ['plugin', 'mod'];
+  if (PLUGIN_KINDS.includes(kind)) return ['plugin'];
+  return MOD_KINDS.includes(kind) ? ['mod'] : [];
+}
+/** CurseForge's plugins are the ones of Bukkit, which these do not run. */
+export const isOnCurseforge = (kind = '') => kind !== 'Folia' && kind !== 'Sponge';
 
 /** Mojang's own server for Bedrock. */
 export const isBedrock = (kind?: string) => kind === 'Bedrock';
@@ -49,6 +59,14 @@ export const isExperimental = (kind?: string) => kind === 'Soulshale' || kind ==
 /** One program, no Java: no memory nor JVM options to choose. */
 export const isNative = (kind?: string) => isBedrock(kind) || isSoulshale(kind) || isHorizon(kind);
 
+/** Each server only has the pages of what it can use. */
+export function hasTab(tab: ServerTab, kind = ''): boolean {
+  if (tab === 'content') return isBedrock(kind) || jarsOf(kind).length > 0;
+  return tab !== 'datapacks' || !isBedrock(kind);
+}
+export const groupsOf = (kind = '') =>
+  TAB_GROUPS.map((group) => ({ ...group, tabs: group.tabs.filter((tab) => hasTab(tab, kind)) }));
+
 export function tabOf(value: unknown): ServerTab {
   return SERVER_TABS.find((name) => name === value) ?? 'console';
 }
@@ -58,6 +76,7 @@ const looks: Record<ServerTab, { label: TextKey; icon: Component }> = {
   metrics: { label: 'tabs.metrics', icon: ChartLineIcon },
   players: { label: 'tabs.players', icon: UsersIcon },
   content: { label: 'tabs.mods', icon: PackageClosedIcon },
+  datapacks: { label: 'tabs.datapacks', icon: SparklesIcon },
   worlds: { label: 'tabs.worlds', icon: WorldIcon },
   files: { label: 'tabs.files', icon: FolderIcon },
   properties: { label: 'tabs.properties', icon: FileCogIcon },
@@ -73,9 +92,8 @@ const looks: Record<ServerTab, { label: TextKey; icon: Component }> = {
 
 export function tabLook(tab: ServerTab, kind: string): { label: TextKey; icon: Component } {
   if (tab === 'content' && isBedrock(kind)) return { ...looks.content, label: 'tabs.addons' };
-  return tab === 'content' && (usesPlugins(kind) || isSoulshale(kind))
-    ? { ...looks.content, label: 'tabs.plugins' }
-    : looks[tab];
+  if (tab === 'content' && kind === 'Arclight') return { ...looks.content, label: 'content.label' };
+  return tab === 'content' && jarsOf(kind)[0] === 'plugin' ? { ...looks.content, label: 'tabs.plugins' } : looks[tab];
 }
 
 /** How the menu, the heading and the top bar name where one is. */

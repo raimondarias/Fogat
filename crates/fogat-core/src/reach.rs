@@ -202,10 +202,9 @@ pub fn write(
     relative: &str,
     text: &str,
     revision: &str,
-    running: bool,
 ) -> Result<String, CoreError> {
     check_write(server_dir, relative)?;
-    Ok(files::write_text(server_dir, relative, text, revision, running)?.revision)
+    Ok(files::write_text(server_dir, relative, text, revision)?.revision)
 }
 
 /// Some letters are the same as others for a disk (`ſ` and `s`), so a new name
@@ -325,12 +324,11 @@ mod tests {
             "plugins/Essentials/config.yml",
             "a: 2\n",
             &file.revision,
-            true,
         );
         assert_ne!(new.unwrap(), file.revision);
         for path in ["spigot.yml", "user_jvm_args.txt", "run.sh", "eula.txt"] {
             let revision = files::read_text(&dir, path).unwrap().revision;
-            assert!(write(&dir, path, "x", &revision, false).is_err(), "{path}");
+            assert!(write(&dir, path, "x", &revision).is_err(), "{path}");
         }
         assert!(read(&dir, "server.properties").is_err());
         assert!(!read(&dir, "spigot.yml").unwrap().1);

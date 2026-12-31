@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue';
 
 import { confirm, run } from '../../feedback';
 import { formatDate, formatSize, s } from '../../i18n';
-import { ask, link, type Server, type World } from '../../link';
+import { ask, link, mustStop, type Server, type World } from '../../link';
 import { useAnswer } from './load';
 import StopFirst from './StopFirst.vue';
 import Waiting from './Waiting.vue';
@@ -18,7 +18,7 @@ watch([() => props.server.running, () => props.server.busy], () => void load());
 const bedrock = computed(() => props.server.kind === 'Bedrock');
 const stopText = computed(() => s(bedrock.value ? 'worlds.stopBedrock' : 'worlds.stopFirst'));
 const working = ref<string | null>(null);
-const locked = computed(() => props.server.running || props.server.busy || working.value !== null || link.phase !== 'online');
+const locked = computed(() => mustStop(props.server) || props.server.busy || working.value !== null || link.phase !== 'online');
 const chosen = ref('');
 const world = computed(() => data.value?.find((one) => one.name === chosen.value));
 const details = (one: World) =>
@@ -65,7 +65,7 @@ async function remove({ name }: World) {
       </li>
     </ul>
     <Transition name="sheet" appear>
-      <WorldSheet v-if="world" :server="server.id" :world="world" :datapacks="!bedrock" :locked="locked" :stop-text="stopText" :running="server.running" @use="use(world)" @remove="remove(world)" @close="chosen = ''" />
+      <WorldSheet v-if="world" :server="server.id" :world="world" :datapacks="!bedrock" :locked="locked" :stop-text="stopText" :must-stop="mustStop(server)" @use="use(world)" @remove="remove(world)" @close="chosen = ''" />
     </Transition>
   </div>
 </template>

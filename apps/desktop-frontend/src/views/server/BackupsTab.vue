@@ -4,7 +4,6 @@ import { computed, onMounted, ref, watch } from 'vue';
 
 import * as api from '../../api';
 import type { BackupInfo } from '../../api';
-import StopFirst from '../../components/StopFirst.vue';
 import { confirm } from '../../composables/feedback';
 import { refreshServers, run, useServer } from '../../composables/servers';
 import { openSettings, settingsSection } from '../../composables/settingsWindow';
@@ -40,7 +39,10 @@ async function change(key: string, action: () => Promise<unknown>, success: stri
 async function restore(backup: BackupInfo) {
   const { confirmed } = await confirm({
     title: t('backups.restoreTitle'),
-    text: t('backups.restoreText', { date: formatDate(backup.createdAt, true) }),
+    text: [
+      t('backups.restoreText', { date: formatDate(backup.createdAt, true) }),
+      state.value?.running ? t('running.restarts') : '',
+    ].filter(Boolean).join(' '),
     confirmLabel: t('backups.restore'),
   });
   if (confirmed) {
@@ -131,7 +133,7 @@ onMounted(() => {
     <p class="m-0 min-w-64 flex-1 leading-relaxed text-secondary">
       {{ interval > 0 ? t('backups.scheduleOn', { hours: interval }) : t('backups.scheduleOff') }}
       <template v-if="kept">{{ tn('backups.kept', kept) }}</template>
-      <button type="button" class="link-button" @click="openSettings('backups')">{{ t('backups.changeSchedule') }}</button>
+      <button type="button" class="link-button ms-2 align-middle" @click="openSettings('backups')">{{ t('backups.changeSchedule') }}</button>
     </p>
     <Button
       type="colored"
@@ -142,13 +144,6 @@ onMounted(() => {
       <ArchiveIcon aria-hidden="true" /> {{ working === 'new' ? t('backups.creating') : t('backups.create') }}
     </Button>
   </div>
-
-  <StopFirst
-    v-if="state?.running && backups.length"
-    :server-id="serverId"
-    :text="t('backups.stopFirst')"
-    class="mt-5"
-  />
 
   <p v-if="loading" class="text-secondary">{{ t('common.loading') }}</p>
   <div v-else-if="!backups.length" class="panel mt-5">
@@ -174,15 +169,14 @@ onMounted(() => {
       </span>
       <Button
         :loading="working === backup.fileName"
-        :disabled="locked || state?.running"
+        :disabled="locked"
         :aria-label="`${t('backups.restore')}: ${formatDate(backup.createdAt, true)}`"
         @click="restore(backup)"
       >
         <HistoryIcon aria-hidden="true" /> {{ t('backups.restore') }}
       </Button>
-      <button
-        type="button"
-        class="icon-button disabled:opacity-50"
+      <Button
+        icon-only
         :disabled="locked"
         :aria-pressed="backup.locked"
         :aria-label="`${t('backups.lock')}: ${formatDate(backup.createdAt, true)}`"
@@ -190,17 +184,16 @@ onMounted(() => {
         @click="toggleLock(backup)"
       >
         <component :is="backup.locked ? LockIcon : LockOpenIcon" class="size-icon-sm" :class="backup.locked ? 'text-orange' : ''" aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        class="icon-button disabled:opacity-50"
+      </Button>
+      <Button
+        icon-only
         :disabled="locked || backup.locked"
         :aria-label="`${t('backups.delete')}: ${formatDate(backup.createdAt, true)}`"
         :title="t(backup.locked ? 'backups.unlockFirst' : 'backups.delete')"
         @click="remove(backup)"
       >
         <TrashIcon class="size-icon-sm" aria-hidden="true" />
-      </button>
+      </Button>
     </li>
   </ul>
   <p v-if="backups.length" class="field-hint">{{ t('backups.lockHint') }}</p>

@@ -84,7 +84,9 @@ export interface ProjectSummary {
   categories: string[];
 }
 
-export type ContentKind = 'mod' | 'modpack' | 'datapack';
+/** A server that has only mods or only plugins takes both names as the same.
+ * The last three are only on CurseForge, and the last two only for Bedrock. */
+export type ContentKind = 'mod' | 'plugin' | 'modpack' | 'datapack' | 'world' | 'addon' | 'texture';
 export const SORTS = ['relevance', 'downloads', 'follows', 'newest', 'updated'] as const;
 
 export interface ContentFilters {
@@ -141,6 +143,8 @@ export interface InstalledModView {
   versionId: string | null;
   sizeBytes: number;
   enabled: boolean;
+  /** In the folder of mods: an Arclight has plugins too. */
+  isMod: boolean;
 }
 
 export type SoulshaleDownloadKind = 'native' | 'wasm';
@@ -752,6 +756,18 @@ export function removeDatapack(serverId: number, world: string, fileName: string
   return invoke('remove_datapack', { serverId, world, fileName });
 }
 
+/** A world, or packs of Bedrock. Some files have the other of the two inside. */
+export function installFromCurseforge(
+  serverId: number,
+  kind: 'world' | 'addon' | 'texture',
+  project: ProjectSummary,
+  versionId: string,
+  activate: boolean,
+): Promise<{ packs: number; world: string | null }> {
+  const { projectId, title } = project;
+  return invoke('install_from_curseforge', { serverId, kind, projectId, versionId, title, activate });
+}
+
 export function installMod(
   serverId: number,
   projectId: string,
@@ -1155,6 +1171,9 @@ export interface Addon {
   kind: 'behavior' | 'resource';
   /** Whether the current world uses it. */
   active: boolean;
+  projectId: string | null;
+  /** What its project is called, when it came from one. */
+  project: string | null;
 }
 
 export function listAddons(serverId: number): Promise<Addon[]> {

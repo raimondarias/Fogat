@@ -169,15 +169,15 @@ function text(problem: Problem): string {
         <Button v-if="FIX[problem.id]" @click="goTo(FIX[problem.id]!.to)">
           {{ t(FIX[problem.id]!.label) }}
         </Button>
-        <button
-          type="button"
-          class="icon-button !text-primary"
+        <Button
+          icon-only
+          class="!text-primary"
           :aria-label="`${t('problem.dismiss')}: ${title(problem)}`"
           :title="t('problem.dismiss')"
           @click="$emit('dismiss', problem)"
         >
           <XIcon class="size-icon-sm" aria-hidden="true" />
-        </button>
+        </Button>
       </div>
     </article>
     <button v-if="problems.length > 1" type="button" class="link-button self-start" :aria-expanded="open" @click="open = !open">

@@ -190,7 +190,6 @@
   "Could not open the file: {}": "파일을 열지 못했습니다: {}",
   "This file is too large to edit here.": "이 파일은 너무 커서 여기에서 편집할 수 없습니다.",
   "This is not a text file.": "텍스트 파일이 아닙니다.",
-  "Minecraft rewrites this file while it runs. Stop the server to edit it.": "Minecraft는 실행 중에 이 파일을 다시 씁니다. 편집하려면 서버를 중지하세요.",
   "This file changed after you opened it. Open it again before saving.": "연 뒤에 이 파일이 바뀌었습니다. 저장하기 전에 다시 여세요.",
   "There is already something called {} here.": "여기에 이미 같은 이름({})의 항목이 있습니다.",
   "A folder cannot be copied inside itself.": "폴더를 자기 안으로 복사할 수 없습니다.",
@@ -462,8 +461,6 @@
   "Could not read the catalog answer: {}": "카탈로그 응답을 읽지 못했습니다: {}",
   "CurseForge could not complete the request (HTTP {}).": "CurseForge가 요청을 완료하지 못했습니다(HTTP {}).",
   "CurseForge could not complete the request. Try again later.": "CurseForge가 요청을 완료하지 못했습니다. 나중에 다시 시도하세요.",
-  "CurseForge does not have data packs.": "CurseForge에는 데이터 팩이 없습니다.",
-  "CurseForge does not have data packs. Search Modrinth for those.": "CurseForge에는 데이터 팩이 없습니다. Modrinth에서 찾아보세요.",
   "Fogat could not sign the request to its catalog. Update the clock or reopen Fogat.": "Fogat이 카탈로그 요청에 서명하지 못했습니다. 시계를 맞추거나 Fogat을 다시 여세요.",
   "Invalid answer from the catalog: {}": "카탈로그의 응답이 올바르지 않습니다: {}",
   "Invalid project from the catalog: {}": "카탈로그의 프로젝트가 올바르지 않습니다: {}",
@@ -514,5 +511,10 @@
   "Horizon is not available for Minecraft {}.": "Horizon은 Minecraft {}에서 사용할 수 없습니다.",
   "Horizon does not accept the properties of the server: {}": "Horizon이 서버 속성을 받아들이지 않습니다: {}",
   "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "Horizon은 전용 모드만 불러옵니다. 파일 탭에서 mods 폴더에 넣으세요.",
-  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost에서는 아직 Horizon을 실행할 수 없습니다. 먼저 서버 소프트웨어를 바꾸세요. 월드는 Minecraft의 월드입니다."
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost에서는 아직 Horizon을 실행할 수 없습니다. 먼저 서버 소프트웨어를 바꾸세요. 월드는 Minecraft의 월드입니다.",
+  "Stopping the server…": "서버를 중지하는 중…",
+  "The change was made, but the server could not be started again: {}": "변경은 적용했지만 서버를 다시 시작하지 못했습니다: {}",
+  "The server is using this file. Stop it and try again: {}": "서버가 이 파일을 사용하고 있습니다. 서버를 중지한 뒤 다시 시도하세요: {}",
+  "This only works on Bedrock servers.": "이 기능은 Bedrock 서버에서만 작동합니다.",
+  "This version has no file that a server can use.": "이 버전에는 서버에서 사용할 수 있는 파일이 없습니다."
 }

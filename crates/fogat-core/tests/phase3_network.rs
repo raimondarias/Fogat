@@ -128,8 +128,9 @@ fn filters_and_installs_a_datapack() {
         .expect("versions")
         .remove(0);
     let packs = worlds::datapacks_dir(&dir, "world").expect("folder");
-    let outcome = content::install_datapack(&dir, packs, &version, "1.21.4", &[], &mut |_| {})
-        .expect("install");
+    let outcome =
+        content::install_datapack(None, &dir, packs, &version, "1.21.4", &[], &mut |_| {})
+            .expect("install");
     let listed = worlds::list_datapacks(&dir, "world").expect("list");
     println!("{listed:?}");
     assert_eq!(listed.len(), outcome.files.len());

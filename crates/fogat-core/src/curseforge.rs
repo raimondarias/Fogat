@@ -4,8 +4,7 @@
 
 use crate::mcjars::ProgressCallback;
 use crate::modrinth::{
-    ContentKind, Dependency, Filters, ModFile, ModHashes, ProjectSummary, SearchPage, Sort,
-    VersionInfo,
+    Dependency, Filters, ModFile, ModHashes, ProjectSummary, SearchPage, Sort, VersionInfo,
 };
 use crate::CoreError;
 use fogat_protocol::keys;
@@ -199,6 +198,14 @@ struct CfMod {
     icon_url: Option<String>,
 }
 
+/// The catalog looks only at the first one, and on CurseForge almost every mod
+/// that a Quilt server runs is said to be for Fabric.
+fn by_use<T: AsRef<str>>(loaders: &[T]) -> Vec<&str> {
+    let mut all: Vec<&str> = loaders.iter().map(AsRef::as_ref).collect();
+    all.sort_by_key(|one| *one != "fabric");
+    all
+}
+
 pub struct Catalog {
     client: Client,
     base: String,
@@ -317,27 +324,8 @@ impl Catalog {
             .collect()
     }
 
-    pub fn search(
-        &self,
-        kind: ContentKind,
-        plugin: bool,
-        filters: &Filters,
-    ) -> Result<SearchPage, CoreError> {
-        let kind = match kind {
-            ContentKind::Modpack => "modpack",
-            ContentKind::Mod => {
-                if plugin {
-                    "plugin"
-                } else {
-                    "mod"
-                }
-            }
-            ContentKind::Datapack => {
-                return Err(CoreError::message(
-                    "CurseForge does not have data packs. Search Modrinth for those.".to_string(),
-                ))
-            }
-        };
+    /// `what` is one of the kinds that the catalog knows.
+    pub fn search(&self, what: &str, filters: &Filters) -> Result<SearchPage, CoreError> {
         let sort = match filters.sort {
             Sort::Relevance => "relevance",
             Sort::Downloads => "downloads",
@@ -347,10 +335,10 @@ impl Catalog {
         };
         let ask = |limit: u32, offset: u32| -> Result<CfSearch, CoreError> {
             let body = json!({
-                "kind": kind,
+                "kind": what,
                 "query": filters.query.trim(),
                 "gameVersion": filters.game_version,
-                "loaders": filters.loaders,
+                "loaders": by_use(&filters.loaders),
                 "sort": sort,
                 "limit": limit,
                 "offset": offset.min(MOST_RESULTS - limit),

@@ -190,7 +190,6 @@
   "Could not open the file: {}": "ファイルを開けませんでした: {}",
   "This file is too large to edit here.": "このファイルは大きすぎるため、ここでは編集できません。",
   "This is not a text file.": "テキストファイルではありません。",
-  "Minecraft rewrites this file while it runs. Stop the server to edit it.": "Minecraftは稼働中にこのファイルを書き換えます。編集するにはサーバーを停止してください。",
   "This file changed after you opened it. Open it again before saving.": "開いた後にこのファイルが変更されました。保存する前に再度開いてください。",
   "There is already something called {} here.": "ここにはすでに{}という名前のものがあります。",
   "A folder cannot be copied inside itself.": "フォルダーを自身の内側にコピーすることはできません。",
@@ -462,8 +461,6 @@
   "Could not read the catalog answer: {}": "カタログの応答を読み取れませんでした: {}",
   "CurseForge could not complete the request (HTTP {}).": "CurseForgeはリクエストを完了できませんでした（HTTP {}）。",
   "CurseForge could not complete the request. Try again later.": "CurseForgeはリクエストを完了できませんでした。後でもう一度お試しください。",
-  "CurseForge does not have data packs.": "CurseForgeにはデータパックがありません。",
-  "CurseForge does not have data packs. Search Modrinth for those.": "CurseForgeにはデータパックがありません。Modrinthで検索してください。",
   "Fogat could not sign the request to its catalog. Update the clock or reopen Fogat.": "Fogatはカタログへのリクエストに署名できませんでした。時計を合わせるか、Fogatを開き直してください。",
   "Invalid answer from the catalog: {}": "カタログからの応答が無効です: {}",
   "Invalid project from the catalog: {}": "カタログのプロジェクトが無効です: {}",
@@ -514,5 +511,10 @@
   "Horizon is not available for Minecraft {}.": "Horizon は Minecraft {} では利用できません。",
   "Horizon does not accept the properties of the server: {}": "Horizon がサーバーのプロパティを受け付けません: {}",
   "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "Horizon は専用の Mod だけを読み込みます。「ファイル」タブから mods フォルダーに入れてください。",
-  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost ではまだ Horizon を実行できません。先にサーバーのソフトウェアを変更してください。ワールドは Minecraft のものです。"
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost ではまだ Horizon を実行できません。先にサーバーのソフトウェアを変更してください。ワールドは Minecraft のものです。",
+  "Stopping the server…": "サーバーを停止しています…",
+  "The change was made, but the server could not be started again: {}": "変更は完了しましたが、サーバーを再び起動できませんでした: {}",
+  "The server is using this file. Stop it and try again: {}": "サーバーがこのファイルを使用しています。サーバーを停止してからもう一度お試しください: {}",
+  "This only works on Bedrock servers.": "この機能はBedrockサーバーでのみ使えます。",
+  "This version has no file that a server can use.": "このバージョンには、サーバーで使えるファイルがありません。"
 }

@@ -89,7 +89,6 @@ pub async fn diagnosis_install(
     state: State<'_, AppState>,
     server_id: i64,
 ) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     install_content(&app, &state, server_id, diagnosis::SPARK, None)
         .await

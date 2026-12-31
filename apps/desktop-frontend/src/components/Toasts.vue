@@ -5,6 +5,7 @@ import { dismissToast, toasts } from '../composables/feedback';
 import { tasks } from '../composables/tasks';
 import { t } from '../i18n';
 import TaskCard from './TaskCard.vue';
+import Button from '@fogat/ui/components/base/buttons/Button.vue';
 </script>
 
 <template>
@@ -29,9 +30,9 @@ import TaskCard from './TaskCard.vue';
         aria-hidden="true"
       />
       <span class="min-w-0 flex-1 break-words">{{ toast.text }}</span>
-      <button type="button" class="icon-button" :aria-label="t('common.close')" @click="dismissToast(toast.id)">
+      <Button icon-only size="sm" :aria-label="t('common.close')" @click="dismissToast(toast.id)">
         <XIcon class="size-icon-sm" aria-hidden="true" />
-      </button>
+      </Button>
     </div>
   </TransitionGroup>
 </template>

@@ -23,6 +23,7 @@ import PhoneAsking from './components/PhoneAsking.vue';
 import ServerSwitcher from './components/ServerSwitcher.vue';
 import SettingsWindow from './components/SettingsWindow.vue';
 import StatusBadge from './components/StatusBadge.vue';
+import Tooltip from './components/Tooltip.vue';
 import Toasts from './components/Toasts.vue';
 import TopBar from './components/TopBar.vue';
 import WelcomeTour from './components/WelcomeTour.vue';
@@ -31,7 +32,7 @@ import { calm } from './composables/appearance';
 import { confirm } from './composables/feedback';
 import { modalOpen } from './composables/modal';
 import { openSettings, settingsSection } from './composables/settingsWindow';
-import { TAB_GROUPS, menuLook, menuOf, tabOf } from './composables/serverTabs';
+import { groupsOf, menuLook, menuOf, tabOf } from './composables/serverTabs';
 import { loadError, refreshServers, servers, startServerUpdates, states, statusOf } from './composables/servers';
 import { collapsed, watchWindowButtons } from './composables/shell';
 import { newVersion, watchUpdates } from './composables/updates';
@@ -56,7 +57,7 @@ const mainLinks = [
   { to: '/create', label: 'nav.create', icon: PlusIcon, tour: 'nav-create' },
   { to: '/import', label: 'nav.import', icon: BoxImportIcon, tour: 'nav-import' },
 ] as const;
-const sidebarGroups = TAB_GROUPS;
+const sidebarGroups = computed(() => groupsOf(openServer.value?.kind));
 
 const ready = ref(false);
 const loadingDone = ref(false);
@@ -141,7 +142,7 @@ onMounted(async () => {
   <div class="frame flex h-screen flex-col overflow-hidden bg-surface-3 text-primary" :class="collapsed ? 'frame-narrow' : ''" :inert="closing !== null || modalOpen">
     <TopBar :server="openServer" />
     <div class="flex min-h-0 flex-1">
-      <aside class="sidebar flex shrink-0 flex-col p-2 pt-0" :class="collapsed ? 'nav-narrow' : ''" :style="{ '--nav-links': newVersion ? 12 : 11 }">
+      <aside data-tips="beside" class="sidebar flex shrink-0 flex-col p-2 pt-0" :class="collapsed ? 'nav-narrow' : ''" :style="{ '--nav-links': newVersion ? 13 : 12 }">
         <Transition name="menu" mode="out-in">
           <nav v-if="openServer" key="server" class="flex min-h-0 flex-1 flex-col" :aria-label="openServer.name">
             <ServerSwitcher :server="openServer" :compact="collapsed" class="mb-1 mt-2 short:mt-0" />
@@ -194,7 +195,7 @@ onMounted(async () => {
               <h2 id="nav-servers" class="nav-heading">{{ t('nav.list') }}</h2>
               <ul class="m-0 flex min-h-0 flex-1 list-none flex-col gap-1 overflow-y-auto p-0 pb-2" aria-labelledby="nav-servers">
                 <li v-for="server in servers" :key="server.id">
-                  <RouterLink :to="`/server/${server.id}`" class="nav-link" :title="server.name">
+                  <RouterLink :to="`/server/${server.id}`" class="nav-link" :title="collapsed ? server.name : undefined">
                     <img :src="softwareIcon(server.kind)" alt="" class="size-icon shrink-0 object-contain" />
                     <span :class="collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'" dir="auto">{{ server.name }}</span>
                     <StatusBadge :status="statusOf(server.id)" dot-only :class="collapsed ? 'absolute bottom-1.5 end-2' : ''" />
@@ -274,6 +275,7 @@ onMounted(async () => {
   <CloseWindow v-if="askingClose" @close="askingClose = false" />
   <WelcomeTour />
   <Toasts />
+  <Tooltip />
   <ConfirmDialog />
 </template>
 

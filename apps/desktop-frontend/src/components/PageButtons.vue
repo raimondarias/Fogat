@@ -3,6 +3,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from '@orbiont/assets';
 import { computed } from 'vue';
 
 import { t } from '../i18n';
+import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 /** First, last and the ones around the current page. Look adapted from Orbiont's Pagination.vue. */
 const props = defineProps<{ count: number; label: string }>();
@@ -22,9 +23,9 @@ const items = computed<(number | 'gap')[]>(() => {
 
 <template>
   <nav v-if="count > 1" class="flex items-center gap-1" :aria-label="label">
-    <button type="button" class="page-button" :disabled="page <= 1" :aria-label="t('browse.previous')" :title="t('browse.previous')" @click="page--">
+    <Button icon-only :disabled="page <= 1" :aria-label="t('browse.previous')" :title="t('browse.previous')" @click="page--">
       <ChevronLeftIcon class="flip size-icon-sm" aria-hidden="true" />
-    </button>
+    </Button>
     <template v-for="(item, index) in items" :key="index">
       <span v-if="item === 'gap'" class="px-1 text-secondary" aria-hidden="true">…</span>
       <button
@@ -38,9 +39,9 @@ const items = computed<(number | 'gap')[]>(() => {
         {{ item }}
       </button>
     </template>
-    <button type="button" class="page-button" :disabled="page >= count" :aria-label="t('browse.next')" :title="t('browse.next')" @click="page++">
+    <Button icon-only :disabled="page >= count" :aria-label="t('browse.next')" :title="t('browse.next')" @click="page++">
       <ChevronRightIcon class="flip size-icon-sm" aria-hidden="true" />
-    </button>
+    </Button>
   </nav>
 </template>
 
@@ -52,7 +53,7 @@ const items = computed<(number | 'gap')[]>(() => {
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 999px;
+  border-radius: 0.75rem;
   background: transparent;
   padding: 0 0.5rem;
   color: var(--color-text-default);

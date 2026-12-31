@@ -190,7 +190,6 @@
   "Could not open the file: {}": "Nepodařilo se otevřít soubor: {}",
   "This file is too large to edit here.": "Tento soubor je příliš velký na úpravy zde.",
   "This is not a text file.": "Toto není textový soubor.",
-  "Minecraft rewrites this file while it runs. Stop the server to edit it.": "Minecraft tento soubor přepisuje, dokud běží. Pro jeho úpravu server zastavte.",
   "This file changed after you opened it. Open it again before saving.": "Tento soubor se změnil poté, co jste ho otevřeli. Před uložením ho otevřete znovu.",
   "There is already something called {} here.": "Už tu něco s názvem {} je.",
   "A folder cannot be copied inside itself.": "Složku nelze zkopírovat do ní samotné.",
@@ -462,8 +461,6 @@
   "Could not read the catalog answer: {}": "Nepodařilo se načíst odpověď katalogu: {}",
   "CurseForge could not complete the request (HTTP {}).": "CurseForge nemohl požadavek dokončit (HTTP {}).",
   "CurseForge could not complete the request. Try again later.": "CurseForge nemohl požadavek dokončit. Zkuste to znovu později.",
-  "CurseForge does not have data packs.": "CurseForge nemá datové balíčky.",
-  "CurseForge does not have data packs. Search Modrinth for those.": "CurseForge nemá datové balíčky. Najděte je na Modrinthu.",
   "Fogat could not sign the request to its catalog. Update the clock or reopen Fogat.": "Fogat nemohl podepsat požadavek na svůj katalog. Opravte hodiny nebo Fogat znovu otevřete.",
   "Invalid answer from the catalog: {}": "Neplatná odpověď z katalogu: {}",
   "Invalid project from the catalog: {}": "Neplatný projekt z katalogu: {}",
@@ -514,5 +511,10 @@
   "Horizon is not available for Minecraft {}.": "Horizon není pro Minecraft {} k dispozici.",
   "Horizon does not accept the properties of the server: {}": "Horizon nepřijímá vlastnosti serveru: {}",
   "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "Horizon načítá jen vlastní mody. Vložte je do složky mods na kartě Soubory.",
-  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost zatím Horizon spustit neumí. Nejprve změňte software serveru: jeho světy jsou světy Minecraftu."
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost zatím Horizon spustit neumí. Nejprve změňte software serveru: jeho světy jsou světy Minecraftu.",
+  "Stopping the server…": "Zastavování serveru…",
+  "The change was made, but the server could not be started again: {}": "Změna byla provedena, ale server se nepodařilo znovu spustit: {}",
+  "The server is using this file. Stop it and try again: {}": "Server tento soubor používá. Zastavte ho a zkuste to znovu: {}",
+  "This only works on Bedrock servers.": "Tohle funguje jen na serverech Bedrock.",
+  "This version has no file that a server can use.": "Tato verze nemá žádný soubor, který by server mohl použít."
 }

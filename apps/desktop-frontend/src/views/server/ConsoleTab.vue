@@ -182,15 +182,15 @@ onUnmounted(() => {
         :placeholder="t('common.search')"
       />
       <div class="flex">
-        <button type="button" class="icon-button !size-8" :aria-label="t('console.copy')" :title="t('console.copy')" :disabled="!visible.length" @click="copyVisible">
+        <Button icon-only :aria-label="t('console.copy')" :title="t('console.copy')" :disabled="!visible.length" @click="copyVisible">
           <CopyIcon class="size-icon-sm" aria-hidden="true" />
-        </button>
-        <button type="button" class="icon-button !size-8" :aria-label="t('console.clear')" :title="t('console.clear')" :disabled="!entries.length" @click="entries = []">
+        </Button>
+        <Button icon-only :aria-label="t('console.clear')" :title="t('console.clear')" :disabled="!entries.length" @click="entries = []">
           <EraserIcon class="size-icon-sm" aria-hidden="true" />
-        </button>
-        <button type="button" class="icon-button !size-8" :aria-label="wide ? t('common.shrink') : t('common.expand')" :title="wide ? t('common.shrink') : t('common.expand')" @click="wide = !wide">
+        </Button>
+        <Button icon-only :aria-label="wide ? t('common.shrink') : t('common.expand')" :title="wide ? t('common.shrink') : t('common.expand')" @click="wide = !wide">
           <component :is="wide ? ContractIcon : ExpandIcon" class="size-icon-sm" aria-hidden="true" />
-        </button>
+        </Button>
       </div>
       </div>
     </div>

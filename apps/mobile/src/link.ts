@@ -688,3 +688,6 @@ export async function forget(room: string) {
   }
   await dropNotices(room);
 }
+
+/** Before Fogat could change things with the server on, it had to be off. */
+export const mustStop = (server: Server): boolean => server.running && link.features < 4;

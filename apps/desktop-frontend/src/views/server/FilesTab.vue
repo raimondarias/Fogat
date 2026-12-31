@@ -32,10 +32,11 @@ import CodeEditor from '../../components/CodeEditor.vue';
 import FloatingBar from '../../components/FloatingBar.vue';
 import MenuButton, { type MenuItem } from '../../components/MenuButton.vue';
 import SaveBar from '../../components/SaveBar.vue';
-import StopFirst from '../../components/StopFirst.vue';
+import Notice from '../../components/Notice.vue';
 import TrashWindow from '../../components/TrashWindow.vue';
 import { ask, confirm, guardUnsaved } from '../../composables/feedback';
 import { useWide } from '../../composables/popup';
+import { runChange } from '../../composables/restart';
 import { copyText, run, useServer } from '../../composables/servers';
 import { settingsSection } from '../../composables/settingsWindow';
 import { formatDate, formatSize, t, tn } from '../../i18n';
@@ -84,7 +85,9 @@ const text = ref('');
 const dirty = computed(() => opened.value !== null && text.value !== opened.value.text);
 const { canLeave } = guardUnsaved(() => dirty.value);
 
-const canChange = computed(() => !locked.value && !state.value?.running);
+const canChange = computed(() => !locked.value);
+/** What a server that is on keeps writing: changing it can damage a world. */
+const inWorld = computed(() => /^worlds?([/_]|$)|(^|\/)(region|entities|poi|playerdata|db)(\/|$)/i.test(shownPath.value));
 const editor = ref<InstanceType<typeof CodeEditor> | null>(null);
 const wide = useWide();
 
@@ -169,7 +172,7 @@ async function load() {
 
 async function change(action: () => Promise<unknown>, success?: string) {
   working.value = true;
-  const done = await run(action, success);
+  const done = await runChange(props.serverId, action, success);
   working.value = false;
   if (done) await load();
 }
@@ -207,13 +210,16 @@ async function remove(names: string[]) {
   const one = names.length === 1;
   const { confirmed } = await confirm({
     title: one ? t('files.deleteTitle', { name: first }) : t('files.deleteMany', { count: names.length }),
-    text: trashDays.value ? tn('files.deleteTextDays', trashDays.value) : t('files.deleteTextForever'),
+    text: [
+      trashDays.value ? tn('files.deleteTextDays', trashDays.value) : t('files.deleteTextForever'),
+      state.value?.running ? t('files.inUse') : '',
+    ].filter(Boolean).join(' '),
     confirmLabel: t('files.delete'),
     danger: true,
   });
   if (!confirmed) return;
   working.value = true;
-  await run(async () => {
+  await runChange(props.serverId, async () => {
     for (const name of names) await api.deleteFile(props.serverId, child(name));
   }, one ? t('files.deleted', { name: first }) : t('files.deletedMany', { count: names.length }));
   working.value = false;
@@ -238,9 +244,9 @@ async function save() {
   const file = opened.value;
   if (!file || !dirty.value) return;
   working.value = true;
-  await run(async () => {
+  await runChange(props.serverId, async () => {
     opened.value = await api.writeFile(props.serverId, filePath.value, text.value, file.revision);
-  }, state.value?.running ? t('props.savedRestart') : t('settings.saved'));
+  }, t('settings.saved'));
   working.value = false;
 }
 
@@ -284,9 +290,9 @@ onMounted(() => {
   <div class="flex min-h-0 flex-1 flex-col" :class="wide ? 'fixed inset-0 z-30 bg-surface-1 p-6' : ''">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
       <nav class="flex min-w-48 flex-1 flex-wrap items-center" :aria-label="t('files.path')">
-        <button type="button" class="home-button" :aria-label="t('files.root')" :title="t('files.root')" @click="go({})">
+        <Button icon-only class="me-2" :aria-label="t('files.root')" :title="t('files.root')" @click="go({})">
           <HomeIcon class="size-icon-sm" aria-hidden="true" />
-        </button>
+        </Button>
         <template v-for="(crumb, index) in crumbs" :key="crumb.path">
           <ChevronRightIcon v-if="index" class="flip size-icon-sm shrink-0 text-secondary" aria-hidden="true" />
           <span v-if="index === crumbs.length - 1" class="break-all px-2 font-semibold text-contrast" aria-current="page" dir="auto">
@@ -296,12 +302,12 @@ onMounted(() => {
         </template>
       </nav>
       <div v-if="opened" class="flex items-center gap-1">
-        <button type="button" class="icon-button !size-9" :aria-label="t('files.find')" :title="t('files.find')" @click="editor?.openFind()">
+        <Button icon-only :aria-label="t('files.find')" :title="t('files.find')" @click="editor?.openFind()">
           <SearchIcon class="size-icon-sm" aria-hidden="true" />
-        </button>
-        <button type="button" class="icon-button !size-9" :aria-label="wide ? t('common.shrink') : t('common.expand')" :title="wide ? t('common.shrink') : t('common.expand')" @click="wide = !wide">
+        </Button>
+        <Button icon-only :aria-label="wide ? t('common.shrink') : t('common.expand')" :title="wide ? t('common.shrink') : t('common.expand')" @click="wide = !wide">
           <component :is="wide ? ContractIcon : ExpandIcon" class="size-icon-sm" aria-hidden="true" />
-        </button>
+        </Button>
         <Button class="ms-1" @click="closeFile">{{ t('common.close') }}</Button>
       </div>
       <div v-else-if="!filePath" class="flex items-center gap-2">
@@ -316,6 +322,7 @@ onMounted(() => {
       </div>
     </div>
 
+    <Notice v-if="state?.running && inWorld" kind="warning" class="mt-4">{{ t('files.worldInUse') }}</Notice>
     <template v-if="opened && filePath">
       <CodeEditor :key="filePath" ref="editor" v-model="text" :path="filePath" :readonly="working" class="mt-4" @save="save" />
       <p class="field-hint">{{ t('files.editorHint') }}</p>
@@ -323,7 +330,6 @@ onMounted(() => {
     </template>
 
     <template v-else>
-      <StopFirst v-if="state?.running" :server-id="serverId" :text="t('files.stopFirst')" class="mt-4" />
       <p v-if="loading && !entries.length" class="text-secondary">{{ t('common.loading') }}</p>
       <div v-else class="table mt-4" :class="{ 'is-dropping': dropping }">
         <div class="table-head">
@@ -380,7 +386,7 @@ onMounted(() => {
               {{ entry.modified ? formatDate(new Date(entry.modified).toISOString()) : '—' }}
             </span>
             <span @click.stop>
-              <MenuButton quiet :label="t('files.actions', { name: entry.name })" :items="entryItems(entry)">
+              <MenuButton boxed :label="t('files.actions', { name: entry.name })" :items="entryItems(entry)">
                 <MoreHorizontalIcon class="size-icon-sm" aria-hidden="true" />
               </MenuButton>
             </span>
@@ -480,19 +486,6 @@ onMounted(() => {
   text-align: start;
   cursor: pointer;
 }
-.home-button {
-  display: inline-flex;
-  width: 2.25rem;
-  height: 2.25rem;
-  align-items: center;
-  justify-content: center;
-  margin-inline-end: 0.5rem;
-  border: 0;
-  border-radius: 0.75rem;
-  background: var(--surface-4);
-  color: var(--color-text-default);
-  cursor: pointer;
-}
 .crumb {
   border: 0;
   border-radius: 0.5rem;
@@ -504,8 +497,7 @@ onMounted(() => {
   word-break: break-all;
   cursor: pointer;
 }
-.crumb:hover,
-.home-button:hover {
+.crumb:hover {
   color: var(--color-text-primary);
 }
 </style>

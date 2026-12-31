@@ -4,6 +4,7 @@ import { nextTick, onMounted, ref, useId } from 'vue';
 
 import { useModal } from '../composables/modal';
 import { t } from '../i18n';
+import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 /** Window over the page. Look adapted from Orbiont's NewModal.vue. */
 defineProps<{ title: string; large?: boolean; full?: boolean }>();
@@ -38,9 +39,9 @@ onMounted(async () => {
         <header class="flex items-center gap-3 border-0 border-b border-solid border-surface-5 bg-surface-3 py-4 ps-6 pe-4">
           <slot name="icon" />
           <h2 :id="id" class="m-0 min-w-0 flex-1 break-words text-xl font-bold text-contrast">{{ title }}</h2>
-          <button type="button" class="icon-button !size-9" :aria-label="t('common.close')" :title="t('common.close')" @click="emit('close')">
+          <Button icon-only :aria-label="t('common.close')" :title="t('common.close')" @click="emit('close')">
             <XIcon class="size-icon-sm" aria-hidden="true" />
-          </button>
+          </Button>
         </header>
         <slot />
       </div>

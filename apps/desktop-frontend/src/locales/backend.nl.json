@@ -190,7 +190,6 @@
   "Could not open the file: {}": "Kon het bestand niet openen: {}",
   "This file is too large to edit here.": "Dit bestand is te groot om hier te bewerken.",
   "This is not a text file.": "Dit is geen tekstbestand.",
-  "Minecraft rewrites this file while it runs. Stop the server to edit it.": "Minecraft herschrijft dit bestand terwijl het draait. Stop de server om het te bewerken.",
   "This file changed after you opened it. Open it again before saving.": "Dit bestand is gewijzigd nadat je het hebt geopend. Open het opnieuw voordat je opslaat.",
   "There is already something called {} here.": "Er is hier al iets met de naam {}.",
   "A folder cannot be copied inside itself.": "Een map kan niet in zichzelf worden gekopieerd.",
@@ -461,8 +460,6 @@
   "Could not read the catalog answer: {}": "Kon het antwoord van de catalogus niet lezen: {}",
   "CurseForge could not complete the request (HTTP {}).": "CurseForge kon het verzoek niet voltooien (HTTP {}).",
   "CurseForge could not complete the request. Try again later.": "CurseForge kon het verzoek niet voltooien. Probeer het later opnieuw.",
-  "CurseForge does not have data packs.": "CurseForge heeft geen datapacks.",
-  "CurseForge does not have data packs. Search Modrinth for those.": "CurseForge heeft geen datapacks. Zoek ze op Modrinth.",
   "Fogat could not sign the request to its catalog. Update the clock or reopen Fogat.": "Fogat kon het verzoek aan zijn catalogus niet ondertekenen. Zet de klok goed of open Fogat opnieuw.",
   "Invalid answer from the catalog: {}": "Ongeldig antwoord van de catalogus: {}",
   "Invalid project from the catalog: {}": "Ongeldig project uit de catalogus: {}",
@@ -514,5 +511,10 @@
   "Horizon is not available for Minecraft {}.": "Horizon is niet beschikbaar voor Minecraft {}.",
   "Horizon does not accept the properties of the server: {}": "Horizon accepteert de eigenschappen van de server niet: {}",
   "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "Horizon laadt alleen eigen mods. Zet ze in de map mods via het tabblad Bestanden.",
-  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost kan Horizon nog niet uitvoeren. Wijzig eerst de software van de server: de werelden zijn die van Minecraft."
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "XeroHost kan Horizon nog niet uitvoeren. Wijzig eerst de software van de server: de werelden zijn die van Minecraft.",
+  "Stopping the server…": "Server wordt gestopt…",
+  "The change was made, but the server could not be started again: {}": "De wijziging is doorgevoerd, maar de server kon niet opnieuw worden gestart: {}",
+  "The server is using this file. Stop it and try again: {}": "De server gebruikt dit bestand. Stop de server en probeer het opnieuw: {}",
+  "This only works on Bedrock servers.": "Dit werkt alleen op Bedrock-servers.",
+  "This version has no file that a server can use.": "Deze versie heeft geen bestand dat een server kan gebruiken."
 }

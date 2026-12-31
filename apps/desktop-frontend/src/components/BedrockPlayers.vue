@@ -3,7 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue';
 
 import * as api from '../api';
 import { run, useServer } from '../composables/servers';
-import { runTask, useProgress } from '../composables/tasks';
+import { runChange, runChangeTask } from '../composables/restart';
+import { useProgress } from '../composables/tasks';
 import { t, tBackend } from '../i18n';
 import BedrockAddress from './BedrockAddress.vue';
 import Notice from './Notice.vue';
@@ -21,7 +22,7 @@ const { step, percent } = useProgress(() => props.serverId);
 
 const status = ref<api.BedrockStatus | null>(null);
 const working = ref(false);
-const locked = computed(() => working.value || Boolean(state.value?.running || state.value?.busy));
+const locked = computed(() => working.value || Boolean(state.value?.busy));
 
 /** What is known about newer versions. */
 const news = ref<'checking' | 'latest' | 'available' | 'failed'>('checking');
@@ -56,7 +57,7 @@ async function load() {
 
 async function install(done: 'bedrock.ready' | 'bedrock.updated') {
   working.value = true;
-  await runTask({ serverId: props.serverId, title: t('bedrock.title'), done: () => t(done) }, () =>
+  await runChangeTask({ serverId: props.serverId, title: t('bedrock.title'), done: () => t(done) }, () =>
     api.bedrockEnable(props.serverId),
   );
   await load();
@@ -66,7 +67,7 @@ async function install(done: 'bedrock.ready' | 'bedrock.updated') {
 async function toggle(on: boolean) {
   if (on) return install('bedrock.ready');
   working.value = true;
-  await run(() => api.bedrockDisable(props.serverId));
+  await runChange(props.serverId, () => api.bedrockDisable(props.serverId));
   await load();
   working.value = false;
 }
@@ -92,7 +93,6 @@ watch(() => props.serverId, load);
       <p v-if="working && step" class="m-0 mt-3 text-sm text-secondary" aria-live="polite">
         {{ step }}<template v-if="percent !== null"> {{ percent }} %</template>
       </p>
-      <Notice v-else-if="state?.running" class="mt-4">{{ t('bedrock.stopFirst') }}</Notice>
       <p v-else-if="!status.enabled" class="m-0 mt-3 text-sm leading-relaxed text-secondary">
         {{ t('bedrock.installs') }}
       </p>

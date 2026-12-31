@@ -21,7 +21,6 @@ const props = defineProps<{
   gameVersion?: string;
   actionLabel: string;
   disabled?: boolean;
-  lockedText?: string;
 }>();
 const emit = defineEmits<{ picked: [path: string, info: PackInfo, downloadId?: number] }>();
 const router = useRouter();
@@ -73,7 +72,7 @@ async function pickFile() {
         <p class="m-0 text-sm text-secondary">{{ t('modpack.ready') }}</p>
       </div>
       <Button :disabled="disabled" @click="discardPack(pack.id)">{{ t('modpack.discard') }}</Button>
-      <Button type="colored" :disabled="disabled" :title="disabled ? lockedText : undefined" @click="use(pack)">{{ actionLabel }}</Button>
+      <Button type="colored" :disabled="disabled" @click="use(pack)">{{ actionLabel }}</Button>
     </li>
   </ul>
   <ContentBrowser
@@ -83,7 +82,6 @@ async function pickFile() {
     :game-version="gameVersion"
     :working="working ?? (downloading ? 'other' : null)"
     :locked="disabled"
-    :locked-text="lockedText"
     :action-label="actionLabel"
     :search-label="t('content.searchPacks')"
     @choose="choose"

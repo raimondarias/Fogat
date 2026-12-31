@@ -5,7 +5,7 @@ import { groupProperties, propertyOf } from '../../../../desktop-frontend/src/pr
 import SettingsList, { type Group, type Row } from '../../components/SettingsList.vue';
 import { run } from '../../feedback';
 import { s, sOptional, t } from '../../i18n';
-import { ask, type Server } from '../../link';
+import { ask, mustStop, type Server } from '../../link';
 import { useAnswer } from './load';
 import StopFirst from './StopFirst.vue';
 import Waiting from './Waiting.vue';
@@ -45,6 +45,6 @@ watch(() => props.server.running, () => void load());
   <Waiting v-if="!data" :failed="failed" @retry="load" />
   <div v-else class="stack">
     <StopFirst :server="server" :text="s('props.stopFirst')" />
-    <SettingsList :groups="groups" :saved="saved" :disabled="server.running || server.busy" :search="s('props.search')" :none="s('props.noResults')" :save="save" />
+    <SettingsList :groups="groups" :saved="saved" :disabled="mustStop(server) || server.busy" :search="s('props.search')" :none="s('props.noResults')" :save="save" />
   </div>
 </template>

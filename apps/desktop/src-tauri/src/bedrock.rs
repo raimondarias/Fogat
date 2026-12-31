@@ -51,7 +51,6 @@ pub async fn bedrock_enable(
     state: State<'_, AppState>,
     server_id: i64,
 ) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
@@ -105,7 +104,6 @@ pub async fn bedrock_enable(
 
 #[tauri::command(async)]
 pub fn bedrock_disable(state: State<'_, AppState>, server_id: i64) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     let record = record_of(&state, server_id)?;
     let dir = dir_of(&record, &with_db(&state, |db| db.get_settings())?);

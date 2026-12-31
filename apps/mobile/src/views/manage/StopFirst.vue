@@ -4,7 +4,7 @@ import { ref } from 'vue';
 
 import { confirm, run } from '../../feedback';
 import { t } from '../../i18n';
-import { ask, link, may, type Server } from '../../link';
+import { ask, link, may, mustStop, type Server } from '../../link';
 
 /** Says that the server has to be off for this, and turns it off. */
 const props = defineProps<{ server: Server; text: string }>();
@@ -20,7 +20,7 @@ async function stop() {
 </script>
 
 <template>
-  <section v-if="server.running" class="card stack">
+  <section v-if="mustStop(server)" class="card stack">
     <p>{{ text }}</p>
     <button v-if="may(server.id, 'power')" type="button" class="button" :disabled="stopping || server.busy || link.phase !== 'online'" @click="stop">
       <LoaderCircle v-if="stopping" class="spin" :size="20" aria-hidden="true" />{{ stopping ? t('power.stopping') : t('power.stop') }}

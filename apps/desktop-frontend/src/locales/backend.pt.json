@@ -190,7 +190,6 @@
   "Could not open the file: {}": "Não foi possível abrir o arquivo: {}",
   "This file is too large to edit here.": "Este arquivo é grande demais para editar aqui.",
   "This is not a text file.": "Este não é um arquivo de texto.",
-  "Minecraft rewrites this file while it runs. Stop the server to edit it.": "O Minecraft reescreve este arquivo enquanto funciona. Pare o servidor para editá-lo.",
   "This file changed after you opened it. Open it again before saving.": "Este arquivo mudou depois que você o abriu. Abra-o de novo antes de salvar.",
   "There is already something called {} here.": "Já existe algo chamado {} aqui.",
   "A folder cannot be copied inside itself.": "Uma pasta não pode ser copiada dentro dela mesma.",
@@ -461,8 +460,6 @@
   "Could not read the catalog answer: {}": "Não foi possível ler a resposta do catálogo: {}",
   "CurseForge could not complete the request (HTTP {}).": "O CurseForge não conseguiu concluir o pedido (HTTP {}).",
   "CurseForge could not complete the request. Try again later.": "O CurseForge não conseguiu concluir o pedido. Tente mais tarde.",
-  "CurseForge does not have data packs.": "O CurseForge não tem datapacks.",
-  "CurseForge does not have data packs. Search Modrinth for those.": "O CurseForge não tem datapacks. Procure-os no Modrinth.",
   "Fogat could not sign the request to its catalog. Update the clock or reopen Fogat.": "O Fogat não conseguiu assinar o pedido para o seu catálogo. Ajuste o relógio ou abra o Fogat de novo.",
   "Invalid answer from the catalog: {}": "Resposta inválida do catálogo: {}",
   "Invalid project from the catalog: {}": "Projeto inválido do catálogo: {}",
@@ -514,5 +511,10 @@
   "Horizon is not available for Minecraft {}.": "O Horizon não está disponível para o Minecraft {}.",
   "Horizon does not accept the properties of the server: {}": "O Horizon não aceita as propriedades do servidor: {}",
   "Horizon only loads its own mods. Put them in the mods folder from the Files tab.": "O Horizon só carrega os próprios mods. Coloque-os na pasta mods pela aba Arquivos.",
-  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "A XeroHost ainda não pode executar o Horizon. Troque antes o software do servidor: os mundos dele são os do Minecraft."
+  "XeroHost cannot run Horizon yet. Change the software of the server first: its worlds are the ones of Minecraft.": "A XeroHost ainda não pode executar o Horizon. Troque antes o software do servidor: os mundos dele são os do Minecraft.",
+  "Stopping the server…": "Parando o servidor…",
+  "The change was made, but the server could not be started again: {}": "A mudança foi feita, mas não foi possível iniciar o servidor de novo: {}",
+  "The server is using this file. Stop it and try again: {}": "O servidor está usando este arquivo. Pare-o e tente de novo: {}",
+  "This only works on Bedrock servers.": "Isto só funciona em servidores Bedrock.",
+  "This version has no file that a server can use.": "Esta versão não tem nenhum arquivo que um servidor possa usar."
 }

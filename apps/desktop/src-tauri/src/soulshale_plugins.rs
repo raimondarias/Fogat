@@ -25,7 +25,6 @@ pub fn soulshale_plugins_on(state: State<'_, AppState>, server_id: i64) -> Resul
 
 #[tauri::command(async)]
 pub fn turn_on_soulshale_plugins(state: State<'_, AppState>, server_id: i64) -> Result<(), String> {
-    require_stopped(&state, server_id)?;
     let _guard = reserve(&state, server_id)?;
     plugins::turn_on(&server_dir(&state, server_id)?).map_err(report)
 }
