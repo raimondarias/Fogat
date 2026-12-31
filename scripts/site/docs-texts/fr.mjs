@@ -649,7 +649,7 @@ export default {
           heads: ['Dossier', 'Ce qu’il y a dedans'],
           rows: [
             ['<code>apps/desktop</code>, <code>apps/desktop-frontend</code>', 'L’application de bureau : Tauri (Rust) et son interface en Vue.'],
-            ['<code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code>', 'L’application web mobile sur app.xero.lol (son chiffrement tourne en WebAssembly) et les enveloppes Android et iOS.'],
+            ['<code>apps/mobile</code>, <code>apps/phone</code>, <code>apps/ios</code>', 'L’application web mobile sur app.xero.lol (son chiffrement tourne en WebAssembly) et les enveloppes Android et iOS.'],
             ['<code>apps/join</code>', 'La page d’invitation qui s’ouvre depuis l’adresse publique d’un serveur.'],
             ['<code>crates/fogat-core</code>', 'Tout ce qui concerne les serveurs : installations, Java, processus, sauvegardes, contenu, mondes et fichiers. Il ne dépend pas de Tauri.'],
             ['<code>crates/fogat-linux</code>, <code>crates/fogat-guest</code>', 'Le tout petit Linux dans lequel le serveur Bedrock officiel tourne sur un Mac.'],

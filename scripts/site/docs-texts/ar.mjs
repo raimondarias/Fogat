@@ -649,7 +649,7 @@ export default {
           heads: ['مجلد', 'المحتوى'],
           rows: [
             ['<code>apps/desktop</code>، <code>apps/desktop-frontend</code>', 'تطبيق سطح المكتب: Tauri (Rust) وواجهته في Vue.'],
-            ['<code>apps/mobile</code>، <code>apps/android</code>، <code>apps/ios</code>', 'تطبيق ويب الهاتف على app.xero.lol (يتم تشغيل تشفيره في WebAssembly) ومغلفات Android وiOS.'],
+            ['<code>apps/mobile</code>، <code>apps/phone</code>، <code>apps/ios</code>', 'تطبيق ويب الهاتف على app.xero.lol (يتم تشغيل تشفيره في WebAssembly) ومغلفات Android وiOS.'],
             ['<code>apps/join</code>', 'صفحة الدعوة التي تُفتح من العنوان العام للخادم.'],
             ['<code>crates/fogat-core</code>', 'كل ما يخص الخوادم: التثبيتات وJava والعمليات والنسخ الاحتياطية والمحتوى والعوالم والملفات. لا يعتمد على Tauri.'],
             ['<code>crates/fogat-linux</code>, <code>crates/fogat-guest</code>', 'نظام Linux الصغير جدًا الذي يعمل فيه خادم Bedrock الرسمي على Mac.'],

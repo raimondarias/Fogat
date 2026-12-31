@@ -1979,5 +1979,8 @@
   "running.restarts": "Der Server läuft: Er wird gestoppt und danach wieder gestartet. Verbundene Spieler werden getrennt.",
   "delete.running": "Der Server läuft und wird deshalb zuerst gestoppt.",
   "files.inUse": "Der Server läuft und verwendet sie möglicherweise gerade.",
-  "files.worldInUse": "Der Server läuft und speichert diese Welt laufend. Wenn du jetzt ihre Dateien änderst, kann sie beschädigt werden."
+  "files.worldInUse": "Der Server läuft und speichert diese Welt laufend. Wenn du jetzt ihre Dateien änderst, kann sie beschädigt werden.",
+  "phone.pcs": "Deine PCs",
+  "phone.battery": "Android kann deine Server schließen, um Akku zu sparen. Lass Fogat ohne Einschränkungen laufen, damit sie an bleiben.",
+  "phone.batteryAllow": "Erlauben"
 }

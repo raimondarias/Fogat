@@ -1979,5 +1979,8 @@
   "running.restarts": "服务器正在运行：将先停止，完成后再重新启动。已连接的玩家将被断开。",
   "delete.running": "服务器正在运行，因此会先停止它。",
   "files.inUse": "服务器正在运行，可能正在使用这个文件。",
-  "files.worldInUse": "服务器正在运行，并持续保存这个世界。现在更改它的文件可能会导致损坏。"
+  "files.worldInUse": "服务器正在运行，并持续保存这个世界。现在更改它的文件可能会导致损坏。",
+  "phone.pcs": "你的电脑",
+  "phone.battery": "Android 可能会为了省电而关闭你的服务器。允许 Fogat 不受限制地运行，让服务器保持开启。",
+  "phone.batteryAllow": "允许"
 }

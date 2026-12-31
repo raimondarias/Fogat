@@ -649,7 +649,7 @@ export default {
           heads: ['Папка', 'Що там є'],
           rows: [
             ['<code>apps/desktop</code>, <code>apps/desktop-frontend</code>', 'Настільна програма: Tauri (Rust) та її інтерфейс у Vue.'],
-            ['<code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code>', 'Веб-програма для телефона за адресою app.xero.lol (її шифрування виконується в WebAssembly) і оболонки для Android та iOS.'],
+            ['<code>apps/mobile</code>, <code>apps/phone</code>, <code>apps/ios</code>', 'Веб-програма для телефона за адресою app.xero.lol (її шифрування виконується в WebAssembly) і оболонки для Android та iOS.'],
             ['<code>apps/join</code>', 'Сторінка запрошення, яка відкривається з публічної адреси сервера.'],
             ['<code>crates/fogat-core</code>', 'Усе про сервери: інсталяції, Java, процеси, резервні копії, вміст, світи та файли. Не залежить від Tauri.'],
             ['<code>crates/fogat-linux</code>, <code>crates/fogat-guest</code>', 'Дуже маленький Linux, у якому офіційний сервер Bedrock працює на Mac.'],

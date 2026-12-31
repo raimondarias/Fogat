@@ -52,7 +52,7 @@ const groups: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
 <template>
   <section v-for="group in groups" :key="group.title" class="mt-7">
     <h2 class="m-0 text-base font-bold text-contrast">{{ t(group.title) }}</h2>
-    <div class="stagger mt-3 grid grid-cols-2 gap-4">
+    <div class="stagger mt-3 grid grid-cols-2 max-md:grid-cols-1 gap-4">
       <button
         v-for="option in group.kinds"
         :key="option.name"

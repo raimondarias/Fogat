@@ -649,7 +649,7 @@ export default {
           heads: ['Mappa', 'Mi van ott'],
           rows: [
             ['<code>apps/desktop</code>, <code>apps/desktop-frontend</code>', 'Az asztali alkalmazás: Tauri (Rust) és a felülete Vue-ban.'],
-            ['<code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code>', 'A telefonos webalkalmazás az app.xero.lol címen (titkosítása WebAssemblyben fut) és az Android- és iOS-csomagolók.'],
+            ['<code>apps/mobile</code>, <code>apps/phone</code>, <code>apps/ios</code>', 'A telefonos webalkalmazás az app.xero.lol címen (titkosítása WebAssemblyben fut) és az Android- és iOS-csomagolók.'],
             ['<code>apps/join</code>', 'A meghívóoldal, amely egy szerver nyilvános címéről nyílik meg.'],
             ['<code>crates/fogat-core</code>', 'Minden a szerverekről: telepítések, Java, folyamatok, biztonsági mentések, tartalom, világok és fájlok. Nem függ a Tauritól.'],
             ['<code>crates/fogat-linux</code>, <code>crates/fogat-guest</code>', 'A nagyon kicsi Linux, amelyben a hivatalos Bedrock-szerver Macen fut.'],

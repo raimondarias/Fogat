@@ -24,8 +24,6 @@
   "pcs.on": "已连接",
   "pcs.off": "未连接",
   "pcs.unknown": "正在检查…",
-  "pcs.here": "这部手机",
-  "pcs.hereText": "托管在此处的服务器",
   "pair.problem.link": "该链接不完整。请从 Fogat 复制完整链接。",
   "pair.problem.code": "该二维码已失效。请在电脑上获取新的二维码。",
   "pair.problem.refused": "电脑未接受这台手机。",
@@ -232,6 +230,6 @@
   "guest.eula": "所有者还需接受 Minecraft 许可协议。",
   "guest.lost": "连接已断开。重试前请先确认操作是否已完成。",
   "guest.restoreText": "服务器将回到 {date} 的状态。当前内容会移到所有者的回收站。",
-  "battery.offer": "Android 可能会为了省电而关闭你的服务器。允许 Fogat 不受限制地运行，让服务器保持开启。",
-  "battery.allow": "允许"
+  "pcs.here": "这部手机",
+  "pcs.hereText": "托管在此处的服务器"
 }

@@ -649,7 +649,7 @@ export default {
           heads: ['Folder', 'Isi'],
           rows: [
             ['<code>apps/desktop</code>, <code>apps/desktop-frontend</code>', 'Aplikasi desktop: Tauri (Rust) dan antarmukanya dalam Vue.'],
-            ['<code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code>', 'Aplikasi web ponsel di app.xero.lol (enkripsinya berjalan di WebAssembly) dan wrapper Android dan iOS.'],
+            ['<code>apps/mobile</code>, <code>apps/phone</code>, <code>apps/ios</code>', 'Aplikasi web ponsel di app.xero.lol (enkripsinya berjalan di WebAssembly) dan wrapper Android dan iOS.'],
             ['<code>apps/join</code>', 'Halaman undangan yang terbuka dari alamat publik server.'],
             ['<code>crates/fogat-core</code>', 'Semua hal tentang server: pemasangan, Java, proses, cadangan, konten, dunia, dan berkas. Tidak bergantung pada Tauri.'],
             ['<code>crates/fogat-linux</code>, <code>crates/fogat-guest</code>', 'Linux sangat kecil tempat server Bedrock resmi berjalan di Mac.'],

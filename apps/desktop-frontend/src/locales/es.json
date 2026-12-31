@@ -1979,5 +1979,8 @@
   "running.restarts": "El servidor está encendido: se parará y volverá a arrancar al terminar. Los jugadores conectados se desconectarán.",
   "delete.running": "El servidor está encendido, así que primero se parará.",
   "files.inUse": "El servidor está encendido y puede estar usándolo.",
-  "files.worldInUse": "El servidor está encendido y sigue guardando este mundo. Cambiar sus archivos ahora puede dañarlo."
+  "files.worldInUse": "El servidor está encendido y sigue guardando este mundo. Cambiar sus archivos ahora puede dañarlo.",
+  "phone.pcs": "Tus PC",
+  "phone.battery": "Android puede cerrar tus servidores para ahorrar batería. Deja que Fogat funcione sin límites para que sigan encendidos.",
+  "phone.batteryAllow": "Permitir"
 }

@@ -24,8 +24,6 @@
   "pcs.on": "Ansluten",
   "pcs.off": "Inte ansluten",
   "pcs.unknown": "Kontrollerar…",
-  "pcs.here": "Den här telefonen",
-  "pcs.hereText": "Servrar som körs här",
   "pair.problem.link": "Länken är ofullständig. Kopiera hela från Fogat.",
   "pair.problem.code": "Koden fungerar inte längre. Hämta en ny på datorn.",
   "pair.problem.refused": "Datorn accepterade inte den här telefonen.",
@@ -232,6 +230,6 @@
   "guest.eula": "Ägaren måste fortfarande godkänna Minecraft-licensen.",
   "guest.lost": "Anslutningen bröts. Kontrollera om det utfördes innan du försöker igen.",
   "guest.restoreText": "Servern går tillbaka till {date}. Det som finns där nu hamnar i ägarens papperskorg.",
-  "battery.offer": "Android kan stänga dina servrar för att spara batteri. Låt Fogat köra utan begränsningar så att de förblir på.",
-  "battery.allow": "Tillåt"
+  "pcs.here": "Den här telefonen",
+  "pcs.hereText": "Servrar som körs här"
 }

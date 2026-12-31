@@ -134,8 +134,8 @@ const facts = computed(() => {
 <template>
   <ModalWindow :title="player.name" large @close="emit('close')">
     <template #icon><PlayerFace :name="player.name" :uuid="player.uuid" :online="online" /></template>
-    <div class="flex min-h-0 flex-1">
-      <aside class="flex w-52 shrink-0 flex-col gap-3 overflow-y-auto border-0 border-e border-solid border-surface-5 bg-surface-2 p-4">
+    <div class="flex min-h-0 flex-1 max-md:flex-col max-md:overflow-y-auto">
+      <aside class="flex w-52 shrink-0 max-md:w-full flex-col gap-3 overflow-y-auto border-0 border-e border-solid border-surface-5 bg-surface-2 p-4">
         <div class="flex h-48 shrink-0 items-center justify-center">
           <img v-if="skin" :src="skin.body" alt="" class="h-48 w-28 object-contain" style="image-rendering: pixelated" />
           <PlayerFace v-else :name="player.name" :uuid="player.uuid" :size="96" />

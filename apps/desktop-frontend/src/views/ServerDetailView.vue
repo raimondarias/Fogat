@@ -9,6 +9,7 @@ import {
 import { computed, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 
+import { phone } from '../composables/shell';
 import { acceptEula, openServerFolder, storageStatus } from '../api';
 import InstallScreen from '../components/InstallScreen.vue';
 import PixelBanner from '../components/PixelBanner.vue';
@@ -164,7 +165,7 @@ async function onInstall() {
       </div>
       <div class="flex flex-wrap gap-2">
         <Button
-          v-if="state.installed"
+          v-if="state.installed && !phone"
           icon-only
           :aria-label="t('detail.openFolder')"
           :title="t('detail.openFolder')"

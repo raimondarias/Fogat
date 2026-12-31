@@ -649,7 +649,7 @@ export default {
           heads: ['資料夾', '內容'],
           rows: [
             ['<code>apps/desktop</code>, <code>apps/desktop-frontend</code>', '桌面應用程式：Tauri（Rust）與其以 Vue 製作的介面。'],
-            ['<code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code>', '位於 app.xero.lol 的手機網頁應用程式（其加密在 WebAssembly 中執行），以及 Android 與 iOS 包裝程式。'],
+            ['<code>apps/mobile</code>, <code>apps/phone</code>, <code>apps/ios</code>', '位於 app.xero.lol 的手機網頁應用程式（其加密在 WebAssembly 中執行），以及 Android 與 iOS 包裝程式。'],
             ['<code>apps/join</code>', '從伺服器公開位址開啟的邀請頁面。'],
             ['<code>crates/fogat-core</code>', '伺服器的一切：安裝、Java、處理程序、備份、內容、世界與檔案。它不依賴 Tauri。'],
             ['<code>crates/fogat-linux</code>, <code>crates/fogat-guest</code>', '官方 Bedrock 伺服器在 Mac 上執行所用的很小的 Linux。'],

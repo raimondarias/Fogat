@@ -56,7 +56,7 @@ npm run test:core
 | Folder | |
 |---|---|
 | `apps/desktop`, `apps/desktop-frontend` | The app: Tauri, and its interface in Vue |
-| `apps/mobile`, `apps/android`, `apps/ios` | The phone app, and what wraps it on each system |
+| `apps/mobile`, `apps/phone`, `apps/ios` | The phone app, and what wraps it on each system |
 | `crates/fogat-core` | Everything about servers; it does not depend on Tauri |
 | `crates/fogat-tunnel`, `crates/fogat-protocol`, `crates/fogat-remote` | Public addresses and remote control |
 

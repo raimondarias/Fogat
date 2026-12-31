@@ -7,6 +7,10 @@ plugins {
     id("rust")
 }
 
+// What controls the PCs is the panel at this address, in the phone's browser and
+// on the whole screen. It keeps there the PCs and the notices of each person.
+val site = "app.xero.lol"
+
 val tauriProperties = Properties().apply {
     val propFile = file("tauri.properties")
     if (propFile.exists()) {
@@ -19,11 +23,21 @@ android {
     namespace = "net.xerohost.fogat.host"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
-        applicationId = "net.xerohost.fogat.host"
+        // The code that hosts has its own name: Tauri asks for it to be that of
+        // its configuration. For the phone, the app is this one.
+        applicationId = "net.xerohost.fogat"
         minSdk = 28
         targetSdk = 36
-        versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
+        versionCode = 9
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
+        manifestPlaceholders["site"] = site
+        resValue("string", "site_url", "https://$site/")
+        // Proves to the site that the app is ours; the site says the same back.
+        resValue(
+            "string",
+            "asset_statements",
+            """[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://$site\"}}]""",
+        )
     }
     // The app's icons, the same for everybody.
     sourceSets["main"].res.srcDir("../../../../../assets/android/res")
@@ -60,6 +74,7 @@ android {
     }
     buildFeatures {
         buildConfig = true
+        resValues = true
     }
 }
 
@@ -74,6 +89,8 @@ rust {
 }
 
 dependencies {
+    // Apache-2.0, compatible with GPL-3.0.
+    implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.8.0")
     implementation("androidx.webkit:webkit:1.14.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.activity:activity-ktx:1.10.1")

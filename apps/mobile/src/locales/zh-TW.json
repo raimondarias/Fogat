@@ -24,8 +24,6 @@
   "pcs.on": "已連線",
   "pcs.off": "未連線",
   "pcs.unknown": "檢查中…",
-  "pcs.here": "這支手機",
-  "pcs.hereText": "託管在此處的伺服器",
   "pair.problem.link": "該連結不完整。請從 Fogat 完整複製。",
   "pair.problem.code": "該 QR 碼已失效。請在電腦上取得新的。",
   "pair.problem.refused": "電腦未接受這支手機。",
@@ -232,6 +230,6 @@
   "guest.eula": "擁有者仍需接受 Minecraft 授權合約。",
   "guest.lost": "連線中斷。重試前請先確認操作是否已完成。",
   "guest.restoreText": "伺服器會回到 {date} 的狀態。目前內容會移到擁有者的垃圾桶。",
-  "battery.offer": "Android 可能會為了省電而關閉你的伺服器。允許 Fogat 不受限制地執行，讓伺服器保持開啟。",
-  "battery.allow": "允許"
+  "pcs.here": "這支手機",
+  "pcs.hereText": "託管在此處的伺服器"
 }

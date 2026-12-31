@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Check, Plus, Users } from 'lucide-vue-next';
+import { Check, Plus, Smartphone, Users } from 'lucide-vue-next';
 import { reactive } from 'vue';
 
 import { account, pending } from '../account';
+import { canHost, openHere } from '../here';
 import { t, type TextKey } from '../i18n';
-import { choose, HERE, isThere, link } from '../link';
+import { choose, isThere, link } from '../link';
 import Sheet from './Sheet.vue';
 
 /** The PCs of this phone: change from one to another, or add one more. */
@@ -31,10 +32,19 @@ function go(room: string) {
         <button type="button" class="pc row" :aria-current="pc.room === link.room" @click="go(pc.room)">
           <span class="dot" :class="look(pc.room).on ? 'on' : ''" />
           <span class="grow">
-            <span class="name cut" dir="auto">{{ pc.room === HERE ? t('pcs.here') : pc.guest ? t('guest.servers', { name: pc.name }) : pc.name }}</span>
-            <span class="soft small line">{{ t(pc.room === HERE ? 'pcs.hereText' : look(pc.room).text) }}</span>
+            <span class="name cut" dir="auto">{{ pc.guest ? t('guest.servers', { name: pc.name }) : pc.name }}</span>
+            <span class="soft small line">{{ t(look(pc.room).text) }}</span>
           </span>
           <Check v-if="pc.room === link.room" :size="20" class="mark" aria-hidden="true" />
+        </button>
+      </li>
+      <li v-if="canHost">
+        <button type="button" class="pc row" @click="openHere">
+          <Smartphone :size="20" aria-hidden="true" />
+          <span class="grow">
+            <span class="name cut">{{ t('pcs.here') }}</span>
+            <span class="soft small line">{{ t('pcs.hereText') }}</span>
+          </span>
         </button>
       </li>
     </ul>

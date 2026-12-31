@@ -24,8 +24,6 @@
   "pcs.on": "Conectat",
   "pcs.off": "Neconectat",
   "pcs.unknown": "Se verifică…",
-  "pcs.here": "Acest telefon",
-  "pcs.hereText": "Servere găzduite aici",
   "pair.problem.link": "Linkul este incomplet. Copiază-l în întregime din Fogat.",
   "pair.problem.code": "Acest cod nu mai funcționează. Obține unul nou pe PC.",
   "pair.problem.refused": "PC-ul nu a acceptat acest telefon.",
@@ -232,6 +230,6 @@
   "guest.eula": "Proprietarul trebuie încă să accepte licența Minecraft.",
   "guest.lost": "Conexiunea s-a pierdut. Verifică dacă acțiunea s-a făcut înainte de a încerca din nou.",
   "guest.restoreText": "Serverul revine la {date}. Ce există acum ajunge în coșul de gunoi al proprietarului.",
-  "battery.offer": "Android îți poate închide serverele pentru a economisi bateria. Lasă Fogat să ruleze fără limite ca să rămână pornite.",
-  "battery.allow": "Permite"
+  "pcs.here": "Acest telefon",
+  "pcs.hereText": "Servere găzduite aici"
 }

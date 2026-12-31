@@ -649,7 +649,7 @@ export default {
           heads: ['Složka', 'Co v ní je'],
           rows: [
             ['<code>apps/desktop</code>, <code>apps/desktop-frontend</code>', 'Aplikace pro počítač: Tauri (Rust) a její rozhraní ve Vue.'],
-            ['<code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code>', 'Webová aplikace pro telefon na app.xero.lol (její šifrování běží ve WebAssembly) a wrappery pro Android a iOS.'],
+            ['<code>apps/mobile</code>, <code>apps/phone</code>, <code>apps/ios</code>', 'Webová aplikace pro telefon na app.xero.lol (její šifrování běží ve WebAssembly) a wrappery pro Android a iOS.'],
             ['<code>apps/join</code>', 'Stránka s pozvánkou, která se otevírá z veřejné adresy serveru.'],
             ['<code>crates/fogat-core</code>', 'Vše o serverech: instalace, Java, procesy, zálohy, obsah, světy a soubory. Nezávisí na Tauri.'],
             ['<code>crates/fogat-linux</code>, <code>crates/fogat-guest</code>', 'Velmi malý Linux, ve kterém na Macu běží oficiální server Bedrock.'],

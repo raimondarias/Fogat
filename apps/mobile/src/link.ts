@@ -351,16 +351,7 @@ const PING = 15_000;
 /** A guest whose device the PC does not know yet says who they are. */
 type Greeting = { type: 'hello' } | { type: 'guest'; badge: string };
 
-type Why = 'pcOff' | 'network' | 'answer' | 'end';
-type Sent = { type: 'ping' } | { type: 'ask'; id: number; request: Request };
-/** A conversation with whoever has the servers. */
-interface Talk {
-  /** Whether it could be sent. */
-  send(what: Sent): boolean;
-  end(): void;
-}
-
-class Line_ implements Talk {
+class Line_ {
   private channel: Channel;
   private greeted = false;
   private heard = Date.now();
@@ -372,7 +363,7 @@ class Line_ implements Talk {
     room: string,
     keys: { mine: Uint8Array; pc: Uint8Array; code?: Uint8Array; name: string },
     private greeting: Greeting,
-    private events: { number?: (text: string) => void; message: (what: Down) => void; closed: (why: Why) => void },
+    private events: { number?: (text: string) => void; message: (what: Down) => void; closed: (why: 'pcOff' | 'network' | 'answer' | 'end') => void },
   ) {
     this.channel = new Channel(keys.mine, keys.pc, room, keys.code, keys.name);
     socket.binaryType = 'arraybuffer';
@@ -385,7 +376,7 @@ class Line_ implements Talk {
     }, PING);
   }
 
-  private why: Why = 'network';
+  private why: 'pcOff' | 'network' | 'answer' | 'end' = 'network';
   private ended = false;
 
   end() {
@@ -425,7 +416,7 @@ class Line_ implements Talk {
     }
   }
 
-  send(what: Greeting | Sent) {
+  send(what: Greeting | { type: 'ping' } | { type: 'ask'; id: number; request: Request }) {
     if (this.ended || this.socket.readyState !== WebSocket.OPEN) return false;
     for (const piece of this.channel.seal(JSON.stringify(what))) {
       this.socket.send(piece.bytes() as BufferSource);
@@ -435,67 +426,14 @@ class Line_ implements Talk {
   }
 }
 
-/** Only inside the Android app that also hosts servers: the way to its own engine. */
-interface Bridge {
-  core: { invoke: <T>(command: string, args?: Record<string, unknown>) => Promise<T> };
-  event: { listen: <T>(name: string, tell: (event: { payload: T }) => void) => Promise<() => void> };
-}
-const bridge = (window as { __TAURI__?: Bridge }).__TAURI__;
-/** This phone, among the PCs. */
-export const HERE = 'here';
-const here: store.Link | null = bridge ? { room: HERE, pc: new Uint8Array(), pcName: '', sealed: new ArrayBuffer(0), iv: new Uint8Array() } : null;
-
-/** Whether Android lets the servers of this phone go on without saving battery. */
-export const batteryIsFree = (): Promise<boolean> => bridge?.core.invoke<boolean>('here_battery') ?? Promise.resolve(true);
-/** Android asks the person, with its own question. */
-export const askBattery = (): Promise<void> => bridge?.core.invoke<void>('here_ask_battery') ?? Promise.resolve();
-
-/** Like `Line_`, with the servers of this same phone: nothing leaves it. */
-class Inside implements Talk {
-  private ended = false;
-  private stop?: () => void;
-
-  constructor(private events: { message: (what: Down) => void; closed: (why: 'network') => void }) {
-    void this.open();
-  }
-
-  private async open() {
-    try {
-      this.stop = await bridge!.event.listen<Down>('here', ({ payload }) => !this.ended && this.events.message(payload));
-      if (this.ended) this.stop();
-      const welcome = await bridge!.core.invoke<Down>('here_open');
-      if (!this.ended) this.events.message(welcome);
-    } catch {
-      this.end();
-    }
-  }
-
-  end() {
-    if (this.ended) return;
-    this.ended = true;
-    this.stop?.();
-    this.events.closed('network');
-  }
-
-  send(what: Sent) {
-    if (this.ended) return false;
-    if (what.type !== 'ask') return true;
-    const answer = (ok: boolean) => (value: unknown) => !this.ended && this.events.message({ type: 'answer', id: what.id, ok, value });
-    bridge!.core.invoke('here_ask', { request: what.request }).then(answer(true), answer(false));
-    return true;
-  }
-}
-
 const url = () => {
-  // Inside the Android app the page is not on our site.
-  if (bridge) return 'wss://app.xero.lol/relay/phone';
   const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
   const scheme = location.protocol === 'https:' || !local ? 'wss' : 'ws';
   return `${scheme}://${location.host}/relay/phone`;
 };
 
 let saved: store.Link | undefined;
-let line: Talk | null = null;
+let line: Line_ | null = null;
 let next = 1;
 let wait = 1000;
 let retry: ReturnType<typeof setTimeout> | undefined;
@@ -506,7 +444,7 @@ function dropAsked() {
   asked.clear();
 }
 
-const names = (all: store.Link[]) => (link.pcs = [...(here ? [here] : []), ...all].map((one) => ({ room: one.room, name: one.pcName, guest: !!one.guest })));
+const names = (all: store.Link[]) => (link.pcs = all.map((one) => ({ room: one.room, name: one.pcName, guest: !!one.guest })));
 const keep = async (one: store.Link) => names(await store.keepLink(one));
 
 /** Lets go of the PC on screen without a word to whoever was listening to it. */
@@ -529,7 +467,7 @@ function show(one: store.Link | undefined) {
 /** Changes to another PC. */
 export async function choose(room: string) {
   if (saved?.room === room) return;
-  const one = room === HERE ? here : (await store.links()).all.find((l) => l.room === room);
+  const one = (await store.links()).all.find((l) => l.room === room);
   if (!one) return;
   letGo();
   show(one);
@@ -538,7 +476,6 @@ export async function choose(room: string) {
 
 /** Whether a PC is there now, without opening a session with it. */
 export function isThere(room: string): Promise<boolean | null> {
-  if (room === HERE) return Promise.resolve(true);
   return new Promise((resolve) => {
     const socket = new WebSocket(url());
     const tell = (there: boolean | null) => {
@@ -560,7 +497,7 @@ function hear(what: Down) {
     // A guest is not told the name of the PC.
     const pc = what.pc || link.pc;
     Object.assign(link, { phase: 'online', role: what.role, guest: what.guest ?? null, pc, pushKey: what.pushKey, features: what.features ?? 0 });
-    if (saved && saved !== here && !what.guest && saved.pcName !== what.pc) {
+    if (saved && !what.guest && saved.pcName !== what.pc) {
       saved.pcName = what.pc;
       void keep(saved);
     }
@@ -586,12 +523,12 @@ async function connect() {
   clearTimeout(retry);
   if (!saved || line || document.hidden) return;
   const to = saved;
-  const mine = to === here ? null : await store.openKey(to);
+  const mine = await store.openKey(to);
   if (saved !== to || line) return;
   if (link.phase === 'starting' || link.phase === 'online') link.phase = 'connecting';
-  const events = {
+  const talking = new Line_(new WebSocket(url()), to.room, { mine, pc: to.pc, name: '' }, { type: 'hello' }, {
     message: hear,
-    closed: (why: Why) => {
+    closed: (why) => {
       if (line !== talking) return;
       line = null;
       dropAsked();
@@ -601,8 +538,7 @@ async function connect() {
       retry = setTimeout(() => void connect(), wait);
       wait = Math.min(wait * 2, 15_000);
     },
-  };
-  const talking: Talk = mine ? new Line_(new WebSocket(url()), to.room, { mine, pc: to.pc, name: '' }, { type: 'hello' }, events) : new Inside(events);
+  });
   line = talking;
 }
 
@@ -629,7 +565,7 @@ export async function start() {
   names(all);
   // Opened from a notice: its PC goes first.
   const asked = roomInAddress();
-  saved = all.find((one) => one.room === asked) ?? (here && (current === HERE || !all.some((one) => one.room === current)) ? here : undefined) ?? all.find((one) => one.room === current) ?? all[0];
+  saved = all.find((one) => one.room === asked) ?? all.find((one) => one.room === current) ?? all[0];
   if (saved) {
     if (saved.room !== current) show(saved);
     Object.assign(link, { room: saved.room, pc: saved.pcName, guest: saved.guest ? [] : null, phase: 'connecting' });
@@ -739,17 +675,16 @@ function introduce(
 export const unpair = (): Promise<void> => (saved ? forget(saved.room) : Promise.resolve());
 
 export async function forget(room: string) {
-  const shown = saved?.room === room;
-  if (shown) {
+  const here = saved?.room === room;
+  if (here) {
     saved = undefined;
     letGo();
   }
   const rest = await store.forget(room);
   names(rest);
-  if (shown) {
-    const next = rest[0] ?? here ?? undefined;
-    show(next);
-    if (next) reconnect();
+  if (here) {
+    show(rest[0]);
+    if (rest.length) reconnect();
   }
   await dropNotices(room);
 }

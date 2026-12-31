@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Fogat Host</string>
+    <string name="app_name" translatable="false">Fogat</string>
     <string name="servers_channel">Servers</string>
     <string name="servers_on">Your servers are on</string>
     <string name="servers_open">Touch to open Fogat</string>

@@ -649,7 +649,7 @@ export default {
           heads: ['폴더', '내용'],
           rows: [
             ['<code>apps/desktop</code>, <code>apps/desktop-frontend</code>', '데스크톱 앱: Tauri(Rust)와 Vue 인터페이스.'],
-            ['<code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code>', 'app.xero.lol의 휴대폰 웹 앱(암호화는 WebAssembly에서 실행)과 Android 및 iOS 래퍼.'],
+            ['<code>apps/mobile</code>, <code>apps/phone</code>, <code>apps/ios</code>', 'app.xero.lol의 휴대폰 웹 앱(암호화는 WebAssembly에서 실행)과 Android 및 iOS 래퍼.'],
             ['<code>apps/join</code>', '서버의 공개 주소에서 열리는 초대 페이지.'],
             ['<code>crates/fogat-core</code>', '서버에 관한 모든 것: 설치, Java, 프로세스, 백업, 콘텐츠, 월드, 파일. Tauri에 의존하지 않습니다.'],
             ['<code>crates/fogat-linux</code>, <code>crates/fogat-guest</code>', '공식 Bedrock 서버가 Mac에서 실행되는 아주 작은 Linux.'],

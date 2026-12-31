@@ -60,7 +60,7 @@ const deeds = computed(() => {
 <template>
   <div class="flex flex-col gap-4">
     <section class="panel">
-      <div class="grid grid-cols-2 gap-x-8 gap-y-3">
+      <div class="grid grid-cols-2 max-md:grid-cols-1 gap-x-8 gap-y-3">
         <Switch :model-value="player.op" :label="t('players.opSwitch')" :disabled="disabled" @update:model-value="emit('setList', 'ops', $event)" />
         <Switch :model-value="player.whitelisted" :label="t('players.allowSwitch')" :disabled="disabled" @update:model-value="emit('setList', 'whitelist', $event)" />
       </div>

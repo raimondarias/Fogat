@@ -24,8 +24,6 @@
   "pcs.on": "接続済み",
   "pcs.off": "未接続",
   "pcs.unknown": "確認中…",
-  "pcs.here": "このスマートフォン",
-  "pcs.hereText": "ここでホストしているサーバー",
   "pair.problem.link": "そのリンクは不完全です。Fogatから全体をコピーしてください。",
   "pair.problem.code": "そのコードはもう使えません。PCで新しいコードを取得してください。",
   "pair.problem.refused": "PCがこのスマートフォンを受け入れませんでした。",
@@ -232,6 +230,6 @@
   "guest.eula": "所有者がまだMinecraftのライセンスを承諾していません。",
   "guest.lost": "接続が切れました。再試行する前に、実行されたかどうか確認してください。",
   "guest.restoreText": "サーバーは{date}の状態に戻ります。現在の内容は所有者のゴミ箱に移動します。",
-  "battery.offer": "Androidはバッテリー節約のためサーバーを終了することがあります。起動したままにするには、Fogatを制限なしで動作させてください。",
-  "battery.allow": "許可"
+  "pcs.here": "このスマートフォン",
+  "pcs.hereText": "ここでホストしているサーバー"
 }

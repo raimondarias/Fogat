@@ -1,116 +1,10 @@
-//! Fogat on an Android phone, with the servers on it. Its screen is the same
-//! panel that controls a PC, and it asks for the same things: only here nothing
-//! travels, because the one who asks and the one who answers are one app.
+//! Fogat on an Android phone, with the servers on it: the same page and the same
+//! engine as on a computer, and what only Android can do for them.
 
 use super::*;
-use fogat_remote::messages::{Down, Request, Role, FEATURES};
-use fogat_remote::pc::{By, Host};
 use serde_json::{json, Value};
 use tauri::plugin::PluginHandle;
 use tauri::Wry;
-
-/// What the panel hears without asking.
-const EVENT: &str = "here";
-/// Lines kept for a console that prints faster than the screen takes them.
-const LINES: usize = 600;
-
-#[derive(Default)]
-struct Watched {
-    server: Option<i64>,
-    lines: Vec<Value>,
-}
-
-/// The console on screen, and what it has not been told yet.
-#[derive(Default)]
-pub struct Screen(Mutex<Watched>);
-
-pub fn on_line(app: &AppHandle, server_id: i64, line: &ConsoleLine) {
-    let Some(screen) = app.try_state::<Screen>() else {
-        return;
-    };
-    if let Ok(mut watched) = screen.0.lock() {
-        if watched.server == Some(server_id) {
-            watched.lines.push(remote::short(line));
-            if watched.lines.len() > LINES {
-                watched.lines.drain(..LINES / 2);
-            }
-        }
-    };
-}
-
-fn say(app: &AppHandle, what: &Down) {
-    let _ = app.emit(EVENT, what);
-}
-
-/// The panel is on screen from now on.
-#[tauri::command]
-fn here_open(screen: State<'_, Screen>) -> Down {
-    if let Ok(mut watched) = screen.0.lock() {
-        *watched = Watched::default();
-    }
-    Down::Welcome {
-        role: Role::Admin,
-        pc: String::new(),
-        push_key: String::new(),
-        features: FEATURES,
-        guest: None,
-    }
-}
-
-/// The same requests a paired phone makes, with the same checks.
-#[tauri::command]
-async fn here_ask(
-    app: AppHandle,
-    screen: State<'_, Screen>,
-    request: Request,
-) -> Result<Value, String> {
-    if !request.is_sane() {
-        return Err("That request is not valid.".to_string());
-    }
-    if let Request::Console { .. } | Request::LeaveConsole = request {
-        if let Ok(mut watched) = screen.0.lock() {
-            *watched = Watched {
-                server: match request {
-                    Request::Console { server } => Some(server),
-                    _ => None,
-                },
-                lines: Vec::new(),
-            };
-        }
-    }
-    let by = By {
-        name: system::pc_name(),
-        phone: None,
-        guest: None,
-    };
-    remote::PhoneHost(app).run(by, request).await
-}
-
-/// A few times per second at most, and nothing while nobody looks.
-async fn send_changes(app: AppHandle) {
-    let mut last = Value::Null;
-    let mut round = 0u64;
-    loop {
-        tokio::time::sleep(Duration::from_millis(250)).await;
-        round += 1;
-        let fresh = app.try_state::<Screen>().and_then(|screen| {
-            let mut watched = screen.0.lock().ok()?;
-            Some((watched.server?, std::mem::take(&mut watched.lines)))
-        });
-        if let Some((server, lines)) = fresh.filter(|(_, lines)| !lines.is_empty()) {
-            say(&app, &Down::Console { server, lines });
-        }
-        if !round.is_multiple_of(4) {
-            continue;
-        }
-        if let Ok(servers) = remote::overview(&app).await {
-            if servers != last {
-                last.clone_from(&servers);
-                say(&app, &Down::Servers { servers });
-            }
-        }
-    }
-}
 
 /// The part of the app written for Android itself: its page cannot call it.
 struct Android(PluginHandle<Wry>);
@@ -145,15 +39,21 @@ impl fogat_tunnel::KeyRing for Ring {
 
 /// Whether Android lets the servers go on without counting their battery.
 #[tauri::command(async)]
-fn here_battery(app: AppHandle) -> bool {
+pub fn here_battery(app: AppHandle) -> bool {
     // If it cannot be known, there is nothing to ask the person for.
     android(&app, "battery", json!({})).map_or(true, |a| a["free"].as_bool().unwrap_or(true))
 }
 
 /// Android asks the person, with its own question.
 #[tauri::command(async)]
-fn here_ask_battery(app: AppHandle) -> Result<(), String> {
+pub fn here_ask_battery(app: AppHandle) -> Result<(), String> {
     android(&app, "askBattery", json!({})).map(|_| ())
+}
+
+/// The panel that controls the PCs, in this same app.
+#[tauri::command(async)]
+pub fn here_panel(app: AppHandle) -> Result<(), String> {
+    android(&app, "panel", json!({})).map(|_| ())
 }
 
 fn plugin() -> tauri::plugin::TauriPlugin<Wry> {
@@ -185,18 +85,9 @@ pub fn run(context: tauri::Context) {
     }
     let app = tauri::Builder::default()
         .plugin(plugin())
-        .setup(|app| {
-            app.manage(Screen::default());
-            begin(app)?;
-            tauri::async_runtime::spawn(send_changes(app.handle().clone()));
-            Ok(())
-        })
-        .invoke_handler(tauri::generate_handler![
-            here_open,
-            here_ask,
-            here_battery,
-            here_ask_battery
-        ])
+        .plugin(tauri_plugin_dialog::init())
+        .setup(begin)
+        .invoke_handler(commands())
         .run(context);
     if let Err(err) = app {
         logs::error(&format!("Fogat failed to start: {err}"));

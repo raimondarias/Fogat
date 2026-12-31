@@ -24,8 +24,6 @@
   "pcs.on": "Connected",
   "pcs.off": "Not connected",
   "pcs.unknown": "Checking…",
-  "pcs.here": "This phone",
-  "pcs.hereText": "Servers hosted here",
   "pair.problem.link": "That link is not complete. Copy all of it from Fogat.",
   "pair.problem.code": "That code no longer works. Get a new one on your PC.",
   "pair.problem.refused": "The PC did not accept this phone.",
@@ -232,6 +230,6 @@
   "guest.eula": "Its owner still has to accept the Minecraft license.",
   "guest.lost": "The connection was lost. Check whether it was done before trying again.",
   "guest.restoreText": "The server goes back to {date}. What is there now goes to its owner's trash.",
-  "battery.offer": "Android may close your servers to save battery. Let Fogat run without limits so they stay on.",
-  "battery.allow": "Allow"
+  "pcs.here": "This phone",
+  "pcs.hereText": "Servers hosted here"
 }

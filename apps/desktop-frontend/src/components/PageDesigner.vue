@@ -102,8 +102,8 @@ const radius = { square: '0', soft: '0.5rem', round: '1rem' };
 
 <template>
   <ModalWindow :title="t('design.title')" full @close="close">
-    <div class="flex min-h-0 flex-1">
-      <div class="relative flex w-[25rem] shrink-0 flex-col border-0 border-e border-solid border-surface-5">
+    <div class="flex min-h-0 flex-1 max-md:flex-col">
+      <div class="relative flex w-[25rem] shrink-0 max-md:h-3/5 max-md:w-full flex-col border-0 border-e border-solid border-surface-5">
         <TabBar
           v-model="section"
           class="mx-5 mb-2 mt-4"

@@ -649,7 +649,7 @@ export default {
           heads: ['Φάκελος', 'Τι υπάρχει εκεί'],
           rows: [
             ['<code>apps/desktop</code>, <code>apps/desktop-frontend</code>', 'Η εφαρμογή επιφάνειας εργασίας: Tauri (Rust) και η διεπαφή της σε Vue.'],
-            ['<code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code>', 'Η εφαρμογή web για τηλέφωνο στο app.xero.lol (η κρυπτογράφησή της εκτελείται σε WebAssembly) και τα περιτυλίγματα Android και iOS.'],
+            ['<code>apps/mobile</code>, <code>apps/phone</code>, <code>apps/ios</code>', 'Η εφαρμογή web για τηλέφωνο στο app.xero.lol (η κρυπτογράφησή της εκτελείται σε WebAssembly) και τα περιτυλίγματα Android και iOS.'],
             ['<code>apps/join</code>', 'Η σελίδα πρόσκλησης που ανοίγει από τη δημόσια διεύθυνση διακομιστή.'],
             ['<code>crates/fogat-core</code>', 'Όλα όσα αφορούν διακομιστές: εγκαταστάσεις, Java, διεργασίες, αντίγραφα ασφαλείας, περιεχόμενο, κόσμοι και αρχεία. Δεν εξαρτάται από το Tauri.'],
             ['<code>crates/fogat-linux</code>, <code>crates/fogat-guest</code>', 'Το πολύ μικρό Linux όπου εκτελείται ο επίσημος διακομιστής Bedrock σε Mac.'],

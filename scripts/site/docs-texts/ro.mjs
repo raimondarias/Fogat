@@ -649,7 +649,7 @@ export default {
           heads: ['Folder', 'Ce este acolo'],
           rows: [
             ['<code>apps/desktop</code>, <code>apps/desktop-frontend</code>', 'Aplicația desktop: Tauri (Rust) și interfața sa în Vue.'],
-            ['<code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code>', 'Aplicația web pentru telefon, la app.xero.lol (criptarea sa rulează în WebAssembly) și învelișurile Android și iOS.'],
+            ['<code>apps/mobile</code>, <code>apps/phone</code>, <code>apps/ios</code>', 'Aplicația web pentru telefon, la app.xero.lol (criptarea sa rulează în WebAssembly) și învelișurile Android și iOS.'],
             ['<code>apps/join</code>', 'Pagina de invitație care se deschide de la adresa publică a unui server.'],
             ['<code>crates/fogat-core</code>', 'Tot ce ține de servere: instalări, Java, procese, copii de rezervă, conținut, lumi și fișiere. Nu depinde de Tauri.'],
             ['<code>crates/fogat-linux</code>, <code>crates/fogat-guest</code>', 'Linuxul foarte mic în care serverul oficial Bedrock rulează pe Mac.'],

@@ -649,7 +649,7 @@ export default {
           heads: ['Klasör', 'Orada ne var'],
           rows: [
             ['<code>apps/desktop</code>, <code>apps/desktop-frontend</code>', 'Masaüstü uygulaması: Tauri (Rust) ve Vue\'daki arayüzü.'],
-            ['<code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code>', 'app.xero.lol adresindeki telefon web uygulaması (şifrelemesi WebAssembly\'de çalışır) ve Android ve iOS paketleyicileri.'],
+            ['<code>apps/mobile</code>, <code>apps/phone</code>, <code>apps/ios</code>', 'app.xero.lol adresindeki telefon web uygulaması (şifrelemesi WebAssembly\'de çalışır) ve Android ve iOS paketleyicileri.'],
             ['<code>apps/join</code>', 'Bir sunucunun genel adresinden açılan davet sayfası.'],
             ['<code>crates/fogat-core</code>', 'Sunucular hakkında her şey: yüklemeler, Java, işlemler, yedeklemeler, içerik, dünyalar ve dosyalar. Tauri\'ye bağlı değil.'],
             ['<code>crates/fogat-linux</code>, <code>crates/fogat-guest</code>', 'Resmi Bedrock sunucusunun Mac\'te çalıştığı çok küçük Linux.'],

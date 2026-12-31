@@ -649,7 +649,7 @@ export default {
           heads: ['文件夹', '内容'],
           rows: [
             ['<code>apps/desktop</code>、<code>apps/desktop-frontend</code>', '桌面应用：Tauri（Rust）及其 Vue 界面。'],
-            ['<code>apps/mobile</code>、<code>apps/android</code>、<code>apps/ios</code>', '手机网页应用（位于 app.xero.lol，其加密在 WebAssembly 中运行）以及 Android 和 iOS 包装层。'],
+            ['<code>apps/mobile</code>、<code>apps/phone</code>、<code>apps/ios</code>', '手机网页应用（位于 app.xero.lol，其加密在 WebAssembly 中运行）以及 Android 和 iOS 包装层。'],
             ['<code>apps/join</code>', '从服务器公共地址打开的邀请页面。'],
             ['<code>crates/fogat-core</code>', '服务器的一切：安装、Java、进程、备份、内容、世界和文件。它不依赖 Tauri。'],
             ['<code>crates/fogat-linux</code>, <code>crates/fogat-guest</code>', '官方基岩版服务器在 Mac 上运行所用的很小的 Linux。'],

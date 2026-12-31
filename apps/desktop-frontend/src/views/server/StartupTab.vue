@@ -329,7 +329,7 @@ onMounted(() => {
 
     <section class="panel">
       <h3 class="panel-title">{{ t(native ? 'metrics.storage' : 'startup.memory') }}</h3>
-      <div class="mt-4 grid grid-cols-2 gap-x-6 gap-y-5">
+      <div class="mt-4 grid grid-cols-2 max-md:grid-cols-1 gap-x-6 gap-y-5">
         <template v-if="!native">
           <div>
             <label for="start-ram" class="field-label">{{ t('create.ram') }}</label>
@@ -394,7 +394,7 @@ onMounted(() => {
     <section v-if="!native" class="panel">
       <h3 class="panel-title">{{ t('startup.advanced') }}</h3>
       <p class="m-0 mt-1 text-secondary">{{ t('startup.advancedText') }}</p>
-      <div class="mt-4 grid grid-cols-2 gap-x-6">
+      <div class="mt-4 grid grid-cols-2 max-md:grid-cols-1 gap-x-6">
         <div>
           <label for="start-java-args" class="field-label">{{ t('startup.javaArgs') }}</label>
           <Input id="start-java-args" v-model="form.javaArgs" wrapper-class="w-full" input-class="font-mono !text-sm" placeholder="-Dfile.encoding=UTF-8" autocomplete="off" autocapitalize="off" :spellcheck="false" />

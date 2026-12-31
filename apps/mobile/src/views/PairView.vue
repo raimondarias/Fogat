@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LoaderCircle, QrCode, Share } from 'lucide-vue-next';
+import { LoaderCircle, QrCode, Share, Smartphone } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 
 import Logo from '../components/Logo.vue';
@@ -7,6 +7,7 @@ import Scene from '../components/Scene.vue';
 import Scanner from '../components/Scanner.vue';
 import Sheet from '../components/Sheet.vue';
 import { thisDevice } from '../device';
+import { canHost, openHere } from '../here';
 import { t } from '../i18n';
 import { isInvite, link, pair, type PairProblem } from '../link';
 import { needsInstall } from '../push';
@@ -71,6 +72,7 @@ async function go() {
       <p v-if="wrong" class="card warning" role="alert">{{ t(`pair.problem.${wrong}`) }}</p>
       <p v-if="needsInstall()" class="card row"><Share :size="22" aria-hidden="true" /><span class="grow">{{ t('pair.install') }}</span></p>
       <button type="button" class="button main wide" @click="scanning = true"><QrCode :size="20" aria-hidden="true" /> {{ t('pair.scan') }}</button>
+      <button v-if="canHost" type="button" class="button wide" @click="openHere"><Smartphone :size="20" aria-hidden="true" /> {{ t('pcs.hereText') }}</button>
       <form class="stack" @submit.prevent="pasted && use(pasted)">
         <label for="invite" class="soft small">{{ t('pair.paste') }}</label>
         <div class="row">

@@ -24,8 +24,6 @@
   "pcs.on": "Conectada",
   "pcs.off": "No está conectada",
   "pcs.unknown": "Comprobando…",
-  "pcs.here": "Este teléfono",
-  "pcs.hereText": "Servidores alojados aquí",
   "pair.problem.link": "Ese enlace no está completo. Cópialo entero desde Fogat.",
   "pair.problem.code": "Ese código ya no sirve. Pide otro en tu PC.",
   "pair.problem.refused": "La PC no ha aceptado este móvil.",
@@ -232,6 +230,6 @@
   "guest.eula": "Falta que su dueño acepte la licencia de Minecraft.",
   "guest.lost": "Se ha perdido la conexión. Comprueba si se ha hecho antes de repetirlo.",
   "guest.restoreText": "El servidor vuelve al {date}. Lo que hay ahora va a la papelera de su dueño.",
-  "battery.offer": "Android puede cerrar tus servidores para ahorrar batería. Deja que Fogat funcione sin límites para que sigan encendidos.",
-  "battery.allow": "Permitir"
+  "pcs.here": "Este teléfono",
+  "pcs.hereText": "Servidores alojados aquí"
 }

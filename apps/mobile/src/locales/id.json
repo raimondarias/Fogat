@@ -24,8 +24,6 @@
   "pcs.on": "Terhubung",
   "pcs.off": "Tidak terhubung",
   "pcs.unknown": "Memeriksa…",
-  "pcs.here": "Ponsel ini",
-  "pcs.hereText": "Server yang dihosting di sini",
   "pair.problem.link": "Tautan itu tidak lengkap. Salin seluruhnya dari Fogat.",
   "pair.problem.code": "Kode itu sudah tidak berlaku. Minta kode baru di PC Anda.",
   "pair.problem.refused": "PC tidak menerima ponsel ini.",
@@ -232,6 +230,6 @@
   "guest.eula": "Pemiliknya masih harus menerima lisensi Minecraft.",
   "guest.lost": "Koneksi terputus. Periksa apakah sudah dilakukan sebelum mencoba lagi.",
   "guest.restoreText": "Server kembali ke {date}. Isi yang ada sekarang masuk ke tempat sampah pemiliknya.",
-  "battery.offer": "Android dapat menutup server Anda untuk menghemat baterai. Izinkan Fogat berjalan tanpa batasan agar server tetap menyala.",
-  "battery.allow": "Izinkan"
+  "pcs.here": "Ponsel ini",
+  "pcs.hereText": "Server yang dihosting di sini"
 }

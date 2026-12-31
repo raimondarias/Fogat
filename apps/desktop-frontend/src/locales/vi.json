@@ -1979,5 +1979,8 @@
   "running.restarts": "Máy chủ đang chạy: máy chủ sẽ dừng rồi khởi động lại khi hoàn tất. Người chơi đang kết nối sẽ bị ngắt.",
   "delete.running": "Máy chủ đang chạy nên sẽ được dừng trước.",
   "files.inUse": "Máy chủ đang chạy và có thể đang dùng tệp này.",
-  "files.worldInUse": "Máy chủ đang chạy và vẫn đang lưu thế giới này. Thay đổi tệp của nó lúc này có thể làm hỏng thế giới."
+  "files.worldInUse": "Máy chủ đang chạy và vẫn đang lưu thế giới này. Thay đổi tệp của nó lúc này có thể làm hỏng thế giới.",
+  "phone.pcs": "Các PC của bạn",
+  "phone.battery": "Android có thể đóng máy chủ của bạn để tiết kiệm pin. Hãy cho phép Fogat chạy không giới hạn để chúng luôn bật.",
+  "phone.batteryAllow": "Cho phép"
 }

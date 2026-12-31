@@ -54,7 +54,7 @@ const error = computed(() => {
         <label :for="id" class="block break-words font-semibold text-contrast">{{ label ?? name }}</label>
         <p v-if="hint" class="m-0 mt-0.5 text-sm text-secondary">{{ hint }}</p>
       </div>
-      <div class="w-64 shrink-0">
+      <div class="w-64 shrink-0 max-md:w-full">
         <Select
           v-if="type === 'select'"
           :id="id"

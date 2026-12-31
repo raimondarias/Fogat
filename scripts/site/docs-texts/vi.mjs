@@ -649,7 +649,7 @@ export default {
           heads: ['Thư mục', 'Bên trong có gì'],
           rows: [
             ['<code>apps/desktop</code>, <code>apps/desktop-frontend</code>', 'Ứng dụng desktop: Tauri (Rust) và giao diện của nó bằng Vue.'],
-            ['<code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code>', 'Ứng dụng web điện thoại tại app.xero.lol (mã hóa của nó chạy trong WebAssembly) và các wrapper Android và iOS.'],
+            ['<code>apps/mobile</code>, <code>apps/phone</code>, <code>apps/ios</code>', 'Ứng dụng web điện thoại tại app.xero.lol (mã hóa của nó chạy trong WebAssembly) và các wrapper Android và iOS.'],
             ['<code>apps/join</code>', 'Trang lời mời mở từ địa chỉ công khai của máy chủ.'],
             ['<code>crates/fogat-core</code>', 'Mọi thứ về máy chủ: cài đặt, Java, tiến trình, sao lưu, nội dung, thế giới và tệp. Nó không phụ thuộc Tauri.'],
             ['<code>crates/fogat-linux</code>, <code>crates/fogat-guest</code>', 'Linux rất nhỏ nơi máy chủ Bedrock chính thức chạy trên Mac.'],

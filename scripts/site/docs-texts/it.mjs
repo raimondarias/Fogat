@@ -649,7 +649,7 @@ export default {
           heads: ['Cartella', 'Cosa contiene'],
           rows: [
             ['<code>apps/desktop</code>, <code>apps/desktop-frontend</code>', 'L’app desktop: Tauri (Rust) e la sua interfaccia in Vue.'],
-            ['<code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code>', 'L’app web per telefono a app.xero.lol (la sua crittografia gira in WebAssembly) e i wrapper Android e iOS.'],
+            ['<code>apps/mobile</code>, <code>apps/phone</code>, <code>apps/ios</code>', 'L’app web per telefono a app.xero.lol (la sua crittografia gira in WebAssembly) e i wrapper Android e iOS.'],
             ['<code>apps/join</code>', 'La pagina di invito che si apre dall’indirizzo pubblico di un server.'],
             ['<code>crates/fogat-core</code>', 'Tutto sui server: installazioni, Java, processi, backup, contenuti, mondi e file. Non dipende da Tauri.'],
             ['<code>crates/fogat-linux</code>, <code>crates/fogat-guest</code>', 'Il piccolissimo Linux in cui il server Bedrock ufficiale funziona su un Mac.'],

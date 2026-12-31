@@ -649,7 +649,7 @@ export default {
           heads: ['フォルダー', '内容'],
           rows: [
             ['<code>apps/desktop</code>, <code>apps/desktop-frontend</code>', 'デスクトップアプリ: Tauri（Rust）とそのVueインターフェイス。'],
-            ['<code>apps/mobile</code>, <code>apps/android</code>, <code>apps/ios</code>', 'app.xero.lolのスマートフォンウェブアプリ（暗号化はWebAssemblyで実行）とAndroidおよびiOSラッパー。'],
+            ['<code>apps/mobile</code>, <code>apps/phone</code>, <code>apps/ios</code>', 'app.xero.lolのスマートフォンウェブアプリ（暗号化はWebAssemblyで実行）とAndroidおよびiOSラッパー。'],
             ['<code>apps/join</code>', 'サーバーの公開アドレスから開く招待ページ。'],
             ['<code>crates/fogat-core</code>', 'サーバーに関するすべて: インストール、Java、プロセス、バックアップ、コンテンツ、ワールド、ファイル。Tauriには依存しません。'],
             ['<code>crates/fogat-linux</code>, <code>crates/fogat-guest</code>', '公式BedrockサーバーをMacで動かすための非常に小さなLinux。'],

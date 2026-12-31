@@ -2001,5 +2001,8 @@
   "running.restarts": "Server běží: zastaví se a po dokončení se znovu spustí. Připojení hráči budou odpojeni.",
   "delete.running": "Server běží, takže se nejdřív zastaví.",
   "files.inUse": "Server běží a může tento soubor používat.",
-  "files.worldInUse": "Server běží a tento svět stále ukládá. Úpravy jeho souborů ho teď mohou poškodit."
+  "files.worldInUse": "Server běží a tento svět stále ukládá. Úpravy jeho souborů ho teď mohou poškodit.",
+  "phone.pcs": "Vaše počítače",
+  "phone.battery": "Android může vaše servery zavřít, aby šetřil baterii. Nechte Fogat běžet bez omezení, aby zůstaly zapnuté.",
+  "phone.batteryAllow": "Povolit"
 }

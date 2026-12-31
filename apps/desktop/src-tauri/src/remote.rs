@@ -48,7 +48,7 @@ enum Step {
     Failed(String),
 }
 
-pub struct PhoneHost(pub AppHandle);
+struct PhoneHost(AppHandle);
 
 fn device_of(phone: fogat_core::remote::Phone) -> Option<Device> {
     Some(Device {
@@ -192,7 +192,7 @@ pub fn on_line(app: &AppHandle, server_id: i64, line: &ConsoleLine) {
     };
 }
 
-pub fn short(line: &ConsoleLine) -> Value {
+fn short(line: &ConsoleLine) -> Value {
     let text: String = line.text.chars().take(LONGEST_LINE).collect();
     let mut short = json!({ "seq": line.seq, "run": line.run, "text": text });
     if let Some(styled) = line.styled.as_ref().filter(|s| s.len() <= LONGEST_LINE * 2) {
@@ -218,7 +218,7 @@ fn set_step(app: &AppHandle, server_id: i64, step: Option<Step>) {
     };
 }
 
-pub async fn overview(app: &AppHandle) -> Result<Value, String> {
+async fn overview(app: &AppHandle) -> Result<Value, String> {
     let steps = app
         .try_state::<Phones>()
         .and_then(|phones| Some(phones.steps.lock().ok()?.clone()))
@@ -833,7 +833,7 @@ async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String
         Request::Creating => {
             let pc = memory_info();
             Ok(json!({
-                "kinds": kinds(),
+                "kinds": fogat_core::SERVER_KINDS,
                 "bedrockProblem": bds::problem(),
                 "totalMb": pc.as_ref().map(|pc| pc.total_mb),
                 "suggestedMb": pc.map(|pc| pc.suggested_mb),
@@ -875,13 +875,6 @@ async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String
             Ok(Value::Bool(true))
         }
     }
-}
-
-/// A phone only runs what Java runs: the others have no program for Android.
-fn kinds() -> Vec<&'static str> {
-    let all = fogat_core::SERVER_KINDS.iter().copied();
-    all.filter(|kind| cfg!(desktop) || ![bds::KIND, soulshale::KIND].contains(kind))
-        .collect()
 }
 
 async fn on_files<T: Send + 'static>(

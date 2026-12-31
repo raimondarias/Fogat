@@ -22,8 +22,8 @@ onMounted(async () => {
 <template>
   <Teleport to="body">
     <div
-      class="backdrop fixed inset-0 z-30 flex items-center justify-center p-6"
-      :class="full ? '!pt-14' : ''"
+      class="backdrop fixed inset-0 z-30 flex items-center justify-center p-6 max-md:p-0"
+      :class="full ? 'md:!pt-14' : ''"
       :inert="!isTop"
       @pointerdown.self="emit('close')"
     >
@@ -33,10 +33,10 @@ onMounted(async () => {
         aria-modal="true"
         :aria-labelledby="id"
         tabindex="-1"
-        class="panel-window flex max-h-full w-full flex-col overflow-hidden rounded-3xl border border-solid border-surface-5 bg-surface-1 text-primary shadow-2xl focus:outline-none"
-        :class="full ? 'h-full max-w-[96rem]' : large ? 'h-[44rem] max-w-5xl' : 'max-w-2xl'"
+        class="panel-window flex max-h-full w-full flex-col overflow-hidden rounded-3xl max-md:rounded-none border border-solid border-surface-5 bg-surface-1 text-primary shadow-2xl focus:outline-none"
+        :class="full ? 'h-full max-w-[96rem]' : large ? 'h-[44rem] max-w-5xl max-md:h-full' : 'max-w-2xl'"
       >
-        <header class="flex items-center gap-3 border-0 border-b border-solid border-surface-5 bg-surface-3 py-4 ps-6 pe-4">
+        <header class="flex items-center gap-3 border-0 border-b border-solid border-surface-5 bg-surface-3 py-4 ps-6 pe-4 max-md:py-3 max-md:ps-4">
           <slot name="icon" />
           <h2 :id="id" class="m-0 min-w-0 flex-1 break-words text-xl font-bold text-contrast">{{ title }}</h2>
           <Button icon-only :aria-label="t('common.close')" :title="t('common.close')" @click="emit('close')">

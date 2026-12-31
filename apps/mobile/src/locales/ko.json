@@ -24,8 +24,6 @@
   "pcs.on": "연결됨",
   "pcs.off": "연결되지 않음",
   "pcs.unknown": "확인 중…",
-  "pcs.here": "이 휴대전화",
-  "pcs.hereText": "여기에서 호스팅하는 서버",
   "pair.problem.link": "링크가 완전하지 않습니다. Fogat에서 전체를 복사하세요.",
   "pair.problem.code": "그 코드는 더 이상 작동하지 않습니다. PC에서 새 코드를 받으세요.",
   "pair.problem.refused": "PC가 이 휴대폰을 수락하지 않았습니다.",
@@ -232,6 +230,6 @@
   "guest.eula": "소유자가 아직 Minecraft 라이선스에 동의해야 합니다.",
   "guest.lost": "연결이 끊어졌습니다. 다시 시도하기 전에 작업이 완료되었는지 확인하세요.",
   "guest.restoreText": "서버가 {date} 시점으로 돌아갑니다. 현재 상태는 소유자의 휴지통으로 이동합니다.",
-  "battery.offer": "Android가 배터리를 아끼려고 서버를 종료할 수 있습니다. 서버가 계속 켜져 있도록 Fogat을 제한 없이 실행하게 해 주세요.",
-  "battery.allow": "허용"
+  "pcs.here": "이 휴대전화",
+  "pcs.hereText": "여기에서 호스팅하는 서버"
 }

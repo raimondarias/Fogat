@@ -24,8 +24,6 @@
   "pcs.on": "Bağlı",
   "pcs.off": "Bağlı değil",
   "pcs.unknown": "Denetleniyor…",
-  "pcs.here": "Bu telefon",
-  "pcs.hereText": "Burada barındırılan sunucular",
   "pair.problem.link": "Bu bağlantı eksik. Tamamını Fogat'tan kopyalayın.",
   "pair.problem.code": "Bu kod artık çalışmıyor. Bilgisayarınızdan yeni bir tane alın.",
   "pair.problem.refused": "Bilgisayar bu telefonu kabul etmedi.",
@@ -232,6 +230,6 @@
   "guest.eula": "Sunucu sahibinin Minecraft lisansını henüz kabul etmesi gerekiyor.",
   "guest.lost": "Bağlantı kesildi. Tekrar denemeden önce işlemin yapılıp yapılmadığını kontrol edin.",
   "guest.restoreText": "Sunucu {date} tarihine döner. Şu anda oradaki her şey sunucu sahibinin çöp kutusuna gider.",
-  "battery.offer": "Android pil tasarrufu için sunucularınızı kapatabilir. Açık kalmaları için Fogat’ın sınırsız çalışmasına izin verin.",
-  "battery.allow": "İzin ver"
+  "pcs.here": "Bu telefon",
+  "pcs.hereText": "Burada barındırılan sunucular"
 }

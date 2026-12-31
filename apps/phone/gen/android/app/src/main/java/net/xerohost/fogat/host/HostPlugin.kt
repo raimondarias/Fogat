@@ -51,6 +51,13 @@ class HostPlugin(private val activity: Activity) : Plugin(activity) {
     JSObject()
   }
 
+  /** Back to the panel, with the PCs. */
+  @Command
+  fun panel(invoke: Invoke) = attempt(invoke) {
+    activity.startActivity(Intent(activity, PanelActivity::class.java))
+    JSObject()
+  }
+
   /** Whether Android lets the app go on without counting its battery. */
   @Command
   fun battery(invoke: Invoke) = attempt(invoke) {

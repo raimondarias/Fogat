@@ -1979,5 +1979,8 @@
   "running.restarts": "Il server è acceso: verrà fermato e riavviato al termine. I giocatori connessi verranno disconnessi.",
   "delete.running": "Il server è acceso, quindi prima verrà fermato.",
   "files.inUse": "Il server è acceso e potrebbe starlo usando.",
-  "files.worldInUse": "Il server è acceso e continua a salvare questo mondo. Modificarne i file adesso può danneggiarlo."
+  "files.worldInUse": "Il server è acceso e continua a salvare questo mondo. Modificarne i file adesso può danneggiarlo.",
+  "phone.pcs": "I tuoi PC",
+  "phone.battery": "Android può chiudere i tuoi server per risparmiare batteria. Lascia che Fogat funzioni senza limiti perché restino accesi.",
+  "phone.batteryAllow": "Consenti"
 }

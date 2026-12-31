@@ -24,8 +24,6 @@
   "pcs.on": "Verbonden",
   "pcs.off": "Niet verbonden",
   "pcs.unknown": "Controleren…",
-  "pcs.here": "Deze telefoon",
-  "pcs.hereText": "Servers die hier draaien",
   "pair.problem.link": "Die link is niet compleet. Kopieer hem in zijn geheel uit Fogat.",
   "pair.problem.code": "Die code werkt niet meer. Vraag een nieuwe aan op je pc.",
   "pair.problem.refused": "De pc heeft deze telefoon niet geaccepteerd.",
@@ -232,6 +230,6 @@
   "guest.eula": "De eigenaar moet de Minecraft-licentie nog accepteren.",
   "guest.lost": "De verbinding is verbroken. Controleer of het gelukt is voordat je het opnieuw probeert.",
   "guest.restoreText": "De server gaat terug naar {date}. Wat er nu staat, gaat naar de prullenbak van de eigenaar.",
-  "battery.offer": "Android kan je servers sluiten om batterij te sparen. Laat Fogat zonder beperkingen werken zodat ze aan blijven.",
-  "battery.allow": "Toestaan"
+  "pcs.here": "Deze telefoon",
+  "pcs.hereText": "Servers die hier draaien"
 }

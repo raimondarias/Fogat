@@ -24,8 +24,6 @@
   "pcs.on": "Połączono",
   "pcs.off": "Nie połączono",
   "pcs.unknown": "Sprawdzanie…",
-  "pcs.here": "Ten telefon",
-  "pcs.hereText": "Serwery działające tutaj",
   "pair.problem.link": "Ten link jest niekompletny. Skopiuj go w całości z Fogat.",
   "pair.problem.code": "Ten kod już nie działa. Pobierz nowy na PC.",
   "pair.problem.refused": "PC nie zaakceptował tego telefonu.",
@@ -232,6 +230,6 @@
   "guest.eula": "Właściciel musi jeszcze zaakceptować licencję Minecrafta.",
   "guest.lost": "Połączenie zostało przerwane. Zanim spróbujesz ponownie, sprawdź, czy operacja została wykonana.",
   "guest.restoreText": "Serwer wróci do stanu z {date}. To, co jest teraz, trafi do kosza właściciela.",
-  "battery.offer": "Android może zamknąć Twoje serwery, aby oszczędzać baterię. Pozwól Fogatowi działać bez ograniczeń, aby pozostały włączone.",
-  "battery.allow": "Zezwól"
+  "pcs.here": "Ten telefon",
+  "pcs.hereText": "Serwery działające tutaj"
 }
