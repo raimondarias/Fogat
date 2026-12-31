@@ -1,6 +1,6 @@
 [package]
 name = "fogat-guest"
-version = "0.5.1"
+version = "0.6.0"
 edition = "2021"
 license = "GPL-3.0-only"
 description = "The only program of the small Linux where a Mac runs Mojang's Bedrock server"
