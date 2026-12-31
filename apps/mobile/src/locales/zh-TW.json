@@ -24,6 +24,8 @@
   "pcs.on": "已連線",
   "pcs.off": "未連線",
   "pcs.unknown": "檢查中…",
+  "pcs.here": "這支手機",
+  "pcs.hereText": "託管在此處的伺服器",
   "pair.problem.link": "該連結不完整。請從 Fogat 完整複製。",
   "pair.problem.code": "該 QR 碼已失效。請在電腦上取得新的。",
   "pair.problem.refused": "電腦未接受這支手機。",

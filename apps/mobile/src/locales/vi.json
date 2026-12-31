@@ -24,6 +24,8 @@
   "pcs.on": "Đã kết nối",
   "pcs.off": "Chưa kết nối",
   "pcs.unknown": "Đang kiểm tra…",
+  "pcs.here": "Điện thoại này",
+  "pcs.hereText": "Máy chủ được lưu trữ tại đây",
   "pair.problem.link": "Liên kết đó chưa đầy đủ. Hãy sao chép toàn bộ từ Fogat.",
   "pair.problem.code": "Mã đó không còn dùng được. Hãy lấy mã mới trên PC.",
   "pair.problem.refused": "PC không chấp nhận điện thoại này.",

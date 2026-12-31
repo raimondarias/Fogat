@@ -8,7 +8,7 @@ import Logo from '../components/Logo.vue';
 import Scene from '../components/Scene.vue';
 import { run } from '../feedback';
 import { t } from '../i18n';
-import { ask, can, link, may, type Server } from '../link';
+import { ask, can, HERE, link, may, type Server } from '../link';
 import { buzz } from '../motion';
 import { push, turnOn } from '../push';
 import { openServer } from '../route';
@@ -63,7 +63,7 @@ async function start(server: Server) {
     <div class="head">
       <h1>
         <button type="button" class="pc" @click="$emit('pcs')">
-          <span class="cut" dir="auto">{{ link.guest ? t('guest.servers', { name: link.pc }) : link.pc }}</span>
+          <span class="cut" dir="auto">{{ link.room === HERE ? t('pcs.here') : link.guest ? t('guest.servers', { name: link.pc }) : link.pc }}</span>
           <ChevronsUpDown :size="20" class="soft" aria-hidden="true" />
           <span class="sr">{{ t('pcs.change') }}</span>
         </button>
@@ -78,7 +78,7 @@ async function start(server: Server) {
       <UserPlus :size="22" class="mark" aria-hidden="true" /><span class="grow">{{ t('shared.new', { count: pending() }) }}</span><span class="button">{{ t('shared.see') }}</span>
     </button>
     <Transition name="fade">
-      <section v-if="!link.guest && push === 'off' && !later && link.phase === 'online'" class="card row">
+      <section v-if="!link.guest && link.room !== HERE && push === 'off' && !later && link.phase === 'online'" class="card row">
         <BellRing :size="22" class="bell" aria-hidden="true" />
         <div class="grow stack ask">
           <p>{{ t('notices.offer') }}</p>

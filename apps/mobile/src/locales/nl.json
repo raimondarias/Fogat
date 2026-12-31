@@ -24,6 +24,8 @@
   "pcs.on": "Verbonden",
   "pcs.off": "Niet verbonden",
   "pcs.unknown": "Controleren…",
+  "pcs.here": "Deze telefoon",
+  "pcs.hereText": "Servers die hier draaien",
   "pair.problem.link": "Die link is niet compleet. Kopieer hem in zijn geheel uit Fogat.",
   "pair.problem.code": "Die code werkt niet meer. Vraag een nieuwe aan op je pc.",
   "pair.problem.refused": "De pc heeft deze telefoon niet geaccepteerd.",

@@ -24,6 +24,8 @@
   "pcs.on": "연결됨",
   "pcs.off": "연결되지 않음",
   "pcs.unknown": "확인 중…",
+  "pcs.here": "이 휴대전화",
+  "pcs.hereText": "여기에서 호스팅하는 서버",
   "pair.problem.link": "링크가 완전하지 않습니다. Fogat에서 전체를 복사하세요.",
   "pair.problem.code": "그 코드는 더 이상 작동하지 않습니다. PC에서 새 코드를 받으세요.",
   "pair.problem.refused": "PC가 이 휴대폰을 수락하지 않았습니다.",

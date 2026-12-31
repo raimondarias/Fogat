@@ -24,6 +24,8 @@
   "pcs.on": "Conectat",
   "pcs.off": "Neconectat",
   "pcs.unknown": "Se verifică…",
+  "pcs.here": "Acest telefon",
+  "pcs.hereText": "Servere găzduite aici",
   "pair.problem.link": "Linkul este incomplet. Copiază-l în întregime din Fogat.",
   "pair.problem.code": "Acest cod nu mai funcționează. Obține unul nou pe PC.",
   "pair.problem.refused": "PC-ul nu a acceptat acest telefon.",

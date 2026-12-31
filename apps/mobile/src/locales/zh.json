@@ -24,6 +24,8 @@
   "pcs.on": "已连接",
   "pcs.off": "未连接",
   "pcs.unknown": "正在检查…",
+  "pcs.here": "这部手机",
+  "pcs.hereText": "托管在此处的服务器",
   "pair.problem.link": "该链接不完整。请从 Fogat 复制完整链接。",
   "pair.problem.code": "该二维码已失效。请在电脑上获取新的二维码。",
   "pair.problem.refused": "电脑未接受这台手机。",

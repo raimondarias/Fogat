@@ -24,6 +24,8 @@
   "pcs.on": "Bağlı",
   "pcs.off": "Bağlı değil",
   "pcs.unknown": "Denetleniyor…",
+  "pcs.here": "Bu telefon",
+  "pcs.hereText": "Burada barındırılan sunucular",
   "pair.problem.link": "Bu bağlantı eksik. Tamamını Fogat'tan kopyalayın.",
   "pair.problem.code": "Bu kod artık çalışmıyor. Bilgisayarınızdan yeni bir tane alın.",
   "pair.problem.refused": "Bilgisayar bu telefonu kabul etmedi.",

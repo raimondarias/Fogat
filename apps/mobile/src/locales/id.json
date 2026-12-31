@@ -24,6 +24,8 @@
   "pcs.on": "Terhubung",
   "pcs.off": "Tidak terhubung",
   "pcs.unknown": "Memeriksa…",
+  "pcs.here": "Ponsel ini",
+  "pcs.hereText": "Server yang dihosting di sini",
   "pair.problem.link": "Tautan itu tidak lengkap. Salin seluruhnya dari Fogat.",
   "pair.problem.code": "Kode itu sudah tidak berlaku. Minta kode baru di PC Anda.",
   "pair.problem.refused": "PC tidak menerima ponsel ini.",

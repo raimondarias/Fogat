@@ -24,6 +24,8 @@
   "pcs.on": "Connecté",
   "pcs.off": "Non connecté",
   "pcs.unknown": "Vérification…",
+  "pcs.here": "Ce téléphone",
+  "pcs.hereText": "Serveurs hébergés ici",
   "pair.problem.link": "Ce lien est incomplet. Copiez-le en entier depuis Fogat.",
   "pair.problem.code": "Ce code n’est plus valable. Générez-en un autre sur le PC.",
   "pair.problem.refused": "Le PC n’a pas accepté ce téléphone.",

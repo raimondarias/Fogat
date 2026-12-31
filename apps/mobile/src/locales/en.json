@@ -24,6 +24,8 @@
   "pcs.on": "Connected",
   "pcs.off": "Not connected",
   "pcs.unknown": "Checking…",
+  "pcs.here": "This phone",
+  "pcs.hereText": "Servers hosted here",
   "pair.problem.link": "That link is not complete. Copy all of it from Fogat.",
   "pair.problem.code": "That code no longer works. Get a new one on your PC.",
   "pair.problem.refused": "The PC did not accept this phone.",

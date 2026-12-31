@@ -24,6 +24,8 @@
   "pcs.on": "Csatlakozva",
   "pcs.off": "Nincs csatlakozva",
   "pcs.unknown": "Ellenőrzés…",
+  "pcs.here": "Ez a telefon",
+  "pcs.hereText": "Itt futó szerverek",
   "pair.problem.link": "A link nem teljes. Másold ki az egészet a Fogatból.",
   "pair.problem.code": "Ez a kód már nem működik. Kérj újat a számítógépeden.",
   "pair.problem.refused": "A számítógép nem fogadta el ezt a telefont.",

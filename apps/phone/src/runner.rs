@@ -94,6 +94,10 @@ mod java {
             home,
             &["lib/server/libjvm.so", &format!("{old}/server/libjvm.so")],
         );
+        // It comes inside the app, next to this program.
+        if let Ok(program) = std::env::current_exe() {
+            load(&program.with_file_name("libc++_shared.so"));
+        }
         let Some(jli) = load(&jli) else {
             eprintln!("Java could not be loaded: {}", trouble());
             return 71;

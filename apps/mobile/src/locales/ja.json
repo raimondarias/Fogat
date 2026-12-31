@@ -24,6 +24,8 @@
   "pcs.on": "接続済み",
   "pcs.off": "未接続",
   "pcs.unknown": "確認中…",
+  "pcs.here": "このスマートフォン",
+  "pcs.hereText": "ここでホストしているサーバー",
   "pair.problem.link": "そのリンクは不完全です。Fogatから全体をコピーしてください。",
   "pair.problem.code": "そのコードはもう使えません。PCで新しいコードを取得してください。",
   "pair.problem.refused": "PCがこのスマートフォンを受け入れませんでした。",

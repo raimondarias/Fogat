@@ -24,6 +24,8 @@
   "pcs.on": "Připojeno",
   "pcs.off": "Nepřipojeno",
   "pcs.unknown": "Kontrola…",
+  "pcs.here": "Tento telefon",
+  "pcs.hereText": "Servery hostované zde",
   "pair.problem.link": "Tento odkaz není úplný. Zkopírujte ho celý z Fogatu.",
   "pair.problem.code": "Tento kód už nefunguje. Získejte nový na počítači.",
   "pair.problem.refused": "Počítač tento telefon nepřijal.",

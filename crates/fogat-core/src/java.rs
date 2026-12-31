@@ -33,6 +33,12 @@ pub fn set_runner(program: PathBuf) {
     let _ = RUNNER.set(program);
 }
 
+#[cfg(target_os = "android")]
+pub fn runner() -> Result<PathBuf, CoreError> {
+    let missing = || CoreError::message("The app is not complete. Install it again.".to_string());
+    RUNNER.get().cloned().ok_or_else(missing)
+}
+
 /// Starts `program`: a server's own one, or the `bin/java` of a Java.
 #[cfg(not(target_os = "android"))]
 pub(crate) fn command(program: &Path) -> std::process::Command {
@@ -55,6 +61,8 @@ pub(crate) fn command(program: &Path) -> std::process::Command {
         .arg(JAVA_ARGUMENT)
         .arg(home)
         .arg(option)
+        // These builds call themselves "internal", and Paper refuses that.
+        .arg("-DPaper.IgnoreJavaVersion=true")
         .env("TMPDIR", &temp)
         .env("HOME", &temp);
     command

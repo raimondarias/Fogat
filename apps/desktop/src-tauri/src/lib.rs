@@ -53,6 +53,8 @@ mod inviting;
 mod metrics;
 mod network;
 mod people;
+#[cfg(mobile)]
+pub mod phone;
 mod public;
 mod remote;
 mod repairs;
@@ -3243,6 +3245,7 @@ fn run_scheduled_backups(app: &AppHandle, state: &AppState) {
 
 /// The program that keeps a server on: this same one, in a place where an
 /// update does not take it away.
+#[cfg(desktop)]
 fn keeper_program(folder: &Path) -> Result<PathBuf, fogat_core::CoreError> {
     let failed = |err: std::io::Error| {
         fogat_core::CoreError::message(format!("Failed to start the server: {err}"))
@@ -3288,12 +3291,18 @@ fn begin(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let handle = app.app_handle().clone();
     let on_line = Arc::new(move |server_id, line| {
         remote::on_line(&handle, server_id, &line);
+        #[cfg(mobile)]
+        phone::on_line(&handle, server_id, &line);
         let _ = handle.emit("server-console", ConsoleEvent { server_id, line });
     });
+    #[cfg(desktop)]
     let programs = app_dir.join("keeper");
+    #[cfg(desktop)]
     let launcher = Arc::new(move |order: &keeper::Order| {
         keeper::launch(&keeper_program(&programs)?, order)
     });
+    #[cfg(mobile)]
+    let launcher = Arc::new(|order: &keeper::Order| keeper::launch(&java::runner()?, order));
     let processes = ProcessManager::new(app_dir.join("running"), launcher, on_line);
     let on = processes.find_running().len();
     if on > 0 {

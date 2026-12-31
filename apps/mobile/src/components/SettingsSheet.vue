@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { confirm, run } from '../feedback';
 import { LANGUAGES, locale, setLocale, t, type Locale } from '../i18n';
-import { link, unpair } from '../link';
+import { HERE, link, unpair } from '../link';
 import { push, turnOff, turnOn } from '../push';
 import Sheet from './Sheet.vue';
 
@@ -15,7 +15,7 @@ async function leave() {
 
 <template>
   <Sheet :title="t('settings.title')" @close="emit('close')">
-    <div v-if="!link.guest" class="row">
+    <div v-if="!link.guest && link.room !== HERE" class="row">
       <div class="grow">
         <p>{{ t('notices.title') }}</p>
         <p class="soft small">{{ t(`notices.${push}`) }}</p>
@@ -29,7 +29,7 @@ async function leave() {
         <option v-for="l in LANGUAGES" :key="l.value" :value="l.value">{{ l.label }}</option>
       </select>
     </div>
-    <div v-if="!link.guest" class="row">
+    <div v-if="!link.guest && link.room !== HERE" class="row">
       <div class="grow">
         <p class="cut" dir="auto">{{ link.pc }}</p>
         <p class="soft small">{{ t(`role.${link.role}`) }}</p>
