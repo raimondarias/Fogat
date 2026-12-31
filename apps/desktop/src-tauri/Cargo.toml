@@ -8,30 +8,39 @@ edition = "2021"
 name = "Fogat"
 path = "src/main.rs"
 
+# Also what the phone app runs, see `apps/phone`.
+[lib]
+name = "fogat_desktop"
+path = "src/lib.rs"
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tokio = { version = "1", features = ["time"] } # MIT
-tauri = { version = "2", features = ["tray-icon"] }
+tauri = "2"
 tauri-plugin-dialog = "2"
-# New versions of Fogat, only if they carry our signature (MIT/Apache-2.0).
-tauri-plugin-updater = "2"
 serde = { version = "1", features = ["derive"] }
 fogat-protocol = { path = "../../../crates/fogat-protocol" }
 fogat-core = { path = "../../../crates/fogat-core" }
 fogat-tunnel = { path = "../../../crates/fogat-tunnel" }
 fogat-remote = { path = "../../../crates/fogat-remote" }
 serde_json = "1"
+# App icon in the chosen colour (MIT/Apache-2.0).
+png = "0.18"
+
+# What a phone does not have.
+[target.'cfg(not(target_os = "android"))'.dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+# New versions of Fogat, only if they carry our signature (MIT/Apache-2.0).
+tauri-plugin-updater = "2"
 # The system's bin, so that deleting a server can be undone (MIT).
 trash = "5"
 # Pasting in the file editor (MIT/Apache-2.0).
 arboard = { version = "3", default-features = false, features = ["wayland-data-control"] }
-# App icon in the chosen colour (MIT/Apache-2.0).
-png = "0.18"
 
 # Only one Fogat at a time (MIT/Apache-2.0). macOS already does it.
-[target.'cfg(not(target_os = "macos"))'.dependencies]
+[target.'cfg(not(any(target_os = "macos", target_os = "android")))'.dependencies]
 tauri-plugin-single-instance = "2"
 
 # MIT, and objc2-app-kit also Zlib/Apache-2.0.

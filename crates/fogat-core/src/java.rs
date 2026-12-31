@@ -19,16 +19,69 @@ fn java_binary(dir: &Path) -> PathBuf {
     }
 }
 
-fn java_major_of(bin: &Path) -> Option<i64> {
+/// The program that comes inside the phone app. Android only lets an app run
+/// what was installed with it, so that program is who loads a downloaded Java.
+#[cfg(target_os = "android")]
+static RUNNER: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// Asks the phone's program for a Java. The folder of that Java goes after it.
+#[cfg(target_os = "android")]
+pub const JAVA_ARGUMENT: &str = "--fogat-java";
+
+#[cfg(target_os = "android")]
+pub fn set_runner(program: PathBuf) {
+    let _ = RUNNER.set(program);
+}
+
+/// Starts `program`: a server's own one, or the `bin/java` of a Java.
+#[cfg(not(target_os = "android"))]
+pub(crate) fn command(program: &Path) -> std::process::Command {
+    std::process::Command::new(program)
+}
+
+#[cfg(target_os = "android")]
+pub(crate) fn command(program: &Path) -> std::process::Command {
+    let home = program.parent().and_then(Path::parent);
+    let (Some(home), Some(runner)) = (home, RUNNER.get()) else {
+        return std::process::Command::new(program);
+    };
+    // Apps have no /tmp. Beside the folder with all the Javas.
+    let temp = home.ancestors().nth(2).unwrap_or(home).join("tmp");
+    let _ = std::fs::create_dir_all(&temp);
+    let mut option = std::ffi::OsString::from("-Djava.io.tmpdir=");
+    option.push(&temp);
+    let mut command = std::process::Command::new(runner);
+    command
+        .arg(JAVA_ARGUMENT)
+        .arg(home)
+        .arg(option)
+        .env("TMPDIR", &temp)
+        .env("HOME", &temp);
+    command
+}
+
+/// What `java -version` prints, or the file every Java has with the same.
+fn version_text(bin: &Path) -> Option<String> {
+    if cfg!(target_os = "android") {
+        let text = std::fs::read_to_string(bin.parent()?.parent()?.join("release")).ok()?;
+        return text
+            .lines()
+            .find(|line| line.starts_with("JAVA_VERSION="))
+            .map(str::to_string);
+    }
     let output = std::process::Command::new(bin)
         .arg("-version")
         .output()
         .ok()?;
-    let text = format!(
+    Some(format!(
         "{}{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
-    );
+    ))
+}
+
+fn java_major_of(bin: &Path) -> Option<i64> {
+    let text = version_text(bin)?;
     for line in text.lines() {
         if let Some(start_idx) = line.find('"') {
             if let Some(fin) = line[start_idx + 1..].find('"') {
@@ -178,6 +231,34 @@ fn platform_params() -> Result<(&'static str, &'static str), CoreError> {
     Ok((os, arch))
 }
 
+/// Nobody official publishes Java for Android. These are the builds of OpenJDK
+/// (GPL-2.0 with the Classpath exception) that Amethyst uses on phones.
+#[cfg(target_os = "android")]
+fn android_download(major: i64) -> Result<DescargaJdk, CoreError> {
+    let (_, arch) = platform_params()?;
+    let release: Value = http_client()?
+        .get("https://api.github.com/repos/AngelAuraMC/angelauramc-openjdk-build/releases/tags/download")
+        .send()
+        .and_then(|resp| resp.error_for_status())
+        .and_then(|resp| resp.json())
+        .map_err(|err| CoreError::message(format!("Could not look for Java: {err}")))?;
+    pick_android_asset(&release, major, arch).ok_or_else(|| {
+        CoreError::message(format!("There is no Java {major} for this phone."))
+    })
+}
+
+#[cfg(any(target_os = "android", test))]
+fn pick_android_asset(release: &Value, major: i64, arch: &str) -> Option<DescargaJdk> {
+    let arch = match arch {
+        "aarch64" => "arm64",
+        "x64" => "x86_64",
+        _ => return None,
+    };
+    let wanted = format!("jre{major}-android-{arch}.tar.xz");
+    let assets = release.get("assets")?.as_array()?;
+    asset_of(assets.iter().find(|a| a["name"] == wanted.as_str())?)
+}
+
 struct DescargaJdk {
     url: String,
     checksum: String,
@@ -209,15 +290,20 @@ fn pick_github_asset(release: &Value, os: &str, arch: &str) -> Option<DescargaJd
         if !name.contains(&wanted) || !name.ends_with(extension) {
             return None;
         }
-        Some(DescargaJdk {
-            url: asset.get("browser_download_url")?.as_str()?.to_string(),
-            checksum: asset
-                .get("digest")?
-                .as_str()?
-                .strip_prefix("sha256:")?
-                .to_string(),
-            size: asset.get("size")?.as_u64()?,
-        })
+        asset_of(asset)
+    })
+}
+
+/// None without a checksum: then it is not to be trusted.
+fn asset_of(asset: &Value) -> Option<DescargaJdk> {
+    Some(DescargaJdk {
+        url: asset.get("browser_download_url")?.as_str()?.to_string(),
+        checksum: asset
+            .get("digest")?
+            .as_str()?
+            .strip_prefix("sha256:")?
+            .to_string(),
+        size: asset.get("size")?.as_u64()?,
     })
 }
 
@@ -299,6 +385,9 @@ pub fn ensure_java(
         progress(format!("Java {major} is already on this PC."));
         return Ok(bin);
     }
+    #[cfg(target_os = "android")]
+    let download_data = android_download(major)?;
+    #[cfg(not(target_os = "android"))]
     let download_data = adoptium_download(major).or_else(|err| {
         crate::logs::error(&err.to_string());
         github_download(major)
@@ -306,9 +395,13 @@ pub fn ensure_java(
     std::fs::create_dir_all(managed_base)
         .map_err(|err| CoreError::message(format!("Could not create the Java folder: {err}")))?;
     let is_zip = cfg!(windows);
-    let file_name = if is_zip { "jdk.zip" } else { "jdk.tar.gz" };
+    let file_name = if is_zip { "jdk.zip" } else { "jdk.tar" };
     let archive_file = managed_base.join(file_name);
-    progress(format!("Downloading Java {major} (Temurin)…"));
+    progress(if cfg!(target_os = "android") {
+        format!("Downloading Java {major}…")
+    } else {
+        format!("Downloading Java {major} (Temurin)…")
+    });
     let checksum = if download_data.checksum.is_empty() {
         None
     } else {
@@ -332,7 +425,7 @@ pub fn ensure_java(
     let extraction = if is_zip {
         extract_zip(&archive_file, &temp)
     } else {
-        extract_tar_gz(&archive_file, &temp)
+        extract_tar(&archive_file, &temp)
     };
     let _ = std::fs::remove_file(&archive_file);
     extraction?;
@@ -363,11 +456,14 @@ pub fn ensure_java(
     }
 }
 
-fn extract_tar_gz(archive_file: &Path, dest: &Path) -> Result<(), CoreError> {
+fn extract_tar(archive_file: &Path, dest: &Path) -> Result<(), CoreError> {
     let file_handle = std::fs::File::open(archive_file)
         .map_err(|err| CoreError::message(format!("Could not open the downloaded Java: {err}")))?;
-    let gz = flate2::read::GzDecoder::new(file_handle);
-    let mut tar = tar::Archive::new(gz);
+    #[cfg(target_os = "android")]
+    let plain = xz2::read::XzDecoder::new(std::io::BufReader::new(file_handle));
+    #[cfg(not(target_os = "android"))]
+    let plain = flate2::read::GzDecoder::new(file_handle);
+    let mut tar = tar::Archive::new(plain);
     for entry in tar
         .entries()
         .map_err(|err| CoreError::message(format!("The downloaded Java is damaged: {err}")))?
@@ -454,5 +550,26 @@ mod tests {
             "cc"
         );
         assert!(pick_github_asset(&release, "windows", "x64").is_none());
+    }
+
+    #[test]
+    fn a_phone_gets_the_java_of_its_processor() {
+        let asset = |name: &str, digest: Value| {
+            serde_json::json!({
+                "name": name, "digest": digest, "size": 5,
+                "browser_download_url": format!("https://github.com/{name}")
+            })
+        };
+        let release = serde_json::json!({ "assets": [
+            asset("jre21-android-arm.tar.xz", "sha256:aa".into()),
+            asset("jre21-android-arm64.tar.xz", "sha256:bb".into()),
+            asset("jre25-android-arm64.tar.xz", "sha256:cc".into()),
+            asset("jre17-android-arm64.tar.xz", Value::Null),
+        ]});
+        let sum = |major| pick_android_asset(&release, major, "aarch64").map(|a| a.checksum);
+        assert_eq!(sum(21).as_deref(), Some("bb"));
+        assert_eq!(sum(25).as_deref(), Some("cc"));
+        assert_eq!(sum(17), None, "without a checksum it is not used");
+        assert!(pick_android_asset(&release, 21, "x64").is_none());
     }
 }

@@ -1,0 +1,24 @@
+[package]
+name = "fogat-phone"
+version = "0.5.1"
+edition = "2021"
+description = "Fogat on an Android phone, with the servers on the phone itself"
+
+# Android loads the app as a library.
+[lib]
+name = "fogat_phone"
+crate-type = ["cdylib", "rlib"]
+
+# Goes inside the app too: it is the only program Android lets it run.
+[[bin]]
+name = "fogat-runner"
+path = "src/runner.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+fogat-core = { path = "../../crates/fogat-core" }
+fogat-desktop = { path = "../desktop/src-tauri" }
+tauri = "2"
+libc = "0.2" # MIT/Apache-2.0

@@ -4,12 +4,20 @@ use std::net::{IpAddr, Ipv4Addr};
 
 /// Prudent suggestion based on the total available memory.
 pub fn suggested_ram_mb(total_mb: u64) -> u64 {
+    if cfg!(target_os = "android") {
+        return phone_ram_mb(total_mb);
+    }
     match total_mb {
         0..=3071 => 1024,
         3072..=6143 => 2048,
         6144..=12287 => 4096,
         _ => 8192,
     }
+}
+
+/// Android keeps about half for itself, and closes whatever takes too much.
+fn phone_ram_mb(total_mb: u64) -> u64 {
+    (total_mb / 4 / 256 * 256).clamp(768, 3072)
 }
 
 /// Processor cores of this computer.
@@ -30,7 +38,7 @@ pub fn total_memory_mb() -> Option<u64> {
             .ok()?;
         Some(bytes / 1024 / 1024)
     }
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     {
         let text = std::fs::read_to_string("/proc/meminfo").ok()?;
         for line in text.lines() {
@@ -57,7 +65,12 @@ pub fn total_memory_mb() -> Option<u64> {
             .ok()?;
         Some(bytes / 1024 / 1024)
     }
-    #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
+    #[cfg(not(any(
+        target_os = "macos",
+        target_os = "linux",
+        target_os = "android",
+        target_os = "windows"
+    )))]
     {
         None
     }

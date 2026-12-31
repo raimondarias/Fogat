@@ -481,7 +481,7 @@ const COLOURS: [&str; 3] = [
 
 fn command_for(order: &Order) -> Command {
     let bedrock = bds::is_bedrock(&order.dir);
-    let mut command = Command::new(&order.java);
+    let mut command = crate::java::command(&order.java);
     if soulshale::is_program(&order.java) {
         // The same question, asked its way.
         command.env("SOULSHALE_COLOR", "always");
