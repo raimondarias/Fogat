@@ -6,21 +6,70 @@ use crate::mcjars::ProgressCallback;
 use crate::{bds, geyser, own, properties, CoreError};
 use std::path::{Path, PathBuf};
 
-fn slug(name: &str) -> String {
-    let mut slug: String = name
-        .trim()
-        .to_lowercase()
-        .chars()
-        .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
-        .collect();
-    while slug.contains("--") {
-        slug = slug.replace("--", "-");
+/// The folder of a server with this name: the same one, without what some
+/// system, Java or Paper (`!` and `+`) does not accept in a path.
+pub fn folder_name(name: &str) -> String {
+    // Java on Windows does not open every letter in a path.
+    let accepted = |c: char| {
+        (c.is_alphanumeric() && (!cfg!(windows) || c.is_ascii())) || " -_.()',&".contains(c)
+    };
+    let mut folder = String::new();
+    for c in name.trim().chars() {
+        let c = if accepted(c) { c } else { '-' };
+        if folder.len() + c.len_utf8() > 80 {
+            break;
+        }
+        if !(c == '-' && folder.ends_with('-')) {
+            folder.push(c);
+        }
     }
-    let slug = slug.trim_matches('-').to_string();
-    if slug.is_empty() {
-        "server".to_string()
+    let folder = folder.trim_matches([' ', '-', '.']);
+    let stem = folder.split('.').next().unwrap_or_default().trim_end();
+    let of_windows = ["con", "prn", "aux", "nul"].contains(&stem.to_lowercase().as_str())
+        || (stem.len() == 4
+            && stem.ends_with(|c: char| c.is_ascii_digit())
+            && ["com", "lpt"].iter().any(|port| {
+                stem.get(..3)
+                    .is_some_and(|start| start.eq_ignore_ascii_case(port))
+            }));
+    if folder.is_empty() {
+        "Server".to_string()
+    } else if of_windows {
+        format!("Server {folder}")
     } else {
-        slug
+        folder.to_string()
+    }
+}
+
+/// The same name for the second, third... server that is called the same.
+fn numbered(folder: &str, number: u32) -> String {
+    if number < 2 {
+        folder.to_string()
+    } else {
+        format!("{folder} ({number})")
+    }
+}
+
+/// Whether a folder is already called as a server with this name would be.
+pub(crate) fn is_named_after(folder: &str, name: &str) -> bool {
+    let wanted = folder_name(name);
+    folder == wanted
+        || folder
+            .strip_prefix(&format!("{wanted} ("))
+            .and_then(|rest| rest.strip_suffix(')'))
+            .is_some_and(|number| number.parse::<u32>().is_ok_and(|n| n > 1))
+}
+
+/// The first path in `base` for a server with this name that is not `taken`.
+pub(crate) fn free_folder(base: &Path, name: &str, taken: impl Fn(&Path) -> bool) -> PathBuf {
+    let folder = folder_name(name);
+    let mut number = 1;
+    loop {
+        let path = base.join(numbered(&folder, number));
+        if !taken(&path) {
+            return path;
+        }
+        number += 1;
     }
 }
 
@@ -100,7 +149,8 @@ fn copy_server(
     }
     let mut files = Vec::new();
     list_files(&canonical_source, Path::new(""), skip, &mut files)?;
-    let mut destination = base.join(slug(base_name));
+    let folder = folder_name(base_name);
+    let mut destination = base.join(&folder);
     let mut suffix = 2;
     // Creating it says whether it is ours, so only ours is ever removed.
     while let Err(err) = std::fs::create_dir(&destination) {
@@ -109,7 +159,7 @@ fn copy_server(
                 "Failed to create the destination folder: {err}"
             )));
         }
-        destination = base.join(format!("{}-{suffix}", slug(base_name)));
+        destination = base.join(numbered(&folder, suffix));
         suffix += 1;
     }
     if let Err(err) = copy_files(&canonical_source, &destination, &files, progress) {
@@ -451,10 +501,10 @@ mod tests {
                 .unwrap();
         }
         let base = root.path().join("servers");
-        std::fs::create_dir_all(base.join("copy")).unwrap();
+        std::fs::create_dir_all(base.join("Copy")).unwrap();
         let mut told = Vec::new();
         let copy = duplicate_folder(&source, &base, "Copy", &mut |text| told.push(text)).unwrap();
-        assert_eq!(copy, base.join("copy-2"));
+        assert_eq!(copy, base.join("Copy (2)"));
         assert!(!told.is_empty());
         for path in kept {
             assert_eq!(std::fs::read_to_string(copy.join(path)).unwrap(), path);
@@ -488,7 +538,7 @@ mod tests {
         assert!(duplicate_folder(&source, &base, "Copy", &mut |_| {}).is_err());
         let left: Vec<_> = std::fs::read_dir(&base).unwrap().flatten().collect();
         assert_eq!(left.len(), 1, "{left:?}");
-        assert!(base.join("copy/mine").is_file());
+        assert!(base.join("Copy/mine").is_file());
     }
 
     #[test]
@@ -516,9 +566,23 @@ mod tests {
     }
 
     #[test]
-    fn slug_basic() {
-        assert_eq!(slug("My Server 1"), "my-server-1");
-        assert_eq!(slug("  "), "server");
-        assert_eq!(slug("Hello!"), "hello");
+    fn a_folder_is_called_like_its_server() {
+        assert_eq!(folder_name(" My Server 1 "), "My Server 1");
+        assert_eq!(
+            folder_name("Survival: día/noche!"),
+            if cfg!(windows) {
+                "Survival- d-a-noche"
+            } else {
+                "Survival- día-noche"
+            }
+        );
+        assert_eq!(folder_name("../../etc"), "etc");
+        assert_eq!(folder_name("🔥🔥"), "Server");
+        assert_eq!(folder_name("con"), "Server con");
+        assert_eq!(folder_name("LPT1.txt"), "Server LPT1.txt");
+        assert_eq!(folder_name("Console"), "Console");
+        assert!(folder_name(&"ñ".repeat(200)).len() <= 80);
+        assert!(is_named_after("A (2)", "A") && is_named_after("A", "A"));
+        assert!(!is_named_after("server-4", "A") && !is_named_after("A (x)", "A"));
     }
 }

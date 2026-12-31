@@ -507,7 +507,25 @@ fn rename_server(
     server_id: i64,
     name: String,
 ) -> Result<ServerRecord, String> {
-    with_db(&state, |db| db.rename_server(server_id, &name))
+    let renamed = with_db(&state, |db| db.rename_server(server_id, &name))?;
+    // Busy or on, its folder gets the name the next time it starts.
+    let Ok(_guard) = reserve(&state, server_id) else {
+        return Ok(renamed);
+    };
+    if state.sleepers.is_asleep(server_id) {
+        return Ok(renamed);
+    }
+    name_folder(&state, server_id);
+    record_of(&state, server_id)
+}
+
+/// Calls the folder of a server like the server. It goes on with the name it
+/// has if that is not possible. The caller has the server reserved.
+fn name_folder(state: &AppState, server_id: i64) {
+    if state.processes.is_running(server_id) || state.trials.is_on(server_id) {
+        return;
+    }
+    let _ = with_db(state, |db| db.name_folder(server_id));
 }
 
 /// Removes a server from Fogat. Its folder (with its backups) goes to the
@@ -1303,13 +1321,15 @@ async fn start_server(
     server_id: i64,
 ) -> Result<(), String> {
     let _guard = reserve(&state, server_id)?;
-    let record = record_of(&state, server_id)?;
     if state.processes.is_running(server_id) {
         return Err("This server is already running.".to_string());
     }
     if let Ok(mut recoveries) = state.recoveries.lock() {
         recoveries.remove(&server_id);
     }
+    state.sleepers.rouse(server_id);
+    name_folder(&state, server_id);
+    let record = record_of(&state, server_id)?;
     launch(&app, &state, &record).await
 }
 
@@ -1410,11 +1430,12 @@ async fn restart_server(
     server_id: i64,
 ) -> Result<(), String> {
     let _guard = reserve(&state, server_id)?;
-    let record = record_of(&state, server_id)?;
     let processes = state.processes.clone();
     tauri::async_runtime::spawn_blocking(move || stop_politely(&processes, server_id))
         .await
         .map_err(report)??;
+    name_folder(&state, server_id);
+    let record = record_of(&state, server_id)?;
     launch(&app, &state, &record).await
 }
 
@@ -3542,6 +3563,10 @@ fn main() {
             });
             let state = app.state::<AppState>();
             let servers = with_db(&state, |db| db.list_servers()).unwrap_or_default();
+            // Those of before had a number. Nothing works with them yet.
+            for server in &servers {
+                name_folder(&state, server.id);
+            }
             if servers.iter().any(|s| tunnel_enabled(&state, s.id)) {
                 connect_tunnel(app.handle().clone());
             }
