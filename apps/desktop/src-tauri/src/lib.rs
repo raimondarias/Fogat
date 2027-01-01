@@ -3732,7 +3732,9 @@ fn commands() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         shared::shared_list,
         #[cfg(desktop)]
         shared::shared_answer,
+        #[cfg(desktop)]
         shared::shared_offer,
+        #[cfg(desktop)]
         shared::shared_take,
         #[cfg(desktop)]
         shared::shared_enter,
