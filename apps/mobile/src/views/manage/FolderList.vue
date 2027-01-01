@@ -4,17 +4,30 @@ import { computed, ref, watch } from 'vue';
 
 import Sheet from '../../components/Sheet.vue';
 import { confirm, run } from '../../feedback';
-import { formatDate, formatSize, isolated, s, t } from '../../i18n';
+import { inside, native } from '../../here';
+import { formatDate, formatSmallSize, s, t } from '../../i18n';
 import { ask, link, mustStop, type FileEntry, type Folder, type Server } from '../../link';
 import { openFile, openFolder } from '../../route';
 import { useAnswer } from './load';
 import StopFirst from './StopFirst.vue';
+import TrashSheet, { type TrashItem } from './TrashSheet.vue';
 import Waiting from './Waiting.vue';
 
 const props = defineProps<{ server: Server; folder: string }>();
 const { data, failed, load } = useAnswer<Folder>(() => ({ do: 'files', server: props.server.id, folder: props.folder }));
 // Starting and stopping writes files.
 watch([() => props.server.running, () => props.server.busy], () => void load());
+
+/** The one of a PC is seen in the PC. */
+const trash = ref<TrashItem[]>([]);
+const inTrash = ref(false);
+async function loadTrash() {
+  if (inside.value && !props.folder) trash.value = await native<TrashItem[]>('list_trash', { serverId: props.server.id }).catch(() => []);
+}
+void loadTrash();
+async function again() {
+  await Promise.all([load(), loadTrash()]);
+}
 
 const parts = computed(() => (props.folder ? props.folder.split('/') : []));
 const pathOf = (name: string) => (props.folder ? `${props.folder}/${name}` : name);
@@ -27,10 +40,8 @@ const shown = computed(() => {
   const text = all.length > 8 ? filter.value.trim().toLowerCase() : '';
   return all.filter((one) => one.name.toLowerCase().includes(text));
 });
-/** Most settings weigh far less than a megabyte. */
-const size = (bytes: number) => (bytes < 1024 ** 2 ? isolated(`${Math.ceil(bytes / 1024)} KB`) : formatSize(bytes));
 const onlyPc = (one: FileEntry) => !one.isDir && one.reach === 'name';
-const renamable = (one: FileEntry) => !one.isDir && one.reach === 'write';
+const renamable = (one: FileEntry) => inside.value || (!one.isDir && one.reach === 'write');
 function open(one: FileEntry) {
   if (one.isDir) openFolder(pathOf(one.name));
   else if (!onlyPc(one)) openFile(pathOf(one.name));
@@ -62,7 +73,7 @@ async function remove(one: FileEntry) {
   if (!yes) return;
   working.value = true;
   await run(() => ask({ do: 'deleteFile', server: props.server.id, path: pathOf(name) }), s('files.deleted', { name }));
-  await load();
+  await again();
   working.value = false;
 }
 
@@ -102,6 +113,7 @@ async function create() {
     <Waiting v-if="!data" :failed="failed" @retry="load" />
     <template v-else>
       <button type="button" class="button main wide" :disabled="offline" @click="add"><Plus :size="20" aria-hidden="true" />{{ s('files.new') }}</button>
+      <button v-if="inside && !folder && trash.length" type="button" class="button wide" @click="inTrash = true"><Trash2 :size="20" aria-hidden="true" />{{ s('trash.title') }} ({{ trash.length }})</button>
       <input v-if="data.entries.length > 8" v-model="filter" class="field" type="search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" :aria-label="s('files.search')" :placeholder="s('files.search')" />
       <p v-if="data.total > data.entries.length" class="card small">{{ t('files.more', { shown: data.entries.length, total: data.total }) }}</p>
       <p v-if="!data.entries.length" class="soft">{{ s('files.empty') }}</p>
@@ -115,7 +127,7 @@ async function create() {
             <span class="grow">
               <span class="name" dir="auto">{{ one.name }}</span>
               <span class="soft small line">
-                <template v-if="!one.isDir">{{ size(one.sizeBytes) }}<template v-if="one.modified"> · </template></template>
+                <template v-if="!one.isDir">{{ formatSmallSize(one.sizeBytes) }}<template v-if="one.modified"> · </template></template>
                 <template v-if="one.modified">{{ formatDate(one.modified) }}</template>
               </span>
               <span v-if="onlyPc(one)" class="sr">{{ t('files.onlyPc') }}</span>
@@ -127,6 +139,7 @@ async function create() {
       </ul>
     </template>
 
+    <Transition name="sheet" appear><TrashSheet v-if="inTrash" :server="server" :items="trash" @changed="again" @close="inTrash = false" /></Transition>
     <Transition name="sheet" appear>
       <Sheet v-if="adding" :title="s('files.new')" @close="adding = false">
         <form class="stack" @submit.prevent="create">

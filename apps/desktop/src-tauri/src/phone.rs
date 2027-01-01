@@ -4,7 +4,7 @@
 //! the panel cannot ask a PC for, it asks with the commands of the computer.
 
 use super::*;
-use fogat_core::game_files;
+use fogat_core::{game_files, reach};
 use fogat_remote::line::{self, Piece};
 use fogat_remote::messages::{read_key, Down, Request, Role, FEATURES};
 use fogat_remote::pc::{By, Host, SITE};
@@ -66,6 +66,46 @@ pub fn here_open(screen: State<'_, Screen>) -> Down {
     }
 }
 
+/// The files of this phone are the person's: what is kept from who asks from
+/// outside can be changed here, as on a computer.
+async fn own_files(app: AppHandle, request: Request) -> Result<Value, String> {
+    let handle = app.clone();
+    blocking(app, move |_| {
+        let state = || handle.state::<AppState>();
+        let done = |()| Value::Null;
+        match request {
+            Request::Files { server, folder } => {
+                let all = reach::list_own(&server_dir(&state(), server)?, &folder);
+                all.map(|all| json!(all)).map_err(report)
+            }
+            Request::ReadFile { server, path } => {
+                let file = read_file(state(), server, path)?;
+                Ok(json!({ "text": file.text, "revision": file.revision, "editable": true }))
+            }
+            Request::WriteFile {
+                server,
+                path,
+                text,
+                revision,
+            } => write_file(state(), server, path, text, revision).map(|f| json!(f.revision)),
+            Request::CreateFile {
+                server,
+                folder,
+                name,
+                is_folder,
+            } => create_file(state(), server, folder, name, is_folder).map(done),
+            Request::RenameFile { server, path, name } => {
+                tauri::async_runtime::block_on(rename_file(state(), server, path, name)).map(done)
+            }
+            Request::DeleteFile { server, path } => {
+                tauri::async_runtime::block_on(delete_file(state(), server, path)).map(done)
+            }
+            _ => Err("That request is not valid.".to_string()),
+        }
+    })
+    .await
+}
+
 /// The same requests a paired phone makes, with the same checks.
 #[tauri::command]
 pub async fn here_ask(
@@ -73,6 +113,15 @@ pub async fn here_ask(
     screen: State<'_, Screen>,
     request: Request,
 ) -> Result<Value, String> {
+    if let Request::Files { .. }
+    | Request::ReadFile { .. }
+    | Request::WriteFile { .. }
+    | Request::CreateFile { .. }
+    | Request::RenameFile { .. }
+    | Request::DeleteFile { .. } = request
+    {
+        return own_files(app, request).await;
+    }
     if !request.is_sane() {
         return Err("That request is not valid.".to_string());
     }

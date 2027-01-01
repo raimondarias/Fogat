@@ -82,7 +82,18 @@ function add() {
 const lookAt = () => account.person && !document.hidden && void refresh().catch(() => undefined);
 onMounted(lookAt);
 const server = computed(() => link.servers?.find((s) => s.id === route.server));
-const trouble = computed(() => (link.phase === 'online' ? null : link.phase === 'pcOff' ? 'pcOff' : link.phase === 'noNetwork' ? 'noNetwork' : 'connecting'));
+/** Coming back takes a moment: only what lasts is worth saying. */
+const slow = ref(false);
+watch(
+  () => link.phase === 'connecting',
+  (is, _, clean) => {
+    slow.value = false;
+    const timer = is ? setTimeout(() => (slow.value = true), inside.value ? 6000 : 800) : undefined;
+    clean(() => clearTimeout(timer));
+  },
+  { immediate: true },
+);
+const trouble = computed(() => (link.phase === 'online' || (link.phase === 'connecting' && !slow.value) ? null : link.phase === 'pcOff' ? 'pcOff' : link.phase === 'noNetwork' ? 'noNetwork' : 'connecting'));
 const notes = ref<{ $el: HTMLElement }>();
 // Above the open panels too: what is shown last goes on top.
 watch(

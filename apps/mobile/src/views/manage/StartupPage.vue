@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue';
 import SaveBar from '../../components/SaveBar.vue';
 import Switch from '../../components/Switch.vue';
 import { run } from '../../feedback';
+import { inside } from '../../here';
 import { formatSize, s, t } from '../../i18n';
 import { ask, link, type Preset, type Server, type Startup, type StartupInfo } from '../../link';
 import { useAnswer } from './load';
@@ -45,7 +46,9 @@ const cores = computed(() => Array.from({ length: Math.max((data.value?.cores ??
 const pauses = computed(() => [...new Set([5, 10, 15, 30, 60, data.value?.sleepAfter || 10])].sort((a, b) => a - b));
 const plural = (key: string, count: number) => s(`${key}.${count === 1 ? 'one' : 'other'}`, { count });
 const presets = computed(() => {
-  const all: Preset[] = ['none', 'g1', 'players', 'mods', 'modpack', 'zgc', 'memory', 'shared', 'worldgen'];
+  const all: Preset[] = ['none', 'g1', 'players', 'mods', 'modpack', 'zgc', 'memory', 'worldgen'];
+  // Nobody plays in the phone that has the server.
+  if (!inside.value) all.splice(-1, 0, 'shared');
   // Written on the PC: here it can only be chosen again.
   return data.value?.hasCustom || data.value?.preset === 'custom' ? [...all, 'custom' as const] : all;
 });
@@ -81,12 +84,12 @@ function undo() {
         <div>
           <label for="cpu" class="label">{{ s('startup.cpu') }}</label>
           <select id="cpu" v-model="form.cpuCores" class="field">
-            <option :value="null">{{ s('startup.cpuAll', { count: data?.cores ?? '?' }) }}</option>
+            <option :value="null">{{ inside ? s('metrics.noLimit') : s('startup.cpuAll', { count: data?.cores ?? '?' }) }}</option>
             <option v-for="count in cores" :key="count" :value="count">{{ plural('startup.cpuCores', count) }}</option>
           </select>
         </div>
         <label class="row">
-          <span class="grow"><span class="strong">{{ s('startup.reserve') }}</span><span class="soft small hint">{{ s('startup.reserveHint') }}</span></span>
+          <span class="grow"><span class="strong">{{ s('startup.reserve') }}</span><span v-if="!inside" class="soft small hint">{{ s('startup.reserveHint') }}</span></span>
           <Switch v-model="form.reserveRam" />
         </label>
       </section>
@@ -101,7 +104,7 @@ function undo() {
             </span>
           </label>
         </div>
-        <p class="soft small">{{ t('manage.onPc') }}</p>
+        <p v-if="!inside" class="soft small">{{ t('manage.onPc') }}</p>
       </fieldset>
     </template>
     <section class="card stack">

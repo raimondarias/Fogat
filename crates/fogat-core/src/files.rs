@@ -7,7 +7,7 @@ use std::path::{Component, Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 /// Larger files are for a real editor.
-const MAX_TEXT_BYTES: u64 = 2 * 1024 * 1024;
+pub(crate) const MAX_TEXT_BYTES: u64 = 2 * 1024 * 1024;
 
 /// Fogat's own data: shown elsewhere (backups) or of no use to a person.
 const HIDDEN_AT_ROOT: &[&str] = &["backups", own::DIR, ".fogat-backups", ".fogat-staging"];

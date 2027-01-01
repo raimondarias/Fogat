@@ -36,6 +36,12 @@ const SETTINGS: &[&str] = &[
 const PROGRAMS: &[&str] = &["libraries", "versions", "cache", "bundler"];
 /// They have their own page, which hides passwords or asks before changing them.
 const ELSEWHERE: &[&str] = &["server.properties", "eula.txt"];
+/// Opening them would only say that they are not text.
+const NOT_TEXT: &[&str] = &[
+    "jar", "zip", "gz", "mcpack", "mcaddon", "mcworld", "dat", "dat_old", "mca", "nbt", "db",
+    "ldb", "sqlite", "png", "jpg", "jpeg", "gif", "webp", "ogg", "so", "exe", "dll", "class",
+    "lock", "soul", "wasm", "bin",
+];
 const SECRETS: &[&str] = &["password", "secret", "token", "keystore"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -164,6 +170,30 @@ pub fn list(server_dir: &Path, folder: &str) -> Result<Folder, CoreError> {
             Entry {
                 reach,
                 removable: is_removable(&path),
+                file,
+            }
+        })
+        .collect();
+    Ok(Folder { entries, total })
+}
+
+/// The ones of the very device that asks: everything is the person's, and only
+/// what is not text cannot be opened.
+pub fn list_own(server_dir: &Path, folder: &str) -> Result<Folder, CoreError> {
+    let all = files::list(server_dir, folder)?;
+    let total = all.len();
+    let entries = all
+        .into_iter()
+        .take(MOST_ENTRIES)
+        .map(|file| {
+            let name = file.name.to_lowercase();
+            let extension = name.rsplit_once('.').map_or("", |(_, end)| end);
+            let closed = file.is_dir
+                || file.size_bytes > files::MAX_TEXT_BYTES
+                || NOT_TEXT.contains(&extension);
+            Entry {
+                reach: if closed { Reach::Name } else { Reach::Write },
+                removable: true,
                 file,
             }
         })
@@ -311,6 +341,20 @@ mod tests {
         ] {
             assert_eq!(reach(&dir, path), wanted, "{path:?}");
         }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn the_owner_opens_everything_that_is_text() {
+        let dir = server("own");
+        let shown = list_own(&dir, "").unwrap();
+        let of = |name: &str| shown.entries.iter().find(|e| e.file.name == name).unwrap();
+        for name in ["server.properties", "spigot.yml", "run.sh", "eula.txt"] {
+            assert_eq!(of(name).reach, Reach::Write, "{name}");
+        }
+        assert_eq!(of("server.jar").reach, Reach::Name);
+        assert!(of("server.jar").removable && of("libraries").removable);
+        assert!(list_own(&dir, "../").is_err());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

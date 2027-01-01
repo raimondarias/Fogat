@@ -4,6 +4,7 @@ import { onMounted, onUnmounted, ref, watch } from 'vue';
 
 import Sheet from '../components/Sheet.vue';
 import { confirm, run } from '../feedback';
+import { inside } from '../here';
 import { formatDate, formatSize, problem, s, t } from '../i18n';
 import { ask, may, mustStop, link, onWelcome, type Backup, type Server } from '../link';
 
@@ -45,7 +46,7 @@ async function restore(backup: Backup) {
   const yes = await confirm({
     title: t('backups.restoreTitle'),
     text: [
-      t(link.guest ? 'guest.restoreText' : 'backups.restoreText', { date: formatDate(backup.createdAt) }),
+      inside.value ? s('backups.restoreText', { date: formatDate(backup.createdAt) }) : t(link.guest ? 'guest.restoreText' : 'backups.restoreText', { date: formatDate(backup.createdAt) }),
       props.server.running ? s('running.restarts') : '',
     ].filter(Boolean).join(' '),
     yes: t('backups.restore'),

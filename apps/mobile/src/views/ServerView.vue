@@ -135,6 +135,12 @@ const slide = sideways({
   height: 6.5rem;
   opacity: 1;
 }
+/* A phone on its side has no room for it. */
+@media (max-height: 30rem) {
+  .tall .scene {
+    height: 0;
+  }
+}
 .who {
   display: flex;
   align-items: center;

@@ -67,7 +67,7 @@ async function start(server: Server) {
         <button type="button" class="pc" @click="$emit('pcs')">
           <span class="cut" dir="auto">{{ inside ? t('pcs.here') : link.guest ? t('guest.servers', { name: link.pc }) : link.pc }}</span>
           <ChevronsUpDown :size="20" class="soft" aria-hidden="true" />
-          <span class="sr">{{ t('pcs.change') }}</span>
+          <span class="sr">{{ t(app ? 'pcs.changeApp' : 'pcs.change') }}</span>
         </button>
       </h1>
       <p v-if="link.servers?.length" class="row sums">

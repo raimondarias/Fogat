@@ -21,10 +21,10 @@ async function leave() {
 
 <template>
   <Sheet :title="t('settings.title')" @close="emit('close')">
-    <div v-if="!inside && !link.guest" class="row">
+    <div v-if="!inside && !link.guest && push !== 'unknown'" class="row">
       <div class="grow">
         <p>{{ t('notices.title') }}</p>
-        <p class="soft small">{{ t(`notices.${push}`) }}</p>
+        <p class="soft small">{{ t(app && push === 'unsupported' ? 'notices.unsupported.here' : `notices.${push}`) }}</p>
       </div>
       <button v-if="push === 'on'" type="button" class="button" :disabled="link.phase !== 'online'" @click="run(turnOff)">{{ t('notices.turnOff') }}</button>
       <button v-else-if="push === 'off'" type="button" class="button" :disabled="link.phase !== 'online'" @click="run(turnOn)">{{ t('notices.turnOn') }}</button>
@@ -38,7 +38,7 @@ async function leave() {
     <div v-if="!inside && !link.guest" class="row">
       <div class="grow">
         <p class="cut" dir="auto">{{ link.pc }}</p>
-        <p class="soft small">{{ t(`role.${link.role}`) }}</p>
+        <p v-if="link.phase === 'online'" class="soft small">{{ t(`role.${link.role}`) }}</p>
       </div>
       <button type="button" class="button danger" @click="leave">{{ t('settings.leave') }}</button>
     </div>

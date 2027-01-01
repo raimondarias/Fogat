@@ -56,7 +56,7 @@ async function change(pc: (typeof link.pcs)[number]) {
 </script>
 
 <template>
-  <Sheet :title="t(naming ? 'pcs.rename' : 'pcs.title')" @close="emit('close')">
+  <Sheet :title="t(naming ? 'pcs.rename' : app ? 'pcs.titleApp' : 'pcs.title')" @close="emit('close')">
     <form v-if="naming" class="stack" @submit.prevent="saveName">
       <input v-model="name" v-focus class="field" type="text" dir="auto" maxlength="40" autocomplete="off" :placeholder="naming.own" :aria-label="t('pcs.rename')" aria-describedby="name-help" />
       <p id="name-help" class="soft small">{{ t('pcs.renameHelp', { name: naming.own }) }}</p>

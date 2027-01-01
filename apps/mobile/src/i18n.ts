@@ -2,6 +2,7 @@ import { computed, ref, shallowRef } from 'vue';
 
 import { LANGUAGES, type Locale } from './languages';
 import en from './locales/en.json';
+import { inside } from './here';
 import { link, LOST } from './link';
 import { read, write } from './store';
 
@@ -36,13 +37,16 @@ let wanted = '';
 /** Fails, and stays as it was, when the texts cannot be read. */
 export async function setLocale(value: Locale) {
   wanted = value;
-  const [mine, fromPc] = await Promise.all([
+  const [mine, fromPc, ofSettings] = await Promise.all([
     files[`./locales/${value}.json`]?.() ?? en,
     core[`../../desktop-frontend/src/locales/backend.${value}.json`]?.().catch(() => ({})) ?? {},
+    // Already in use in the language there was.
+    Object.keys(settings.value).length ? textsOfSettings(value) : undefined,
   ]);
   // Another one was chosen meanwhile.
   if (wanted !== value) return;
   texts.value = mine;
+  if (ofSettings) settings.value = ofSettings;
   locale.value = value;
   document.documentElement.lang = value;
   document.documentElement.dir = rtl.value ? 'rtl' : 'ltr';
@@ -60,16 +64,25 @@ export async function setLocale(value: Locale) {
  * It is large, so it only arrives with the pages that need it. */
 const shared = import.meta.glob<Texts>('../../desktop-frontend/src/locales/{[a-z][a-z],zh-TW}.json', { import: 'default' });
 const settings = shallowRef<Texts>({});
+const textsOfSettings = (value: Locale) => shared[`../../desktop-frontend/src/locales/${value}.json`]?.();
 export async function loadSettingTexts() {
-  const load = shared[`../../desktop-frontend/src/locales/${locale.value}.json`];
-  if (load) settings.value = await load();
+  const value = locale.value;
+  const loaded = await textsOfSettings(value);
+  // Another language was chosen meanwhile.
+  if (value !== locale.value) return loadSettingTexts();
+  if (loaded) settings.value = loaded;
 }
 export const sOptional = (key: string): string | undefined => settings.value[key];
-export const s = (key: string, params: Record<string, string | number> = {}): string => fill(settings.value[key] ?? key, params);
+/** With the servers of the phone itself on screen, what speaks of the PC is said of the phone. */
+const ofHere = (key: string): string | undefined => (inside.value ? (texts.value[`${key}.here`] ?? (en as Texts)[`${key}.here`]) : undefined);
+export const s = (key: string, params: Record<string, string | number> = {}): string => fill(ofHere(key) ?? settings.value[key] ?? key, params);
 
 export async function startLanguage() {
-  const kept = await read<string>('language').catch(() => undefined);
-  await setLocale(kept && isLocale(kept) ? kept : own);
+  const [kept, before] = await Promise.all([read<string>('language'), read<string>('languageOfPhone')]).catch(() => []);
+  // Chosen here, it stays; but the phone itself may speak another one since then.
+  const changed = before !== undefined && before !== own;
+  await setLocale(kept && isLocale(kept) && !changed ? kept : own);
+  await write('languageOfPhone', own).catch(() => undefined);
 }
 
 /** Among Arabic, a name, a path or a size in Latin letters keeps its own order. */
@@ -81,7 +94,7 @@ function fill(text: string, params: Record<string, string | number>): string {
 }
 
 export function t(key: TextKey, params: Record<string, string | number> = {}): string {
-  return fill(texts.value[key] ?? en[key], params);
+  return fill(ofHere(key) ?? texts.value[key] ?? en[key], params);
 }
 
 /** The text of a problem, whoever it comes from. */
@@ -103,6 +116,9 @@ export function formatSize(bytes: number): string {
   const [value, unit] = bytes >= 1024 ** 3 ? [bytes / 1024 ** 3, 'GB'] : [bytes / 1024 ** 2, 'MB'];
   return isolated(`${new Intl.NumberFormat(formatLocale.value, { maximumFractionDigits: 1 }).format(value)} ${unit}`);
 }
+
+/** Most settings weigh far less than a megabyte. */
+export const formatSmallSize = (bytes: number): string => (bytes < 1024 ** 2 ? isolated(`${Math.ceil(bytes / 1024)} KB`) : formatSize(bytes));
 
 /** These write the units of time the same way. */
 const SAME_UNITS = ['en', 'es', 'pt', 'fr', 'de', 'it'];

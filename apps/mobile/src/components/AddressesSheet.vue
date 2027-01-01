@@ -139,7 +139,8 @@ const copy = (text: string) => run(() => navigator.clipboard.writeText(text), t(
       <p v-if="!overview.account && overview.names.length" class="soft small">{{ t('here.keep') }}</p>
       <form class="card stack" @submit.prevent="create">
         <h2>{{ s('addresses.new') }}</h2>
-        <p class="soft small">{{ s('public.count', { used: overview.names.length, limit: overview.limit }) }}<template v-if="!overview.account"> {{ s('addresses.more') }}</template></p>
+        <p class="soft small">{{ s('public.count', { used: overview.names.length, limit: overview.limit }) }}</p>
+        <p v-if="!overview.account" class="soft small">{{ s('addresses.more') }}</p>
         <template v-if="!full">
           <div class="row" dir="ltr">
             <input v-model="name" class="field" type="text" maxlength="24" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" :placeholder="s('public.example')" :aria-label="s('public.name')" />

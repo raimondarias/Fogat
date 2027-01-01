@@ -83,7 +83,7 @@ pub async fn remove_addon(
     let (dir, world) = place_of(&state, server_id)?;
     blocking(app, move |state| {
         let folder = addons::forget(&dir, &world, &id).map_err(report)?;
-        move_to_trash(&folder)?;
+        throw_away(&dir, &folder)?;
         with_db(state, |db| {
             db.delete_installed_mod(server_id, &addon_row(&id))
         })

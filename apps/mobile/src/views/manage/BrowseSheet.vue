@@ -5,6 +5,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import ProjectIcon from '../../components/ProjectIcon.vue';
 import Sheet from '../../components/Sheet.vue';
 import { toast } from '../../feedback';
+import { onBack } from '../../here';
 import { formatLocale, problem, s, t } from '../../i18n';
 import { ask, type ContentKind, type Project, type SearchPage, type Version, type Versions } from '../../link';
 
@@ -74,6 +75,13 @@ async function close() {
   top.value?.closest('dialog')?.scrollTo(0, scrolled);
   opener?.focus({ preventScroll: true });
 }
+// Android's "back" goes from a project to the list, and only then closes.
+let leaveProject: (() => void) | undefined;
+watch(() => !!chosen.value, (is) => {
+  leaveProject?.();
+  leaveProject = is ? onBack(() => void close()) : undefined;
+});
+onUnmounted(() => leaveProject?.());
 async function loadVersions() {
   const project = chosen.value?.projectId;
   if (!project) return;

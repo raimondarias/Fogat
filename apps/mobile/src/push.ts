@@ -8,8 +8,8 @@ import { ask, link, LOST, Refused } from './link';
 import { noticeTexts } from './notices';
 import { dropNotices, makeNotices, noticesOf } from './registration';
 
-export type PushState = 'unsupported' | 'install' | 'blocked' | 'off' | 'on';
-export const push = ref<PushState>('unsupported');
+export type PushState = 'unknown' | 'unsupported' | 'install' | 'blocked' | 'off' | 'on';
+export const push = ref<PushState>('unknown');
 
 const isApple = /iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 export const isInstalled = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;

@@ -85,6 +85,28 @@ pub fn put(server_dir: &Path, relative: &str) -> Result<(), CoreError> {
     done
 }
 
+/// The same with a path of the computer, or of another folder next to the
+/// server, which goes in with its own name.
+pub fn put_path(server_dir: &Path, path: &Path) -> Result<(), CoreError> {
+    let problem = |err| fail("Could not move it to the trash: {}", err);
+    // On Android the same folder has two names.
+    let base = server_dir.canonicalize().map_err(problem)?;
+    let name = path.file_name().unwrap_or_default();
+    let parent = path.parent().unwrap_or(path).canonicalize();
+    let real = parent.map_err(problem)?.join(name);
+    if let Ok(inside) = real.strip_prefix(&base) {
+        let parts: Vec<_> = inside
+            .components()
+            .map(|part| part.as_os_str().to_string_lossy())
+            .collect();
+        return put(server_dir, &parts.join("/"));
+    }
+    let name = name.to_string_lossy();
+    let name = name.trim_start_matches('.');
+    std::fs::rename(&real, base.join(name)).map_err(problem)?;
+    put(server_dir, name)
+}
+
 fn read(folder: &Path, id: &str) -> Option<TrashItem> {
     folder.join(DATA).symlink_metadata().ok()?;
     let text = std::fs::read_to_string(folder.join(INFO)).ok()?;
@@ -184,6 +206,25 @@ pub fn delete_old(server_dir: &Path, days: i64, now: i64) -> Result<(), CoreErro
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_was_there_before_a_restore_can_come_back() {
+        let root = tempfile::tempdir().unwrap();
+        let server = root.path().join("server");
+        let old = root.path().join(".server-old-1");
+        std::fs::create_dir_all(server.join("world")).unwrap();
+        std::fs::create_dir_all(&old).unwrap();
+        std::fs::write(old.join("a.txt"), "before").unwrap();
+        put_path(&server, &old).unwrap();
+        put_path(&server, &server.join("world")).unwrap();
+        assert!(!old.exists() && !server.join("world").exists());
+        let mut paths: Vec<_> = list(&server).into_iter().map(|i| i.path).collect();
+        paths.sort();
+        assert_eq!(paths, ["server-old-1", "world"]);
+        let item = list(&server).into_iter().find(|i| i.path != "world");
+        restore(&server, &item.unwrap().id).unwrap();
+        assert!(server.join("server-old-1/a.txt").is_file());
+    }
 
     #[test]
     fn deleted_files_come_back_without_replacing_anything() {

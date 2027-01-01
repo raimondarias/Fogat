@@ -583,7 +583,19 @@ fn check_is_server(state: &AppState, dir: &Path, settings: &Settings) -> Result<
     Ok(())
 }
 
-/// A phone has no bin: whoever deletes there is told that it is for good.
+/// Something of a server that goes on. A phone has no bin of its own: there it
+/// goes to the one of the server, where it can be brought back from.
+fn throw_away(server_dir: &Path, path: &Path) -> Result<(), String> {
+    #[cfg(mobile)]
+    return bin::put_path(server_dir, path).map_err(report);
+    #[cfg(desktop)]
+    {
+        let _ = server_dir;
+        move_to_trash(path)
+    }
+}
+
+/// A whole server. Whoever deletes it on a phone is told that it is for good.
 #[cfg(mobile)]
 fn move_to_trash(dir: &Path) -> Result<(), String> {
     std::fs::remove_dir_all(dir).map_err(|err| report(format!("Could not delete it: {err}")))
@@ -1950,7 +1962,7 @@ async fn restore_backup(
         let trashed = tauri::async_runtime::spawn_blocking(move || {
             manifest.write(&restore_dir)?;
             let previous = backups::restore_backup(&restore_dir, &file_name)?;
-            Ok::<_, fogat_core::CoreError>(move_to_trash(&previous).map_err(|err| {
+            Ok::<_, fogat_core::CoreError>(throw_away(&restore_dir, &previous).map_err(|err| {
                 format!(
                     "The backup was restored, but the previous state stayed in {}: {err}",
                     previous.display()
@@ -2614,7 +2626,7 @@ async fn remove_mod(
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
     let path = installed_file_path(&dir, &file_name)?;
-    let removed = tauri::async_runtime::spawn_blocking(move || move_to_trash(&path))
+    let removed = tauri::async_runtime::spawn_blocking(move || throw_away(&dir, &path))
         .await
         .map_err(report)?;
     live::explained(&state, server_id, removed)?;
@@ -3129,7 +3141,9 @@ async fn delete_world(
     let open = live::has_open(&state, server_id, &dir, &name);
     let work = async {
         tauri::async_runtime::spawn_blocking(move || {
-            folders.iter().try_for_each(|folder| move_to_trash(folder))
+            folders
+                .iter()
+                .try_for_each(|folder| throw_away(&dir, folder))
         })
         .await
         .map_err(report)?
@@ -3307,7 +3321,7 @@ async fn remove_datapack(
     let _guard = reserve(&state, server_id)?;
     let dir = server_dir(&state, server_id)?;
     let path = worlds::datapack_path(&dir, &world, &file_name).map_err(report)?;
-    tauri::async_runtime::spawn_blocking(move || move_to_trash(&path))
+    tauri::async_runtime::spawn_blocking(move || throw_away(&dir, &path))
         .await
         .map_err(report)??;
     let row = datapack_row(&world, &file_name);

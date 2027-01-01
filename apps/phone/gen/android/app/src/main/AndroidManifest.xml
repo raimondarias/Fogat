@@ -24,7 +24,7 @@
         android:theme="@style/Theme.Fogat"
         android:usesCleartextTraffic="${usesCleartextTraffic}">
         <activity
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|layoutDirection|smallestScreenSize|screenLayout|uiMode"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|layoutDirection|smallestScreenSize|screenLayout|uiMode|density|navigation|touchscreen|colorMode"
             android:exported="true"
             android:label="@string/app_name"
             android:launchMode="singleTask"
