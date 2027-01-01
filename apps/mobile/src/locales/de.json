@@ -239,5 +239,16 @@
   "here.deleteText": "Seine Welten, Dateien und Backups werden endgültig von diesem Telefon gelöscht.",
   "manage.address": "Eine Adresse, über die deine Freunde beitreten.",
   "manage.access": "Personen, die diesen Server mit dir verwalten.",
-  "manage.version": "Zu einer anderen Minecraft-Version wechseln."
+  "manage.version": "Zu einer anderen Minecraft-Version wechseln.",
+  "here.addresses": "xero.lol-Adressen",
+  "here.back": "Zurück zu Fogat",
+  "here.pcTitle": "Einen PC steuern",
+  "here.pcText": "Verwalte von hier aus die Server auf deinem PC",
+  "here.keep": "Wenn du das Handy wechselst oder zurücksetzt, verlierst du diese Adresse. Mit einem Konto behältst du sie.",
+  "here.account": "Optional. Behält deine Adressen auch bei einem Handywechsel und fragt nie nach deiner E-Mail.",
+  "here.codes": "Jeder Code gilt einmal, falls du dich nicht bei deinem Konto anmelden kannst. Bewahre sie außerhalb dieses Handys auf: Sie werden nicht erneut angezeigt.",
+  "here.signOutTitle": "Auf diesem Handy abmelden?",
+  "here.signOutText": "Die Adressen bleiben im Konto und dieses Handy verwendet sie nicht mehr.",
+  "here.safe": "Auf deinem Router wird kein Port geöffnet und deine IP wird nicht angezeigt. Wer diese Adresse nutzt, erreicht nur diesen Minecraft-Server, nicht dein Handy.",
+  "backups.plan": "Backups planen"
 }

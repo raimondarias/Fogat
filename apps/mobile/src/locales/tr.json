@@ -239,5 +239,16 @@
   "here.deleteText": "Dünyaları, dosyaları ve yedekleri bu telefondan kalıcı olarak silinecek.",
   "manage.address": "Arkadaşlarınızın katılacağı adres.",
   "manage.access": "Bu sunucuyu sizinle birlikte yöneten kişiler.",
-  "manage.version": "Başka bir Minecraft sürümüne geçin."
+  "manage.version": "Başka bir Minecraft sürümüne geçin.",
+  "here.addresses": "xero.lol adresleri",
+  "here.back": "Fogat’a dön",
+  "here.pcTitle": "Bir bilgisayarı yönet",
+  "here.pcText": "Bilgisayarınızdaki sunucuları buradan yönetin",
+  "here.keep": "Telefonunu değiştirir veya sıfırlarsan bu adresi kaybedersin. Bir hesapla onu korursun.",
+  "here.account": "İsteğe bağlıdır. Telefon değiştirsen bile adreslerini korur ve e-postanı asla istemez.",
+  "here.codes": "Hesabına giremezsen her biri bir kez kullanılabilir. Bu telefonun dışında sakla: bir daha gösterilmeyecekler.",
+  "here.signOutTitle": "Bu telefonda oturum kapatılsın mı?",
+  "here.signOutText": "Adresler hesapta kalır ve bu telefon onları kullanmayı bırakır.",
+  "here.safe": "Yönlendiricinde hiçbir port açılmaz ve IP adresin gösterilmez. Bu adresi kullananlar yalnızca bu Minecraft sunucusuna ulaşır, telefonuna değil.",
+  "backups.plan": "Yedekleri zamanla"
 }

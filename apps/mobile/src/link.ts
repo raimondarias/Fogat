@@ -4,9 +4,10 @@
  */
 import { reactive } from 'vue';
 
-import { bridge, HERE, inside, native } from './here';
+import { app, askOpened, bridge, HERE, inside, native, onOpened } from './here';
 import { dropNotices } from './registration';
 import { goHome } from './route';
+import { dial, type Socket } from './socket';
 import * as store from './store';
 import init, { Channel, new_key, Pair, read_invite } from './wasm/fogat';
 
@@ -371,7 +372,7 @@ class Line_ implements Talk {
   number = '';
 
   constructor(
-    private socket: WebSocket,
+    private socket: Socket,
     room: string,
     keys: { mine: Uint8Array; pc: Uint8Array; code?: Uint8Array; name: string },
     private greeting: Greeting,
@@ -474,11 +475,8 @@ class Inside implements Talk {
   }
 }
 
-const url = () => {
-  const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-  const scheme = location.protocol === 'https:' || !local ? 'wss' : 'ws';
-  return `${scheme}://${location.host}/relay/phone`;
-};
+/** This phone, as one more in the list. It has no key: nothing travels. */
+const PHONE: store.Link = { room: HERE, pc: new Uint8Array(), pcName: '', sealed: new ArrayBuffer(0), iv: new Uint8Array() };
 
 let saved: store.Link | undefined;
 let line: Talk | null = null;
@@ -517,7 +515,10 @@ function letGo() {
 
 /** Puts a PC on screen. What was there belonged to another one. */
 function show(one: store.Link | undefined) {
+  // In the app there is always this phone.
+  if (!one && app) one = PHONE;
   saved = one;
+  inside.value = one === PHONE;
   goHome();
   Object.assign(link, { room: one?.room ?? '', pc: one ? store.nameOf(one) : '', servers: null, role: 'view', guest: one?.guest ? [] : null, pushKey: '', features: 0, phase: one ? 'connecting' : 'unpaired' });
   if (one) void store.write('current', one.room);
@@ -526,7 +527,7 @@ function show(one: store.Link | undefined) {
 /** Changes to another PC. */
 export async function choose(room: string) {
   if (saved?.room === room) return;
-  const one = (await store.links()).all.find((l) => l.room === room);
+  const one = app && room === HERE ? PHONE : (await store.links()).all.find((l) => l.room === room);
   if (!one) return;
   letGo();
   show(one);
@@ -536,7 +537,7 @@ export async function choose(room: string) {
 /** Whether a PC is there now, without opening a session with it. */
 export function isThere(room: string): Promise<boolean | null> {
   return new Promise((resolve) => {
-    const socket = new WebSocket(url());
+    const socket = dial();
     const tell = (there: boolean | null) => {
       clearTimeout(limit);
       socket.onclose = socket.onerror = socket.onmessage = null;
@@ -556,7 +557,7 @@ function hear(what: Down) {
     // A guest is not told the name of the PC.
     const pc = saved?.alias || what.pc || link.pc;
     Object.assign(link, { phase: 'online', role: what.role, guest: what.guest ?? null, pc, pushKey: what.pushKey, features: what.features ?? 0 });
-    if (saved && !inside && !what.guest && saved.pcName !== what.pc) {
+    if (saved && !inside.value && !what.guest && saved.pcName !== what.pc) {
       saved.pcName = what.pc;
       void keep(saved);
     }
@@ -582,7 +583,7 @@ async function connect() {
   clearTimeout(retry);
   if (!saved || line || document.hidden) return;
   const to = saved;
-  const mine = inside ? null : await store.openKey(to);
+  const mine = to === PHONE ? null : await store.openKey(to);
   if (saved !== to || line) return;
   if (link.phase === 'starting' || link.phase === 'online') link.phase = 'connecting';
   const events = {
@@ -598,7 +599,7 @@ async function connect() {
       wait = Math.min(wait * 2, 15_000);
     },
   };
-  const talking: Talk = mine ? new Line_(new WebSocket(url()), to.room, { mine, pc: to.pc, name: '' }, { type: 'hello' }, events) : new Inside(events);
+  const talking: Talk = mine ? new Line_(dial(), to.room, { mine, pc: to.pc, name: '' }, { type: 'hello' }, events) : new Inside(events);
   line = talking;
 }
 
@@ -619,26 +620,19 @@ export function ask(request: Request): Promise<unknown> {
   });
 }
 
-/** In the app there is only this phone, and nobody to introduce it to. */
-function startInside() {
-  saved = { room: HERE, pc: new Uint8Array(), pcName: '', sealed: new ArrayBuffer(0), iv: new Uint8Array() };
-  Object.assign(link, { room: HERE, phase: 'connecting' });
-  void connect();
-}
-
 export async function start() {
   // Out of sight it lets go: the PC then uses notices, and the battery lasts.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) line?.end();
     else reconnect();
   });
-  if (inside) return startInside();
   await init();
   const { all, current } = await store.links();
   names(all);
   // Opened from a notice: its PC goes first.
   const asked = roomInAddress();
-  saved = all.find((one) => one.room === asked) ?? all.find((one) => one.room === current) ?? all[0];
+  saved = all.find((one) => one.room === asked) ?? (app && current === HERE ? PHONE : all.find((one) => one.room === current)) ?? all[0] ?? (app ? PHONE : undefined);
+  inside.value = saved === PHONE;
   if (saved) {
     if (saved.room !== current) show(saved);
     Object.assign(link, { room: saved.room, pc: store.nameOf(saved), guest: saved.guest ? [] : null, phase: 'connecting' });
@@ -648,16 +642,18 @@ export async function start() {
   navigator.serviceWorker?.addEventListener('message', ({ data }) => {
     if (typeof data?.room === 'string') void choose(data.room);
   });
-  // Back from the servers of this phone, with a PC chosen there.
-  addEventListener('hashchange', () => {
-    const room = roomInAddress();
+  onOpened((address) => {
+    const room = PLACE.exec(address)?.[1];
     if (room) void choose(room);
   });
+  void askOpened();
   addEventListener('online', reconnect);
 }
 
+/** Where a notice leads. */
+const PLACE = /#pc=([\w-]+)$/;
 function roomInAddress(): string | undefined {
-  const room = /^#pc=([\w-]+)$/.exec(location.hash)?.[1];
+  const room = PLACE.exec(location.hash)?.[1];
   if (room) history.replaceState(history.state, '', location.pathname);
   return room;
 }
@@ -707,7 +703,7 @@ function introduce(
   return new Promise<void>((resolve, reject) => {
     const fail = (why: GuestProblem) => reject(new Error(why));
     let done = false;
-    const talking = new Line_(new WebSocket(url()), room, { mine, pc, code, name }, greeting, {
+    const talking = new Line_(dial(), room, { mine, pc, code, name }, greeting, {
       number: host ? undefined : number,
       message: async (what) => {
         if (what.type === 'refused') {
@@ -759,7 +755,7 @@ export async function forget(room: string) {
   names(rest);
   if (here) {
     show(rest[0]);
-    if (rest.length) reconnect();
+    if (saved) reconnect();
   }
   await dropNotices(room);
 }

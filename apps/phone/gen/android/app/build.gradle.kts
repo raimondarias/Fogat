@@ -7,8 +7,7 @@ plugins {
     id("rust")
 }
 
-// What controls the PCs is the panel at this address, in the phone's browser and
-// on the whole screen. It keeps there the PCs and the notices of each person.
+// The QR of a PC leads to this address. The app opens it, if it is installed.
 val site = "app.xero.lol"
 
 val tauriProperties = Properties().apply {
@@ -28,16 +27,9 @@ android {
         applicationId = "net.xerohost.fogat"
         minSdk = 28
         targetSdk = 36
-        versionCode = 9
+        versionCode = 10
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
         manifestPlaceholders["site"] = site
-        resValue("string", "site_url", "https://$site/")
-        // Proves to the site that the app is ours; the site says the same back.
-        resValue(
-            "string",
-            "asset_statements",
-            """[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://$site\"}}]""",
-        )
     }
     // The app's icons, the same for everybody.
     sourceSets["main"].res.srcDir("../../../../../assets/android/res")
@@ -74,7 +66,6 @@ android {
     }
     buildFeatures {
         buildConfig = true
-        resValues = true
     }
 }
 
@@ -90,7 +81,10 @@ rust {
 
 dependencies {
     // Apache-2.0, compatible with GPL-3.0.
-    implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.8.0")
+    implementation("androidx.browser:browser:1.9.0")
+    // The notices of the PCs, through the service the phone already has. Apache-2.0 too.
+    implementation("org.unifiedpush.android:connector:3.3.6")
+    implementation("org.unifiedpush.android:embedded-fcm-distributor:3.1.0")
     implementation("androidx.webkit:webkit:1.14.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.activity:activity-ktx:1.10.1")

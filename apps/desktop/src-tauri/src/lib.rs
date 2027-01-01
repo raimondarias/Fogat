@@ -3413,7 +3413,8 @@ fn run_scheduled_backups(app: &AppHandle, state: &AppState) {
     let Ok(settings) = with_db(state, |db| db.get_settings()) else {
         return;
     };
-    if settings.backups_interval_hours <= 0 {
+    // A phone has little room: there they are only made by hand or with a task.
+    if cfg!(mobile) || settings.backups_interval_hours <= 0 {
         return;
     }
     let Ok(servers) = with_db(state, |db| db.list_servers()) else {
@@ -3786,7 +3787,23 @@ fn commands() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         #[cfg(mobile)]
         phone::here_bars,
         #[cfg(mobile)]
-        phone::here_panel,
+        phone::here_line,
+        #[cfg(mobile)]
+        phone::here_say,
+        #[cfg(mobile)]
+        phone::here_hang_up,
+        #[cfg(mobile)]
+        phone::here_web,
+        #[cfg(mobile)]
+        phone::here_session,
+        #[cfg(mobile)]
+        phone::here_notices,
+        #[cfg(mobile)]
+        phone::here_notices_on,
+        #[cfg(mobile)]
+        phone::here_notices_off,
+        #[cfg(mobile)]
+        phone::here_notice_texts,
         #[cfg(mobile)]
         phone::here_opened,
         #[cfg(mobile)]

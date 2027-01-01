@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { Archive, EllipsisVertical, LoaderCircle, Lock, LockOpen, Plus, RotateCcw, Trash2 } from 'lucide-vue-next';
+import { Archive, CalendarClock, EllipsisVertical, LoaderCircle, Lock, LockOpen, Plus, RotateCcw, Trash2 } from 'lucide-vue-next';
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 
 import Sheet from '../components/Sheet.vue';
 import { confirm, run } from '../feedback';
 import { formatDate, formatSize, problem, s, t } from '../i18n';
 import { ask, may, mustStop, link, onWelcome, type Backup, type Server } from '../link';
+
+import { openPage, openTab } from '../route';
+import { pagesOf } from './manage/titles';
 
 const props = defineProps<{ server: Server }>();
 const backups = ref<Backup[] | null>(null);
@@ -25,6 +28,12 @@ onMounted(load);
 onUnmounted(onWelcome(() => void load()));
 // It may have been made from the PC.
 watch(() => props.server.busy, (busy) => busy || void load());
+
+/** Here none is made by itself: whoever wants them often leaves it as a task. */
+async function plan() {
+  await openTab('manage');
+  openPage('tasks');
+}
 
 async function create() {
   working.value = 'new';
@@ -76,6 +85,7 @@ async function remove(backup: Backup) {
       <LoaderCircle v-if="working === 'new'" class="spin" :size="20" aria-hidden="true" /><Plus v-else :size="20" aria-hidden="true" />
       {{ working === 'new' ? t('backups.creating') : t('backups.create') }}
     </button>
+    <button v-if="pagesOf(server).includes('tasks')" type="button" class="button wide" @click="plan"><CalendarClock :size="20" aria-hidden="true" />{{ t('backups.plan') }}</button>
     <p v-if="failed" class="card">{{ failed }}</p>
     <template v-else-if="!backups">
       <span class="sr" role="status">{{ t('common.loading') }}</span>

@@ -438,3 +438,12 @@ button.item:active:not(:disabled) {
     transition-duration: 0.01ms !important;
   }
 }
+/* In the app, what is not to be read or written is not selected by holding it. */
+.app :is(button, nav, header, h1, h2, label, .card, .server) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.app :is(input, textarea, bdi, .codes) {
+  -webkit-user-select: text;
+  user-select: text;
+}

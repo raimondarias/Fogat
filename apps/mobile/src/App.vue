@@ -3,17 +3,18 @@ import { CircleAlert, CircleCheck, CloudOff, Info, LoaderCircle, MonitorOff } fr
 import { computed, onMounted, ref, watch } from 'vue';
 
 import { account, finishSignIn, refresh } from './account';
+import AddressesSheet from './components/AddressesSheet.vue';
 import GuestAsking from './components/GuestAsking.vue';
 import Logo from './components/Logo.vue';
 import PcsSheet from './components/PcsSheet.vue';
 import SettingsSheet from './components/SettingsSheet.vue';
 import Sheet from './components/Sheet.vue';
 import { question, run, toast, toasts } from './feedback';
-import { inside } from './here';
+import { app, inside, onBack, onOpened } from './here';
 import { locale, t } from './i18n';
 import { link, onNotice, reconnect } from './link';
 import { noticeText } from './notices';
-import { checkPush } from './push';
+import { checkPush, tellNotices } from './push';
 import { openServer, route } from './route';
 import HomeView from './views/HomeView.vue';
 import PairView from './views/PairView.vue';
@@ -25,9 +26,9 @@ const invite = ref('');
 const invites = ref(0);
 /** Pairing one more PC, with others already there. */
 const adding = ref(false);
-function takeInvite() {
-  if (!location.hash.startsWith('#1.')) return;
-  invite.value = location.href;
+function takeInvite(address = location.href) {
+  if (!new URL(address).hash.startsWith('#1.')) return;
+  invite.value = address;
   invites.value++;
   adding.value = true;
   history.replaceState(history.state, '', location.pathname);
@@ -48,16 +49,17 @@ function takeGuest() {
   void run(() => finishSignIn(back[1]!)).then(() => (entering.value = false));
 }
 function takeHash() {
-  // From the servers of this phone, to pair one more PC.
-  if (location.hash === '#add') {
-    history.replaceState(history.state, '', location.pathname);
-    add();
-  }
   takeInvite();
   takeGuest();
 }
 takeHash();
 addEventListener('hashchange', takeHash);
+// The same addresses, when it is the app that opens them.
+onOpened((address) => {
+  if (!address.startsWith('https://app.xero.lol/')) return;
+  takeInvite(address);
+  if (address.endsWith('#shared')) shared.value = true;
+});
 /** Someone who only uses the servers of others never sees how to pair a PC. */
 const onShared = computed(() => !adding.value && (shared.value || (link.phase === 'unpaired' && !!account.person)));
 watch(
@@ -69,6 +71,7 @@ watch(
 );
 
 const settings = ref(false);
+const addresses = ref(false);
 const choosing = ref(false);
 function add() {
   choosing.value = false;
@@ -96,8 +99,16 @@ function answer(yes: boolean) {
   question.value = null;
 }
 onNotice((notice) => toast(notice.kind === 'restarting' ? 'plain' : 'bad', noticeText(notice, locale.value).join('. ')));
-if (!inside) onMounted(checkPush);
-watch(() => link.room + link.phase, () => !inside && link.phase === 'online' && void checkPush());
+if (!app) onMounted(checkPush);
+watch(() => link.room + link.phase, () => !inside.value && !link.guest && link.phase === 'online' && void checkPush());
+if (app) watch([() => link.pcs, locale], () => void tellNotices().catch(() => undefined));
+/** What is over the page and is not a sheet. */
+const over = computed(() => (onShared.value ? () => (shared.value = false) : adding.value ? () => (adding.value = false) : null));
+let leaveOver: (() => void) | undefined;
+watch(over, (close) => {
+  leaveOver?.();
+  leaveOver = close ? onBack(close) : undefined;
+});
 watch(() => link.removed, (pc) => pc && (link.pcs.length > 0 || account.person) && toast('bad', link.removedGuest ? t('shared.gone') : t('pair.removed', { pc })));
 </script>
 
@@ -120,8 +131,9 @@ watch(() => link.removed, (pc) => pc && (link.pcs.length > 0 || account.person) 
   </component>
 
   <Transition name="sheet" appear><PcsSheet v-if="choosing" @add="add" @shared="[shared, choosing] = [true, false]" @close="choosing = false" /></Transition>
-  <GuestAsking v-if="inside" />
-  <Transition name="sheet" appear><SettingsSheet v-if="settings" @close="settings = false" /></Transition>
+  <GuestAsking v-if="app" />
+  <Transition name="sheet" appear><SettingsSheet v-if="settings" @addresses="[settings, addresses] = [false, true]" @close="settings = false" /></Transition>
+  <Transition name="sheet" appear><AddressesSheet v-if="addresses" @close="addresses = false" /></Transition>
   <Transition name="sheet" appear>
   <Sheet v-if="question" :title="question.title" @close="answer(false)">
     <p>{{ question.text }}</p>

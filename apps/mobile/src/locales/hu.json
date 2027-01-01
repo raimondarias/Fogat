@@ -239,5 +239,16 @@
   "here.deleteText": "A világai, fájljai és biztonsági mentései véglegesen törlődnek erről a telefonról.",
   "manage.address": "Cím, amelyen a barátaid csatlakozhatnak.",
   "manage.access": "Akik veled együtt kezelik ezt a szervert.",
-  "manage.version": "Váltás másik Minecraft-verzióra."
+  "manage.version": "Váltás másik Minecraft-verzióra.",
+  "here.addresses": "xero.lol-címek",
+  "here.back": "Vissza a Fogathoz",
+  "here.pcTitle": "Számítógép vezérlése",
+  "here.pcText": "Kezelje innen a számítógépén lévő szervereket",
+  "here.keep": "Ha telefont váltasz vagy visszaállítod, elveszíted ezt a címet. Fiókkal megtarthatod.",
+  "here.account": "Nem kötelező. Telefonváltáskor is megőrzi a címeidet, és soha nem kéri az e-mail-címedet.",
+  "here.codes": "Mindegyik egyszer használható, ha nem tudsz belépni a fiókodba. Ezen a telefonon kívül tárold őket: többé nem jelennek meg.",
+  "here.signOutTitle": "Kijelentkezel ezen a telefonon?",
+  "here.signOutText": "A címek a fiókban maradnak, és ez a telefon nem használja őket többé.",
+  "here.safe": "A routeren nem nyílik port, és az IP-címed nem látszik. Ez a cím csak ehhez a Minecraft-szerverhez vezet, nem a telefonodhoz.",
+  "backups.plan": "Mentések ütemezése"
 }

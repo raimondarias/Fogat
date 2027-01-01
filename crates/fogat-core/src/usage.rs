@@ -4,6 +4,7 @@ use crate::CoreError;
 use serde::Serialize;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Mutex;
+#[cfg(not(target_os = "android"))]
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
 
 /// At one sample every two seconds, the last four minutes.
@@ -21,7 +22,11 @@ pub struct UsageSample {
 
 struct Inner {
     /// Absent where the system does not let it be measured.
+    #[cfg(not(target_os = "android"))]
     system: Option<System>,
+    /// Processor time of each process, the last time it was read.
+    #[cfg(target_os = "android")]
+    spent: HashMap<u32, (std::time::Instant, u64)>,
     /// The process each history belongs to: a new start begins a new one.
     history: HashMap<i64, (u32, VecDeque<UsageSample>)>,
     /// Processor time of those that run in a Linux of their own on this Mac.
@@ -54,7 +59,10 @@ impl Default for UsageMonitor {
     fn default() -> Self {
         Self {
             inner: Mutex::new(Inner {
+                #[cfg(not(target_os = "android"))]
                 system: System::new().ok(),
+                #[cfg(target_os = "android")]
+                spent: HashMap::new(),
                 history: HashMap::new(),
                 #[cfg(target_os = "macos")]
                 inside: HashMap::new(),
@@ -76,29 +84,55 @@ impl UsageMonitor {
             .lock()
             .map_err(|_| CoreError::message("The process manager is locked.".to_string()))?;
         let inner = &mut *guard;
+        #[cfg(not(target_os = "android"))]
         let Some(system) = inner.system.as_mut() else {
             return Ok(());
         };
-        system.refresh_processes_specifics(
-            ProcessesToUpdate::All,
-            true,
-            ProcessRefreshKind::nothing().with_cpu().with_memory(),
-        );
-        let parents: Vec<(u32, u32)> = system
-            .processes()
-            .iter()
-            .filter_map(|(pid, p)| p.parent().map(|parent| (pid.as_u32(), parent.as_u32())))
-            .collect();
+        #[cfg(not(target_os = "android"))]
+        let parents: Vec<(u32, u32)> = {
+            system.refresh_processes_specifics(
+                ProcessesToUpdate::All,
+                true,
+                // On Linux each thread would count as one more process, with all
+                // the memory of its own over again.
+                ProcessRefreshKind::nothing()
+                    .with_cpu()
+                    .with_memory()
+                    .without_tasks(),
+            );
+            let all = system.processes().iter();
+            all.filter_map(|(pid, p)| p.parent().map(|parent| (pid.as_u32(), parent.as_u32())))
+                .collect()
+        };
+        #[cfg(target_os = "android")]
+        let all = by_hand::processes();
+        #[cfg(target_os = "android")]
+        let parents: Vec<(u32, u32)> = all.iter().map(|p| (p.pid, p.parent)).collect();
+        #[cfg(target_os = "android")]
+        inner
+            .spent
+            .retain(|pid, _| all.iter().any(|p| p.pid == *pid));
         for &(id, root, given) in servers {
             // Forge and NeoForge run the game in a second Java.
             let family = family_of(root, &parents);
             let (mut cpu, mut memory) = (0.0, 0);
+            #[cfg(not(target_os = "android"))]
             for process in family
                 .iter()
                 .filter_map(|pid| system.process(Pid::from_u32(*pid)))
             {
                 cpu += process.cpu_usage();
                 memory += process.memory();
+            }
+            #[cfg(target_os = "android")]
+            for process in all.iter().filter(|p| family.contains(&p.pid)) {
+                let now = std::time::Instant::now();
+                let before = inner.spent.insert(process.pid, (now, process.spent_ms));
+                cpu += before.map_or(0.0, |(at, had)| {
+                    let passed = now.duration_since(at).as_millis().max(1);
+                    process.spent_ms.saturating_sub(had) as f32 * 100.0 / passed as f32
+                });
+                memory += by_hand::memory(process.pid);
             }
             #[cfg(target_os = "macos")]
             if let Some(used) = inside_linux(&mut inner.inside, root) {
@@ -137,6 +171,59 @@ impl UsageMonitor {
                     .map(|(_, samples)| samples.iter().cloned().collect())
             })
             .unwrap_or_default()
+    }
+}
+
+/// Android does not say how busy the phone is as a whole, and what compares with
+/// that always gives the maximum. Each process does say how long it has worked.
+#[cfg(any(target_os = "android", all(test, unix)))]
+mod by_hand {
+    pub struct Process {
+        pub pid: u32,
+        pub parent: u32,
+        pub spent_ms: u64,
+    }
+
+    /// Of `/proc/<pid>/stat`. The name goes between brackets and may have
+    /// anything inside, brackets too.
+    pub fn stat(text: &str) -> Option<Process> {
+        let (head, rest) = text.rsplit_once(')')?;
+        let pid = head.split_once(' ')?.0.parse().ok()?;
+        let rest: Vec<&str> = rest.split_whitespace().collect();
+        let number = |at: usize| rest.get(at)?.parse::<u64>().ok();
+        Some(Process {
+            pid,
+            parent: number(1)? as u32,
+            // In hundredths of a second on every Android.
+            spent_ms: (number(11)? + number(12)?) * 10,
+        })
+    }
+
+    /// Of `/proc/<pid>/status`, in bytes. What Android has compressed to make
+    /// room is still of the server.
+    pub fn used(text: &str) -> u64 {
+        let of = |name: &str| {
+            let line = text.lines().find_map(|line| line.strip_prefix(name))?;
+            line.split_whitespace().next()?.parse::<u64>().ok()
+        };
+        (of("VmRSS:").unwrap_or(0) + of("VmSwap:").unwrap_or(0)) * 1024
+    }
+
+    /// Only those of this app: Android hides the rest.
+    #[cfg(target_os = "android")]
+    pub fn processes() -> Vec<Process> {
+        let Ok(all) = std::fs::read_dir("/proc") else {
+            return Vec::new();
+        };
+        all.flatten()
+            .filter(|one| one.file_name().as_encoded_bytes()[0].is_ascii_digit())
+            .filter_map(|one| stat(&std::fs::read_to_string(one.path().join("stat")).ok()?))
+            .collect()
+    }
+
+    #[cfg(target_os = "android")]
+    pub fn memory(pid: u32) -> u64 {
+        std::fs::read_to_string(format!("/proc/{pid}/status")).map_or(0, |text| used(&text))
     }
 }
 
@@ -179,6 +266,20 @@ mod tests {
         assert_eq!(share(200.0, None, 8.0), 25.0);
         assert_eq!(share(230.0, Some(2), 8.0), 100.0, "a little over");
         assert_eq!(share(400.0, Some(16), 8.0), 50.0, "more than there are");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn reads_what_android_says_of_a_process() {
+        let line =
+            "812 (Server (main) 1) S 790 812 790 0 -1 1077936448 9 0 0 0 1234 66 0 0 20 0 41 0";
+        let process = by_hand::stat(line).unwrap();
+        assert_eq!((process.pid, process.parent), (812, 790));
+        assert_eq!(process.spent_ms, 13_000);
+        assert!(by_hand::stat("812 (Server").is_none());
+        let status = "Name:\tjava\nVmHWM:\t 900 kB\nVmRSS:\t    2048 kB\nVmSwap:\t 1024 kB\n";
+        assert_eq!(by_hand::used(status), 3 * 1024 * 1024);
+        assert_eq!(by_hand::used(""), 0);
     }
 
     #[test]

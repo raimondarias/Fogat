@@ -2,6 +2,8 @@
 //! end with the Noise protocol; the relay in the middle only moves bytes.
 
 pub mod invite;
+#[cfg(feature = "pc")]
+pub mod line;
 pub mod messages;
 pub mod noise;
 #[cfg(feature = "pc")]

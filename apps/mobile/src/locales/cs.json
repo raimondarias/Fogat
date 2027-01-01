@@ -239,5 +239,16 @@
   "here.deleteText": "Jeho světy, soubory a zálohy se z tohoto telefonu trvale smažou.",
   "manage.address": "Adresa, přes kterou se připojí přátelé.",
   "manage.access": "Lidé, kteří s vámi spravují tento server.",
-  "manage.version": "Přechod na jinou verzi Minecraftu."
+  "manage.version": "Přechod na jinou verzi Minecraftu.",
+  "here.addresses": "Adresy xero.lol",
+  "here.back": "Zpět do aplikace Fogat",
+  "here.pcTitle": "Ovládat počítač",
+  "here.pcText": "Spravujte odtud servery ve svém počítači",
+  "here.keep": "Pokud telefon vyměníte nebo obnovíte, o tuto adresu přijdete. S účtem si ji ponecháte.",
+  "here.account": "Volitelné. Zachová vaše adresy i při výměně telefonu a nikdy nechce váš e-mail.",
+  "here.codes": "Každý funguje jednou, pokud se nemůžete přihlásit k účtu. Uložte je mimo tento telefon: znovu se nezobrazí.",
+  "here.signOutTitle": "Odhlásit se na tomto telefonu?",
+  "here.signOutText": "Adresy zůstanou v účtu a tento telefon je přestane používat.",
+  "here.safe": "Na routeru se neotevírá žádný port a vaše IP se nezobrazuje. Tato adresa vede jen na tento server Minecraftu, ne do vašeho telefonu.",
+  "backups.plan": "Naplánovat zálohy"
 }

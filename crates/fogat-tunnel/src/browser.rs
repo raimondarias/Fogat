@@ -17,7 +17,13 @@ pub struct Page {
     pub done: String,
     pub refused: String,
     pub back: String,
+    /// Only on a phone, where the browser covers the app: the way back to it.
+    #[serde(default)]
+    pub app: Option<String>,
 }
+
+/// The address that opens the app on a phone.
+const APP: &str = "fogat://open";
 
 pub struct Door {
     listener: TcpListener,
@@ -104,12 +110,22 @@ async fn receive(mut stream: TcpStream, path: &str, page: &Page) -> Option<Optio
             } else {
                 &page.refused
             });
-            let back = plain(&page.back);
+            let back = match &page.app {
+                Some(text) => format!("<a href=\"{APP}\">{}</a>", plain(text)),
+                None => format!("<p>{}</p>", plain(&page.back)),
+            };
+            // Goes back by itself where the browser allows it.
+            let goes = if page.app.is_some() {
+                format!("<meta http-equiv=refresh content=\"0;url={APP}\">")
+            } else {
+                String::new()
+            };
             let text = format!(
-                "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width\"><title>Fogat</title>\
+                "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width\"><title>Fogat</title>{goes}\
                  <style>body{{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#15171b;color:#b9bec8;font:17px system-ui}}\
-                 h1{{margin:0 0 8px;color:#fff;font-size:26px}}b{{color:#ff6b1a;font-size:20px}}p{{margin:0}}</style>\
-                 <main><b>Fogat</b><h1>{title}</h1><p>{back}</p></main>"
+                 h1{{margin:0 0 8px;color:#fff;font-size:26px}}b{{color:#ff6b1a;font-size:20px}}p{{margin:0}}\
+                 a{{margin-top:20px;padding:14px 24px;border-radius:16px;background:#ff6b1a;color:#15171b;font-weight:600;text-decoration:none}}</style>\
+                 <main><b>Fogat</b><h1>{title}</h1>{back}</main>"
             );
             ("200 OK", text)
         }
@@ -157,6 +173,7 @@ mod tests {
             .contains("404"));
         let seen = visit(port, &format!("/{path}?ticket=ab12")).await;
         assert!(seen.contains("Listo &lt;b&gt;"));
+        assert!(!seen.contains(APP), "a computer has nowhere to go back to");
         assert_eq!(waiting.await.unwrap().as_deref(), Some("ab12"));
 
         let door = Door::open().await.unwrap();

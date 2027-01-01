@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 
+import { onBack } from '../here';
 import { calm } from '../motion';
 
 /** A panel from the bottom, within reach of the thumb. It closes by pulling it down. */
@@ -8,6 +9,7 @@ defineProps<{ title: string; tall?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 const dialog = ref<HTMLDialogElement>();
 onMounted(() => dialog.value?.showModal());
+onUnmounted(onBack(() => emit('close')));
 
 const pulled = ref(0);
 const held = ref(false);

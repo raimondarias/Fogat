@@ -239,5 +239,16 @@
   "here.deleteText": "Dunia, file, dan cadangannya akan dihapus permanen dari ponsel ini.",
   "manage.address": "Alamat agar teman Anda bisa bergabung.",
   "manage.access": "Orang yang mengelola server ini bersama Anda.",
-  "manage.version": "Pindah ke versi Minecraft lain."
+  "manage.version": "Pindah ke versi Minecraft lain.",
+  "here.addresses": "Alamat xero.lol",
+  "here.back": "Kembali ke Fogat",
+  "here.pcTitle": "Kendalikan PC",
+  "here.pcText": "Kelola server di PC Anda dari sini",
+  "here.keep": "Jika mengganti atau mereset ponsel, Anda akan kehilangan alamat ini. Dengan akun, alamat tetap tersimpan.",
+  "here.account": "Opsional. Menyimpan alamat Anda meskipun berganti ponsel dan tidak pernah meminta email.",
+  "here.codes": "Masing-masing berlaku sekali jika Anda tidak dapat masuk ke akun. Simpan di luar ponsel ini: kode tidak akan ditampilkan lagi.",
+  "here.signOutTitle": "Keluar di ponsel ini?",
+  "here.signOutText": "Alamat tetap ada di akun dan ponsel ini akan berhenti menggunakannya.",
+  "here.safe": "Tidak ada port yang dibuka di router dan IP Anda tidak ditampilkan. Alamat ini hanya menuju server Minecraft ini, bukan ponsel Anda.",
+  "backups.plan": "Jadwalkan cadangan"
 }

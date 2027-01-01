@@ -239,5 +239,16 @@
   "here.deleteText": "Lumile, fișierele și copiile de rezervă vor fi șterse definitiv de pe acest telefon.",
   "manage.address": "O adresă prin care intră prietenii tăi.",
   "manage.access": "Persoane care administrează acest server împreună cu tine.",
-  "manage.version": "Treci la altă versiune de Minecraft."
+  "manage.version": "Treci la altă versiune de Minecraft.",
+  "here.addresses": "Adrese xero.lol",
+  "here.back": "Înapoi la Fogat",
+  "here.pcTitle": "Controlează un PC",
+  "here.pcText": "Administrează de aici serverele de pe PC-ul tău",
+  "here.keep": "Dacă schimbi sau resetezi telefonul, vei pierde această adresă. Cu un cont o păstrezi.",
+  "here.account": "Este opțional. Îți păstrează adresele chiar dacă schimbi telefonul și nu îți cere niciodată e-mailul.",
+  "here.codes": "Fiecare funcționează o singură dată dacă nu te poți conecta la cont. Păstrează-le în afara acestui telefon: nu vor mai fi afișate.",
+  "here.signOutTitle": "Te deconectezi pe acest telefon?",
+  "here.signOutText": "Adresele rămân în cont, iar acest telefon nu le va mai folosi.",
+  "here.safe": "Nu se deschide niciun port pe router și IP-ul tău nu este afișat. Cine folosește această adresă ajunge doar la acest server Minecraft, nu la telefonul tău.",
+  "backups.plan": "Programează copii de rezervă"
 }

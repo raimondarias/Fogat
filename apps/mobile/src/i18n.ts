@@ -2,7 +2,6 @@ import { computed, ref, shallowRef } from 'vue';
 
 import { LANGUAGES, type Locale } from './languages';
 import en from './locales/en.json';
-import { hearThere, inside } from './here';
 import { link, LOST } from './link';
 import { read, write } from './store';
 
@@ -69,9 +68,7 @@ export const sOptional = (key: string): string | undefined => settings.value[key
 export const s = (key: string, params: Record<string, string | number> = {}): string => fill(settings.value[key] ?? key, params);
 
 export async function startLanguage() {
-  // In the app, the one of the browser it comes from.
-  const there = inside ? await hearThere() : undefined;
-  const kept = there ?? (await read<string>('language').catch(() => undefined));
+  const kept = await read<string>('language').catch(() => undefined);
   await setLocale(kept && isLocale(kept) ? kept : own);
 }
 

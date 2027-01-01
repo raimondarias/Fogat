@@ -144,7 +144,9 @@ const TEXTS: Record<string, Texts> = {
   },
 };
 
+export const noticeTexts = (language: string): Texts => TEXTS[language] ?? TEXTS.en!;
+
 export function noticeText(notice: NoticeInfo, language: string): [title: string, text: string] {
-  const texts = (TEXTS[language] ?? TEXTS.en!)[notice.kind];
+  const texts = noticeTexts(language)[notice.kind];
   return [texts[0].replace('{server}', notice.server), texts[1]];
 }

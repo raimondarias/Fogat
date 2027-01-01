@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BellRing, ChevronRight, ChevronsUpDown, Play, Plus, Server as ServerIcon, Settings, Smartphone, UserPlus, Users, X } from 'lucide-vue-next';
+import { BellRing, ChevronRight, ChevronsUpDown, MonitorSmartphone, Play, Plus, Server as ServerIcon, Settings, Smartphone, UserPlus, Users, X } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 import { pending } from '../account';
@@ -8,9 +8,9 @@ import Installing from '../components/Installing.vue';
 import Logo from '../components/Logo.vue';
 import Scene from '../components/Scene.vue';
 import { run } from '../feedback';
-import { canHost, inside, openHere } from '../here';
-import { locale, t } from '../i18n';
-import { ask, can, link, may, type Server } from '../link';
+import { app, HERE, inside } from '../here';
+import { t } from '../i18n';
+import { ask, can, choose, link, may, type Server } from '../link';
 import { buzz } from '../motion';
 import { push, turnOn } from '../push';
 import { openServer } from '../route';
@@ -80,7 +80,7 @@ async function start(server: Server) {
       <UserPlus :size="22" class="mark" aria-hidden="true" /><span class="grow">{{ t('shared.new', { count: pending() }) }}</span><span class="button">{{ t('shared.see') }}</span>
     </button>
     <BatteryCard v-if="inside" />
-    <button v-if="canHost" type="button" class="card row invited" @click="openHere(link.pcs, locale)">
+    <button v-if="app && !inside" type="button" class="card row invited" @click="choose(HERE)">
       <Smartphone :size="22" class="mark" aria-hidden="true" />
       <span class="grow"><span class="here">{{ t('pcs.here') }}</span><span class="soft small line">{{ t('pcs.hereText') }}</span></span>
       <ChevronRight :size="20" class="soft flip" aria-hidden="true" />
@@ -95,6 +95,11 @@ async function start(server: Server) {
         <button type="button" class="icon close" :aria-label="t('common.notNow')" @click="notNow"><X :size="20" aria-hidden="true" /></button>
       </section>
     </Transition>
+    <button v-if="app && !link.pcs.length" type="button" class="card row invited" @click="$emit('pcs')">
+      <MonitorSmartphone :size="22" class="mark" aria-hidden="true" />
+      <span class="grow"><span class="here">{{ t('here.pcTitle') }}</span><span class="soft small line">{{ t('here.pcText') }}</span></span>
+      <ChevronRight :size="20" class="soft flip" aria-hidden="true" />
+    </button>
     <ul v-if="link.servers?.length" class="stack servers arrive">
       <li v-for="server in link.servers" :key="server.id" class="server" :style="{ viewTransitionName: `server-${server.id}` }">
         <div class="scene"><Scene :of="server.kind" :alive="server.running" /></div>

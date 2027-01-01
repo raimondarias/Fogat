@@ -1,43 +1,69 @@
 package net.xerohost.fogat.host
 
-import android.Manifest
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
+/** All of Fogat: the PCs, the servers of other people and the ones of this phone. */
 class MainActivity : TauriActivity() {
   /** What the bars of Android cover of the page, which goes under them. */
   @Volatile
   var covered: Insets = Insets.NONE
     private set
 
-  override fun onCreate(savedInstanceState: Bundle?) {
-    enableEdgeToEdge()
-    // "Back" on the first page leaves the app, but the servers need it alive. Before
-    // everything else, so that it is the last one asked.
-    onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-      override fun handleOnBackPressed() {
-        moveTaskToBack(true)
+  private var page: WebView? = null
+
+  /** "Back" closes what is open on the page, then goes back in it, and only then leaves. */
+  private val back = object : OnBackPressedCallback(true) {
+    override fun handleOnBackPressed() {
+      val page = page ?: return leave()
+      page.evaluateJavascript("!!(window.fogatBack && window.fogatBack())") { done ->
+        when {
+          done == "true" -> Unit
+          page.canGoBack() -> page.goBack()
+          else -> leave()
+        }
       }
-    })
-    super.onCreate(savedInstanceState)
-    makeRoom(findViewById(android.R.id.content))
-    // The notice of the servers that are on. Android asks once or twice, never more.
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && savedInstanceState == null) {
-      requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
     }
   }
 
-  /** Opened again from the panel, with what it says now. */
+  override fun onCreate(savedInstanceState: Bundle?) {
+    enableEdgeToEdge()
+    super.onCreate(savedInstanceState)
+    makeRoom(findViewById(android.R.id.content))
+  }
+
+  override fun onWebViewCreate(webView: WebView) {
+    super.onWebViewCreate(webView)
+    page = webView
+    // The page has its own way to show that there is no more.
+    webView.overScrollMode = View.OVER_SCROLL_NEVER
+    webView.isVerticalScrollBarEnabled = false
+  }
+
+  override fun onResume() {
+    super.onResume()
+    // The last one added is the first one asked, and Tauri adds its own.
+    back.remove()
+    onBackPressedDispatcher.addCallback(this, back)
+  }
+
+  /** Opened again, with a notice or the QR of a PC. */
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
+    page?.evaluateJavascript("window.fogatOpened && window.fogatOpened()", null)
+  }
+
+  /** The servers need the app alive. */
+  private fun leave() {
+    moveTaskToBack(true)
   }
 
   /** The page ends where the keyboard starts, and never goes under a camera at a side. */

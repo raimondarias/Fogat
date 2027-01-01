@@ -14,6 +14,8 @@ interface Status {
   name: string | null;
   online: boolean;
   error: string | null;
+  /** The ones other servers of this phone have. */
+  used: string[];
 }
 interface Region {
   id: string;
@@ -23,6 +25,9 @@ const DOMAIN = 'xero.lol';
 
 const status = ref<Status | null>(null);
 const regions = ref<Region[]>([]);
+/** Every address of the account. */
+const names = ref<string[]>([]);
+const free = computed(() => names.value.filter((one) => one !== status.value?.name && !status.value?.used.includes(one)));
 const pings = ref<[string, number][]>([]);
 const failed = ref('');
 const name = ref('');
@@ -35,8 +40,9 @@ async function load() {
   failed.value = '';
   try {
     await look();
-    const all = await native<{ regions: Region[] }>('public_overview');
+    const all = await native<{ regions: Region[]; names: { name: string }[] }>('public_overview');
     regions.value = all.regions;
+    names.value = all.names.map((one) => one.name);
     if (all.regions.length > 1) pings.value = await native('public_measure', { regions: all.regions });
   } catch (error) {
     failed.value = problem(error);
@@ -57,6 +63,12 @@ async function publish() {
   const done = await run(() => native('public_claim', { serverId: props.server.id, name: wanted, region: region.value || nearest.value }), s('public.published'));
   if (done) [changing.value, name.value] = [false, ''];
   if (done) await load();
+  working.value = false;
+}
+async function use(free: string) {
+  working.value = true;
+  if (await run(() => native('public_assign', { name: free, serverId: props.server.id }), s('public.published'))) changing.value = false;
+  await load();
   working.value = false;
 }
 async function release() {
@@ -89,12 +101,16 @@ onUnmounted(() => clearInterval(timer));
       <button type="button" class="button wide" :disabled="working" @click="changing = true">{{ s('public.change') }}</button>
       <button type="button" class="button danger wide" :disabled="working" @click="release">{{ s('friends.disable') }}</button>
     </section>
-    <form v-else class="card stack" @submit.prevent="publish">
+    <section v-if="status && !failed && (!status.name || changing) && free.length" class="card stack">
+      <h2>{{ s('public.free') }}</h2>
+      <button v-for="one in free" :key="one" type="button" class="button wide" :disabled="working" @click="use(one)"><bdi>{{ one }}.{{ DOMAIN }}</bdi></button>
+    </section>
+    <form v-if="status && !failed && (!status.name || changing)" class="card stack" @submit.prevent="publish">
       <div>
         <label for="address" class="label">{{ s('public.name') }}</label>
         <div class="row" dir="ltr">
           <input id="address" v-model="name" class="field" type="text" maxlength="32" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" :placeholder="s('public.example')" />
-          <span class="soft">.{{ DOMAIN }}</span>
+          <span class="soft domain">.{{ DOMAIN }}</span>
         </div>
       </div>
       <div v-if="regions.length > 1">
@@ -107,11 +123,14 @@ onUnmounted(() => clearInterval(timer));
       <button type="submit" class="button main wide" :disabled="working || !name.trim() || !nearest">{{ s('public.publish') }}</button>
       <button v-if="changing" type="button" class="button wide" @click="changing = false">{{ t('common.cancel') }}</button>
     </form>
-    <p class="soft small">{{ s('public.safe') }}</p>
+    <p class="soft small">{{ t('here.safe') }}</p>
   </div>
 </template>
 
 <style scoped>
+.domain {
+  white-space: nowrap;
+}
 .address {
   width: 100%;
   color: var(--strong);

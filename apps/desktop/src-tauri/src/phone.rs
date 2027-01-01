@@ -4,12 +4,15 @@
 //! the panel cannot ask a PC for, it asks with the commands of the computer.
 
 use super::*;
+use fogat_remote::line::{self, Piece};
 use fogat_remote::messages::{Down, Request, Role, FEATURES};
-use fogat_remote::pc::{By, Host};
+use fogat_remote::pc::{By, Host, SITE};
 use serde_json::{json, Value};
 use std::sync::OnceLock;
+use tauri::ipc::Channel;
 use tauri::plugin::PluginHandle;
 use tauri::Wry;
+use tokio::sync::mpsc;
 
 /// What the panel hears without asking.
 const EVENT: &str = "here";
@@ -207,17 +210,119 @@ pub fn here_bars(app: AppHandle) -> Result<(f64, f64), String> {
     Ok((of("top"), of("bottom")))
 }
 
-/// The panel with the PCs, in this same app. `to` is what it opens there.
-#[tauri::command(async)]
-pub fn here_panel(app: AppHandle, to: String) -> Result<(), String> {
-    android(&app, "panel", json!({ "to": to })).map(|_| ())
-}
-
-/// What the panel with the PCs said when it opened this: their names.
+/// The address the app was opened with: the QR of a PC, or a notice. Each one
+/// is given once.
 #[tauri::command(async)]
 pub fn here_opened(app: AppHandle) -> Result<Option<String>, String> {
     let said = android(&app, "opened", json!({}))?;
-    Ok(said["text"].as_str().map(str::to_string))
+    Ok(said["address"].as_str().map(str::to_string))
+}
+
+/// Pieces that may wait to go out to a PC.
+const WAITING: usize = 256;
+
+/// The conversations with PCs, by the number the page gave each one.
+#[derive(Default)]
+pub struct Lines(Mutex<HashMap<u32, mpsc::Sender<Piece>>>);
+
+/// Talks with the relay for the page. It ends when the conversation does.
+#[tauri::command]
+pub async fn here_line(
+    lines: State<'_, Lines>,
+    id: u32,
+    heard: Channel<Option<Piece>>,
+) -> Result<(), String> {
+    let (say, out) = mpsc::channel(WAITING);
+    let mine = say.downgrade();
+    lines.0.lock().map_err(|_| "closed")?.insert(id, say);
+    let mut opened = false;
+    let ended = line::talk(SITE, out, |piece| {
+        opened = true;
+        let _ = heard.send(piece);
+    })
+    .await;
+    if let Ok(mut lines) = lines.0.lock() {
+        // After a reload, the page may already use the same number for another.
+        let same =
+            |line: &mpsc::Sender<Piece>| mine.upgrade().is_some_and(|mine| mine.same_channel(line));
+        if lines.get(&id).is_some_and(same) {
+            lines.remove(&id);
+        }
+    }
+    // The end goes the same way as the messages, so as not to get there first.
+    if opened {
+        let _ = heard.send(None);
+        return Ok(());
+    }
+    // Having no network is not a fault of Fogat: the page says it.
+    ended.map_err(|_| "closed".to_string())
+}
+
+/// In the order of the list. The page waits for each one before the next.
+#[tauri::command]
+pub async fn here_say(lines: State<'_, Lines>, id: u32, pieces: Vec<Piece>) -> Result<(), String> {
+    let line = lines.0.lock().map_err(|_| "closed")?.get(&id).cloned();
+    let line = line.ok_or("closed")?;
+    for piece in pieces {
+        line.send(piece).await.map_err(|_| "closed")?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn here_hang_up(lines: State<'_, Lines>, id: u32) {
+    if let Ok(mut lines) = lines.0.lock() {
+        lines.remove(&id);
+    }
+}
+
+/// What the page of the guests asks their service.
+#[tauri::command]
+pub(crate) async fn here_web(
+    state: State<'_, AppState>,
+    what: String,
+    body: Value,
+    token: String,
+) -> Result<(u16, Value), String> {
+    state
+        .public
+        .as_guest(&what, &body, &token)
+        .await
+        .map_err(report)
+}
+
+/// With the account already on this phone, who it is for the servers that
+/// other people share: signing in once is enough.
+#[tauri::command]
+pub(crate) async fn here_session(
+    state: State<'_, AppState>,
+) -> Result<fogat_tunnel::xero::GuestSession, String> {
+    state.public.guest_session().await.map_err(report)
+}
+
+/// The notices of a PC: whether Android lets the app show them, and where that
+/// PC has to send them if they are on.
+#[tauri::command(async)]
+pub fn here_notices(app: AppHandle, room: String) -> Result<Value, String> {
+    android(&app, "notices", json!({ "room": room }))
+}
+
+/// Turns them on with the key of that PC, and gives where it has to send them.
+#[tauri::command(async)]
+pub fn here_notices_on(app: AppHandle, room: String, key: String) -> Result<Value, String> {
+    android(&app, "noticesOn", json!({ "room": room, "key": key }))
+}
+
+#[tauri::command(async)]
+pub fn here_notices_off(app: AppHandle, room: String) -> Result<(), String> {
+    android(&app, "noticesOff", json!({ "room": room })).map(|_| ())
+}
+
+/// The texts of the notices and the names of the PCs: they arrive with the
+/// page closed.
+#[tauri::command(async)]
+pub fn here_notice_texts(app: AppHandle, texts: Value) -> Result<(), String> {
+    android(&app, "noticeTexts", json!({ "texts": texts.to_string() })).map(|_| ())
 }
 
 fn plugin() -> tauri::plugin::TauriPlugin<Wry> {
@@ -252,6 +357,7 @@ pub fn run(context: tauri::Context) {
         .plugin(plugin())
         .setup(|app| {
             app.manage(Screen::default());
+            app.manage(Lines::default());
             begin(app)?;
             tauri::async_runtime::spawn(send_changes(app.handle().clone()));
             Ok(())

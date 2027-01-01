@@ -4,6 +4,7 @@
  */
 import { reactive } from 'vue';
 
+import { app, native } from './here';
 import { t } from './i18n';
 import { choose, enter, forget, link, type GuestProblem, type Permission } from './link';
 import * as store from './store';
@@ -41,6 +42,7 @@ const bytes64 = (text: string): Uint8Array => Uint8Array.from(atob(text.replaceA
 class SignedOut extends Error {}
 
 async function call<T>(what: string, body: object, token = ''): Promise<T> {
+  if (app) return read<T>(...(await native<[number, unknown]>('here_web', { what, body, token })));
   let answer: Response;
   try {
     answer = await fetch(`${AUTH}/v1/web/${what}`, {
@@ -52,9 +54,12 @@ async function call<T>(what: string, body: object, token = ''): Promise<T> {
   } catch {
     throw new Error(t('pair.problem.network'));
   }
-  if (answer.ok) return (await answer.json()) as T;
-  if (answer.status === 401) throw new SignedOut(t('shared.again'));
-  throw new Error(t(answer.status === 429 ? 'shared.slow' : 'shared.failed'));
+  return read<T>(answer.status, answer.ok ? await answer.json() : null);
+}
+function read<T>(status: number, value: unknown): T {
+  if (status >= 200 && status < 300) return value as T;
+  if (status === 401) throw new SignedOut(t('shared.again'));
+  throw new Error(t(status === 429 ? 'shared.slow' : 'shared.failed'));
 }
 
 /** With the session of this browser. One that no longer counts is forgotten. */
@@ -89,6 +94,14 @@ export async function startAccount() {
   if (session) Object.assign(account, { person: session.person, name: session.name });
 }
 export const refresh = async (): Promise<void> => take(await mine<List>('invitations', {}));
+
+/** In the app, the account of this phone already says who it is: nothing more to sign in to. */
+export async function enterWithAccount() {
+  const { session, person, name } = await native<{ session: string; person: string; name: string }>('here_session');
+  await store.saveSession({ token: session, person, name });
+  Object.assign(account, { person, name });
+  await refresh();
+}
 
 /** Goes to Discord. The secret stays here: only this browser can finish it. */
 export async function signIn() {

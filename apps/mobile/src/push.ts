@@ -1,7 +1,11 @@
 /** Notices with the app closed. The PC sends them itself, encrypted. */
 import { ref } from 'vue';
 
+import { app, native } from './here';
+
+import { locale, t } from './i18n';
 import { ask, link, LOST, Refused } from './link';
+import { noticeTexts } from './notices';
 import { dropNotices, makeNotices, noticesOf } from './registration';
 
 export type PushState = 'unsupported' | 'install' | 'blocked' | 'off' | 'on';
@@ -14,8 +18,42 @@ const isIosApp = navigator.userAgent.includes('FogatApp');
 /** On an iPhone, notices only exist in the page added to the home screen. */
 export const needsInstall = () => isApple && !isIosApp && !isInstalled();
 
+interface Kept {
+  allowed: boolean;
+  /** Where the PC has to send them, if they are on. */
+  to: { endpoint: string; p256dh: string; auth: string } | null;
+}
+/** In the app they arrive without the page: it leaves ready what they will say. */
+export async function tellNotices() {
+  const names = link.pcs.length > 1 ? Object.fromEntries(link.pcs.map((one) => [one.room, one.name])) : {};
+  await native('here_notice_texts', { texts: { title: t('notices.title'), kinds: noticeTexts(locale.value), names } });
+}
+async function checkApp() {
+  const { room } = link;
+  const { allowed, to } = await native<Kept>('here_notices', { room });
+  if (room !== link.room) return;
+  push.value = to && allowed ? 'on' : 'off';
+  // The phone changes the address from time to time.
+  if (to && allowed && link.phase === 'online') await ask({ do: 'notices', to });
+}
+async function turnOnApp() {
+  const { room } = link;
+  await tellNotices();
+  const { allowed, to } = await native<Kept>('here_notices_on', { room, key: link.pushKey });
+  if (!allowed || !to) return void (push.value = allowed ? 'unsupported' : 'blocked');
+  try {
+    if (room !== link.room) throw new Refused(LOST);
+    await ask({ do: 'notices', to });
+    push.value = 'on';
+  } catch (error) {
+    await dropNotices(room);
+    throw error;
+  }
+}
+
 /** Each PC has its own: here, those of the one on screen. */
 export async function checkPush() {
+  if (app) return checkApp().catch(() => undefined);
   if (needsInstall()) push.value = 'install';
   else if (!('PushManager' in window) || !('Notification' in window)) push.value = 'unsupported';
   else if (Notification.permission === 'denied') push.value = 'blocked';
@@ -34,6 +72,7 @@ function sameKey(subscription: PushSubscription): boolean {
 }
 
 export async function turnOn() {
+  if (app) return turnOnApp();
   if ((await Notification.requestPermission()) !== 'granted') return checkPush();
   const { room } = link;
   const all = await makeNotices(room);

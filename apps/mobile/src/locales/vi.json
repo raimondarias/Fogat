@@ -239,5 +239,16 @@
   "here.deleteText": "Thế giới, tệp và bản sao lưu của máy chủ sẽ bị xóa vĩnh viễn khỏi điện thoại này.",
   "manage.address": "Địa chỉ để bạn bè tham gia.",
   "manage.access": "Những người cùng bạn quản lý máy chủ này.",
-  "manage.version": "Chuyển sang phiên bản Minecraft khác."
+  "manage.version": "Chuyển sang phiên bản Minecraft khác.",
+  "here.addresses": "Địa chỉ xero.lol",
+  "here.back": "Quay lại Fogat",
+  "here.pcTitle": "Điều khiển PC",
+  "here.pcText": "Quản lý các máy chủ trên PC của bạn từ đây",
+  "here.keep": "Nếu đổi hoặc đặt lại điện thoại, bạn sẽ mất địa chỉ này. Tài khoản sẽ giữ lại địa chỉ cho bạn.",
+  "here.account": "Không bắt buộc. Giữ các địa chỉ của bạn ngay cả khi đổi điện thoại và không bao giờ hỏi email.",
+  "here.codes": "Mỗi mã dùng được một lần nếu bạn không thể đăng nhập tài khoản. Hãy lưu chúng ngoài điện thoại này: chúng sẽ không hiện lại.",
+  "here.signOutTitle": "Đăng xuất trên điện thoại này?",
+  "here.signOutText": "Các địa chỉ vẫn ở trong tài khoản và điện thoại này sẽ ngừng sử dụng chúng.",
+  "here.safe": "Không có cổng nào được mở trên bộ định tuyến và IP của bạn không bị hiển thị. Địa chỉ này chỉ dẫn đến máy chủ Minecraft này, không dẫn đến điện thoại của bạn.",
+  "backups.plan": "Lên lịch sao lưu"
 }

@@ -239,5 +239,16 @@
   "here.deleteText": "它的世界、檔案和備份將從這支手機上永久刪除。",
   "manage.address": "供朋友加入的位址。",
   "manage.access": "與你一起管理此伺服器的人。",
-  "manage.version": "切換到其他 Minecraft 版本。"
+  "manage.version": "切換到其他 Minecraft 版本。",
+  "here.addresses": "xero.lol 位址",
+  "here.back": "返回 Fogat",
+  "here.pcTitle": "控制電腦",
+  "here.pcText": "在這裡管理你電腦上的伺服器",
+  "here.keep": "更換或重設手機後,你將失去此位址。使用帳戶可以保留它。",
+  "here.account": "選用。即使更換手機也能保留你的位址,且從不要求提供電子郵件。",
+  "here.codes": "無法登入帳戶時,每個代碼可使用一次。請存放在此手機以外的地方:它們不會再次顯示。",
+  "here.signOutTitle": "要在此手機上登出嗎?",
+  "here.signOutText": "位址會保留在帳戶中,此手機將不再使用它們。",
+  "here.safe": "不會在你的路由器上開啟任何連接埠,也不會顯示你的 IP。使用此位址只能連到這個 Minecraft 伺服器,無法連到你的手機。",
+  "backups.plan": "排程備份"
 }

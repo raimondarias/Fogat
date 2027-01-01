@@ -1,3 +1,5 @@
+import { app, native } from './here';
+
 /**
  * Browsers allow one subscription to notices per service worker, tied to the
  * key of one PC. So each PC has its own worker, which only receives notices:
@@ -28,6 +30,7 @@ export async function makeNotices(room: string): Promise<PushManager> {
 }
 
 export async function dropNotices(room: string): Promise<void> {
+  if (app) return native('here_notices_off', { room });
   const made = await find(room);
   await (await made?.pushManager?.getSubscription())?.unsubscribe().catch(() => false);
   await made?.unregister();

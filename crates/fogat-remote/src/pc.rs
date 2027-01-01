@@ -513,12 +513,12 @@ impl Drop for Asked {
     }
 }
 
-type Failure = Box<dyn std::error::Error + Send + Sync>;
+pub(crate) type Failure = Box<dyn std::error::Error + Send + Sync>;
 
 // The deprecation is about post-quantum keys, which `ring` does not have. What
 // matters travels encrypted with Noise inside.
 #[allow(deprecated)]
-fn tls() -> Result<Connector, Failure> {
+pub(crate) fn tls() -> Result<Connector, Failure> {
     let mut roots = rustls::RootCertStore::empty();
     roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
     let provider = Arc::new(rustls::crypto::ring::default_provider());

@@ -15,9 +15,9 @@ const NEEDS: Partial<Record<Page, Permission>> = { properties: 'settings', gamer
 export const pagesOf = (server: Server): Page[] =>
   PAGES.filter((page) => {
     // Nobody asks a PC for this: it is done there.
-    if (page === 'address' || page === 'access') return inside;
+    if (page === 'address' || page === 'access') return inside.value;
     // Mojang only offers its newest.
-    if (page === 'version') return inside && server.kind !== 'Bedrock';
+    if (page === 'version') return inside.value && server.kind !== 'Bedrock';
     const need = NEEDS[page];
     // The memory and the rest of the startup are only its owner's.
     if (link.guest && !(need && may(server.id, need))) return false;

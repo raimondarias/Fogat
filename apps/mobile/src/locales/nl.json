@@ -239,5 +239,16 @@
   "here.deleteText": "De werelden, bestanden en back-ups worden definitief van deze telefoon verwijderd.",
   "manage.address": "Een adres waarmee je vrienden meedoen.",
   "manage.access": "Mensen die deze server samen met jou beheren.",
-  "manage.version": "Overstappen op een andere Minecraft-versie."
+  "manage.version": "Overstappen op een andere Minecraft-versie.",
+  "here.addresses": "xero.lol-adressen",
+  "here.back": "Terug naar Fogat",
+  "here.pcTitle": "Een pc bedienen",
+  "here.pcText": "Beheer hier de servers op je pc",
+  "here.keep": "Als je van telefoon wisselt of hem reset, raak je dit adres kwijt. Met een account behoud je het.",
+  "here.account": "Optioneel. Bewaart je adressen ook als je van telefoon wisselt en vraagt nooit om je e-mailadres.",
+  "here.codes": "Elke code werkt één keer als je niet bij je account kunt. Bewaar ze buiten deze telefoon: ze worden niet opnieuw getoond.",
+  "here.signOutTitle": "Uitloggen op deze telefoon?",
+  "here.signOutText": "De adressen blijven in het account en deze telefoon gebruikt ze niet meer.",
+  "here.safe": "Er wordt geen poort op je router geopend en je IP wordt niet getoond. Wie dit adres gebruikt, bereikt alleen deze Minecraft-server, niet je telefoon.",
+  "backups.plan": "Back-ups plannen"
 }

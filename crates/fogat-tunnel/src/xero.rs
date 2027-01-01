@@ -168,6 +168,18 @@ pub struct AccountReply {
     pub overview: Overview,
 }
 
+/// It has no `Debug`: whoever has it is that person.
+#[derive(Serialize, Deserialize)]
+pub struct GuestSession {
+    pub session: String,
+    pub person: String,
+    pub name: String,
+}
+
+/// The page of the guests, which is the only one their service answers to.
+const PANEL: &str = "https://app.xero.lol";
+const GUEST_REQUESTS: [&str; 4] = ["invitations", "answer", "badge", "leave"];
+
 #[derive(Debug, Clone, Deserialize)]
 struct Known {
     pass: String,
@@ -518,6 +530,41 @@ impl XeroTunnel {
             R::Delete => self.act("delete", json!({ "ticket": ticket })).await?,
         };
         Ok(Some(reply))
+    }
+
+    /// With the account of this device, a session to see what other people share
+    /// with its Discord. The same that their page opens by itself.
+    pub async fn guest_session(&self) -> Result<GuestSession, TunnelError> {
+        let path = "/v1/guests/session";
+        let body = Some(serde_json::json!({}));
+        let answer = self.inner.ask(reqwest::Method::POST, path, body).await?;
+        serde_json::from_value(answer).map_err(|_| fail(UNREACHABLE))
+    }
+
+    /// What the page of the guests asks, from the app: its number and its answer.
+    pub async fn as_guest(
+        &self,
+        what: &str,
+        body: &serde_json::Value,
+        token: &str,
+    ) -> Result<(u16, serde_json::Value), TunnelError> {
+        if !GUEST_REQUESTS.contains(&what) {
+            return Err(fail(UNREACHABLE));
+        }
+        let answer = self
+            .inner
+            .http
+            .post(format!("{}/v1/web/{what}", self.inner.base))
+            .header("origin", PANEL)
+            .header("content-type", "application/json")
+            .bearer_auth(token)
+            .body(body.to_string())
+            .send()
+            .await
+            .map_err(|_| fail(UNREACHABLE))?;
+        let status = answer.status().as_u16();
+        let body = answer.bytes().await.map_err(|_| fail(UNREACHABLE))?;
+        Ok((status, serde_json::from_slice(&body).unwrap_or_default()))
     }
 
     /// Goes to the browser and comes back with a ticket for this PC.

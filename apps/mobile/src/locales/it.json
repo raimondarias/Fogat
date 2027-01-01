@@ -239,5 +239,16 @@
   "here.deleteText": "I suoi mondi, file e backup verranno eliminati definitivamente da questo telefono.",
   "manage.address": "Un indirizzo per far entrare i tuoi amici.",
   "manage.access": "Le persone che gestiscono questo server con te.",
-  "manage.version": "Passa a un'altra versione di Minecraft."
+  "manage.version": "Passa a un'altra versione di Minecraft.",
+  "here.addresses": "Indirizzi xero.lol",
+  "here.back": "Torna a Fogat",
+  "here.pcTitle": "Controlla un PC",
+  "here.pcText": "Gestisci da qui i server del tuo PC",
+  "here.keep": "Se cambi telefono o lo ripristini, perderai questo indirizzo. Con un account lo conservi.",
+  "here.account": "È facoltativo. Conserva i tuoi indirizzi anche se cambi telefono e non chiede mai l'e-mail.",
+  "here.codes": "Ognuno vale una volta se non riesci ad accedere al tuo account. Conservali fuori da questo telefono: non verranno più mostrati.",
+  "here.signOutTitle": "Uscire dall'account su questo telefono?",
+  "here.signOutText": "Gli indirizzi restano nell'account e questo telefono smetterà di usarli.",
+  "here.safe": "Nessuna porta viene aperta sul router e il tuo IP non viene mostrato. Chi usa questo indirizzo raggiunge solo questo server Minecraft, non il tuo telefono.",
+  "backups.plan": "Programma i backup"
 }
