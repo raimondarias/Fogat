@@ -78,6 +78,80 @@ pub struct ItemName {
     pub name: String,
 }
 
+/// The version whose files were downloaded last.
+pub fn last_used(cache: &Path) -> Option<String> {
+    std::fs::read_dir(cache)
+        .ok()?
+        .flatten()
+        .filter_map(|entry| {
+            let at = entry.path().join(LOOKS).metadata().ok()?.modified().ok()?;
+            Some((at, entry.file_name().into_string().ok()?))
+        })
+        .max()
+        .map(|(_, version)| version)
+}
+
+/// What Java calls the items that Bedrock calls differently.
+const BEDROCK_NAMES: &[(&str, &str)] = &[
+    ("bed", "red_bed"),
+    ("boat", "oak_boat"),
+    ("brick_block", "bricks"),
+    ("banner", "white_banner"),
+    ("chain", "iron_chain"),
+    ("concretepowder", "white_concrete_powder"),
+    ("darkoak_sign", "dark_oak_sign"),
+    ("deadbush", "dead_bush"),
+    ("end_brick_stairs", "end_stone_brick_stairs"),
+    ("end_bricks", "end_stone_bricks"),
+    ("fence_gate", "oak_fence_gate"),
+    ("golden_rail", "powered_rail"),
+    ("grass_path", "dirt_path"),
+    ("hardened_clay", "terracotta"),
+    ("frame", "item_frame"),
+    ("glow_frame", "glow_item_frame"),
+    ("lit_pumpkin", "jack_o_lantern"),
+    ("magma", "magma_block"),
+    ("melon_block", "melon"),
+    ("mob_spawner", "spawner"),
+    ("nether_brick", "nether_bricks"),
+    ("netherbrick", "nether_brick"),
+    ("noteblock", "note_block"),
+    ("quartz_ore", "nether_quartz_ore"),
+    ("red_nether_brick", "red_nether_bricks"),
+    ("silver_glazed_terracotta", "light_gray_glazed_terracotta"),
+    ("slime", "slime_block"),
+    ("snow", "snow_block"),
+    ("snow_layer", "snow"),
+    ("stone_stairs", "cobblestone_stairs"),
+    ("normal_stone_stairs", "stone_stairs"),
+    ("stonecutter_block", "stonecutter"),
+    ("trip_wire", "string"),
+    ("trapdoor", "oak_trapdoor"),
+    ("undyed_shulker_box", "shulker_box"),
+    ("unlit_redstone_torch", "redstone_torch"),
+    ("waterlily", "lily_pad"),
+    ("web", "cobweb"),
+    ("wooden_button", "oak_button"),
+    ("wooden_door", "oak_door"),
+    ("wooden_pressure_plate", "oak_pressure_plate"),
+    ("appleenchanted", "enchanted_golden_apple"),
+    ("fireworks", "firework_rocket"),
+    ("horsearmorleather", "leather_horse_armor"),
+    ("muttonraw", "mutton"),
+    ("muttoncooked", "cooked_mutton"),
+    ("turtle_shell_piece", "turtle_scute"),
+    ("zombie_pigman_spawn_egg", "zombified_piglin_spawn_egg"),
+    ("evocation_illager_spawn_egg", "evoker_spawn_egg"),
+];
+
+pub fn from_bedrock(id: &str) -> String {
+    let name = id.strip_prefix("minecraft:").unwrap_or(id);
+    BEDROCK_NAMES
+        .iter()
+        .find(|(theirs, _)| *theirs == name)
+        .map_or_else(|| id.to_string(), |(_, java)| format!("minecraft:{java}"))
+}
+
 pub struct Items {
     looks: zip::ZipArchive<File>,
     texts: HashMap<String, String>,

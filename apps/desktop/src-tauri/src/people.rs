@@ -220,7 +220,16 @@ pub fn state_of(
     let status = state.processes.status(server_id);
     // What they carry is in the server's memory while they play.
     let playing = status.players.iter().any(|p| p.eq_ignore_ascii_case(name));
-    if status.ready && playing && !bds::is_bedrock(&dir) {
+    if bds::is_bedrock(&dir) {
+        if status.ready && playing {
+            let held = state
+                .processes
+                .with_bedrock_saving_paused(server_id, SAVE_WAIT, |sizes| {
+                    playerdata::read_bedrock(&dir, uuid, Some(&sizes))
+                });
+            return held.map_err(report);
+        }
+    } else if status.ready && playing {
         state
             .processes
             .save_now(server_id, SAVE_WAIT)
@@ -281,10 +290,16 @@ pub fn take_item(
     if !status.ready || !playing {
         return Err("The player has to be connected to change what they carry.".to_string());
     }
-    let console_slot = playerdata::slot_name(seen.place, seen.slot)
-        .ok_or_else(|| "That place of the inventory does not exist.".to_string())?;
-    let version = record_of(state, server_id)?.version;
-    let command = players::empty_slot_command(name, &console_slot, &version).map_err(report)?;
+    let nowhere = || "That place of the inventory does not exist.".to_string();
+    let record = record_of(state, server_id)?;
+    let command = if record.kind == bds::KIND {
+        let slot = playerdata::bedrock_slot_name(seen.place, seen.slot).ok_or_else(nowhere)?;
+        players::empty_bedrock_slot_command(name, &slot)
+    } else {
+        let slot = playerdata::slot_name(seen.place, seen.slot).ok_or_else(nowhere)?;
+        players::empty_slot_command(name, &slot, &record.version)
+    }
+    .map_err(report)?;
     let there = |now: &Option<PlayerState>| {
         now.as_ref()
             .and_then(|now| now.item_at(seen.place, seen.slot))
@@ -320,8 +335,29 @@ struct ItemsProgress {
     message: String,
 }
 
+/// Bedrock's items look like Java's, and only Java's can be downloaded: the
+/// newest version or, without internet, the last one that was.
+fn java_looks(cache: &Path) -> Result<String, String> {
+    static NEWEST: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    if let Some(version) = NEWEST.get() {
+        return Ok(version.clone());
+    }
+    match fogat_core::mcjars::list_versions("Vanilla") {
+        Ok(versions) => {
+            let version = versions.into_iter().next().unwrap_or_default();
+            Ok(NEWEST.get_or_init(|| version).clone())
+        }
+        Err(err) => fogat_core::items::last_used(cache).ok_or_else(|| report(err)),
+    }
+}
+
 fn open_items(app: &AppHandle, state: &AppState, server_id: i64) -> Result<Items, String> {
-    let version = record_of(state, server_id)?.version;
+    let record = record_of(state, server_id)?;
+    let version = if record.kind == bds::KIND {
+        java_looks(&state.app_data.join("items"))?
+    } else {
+        record.version
+    };
     let language = with_db(state, |db| db.get_settings())?.language;
     let mut tell = |message: String| {
         let _ = app.emit("items-progress", ItemsProgress { server_id, message });
@@ -354,12 +390,18 @@ pub async fn item_looks(
     let handle = app.clone();
     blocking(app, move |state| {
         let mut game = open_items(&handle, state, server_id)?;
+        let bedrock = record_of(state, server_id)?.kind == bds::KIND;
         let mut looks = Looks::default();
         for id in items.into_iter().take(MOST_ITEMS) {
-            if let Some(name) = game.name(&id) {
+            let own = if bedrock {
+                fogat_core::items::from_bedrock(&id)
+            } else {
+                id.clone()
+            };
+            if let Some(name) = game.name(&own) {
                 looks.names.insert(id.clone(), name);
             }
-            if let Some(icon) = game.icon(&id) {
+            if let Some(icon) = game.icon(&own) {
                 looks.icons.insert(id, fogat_core::image_url(&icon));
             }
         }

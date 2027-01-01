@@ -41,7 +41,7 @@ const tabs = computed(() =>
     { value: 'inventory' as const, label: t('players.inventory'), icon: PackageClosedIcon },
     { value: 'moderation' as const, label: t('players.moderation'), icon: SlidersHorizontalIcon },
     { value: 'history' as const, label: t('players.history'), icon: HistoryIcon },
-  ].filter((one) => !bedrock.value || one.value !== 'inventory'),
+  ],
 );
 
 /** Every read asks the server to save: not more often than this. */
@@ -55,11 +55,12 @@ let current: Promise<void> | null = null;
 let readAt = 0;
 let timer = 0;
 let closed = false;
-const watched = computed(() => !bedrock.value && (tab.value === 'summary' || tab.value === 'inventory'));
+const watched = computed(() => tab.value === 'summary' || tab.value === 'inventory');
 
 function schedule() {
   clearTimeout(timer);
-  if (closed || !watched.value || !connected.value) return;
+  // Bedrock stops its saves for a moment to be read: only when it is asked to.
+  if (closed || bedrock.value || !watched.value || !connected.value) return;
   timer = window.setTimeout(() => void read(), Math.max(0, readAt + EVERY_MS - Date.now()));
 }
 
@@ -149,12 +150,12 @@ const facts = computed(() => {
         </p>
         <dl class="m-0 flex flex-col gap-2 text-sm">
           <div v-if="player.uuid">
-            <dt class="text-secondary">UUID</dt>
+            <dt class="text-secondary">{{ bedrock ? 'XUID' : 'UUID' }}</dt>
             <dd class="m-0 flex items-start gap-1">
               <code class="min-w-0 flex-1 select-all break-all font-mono text-contrast">{{ player.uuid }}</code>
               <Button
                 icon-only size="xs"
-                :aria-label="`${t('common.copy')}: UUID`"
+                :aria-label="`${t('common.copy')}: ${bedrock ? 'XUID' : 'UUID'}`"
                 :title="t('common.copy')"
                 @click="copyText(player.uuid)"
               >
@@ -179,7 +180,6 @@ const facts = computed(() => {
             :state="data"
             :loaded="loaded"
             :failure="failure"
-            :bedrock="bedrock"
             :disabled="actions.working.value || actions.blocked.value"
             :blocked="actions.blocked.value"
             @retry="read"

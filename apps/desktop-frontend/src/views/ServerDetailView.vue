@@ -10,7 +10,7 @@ import {
 import { computed, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 
-import { acceptEula, farRetry, openServerFolder, storageStatus } from '../api';
+import { acceptEula, farRetry, openServerFolder, storageStatus, useServerJar } from '../api';
 import PhoneIcon from '../assets/phone.svg';
 import CopyField from '../components/CopyField.vue';
 import FarPhase from '../components/FarPhase.vue';
@@ -25,6 +25,7 @@ import StatusBadge from '../components/StatusBadge.vue';
 import { configTabsOf, isBedrock, isConfigTab, isHorizon, isNative, isSoulshale, menuLook, openable, tabLook, tabOf, type ServerTab } from '../composables/serverTabs';
 import { may, useFar } from '../composables/devices';
 import { confirm } from '../composables/feedback';
+import { pickOwnJar } from '../composables/ownJar';
 import { privateValue } from '../composables/privacy';
 import { isBehind } from '../composables/restart';
 import {
@@ -40,6 +41,7 @@ import {
   stop,
   useServer,
 } from '../composables/servers';
+import { hasOwnJar } from '../editions';
 import { isFar, isShared } from '../farCalls';
 import { formatTime, formatRam, t, tBackend } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
@@ -150,6 +152,15 @@ async function onAcceptEula() {
   void start(target);
 }
 
+/** Its own server.jar did not get here, or it was not the right one. */
+async function chooseJar() {
+  const target = id.value;
+  await run(async () => {
+    const found = await pickOwnJar();
+    if (found) await useServerJar(target, found.path, '');
+  });
+}
+
 async function onInstall() {
   const target = id.value;
   if (needsLicence.value && !(acceptsEula.value && (await run(() => acceptEula(target))))) return;
@@ -238,6 +249,7 @@ async function onInstall() {
         <EulaCheckbox v-model="acceptsEula" bedrock class="mt-4" />
         <p class="m-0 ms-7 mt-2 text-sm text-secondary">{{ t('eula.first') }}</p>
       </template>
+      <Button v-if="hasOwnJar(record)" class="me-2 mt-4" :disabled="status === 'installing'" @click="chooseJar">{{ t('create.customPick') }}</Button>
       <Button
         type="colored"
         class="mt-4"

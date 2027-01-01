@@ -336,7 +336,6 @@
   "Could not save the item pictures: {}": "Nie udało się zapisać obrazków przedmiotów: {}",
   "Could not save the history: {}": "Nie udało się zapisać historii: {}",
   "Could not draw the image: {}": "Nie udało się narysować obrazu: {}",
-  "Bedrock servers do not let anyone read what each player carries.": "Serwery Bedrock nie pozwalają nikomu odczytać, co ma przy sobie każdy gracz.",
   "That player ID is not valid.": "Ten identyfikator gracza jest nieprawidłowy.",
   "Could not read what Minecraft saved of this player.": "Nie udało się odczytać tego, co Minecraft zapisał o tym graczu.",
   "That item or amount is not valid.": "Ten przedmiot lub ta ilość są nieprawidłowe.",
@@ -534,5 +533,15 @@
   "That link has already been used or has expired. Ask for another one.": "Ten link został już wykorzystany lub wygasł. Poproś o nowy.",
   "That link is yours. Send it to the person you want to invite.": "To twój własny link. Wyślij go osobie, którą chcesz zaprosić.",
   "That is not an invitation link of Fogat.": "To nie jest link z zaproszeniem Fogat.",
-  "The link could not be created. Try again.": "Nie udało się utworzyć linku. Spróbuj ponownie."
+  "The link could not be created. Try again.": "Nie udało się utworzyć linku. Spróbuj ponownie.",
+  "That file is not a valid .jar.": "Ten plik nie jest prawidłowym plikiem .jar.",
+  "That .jar cannot be started by itself: it is a plugin, a mod or a library.": "Tego pliku .jar nie można uruchomić samodzielnie: to plugin, mod lub biblioteka.",
+  "That .jar is a proxy, not a Minecraft server.": "Ten plik .jar to proxy, a nie serwer Minecraft.",
+  "Forge, NeoForge and Quilt do not start from a single .jar. Choose them in the list of Java servers.": "Forge, NeoForge i Quilt nie uruchamiają się z jednego pliku .jar. Wybierz je na liście serwerów Java.",
+  "Could not copy the .jar to the server: {}": "Nie udało się skopiować pliku .jar na serwer: {}",
+  "This software cannot be started from a .jar of your own.": "Tego oprogramowania nie można uruchomić z własnego pliku .jar.",
+  "The server.jar of this server is missing. Choose it again.": "Brakuje pliku server.jar tego serwera. Wybierz go ponownie.",
+  "This server uses your own server.jar. Replace that file instead.": "Ten serwer używa twojego własnego server.jar. Zamiast tego zmień ten plik.",
+  "A server with your own server.jar cannot be moved to XeroHost yet.": "Serwera z własnym server.jar nie można jeszcze przenieść do XeroHost.",
+  "The world is being saved or copied. Wait until it finishes and try again.": "Świat jest zapisywany lub kopiowany. Poczekaj, aż się to skończy, i spróbuj ponownie."
 }

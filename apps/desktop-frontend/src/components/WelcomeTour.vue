@@ -9,11 +9,11 @@ import {
   XIcon,
 } from '@orbiont/assets';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch, type Component } from 'vue';
-import { useRouter } from 'vue-router';
 
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import PhoneIcon from '../assets/phone.svg';
 import { calm } from '../composables/appearance';
+import { openCreate } from '../composables/createWindow';
 import { confirmRequest } from '../composables/feedback';
 import { modalOpen } from '../composables/modal';
 import {
@@ -38,7 +38,6 @@ interface Box {
 const MARGIN = 12;
 const GAP = 14;
 
-const router = useRouter();
 const headingId = useId();
 const card = ref<HTMLElement | null>(null);
 const heading = ref<HTMLElement | null>(null);
@@ -223,7 +222,7 @@ function onKeydown(event: KeyboardEvent): void {
 
 function createFirst(): void {
   finishTour();
-  void router.push('/create');
+  openCreate();
 }
 
 watch(

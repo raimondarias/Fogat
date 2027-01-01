@@ -336,7 +336,6 @@
   "Could not save the item pictures: {}": "아이템 이미지를 저장하지 못했습니다: {}",
   "Could not save the history: {}": "기록을 저장하지 못했습니다: {}",
   "Could not draw the image: {}": "이미지를 그리지 못했습니다: {}",
-  "Bedrock servers do not let anyone read what each player carries.": "Bedrock 서버에서는 각 플레이어가 가진 것을 읽을 수 없습니다.",
   "That player ID is not valid.": "그 플레이어 ID는 올바르지 않습니다.",
   "Could not read what Minecraft saved of this player.": "Minecraft가 이 플레이어에 대해 저장한 내용을 읽지 못했습니다.",
   "That item or amount is not valid.": "그 아이템이나 수량이 올바르지 않습니다.",
@@ -534,5 +533,15 @@
   "That link has already been used or has expired. Ask for another one.": "이미 사용되었거나 만료된 링크입니다. 새 링크를 요청하세요.",
   "That link is yours. Send it to the person you want to invite.": "본인의 링크입니다. 초대할 사람에게 보내세요.",
   "That is not an invitation link of Fogat.": "Fogat 초대 링크가 아닙니다.",
-  "The link could not be created. Try again.": "링크를 만들지 못했습니다. 다시 시도하세요."
+  "The link could not be created. Try again.": "링크를 만들지 못했습니다. 다시 시도하세요.",
+  "That file is not a valid .jar.": "올바른 .jar 파일이 아닙니다.",
+  "That .jar cannot be started by itself: it is a plugin, a mod or a library.": "이 .jar는 단독으로 시작할 수 없습니다. 플러그인, 모드 또는 라이브러리입니다.",
+  "That .jar is a proxy, not a Minecraft server.": "이 .jar는 Minecraft 서버가 아니라 프록시입니다.",
+  "Forge, NeoForge and Quilt do not start from a single .jar. Choose them in the list of Java servers.": "Forge, NeoForge, Quilt는 단일 .jar로 시작하지 않습니다. Java 서버 목록에서 선택하세요.",
+  "Could not copy the .jar to the server: {}": ".jar를 서버로 복사하지 못했습니다: {}",
+  "This software cannot be started from a .jar of your own.": "이 소프트웨어는 내 .jar로 시작할 수 없습니다.",
+  "The server.jar of this server is missing. Choose it again.": "이 서버의 server.jar가 없습니다. 다시 선택하세요.",
+  "This server uses your own server.jar. Replace that file instead.": "이 서버는 내 server.jar를 사용합니다. 대신 그 파일을 바꾸세요.",
+  "A server with your own server.jar cannot be moved to XeroHost yet.": "내 server.jar를 쓰는 서버는 아직 XeroHost로 옮길 수 없습니다.",
+  "The world is being saved or copied. Wait until it finishes and try again.": "월드를 저장하거나 복사하는 중입니다. 끝날 때까지 기다린 후 다시 시도하세요."
 }

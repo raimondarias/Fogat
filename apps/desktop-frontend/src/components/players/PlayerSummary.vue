@@ -15,7 +15,6 @@ const props = defineProps<{
   state: PlayerState | null;
   loaded: boolean;
   failure: string;
-  bedrock: boolean;
   disabled: boolean;
   /** The server is starting. */
   blocked: boolean;
@@ -67,8 +66,7 @@ const deeds = computed(() => {
       <p v-if="blocked" class="field-hint">{{ t('players.blocked') }}</p>
     </section>
 
-    <p v-if="bedrock" class="panel m-0 text-secondary">{{ t('players.bedrockHidden') }}</p>
-    <p v-else-if="!loaded" class="m-0 text-secondary" aria-live="polite">{{ t('common.loading') }}</p>
+    <p v-if="!loaded" class="m-0 text-secondary" aria-live="polite">{{ t('common.loading') }}</p>
     <div v-else-if="failure && !state" class="panel">
       <p class="m-0 mb-3 text-red" role="alert">{{ failure }}</p>
       <Button @click="emit('retry')">{{ t('common.retry') }}</Button>

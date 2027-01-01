@@ -110,6 +110,11 @@ pub async fn hosting_move(
         if record.kind == "Bedrock" {
             return Err("Only Java servers can be moved to XeroHost for now.".to_string());
         }
+        if fogat_core::own_jar::is_own(record.variant.as_deref()) {
+            return Err(
+                "A server with your own server.jar cannot be moved to XeroHost yet.".to_string(),
+            );
+        }
         if properties::eula_accepted(&dir) != Some(true) {
             return Err("Accept the Minecraft EULA before starting the server.".to_string());
         }

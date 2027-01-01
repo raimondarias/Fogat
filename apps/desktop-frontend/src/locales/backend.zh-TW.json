@@ -336,7 +336,6 @@
   "Could not save the item pictures: {}": "無法儲存物品圖片：{}",
   "Could not save the history: {}": "無法儲存紀錄：{}",
   "Could not draw the image: {}": "無法繪製圖片：{}",
-  "Bedrock servers do not let anyone read what each player carries.": "基岩版伺服器不允許查看每位玩家攜帶的物品。",
   "That player ID is not valid.": "該玩家 ID 無效。",
   "Could not read what Minecraft saved of this player.": "無法讀取 Minecraft 儲存的此玩家資料。",
   "That item or amount is not valid.": "該物品或數量無效。",
@@ -534,5 +533,15 @@
   "That link has already been used or has expired. Ask for another one.": "此連結已被使用或已到期。請索取新的連結。",
   "That link is yours. Send it to the person you want to invite.": "這是你自己的連結。請把它傳給你想邀請的人。",
   "That is not an invitation link of Fogat.": "這不是 Fogat 的邀請連結。",
-  "The link could not be created. Try again.": "無法建立連結。請再試一次。"
+  "The link could not be created. Try again.": "無法建立連結。請再試一次。",
+  "That file is not a valid .jar.": "該檔案不是有效的 .jar。",
+  "That .jar cannot be started by itself: it is a plugin, a mod or a library.": "該 .jar 無法單獨啟動：它是插件、模組或函式庫。",
+  "That .jar is a proxy, not a Minecraft server.": "該 .jar 是代理伺服器，不是 Minecraft 伺服器。",
+  "Forge, NeoForge and Quilt do not start from a single .jar. Choose them in the list of Java servers.": "Forge、NeoForge 和 Quilt 無法透過單一 .jar 啟動。請在 Java 伺服器清單中選擇它們。",
+  "Could not copy the .jar to the server: {}": "無法將 .jar 複製到伺服器：{}",
+  "This software cannot be started from a .jar of your own.": "此軟體無法透過你自己的 .jar 啟動。",
+  "The server.jar of this server is missing. Choose it again.": "此伺服器缺少 server.jar。請重新選擇。",
+  "This server uses your own server.jar. Replace that file instead.": "此伺服器使用你自己的 server.jar。請改為更換該檔案。",
+  "A server with your own server.jar cannot be moved to XeroHost yet.": "使用自己的 server.jar 的伺服器目前還無法移至 XeroHost。",
+  "The world is being saved or copied. Wait until it finishes and try again.": "世界正在儲存或複製。請等待完成後再試一次。"
 }

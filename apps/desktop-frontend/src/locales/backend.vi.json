@@ -336,7 +336,6 @@
   "Could not save the item pictures: {}": "Không thể lưu hình ảnh vật phẩm: {}",
   "Could not save the history: {}": "Không thể lưu lịch sử: {}",
   "Could not draw the image: {}": "Không thể vẽ hình ảnh: {}",
-  "Bedrock servers do not let anyone read what each player carries.": "Máy chủ Bedrock không cho xem mỗi người chơi mang gì.",
   "That player ID is not valid.": "ID người chơi đó không hợp lệ.",
   "Could not read what Minecraft saved of this player.": "Không thể đọc những gì Minecraft đã lưu của người chơi này.",
   "That item or amount is not valid.": "Vật phẩm hoặc số lượng đó không hợp lệ.",
@@ -534,5 +533,15 @@
   "That link has already been used or has expired. Ask for another one.": "Liên kết này đã được dùng hoặc đã hết hạn. Hãy xin liên kết khác.",
   "That link is yours. Send it to the person you want to invite.": "Đây là liên kết của bạn. Hãy gửi cho người bạn muốn mời.",
   "That is not an invitation link of Fogat.": "Đây không phải là liên kết mời của Fogat.",
-  "The link could not be created. Try again.": "Không thể tạo liên kết. Hãy thử lại."
+  "The link could not be created. Try again.": "Không thể tạo liên kết. Hãy thử lại.",
+  "That file is not a valid .jar.": "Tệp đó không phải là .jar hợp lệ.",
+  "That .jar cannot be started by itself: it is a plugin, a mod or a library.": "Tệp .jar đó không thể tự khởi động: nó là plugin, mod hoặc thư viện.",
+  "That .jar is a proxy, not a Minecraft server.": "Tệp .jar đó là proxy, không phải máy chủ Minecraft.",
+  "Forge, NeoForge and Quilt do not start from a single .jar. Choose them in the list of Java servers.": "Forge, NeoForge và Quilt không khởi động từ một tệp .jar duy nhất. Hãy chọn chúng trong danh sách máy chủ Java.",
+  "Could not copy the .jar to the server: {}": "Không thể sao chép tệp .jar vào máy chủ: {}",
+  "This software cannot be started from a .jar of your own.": "Phần mềm này không thể khởi động từ tệp .jar của bạn.",
+  "The server.jar of this server is missing. Choose it again.": "Thiếu server.jar của máy chủ này. Hãy chọn lại.",
+  "This server uses your own server.jar. Replace that file instead.": "Máy chủ này dùng server.jar của bạn. Hãy thay tệp đó.",
+  "A server with your own server.jar cannot be moved to XeroHost yet.": "Chưa thể chuyển máy chủ dùng server.jar của bạn sang XeroHost.",
+  "The world is being saved or copied. Wait until it finishes and try again.": "Thế giới đang được lưu hoặc sao chép. Hãy đợi hoàn tất rồi thử lại."
 }

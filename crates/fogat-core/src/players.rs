@@ -368,6 +368,12 @@ pub fn empty_slot_command(name: &str, slot: &str, version: &str) -> Result<Strin
     })
 }
 
+/// The same for Bedrock, with `slot` from `playerdata::bedrock_slot_name`.
+pub fn empty_bedrock_slot_command(name: &str, slot: &str) -> Result<String, CoreError> {
+    let name = bds::check_name(name)?;
+    Ok(format!("replaceitem entity \"{name}\" {slot} air"))
+}
+
 pub fn contains(entries: &[PlayerEntry], name: &str) -> bool {
     entries.iter().any(|e| e.name.eq_ignore_ascii_case(name))
 }

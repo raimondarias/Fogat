@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { PlusIcon, XIcon } from '@orbiont/assets';
-import { useRouter } from 'vue-router';
 
+import { openCreate } from '../composables/createWindow';
 import { discardPack, type PackDownload } from '../composables/modpacks';
 import { useProgress } from '../composables/tasks';
 import { t } from '../i18n';
@@ -12,7 +12,6 @@ import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 /** A modpack among the servers: it will be one of them when it is ready. */
 const props = defineProps<{ pack: PackDownload }>();
-const router = useRouter();
 const { percent } = useProgress(() => props.pack.id);
 </script>
 
@@ -28,7 +27,7 @@ const { percent } = useProgress(() => props.pack.id);
       <div class="mt-3 flex min-h-9 items-center gap-3">
         <template v-if="pack.file">
           <Button class="ms-auto" :aria-label="`${t('modpack.discard')}: ${pack.title}`" @click="discardPack(pack.id)">{{ t('modpack.discard') }}</Button>
-          <Button type="colored" :aria-label="`${t('servers.create')}: ${pack.title}`" @click="router.push(`/create?pack=${pack.id}`)">
+          <Button type="colored" :aria-label="`${t('servers.create')}: ${pack.title}`" @click="openCreate(pack.id)">
             <PlusIcon aria-hidden="true" /> {{ t('servers.create') }}
           </Button>
         </template>

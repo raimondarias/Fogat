@@ -336,7 +336,6 @@
   "Could not save the item pictures: {}": "Kon de plaatjes van voorwerpen niet opslaan: {}",
   "Could not save the history: {}": "Kon de geschiedenis niet opslaan: {}",
   "Could not draw the image: {}": "Kon de afbeelding niet tekenen: {}",
-  "Bedrock servers do not let anyone read what each player carries.": "Bij Bedrock-servers kan niemand lezen wat elke speler bij zich heeft.",
   "That player ID is not valid.": "Dat speler-ID is niet geldig.",
   "Could not read what Minecraft saved of this player.": "Kon niet lezen wat Minecraft van deze speler heeft opgeslagen.",
   "That item or amount is not valid.": "Dat voorwerp of aantal is niet geldig.",
@@ -534,5 +533,15 @@
   "That link has already been used or has expired. Ask for another one.": "Deze link is al gebruikt of verlopen. Vraag om een nieuwe.",
   "That link is yours. Send it to the person you want to invite.": "Deze link is van jou. Stuur hem naar de persoon die je wilt uitnodigen.",
   "That is not an invitation link of Fogat.": "Dat is geen uitnodigingslink van Fogat.",
-  "The link could not be created. Try again.": "De link kon niet worden gemaakt. Probeer het opnieuw."
+  "The link could not be created. Try again.": "De link kon niet worden gemaakt. Probeer het opnieuw.",
+  "That file is not a valid .jar.": "Dat bestand is geen geldige .jar.",
+  "That .jar cannot be started by itself: it is a plugin, a mod or a library.": "Die .jar kan niet op zichzelf worden gestart: het is een plugin, een mod of een bibliotheek.",
+  "That .jar is a proxy, not a Minecraft server.": "Die .jar is een proxy, geen Minecraft-server.",
+  "Forge, NeoForge and Quilt do not start from a single .jar. Choose them in the list of Java servers.": "Forge, NeoForge en Quilt starten niet vanuit één .jar. Kies ze in de lijst met Java-servers.",
+  "Could not copy the .jar to the server: {}": "De .jar kon niet naar de server worden gekopieerd: {}",
+  "This software cannot be started from a .jar of your own.": "Deze software kan niet vanuit je eigen .jar worden gestart.",
+  "The server.jar of this server is missing. Choose it again.": "De server.jar van deze server ontbreekt. Kies het opnieuw.",
+  "This server uses your own server.jar. Replace that file instead.": "Deze server gebruikt je eigen server.jar. Vervang in plaats daarvan dat bestand.",
+  "A server with your own server.jar cannot be moved to XeroHost yet.": "Een server met je eigen server.jar kan nog niet naar XeroHost worden verplaatst.",
+  "The world is being saved or copied. Wait until it finishes and try again.": "De wereld wordt opgeslagen of gekopieerd. Wacht tot dat klaar is en probeer het opnieuw."
 }

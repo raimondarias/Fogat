@@ -143,11 +143,22 @@ export const install = (id: number) => track(id, 'install', () => api.installSer
 
 /** Installs a new server with whatever was chosen for it. If something fails,
  * its page offers to continue. */
-export async function setUp(id: number, options: { pack?: string; eula: boolean }): Promise<void> {
+export interface NewServerSetup {
+  /** The file of a modpack. */
+  pack?: string;
+  /** The person's own server.jar. */
+  jar?: string;
+  /** With Geyser and Floodgate, for Bedrock players. */
+  geyser?: boolean;
+  eula: boolean;
+}
+export async function setUp(id: number, options: NewServerSetup): Promise<void> {
   const done = await track(id, 'install', async () => {
     // Bedrock's licence has to be accepted before downloading it.
     if (options.eula) await api.acceptEula(id);
+    if (options.jar) await api.useServerJar(id, options.jar, '');
     await api.installServer(id);
+    if (options.geyser) await api.bedrockEnable(id);
     if (options.pack) await addModpack(id, options.pack);
   });
   if (done && options.eula) await start(id);
@@ -183,6 +194,11 @@ export const forceStop = (id: number) => track(id, 'stop', () => api.stopServer(
 export const restart = (id: number) => track(id, 'restart', () => api.restartServer(id));
 export const changeVersion = (id: number, version: string, keepBackup: boolean) =>
   track(id, 'version', () => api.changeVersion(id, version, keepBackup));
+
+/** Another file for a server with its own server.jar. */
+export const replaceJar = async (id: number, path: string, version: string) => {
+  if (await track(id, 'version', () => api.useServerJar(id, path, version))) toast('success', t('jar.done'));
+};
 
 export const reinstall = async (id: number) => {
   if (await track(id, 'reinstall', () => api.reinstallServer(id))) toast('success', t('reinstall.done'));

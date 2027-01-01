@@ -17,6 +17,7 @@ use fogat_core::keeper;
 use fogat_core::logs;
 use fogat_core::mcjars;
 use fogat_core::modrinth::{self, ContentKind, Filters, SearchPage};
+use fogat_core::own_jar;
 use fogat_core::players::{self, PlayerList};
 use fogat_core::processes::{ConsoleLine, LiveStatus, Lost, ProcessManager};
 use fogat_core::properties;
@@ -656,6 +657,62 @@ async fn install_server(
     })
 }
 
+/// What a .jar that the person chose is.
+#[tauri::command(async)]
+fn inspect_server_jar(path: String) -> Result<own_jar::JarInfo, String> {
+    own_jar::inspect(Path::new(path.trim())).map_err(report)
+}
+
+/// Puts the person's own .jar in a server that starts from one. If it was
+/// already installed, `version` is the one of Minecraft that the new file has.
+#[tauri::command]
+async fn use_server_jar(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    server_id: i64,
+    path: String,
+    version: String,
+) -> Result<ServerRecord, String> {
+    let _guard = reserve(&state, server_id)?;
+    let record = record_of(&state, server_id)?;
+    if !own_jar::is_own(record.variant.as_deref()) {
+        return Err("This software cannot be started from a .jar of your own.".to_string());
+    }
+    let dir = dir_of(&record, &with_db(&state, |db| db.get_settings())?);
+    let target = dir.clone();
+    let bring = blocking(app.clone(), move |_| {
+        own_jar::bring(Path::new(path.trim()), &target).map_err(report)
+    });
+    if !record.installed {
+        bring.await?;
+        return Ok(record);
+    }
+    let asked = version.clone();
+    let known = blocking(app.clone(), move |_| {
+        mcjars::required_java(&asked).map_err(report)
+    });
+    // Before stopping anything.
+    known.await?;
+    let work = async {
+        bring.await?;
+        let variant = record.variant.as_deref();
+        let done = install_files(
+            &app,
+            &state,
+            server_id,
+            &record.kind,
+            &version,
+            variant,
+            &dir,
+        )
+        .await?;
+        with_db(&state, |db| {
+            db.set_server_version(server_id, &done.version, Some(&done.program), done.java)
+        })
+    };
+    live::while_off(&app, &state, server_id, work).await
+}
+
 /// What a server that starts from nothing needs: above all, a free port.
 fn first_settings(
     state: &AppState,
@@ -799,12 +856,26 @@ async fn install_files(
     let (jar_name, java_bin) =
         tauri::async_runtime::spawn_blocking(move || -> Result<(String, PathBuf), String> {
             let mut progress = progress_for(handle, server_id);
-            progress(format!("Getting {kind} for Minecraft {version}…"));
-            let build =
-                mcjars::latest_build_for(&kind, &version, variant.as_deref()).map_err(report)?;
-            let java_bin = java::ensure_java(major, &base, configured.as_deref(), &mut progress)
-                .map_err(report)?;
-            downloads::execute_steps(&build.installation, &dir, &mut progress).map_err(report)?;
+            let ensure_java = |progress: mcjars::ProgressCallback<'_>| {
+                java::ensure_java(major, &base, configured.as_deref(), progress).map_err(report)
+            };
+            let java_bin = if own_jar::is_own(variant.as_deref()) {
+                // The person brought it: nothing to download over it.
+                if !dir.join(own_jar::FILE).is_file() {
+                    return Err(
+                        "The server.jar of this server is missing. Choose it again.".to_string()
+                    );
+                }
+                ensure_java(&mut progress)?
+            } else {
+                progress(format!("Getting {kind} for Minecraft {version}…"));
+                let build = mcjars::latest_build_for(&kind, &version, variant.as_deref())
+                    .map_err(report)?;
+                let java_bin = ensure_java(&mut progress)?;
+                downloads::execute_steps(&build.installation, &dir, &mut progress)
+                    .map_err(report)?;
+                java_bin
+            };
             soulshale::leave(&dir);
             horizon::leave(&dir);
             let jar = importer::detect_jar(&dir)
@@ -852,6 +923,9 @@ async fn change_version(
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
+    if own_jar::is_own(record.variant.as_deref()) {
+        return Err("This server uses your own server.jar. Replace that file instead.".to_string());
+    }
     let kind = record.kind.clone();
     let wanted = version.clone();
     let app_data = state.app_data.clone();
@@ -3778,6 +3852,8 @@ fn commands() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         detect_java,
         set_java_path,
         install_server,
+        inspect_server_jar,
+        use_server_jar,
         start_server,
         stop_server,
         restart_server,

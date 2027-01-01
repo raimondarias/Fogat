@@ -544,6 +544,8 @@ async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String
                     "players": players::known_players(&dir, &online),
                     "whitelist": properties::whitelist_enabled(&dir),
                     "bedrock": bds::is_bedrock(&dir),
+                    // Older versions could not see what Bedrock players carry.
+                    "carries": true,
                 }))
             })
             .await
@@ -936,9 +938,6 @@ async fn on_files<T: Send + 'static>(
 /// Found here by the name: it ends up in the name of a file.
 fn uuid_of(state: &AppState, server: i64, name: &str) -> Result<Option<String>, String> {
     let dir = server_dir(state, server)?;
-    if bds::is_bedrock(&dir) {
-        return Err("Bedrock servers do not let anyone read what each player carries.".to_string());
-    }
     let online = state.processes.status(server).players;
     Ok(players::known_players(&dir, &online)
         .into_iter()

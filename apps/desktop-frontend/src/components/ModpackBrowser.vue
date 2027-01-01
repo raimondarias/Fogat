@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router';
 
 import * as api from '../api';
 import type { ContentVersion, PackInfo, ProjectSummary } from '../api';
+import { openCreate } from '../composables/createWindow';
 import { dismissTasksOf } from '../composables/tasks';
 import { discardPack, downloadPack, packs, type PackDownload } from '../composables/modpacks';
 import { run } from '../composables/servers';
@@ -44,7 +45,7 @@ async function choose(project: ProjectSummary, version: ContentVersion) {
   const { serverId } = props;
   const pack = await downloadPack(project, version, serverId, {
     label: serverId === null ? t('servers.create') : t('modpack.see'),
-    run: (id) => router.push(serverId === null ? `/create?pack=${id}` : `/server/${serverId}?tab=content&section=modpack`),
+    run: (id) => (serverId === null ? openCreate(id) : void router.push(`/server/${serverId}?tab=content&section=modpack`)),
   });
   working.value = null;
   if (pack && here && !props.disabled) use(pack);

@@ -336,7 +336,6 @@
   "Could not save the item pictures: {}": "Nepodařilo se uložit obrázky předmětů: {}",
   "Could not save the history: {}": "Nepodařilo se uložit historii: {}",
   "Could not draw the image: {}": "Nepodařilo se vykreslit obrázek: {}",
-  "Bedrock servers do not let anyone read what each player carries.": "Servery Bedrock nedovolují nikomu zjistit, co který hráč nosí.",
   "That player ID is not valid.": "Toto ID hráče není platné.",
   "Could not read what Minecraft saved of this player.": "Nepodařilo se načíst, co Minecraft o tomto hráči uložil.",
   "That item or amount is not valid.": "Tento předmět nebo množství není platné.",
@@ -534,5 +533,15 @@
   "That link has already been used or has expired. Ask for another one.": "Tento odkaz už byl použit nebo vypršel. Požádejte o jiný.",
   "That link is yours. Send it to the person you want to invite.": "Tento odkaz je váš. Pošlete ho tomu, koho chcete pozvat.",
   "That is not an invitation link of Fogat.": "Toto není odkaz s pozvánkou od Fogatu.",
-  "The link could not be created. Try again.": "Odkaz se nepodařilo vytvořit. Zkuste to znovu."
+  "The link could not be created. Try again.": "Odkaz se nepodařilo vytvořit. Zkuste to znovu.",
+  "That file is not a valid .jar.": "Tento soubor není platný .jar.",
+  "That .jar cannot be started by itself: it is a plugin, a mod or a library.": "Tento .jar nelze spustit samostatně: je to plugin, mod nebo knihovna.",
+  "That .jar is a proxy, not a Minecraft server.": "Tento .jar je proxy, ne server Minecraftu.",
+  "Forge, NeoForge and Quilt do not start from a single .jar. Choose them in the list of Java servers.": "Forge, NeoForge a Quilt se nespouštějí z jediného .jar. Vyberte je v seznamu serverů Java.",
+  "Could not copy the .jar to the server: {}": "Soubor .jar se nepodařilo zkopírovat na server: {}",
+  "This software cannot be started from a .jar of your own.": "Tento software nelze spustit z vlastního .jar.",
+  "The server.jar of this server is missing. Choose it again.": "Chybí server.jar tohoto serveru. Vyberte ho znovu.",
+  "This server uses your own server.jar. Replace that file instead.": "Tento server používá váš vlastní server.jar. Místo toho vyměňte tento soubor.",
+  "A server with your own server.jar cannot be moved to XeroHost yet.": "Server s vlastním server.jar zatím nelze přesunout na XeroHost.",
+  "The world is being saved or copied. Wait until it finishes and try again.": "Svět se právě ukládá nebo kopíruje. Počkejte, až to skončí, a zkuste to znovu."
 }

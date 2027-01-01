@@ -336,7 +336,6 @@
   "Could not save the item pictures: {}": "Nu s-au putut salva imaginile obiectelor: {}",
   "Could not save the history: {}": "Nu s-a putut salva istoricul: {}",
   "Could not draw the image: {}": "Nu s-a putut desena imaginea: {}",
-  "Bedrock servers do not let anyone read what each player carries.": "Serverele Bedrock nu permit să vezi ce poartă fiecare jucător.",
   "That player ID is not valid.": "Acest ID de jucător nu este valid.",
   "Could not read what Minecraft saved of this player.": "Nu s-a putut citi ce a salvat Minecraft despre acest jucător.",
   "That item or amount is not valid.": "Acest obiect sau această cantitate nu este validă.",
@@ -534,5 +533,15 @@
   "That link has already been used or has expired. Ask for another one.": "Linkul a fost deja folosit sau a expirat. Cere altul.",
   "That link is yours. Send it to the person you want to invite.": "Linkul este al tău. Trimite-l persoanei pe care vrei să o inviți.",
   "That is not an invitation link of Fogat.": "Acesta nu este un link de invitație Fogat.",
-  "The link could not be created. Try again.": "Linkul nu a putut fi creat. Încearcă din nou."
+  "The link could not be created. Try again.": "Linkul nu a putut fi creat. Încearcă din nou.",
+  "That file is not a valid .jar.": "Acel fișier nu este un .jar valid.",
+  "That .jar cannot be started by itself: it is a plugin, a mod or a library.": "Acel .jar nu poate fi pornit singur: este un plugin, un mod sau o bibliotecă.",
+  "That .jar is a proxy, not a Minecraft server.": "Acel .jar este un proxy, nu un server Minecraft.",
+  "Forge, NeoForge and Quilt do not start from a single .jar. Choose them in the list of Java servers.": "Forge, NeoForge și Quilt nu pornesc dintr-un singur .jar. Alege-le din lista de servere Java.",
+  "Could not copy the .jar to the server: {}": "Nu s-a putut copia fișierul .jar pe server: {}",
+  "This software cannot be started from a .jar of your own.": "Acest software nu poate fi pornit dintr-un .jar propriu.",
+  "The server.jar of this server is missing. Choose it again.": "Lipsește server.jar al acestui server. Alege-l din nou.",
+  "This server uses your own server.jar. Replace that file instead.": "Acest server folosește propriul tău server.jar. Înlocuiește în schimb acel fișier.",
+  "A server with your own server.jar cannot be moved to XeroHost yet.": "Un server cu propriul server.jar nu poate fi mutat încă pe XeroHost.",
+  "The world is being saved or copied. Wait until it finishes and try again.": "Lumea se salvează sau se copiază. Așteaptă să se termine și încearcă din nou."
 }

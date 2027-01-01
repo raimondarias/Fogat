@@ -336,7 +336,6 @@
   "Could not save the item pictures: {}": "Не удалось сохранить изображения предметов: {}",
   "Could not save the history: {}": "Не удалось сохранить историю: {}",
   "Could not draw the image: {}": "Не удалось нарисовать изображение: {}",
-  "Bedrock servers do not let anyone read what each player carries.": "Серверы Bedrock не позволяют узнать, что носит каждый игрок.",
   "That player ID is not valid.": "Этот ID игрока недействителен.",
   "Could not read what Minecraft saved of this player.": "Не удалось прочитать сохранённые Minecraft данные этого игрока.",
   "That item or amount is not valid.": "Этот предмет или количество недействительны.",
@@ -534,5 +533,15 @@
   "That link has already been used or has expired. Ask for another one.": "Эта ссылка уже использована или истекла. Попросите другую.",
   "That link is yours. Send it to the person you want to invite.": "Это ваша собственная ссылка. Отправьте её тому, кого хотите пригласить.",
   "That is not an invitation link of Fogat.": "Это не ссылка-приглашение Fogat.",
-  "The link could not be created. Try again.": "Не удалось создать ссылку. Попробуйте ещё раз."
+  "The link could not be created. Try again.": "Не удалось создать ссылку. Попробуйте ещё раз.",
+  "That file is not a valid .jar.": "Этот файл не является корректным .jar.",
+  "That .jar cannot be started by itself: it is a plugin, a mod or a library.": "Этот .jar нельзя запустить сам по себе: это плагин, мод или библиотека.",
+  "That .jar is a proxy, not a Minecraft server.": "Этот .jar — прокси, а не сервер Minecraft.",
+  "Forge, NeoForge and Quilt do not start from a single .jar. Choose them in the list of Java servers.": "Forge, NeoForge и Quilt не запускаются из одного .jar. Выберите их в списке серверов Java.",
+  "Could not copy the .jar to the server: {}": "Не удалось скопировать .jar на сервер: {}",
+  "This software cannot be started from a .jar of your own.": "Это ПО нельзя запустить из собственного .jar.",
+  "The server.jar of this server is missing. Choose it again.": "Отсутствует server.jar этого сервера. Выберите его снова.",
+  "This server uses your own server.jar. Replace that file instead.": "Этот сервер использует ваш собственный server.jar. Замените этот файл.",
+  "A server with your own server.jar cannot be moved to XeroHost yet.": "Сервер с собственным server.jar пока нельзя перенести на XeroHost.",
+  "The world is being saved or copied. Wait until it finishes and try again.": "Мир сохраняется или копируется. Дождитесь окончания и попробуйте снова."
 }

@@ -29,7 +29,7 @@ export interface ServerRecord {
   jarName: string | null;
   installed: boolean;
   javaMajor: number | null;
-  /** Arclight only: `forge`, `neoforge` or `fabric`. */
+  /** For an Arclight, `forge`, `neoforge` or `fabric`; `custom` with one's own server.jar. */
   variant: string | null;
 }
 
@@ -38,7 +38,7 @@ export interface NewServerInput {
   kind: string;
   version: string;
   ramMb: number;
-  /** Arclight only: `forge`, `neoforge` or `fabric`. */
+  /** For an Arclight, `forge`, `neoforge` or `fabric`; `custom` with one's own server.jar. */
   variant?: string | null;
 }
 
@@ -448,6 +448,20 @@ export function tunnelDisable(serverId: number): Promise<void> {
 
 export function installServer(serverId: number): Promise<ServerRecord> {
   return invoke<ServerRecord>('install_server', { serverId });
+}
+
+/** What a .jar of the person is; nothing in what could not be told. */
+export interface JarInfo {
+  kind: string | null;
+  version: string | null;
+}
+export function inspectServerJar(path: string): Promise<JarInfo> {
+  return invoke<JarInfo>('inspect_server_jar', { path });
+}
+
+/** Copies the person's own server.jar to a server that has one. */
+export function useServerJar(serverId: number, path: string, version: string): Promise<ServerRecord> {
+  return invoke<ServerRecord>('use_server_jar', { serverId, path, version });
 }
 
 export function startServer(serverId: number): Promise<void> {

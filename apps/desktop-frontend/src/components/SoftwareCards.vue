@@ -1,21 +1,25 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+
 import { isBedrock, isExperimental } from '../composables/serverTabs';
 import { t, tBackend, type TextKey } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
 import PixelBanner from './PixelBanner.vue';
 
 /** The kinds of server, one card each. */
-defineProps<{
+const props = defineProps<{
   /** Why the official Bedrock server cannot run on this PC. */
   bedrockProblem: string | null;
   /** The one a server already has. */
   current?: string;
   /** The one picked so far; `null` for none yet. */
   selected?: string | null;
+  /** Just these; all if it is not said. */
+  only?: string[];
 }>();
 const emit = defineEmits<{ choose: [kind: string] }>();
 
-const groups: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
+const all: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
   {
     title: 'create.groupPlugins',
     kinds: [
@@ -47,6 +51,11 @@ const groups: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
   },
   { title: 'create.groupBedrock', kinds: [{ name: 'Bedrock', text: 'kind.bedrock' }] },
 ];
+const groups = computed(() =>
+  all
+    .map((group) => ({ ...group, kinds: group.kinds.filter((one) => props.only?.includes(one.name) ?? true) }))
+    .filter((group) => group.kinds.length),
+);
 </script>
 
 <template>

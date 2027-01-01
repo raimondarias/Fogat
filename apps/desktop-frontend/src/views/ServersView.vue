@@ -11,6 +11,7 @@ import PixelBanner from '../components/PixelBanner.vue';
 import ServerMenu from '../components/ServerMenu.vue';
 import Notice from '../components/Notice.vue';
 import StatusBadge from '../components/StatusBadge.vue';
+import { openCreate } from '../composables/createWindow';
 import { newServerPacks } from '../composables/modpacks';
 import {
   loaded,
@@ -63,7 +64,7 @@ function playersText(id: number): string {
         {{ !loaded ? t('common.loading') : servers.length ? summary : t('servers.emptyHint') }}
       </p>
       <div class="mt-4 flex flex-wrap gap-2">
-        <Button type="colored" data-tour="welcome-create" @click="router.push('/create')">
+        <Button type="colored" data-tour="welcome-create" @click="openCreate()">
           <PlusIcon aria-hidden="true" /> {{ t('servers.create') }}
         </Button>
         <Button data-tour="welcome-import" @click="router.push('/import')">

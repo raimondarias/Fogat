@@ -164,6 +164,8 @@ pub struct ProcessManager {
     processes: Arc<Mutex<HashMap<i64, Running>>>,
     consoles: Arc<Mutex<HashMap<i64, Console>>>,
     starting: Arc<Mutex<HashSet<i64>>>,
+    /// Bedrock servers that hold their saves: two at once would undo each other.
+    holding: Arc<Mutex<HashSet<i64>>>,
     /// The ones that did not answer, and how many times.
     silent: Arc<Mutex<HashMap<i64, u32>>>,
     /// The ones that vanished together with their keeper.
@@ -172,6 +174,17 @@ pub struct ProcessManager {
     /// Where the keepers leave the way to reach them.
     records: PathBuf,
     launcher: Launcher,
+}
+
+/// While it exists nobody else has this server hold its saves.
+struct Holding<'a>(&'a ProcessManager, i64);
+
+impl Drop for Holding<'_> {
+    fn drop(&mut self) {
+        if let Ok(mut holding) = self.0.holding.lock() {
+            holding.remove(&self.1);
+        }
+    }
 }
 
 /// Two quick starts must never open the same world twice.
@@ -195,6 +208,7 @@ impl ProcessManager {
             processes: Arc::default(),
             consoles: Arc::default(),
             starting: Arc::default(),
+            holding: Arc::default(),
             silent: Arc::default(),
             lost: Arc::default(),
             on_line,
@@ -687,6 +701,7 @@ impl ProcessManager {
                 "The server is still starting. Wait until it is ready and try again.".to_string(),
             ));
         }
+        let _only = self.hold(id, timeout)?;
         let from = self
             .consoles()?
             .get(&id)
@@ -700,6 +715,23 @@ impl ProcessManager {
             resumed?;
         }
         Ok(value)
+    }
+
+    /// Waits for whoever has it holding its saves now, such as a backup.
+    fn hold(&self, id: i64, timeout: Duration) -> Result<Holding<'_>, CoreError> {
+        let started_at = Instant::now();
+        loop {
+            if self.holding.lock().map_err(locked)?.insert(id) {
+                return Ok(Holding(self, id));
+            }
+            if started_at.elapsed() >= timeout {
+                return Err(CoreError::message(
+                    "The world is being saved or copied. Wait until it finishes and try again."
+                        .to_string(),
+                ));
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
     }
 
     fn wait_for_sizes(

@@ -5,6 +5,7 @@
 pub mod addons;
 pub mod backups;
 pub mod bds;
+pub mod bedrock_db;
 #[cfg(any(target_os = "android", test))]
 pub mod box64;
 pub mod content;
@@ -32,6 +33,7 @@ pub mod modrinth;
 mod nbt;
 pub mod network;
 pub mod own;
+pub mod own_jar;
 pub mod page;
 mod picture;
 pub mod playerdata;
@@ -161,6 +163,14 @@ fn validate_new(input: &NewServer) -> Result<(&str, &str, Option<String>), CoreE
     let variant = match input.variant.as_deref().map(str::trim) {
         None | Some("") => None,
         Some(wanted) => {
+            if wanted == own_jar::VARIANT {
+                if !own_jar::KINDS.contains(&input.kind.as_str()) {
+                    return Err(message_text(
+                        "This software cannot be started from a .jar of your own.",
+                    ));
+                }
+                return Ok((name, checked_rest(input)?, Some(wanted.to_string())));
+            }
             if !input.kind.eq_ignore_ascii_case("arclight") {
                 return Err(message_text(
                     "Only Arclight servers choose a software type.",
@@ -175,6 +185,11 @@ fn validate_new(input: &NewServer) -> Result<(&str, &str, Option<String>), CoreE
             Some(lower)
         }
     };
+    Ok((name, checked_rest(input)?, variant))
+}
+
+/// The version, once it and the memory are right.
+fn checked_rest(input: &NewServer) -> Result<&str, CoreError> {
     let version = input.version.trim();
     if version.is_empty() {
         return Err(message_text("The version cannot be empty."));
@@ -182,7 +197,7 @@ fn validate_new(input: &NewServer) -> Result<(&str, &str, Option<String>), CoreE
     if !(1..=1_048_576).contains(&input.ram_mb) {
         return Err(message_text("RAM must be between 1 and 1048576 MB."));
     }
-    Ok((name, version, variant))
+    Ok(version)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -273,6 +288,9 @@ pub struct ServerManifest {
     /// Older versions did not write it: the software could not be changed.
     #[serde(default)]
     pub kind: Option<String>,
+    /// Older versions did not write it either.
+    #[serde(default)]
+    pub variant: Option<String>,
     pub version: String,
     pub jar_name: Option<String>,
     pub java_major: Option<i64>,
@@ -636,6 +654,8 @@ impl Database {
             self.set_meta(&first, &before.kind)?;
         }
         self.set_kind(id, kind)?;
+        // The .jar that the person brought is not there any more.
+        self.set_own_jar(id, false)?;
         // A Java chosen for the previous one may not run the new one.
         let mut startup = self.startup(id)?;
         if startup.java_major.take().is_some() {
@@ -660,12 +680,30 @@ impl Database {
         Ok(())
     }
 
+    /// Whether its `server.jar` is the person's. The variants of other
+    /// software are not touched.
+    fn set_own_jar(&self, id: i64, own: bool) -> Result<(), CoreError> {
+        if own {
+            self.connection.execute(
+                "UPDATE servers SET variant = ?1 WHERE id = ?2",
+                params![own_jar::VARIANT, id],
+            )?;
+        } else {
+            self.connection.execute(
+                "UPDATE servers SET variant = NULL WHERE id = ?1 AND variant = ?2",
+                params![id, own_jar::VARIANT],
+            )?;
+        }
+        Ok(())
+    }
+
     pub fn manifest(&self, id: i64) -> Result<ServerManifest, CoreError> {
         let record = self
             .get_server(id)?
             .ok_or_else(|| message_text("That server was not found."))?;
         Ok(ServerManifest {
             kind: Some(record.kind),
+            variant: record.variant,
             version: record.version,
             jar_name: record.jar_name,
             java_major: record.java_major,
@@ -688,6 +726,7 @@ impl Database {
         }
         match manifest {
             Some(manifest) => {
+                self.set_own_jar(id, own_jar::is_own(manifest.variant.as_deref()))?;
                 self.set_server_version(
                     id,
                     &manifest.version,

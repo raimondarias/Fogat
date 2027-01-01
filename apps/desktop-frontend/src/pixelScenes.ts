@@ -22,6 +22,8 @@ export type Scene =
   | 'Soulshale'
   | 'Horizon'
   | 'modpack'
+  | 'crossplay'
+  | 'custom'
   | 'welcome';
 
 export type Paint = (x: number, y: number, w: number, h: number, color: string) => void;
@@ -519,6 +521,82 @@ const scenes: Record<Scene, (paint: Paint, frame: number) => void> = {
     });
     embers(paint, 6, 40, 30, ['#c8f5dd', '#8fe0b8'], frame);
     hills(paint, 43, 1, 3, '#46a06f', '#256b4f');
+  },
+  crossplay(paint, frame) {
+    // Two lands, one of day and one underground, joined by a bridge.
+    sky(paint, ['#274b7a', '#3a69a0', '#5288bd', '#74a8d2', '#9cc8e2']);
+    drift(paint, 30, 6, '#ffffff', frame);
+    drift(paint, 112, 10, '#e8f3fb', frame, 7);
+    for (let x = 0; x < 58; x += 2) {
+      const y = 28 + Math.round(Math.sin(x / 9) * 1.5);
+      paint(x, y, 2, 24, '#7a5636');
+      paint(x, y, 2, 3, '#82c45c');
+      paint(x, y + 3, 2, 1, '#548a45');
+    }
+    for (let x = 102; x < SCENE_WIDTH; x += 2) {
+      const y = 28 + Math.round(Math.cos(x / 8) * 1.5);
+      paint(x, y, 2, 24, '#3b4352');
+      paint(x, y, 2, 3, '#5f6b80');
+    }
+    tree(paint, 10, 15, '#3f7d3a', '#58a04c');
+    house(paint, 28, 12, '#a97c50', '#7a3f2c', '#ffe08a');
+    for (const [x, y, c, l] of [[122, 19, '#3fa7a0', '#9be8dd'], [144, 17, '#4d7cfe', '#a9c0ff']] as const) {
+      paint(x, y, 4, 11, c);
+      paint(x + 5, y + 4, 3, 7, c);
+      paint(x, y, 1, 11, l);
+    }
+    // Water below, and the planks over it.
+    paint(56, 41, 48, 7, '#2f6fa8');
+    for (let x = 58; x < 102; x += 8) paint(x + (Math.floor(frame / 3) % 6), 42 + (x % 3), 3, 1, '#7db9e0');
+    paint(54, 29, 52, 3, '#8a6238');
+    for (let x = 54; x < 106; x += 4) paint(x, 29, 1, 3, '#5f4125');
+    for (let x = 56; x < 106; x += 12) {
+      paint(x, 23, 1, 6, '#5f4125');
+      paint(x, 32, 2, 10, '#5f4125');
+    }
+    paint(54, 24, 52, 1, '#a97c50');
+    // Two of them cross at once, each one from their side.
+    const way = frame % 88;
+    const walk = way < 44 ? way : 88 - way;
+    for (const [x, body, head] of [[56 + walk, '#3f9bd8', '#e0ac7c'], [100 - walk, '#ff6b1a', '#c98e5f']] as const) {
+      const hop = Math.floor(frame / 2) % 2;
+      paint(x, 19 - hop, 4, 4, head);
+      paint(x, 23 - hop, 4, 4, body);
+      paint(x + (hop ? 0 : 2), 27 - hop, 2, 2 + hop, '#2d3344');
+    }
+  },
+  custom(paint, frame) {
+    // A workshop at night, where somebody makes their own.
+    sky(paint, ['#1b1f2a', '#20263a', '#28304a', '#323b57', '#3d4664']);
+    stars(paint, 26, '#c9d4ff', 41, frame);
+    hills(paint, 36, 3, 0.9, '#39435f', '#2b3349');
+    paint(40, 14, 80, 30, '#6b4a2f');
+    for (let y = 14; y < 44; y += 5) paint(40, y, 80, 1, '#543823');
+    paint(36, 10, 88, 4, '#3a2a22');
+    paint(40, 7, 80, 3, '#4a362b');
+    paint(46, 19, 14, 10, '#ffd98a');
+    paint(52, 19, 2, 10, '#543823');
+    paint(46, 23, 14, 1, '#543823');
+    for (const [x, c] of [[98, '#8fa3bf'], [105, '#e8a04f'], [112, '#8fa3bf']] as const) {
+      paint(x, 18, 2, 8, '#8a6238');
+      paint(x - 1, 18, 4, 3, c);
+    }
+    paint(64, 36, 34, 3, '#a97c50');
+    paint(66, 39, 3, 7, '#7a5636');
+    paint(93, 39, 3, 7, '#7a5636');
+    // The cube that is being made, and the hammer on it.
+    paint(75, 26, 10, 10, '#ff6b1a');
+    paint(75, 26, 10, 3, '#ffb020');
+    paint(77, 30, 2, 2, '#15171b');
+    paint(81, 30, 2, 2, '#15171b');
+    const beat = frame % 8;
+    const up = [0, 3, 6, 8, 8, 5, 2, 0][beat] as number;
+    paint(86, 19 - up, 7, 4, '#aab6c9');
+    paint(91, 21 - up, 9, 2, '#8a6238');
+    if (beat === 0 || beat === 7) {
+      for (const [x, y] of [[83, 22], [88, 24], [72, 23], [79, 20]] as const) paint(x, y, 1, 1, '#fff0a8');
+    }
+    hills(paint, 45, 1, 2, '#4a5577', '#343d58');
   },
   welcome(paint, frame) {
     sky(paint, ['#0f1424', '#151c33', '#1e2745', '#2b3358', '#463b5f']);

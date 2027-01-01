@@ -336,7 +336,6 @@
   "Could not save the item pictures: {}": "Não foi possível salvar as imagens dos itens: {}",
   "Could not save the history: {}": "Não foi possível salvar o histórico: {}",
   "Could not draw the image: {}": "Não foi possível desenhar a imagem: {}",
-  "Bedrock servers do not let anyone read what each player carries.": "Os servidores Bedrock não permitem ver o que cada jogador carrega.",
   "That player ID is not valid.": "Esse ID de jogador não é válido.",
   "Could not read what Minecraft saved of this player.": "Não foi possível ler o que o Minecraft salvou deste jogador.",
   "That item or amount is not valid.": "Esse item ou essa quantidade não é válido.",
@@ -534,5 +533,15 @@
   "That link has already been used or has expired. Ask for another one.": "Esse link já foi usado ou expirou. Peça outro.",
   "That link is yours. Send it to the person you want to invite.": "Esse link é seu. Envie para a pessoa que você quer convidar.",
   "That is not an invitation link of Fogat.": "Isso não é um link de convite do Fogat.",
-  "The link could not be created. Try again.": "Não foi possível criar o link. Tente novamente."
+  "The link could not be created. Try again.": "Não foi possível criar o link. Tente novamente.",
+  "That file is not a valid .jar.": "Esse arquivo não é um .jar válido.",
+  "That .jar cannot be started by itself: it is a plugin, a mod or a library.": "Esse .jar não pode ser iniciado sozinho: é um plugin, um mod ou uma biblioteca.",
+  "That .jar is a proxy, not a Minecraft server.": "Esse .jar é um proxy, não um servidor de Minecraft.",
+  "Forge, NeoForge and Quilt do not start from a single .jar. Choose them in the list of Java servers.": "Forge, NeoForge e Quilt não iniciam a partir de um único .jar. Escolha-os na lista de servidores Java.",
+  "Could not copy the .jar to the server: {}": "Não foi possível copiar o .jar para o servidor: {}",
+  "This software cannot be started from a .jar of your own.": "Este software não pode ser iniciado a partir de um .jar próprio.",
+  "The server.jar of this server is missing. Choose it again.": "Falta o server.jar deste servidor. Escolha-o novamente.",
+  "This server uses your own server.jar. Replace that file instead.": "Este servidor usa seu próprio server.jar. Troque esse arquivo.",
+  "A server with your own server.jar cannot be moved to XeroHost yet.": "Um servidor com seu próprio server.jar ainda não pode ser movido para a XeroHost.",
+  "The world is being saved or copied. Wait until it finishes and try again.": "O mundo está sendo salvo ou copiado. Espere terminar e tente novamente."
 }

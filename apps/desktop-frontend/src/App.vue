@@ -17,6 +17,7 @@ import { applySettings, rememberedLocale } from './applySettings';
 import BuilderScene from './components/BuilderScene.vue';
 import CloseWindow from './components/CloseWindow.vue';
 import ConfirmDialog from './components/ConfirmDialog.vue';
+import CreateServerWindow from './components/CreateServerWindow.vue';
 import FeedbackWindow from './components/FeedbackWindow.vue';
 import Notice from './components/Notice.vue';
 import PhoneAsking from './components/PhoneAsking.vue';
@@ -29,6 +30,7 @@ import TopBar from './components/TopBar.vue';
 import WelcomeTour from './components/WelcomeTour.vue';
 import XeroHostBanner from './components/XeroHostBanner.vue';
 import { calm } from './composables/appearance';
+import { creatingServer, openCreate } from './composables/createWindow';
 import { confirm } from './composables/feedback';
 import { modalOpen } from './composables/modal';
 import { openSettings, settingsSection } from './composables/settingsWindow';
@@ -55,7 +57,8 @@ const openTab = computed(() => menuOf(openServer.value ? openable(tabOf(route.qu
 
 const mainLinks = [
   { to: '/', label: 'nav.servers', icon: ServerStackIcon, tour: 'nav-servers' },
-  { to: '/create', label: 'nav.create', icon: PlusIcon, tour: 'nav-create' },
+  // Opens a window over whatever page there is.
+  { to: '', label: 'nav.create', icon: PlusIcon, tour: 'nav-create' },
   { to: '/import', label: 'nav.import', icon: BoxImportIcon, tour: 'nav-import' },
 ] as const;
 const sidebarGroups = computed(() => groupsOf(openServer.value?.id ?? 0, openServer.value?.kind));
@@ -180,8 +183,21 @@ onMounted(async () => {
           </nav>
           <nav v-else key="main" class="flex min-h-0 flex-1 flex-col pt-2" :aria-label="t('nav.label')">
             <ul class="m-0 flex list-none flex-col gap-1 p-0">
-              <li v-for="item in mainLinks" :key="item.to">
+              <li v-for="item in mainLinks" :key="item.label">
+                <button
+                  v-if="!item.to"
+                  type="button"
+                  class="nav-link"
+                  aria-haspopup="dialog"
+                  :data-tour="item.tour"
+                  :title="collapsed ? t(item.label) : undefined"
+                  @click="openCreate()"
+                >
+                  <component :is="item.icon" class="size-icon shrink-0" aria-hidden="true" />
+                  <span :class="collapsed ? 'sr-only' : ''">{{ t(item.label) }}</span>
+                </button>
                 <RouterLink
+                  v-else
                   :to="item.to"
                   class="nav-link"
                   :class="route.path === item.to ? 'nav-current' : ''"
@@ -271,6 +287,7 @@ onMounted(async () => {
     </div>
   </div>
 
+  <CreateServerWindow v-if="creatingServer" />
   <SettingsWindow v-if="settingsSection" />
   <FeedbackWindow v-if="feedbackOpen" @close="feedbackOpen = false" />
   <PhoneAsking />

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeftIcon, ChevronRightIcon, PanelLeftIcon, PlusIcon, BoxImportIcon, ServerStackIcon } from '@orbiont/assets';
+import { ChevronLeftIcon, ChevronRightIcon, PanelLeftIcon, BoxImportIcon, ServerStackIcon } from '@orbiont/assets';
 import { computed, ref, watch, type Component } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 
@@ -35,7 +35,6 @@ interface Crumb {
 }
 const crumbs = computed<Crumb[]>(() => {
   const list: Crumb[] = [{ label: t('nav.servers'), to: '/', icon: ServerStackIcon }];
-  if (route.name === 'create') list.push({ label: t('nav.create'), icon: PlusIcon });
   if (route.name === 'import') list.push({ label: t('nav.import'), icon: BoxImportIcon });
   if (props.server) {
     const look = menuLook(openable(tabOf(route.query.tab), props.server.id, props.server.kind), props.server.kind);

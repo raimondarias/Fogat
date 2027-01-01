@@ -12,8 +12,8 @@ import InventorySheet from './InventorySheet.vue';
 const props = defineProps<{ server: Server }>();
 const players = ref<Player[] | null>(null);
 const whitelist = ref(false);
-/** Bedrock does not let anyone read what each player carries. */
-const bedrock = ref(false);
+/** The PC's Fogat can read what these players carry: an older one cannot in Bedrock. */
+const carries = ref(true);
 /** The player whose things are on screen. */
 const looking = ref('');
 const failed = ref('');
@@ -26,10 +26,10 @@ const working = ref(false);
 async function load() {
   failed.value = '';
   try {
-    const all = (await ask({ do: 'players', server: props.server.id })) as { players: Player[]; whitelist: boolean; bedrock?: boolean };
+    const all = (await ask({ do: 'players', server: props.server.id })) as { players: Player[]; whitelist: boolean; bedrock?: boolean; carries?: boolean };
     players.value = all.players;
     whitelist.value = all.whitelist;
-    bedrock.value = all.bedrock ?? false;
+    carries.value = all.carries ?? !all.bedrock;
     if (chosen.value) chosen.value = all.players.find((p) => p.name === chosen.value?.name) ?? chosen.value;
   } catch (error) {
     failed.value = problem(error);
@@ -139,7 +139,7 @@ function close() {
         <button type="submit" class="button main wide" :disabled="!ready || !text.trim()">{{ t('console.send') }}</button>
       </form>
       <div v-else class="deeds">
-        <button v-if="link.features >= 3 && !bedrock" type="button" class="deed" :disabled="link.phase !== 'online'" @click="look(chosen.name)"><Backpack :size="22" aria-hidden="true" />{{ t('inventory.title') }}</button>
+        <button v-if="link.features >= 3 && carries" type="button" class="deed" :disabled="link.phase !== 'online'" @click="look(chosen.name)"><Backpack :size="22" aria-hidden="true" />{{ t('inventory.title') }}</button>
         <template v-if="chosen.online">
           <button type="button" class="deed" :disabled="!ready" @click="writing = true"><MessageCircle :size="22" aria-hidden="true" />{{ t('player.message') }}</button>
           <button type="button" class="deed" :disabled="!ready" @click="sure('kick', chosen)"><LogOut class="flip" :size="22" aria-hidden="true" />{{ t('player.kick') }}</button>

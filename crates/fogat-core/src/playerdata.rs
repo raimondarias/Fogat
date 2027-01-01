@@ -2,11 +2,13 @@
 //! they have done. It is only read: changes are asked to the server.
 
 use crate::nbt::Nbt;
-use crate::{bds, players, properties, CoreError};
+use crate::{bds, bedrock_db, players, properties, CoreError};
 use serde::Serialize;
 use serde_json::Value;
+use std::collections::BTreeMap;
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 /// Far above what the fullest inventory takes.
 const LARGEST: u64 = 64 * 1024 * 1024;
@@ -90,9 +92,7 @@ pub struct PlayerState {
 /// Nothing if they have never joined.
 pub fn read(server_dir: &Path, uuid: &str) -> Result<Option<PlayerState>, CoreError> {
     if bds::is_bedrock(server_dir) {
-        return Err(CoreError::message(
-            "Bedrock servers do not let anyone read what each player carries.".to_string(),
-        ));
+        return read_bedrock(server_dir, uuid, None);
     }
     if !players::is_uuid(uuid) {
         return Err(CoreError::message(
@@ -131,6 +131,236 @@ pub fn read(server_dir: &Path, uuid: &str) -> Result<Option<PlayerState>, CoreEr
         .and_then(|json| serde_json::from_slice(&json).ok())
         .map(|json| deeds(&json));
     Ok(Some(state))
+}
+
+/// The same for Bedrock, where `xuid` is their Xbox number. With the server
+/// holding its saves, `held` is how much of each file of its worlds is good.
+pub fn read_bedrock(
+    server_dir: &Path,
+    xuid: &str,
+    held: Option<&BTreeMap<String, u64>>,
+) -> Result<Option<PlayerState>, CoreError> {
+    let valid = (1..=20).contains(&xuid.len()) && xuid.bytes().all(|b| b.is_ascii_digit());
+    if !valid {
+        return Err(CoreError::message(
+            "That player ID is not valid.".to_string(),
+        ));
+    }
+    let level = properties::level_name(server_dir);
+    let db = server_dir.join("worlds").join(&level).join("db");
+    // The world is made the first time the server starts.
+    if !db.is_dir() {
+        return Ok(None);
+    }
+    let sizes: Option<BTreeMap<String, u64>> = held.map(|held| {
+        let start = format!("{level}/db/");
+        held.iter()
+            .filter_map(|(path, size)| Some((path.strip_prefix(&start)?.to_string(), *size)))
+            .collect()
+    });
+    let find = |key: &str| bedrock_db::get(&db, key.as_bytes(), sizes.as_ref());
+    let unreadable =
+        || CoreError::message("Could not read what Minecraft saved of this player.".to_string());
+    // Who somebody is leads to where what they carry is.
+    let Some(who) = find(&format!("player_{}", bedrock_id(xuid)))? else {
+        return Ok(None);
+    };
+    let who = Nbt::new(&who.value, true)
+        .to_json()
+        .ok_or_else(unreadable)?;
+    let place = who
+        .get("ServerId")
+        .and_then(Value::as_str)
+        .filter(|place| place.starts_with("player_"))
+        .ok_or_else(unreadable)?;
+    let Some(found) = find(place)? else {
+        return Ok(None);
+    };
+    let saved = Nbt::new(&found.value, true)
+        .to_json()
+        .ok_or_else(unreadable)?;
+    let mut state = understand_bedrock(&saved);
+    if state.game_mode.is_none() {
+        // They play the one of the server.
+        let usual = properties::read_properties(server_dir)?
+            .get("gamemode")
+            .cloned();
+        state.game_mode = GAME_MODES
+            .into_iter()
+            .find(|mode| usual.as_deref() == Some(*mode));
+    }
+    state.saved_at = if held.is_some() {
+        Some(SystemTime::now())
+    } else {
+        found.written
+    }
+    .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+    .and_then(|time| u64::try_from(time.as_millis()).ok());
+    Ok(Some(state))
+}
+
+/// How a Bedrock world calls an Xbox account: an ID made from its number, the
+/// way Java makes the ones that come from a name.
+fn bedrock_id(xuid: &str) -> String {
+    let mut id = md5::compute(format!("pocket-auth-1-xuid:{xuid}")).0;
+    id[6] = id[6] & 0x0f | 0x30;
+    id[8] = id[8] & 0x3f | 0x80;
+    let hex: String = id.iter().map(|byte| format!("{byte:02x}")).collect();
+    [
+        &hex[..8],
+        &hex[8..12],
+        &hex[12..16],
+        &hex[16..20],
+        &hex[20..],
+    ]
+    .join("-")
+}
+
+const GAME_MODES: [&str; 4] = ["survival", "creative", "adventure", "spectator"];
+/// From their feet, as the game shows it, to where Bedrock saves them.
+const EYES: f64 = 1.62;
+/// Bedrock numbers them; these are their names in Java.
+const BEDROCK_ENCHANTMENTS: [&str; 42] = [
+    "protection",
+    "fire_protection",
+    "feather_falling",
+    "blast_protection",
+    "projectile_protection",
+    "thorns",
+    "respiration",
+    "depth_strider",
+    "aqua_affinity",
+    "sharpness",
+    "smite",
+    "bane_of_arthropods",
+    "knockback",
+    "fire_aspect",
+    "looting",
+    "efficiency",
+    "silk_touch",
+    "unbreaking",
+    "fortune",
+    "power",
+    "punch",
+    "flame",
+    "infinity",
+    "luck_of_the_sea",
+    "lure",
+    "frost_walker",
+    "mending",
+    "binding_curse",
+    "vanishing_curse",
+    "impaling",
+    "riptide",
+    "loyalty",
+    "channeling",
+    "multishot",
+    "piercing",
+    "quick_charge",
+    "soul_speed",
+    "swift_sneak",
+    "wind_burst",
+    "density",
+    "breach",
+    "lunge",
+];
+
+fn understand_bedrock(saved: &Value) -> PlayerState {
+    let attribute = |name: &str| {
+        let all = saved.get("Attributes")?.as_array()?;
+        let one = all
+            .iter()
+            .find(|one| one.get("Name").and_then(Value::as_str) == Some(name))?;
+        one.get("Current").or_else(|| one.get("Base"))?.as_f64()
+    };
+    let worn = |list: &str, at: usize| bedrock_item(saved.get(list)?.get(at)?, 0);
+    let position = saved.get("Pos").and_then(Value::as_array).and_then(|p| {
+        let part = |i: usize| p.get(i)?.as_f64();
+        Some([part(0)?, part(1)? - EYES, part(2)?])
+    });
+    PlayerState {
+        health: attribute("minecraft:health").unwrap_or_default(),
+        food: attribute("minecraft:player.hunger")
+            .unwrap_or_default()
+            .round() as i64,
+        level: whole(saved, "PlayerLevel"),
+        level_progress: decimal(saved, "PlayerLevelProgress").clamp(0.0, 1.0),
+        game_mode: match whole(saved, "PlayerGameMode") {
+            6 => Some("spectator"),
+            mode @ 0..=2 => Some(GAME_MODES[mode as usize]),
+            _ => None,
+        },
+        dimension: ["overworld", "the_nether", "the_end"]
+            .get(usize::try_from(whole(saved, "DimensionId")).unwrap_or(usize::MAX))
+            .map(|name| format!("minecraft:{name}")),
+        position,
+        selected_slot: whole(saved, "SelectedInventorySlot"),
+        inventory: bedrock_list(saved.get("Inventory"), 0)
+            .into_iter()
+            .filter(|item| (0..=35).contains(&item.slot))
+            .collect(),
+        equipment: Equipment {
+            head: worn("Armor", 0),
+            chest: worn("Armor", 1),
+            legs: worn("Armor", 2),
+            feet: worn("Armor", 3),
+            offhand: worn("Offhand", 0),
+        },
+        ender_chest: bedrock_list(saved.get("EnderChestInventory"), 0),
+        ..PlayerState::default()
+    }
+}
+
+fn bedrock_list(items: Option<&Value>, depth: usize) -> Vec<Item> {
+    items
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|item| bedrock_item(item, depth))
+        .collect()
+}
+
+fn bedrock_item(item: &Value, depth: usize) -> Option<Item> {
+    let id = item.get("Name")?.as_str().filter(|id| !id.is_empty())?;
+    // Empty places are there too.
+    let count = Some(whole(item, "Count")).filter(|count| *count > 0)?;
+    if id == "minecraft:air" {
+        return None;
+    }
+    let tag = |path: &str| item.get("tag")?.pointer(path);
+    let max_damage = lasts(id);
+    let mut enchantments: Vec<Enchantment> = tag("/ench")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|one| {
+            let number = usize::try_from(one.get("id")?.as_i64()?).ok()?;
+            Some(Enchantment {
+                id: BEDROCK_ENCHANTMENTS.get(number).map_or_else(
+                    || format!("minecraft:{number}"),
+                    |name| format!("minecraft:{name}"),
+                ),
+                level: whole(one, "lvl"),
+            })
+        })
+        .collect();
+    enchantments.sort_by(|a, b| a.id.cmp(&b.id));
+    Some(Item {
+        slot: whole(item, "Slot"),
+        id: id.to_string(),
+        count,
+        name: tag("/display/Name")
+            .map(plain_text)
+            .filter(|name| !name.trim().is_empty()),
+        enchantments,
+        damage: max_damage.map(|_| tag("/Damage").and_then(Value::as_i64).unwrap_or(0)),
+        max_damage,
+        contents: if depth < MAX_BOXES {
+            bedrock_list(tag("/Items"), depth + 1)
+        } else {
+            Vec::new()
+        },
+    })
 }
 
 fn whole(from: &Value, key: &str) -> i64 {
@@ -186,7 +416,7 @@ fn understand(saved: &Value) -> PlayerState {
         food: whole(saved, "foodLevel"),
         level: whole(saved, "XpLevel"),
         level_progress: decimal(saved, "XpP").clamp(0.0, 1.0),
-        game_mode: ["survival", "creative", "adventure", "spectator"]
+        game_mode: GAME_MODES
             .get(usize::try_from(whole(saved, "playerGameType")).unwrap_or(usize::MAX))
             .copied(),
         dimension: match saved.get("Dimension") {
@@ -425,6 +655,18 @@ fn deeds(json: &Value) -> Deeds {
     }
 }
 
+/// The same in Bedrock: the place and its number apart.
+pub fn bedrock_slot_name(place: &str, slot: i64) -> Option<String> {
+    Some(match (place, slot) {
+        ("inventory", 0..=8) => format!("slot.hotbar {slot}"),
+        ("inventory", 9..=35) => format!("slot.inventory {}", slot - 9),
+        ("ender", 0..=26) => format!("slot.enderchest {slot}"),
+        ("head" | "chest" | "legs" | "feet", _) => format!("slot.armor.{place} 0"),
+        ("offhand", _) => "slot.weapon.offhand 0".to_string(),
+        _ => return None,
+    })
+}
+
 /// How the console calls a place: `inventory` and `ender` with their number,
 /// or what they wear.
 pub fn slot_name(place: &str, slot: i64) -> Option<String> {
@@ -458,6 +700,62 @@ impl PlayerState {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn an_xbox_account_is_found_by_its_number() {
+        assert_eq!(
+            bedrock_id("2535400000000000"),
+            "174319cc-f69f-30d8-a279-6ace57f2011e"
+        );
+    }
+
+    #[test]
+    fn a_bedrock_save_is_understood() {
+        let empty = json!({ "Count": 0, "Damage": 0, "Name": "", "Slot": 1 });
+        let state = understand_bedrock(&json!({
+            "Attributes": [
+                { "Name": "minecraft:health", "Base": 20.0, "Current": 13.5 },
+                { "Name": "minecraft:player.hunger", "Base": 18.0 },
+            ],
+            "PlayerLevel": 4, "PlayerLevelProgress": 0.25, "PlayerGameMode": 1,
+            "DimensionId": 1, "Pos": [1.5, 71.62, -3.0], "SelectedInventorySlot": 2,
+            "Armor": [{}, { "Name": "minecraft:iron_chestplate", "Count": 1 }, {}, {}, {}],
+            "Offhand": [{}],
+            "Inventory": [
+                { "Slot": 0, "Name": "minecraft:diamond_sword", "Count": 1, "Damage": 0, "tag": {
+                    "Damage": 100, "display": { "Name": "\u{a7}cSting" },
+                    "ench": [{ "id": 9, "lvl": 5 }, { "id": 999, "lvl": 1 }] } },
+                empty,
+                { "Slot": 9, "Name": "minecraft:undyed_shulker_box", "Count": 1, "tag": {
+                    "Items": [{ "Slot": 3, "Name": "minecraft:stone", "Count": 64 }] } },
+            ],
+            "EnderChestInventory": [empty],
+        }));
+        assert_eq!((state.health, state.food, state.level), (13.5, 18, 4));
+        assert_eq!(state.game_mode, Some("creative"));
+        assert_eq!(state.dimension.as_deref(), Some("minecraft:the_nether"));
+        assert!((state.position.unwrap()[1] - 70.0).abs() < 0.001);
+        assert_eq!(state.inventory.len(), 2);
+        let sword = &state.inventory[0];
+        assert_eq!(sword.name.as_deref(), Some("Sting"));
+        assert_eq!((sword.damage, sword.max_damage), (Some(100), Some(1561)));
+        let ids: Vec<&str> = sword.enchantments.iter().map(|e| e.id.as_str()).collect();
+        assert_eq!(ids, ["minecraft:999", "minecraft:sharpness"]);
+        assert_eq!(state.inventory[1].contents[0].slot, 3);
+        assert_eq!(state.equipment.chest.unwrap().max_damage, Some(240));
+        assert!(state.equipment.head.is_none() && state.ender_chest.is_empty());
+    }
+
+    /// FOGAT_BEDROCK_DIR: a server somebody has played in, only read.
+    #[test]
+    #[ignore = "needs a real server"]
+    fn a_real_bedrock_player_is_read() {
+        let dir = PathBuf::from(std::env::var("FOGAT_BEDROCK_DIR").unwrap());
+        for player in bds::known_players(&dir, &[]) {
+            let state = read_bedrock(&dir, &player.uuid.unwrap(), None).unwrap();
+            println!("{state:#?}");
+        }
+    }
 
     #[test]
     fn a_newer_save_is_understood() {

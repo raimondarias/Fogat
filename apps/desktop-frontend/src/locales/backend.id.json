@@ -336,7 +336,6 @@
   "Could not save the item pictures: {}": "Tidak dapat menyimpan gambar item: {}",
   "Could not save the history: {}": "Tidak dapat menyimpan riwayat: {}",
   "Could not draw the image: {}": "Tidak dapat membuat gambar: {}",
-  "Bedrock servers do not let anyone read what each player carries.": "Server Bedrock tidak mengizinkan siapa pun membaca apa yang dibawa setiap pemain.",
   "That player ID is not valid.": "ID pemain itu tidak valid.",
   "Could not read what Minecraft saved of this player.": "Tidak dapat membaca data pemain ini yang disimpan Minecraft.",
   "That item or amount is not valid.": "Item atau jumlah itu tidak valid.",
@@ -534,5 +533,15 @@
   "That link has already been used or has expired. Ask for another one.": "Tautan itu sudah dipakai atau kedaluwarsa. Minta yang baru.",
   "That link is yours. Send it to the person you want to invite.": "Tautan itu milik Anda. Kirimkan kepada orang yang ingin Anda undang.",
   "That is not an invitation link of Fogat.": "Itu bukan tautan undangan Fogat.",
-  "The link could not be created. Try again.": "Tautan tidak dapat dibuat. Coba lagi."
+  "The link could not be created. Try again.": "Tautan tidak dapat dibuat. Coba lagi.",
+  "That file is not a valid .jar.": "Berkas itu bukan .jar yang valid.",
+  "That .jar cannot be started by itself: it is a plugin, a mod or a library.": "Berkas .jar itu tidak dapat dijalankan sendiri: itu plugin, mod, atau pustaka.",
+  "That .jar is a proxy, not a Minecraft server.": "Berkas .jar itu adalah proxy, bukan server Minecraft.",
+  "Forge, NeoForge and Quilt do not start from a single .jar. Choose them in the list of Java servers.": "Forge, NeoForge, dan Quilt tidak berjalan dari satu berkas .jar. Pilih semuanya di daftar server Java.",
+  "Could not copy the .jar to the server: {}": "Tidak dapat menyalin .jar ke server: {}",
+  "This software cannot be started from a .jar of your own.": "Perangkat lunak ini tidak dapat dijalankan dari .jar Anda sendiri.",
+  "The server.jar of this server is missing. Choose it again.": "server.jar milik server ini tidak ada. Pilih lagi.",
+  "This server uses your own server.jar. Replace that file instead.": "Server ini menggunakan server.jar Anda sendiri. Ganti berkas itu saja.",
+  "A server with your own server.jar cannot be moved to XeroHost yet.": "Server dengan server.jar Anda sendiri belum dapat dipindahkan ke XeroHost.",
+  "The world is being saved or copied. Wait until it finishes and try again.": "Dunia sedang disimpan atau disalin. Tunggu hingga selesai, lalu coba lagi."
 }

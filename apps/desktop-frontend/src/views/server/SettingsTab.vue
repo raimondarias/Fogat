@@ -9,8 +9,10 @@ import ServerDiscord from '../../components/ServerDiscord.vue';
 import SoftwareWindow from '../../components/SoftwareWindow.vue';
 import { confirm, guardUnsaved } from '../../composables/feedback';
 import { renameServer, useServerActions } from '../../composables/serverActions';
-import { changeSoftware, changeVersion, reinstall } from '../../composables/servers';
+import { changeSoftware, changeVersion, reinstall, replaceJar, run } from '../../composables/servers';
+import { pickOwnJar } from '../../composables/ownJar';
 import { isBedrock } from '../../composables/serverTabs';
+import { hasOwnJar } from '../../editions';
 import { t } from '../../i18n';
 import { softwareIcon } from '../../softwareIcons';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
@@ -18,6 +20,7 @@ import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
 const props = defineProps<{ serverId: number }>();
 const { record, state, moving, hostingBlocked, hosting, openHosting, remove } = useServerActions(() => props.serverId);
+const ownJar = computed(() => hasOwnJar(record.value));
 const locked = computed(() => Boolean(state.value?.busy));
 
 // Name
@@ -92,6 +95,21 @@ async function applyReinstall() {
   if (confirmed) await reinstall(props.serverId);
 }
 
+/** Another server.jar of the person's, in place of the one it has. */
+async function applyJar() {
+  await run(async () => {
+    const found = await pickOwnJar();
+    if (!found || !record.value) return;
+    const version = found.version ?? record.value.version;
+    const { confirmed } = await confirm({
+      title: t('jar.replace'),
+      text: withRestart(t('jar.confirm', { file: found.name, version })),
+      confirmLabel: t('jar.replace'),
+    });
+    if (confirmed) await replaceJar(props.serverId, found.path, version);
+  });
+}
+
 // Software
 const choosingSoftware = ref(false);
 function applySoftware(wanted: api.NewSoftware) {
@@ -113,10 +131,12 @@ watch(() => `${record.value?.kind} ${record.value?.version}`, () => void loadVer
     <h2 class="panel-title">{{ t('software.section') }}</h2>
     <div v-if="record" class="mt-3 flex flex-wrap items-center gap-3">
       <img :src="softwareIcon(record.kind)" alt="" class="size-10 object-contain" />
-      <p class="m-0 min-w-40 flex-1 font-semibold text-contrast">{{ record.kind }} {{ record.version }}</p>
-      <Button :disabled="locked" @click="applyReinstall">{{ t('reinstall.button') }}</Button>
+      <p class="m-0 min-w-40 flex-1 font-semibold text-contrast">{{ record.kind }} {{ record.version }}<span v-if="ownJar" class="block text-sm font-normal text-secondary">{{ t('jar.text') }}</span></p>
+      <Button v-if="ownJar" :disabled="locked" @click="applyJar">{{ t('jar.replace') }}</Button>
+      <Button v-else :disabled="locked" @click="applyReinstall">{{ t('reinstall.button') }}</Button>
       <Button :disabled="locked" @click="choosingSoftware = true">{{ t('software.title') }}</Button>
     </div>
+    <template v-if="!ownJar">
     <h3 class="m-0 mt-5 text-base font-semibold text-contrast">{{ t('version.section') }}</h3>
     <p class="m-0 mt-1 leading-relaxed text-secondary">{{ t(isBedrock(record?.kind) ? 'create.versionBedrock' : 'version.text') }}</p>
     <div class="mt-4 flex flex-wrap items-center gap-3">
@@ -131,6 +151,7 @@ watch(() => `${record.value?.kind} ${record.value?.version}`, () => void loadVer
         {{ t('version.button') }}
       </Button>
     </div>
+    </template>
   </section>
 
   <ServerDiscord :server-id="serverId" />

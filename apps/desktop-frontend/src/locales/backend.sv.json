@@ -336,7 +336,6 @@
   "Could not save the item pictures: {}": "Kunde inte spara föremålsbilderna: {}",
   "Could not save the history: {}": "Kunde inte spara historiken: {}",
   "Could not draw the image: {}": "Kunde inte rita bilden: {}",
-  "Bedrock servers do not let anyone read what each player carries.": "Bedrock-servrar låter ingen läsa vad varje spelare bär på.",
   "That player ID is not valid.": "Det spelar-ID:t är inte giltigt.",
   "Could not read what Minecraft saved of this player.": "Kunde inte läsa vad Minecraft sparade om den här spelaren.",
   "That item or amount is not valid.": "Det föremålet eller den mängden är inte giltig.",
@@ -534,5 +533,15 @@
   "That link has already been used or has expired. Ask for another one.": "Länken har redan använts eller har gått ut. Be om en ny.",
   "That link is yours. Send it to the person you want to invite.": "Länken är din egen. Skicka den till den du vill bjuda in.",
   "That is not an invitation link of Fogat.": "Det är inte en inbjudningslänk från Fogat.",
-  "The link could not be created. Try again.": "Det gick inte att skapa länken. Försök igen."
+  "The link could not be created. Try again.": "Det gick inte att skapa länken. Försök igen.",
+  "That file is not a valid .jar.": "Den filen är inte en giltig .jar.",
+  "That .jar cannot be started by itself: it is a plugin, a mod or a library.": "Den .jar-filen kan inte startas för sig själv: det är ett plugin, en modd eller ett bibliotek.",
+  "That .jar is a proxy, not a Minecraft server.": "Den .jar-filen är en proxy, inte en Minecraft-server.",
+  "Forge, NeoForge and Quilt do not start from a single .jar. Choose them in the list of Java servers.": "Forge, NeoForge och Quilt startar inte från en enda .jar. Välj dem i listan över Java-servrar.",
+  "Could not copy the .jar to the server: {}": "Det gick inte att kopiera .jar-filen till servern: {}",
+  "This software cannot be started from a .jar of your own.": "Den här programvaran kan inte startas från en egen .jar.",
+  "The server.jar of this server is missing. Choose it again.": "Serverns server.jar saknas. Välj den igen.",
+  "This server uses your own server.jar. Replace that file instead.": "Den här servern använder din egen server.jar. Byt ut den filen i stället.",
+  "A server with your own server.jar cannot be moved to XeroHost yet.": "En server med din egen server.jar kan inte flyttas till XeroHost än.",
+  "The world is being saved or copied. Wait until it finishes and try again.": "Världen sparas eller kopieras. Vänta tills det är klart och försök igen."
 }
