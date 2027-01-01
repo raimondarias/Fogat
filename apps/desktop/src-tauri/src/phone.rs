@@ -349,6 +349,21 @@ fn runner() -> Option<PathBuf> {
     Some(library.with_file_name("libfogatrunner.so"))
 }
 
+/// Where `Names.kt` writes. The servers inherit it, and there is always one:
+/// without the app's answer, the public ones.
+fn tell_names(app: &tauri::App) {
+    let Ok(folder) = app.path().app_data_dir().map(|dir| dir.join("files")) else {
+        return;
+    };
+    let file = folder.join("names");
+    let made = file.exists()
+        || (std::fs::create_dir_all(&folder).is_ok()
+            && std::fs::write(&file, "nameserver 1.1.1.1\nnameserver 8.8.8.8\n").is_ok());
+    if made {
+        std::env::set_var(java::NAMES, file);
+    }
+}
+
 pub fn run(context: tauri::Context) {
     if let Some(runner) = runner() {
         java::set_runner(runner);
@@ -358,6 +373,7 @@ pub fn run(context: tauri::Context) {
         .setup(|app| {
             app.manage(Screen::default());
             app.manage(Lines::default());
+            tell_names(app);
             begin(app)?;
             tauri::async_runtime::spawn(send_changes(app.handle().clone()));
             Ok(())

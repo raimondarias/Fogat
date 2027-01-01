@@ -23,5 +23,7 @@ export const pagesOf = (server: Server): Page[] =>
     if (link.guest && !(need && may(server.id, need))) return false;
     if (page === 'files') return link.features >= 3;
     if (page !== 'content' && page !== 'worlds') return true;
+    // Its plugins need a part of Linux that a phone does not have.
+    if (page === 'content' && inside.value && server.kind === 'Soulshale') return false;
     return link.features >= 2 && (page === 'worlds' || !['Vanilla', 'Horizon', 'Bedrock'].includes(server.kind));
   });

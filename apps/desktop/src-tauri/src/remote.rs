@@ -880,14 +880,7 @@ async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String
 /// What starts here. A phone has no program for those made for a computer, and
 /// Android forbids the second Java that the last three open by themselves.
 fn kinds() -> Vec<&'static str> {
-    let not_yet = [
-        "Bedrock",
-        "Soulshale",
-        "Horizon",
-        "Forge",
-        "NeoForge",
-        "Arclight",
-    ];
+    let not_yet = ["Bedrock", "Horizon", "Forge", "NeoForge", "Arclight"];
     let all = fogat_core::SERVER_KINDS.iter().copied();
     all.filter(|kind| cfg!(desktop) || !not_yet.contains(kind))
         .collect()

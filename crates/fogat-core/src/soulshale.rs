@@ -61,6 +61,8 @@ fn platform() -> Option<&'static str> {
         // The others cannot load plugins without downloading these.
         ("linux", "x86_64") => "linux-x86_64-gnu",
         ("linux", "aarch64") => "linux-aarch64-gnu",
+        // The only one that needs nothing of the system. It has no plugins.
+        ("android", "aarch64") => "linux-aarch64",
         _ => return None,
     })
 }
@@ -227,7 +229,7 @@ fn not_for(minecraft: &str) -> CoreError {
 
 /// The version of its own that a server has, such as `0.1.0-beta.40`.
 fn own_version(server_dir: &Path) -> Option<String> {
-    let mut command = std::process::Command::new(server_dir.join(program(server_dir)?));
+    let mut command = crate::java::command(&server_dir.join(program(server_dir)?));
     command.arg("version").current_dir(server_dir);
     #[cfg(windows)]
     {

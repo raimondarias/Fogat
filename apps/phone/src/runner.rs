@@ -1,7 +1,7 @@
 //! The program that travels inside the phone app. Android does not let an app
 //! run what it downloads, only what was installed with it, so this one does
-//! the two things that need a process of their own: keeping a server on, and
-//! being Java, which it loads as a library.
+//! what needs a process of its own: keeping a server on, being Java, which it
+//! loads as a library, and being a server that is a program by itself.
 
 #[cfg(target_os = "android")]
 fn main() {
@@ -15,6 +15,8 @@ fn main() {
         fogat_core::keeper::run()
     } else if is(fogat_core::java::JAVA_ARGUMENT) {
         java::run(arguments.collect())
+    } else if is(fogat_core::java::PROGRAM_ARGUMENT) {
+        program(arguments.collect())
     } else {
         64
     };
@@ -23,6 +25,22 @@ fn main() {
 
 #[cfg(not(target_os = "android"))]
 fn main() {}
+
+/// `arguments`: the program, and then what it would get.
+#[cfg(target_os = "android")]
+fn program(arguments: Vec<std::ffi::OsString>) -> i32 {
+    let Some((program, rest)) = arguments.split_first() else {
+        return 64;
+    };
+    let names = std::env::var_os(fogat_core::java::NAMES).map(std::path::PathBuf::from);
+    let without = fogat_loader::Without {
+        names: names.as_deref(),
+        links: true,
+    };
+    let Err(why) = fogat_loader::run(program.as_ref(), rest, without);
+    eprintln!("The server could not be started: {why}");
+    71
+}
 
 #[cfg(target_os = "android")]
 mod java {

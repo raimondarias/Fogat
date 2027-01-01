@@ -28,6 +28,15 @@ static RUNNER: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 #[cfg(target_os = "android")]
 pub const JAVA_ARGUMENT: &str = "--fogat-java";
 
+/// Asks it for a downloaded program, which goes after it.
+#[cfg(target_os = "android")]
+pub const PROGRAM_ARGUMENT: &str = "--fogat-program";
+
+/// Where the app says which servers of names the phone uses now, in a file
+/// like `/etc/resolv.conf`. Android has none.
+#[cfg(target_os = "android")]
+pub const NAMES: &str = "FOGAT_NAMES";
+
 #[cfg(target_os = "android")]
 pub fn set_runner(program: PathBuf) {
     let _ = RUNNER.set(program);
@@ -47,6 +56,15 @@ pub(crate) fn command(program: &Path) -> std::process::Command {
 
 #[cfg(target_os = "android")]
 pub(crate) fn command(program: &Path) -> std::process::Command {
+    if let (true, Some(runner)) = (crate::soulshale::is_program(program), RUNNER.get()) {
+        let mut command = std::process::Command::new(runner);
+        command.arg(PROGRAM_ARGUMENT).arg(program);
+        // Apps have no /tmp, and its own folder is the only one sure to be there.
+        if let Some(folder) = program.parent() {
+            command.env("TMPDIR", folder).env("HOME", folder);
+        }
+        return command;
+    }
     let home = program.parent().and_then(Path::parent);
     let (Some(home), Some(runner)) = (home, RUNNER.get()) else {
         return std::process::Command::new(program);

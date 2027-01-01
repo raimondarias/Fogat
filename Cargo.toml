@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/fogat-core", "crates/fogat-protocol", "crates/fogat-tunnel", "crates/fogat-remote", "crates/fogat-linux", "crates/fogat-guest", "apps/mobile/wasm", "apps/desktop/src-tauri", "apps/phone"]
+members = ["crates/fogat-core", "crates/fogat-protocol", "crates/fogat-tunnel", "crates/fogat-remote", "crates/fogat-linux", "crates/fogat-guest", "crates/fogat-loader", "apps/mobile/wasm", "apps/desktop/src-tauri", "apps/phone"]
 
 # Enough to know the line of a failure. The rest takes many GB of disk.
 [profile.dev]

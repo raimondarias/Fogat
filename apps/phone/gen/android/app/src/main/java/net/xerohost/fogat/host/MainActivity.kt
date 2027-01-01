@@ -35,6 +35,7 @@ class MainActivity : TauriActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
+    Names.follow(applicationContext)
     super.onCreate(savedInstanceState)
     makeRoom(findViewById(android.R.id.content))
   }

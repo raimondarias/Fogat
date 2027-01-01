@@ -1628,6 +1628,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fogat-loader"
+version = "0.6.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "fogat-mobile-wasm"
 version = "0.6.0"
 dependencies = [
@@ -1642,6 +1649,7 @@ version = "0.6.0"
 dependencies = [
  "fogat-core",
  "fogat-desktop",
+ "fogat-loader",
  "libc",
  "tauri",
  "tauri-build",
