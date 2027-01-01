@@ -236,6 +236,7 @@
   "pcs.renameHelp": "仅在这部手机上更改。留空则使用原来的名称：{name}。",
   "here.battery": "Android 可能会为了省电而关闭你的服务器。允许 Fogat 不受限制地运行，让服务器保持开启。",
   "here.batteryAllow": "允许",
+  "here.log": "复制诊断日志",
   "here.deleteText": "它的世界、文件和备份将从这部手机上永久删除。",
   "manage.address": "供朋友加入的地址。",
   "manage.access": "与你一起管理此服务器的人。",

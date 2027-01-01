@@ -7,7 +7,10 @@ use super::*;
 use fogat_remote::line::{self, Piece};
 use fogat_remote::messages::{Down, Request, Role, FEATURES};
 use fogat_remote::pc::{By, Host, SITE};
+use jni::objects::{GlobalRef, JClass, JObject, JString};
+use jni::{JNIEnv, JavaVM};
 use serde_json::{json, Value};
+use std::sync::atomic::AtomicUsize;
 use std::sync::OnceLock;
 use tauri::ipc::Channel;
 use tauri::plugin::PluginHandle;
@@ -117,6 +120,46 @@ async fn send_changes(app: AppHandle) {
     }
 }
 
+/// What of Android works without a screen: the servers go on when the person
+/// closes it, and everything else needs one to be there.
+static GROUND: OnceLock<(JavaVM, GlobalRef)> = OnceLock::new();
+
+/// `Ground.kt` introduces itself before anything else starts.
+pub fn meet(env: &JNIEnv, class: &JClass) {
+    if let (Ok(vm), Ok(class)) = (env.get_java_vm(), env.new_global_ref(class)) {
+        let _ = GROUND.set((vm, class));
+    }
+}
+
+fn ask_ground(what: &str, with: &Value) -> jni::errors::Result<Option<String>> {
+    let Some((vm, class)) = GROUND.get() else {
+        return Ok(None);
+    };
+    let mut env = vm.attach_current_thread()?;
+    env.with_local_frame(8, |env| {
+        let what = JObject::from(env.new_string(what)?);
+        let with = JObject::from(env.new_string(with.to_string())?);
+        let class: &JClass = class.as_obj().into();
+        let shape = "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;";
+        let reply = env.call_static_method(class, "call", shape, &[(&what).into(), (&with).into()]);
+        if reply.is_err() {
+            let _ = env.exception_clear();
+        }
+        let reply = JString::from(reply?.l()?);
+        let text = String::from(env.get_string(&reply)?);
+        Ok(Some(text))
+    })
+}
+
+fn ground(what: &str, with: &Value) -> Result<Value, String> {
+    let reply = ask_ground(what, with).map_err(|err| err.to_string())?;
+    let reply: Value = serde_json::from_str(&reply.ok_or("closed")?).map_err(|_| "closed")?;
+    match reply["error"].as_str() {
+        Some(error) => Err(error.to_string()),
+        None => Ok(reply),
+    }
+}
+
 /// The part of the app written for Android itself: its page cannot call it.
 struct Android(PluginHandle<Wry>);
 
@@ -128,8 +171,95 @@ fn android(app: &AppHandle, what: &str, with: Value) -> Result<Value, String> {
 
 /// While something is on, Android has to know that the app goes on with it.
 pub fn hold(app: &AppHandle, on: bool) {
-    if let Err(err) = android(app, "hold", json!({ "on": on })) {
+    if let Err(err) = ground("hold", &json!({ "on": on })) {
         logs::error(&format!("Going on with the screen off: {err}"));
+    }
+    if on {
+        // Only with a screen, and only what it has not answered yet.
+        let _ = android(app, "askToGoOn", json!({}));
+    }
+}
+
+/// A server that is about to be started again. Meanwhile there may be none on,
+/// and Android would stop the app before it is time.
+pub struct Coming;
+
+static COMING: AtomicUsize = AtomicUsize::new(0);
+
+impl Coming {
+    pub fn begin() -> Self {
+        COMING.fetch_add(1, Ordering::SeqCst);
+        Self
+    }
+
+    pub fn any() -> bool {
+        COMING.load(Ordering::SeqCst) > 0
+    }
+}
+
+impl Drop for Coming {
+    fn drop(&mut self) {
+        COMING.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+/// Seconds since 1970 when the phone was turned on.
+fn turned_on_at() -> Option<i64> {
+    let mut up = libc::timespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
+    // SAFETY: it only writes in `up`.
+    let done = unsafe { libc::clock_gettime(libc::CLOCK_BOOTTIME, &mut up) };
+    (done == 0).then(|| backups::epoch_now() - up.tv_sec)
+}
+
+/// Seconds: if the whole app falls again sooner than this, the servers are
+/// probably too much for the phone.
+const CALM: i64 = 600;
+/// When this Fogat was opened with servers missing, and whether it may start them.
+static BRINGS_BACK: OnceLock<bool> = OnceLock::new();
+
+/// Not after the phone itself was off, nor over and over.
+pub fn may_bring_back(folder: &Path, lost: &Lost) -> bool {
+    if let (Some(started), Some(on)) = (lost.started_at, turned_on_at()) {
+        if started < on {
+            return false;
+        }
+    }
+    // With its process known, it fell while this Fogat looked: that is counted
+    // with the crashes.
+    lost.pid.is_some()
+        || *BRINGS_BACK.get_or_init(|| {
+            let file = folder.join("brought-back");
+            let last = std::fs::read_to_string(&file).ok();
+            let last = last.and_then(|text| text.trim().parse::<i64>().ok());
+            let now = backups::epoch_now();
+            let _ = std::fs::write(&file, now.to_string());
+            last.is_none_or(|last| now - last > CALM)
+        })
+}
+
+/// A server that outlived its keeper has the world open. It saves it and ends
+/// when it is told to, as when a PC is turned off.
+pub fn finish_alone(pid: Option<u32>) {
+    let Some(pid) = pid
+        .and_then(|pid| i32::try_from(pid).ok())
+        .filter(|p| *p > 1)
+    else {
+        return;
+    };
+    // SAFETY: they only send signals, and to a process of this app.
+    let is_there = || unsafe { libc::kill(pid, 0) } == 0;
+    if !is_there() {
+        return;
+    }
+    unsafe { libc::kill(pid, libc::SIGTERM) };
+    for _ in 0..60 {
+        std::thread::sleep(Duration::from_secs(1));
+        if !is_there() {
+            return;
+        }
     }
 }
 
@@ -175,31 +305,77 @@ pub fn browse(url: &str) -> Result<(), String> {
 }
 
 /// The secrets, in Android's own storage.
-struct Ring(AppHandle);
+struct Ring;
 
 impl fogat_tunnel::KeyRing for Ring {
     fn read(&self, name: &str) -> Result<Option<String>, String> {
-        let kept = android(&self.0, "readSecret", json!({ "name": name }))?;
+        let kept = ground("readSecret", &json!({ "name": name }))?;
         Ok(kept["value"].as_str().map(str::to_string))
     }
 
     fn write(&self, name: &str, value: Option<&str>) -> Result<(), String> {
         let with = json!({ "name": name, "value": value });
-        android(&self.0, "writeSecret", with).map(|_| ())
+        ground("writeSecret", &with).map(|_| ())
     }
 }
 
 /// Whether Android lets the servers go on without counting their battery.
 #[tauri::command(async)]
-pub fn here_battery(app: AppHandle) -> bool {
+pub fn here_battery() -> bool {
     // If it cannot be known, there is nothing to ask the person for.
-    android(&app, "battery", json!({})).map_or(true, |a| a["free"].as_bool().unwrap_or(true))
+    ground("battery", &json!({})).map_or(true, |a| a["free"].as_bool().unwrap_or(true))
 }
 
 /// Android asks the person, with its own question.
 #[tauri::command(async)]
-pub fn here_ask_battery(app: AppHandle) -> Result<(), String> {
-    android(&app, "askBattery", json!({})).map(|_| ())
+pub fn here_ask_battery() -> Result<(), String> {
+    ground("askBattery", &json!({})).map(|_| ())
+}
+
+/// The end of what Fogat writes down about itself, to send when something goes
+/// wrong. Nothing secret is ever written there.
+#[tauri::command(async)]
+pub(crate) fn here_log(state: State<'_, AppState>) -> String {
+    const MOST: usize = 60_000;
+    let file = state.app_data.join("logs").join("fogat.log");
+    let text = std::fs::read(file).unwrap_or_default();
+    let text = String::from_utf8_lossy(&text[text.len().saturating_sub(MOST)..]).into_owned();
+    [concat!("Fogat ", env!("CARGO_PKG_VERSION")), &text].join("\n")
+}
+
+/// Why Android ended this app the last times, which only it knows.
+fn note_past_ends() {
+    let Ok(said) = ground("ends", &json!({})) else {
+        return;
+    };
+    for end in said["ends"].as_array().into_iter().flatten() {
+        if let Some(end) = end.as_str() {
+            logs::info(&format!("Android ended Fogat before: {end}"));
+        }
+    }
+}
+
+/// The person closed the screen. With servers on, Fogat goes on without it.
+fn goes_on(app: &AppHandle) -> bool {
+    is_away()
+        || Coming::any()
+        || app.try_state::<AppState>().is_some_and(|state| {
+            !state.processes.running_ids().is_empty()
+                || !state.sleepers.ids().is_empty()
+                || state.busy.lock().is_ok_and(|busy| !busy.is_empty())
+        })
+}
+
+/// Android opened the app again, and its new screen has nothing on it.
+fn fill_screen(app: &AppHandle, activity: i32) {
+    let Some(config) = app.config().app.windows.first() else {
+        return;
+    };
+    let made = tauri::WebviewWindowBuilder::from_config(app, config)
+        .and_then(|window| window.activity_id(activity).build());
+    if let Err(err) = made {
+        logs::error(&format!("The screen could not be opened again: {err}"));
+    }
 }
 
 /// What the bars of Android cover of the page: at the top and at the bottom.
@@ -331,7 +507,7 @@ fn plugin() -> tauri::plugin::TauriPlugin<Wry> {
             let made = api.register_android_plugin("net.xerohost.fogat.host", "HostPlugin")?;
             app.manage(Android(made));
             let _ = APP.set(app.clone());
-            fogat_tunnel::set_key_ring(Box::new(Ring(app.clone())));
+            fogat_tunnel::set_key_ring(Box::new(Ring));
             Ok(())
         })
         .build()
@@ -375,12 +551,25 @@ pub fn run(context: tauri::Context) {
             app.manage(Lines::default());
             tell_names(app);
             begin(app)?;
+            note_past_ends();
             tauri::async_runtime::spawn(send_changes(app.handle().clone()));
             Ok(())
         })
         .invoke_handler(commands())
-        .run(context);
-    if let Err(err) = app {
-        logs::error(&format!("Fogat failed to start: {err}"));
+        .build(context);
+    match app {
+        Ok(app) => app.run(|app, event| match event {
+            tauri::RunEvent::ExitRequested {
+                code: None, api, ..
+            } if goes_on(app) => {
+                logs::info("The screen was closed with servers on");
+                api.prevent_exit();
+            }
+            tauri::RunEvent::ActivityRequested { activity_id, .. } => {
+                fill_screen(app, activity_id);
+            }
+            _ => {}
+        }),
+        Err(err) => logs::error(&format!("Fogat failed to start: {err}")),
     }
 }

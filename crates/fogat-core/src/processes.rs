@@ -3,7 +3,7 @@
 //! (`kill`) is only done when whoever requests it confirms it in the interface.
 //! Each one is held by its own [`keeper`], so it outlives Fogat.
 
-use crate::keeper::{self, Order, Record, Said, Snapshot, Visit, Wish};
+use crate::keeper::{self, Order, Record, Said, Shut, Snapshot, Visit, Wish};
 use crate::startup::Startup;
 use crate::{bds, CoreError};
 use serde::{Deserialize, Serialize};
@@ -14,6 +14,8 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 const HISTORY_LINES: usize = 2000;
+/// Times a server that does not answer is looked for before giving it up.
+const SILENCES: u32 = 12;
 
 /// One console line. `seq` grows by one per line and server, so whoever joins
 /// late can merge the history with the live events without repeating any.
@@ -45,6 +47,18 @@ pub(crate) struct End {
     /// Someone wanted it closed: it was not a crash.
     pub asked: bool,
     pub clean: bool,
+    /// The system closed it at once with this.
+    #[serde(default)]
+    pub signal: Option<i32>,
+}
+
+/// What is known of a server that was left on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Found {
+    On,
+    /// Its keeper is there, too busy to answer.
+    Silent,
+    Off,
 }
 
 /// Process of a running server, for measuring it.
@@ -134,11 +148,26 @@ pub struct LiveStatus {
     pub crashed_at: Option<i64>,
 }
 
+/// A server that was on and is not, with nobody left to say why: the system
+/// closed it, or the PC was turned off.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Lost {
+    pub id: i64,
+    /// Seconds since 1970, if it is known.
+    pub started_at: Option<i64>,
+    /// Its own process, which may have been left alone.
+    pub pid: Option<u32>,
+}
+
 #[derive(Clone)]
 pub struct ProcessManager {
     processes: Arc<Mutex<HashMap<i64, Running>>>,
     consoles: Arc<Mutex<HashMap<i64, Console>>>,
     starting: Arc<Mutex<HashSet<i64>>>,
+    /// The ones that did not answer, and how many times.
+    silent: Arc<Mutex<HashMap<i64, u32>>>,
+    /// The ones that vanished together with their keeper.
+    lost: Arc<Mutex<Vec<Lost>>>,
     on_line: LineSink,
     /// Where the keepers leave the way to reach them.
     records: PathBuf,
@@ -166,6 +195,8 @@ impl ProcessManager {
             processes: Arc::default(),
             consoles: Arc::default(),
             starting: Arc::default(),
+            silent: Arc::default(),
+            lost: Arc::default(),
             on_line,
             records,
             launcher,
@@ -208,33 +239,109 @@ impl ProcessManager {
                     return None;
                 }
                 let id = path.file_stem()?.to_str()?.parse().ok()?;
-                self.reach(id).then_some(id)
+                (self.reach(id) == Found::On).then_some(id)
             })
             .collect()
     }
 
+    /// Looks again for the ones that did not answer. Returns the ones found.
+    pub fn find_silent(&self) -> Vec<i64> {
+        let ids: Vec<i64> = match self.silent.lock() {
+            Ok(silent) => silent.keys().copied().collect(),
+            Err(_) => return Vec::new(),
+        };
+        let found = |id: &i64| {
+            // One that is being started already looks by itself.
+            if !self.starting.lock().is_ok_and(|mut all| all.insert(*id)) {
+                return false;
+            }
+            let _starting = Starting(self, *id);
+            self.reach(*id) == Found::On
+        };
+        ids.into_iter().filter(found).collect()
+    }
+
+    /// The servers that vanished since the last time this was asked.
+    pub fn take_lost(&self) -> Vec<Lost> {
+        self.lost
+            .lock()
+            .map(|mut lost| std::mem::take(&mut *lost))
+            .unwrap_or_default()
+    }
+
+    fn lose(&self, id: i64, started_at: Option<i64>, pid: Option<u32>) {
+        if let Ok(mut lost) = self.lost.lock() {
+            lost.push(Lost {
+                id,
+                started_at,
+                pid,
+            });
+        }
+    }
+
     /// Joins the server if its keeper answers.
-    fn reach(&self, id: i64) -> bool {
+    fn reach(&self, id: i64) -> Found {
+        let found = self.look_for(id);
+        let Ok(mut silent) = self.silent.lock() else {
+            return found;
+        };
+        if found != Found::Silent {
+            silent.remove(&id);
+            return found;
+        }
+        let times = silent.entry(id).or_default();
+        *times += 1;
+        if *times < SILENCES {
+            return found;
+        }
+        // Another program may have its port by now.
+        silent.remove(&id);
+        drop(silent);
+        self.forget(id);
+        Found::Off
+    }
+
+    fn look_for(&self, id: i64) -> Found {
         if self.is_running(id) {
-            return true;
+            return Found::On;
         }
         let path = self.record_path(id);
         match keeper::read_record(&path) {
-            Some(Record::On { port, secret }) => {
-                if let Some((visit, now)) = Visit::begin(port, &secret) {
-                    return self.join(id, visit, now).is_ok();
+            Some(Record::On { port, secret }) => match Visit::begin(port, &secret) {
+                Ok((visit, now)) => {
+                    return match self.join(id, visit, now) {
+                        Ok(()) => Found::On,
+                        Err(_) => Found::Silent,
+                    }
                 }
-                // It may have ended right now.
-                if let Some(Record::Ended(last)) = keeper::read_record(&path) {
-                    self.keep_last(id, *last);
+                Err(Shut::Silent) => return Found::Silent,
+                Err(Shut::Gone) => {
+                    // It may have ended right now.
+                    if let Some(Record::Ended(last)) = keeper::read_record(&path) {
+                        self.keep_last(id, *last);
+                    } else {
+                        self.forget(id);
+                    }
                 }
-            }
+            },
             Some(Record::Ended(last)) => self.keep_last(id, *last),
             None => {}
         }
-        // Nobody there: the PC was turned off, for example.
         let _ = std::fs::remove_file(path);
-        false
+        Found::Off
+    }
+
+    /// Nobody there: the PC was turned off, for example.
+    fn forget(&self, id: i64) {
+        let path = self.record_path(id);
+        // Written once, just before the server is started.
+        let written = std::fs::metadata(&path).and_then(|file| file.modified());
+        let since = written
+            .ok()
+            .and_then(|at| at.duration_since(std::time::UNIX_EPOCH).ok());
+        let since = since.and_then(|d| i64::try_from(d.as_secs()).ok());
+        self.lose(id, since, None);
+        let _ = std::fs::remove_file(path);
     }
 
     fn keep_last(&self, id: i64, last: Snapshot) {
@@ -304,13 +411,19 @@ impl ProcessManager {
                 },
             }
         };
+        let vanished = end.is_none();
         if let Ok(mut consoles) = self.consoles() {
             // Without news of its end, its keeper was closed by someone else.
             consoles.entry(id).or_default().end = end.or(Some(End {
                 at: crate::backups::epoch_now(),
                 asked: true,
                 clean: false,
+                signal: None,
             }));
+        }
+        if vanished {
+            let process = self.process_info(id);
+            self.lose(id, process.map(|p| p.started_at), process.map(|p| p.pid));
         }
         let _ = std::fs::remove_file(self.record_path(id));
         if let Ok(mut map) = self.lock() {
@@ -320,18 +433,28 @@ impl ProcessManager {
 
     /// The connection was cut: the server may well still be there.
     fn come_back(&self, id: i64) -> Result<Visit, Option<End>> {
-        for _ in 0..5 {
+        let (mut refused, mut silent) = (0, 0);
+        while refused < 5 && silent < SILENCES {
             match keeper::read_record(&self.record_path(id)) {
                 Some(Record::On { port, secret }) => {
-                    if let Some((visit, now)) = Visit::begin(port, &secret) {
-                        if let (Ok(keeper), Ok(mut map)) = (visit.stream.try_clone(), self.lock()) {
-                            if let Some(running) = map.get_mut(&id) {
-                                running.keeper = keeper;
+                    let (visit, now) = match Visit::begin(port, &secret) {
+                        Ok(answer) => answer,
+                        Err(shut) => {
+                            match shut {
+                                Shut::Gone => refused += 1,
+                                Shut::Silent => silent += 1,
                             }
+                            std::thread::sleep(Duration::from_millis(300));
+                            continue;
                         }
-                        let _ = self.catch_up(id, now.console);
-                        return Ok(visit);
+                    };
+                    if let (Ok(keeper), Ok(mut map)) = (visit.stream.try_clone(), self.lock()) {
+                        if let Some(running) = map.get_mut(&id) {
+                            running.keeper = keeper;
+                        }
                     }
+                    let _ = self.catch_up(id, now.console);
+                    return Ok(visit);
                 }
                 Some(Record::Ended(last)) => {
                     let end = last.console.end.clone();
@@ -340,7 +463,6 @@ impl ProcessManager {
                 }
                 None => return Err(None),
             }
-            std::thread::sleep(Duration::from_millis(300));
         }
         Err(None)
     }
@@ -358,6 +480,16 @@ impl ProcessManager {
                 *id
             })
             .collect()
+    }
+
+    /// Whether what ended it was the system, with a signal nobody can refuse:
+    /// it takes the memory back that way.
+    pub fn was_closed_by_system(&self, id: i64) -> bool {
+        const KILL: i32 = 9;
+        self.consoles().is_ok_and(|consoles| {
+            let end = consoles.get(&id).and_then(|console| console.end.as_ref());
+            end.is_some_and(|end| !end.asked && end.signal == Some(KILL))
+        })
     }
 
     pub fn process_info(&self, id: i64) -> Option<ProcessInfo> {
@@ -438,7 +570,7 @@ impl ProcessManager {
         }
         let _starting = Starting(self, id);
         // Also if it was left on by a Fogat that did not close well.
-        if self.reach(id) {
+        if self.reach(id) != Found::Off {
             return Err(already());
         }
         if !jar.is_file() {
@@ -464,8 +596,8 @@ impl ProcessManager {
         // One that ends at once has its end written, and is told as such.
         match keeper::read_record(&self.record_path(id)) {
             Some(Record::On { port, secret }) => match Visit::begin(port, &secret) {
-                Some((visit, now)) => return self.join(id, visit, now),
-                None => self.reach(id),
+                Ok((visit, now)) => return self.join(id, visit, now),
+                Err(_) => self.reach(id),
             },
             _ => self.reach(id),
         };
@@ -1112,8 +1244,8 @@ done
             let Some(Record::On { port, secret }) = keeper::read_record(&path) else {
                 panic!("no way in");
             };
-            assert!(Visit::begin(port, "wrong").is_none(), "needs the secret");
-            assert!(Visit::begin(port, &secret).is_some());
+            assert!(Visit::begin(port, "wrong").is_err(), "needs the secret");
+            assert!(Visit::begin(port, &secret).is_ok());
             #[cfg(unix)]
             {
                 let mode = std::fs::metadata(&path).unwrap().permissions().mode();
@@ -1128,6 +1260,7 @@ done
                 at: 5,
                 asked: false,
                 clean: false,
+                signal: None,
             });
             let last = Record::Ended(Box::new(Snapshot {
                 pid: 1,
@@ -1146,6 +1279,48 @@ done
             let later = manager(&dir);
             assert!(later.find_running().is_empty() && later.new_crashes().is_empty());
             assert!(!path.exists());
+            let lost = later.take_lost();
+            assert!(lost.len() == 1 && lost[0].id == 1 && lost[0].started_at.is_some());
+            assert!(later.take_lost().is_empty(), "told once");
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+
+        /// A phone with too much to do: what is on must not be taken for off.
+        #[test]
+        fn one_that_does_not_answer_is_not_off() {
+            let (dir, first) = setup("silent", "exit 0");
+            let path = dir.join("running/1.json");
+            let real = std::fs::read(&path).unwrap();
+            // It takes the connection, and says nothing.
+            let busy = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let on = Record::On {
+                port: busy.local_addr().unwrap().port(),
+                secret: "x".to_string(),
+            };
+            std::fs::write(&path, serde_json::to_vec(&on).unwrap()).unwrap();
+            let after = manager(&dir);
+            assert!(after.find_running().is_empty() && path.exists());
+            assert!(after.take_lost().is_empty());
+            std::fs::write(&path, real).unwrap();
+            assert_eq!(after.find_silent(), [1]);
+            assert!(after.is_running(1) && after.find_silent().is_empty());
+            first.kill(1).unwrap();
+            until("the end is heard", || !after.is_running(1));
+            assert!(!after.was_closed_by_system(1), "it was asked for");
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+
+        #[test]
+        fn knows_what_the_system_closed() {
+            let (dir, server) = setup("system", "exit 0");
+            let pid = server.process_info(1).unwrap().pid;
+            let group = format!("-{pid}");
+            let kill = std::process::Command::new("kill")
+                .args(["-9", "--", &group])
+                .status();
+            assert!(kill.unwrap().success());
+            until("the end is heard", || !server.is_running(1));
+            assert!(server.was_closed_by_system(1) && server.new_crashes() == [1]);
             let _ = std::fs::remove_dir_all(&dir);
         }
 

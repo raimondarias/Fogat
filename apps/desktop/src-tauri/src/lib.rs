@@ -18,7 +18,7 @@ use fogat_core::logs;
 use fogat_core::mcjars;
 use fogat_core::modrinth::{self, ContentKind, Filters, SearchPage};
 use fogat_core::players::{self, PlayerList};
-use fogat_core::processes::{ConsoleLine, LiveStatus, ProcessManager};
+use fogat_core::processes::{ConsoleLine, LiveStatus, Lost, ProcessManager};
 use fogat_core::properties;
 use fogat_core::schedules::{Action, Moment, Plan, Schedule};
 use fogat_core::sleep::Sleepers;
@@ -3784,6 +3784,8 @@ fn commands() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         phone::here_battery,
         #[cfg(mobile)]
         phone::here_ask_battery,
+        #[cfg(mobile)]
+        phone::here_log,
         #[cfg(mobile)]
         phone::here_bars,
         #[cfg(mobile)]

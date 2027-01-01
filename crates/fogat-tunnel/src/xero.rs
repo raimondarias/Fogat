@@ -38,6 +38,18 @@ type Failure = Box<dyn std::error::Error + Send + Sync>;
 pub struct Name {
     pub name: String,
     pub region: String,
+    /// Where it is in use, as far as is known.
+    #[serde(default)]
+    pub holder: Option<Holder>,
+}
+
+/// The device whose server has a name, among those of the account.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Holder {
+    /// It is this one.
+    pub here: bool,
+    pub device: String,
+    pub server: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -191,6 +203,12 @@ struct Known {
     ports: Vec<Port>,
     #[serde(default)]
     discord: bool,
+    #[serde(default = "least")]
+    limit: usize,
+}
+
+fn least() -> usize {
+    names::PER_DEVICE
 }
 
 /// What this PC has, for the interface.
@@ -622,6 +640,32 @@ impl XeroTunnel {
         })
     }
 
+    /// Says which server of this device has each name, `have`, and takes one
+    /// from wherever it was. Returns those that are now on another device.
+    pub async fn hold(
+        &self,
+        have: &BTreeMap<String, String>,
+        take: Option<&str>,
+    ) -> Result<Vec<String>, TunnelError> {
+        let body = serde_json::json!({ "label": label(), "have": have, "take": take });
+        self.inner
+            .ask(reqwest::Method::POST, "/v1/holders", Some(body))
+            .await?;
+        let away = |name: &&String| self.held_away(name);
+        Ok(have.keys().filter(away).cloned().collect())
+    }
+
+    /// Whether another device has it, as far as is known.
+    pub fn held_away(&self, name: &str) -> bool {
+        let known = lock(&self.inner.known);
+        let all = known.as_ref().map_or(&[][..], |a| &a.names);
+        let holder = all
+            .iter()
+            .find(|n| n.name == name)
+            .and_then(|n| n.holder.as_ref());
+        holder.is_some_and(|holder| !holder.here)
+    }
+
     async fn overview_now(&self) -> Result<Overview, TunnelError> {
         let device = self.inner.key().await?.public();
         Ok(self.inner.overview(device))
@@ -697,6 +741,7 @@ fn label() -> &'static str {
     match std::env::consts::OS {
         "macos" => "macOS",
         "windows" => "Windows",
+        "android" => "Android",
         _ => "Linux",
     }
 }
@@ -767,6 +812,9 @@ impl Inner {
             "characters" => name_text(names::Problem::Characters),
             "reserved" => name_text(names::Problem::Reserved),
             "taken" => "That address is already taken. Try another one.",
+            "limit" if lock(&self.known).as_ref().is_some_and(|a| a.account.is_some()) => {
+                "You already have 6 public addresses. Remove one first."
+            }
             "limit" => "You already have 3 public addresses. Remove one first.",
             "user" => "That username is already taken. Try another one.",
             "user-length" => "The username must have between 3 and 24 characters.",
@@ -775,7 +823,7 @@ impl Inner {
             "credentials" => "The username, password or code is not correct.",
             "current" => "That is not your current password.",
             "linked" => "This PC is already in an account. Sign out first.",
-            "merge" => "Together with this PC's addresses the account would have more than 3. Remove some first.",
+            "merge" => "Together with this PC's addresses the account would have more than 6. Remove some first.",
             "devices" => "The account already has 10 devices. Remove one first.",
             "ticket" => "The Discord confirmation is no longer valid. Try again.",
             "discord-off" => "Discord is not available right now. Try again later.",
@@ -812,7 +860,7 @@ impl Inner {
             .map_or_else(Overview::default, |a| Overview {
                 names: a.names.clone(),
                 regions: a.regions.clone(),
-                limit: names::PER_DEVICE,
+                limit: a.limit,
                 ports: a.ports.clone(),
                 account: a.account.clone(),
                 discord: a.discord,

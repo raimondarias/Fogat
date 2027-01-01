@@ -236,6 +236,7 @@
   "pcs.renameHelp": "Hanya berubah di ponsel ini. Kosongkan untuk memakai nama aslinya: {name}.",
   "here.battery": "Android dapat menutup server Anda untuk menghemat baterai. Izinkan Fogat berjalan tanpa batasan agar server tetap menyala.",
   "here.batteryAllow": "Izinkan",
+  "here.log": "Salin log diagnostik",
   "here.deleteText": "Dunia, file, dan cadangannya akan dihapus permanen dari ponsel ini.",
   "manage.address": "Alamat agar teman Anda bisa bergabung.",
   "manage.access": "Orang yang mengelola server ini bersama Anda.",

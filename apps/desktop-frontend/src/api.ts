@@ -1135,7 +1135,8 @@ export interface PublicRegion {
 
 /** The addresses of this PC, or of its account, under xero.lol. */
 export interface PublicOverview {
-  names: { name: string; region: string }[];
+  /** `holder` is the server each one leads to, maybe on another device of the account. */
+  names: { name: string; region: string; holder?: { here: boolean; device: string; server: string } | null }[];
   regions: PublicRegion[];
   limit: number;
   account: PublicAccount | null;

@@ -73,8 +73,19 @@ pub fn begin(app: &AppHandle) {
         for id in state.processes.new_crashes() {
             on_crash(app, state, id);
         }
+        // On a PC they were lost with the PC itself, and are not for Fogat to start.
+        let lost = state.processes.take_lost();
+        if cfg!(mobile) {
+            lost.into_iter().for_each(|lost| on_lost(app, state, lost));
+        }
     });
     every(app, Duration::from_secs(20), run_due_schedules);
+    every(app, Duration::from_secs(20), |_, state| {
+        let found = state.processes.find_silent().len();
+        if found > 0 {
+            logs::info(&format!("{found} servers answered again"));
+        }
+    });
     every(app, Duration::from_secs(60), run_scheduled_backups);
     // Its own thread: one folder at a time, and never in anyone's way.
     every(app, Duration::from_secs(1), metrics::measure_next);
@@ -179,13 +190,44 @@ fn on_crash(app: &AppHandle, state: &AppState, server_id: i64) {
     {
         return;
     }
-    logs::error("A server closed by itself.");
+    let by_system = state.processes.was_closed_by_system(server_id);
+    logs::error(if by_system {
+        "The system closed a server, which usually means that it ran out of memory."
+    } else {
+        "A server closed by itself."
+    });
     if state.closing.load(Ordering::SeqCst) {
         return;
     }
-    if !with_db(state, |db| db.startup(server_id)).is_ok_and(|s| s.restart_on_crash) {
+    let wanted = with_db(state, |db| db.startup(server_id)).is_ok_and(|s| s.restart_on_crash);
+    // A phone closes what it wants: nobody decided that the server had to end.
+    if !wanted && !(cfg!(mobile) && by_system) {
         return tell(app, server_id, Notice::Crashed, None);
     }
+    recover(app, state, server_id, || {});
+}
+
+/// It vanished with its keeper: Android closed both, or the whole app.
+#[cfg_attr(desktop, allow(unused_variables))]
+fn on_lost(app: &AppHandle, state: &AppState, lost: Lost) {
+    #[cfg(mobile)]
+    {
+        if !phone::may_bring_back(&state.app_data, &lost) {
+            return tell(app, lost.id, Notice::Crashed, None);
+        }
+        logs::error("The system closed a server together with what kept it on.");
+        recover(app, state, lost.id, move || phone::finish_alone(lost.pid));
+    }
+}
+
+/// Starts it again in a moment, unless it keeps falling. `before` has the time
+/// it needs, just before that.
+fn recover(
+    app: &AppHandle,
+    state: &AppState,
+    server_id: i64,
+    before: impl FnOnce() + Send + 'static,
+) {
     let now = backups::epoch_now();
     let allowed = state.recoveries.lock().is_ok_and(|mut all| {
         let times = all.entry(server_id).or_default();
@@ -201,8 +243,13 @@ fn on_crash(app: &AppHandle, state: &AppState, server_id: i64) {
     }
     tell(app, server_id, Notice::Restarting, None);
     let app = app.clone();
+    #[cfg(mobile)]
+    let coming = phone::Coming::begin();
     std::thread::spawn(move || {
+        #[cfg(mobile)]
+        let _coming = coming;
         std::thread::sleep(RECOVERY_WAIT);
+        before();
         if let Some(state) = app.try_state::<AppState>() {
             if let Err(err) = launch_now(&app, &state, server_id) {
                 logs::error(&err);

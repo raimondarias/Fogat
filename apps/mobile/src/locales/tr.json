@@ -236,6 +236,7 @@
   "pcs.renameHelp": "Yalnızca bu telefonda değişir. Özgün adı kullanmak için boş bırakın: {name}.",
   "here.battery": "Android pil tasarrufu için sunucularınızı kapatabilir. Açık kalmaları için Fogat’ın sınırsız çalışmasına izin verin.",
   "here.batteryAllow": "İzin ver",
+  "here.log": "Tanılama günlüğünü kopyala",
   "here.deleteText": "Dünyaları, dosyaları ve yedekleri bu telefondan kalıcı olarak silinecek.",
   "manage.address": "Arkadaşlarınızın katılacağı adres.",
   "manage.access": "Bu sunucuyu sizinle birlikte yöneten kişiler.",

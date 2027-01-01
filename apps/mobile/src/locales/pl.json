@@ -236,6 +236,7 @@
   "pcs.renameHelp": "Zmieni się tylko na tym telefonie. Pozostaw puste, aby użyć oryginalnej nazwy: {name}.",
   "here.battery": "Android może zamknąć Twoje serwery, aby oszczędzać baterię. Pozwól Fogatowi działać bez ograniczeń, aby pozostały włączone.",
   "here.batteryAllow": "Zezwól",
+  "here.log": "Kopiuj dziennik diagnostyczny",
   "here.deleteText": "Jego światy, pliki i kopie zapasowe zostaną trwale usunięte z tego telefonu.",
   "manage.address": "Adres, pod którym dołączą znajomi.",
   "manage.access": "Osoby, które zarządzają tym serwerem razem z tobą.",

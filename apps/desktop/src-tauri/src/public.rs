@@ -42,9 +42,85 @@ fn target_of(state: &AppState, record: &ServerRecord) -> Option<Target> {
     })
 }
 
+/// What is said of the names must be what is true here when it is said.
+static HOLDING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+/// How often to ask whether another device took one.
+const ASK_AGAIN: Duration = Duration::from_secs(300);
+
+/// Each name with what its server is called.
+fn given(state: &AppState) -> Result<BTreeMap<String, String>, String> {
+    let servers = with_db(state, |db| db.list_servers())?;
+    Ok(servers
+        .into_iter()
+        .filter_map(|s| Some((name_of(state, s.id)?, s.name)))
+        .collect())
+}
+
+/// Takes the name for a server of here. Two devices with the same one would
+/// push each other out for ever.
+async fn take(state: &AppState, server_id: i64, name: &str) -> Result<(), String> {
+    let mut have = given(state)?;
+    if let Some(previous) = name_of(state, server_id) {
+        have.remove(&previous);
+    }
+    have.insert(name.to_string(), record_of(state, server_id)?.name);
+    match state.public.hold(&have, Some(name)).await {
+        Err(err) if state.public.held_away(name) => Err(report(err)),
+        // Nobody else had it: it will be said later.
+        _ => Ok(()),
+    }
+}
+
+/// The ones that another device took are not of any server of here any more.
+async fn say_holders(state: &AppState) -> Result<BTreeMap<String, String>, String> {
+    let _turn = HOLDING.lock().await;
+    let have = given(state)?;
+    let lost = state.public.hold(&have, None).await.map_err(report)?;
+    for name in lost {
+        if let Some(id) = holders(state)?.get(&name).copied() {
+            logs::info("An address is now in use on another device");
+            state.public.stop(&name);
+            forget(state, id);
+            inviting::unshare(state, id);
+        }
+    }
+    given(state)
+}
+
+fn follow_holders(app: AppHandle) {
+    tauri::async_runtime::spawn(async move {
+        let mut said = BTreeMap::new();
+        let mut next = std::time::Instant::now();
+        let mut failed = false;
+        loop {
+            tokio::time::sleep(Duration::from_secs(5)).await;
+            let Some(state) = app.try_state::<AppState>() else {
+                continue;
+            };
+            let Ok(now) = given(&state) else { continue };
+            let due = next <= std::time::Instant::now();
+            let changed = now != said && (due || !failed);
+            if !changed && (!due || now.is_empty()) {
+                continue;
+            }
+            let answer = say_holders(&state).await;
+            // Without network there is nothing to fix here.
+            failed = answer.is_err();
+            let pause = if failed {
+                Duration::from_secs(60)
+            } else {
+                ASK_AGAIN
+            };
+            said = answer.unwrap_or(said);
+            next = std::time::Instant::now() + pause;
+        }
+    });
+}
+
 /// Keeps what is open to the Internet equal to what is running, whatever the
 /// reason a server started or stopped.
 pub fn begin(app: &AppHandle) {
+    follow_holders(app.clone());
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
         let mut wait: HashMap<String, std::time::Instant> = HashMap::new();
@@ -156,6 +232,8 @@ pub async fn public_claim(
         .claim(&wanted, &region, old.as_deref())
         .await
         .map_err(report)?;
+    let _turn = HOLDING.lock().await;
+    take(&state, server_id, &name).await?;
     with_db(&state, |db| db.set_meta(&key(server_id), &name))?;
     Ok(name)
 }
@@ -222,9 +300,13 @@ pub async fn public_assign(
             );
         }
     }
+    let _turn = HOLDING.lock().await;
     let before = holders(&state)?.get(&name).copied();
     if before == server_id {
         return Ok(());
+    }
+    if let Some(id) = server_id {
+        take(&state, id, &name).await?;
     }
     if let Some(old) = before {
         forget(&state, old);

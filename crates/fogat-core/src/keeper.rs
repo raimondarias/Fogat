@@ -131,6 +131,25 @@ fn hear<T: serde::de::DeserializeOwned>(source: &mut impl BufRead) -> Option<T> 
     serde_json::from_slice(&text).ok()
 }
 
+/// Why a keeper did not open.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Shut {
+    /// Nobody is there any more.
+    Gone,
+    /// It is there, but did not answer in time: a phone with too much to do.
+    Silent,
+}
+
+impl From<std::io::Error> for Shut {
+    fn from(err: std::io::Error) -> Self {
+        use std::io::ErrorKind::{TimedOut, WouldBlock};
+        match err.kind() {
+            TimedOut | WouldBlock => Self::Silent,
+            _ => Self::Gone,
+        }
+    }
+}
+
 /// Fogat's end of the connection.
 pub(crate) struct Visit {
     pub stream: TcpStream,
@@ -138,19 +157,21 @@ pub(crate) struct Visit {
 }
 
 impl Visit {
-    pub fn begin(port: u16, secret: &str) -> Option<(Self, Snapshot)> {
+    pub fn begin(port: u16, secret: &str) -> Result<(Self, Snapshot), Shut> {
         let address = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
-        let mut stream = TcpStream::connect_timeout(&address, PATIENCE).ok()?;
+        let mut stream = TcpStream::connect_timeout(&address, PATIENCE)?;
         let _ = stream.set_nodelay(true);
-        stream.set_write_timeout(Some(PATIENCE)).ok()?;
-        stream.set_read_timeout(Some(PATIENCE)).ok()?;
-        say(&mut stream, &secret).ok()?;
-        let mut source = BufReader::new(stream.try_clone().ok()?);
-        let Some(Said::Now(now)) = hear(&mut source) else {
-            return None;
+        stream.set_write_timeout(Some(PATIENCE))?;
+        stream.set_read_timeout(Some(PATIENCE))?;
+        say(&mut stream, &secret)?;
+        let mut source = BufReader::new(stream.try_clone()?);
+        let mut text = Vec::new();
+        source.read_until(b'\n', &mut text)?;
+        let Ok(Said::Now(now)) = serde_json::from_slice(&text) else {
+            return Err(Shut::Gone);
         };
-        stream.set_read_timeout(None).ok()?;
-        Some((Self { stream, source }, *now))
+        stream.set_read_timeout(None)?;
+        Ok((Self { stream, source }, *now))
     }
 
     /// `None` when the connection is over.
@@ -323,11 +344,11 @@ impl Keeper {
 
     /// Until the server ends.
     pub fn tend(self) {
-        let (clean, told) = loop {
+        let (clean, told, signal) = loop {
             match lock(&self.shared.child).try_wait() {
                 Ok(None) => {}
-                Ok(Some(status)) => break (status.success(), was_told(status)),
-                Err(_) => break (false, false),
+                Ok(Some(status)) => break (status.success(), was_told(status), signal_of(status)),
+                Err(_) => break (false, false, None),
             }
             std::thread::sleep(Duration::from_millis(100));
         };
@@ -338,6 +359,7 @@ impl Keeper {
             at: crate::backups::epoch_now(),
             asked: state.now.console.asked || told,
             clean,
+            signal,
         };
         state.now.console.end = Some(end.clone());
         // First the file: whoever hears it may delete it at once.
@@ -356,12 +378,19 @@ impl Keeper {
 /// The system asked it to end, as when the PC is turned off: not a crash.
 fn was_told(status: std::process::ExitStatus) -> bool {
     const TERMINATE: i32 = 15;
+    // Java saves the world first and ends with the other one.
+    signal_of(status) == Some(TERMINATE) || status.code() == Some(128 + TERMINATE)
+}
+
+/// What the system closed it with, without letting it say anything.
+fn signal_of(status: std::process::ExitStatus) -> Option<i32> {
     #[cfg(unix)]
-    if std::os::unix::process::ExitStatusExt::signal(&status) == Some(TERMINATE) {
-        return true;
+    return std::os::unix::process::ExitStatusExt::signal(&status);
+    #[cfg(not(unix))]
+    {
+        let _ = status;
+        None
     }
-    // Java saves the world first and ends with this.
-    status.code() == Some(128 + TERMINATE)
 }
 
 fn wait_for(threads: &[JoinHandle<()>], limit: Duration) {

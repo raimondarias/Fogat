@@ -236,6 +236,7 @@
   "pcs.renameHelp": "Csak ezen a telefonon változik. Hagyd üresen az eredeti név használatához: {name}.",
   "here.battery": "Az Android bezárhatja a szervereidet, hogy kímélje az akkumulátort. Engedd a Fogatot korlátozás nélkül futni, hogy bekapcsolva maradjanak.",
   "here.batteryAllow": "Engedélyezés",
+  "here.log": "Diagnosztikai napló másolása",
   "here.deleteText": "A világai, fájljai és biztonsági mentései véglegesen törlődnek erről a telefonról.",
   "manage.address": "Cím, amelyen a barátaid csatlakozhatnak.",
   "manage.access": "Akik veled együtt kezelik ezt a szervert.",

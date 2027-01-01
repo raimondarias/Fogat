@@ -26,8 +26,22 @@ const DOMAIN = 'xero.lol';
 const status = ref<Status | null>(null);
 const regions = ref<Region[]>([]);
 /** Every address of the account. */
-const names = ref<string[]>([]);
-const free = computed(() => names.value.filter((one) => one !== status.value?.name && !status.value?.used.includes(one)));
+interface Name {
+  name: string;
+  holder?: { here: boolean; device: string; server: string } | null;
+}
+const names = ref<Name[]>([]);
+const away = (address: string) => {
+  const holder = names.value.find((one) => one.name === address)?.holder;
+  return holder && !holder.here ? holder : undefined;
+};
+/** What is in use on another device stops there. */
+async function accepted(address: string) {
+  const there = away(address);
+  if (!there) return true;
+  return confirm({ title: s('addresses.changeTitle'), text: s('addresses.willMove', { address: `${address}.${DOMAIN}`, server: there.server, device: there.device }), yes: s('addresses.change') });
+}
+const free = computed(() => names.value.map((one) => one.name).filter((one) => one !== status.value?.name && !status.value?.used.includes(one)));
 const pings = ref<[string, number][]>([]);
 const failed = ref('');
 const name = ref('');
@@ -40,9 +54,9 @@ async function load() {
   failed.value = '';
   try {
     await look();
-    const all = await native<{ regions: Region[]; names: { name: string }[] }>('public_overview');
+    const all = await native<{ regions: Region[]; names: Name[] }>('public_overview');
     regions.value = all.regions;
-    names.value = all.names.map((one) => one.name);
+    names.value = all.names;
     if (all.regions.length > 1) pings.value = await native('public_measure', { regions: all.regions });
   } catch (error) {
     failed.value = problem(error);
@@ -58,7 +72,7 @@ const live = computed(() => {
 
 async function publish() {
   const wanted = name.value.trim();
-  if (!wanted || working.value || !nearest.value) return;
+  if (!wanted || working.value || !nearest.value || !(await accepted(wanted.toLowerCase()))) return;
   working.value = true;
   const done = await run(() => native('public_claim', { serverId: props.server.id, name: wanted, region: region.value || nearest.value }), s('public.published'));
   if (done) [changing.value, name.value] = [false, ''];
@@ -66,6 +80,7 @@ async function publish() {
   working.value = false;
 }
 async function use(free: string) {
+  if (!(await accepted(free))) return;
   working.value = true;
   if (await run(() => native('public_assign', { name: free, serverId: props.server.id }), s('public.published'))) changing.value = false;
   await load();
@@ -103,7 +118,9 @@ onUnmounted(() => clearInterval(timer));
     </section>
     <section v-if="status && !failed && (!status.name || changing) && free.length" class="card stack">
       <h2>{{ s('public.free') }}</h2>
-      <button v-for="one in free" :key="one" type="button" class="button wide" :disabled="working" @click="use(one)"><bdi>{{ one }}.{{ DOMAIN }}</bdi></button>
+      <button v-for="one in free" :key="one" type="button" class="button wide" :disabled="working" @click="use(one)">
+        <span class="choice"><bdi>{{ one }}.{{ DOMAIN }}</bdi><span v-if="away(one)" class="soft small" dir="auto">{{ s('addresses.elsewhere', { device: away(one)!.device, server: away(one)!.server }) }}</span></span>
+      </button>
     </section>
     <form v-if="status && !failed && (!status.name || changing)" class="card stack" @submit.prevent="publish">
       <div>
@@ -136,6 +153,9 @@ onUnmounted(() => clearInterval(timer));
   color: var(--strong);
   font-weight: 600;
   text-align: start;
+}
+.choice {
+  display: grid;
 }
 .label {
   display: block;

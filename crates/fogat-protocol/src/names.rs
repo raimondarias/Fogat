@@ -1,8 +1,10 @@
 //! Which subdomains of xero.lol a server may use.
 
 pub const DOMAIN: &str = "xero.lol";
-/// Public addresses one account, or a PC without an account, can have.
+/// Public addresses a PC without an account can have.
 pub const PER_DEVICE: usize = 3;
+/// The ones an account can have, between all its devices.
+pub const PER_ACCOUNT: usize = 6;
 pub const SHORTEST: usize = 3;
 pub const LONGEST: usize = 24;
 

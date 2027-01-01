@@ -95,6 +95,17 @@ function edit() {
 
 async function claim(wanted: string) {
   if (!wanted.trim() || working.value) return;
+  // One of this account may be in use on another device, and stops there.
+  const named = wanted.trim().toLowerCase();
+  const holder = overview.value?.names.find((n) => n.name === named)?.holder;
+  if (holder && !holder.here) {
+    const { confirmed } = await confirm({
+      title: t('addresses.changeTitle'),
+      text: t('addresses.willMove', { address: `${named}.${DOMAIN}`, server: holder.server, device: holder.device }),
+      confirmLabel: t('addresses.change'),
+    });
+    if (!confirmed) return;
+  }
   working.value = true;
   const place = region.value === NEAREST ? nearest.value : region.value;
   const done = await run(() => api.publicClaim(props.serverId, wanted, place), t('public.published'));
@@ -192,7 +203,7 @@ onUnmounted(() => {
           />
           <span id="public-domain" class="font-semibold text-contrast">.{{ DOMAIN }}</span>
         </div>
-        <p class="field-hint">{{ t('public.count', { used: overview.names.length, limit: overview.limit }) }}</p>
+        <p class="field-hint">{{ t('public.count', { used: overview.names.length, limit: overview.limit }) }}<template v-if="!overview.account"> {{ t('addresses.more') }}</template></p>
       </div>
       <div v-if="free.length">
         <p class="field-label">{{ t('public.free') }}</p>

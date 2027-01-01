@@ -15,7 +15,7 @@ interface Region {
   city: string;
 }
 interface Overview {
-  names: { name: string; region: string }[];
+  names: { name: string; region: string; holder?: { here: boolean; device: string; server: string } | null }[];
   regions: Region[];
   limit: number;
   account: object | null;
@@ -39,6 +39,12 @@ const full = computed(() => !!overview.value && overview.value.names.length >= o
 const cityOf = (id: string) => overview.value?.regions.find((one) => one.id === id)?.city ?? '';
 const nearest = computed(() => pings.value[0]?.[0] ?? overview.value?.regions[0]?.id ?? '');
 const serverOf = (id: number | undefined) => servers.value.find((one) => one.id === id);
+
+/** Where it is in use, if that is another device of the account. */
+const away = (address: string) => {
+  const holder = overview.value?.names.find((one) => one.name === address)?.holder;
+  return holder && !holder.here ? holder : undefined;
+};
 
 async function load() {
   failed.value = '';
@@ -67,6 +73,8 @@ async function accepted(address: string, to: number | null): Promise<boolean> {
   if (previous && serverOf(to!)?.running) effects.push(s('addresses.willDisconnect', { address: host(previous) }));
   const owner = holders.value[address];
   if (owner !== to && serverOf(owner)?.running) effects.push(s('addresses.willDisconnect', { address: host(address) }));
+  const there = away(address);
+  if (there && to !== null) effects.push(s('addresses.willMove', { address: host(address), server: there.server, device: there.device }));
   return !effects.length || confirm({ title: s('addresses.changeTitle'), text: effects.join(' '), yes: s('addresses.change') });
 }
 async function assign(address: string, field: HTMLSelectElement) {
@@ -118,6 +126,7 @@ const copy = (text: string) => run(() => navigator.clipboard.writeText(text), t(
             <button type="button" class="grow address" @click="copy(host(one.name))">
               <span class="row"><bdi class="cut">{{ host(one.name) }}</bdi><Copy :size="16" class="soft" :aria-label="t('common.copy')" /></span>
               <span class="soft small">{{ cityOf(one.region) }}</span>
+              <span v-if="away(one.name)" class="there small" dir="auto">{{ s('addresses.elsewhere', { device: away(one.name)!.device, server: away(one.name)!.server }) }}</span>
             </button>
             <button type="button" class="icon" :disabled="working" :aria-label="`${s('addresses.remove')}: ${host(one.name)}`" @click="remove(one.name)"><Trash2 :size="20" aria-hidden="true" /></button>
           </div>
@@ -130,7 +139,7 @@ const copy = (text: string) => run(() => navigator.clipboard.writeText(text), t(
       <p v-if="!overview.account && overview.names.length" class="soft small">{{ t('here.keep') }}</p>
       <form class="card stack" @submit.prevent="create">
         <h2>{{ s('addresses.new') }}</h2>
-        <p class="soft small">{{ s('public.count', { used: overview.names.length, limit: overview.limit }) }}</p>
+        <p class="soft small">{{ s('public.count', { used: overview.names.length, limit: overview.limit }) }}<template v-if="!overview.account"> {{ s('addresses.more') }}</template></p>
         <template v-if="!full">
           <div class="row" dir="ltr">
             <input v-model="name" class="field" type="text" maxlength="24" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" :placeholder="s('public.example')" :aria-label="s('public.name')" />
@@ -159,6 +168,11 @@ const copy = (text: string) => run(() => navigator.clipboard.writeText(text), t(
   color: var(--strong);
   font-weight: 600;
   text-align: start;
+}
+.there {
+  display: block;
+  color: var(--warn);
+  font-weight: 400;
 }
 .address .row {
   gap: 0.5rem;

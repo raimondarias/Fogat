@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { Link } from 'lucide-vue-next';
+import { ClipboardList, Link } from 'lucide-vue-next';
 
 import { confirm, run } from '../feedback';
-import { app, inside } from '../here';
+import { app, inside, native } from '../here';
 import { LANGUAGES, locale, setLocale, t, type Locale } from '../i18n';
 import { link, unpair } from '../link';
 import { push, turnOff, turnOn } from '../push';
@@ -10,6 +10,8 @@ import AccountCard from './AccountCard.vue';
 import Sheet from './Sheet.vue';
 
 const emit = defineEmits<{ close: []; addresses: [] }>();
+
+const copyLog = () => run(async () => navigator.clipboard.writeText(await native<string>('here_log')), t('common.copied'));
 
 async function leave() {
   emit('close');
@@ -42,6 +44,7 @@ async function leave() {
     </div>
     <AccountCard v-if="app" />
     <button v-if="app" type="button" class="button wide" @click="emit('addresses')"><Link :size="20" aria-hidden="true" />{{ t('here.addresses') }}</button>
+    <button v-if="app" type="button" class="button wide" @click="copyLog"><ClipboardList :size="20" aria-hidden="true" />{{ t('here.log') }}</button>
     <button type="button" class="button wide" @click="emit('close')">{{ t('common.close') }}</button>
   </Sheet>
 </template>

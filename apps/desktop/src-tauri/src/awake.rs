@@ -17,7 +17,7 @@ fn need_of(state: &AppState) -> Need {
     // Installing takes minutes with the screen off, and one asleep has to hear
     // whoever joins: a phone would close the app in both cases.
     #[cfg(mobile)]
-    if phone::is_away() {
+    if phone::is_away() || phone::Coming::any() {
         return Need::Running;
     }
     #[cfg(mobile)]

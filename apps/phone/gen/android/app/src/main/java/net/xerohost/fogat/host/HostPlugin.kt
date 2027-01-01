@@ -2,13 +2,12 @@ package net.xerohost.fogat.host
 
 import android.Manifest
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.PowerManager
-import android.provider.Settings
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
 import app.tauri.annotation.Command
@@ -17,17 +16,7 @@ import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
-
-@InvokeArg
-class HoldArgs {
-  var on: Boolean = false
-}
-
-@InvokeArg
-class SecretArgs {
-  lateinit var name: String
-  var value: String? = null
-}
+import app.tauri.plugin.PluginManager
 
 @InvokeArg
 class BrowseArgs {
@@ -47,35 +36,33 @@ class TextArgs {
 
 /** What only Android can do for Fogat. The page has no permission to call it. */
 @TauriPlugin
-class HostPlugin(private val activity: Activity) : Plugin(activity) {
+class HostPlugin(private val first: Activity) : Plugin(first) {
   private var asked = false
-  private val secrets by lazy { Secrets(activity.applicationContext) }
 
-  @Command
-  fun hold(invoke: Invoke) {
-    val service = Intent(activity, HostService::class.java)
-    attempt(invoke) {
-      if (invoke.parseArgs(HoldArgs::class.java).on) {
-        activity.startForegroundService(service)
-        // Its notice is what says that there is something on. Android asks once or twice, never more.
-        if (!asked) activity.runOnUiThread { askToNotify {} }
-        asked = true
-      } else activity.stopService(service)
-      JSObject()
-    }
-  }
+  /** The one on screen now: the first one ends when the person closes it. */
+  private val activity: Activity get() = PluginManager.activity ?: first
 
+  /**
+   * A server has just been turned on. Its notice is what says it, and without
+   * leave to use the battery Android closes it after a while: both are asked
+   * for here once, and after that the app shows what is missing.
+   */
   @Command
-  fun readSecret(invoke: Invoke) = attempt(invoke) {
-    JSObject().put("value", secrets.read(invoke.parseArgs(SecretArgs::class.java).name))
-  }
-
-  /** Without a value, it is deleted. */
-  @Command
-  fun writeSecret(invoke: Invoke) = attempt(invoke) {
-    val (name, value) = invoke.parseArgs(SecretArgs::class.java).let { it.name to it.value }
-    if (value == null) secrets.delete(name) else secrets.write(name, value)
+  fun askToGoOn(invoke: Invoke) = attempt(invoke) {
+    if (!asked) activity.runOnUiThread { askToNotify { askBatteryOnce() } }
+    asked = true
     JSObject()
+  }
+
+  private fun askBatteryOnce() {
+    val kept = activity.getSharedPreferences(KEPT, Context.MODE_PRIVATE)
+    if (Ground.isFree(activity) || kept.getBoolean(BATTERY, false)) return
+    kept.edit().putBoolean(BATTERY, true).apply()
+    try {
+      Ground.askBattery(activity)
+    } catch (_: Exception) {
+      // Some makers took that page away. The card stays.
+    }
   }
 
   /** A web page, in a tab over the app: closing it comes back here. */
@@ -146,21 +133,6 @@ class HostPlugin(private val activity: Activity) : Plugin(activity) {
     JSObject().put("top", (covered.top / density).toDouble()).put("bottom", (covered.bottom / density).toDouble())
   }
 
-  /** Whether Android lets the app go on without counting its battery. */
-  @Command
-  fun battery(invoke: Invoke) = attempt(invoke) {
-    val power = activity.getSystemService(PowerManager::class.java)
-    JSObject().put("free", power.isIgnoringBatteryOptimizations(activity.packageName))
-  }
-
-  /** Android shows its own question, and the person answers it. */
-  @Command
-  fun askBattery(invoke: Invoke) = attempt(invoke) {
-    val address = Uri.parse("package:" + activity.packageName)
-    activity.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, address))
-    JSObject()
-  }
-
   private fun attempt(invoke: Invoke, work: () -> JSObject) {
     try {
       invoke.resolve(work())
@@ -172,6 +144,8 @@ class HostPlugin(private val activity: Activity) : Plugin(activity) {
 
   private companion object {
     const val LONGEST = 8000
+    const val KEPT = "asked"
+    const val BATTERY = "battery"
     const val PATIENCE = 20_000L
   }
 }

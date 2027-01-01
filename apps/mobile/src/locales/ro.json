@@ -236,6 +236,7 @@
   "pcs.renameHelp": "Se schimbă doar pe acest telefon. Lasă gol pentru a folosi numele original: {name}.",
   "here.battery": "Android îți poate închide serverele pentru a economisi bateria. Lasă Fogat să ruleze fără limite ca să rămână pornite.",
   "here.batteryAllow": "Permite",
+  "here.log": "Copiază jurnalul de diagnosticare",
   "here.deleteText": "Lumile, fișierele și copiile de rezervă vor fi șterse definitiv de pe acest telefon.",
   "manage.address": "O adresă prin care intră prietenii tăi.",
   "manage.access": "Persoane care administrează acest server împreună cu tine.",

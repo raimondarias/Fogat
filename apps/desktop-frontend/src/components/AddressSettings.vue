@@ -39,6 +39,12 @@ const valueOf = (of: string) => {
   return id !== undefined && serverName(id) !== undefined ? String(id) : '';
 };
 
+/** Where it is in use, if that is another device of the account. */
+const away = (of: string) => {
+  const holder = overview.value?.names.find((n) => n.name === of)?.holder;
+  return holder && !holder.here ? holder : undefined;
+};
+
 async function load() {
   error.value = '';
   try {
@@ -67,6 +73,8 @@ async function accepted(address: string, serverId: number | null): Promise<boole
   if (owner !== undefined && owner !== serverId && states.value[owner]?.running) {
     effects.push(t('addresses.willDisconnect', { address: host(address) }));
   }
+  const there = away(address);
+  if (there && serverId !== null) effects.push(t('addresses.willMove', { address: host(address), server: there.server, device: there.device }));
   if (!effects.length) return true;
   const { confirmed } = await confirm({
     title: t('addresses.changeTitle'),
@@ -162,6 +170,9 @@ onMounted(load);
               </Button>
             </div>
             <p class="m-0 text-sm text-secondary">{{ cityOf(item.region) }}</p>
+            <p v-if="away(item.name)" class="m-0 break-words text-sm text-secondary">
+              {{ t('addresses.elsewhere', { device: away(item.name)!.device, server: away(item.name)!.server }) }}
+            </p>
           </div>
           <div class="w-56">
             <Select
@@ -195,7 +206,7 @@ onMounted(load);
       <form class="panel flex flex-col gap-4" novalidate @submit.prevent="create">
         <div>
           <h3 class="panel-title">{{ t('addresses.new') }}</h3>
-          <p class="field-hint">{{ t('public.count', { used: overview.names.length, limit: overview.limit }) }}</p>
+          <p class="field-hint">{{ t('public.count', { used: overview.names.length, limit: overview.limit }) }}<template v-if="!overview.account"> {{ t('addresses.more') }}</template></p>
         </div>
         <div>
           <label for="address-name" class="field-label">{{ t('public.name') }}</label>
