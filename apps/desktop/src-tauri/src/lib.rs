@@ -3856,6 +3856,10 @@ fn commands() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         #[cfg(mobile)]
         phone::here_log,
         #[cfg(mobile)]
+        phone::here_take_in,
+        #[cfg(mobile)]
+        phone::here_drop_taken,
+        #[cfg(mobile)]
         phone::here_game_piece,
         #[cfg(mobile)]
         phone::here_game_files,

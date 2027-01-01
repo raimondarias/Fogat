@@ -7,6 +7,7 @@ import { confirm, run } from '../../feedback';
 import { native } from '../../here';
 import { problem, s } from '../../i18n';
 import { ask, type Server } from '../../link';
+import SoftwareSheet, { type NewSoftware } from './SoftwareSheet.vue';
 import Waiting from './Waiting.vue';
 
 /** Another version of Minecraft for a server of this phone, or the same one again. */
@@ -49,6 +50,13 @@ async function again() {
   await run(() => native('reinstall_server', { serverId: props.server.id }), s('reinstall.done'));
   working.value = false;
 }
+const choosing = ref(false);
+async function become(wanted: NewSoftware) {
+  choosing.value = false;
+  working.value = true;
+  await run(() => native('change_software', { serverId: props.server.id, wanted }), s('software.done'));
+  working.value = false;
+}
 </script>
 
 <template>
@@ -65,6 +73,8 @@ async function again() {
     </form>
     <p v-if="locked" class="card row" role="status"><LoaderCircle :size="20" class="spin" aria-hidden="true" /><span class="grow">{{ server.progress ? problem(server.progress) : s('common.loading') }}</span></p>
     <button type="button" class="button wide" :disabled="locked" @click="again">{{ s('reinstall.button') }}</button>
+    <button type="button" class="button wide" :disabled="locked" @click="choosing = true">{{ s('software.title') }}</button>
+    <Transition name="sheet" appear><SoftwareSheet v-if="choosing" :server="server" @change="become" @close="choosing = false" /></Transition>
   </div>
 </template>
 

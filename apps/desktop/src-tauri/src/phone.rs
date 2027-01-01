@@ -447,6 +447,41 @@ pub(crate) fn here_log(state: State<'_, AppState>) -> String {
     [concat!("Fogat ", env!("CARGO_PKG_VERSION")), &text].join("\n")
 }
 
+/// Where the files the person picks wait to go to a server.
+fn picked(state: &AppState) -> PathBuf {
+    state.app_data.join("picked")
+}
+
+/// What the person picks in the phone can only be read by the page, which
+/// gives it in pieces. Returns where it is, for the commands that want a path.
+#[tauri::command]
+pub(crate) async fn here_take_in(
+    app: AppHandle,
+    number: u32,
+    name: String,
+    at: u64,
+    data: String,
+) -> Result<String, String> {
+    blocking(app, move |state| {
+        let path = files::take_in(&picked(state), number, &name, at, &data);
+        path.map(|path| path.to_string_lossy().to_string())
+            .map_err(report)
+    })
+    .await
+}
+
+/// They are already in the server, or nobody wants them any more.
+#[tauri::command]
+pub(crate) async fn here_drop_taken(app: AppHandle) -> Result<(), String> {
+    blocking(app, move |state| {
+        match std::fs::remove_dir_all(picked(state)) {
+            Err(err) if err.kind() != std::io::ErrorKind::NotFound => Err(report(err)),
+            _ => Ok(()),
+        }
+    })
+    .await
+}
+
 /// A piece of the files of the game, which the page has asked a PC for.
 #[tauri::command]
 pub(crate) async fn here_game_piece(app: AppHandle, at: u64, data: String) -> Result<(), String> {

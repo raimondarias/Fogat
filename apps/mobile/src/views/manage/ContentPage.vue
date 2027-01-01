@@ -2,10 +2,12 @@
 import { LoaderCircle, Plus, RefreshCw, Trash2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
+import PickFiles from '../../components/PickFiles.vue';
 import ProjectIcon from '../../components/ProjectIcon.vue';
 import Sheet from '../../components/Sheet.vue';
 import Switch from '../../components/Switch.vue';
 import { confirm, run, toast } from '../../feedback';
+import { inside, native } from '../../here';
 import { formatSize, s, t } from '../../i18n';
 import { ask, link, mustStop, type Content, type ContentUpdate, type Installed, type Server } from '../../link';
 import BrowseSheet from './BrowseSheet.vue';
@@ -52,6 +54,7 @@ const shown = computed(() => {
 const chosen = ref<Installed | null>(null);
 const browsing = ref(false);
 
+const addFiles = (paths: string[]) => native('add_local_mods', { serverId: props.server.id, paths }).finally(load);
 async function act(key: string, work: () => Promise<unknown>) {
   working.value = key;
   await run(work);
@@ -98,6 +101,7 @@ async function remove(item: Installed) {
   <div v-else class="stack">
     <StopFirst :server="server" :text="s('content.stopFirst')" />
     <button type="button" class="button main wide" :disabled="link.phase !== 'online'" @click="browsing = true"><Plus :size="20" aria-hidden="true" />{{ t('players.add') }}</button>
+    <PickFiles v-if="inside" :label="s('content.addPlugin')" :disabled="locked" :use="addFiles" :done="(count) => s(`content.added.${count === 1 ? 'one' : 'other'}`, { count })" />
     <button v-if="updatable.length" type="button" class="button wide" :disabled="locked" @click="updateAll">
       <LoaderCircle v-if="working === 'all'" class="spin" :size="20" aria-hidden="true" /><RefreshCw v-else :size="20" aria-hidden="true" />{{ s('content.updateAll', { count: updatable.length }) }}
     </button>

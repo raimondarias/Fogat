@@ -2,7 +2,9 @@
 //! the server folder and can never leave it, not even through a link.
 
 use crate::{own, properties, CoreError};
+use base64::{engine::general_purpose::STANDARD, Engine};
 use serde::Serialize;
+use std::io::Write;
 use std::path::{Component, Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
@@ -289,6 +291,35 @@ pub fn upload(server_dir: &Path, folder: &str, sources: &[PathBuf]) -> Result<us
     Ok(copies.len())
 }
 
+/// A piece of a file that arrives little by little, in order from the
+/// beginning. Each one has its own folder, so that none takes the name of
+/// another. Returns where it is.
+pub fn take_in(
+    folder: &Path,
+    number: u32,
+    name: &str,
+    at: u64,
+    data: &str,
+) -> Result<PathBuf, CoreError> {
+    let problem = |err| fail("Could not copy the file: {}", err);
+    let out_of_order = || problem(std::io::ErrorKind::InvalidData.into());
+    let data = STANDARD.decode(data).map_err(|_| out_of_order())?;
+    let folder = folder.join(number.to_string());
+    let path = folder.join(check_new_name(name)?);
+    let mut file = if at == 0 {
+        std::fs::create_dir_all(&folder).map_err(problem)?;
+        std::fs::File::create(&path)
+    } else {
+        std::fs::File::options().append(true).open(&path)
+    }
+    .map_err(problem)?;
+    if file.metadata().map_err(problem)?.len() != at {
+        return Err(out_of_order());
+    }
+    file.write_all(&data).map_err(problem)?;
+    Ok(path)
+}
+
 /// Settings files of the server software (not of each mod or plugin) that
 /// exist in this server, whatever its type.
 pub fn config_files(server_dir: &Path) -> Vec<String> {
@@ -330,6 +361,21 @@ mod tests {
         std::fs::create_dir_all(dir.join("backups")).unwrap();
         std::fs::write(dir.join("plugins/Essentials/config.yml"), "a: 1\n").unwrap();
         dir
+    }
+
+    #[test]
+    fn a_file_arrives_in_pieces_and_in_order() {
+        let root = tempfile::tempdir().unwrap();
+        let take =
+            |name: &str, at, text: &str| take_in(root.path(), 1, name, at, &STANDARD.encode(text));
+        take("a.jar", 0, "old and longer").unwrap();
+        take("a.jar", 0, "one ").unwrap();
+        assert!(take("a.jar", 9, "x").is_err());
+        let path = take("a.jar", 4, "two").unwrap();
+        assert_eq!(std::fs::read_to_string(path).unwrap(), "one two");
+        for name in ["../a", "a/b", "..", ""] {
+            assert!(take(name, 0, "x").is_err(), "{name:?}");
+        }
     }
 
     #[test]

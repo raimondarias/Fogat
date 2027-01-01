@@ -2,6 +2,7 @@
 import { ChevronRight, EllipsisVertical, FileText, Folder as FolderIcon, Lock, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
+import PickFiles from '../../components/PickFiles.vue';
 import Sheet from '../../components/Sheet.vue';
 import { confirm, run } from '../../feedback';
 import { inside, native } from '../../here';
@@ -77,6 +78,7 @@ async function remove(one: FileEntry) {
   working.value = false;
 }
 
+const upload = (paths: string[]) => native('upload_files', { serverId: props.server.id, folder: props.folder, paths }).finally(again);
 const adding = ref(false);
 const isFolder = ref(false);
 const added = ref('');
@@ -113,6 +115,7 @@ async function create() {
     <Waiting v-if="!data" :failed="failed" @retry="load" />
     <template v-else>
       <button type="button" class="button main wide" :disabled="offline" @click="add"><Plus :size="20" aria-hidden="true" />{{ s('files.new') }}</button>
+      <PickFiles v-if="inside" :label="s('files.upload')" :disabled="locked" :use="upload" :done="(count) => s(`files.uploaded.${count === 1 ? 'one' : 'other'}`, { count })" />
       <button v-if="inside && !folder && trash.length" type="button" class="button wide" @click="inTrash = true"><Trash2 :size="20" aria-hidden="true" />{{ s('trash.title') }} ({{ trash.length }})</button>
       <input v-if="data.entries.length > 8" v-model="filter" class="field" type="search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" :aria-label="s('files.search')" :placeholder="s('files.search')" />
       <p v-if="data.total > data.entries.length" class="card small">{{ t('files.more', { shown: data.entries.length, total: data.total }) }}</p>

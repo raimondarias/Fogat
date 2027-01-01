@@ -2,7 +2,9 @@
 import { ChevronRight, Globe, LoaderCircle } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
+import PickFiles from '../../components/PickFiles.vue';
 import { confirm, run } from '../../feedback';
+import { inside, native } from '../../here';
 import { formatDate, formatSize, s } from '../../i18n';
 import { ask, link, mustStop, type Server, type World } from '../../link';
 import { useAnswer } from './load';
@@ -35,17 +37,20 @@ async function use({ name }: World) {
   const yes = await confirm({ title: name, text: s('worlds.activated', { name }), yes: s('worlds.use') });
   if (yes) await act(name, () => ask({ do: 'useWorld', server: props.server.id, world: name }), s('worlds.activated', { name }));
 }
-async function remove({ name }: World) {
+async function remove({ name, active }: World) {
   chosen.value = '';
-  const yes = await confirm({ title: s('worlds.deleteTitle', { name }), text: s('worlds.deleteText'), yes: s('worlds.delete'), danger: true });
+  const yes = await confirm({ title: s('worlds.deleteTitle', { name }), text: s(active ? 'worlds.deleteActive' : 'worlds.deleteText'), yes: s('worlds.delete'), danger: true });
   if (yes) await act(name, () => ask({ do: 'deleteWorld', server: props.server.id, world: name }), s('worlds.deleted', { name }));
 }
+/** The first one is used at once; another only when the person says so. */
+const add = ([path]: string[]) => native('install_world', { serverId: props.server.id, path, activate: !data.value?.length }).finally(load);
 </script>
 
 <template>
   <Waiting v-if="!data" :failed="failed" @retry="load" />
   <div v-else class="stack">
     <StopFirst :server="server" :text="stopText" />
+    <PickFiles v-if="inside" one :label="s(bedrock ? 'worlds.fromMcworld' : 'worlds.fromZip')" :disabled="locked" :use="add" :done="() => s('worlds.installed')" />
     <section v-if="!data.length" class="stack">
       <h2>{{ s('worlds.emptyTitle') }}</h2>
       <p class="soft">{{ s('worlds.emptyText') }}</p>

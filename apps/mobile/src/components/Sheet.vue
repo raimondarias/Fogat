@@ -73,6 +73,8 @@ dialog:not(.held) {
 }
 dialog::backdrop {
   background: rgb(0 0 0 / 0.55);
+  /* Without a layer of its own, Android paints it several times behind a long list. */
+  will-change: transform;
 }
 .handle {
   position: sticky;

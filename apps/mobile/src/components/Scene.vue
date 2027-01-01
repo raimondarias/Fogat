@@ -4,8 +4,8 @@ import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { drawScene, SCENE_HEIGHT, SCENE_WIDTH, type Scene } from '../../../desktop-frontend/src/pixelScenes';
 import { calm } from '../motion';
 
-/** Fogat's own pixel landscapes, one per kind of server. They move if it is on. */
-const props = defineProps<{ of: string; alive?: boolean }>();
+/** Fogat's own pixel landscapes, one per kind of server. They move if it is on, and lose their colour if it is not. */
+const props = defineProps<{ of: string; alive?: boolean; lit?: boolean }>();
 const canvas = ref<HTMLCanvasElement>();
 let timer: ReturnType<typeof setInterval> | undefined;
 let frame = 0;
@@ -28,7 +28,7 @@ watch(() => [props.of, props.alive], begin);
 onUnmounted(() => clearInterval(timer));
 </script>
 
-<template><canvas ref="canvas" :width="SCENE_WIDTH" :height="SCENE_HEIGHT" class="scene" :class="{ asleep: !alive }" aria-hidden="true" /></template>
+<template><canvas ref="canvas" :width="SCENE_WIDTH" :height="SCENE_HEIGHT" class="scene" :class="{ asleep: !alive && !lit }" aria-hidden="true" /></template>
 
 <style scoped>
 .scene {

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ArrowLeft, ChevronRight, LoaderCircle } from 'lucide-vue-next';
+import { ArrowLeft, LoaderCircle } from 'lucide-vue-next';
 import { computed, nextTick, ref, watch } from 'vue';
 
 import Eula from '../components/Eula.vue';
 import GameFiles from '../components/GameFiles.vue';
-import Scene from '../components/Scene.vue';
+import KindList from '../components/KindList.vue';
 import Sheet from '../components/Sheet.vue';
 import { run } from '../feedback';
 import { inside } from '../here';
@@ -33,8 +33,6 @@ const kind = ref('');
 const bedrock = computed(() => kind.value === 'Bedrock');
 /** One program, no Java: no memory to choose. */
 const native = computed(() => bedrock.value || ['Soulshale', 'Horizon'].includes(kind.value));
-/** New engines whose rough edges are still being found. */
-const isExperimental = (one: string) => ['Soulshale', 'Horizon', 'Arclight', 'Folia', 'Sponge'].includes(one);
 /** A phone gets them from a PC first. */
 const missing = computed(() => (kind.value === 'Horizon' && data.value?.gameFiles) || null);
 async function arrived() {
@@ -98,21 +96,7 @@ async function create() {
     <Waiting v-if="!ready || !data" :failed="textsFailed || failed" @retry="textsFailed ? prepare() : load()" />
     <div v-else-if="!kind" ref="top" class="stack">
       <p class="soft">{{ s('create.kindHint') }}</p>
-      <ul class="stack">
-        <li v-for="one in data.kinds" :key="one">
-          <button type="button" class="kind" :disabled="one === 'Bedrock' && data.bedrockProblem !== null" @click="choose(one)">
-            <span class="scene"><Scene :of="one" /></span>
-            <span class="row below">
-              <span class="grow">
-                <span class="title">{{ one }}<span v-if="isExperimental(one)" class="small badge">{{ s('create.experimental') }}</span></span>
-                <span class="soft small line">{{ s(`kind.${one.toLowerCase()}`) }}</span>
-                <span v-if="one === 'Bedrock' && data.bedrockProblem" class="small line warn">{{ problem(data.bedrockProblem) }}</span>
-              </span>
-              <ChevronRight :size="18" class="soft flip" aria-hidden="true" />
-            </span>
-          </button>
-        </li>
-      </ul>
+      <KindList :creating="data" @choose="choose" />
     </div>
     <form v-else ref="top" class="stack" @submit.prevent="create">
       <button type="button" class="button start" :disabled="creating" @click="back"><ArrowLeft class="flip" :size="20" aria-hidden="true" />{{ s('create.changeKind') }}</button>
@@ -154,40 +138,6 @@ async function create() {
 </template>
 
 <style scoped>
-.kind {
-  display: block;
-  width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 1.25rem;
-  background: var(--card);
-  overflow: hidden;
-  text-align: start;
-}
-.kind:disabled .scene {
-  opacity: 0.45;
-}
-.scene {
-  display: block;
-  height: 4rem;
-}
-.below {
-  padding: 0.625rem 0.875rem 0.75rem;
-}
-.title {
-  display: block;
-  color: var(--strong);
-  font-weight: 600;
-}
-.line {
-  display: block;
-}
-.badge {
-  margin-inline-start: 0.5rem;
-  border: 1px solid currentcolor;
-  border-radius: 0.375rem;
-  padding: 0 0.375rem;
-  color: var(--warn);
-}
 .warn {
   color: var(--warn);
 }
