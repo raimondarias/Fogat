@@ -6,8 +6,9 @@ import { account, pending } from '../account';
 import { run } from '../feedback';
 import { app, HERE, inside } from '../here';
 import { t, type TextKey } from '../i18n';
-import { choose, isThere, link, rename } from '../link';
+import { allowPc, canManageBack, choose, isThere, link, rename, stopPc } from '../link';
 import Sheet from './Sheet.vue';
+import Switch from './Switch.vue';
 
 /** The PCs of this phone: change from one to another, or add one more. */
 const emit = defineEmits<{ close: []; add: []; shared: [] }>();
@@ -39,6 +40,19 @@ async function saveName() {
   await run(() => rename(pc.room, name.value));
   naming.value = null;
 }
+
+/** A PC that does not know how is not offered, but one that could can always be stopped. */
+const both = (pc: (typeof link.pcs)[number]) => app && !pc.guest && (pc.back || (pc.room === link.room && canManageBack()));
+const changing = ref(false);
+const tries = ref(0);
+async function change(pc: (typeof link.pcs)[number]) {
+  if (changing.value) return;
+  changing.value = true;
+  await run(() => (pc.back ? stopPc(pc.room) : allowPc()), t(pc.back ? 'both.stopped' : 'both.allowed', { pc: pc.name }));
+  changing.value = false;
+  // If it did not work, the switch goes back.
+  tries.value++;
+}
 </script>
 
 <template>
@@ -51,7 +65,8 @@ async function saveName() {
     </form>
     <template v-else>
       <ul class="stack">
-        <li v-for="pc in link.pcs" :key="pc.room" class="row">
+        <li v-for="pc in link.pcs" :key="pc.room">
+          <div class="row">
           <button type="button" class="pc row" :aria-current="pc.room === link.room" @click="go(pc.room)">
             <Monitor :size="20" :class="look(pc.room).on ? 'on' : 'soft'" aria-hidden="true" />
             <span class="grow">
@@ -61,6 +76,11 @@ async function saveName() {
             <Check v-if="pc.room === link.room" :size="20" class="mark" aria-hidden="true" />
           </button>
           <button type="button" class="icon" :aria-label="`${t('pcs.rename')}: ${pc.name}`" @click="startNaming(pc)"><Pencil :size="20" aria-hidden="true" /></button>
+          </div>
+          <label v-if="both(pc)" class="row both">
+            <span class="grow small">{{ t('both.on') }}</span>
+            <Switch :key="tries" :model-value="pc.back" :disabled="changing" @update:model-value="change(pc)" />
+          </label>
         </li>
         <li v-if="app">
           <button type="button" class="pc row" :aria-current="inside" @click="go(HERE)">
@@ -81,6 +101,9 @@ async function saveName() {
 </template>
 
 <style scoped>
+.both {
+  padding: 0.625rem 1rem 0;
+}
 .pc {
   flex: 1;
   width: 100%;

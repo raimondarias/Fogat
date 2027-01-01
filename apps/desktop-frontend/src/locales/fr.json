@@ -1982,5 +1982,13 @@
   "running.restarts": "Le serveur est en marche : il sera arrêté, puis redémarré une fois l’opération terminée. Les joueurs connectés seront déconnectés.",
   "delete.running": "Le serveur est en marche, il sera donc d’abord arrêté.",
   "files.inUse": "Le serveur est en marche et l’utilise peut-être.",
-  "files.worldInUse": "Le serveur est en marche et continue d’enregistrer ce monde. Modifier ses fichiers maintenant peut l’endommager."
+  "files.worldInUse": "Le serveur est en marche et continue d’enregistrer ce monde. Modifier ses fichiers maintenant peut l’endommager.",
+  "devices.connecting": "Connexion…",
+  "devices.away": "Non connecté. Ouvrez Fogat sur le téléphone.",
+  "devices.noNetwork": "Pas de connexion Internet.",
+  "devices.empty": "Ce téléphone n’a pas encore de serveurs.",
+  "devices.forget": "Ne plus gérer",
+  "devices.forgetTitle": "Ne plus gérer {name} ?",
+  "devices.forgetText": "Ses serveurs n’apparaîtront plus sur ce PC. Le téléphone pourra toujours contrôler ce PC.",
+  "devices.setUp": "Terminez la configuration de ce serveur sur le téléphone."
 }

@@ -1982,5 +1982,13 @@
   "running.restarts": "O servidor está ligado: ele será parado e iniciado de novo ao terminar. Os jogadores conectados serão desconectados.",
   "delete.running": "O servidor está ligado, então será parado primeiro.",
   "files.inUse": "O servidor está ligado e pode estar usando este arquivo.",
-  "files.worldInUse": "O servidor está ligado e continua salvando este mundo. Alterar os arquivos dele agora pode danificá-lo."
+  "files.worldInUse": "O servidor está ligado e continua salvando este mundo. Alterar os arquivos dele agora pode danificá-lo.",
+  "devices.connecting": "A ligar…",
+  "devices.away": "Não ligado. Abre o Fogat no telemóvel.",
+  "devices.noNetwork": "Sem ligação à Internet.",
+  "devices.empty": "Este telemóvel ainda não tem servidores.",
+  "devices.forget": "Deixar de gerir",
+  "devices.forgetTitle": "Deixar de gerir {name}?",
+  "devices.forgetText": "Os seus servidores deixarão de aparecer neste PC. O telemóvel continuará a poder controlar este PC.",
+  "devices.setUp": "Termina a configuração deste servidor no telemóvel."
 }

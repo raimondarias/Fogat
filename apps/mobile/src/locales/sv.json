@@ -258,5 +258,11 @@
   "horizon.noPc": "Länka först din dator från listan över enheter.",
   "horizon.oldPc": "Uppdatera Fogat på den datorn och försök igen.",
   "horizon.pcOff": "Datorn svarar inte. Öppna Fogat på den med internetanslutning.",
-  "horizon.phone": "Horizon är ett experimentellt projekt från ett annat team. Spara säkerhetskopior av dina världar."
+  "horizon.phone": "Horizon är ett experimentellt projekt från ett annat team. Spara säkerhetskopior av dina världar.",
+  "both.title": "Hantera den här telefonen från {pc}?",
+  "both.text": "Den datorn ser telefonens servrar och kan göra allt med dem. Tillåt bara om datorn är din. Du kan ändra detta i Dina datorer.",
+  "both.allow": "Tillåt",
+  "both.on": "Hanterar telefonens servrar",
+  "both.allowed": "{pc} kan nu hantera telefonens servrar.",
+  "both.stopped": "{pc} hanterar inte längre telefonens servrar."
 }

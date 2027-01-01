@@ -4,6 +4,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 
 import { account, finishSignIn, refresh } from './account';
 import AddressesSheet from './components/AddressesSheet.vue';
+import BothWays from './components/BothWays.vue';
 import GuestAsking from './components/GuestAsking.vue';
 import Logo from './components/Logo.vue';
 import PcsSheet from './components/PcsSheet.vue';
@@ -132,6 +133,7 @@ watch(() => link.removed, (pc) => pc && (link.pcs.length > 0 || account.person) 
 
   <Transition name="sheet" appear><PcsSheet v-if="choosing" @add="add" @shared="[shared, choosing] = [true, false]" @close="choosing = false" /></Transition>
   <GuestAsking v-if="app" />
+  <BothWays v-if="app" />
   <Transition name="sheet" appear><SettingsSheet v-if="settings" @addresses="[settings, addresses] = [false, true]" @close="settings = false" /></Transition>
   <Transition name="sheet" appear><AddressesSheet v-if="addresses" @close="addresses = false" /></Transition>
   <Transition name="sheet" appear>

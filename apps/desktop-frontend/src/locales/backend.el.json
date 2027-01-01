@@ -525,5 +525,8 @@
   "Downloading Java {}…": "Λήψη Java {}…",
   "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "Αυτός ο υπολογιστής δεν έχει τα αρχεία του παιχνιδιού που χρειάζεται το τηλέφωνο. Ενημερώστε εκεί το Fogat, δημιουργήστε έναν διακομιστή Horizon και δοκιμάστε ξανά.",
   "The files of the game did not arrive well. Try again.": "Τα αρχεία του παιχνιδιού δεν έφτασαν σωστά. Δοκιμάστε ξανά.",
-  "This phone does not have the files of the game yet. Get them from your PC.": "Αυτό το τηλέφωνο δεν έχει ακόμη τα αρχεία του παιχνιδιού. Πάρτε τα από τον υπολογιστή σας."
+  "This phone does not have the files of the game yet. Get them from your PC.": "Αυτό το τηλέφωνο δεν έχει ακόμη τα αρχεία του παιχνιδιού. Πάρτε τα από τον υπολογιστή σας.",
+  "The connection with that device was lost.": "Χάθηκε η σύνδεση με αυτή τη συσκευή.",
+  "That device is not connected.": "Αυτή η συσκευή δεν είναι συνδεδεμένη.",
+  "The keys for controlling other devices could not be read.": "Δεν ήταν δυνατή η ανάγνωση των κλειδιών για τον έλεγχο άλλων συσκευών."
 }

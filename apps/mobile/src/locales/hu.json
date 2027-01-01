@@ -258,5 +258,11 @@
   "horizon.noPc": "Előbb párosítsd a számítógépedet az eszközök listájából.",
   "horizon.oldPc": "Frissítsd a Fogatot azon a számítógépen, és próbáld újra.",
   "horizon.pcOff": "Az a számítógép nem válaszol. Nyisd meg rajta a Fogatot internetkapcsolattal.",
-  "horizon.phone": "A Horizon egy másik csapat kísérleti projektje. Őrizz meg biztonsági mentéseket a világaidról."
+  "horizon.phone": "A Horizon egy másik csapat kísérleti projektje. Őrizz meg biztonsági mentéseket a világaidról.",
+  "both.title": "Kezeled ezt a telefont innen: {pc}?",
+  "both.text": "Az a PC látja majd a telefon szervereit, és bármit megtehet velük. Csak akkor engedélyezd, ha a PC a tiéd. A PC-id között módosíthatod.",
+  "both.allow": "Engedélyezés",
+  "both.on": "Kezeli a telefon szervereit",
+  "both.allowed": "{pc} mostantól kezelheti a telefon szervereit.",
+  "both.stopped": "{pc} többé nem kezeli a telefon szervereit."
 }

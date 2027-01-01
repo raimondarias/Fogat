@@ -258,5 +258,11 @@
   "horizon.noPc": "Koppel eerst je pc via de lijst met apparaten.",
   "horizon.oldPc": "Werk Fogat op die pc bij en probeer het opnieuw.",
   "horizon.pcOff": "Die pc antwoordt niet. Open daar Fogat met een internetverbinding.",
-  "horizon.phone": "Horizon is een experimenteel project van een ander team. Bewaar back-ups van je werelden."
+  "horizon.phone": "Horizon is een experimenteel project van een ander team. Bewaar back-ups van je werelden.",
+  "both.title": "Deze telefoon beheren vanaf {pc}?",
+  "both.text": "Die pc ziet de servers van deze telefoon en kan er alles mee doen. Sta dit alleen toe als de pc van jou is. Je kunt dit wijzigen bij Je pc’s.",
+  "both.allow": "Toestaan",
+  "both.on": "Beheert de servers van deze telefoon",
+  "both.allowed": "{pc} kan nu de servers van deze telefoon beheren.",
+  "both.stopped": "{pc} beheert de servers van deze telefoon niet meer."
 }

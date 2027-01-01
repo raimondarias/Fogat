@@ -1982,5 +1982,13 @@
   "running.restarts": "De server draait: hij wordt gestopt en daarna weer gestart. Verbonden spelers worden losgekoppeld.",
   "delete.running": "De server draait en wordt daarom eerst gestopt.",
   "files.inUse": "De server draait en gebruikt het mogelijk.",
-  "files.worldInUse": "De server draait en blijft deze wereld opslaan. Als je nu de bestanden wijzigt, kan de wereld beschadigd raken."
+  "files.worldInUse": "De server draait en blijft deze wereld opslaan. Als je nu de bestanden wijzigt, kan de wereld beschadigd raken.",
+  "devices.connecting": "Verbinden…",
+  "devices.away": "Niet verbonden. Open Fogat op de telefoon.",
+  "devices.noNetwork": "Geen internetverbinding.",
+  "devices.empty": "Deze telefoon heeft nog geen servers.",
+  "devices.forget": "Niet meer beheren",
+  "devices.forgetTitle": "{name} niet meer beheren?",
+  "devices.forgetText": "De servers ervan verschijnen niet meer op deze pc. De telefoon kan deze pc nog steeds bedienen.",
+  "devices.setUp": "Rond het instellen van deze server af op de telefoon."
 }

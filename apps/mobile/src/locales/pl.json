@@ -258,5 +258,11 @@
   "horizon.noPc": "Najpierw połącz komputer z listy urządzeń.",
   "horizon.oldPc": "Zaktualizuj Fogat na tym komputerze i spróbuj ponownie.",
   "horizon.pcOff": "Ten komputer nie odpowiada. Otwórz na nim Fogat z połączeniem z Internetem.",
-  "horizon.phone": "Horizon to eksperymentalny projekt innego zespołu. Zachowuj kopie swoich światów."
+  "horizon.phone": "Horizon to eksperymentalny projekt innego zespołu. Zachowuj kopie swoich światów.",
+  "both.title": "Zarządzać tym telefonem z {pc}?",
+  "both.text": "Ten komputer zobaczy serwery tego telefonu i będzie mógł zrobić z nimi wszystko. Zezwól tylko, jeśli komputer jest twój. Możesz to zmienić w sekcji Twoje komputery.",
+  "both.allow": "Zezwól",
+  "both.on": "Zarządza serwerami tego telefonu",
+  "both.allowed": "{pc} może teraz zarządzać serwerami tego telefonu.",
+  "both.stopped": "{pc} nie zarządza już serwerami tego telefonu."
 }

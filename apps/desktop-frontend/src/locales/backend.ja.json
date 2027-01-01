@@ -525,5 +525,8 @@
   "Downloading Java {}…": "Java {}をダウンロード中…",
   "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "このPCには、スマートフォンに必要なゲームのファイルがありません。Fogatを更新し、Horizonサーバーを作成してからもう一度お試しください。",
   "The files of the game did not arrive well. Try again.": "ゲームのファイルが正しく届きませんでした。もう一度お試しください。",
-  "This phone does not have the files of the game yet. Get them from your PC.": "このスマートフォンにはゲームのファイルがまだありません。PCから取得してください。"
+  "This phone does not have the files of the game yet. Get them from your PC.": "このスマートフォンにはゲームのファイルがまだありません。PCから取得してください。",
+  "The connection with that device was lost.": "そのデバイスとの接続が切れました。",
+  "That device is not connected.": "そのデバイスは接続されていません。",
+  "The keys for controlling other devices could not be read.": "他のデバイスを操作するための鍵を読み込めませんでした。"
 }

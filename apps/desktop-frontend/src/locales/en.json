@@ -1982,5 +1982,13 @@
   "running.restarts": "The server is on: it will stop, and it will start again when this finishes. Connected players will be disconnected.",
   "delete.running": "The server is on, so it will be stopped first.",
   "files.inUse": "The server is on and may be using it.",
-  "files.worldInUse": "The server is on and keeps saving this world. Changing its files now can damage it."
+  "files.worldInUse": "The server is on and keeps saving this world. Changing its files now can damage it.",
+  "devices.connecting": "Connecting…",
+  "devices.away": "Not connected. Open Fogat on the phone.",
+  "devices.noNetwork": "No Internet connection.",
+  "devices.empty": "This phone has no servers yet.",
+  "devices.forget": "Stop managing",
+  "devices.forgetTitle": "Stop managing {name}?",
+  "devices.forgetText": "Its servers will no longer appear on this PC. The phone will still be able to control this PC.",
+  "devices.setUp": "Finish setting up this server on the phone."
 }

@@ -33,6 +33,7 @@ import { confirm } from './composables/feedback';
 import { modalOpen } from './composables/modal';
 import { openSettings, settingsSection } from './composables/settingsWindow';
 import { groupsOf, menuLook, menuOf, tabOf } from './composables/serverTabs';
+import { startDeviceUpdates } from './composables/devices';
 import { loadError, refreshServers, servers, startServerUpdates, states, statusOf } from './composables/servers';
 import { collapsed, watchWindowButtons } from './composables/shell';
 import { newVersion, watchUpdates } from './composables/updates';
@@ -131,6 +132,7 @@ onMounted(async () => {
     loadingDone.value = true;
   });
   void startServerUpdates();
+  void startDeviceUpdates();
   void watchWindowButtons();
   void watchUpdates();
 });

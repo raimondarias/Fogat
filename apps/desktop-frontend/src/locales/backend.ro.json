@@ -525,5 +525,8 @@
   "Downloading Java {}…": "Se descarcă Java {}…",
   "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "Acest PC nu are fișierele jocului de care are nevoie telefonul. Actualizează Fogat pe el, creează un server Horizon și încearcă din nou.",
   "The files of the game did not arrive well. Try again.": "Fișierele jocului nu au ajuns bine. Încearcă din nou.",
-  "This phone does not have the files of the game yet. Get them from your PC.": "Acest telefon nu are încă fișierele jocului. Adu-le de pe PC."
+  "This phone does not have the files of the game yet. Get them from your PC.": "Acest telefon nu are încă fișierele jocului. Adu-le de pe PC.",
+  "The connection with that device was lost.": "Conexiunea cu acel dispozitiv s-a pierdut.",
+  "That device is not connected.": "Acel dispozitiv nu este conectat.",
+  "The keys for controlling other devices could not be read.": "Cheile pentru controlul altor dispozitive nu au putut fi citite."
 }

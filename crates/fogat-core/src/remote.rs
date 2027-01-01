@@ -16,6 +16,14 @@ pub(crate) const TABLES: &str = "CREATE TABLE IF NOT EXISTS remote_devices (
         last_seen INTEGER,
         notices TEXT
     );
+    CREATE TABLE IF NOT EXISTS far_devices (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        phone INTEGER NOT NULL UNIQUE,
+        room TEXT NOT NULL,
+        public_key TEXT NOT NULL,
+        created INTEGER NOT NULL,
+        last_seen INTEGER
+    );
     CREATE TABLE IF NOT EXISTS remote_log (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         at INTEGER NOT NULL,
@@ -51,6 +59,19 @@ pub struct Deed {
     pub action: String,
     pub detail: String,
     pub ok: bool,
+}
+
+/// A phone that also has servers, and lets this PC handle them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FarDevice {
+    pub id: i64,
+    /// The one it is paired as.
+    pub name: String,
+    /// Where it is and its key, as it gave them.
+    pub room: String,
+    pub public_key: String,
+    pub created: i64,
+    pub last_seen: Option<i64>,
 }
 
 fn phone(row: &Row<'_>) -> rusqlite::Result<Phone> {
@@ -97,7 +118,68 @@ impl Database {
     pub fn remove_phone(&self, id: i64) -> Result<(), CoreError> {
         self.connection
             .execute("DELETE FROM remote_devices WHERE id = ?1", params![id])?;
+        // It works in both directions or in none.
+        self.connection
+            .execute("DELETE FROM far_devices WHERE phone = ?1", params![id])?;
         Ok(())
+    }
+
+    pub fn far_devices(&self) -> Result<Vec<FarDevice>, CoreError> {
+        let mut stmt = self.connection.prepare(
+            "SELECT f.id, p.name, f.room, f.public_key, f.created, f.last_seen
+             FROM far_devices f JOIN remote_devices p ON p.id = f.phone ORDER BY f.id",
+        )?;
+        let rows = stmt.query_map([], |row| {
+            Ok(FarDevice {
+                id: row.get(0)?,
+                name: row.get(1)?,
+                room: row.get(2)?,
+                public_key: row.get(3)?,
+                created: row.get(4)?,
+                last_seen: row.get(5)?,
+            })
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    /// One for each phone: the last it gave. It gets another number, so that
+    /// whoever followed the one before starts again.
+    pub fn add_far_device(
+        &self,
+        phone: i64,
+        room: &str,
+        public_key: &str,
+        now: i64,
+    ) -> Result<(), CoreError> {
+        self.connection.execute(
+            "INSERT OR REPLACE INTO far_devices (phone, room, public_key, created)
+             VALUES (?1, ?2, ?3, ?4)",
+            params![phone, room, public_key, now],
+        )?;
+        Ok(())
+    }
+
+    pub fn remove_far_device(&self, id: i64) -> Result<(), CoreError> {
+        self.connection
+            .execute("DELETE FROM far_devices WHERE id = ?1", params![id])?;
+        Ok(())
+    }
+
+    pub fn set_far_seen(&self, id: i64, now: i64) -> Result<(), CoreError> {
+        self.connection.execute(
+            "UPDATE far_devices SET last_seen = ?2 WHERE id = ?1",
+            params![id, now],
+        )?;
+        Ok(())
+    }
+
+    /// Takes away the permission of whoever comes with this key.
+    pub fn remove_phone_key(&self, public_key: &str) -> Result<(), CoreError> {
+        let of = |p: &Phone| p.public_key == public_key;
+        match self.phones()?.into_iter().find(of) {
+            Some(phone) => self.remove_phone(phone.id),
+            None => Ok(()),
+        }
     }
 
     pub fn set_phone_role(&self, id: i64, role: &str) -> Result<(), CoreError> {
@@ -188,7 +270,23 @@ mod tests {
         db.set_phone_seen(one.id, 10).unwrap();
         db.set_phone_notices(one.id, Some("x")).unwrap();
         db.set_phone_role(one.id, "moderate").unwrap();
+        db.add_far_device(one.id, "r", "f1", 7).unwrap();
+        db.add_far_device(two.id, "s", "f2", 7).unwrap();
+        db.add_far_device(one.id, "r2", "f3", 8).unwrap();
+        let far = db.far_devices().unwrap();
+        assert_eq!(far.len(), 2);
+        let first = far.iter().find(|f| f.name == "Uno bis").unwrap();
+        assert_eq!((first.room.as_str(), first.last_seen), ("r2", None));
+        db.set_far_seen(first.id, 9).unwrap();
+        // Whoever is taken away is so in both directions.
         db.remove_phone(two.id).unwrap();
+        let far = db.far_devices().unwrap();
+        assert_eq!((far.len(), far[0].last_seen), (1, Some(9)));
+        db.remove_far_device(far[0].id).unwrap();
+        assert!(db.far_devices().unwrap().is_empty());
+        db.add_phone("PC", "k3", "admin", 9).unwrap();
+        db.remove_phone_key("k3").unwrap();
+        db.remove_phone_key("k3").unwrap();
         let left = db.phones().unwrap();
         assert_eq!(left.len(), 1);
         assert_eq!(

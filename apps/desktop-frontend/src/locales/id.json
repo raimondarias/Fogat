@@ -1982,5 +1982,13 @@
   "running.restarts": "Server sedang berjalan: server akan dihentikan dan dijalankan lagi setelah selesai. Pemain yang terhubung akan terputus.",
   "delete.running": "Server sedang berjalan, jadi akan dihentikan dulu.",
   "files.inUse": "Server sedang berjalan dan mungkin sedang menggunakannya.",
-  "files.worldInUse": "Server sedang berjalan dan terus menyimpan dunia ini. Mengubah berkasnya sekarang dapat merusaknya."
+  "files.worldInUse": "Server sedang berjalan dan terus menyimpan dunia ini. Mengubah berkasnya sekarang dapat merusaknya.",
+  "devices.connecting": "Menghubungkan…",
+  "devices.away": "Tidak terhubung. Buka Fogat di ponsel.",
+  "devices.noNetwork": "Tidak ada koneksi internet.",
+  "devices.empty": "Ponsel ini belum memiliki server.",
+  "devices.forget": "Berhenti mengelola",
+  "devices.forgetTitle": "Berhenti mengelola {name}?",
+  "devices.forgetText": "Servernya tidak akan muncul lagi di PC ini. Ponsel tetap bisa mengendalikan PC ini.",
+  "devices.setUp": "Selesaikan penyiapan server ini di ponsel."
 }

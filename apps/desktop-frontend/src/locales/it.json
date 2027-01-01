@@ -1982,5 +1982,13 @@
   "running.restarts": "Il server è acceso: verrà fermato e riavviato al termine. I giocatori connessi verranno disconnessi.",
   "delete.running": "Il server è acceso, quindi prima verrà fermato.",
   "files.inUse": "Il server è acceso e potrebbe starlo usando.",
-  "files.worldInUse": "Il server è acceso e continua a salvare questo mondo. Modificarne i file adesso può danneggiarlo."
+  "files.worldInUse": "Il server è acceso e continua a salvare questo mondo. Modificarne i file adesso può danneggiarlo.",
+  "devices.connecting": "Connessione…",
+  "devices.away": "Non connesso. Apri Fogat sul telefono.",
+  "devices.noNetwork": "Nessuna connessione a Internet.",
+  "devices.empty": "Questo telefono non ha ancora server.",
+  "devices.forget": "Smetti di gestire",
+  "devices.forgetTitle": "Smettere di gestire {name}?",
+  "devices.forgetText": "I suoi server non appariranno più su questo PC. Il telefono potrà ancora controllare questo PC.",
+  "devices.setUp": "Completa la configurazione di questo server sul telefono."
 }

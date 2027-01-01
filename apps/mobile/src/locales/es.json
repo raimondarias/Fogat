@@ -258,5 +258,11 @@
   "horizon.noPc": "Primero vincula tu PC desde la lista de dispositivos.",
   "horizon.oldPc": "Actualiza Fogat en ese PC y vuelve a intentarlo.",
   "horizon.pcOff": "Ese PC no responde. Ábrelo con Fogat y conexión a Internet.",
-  "horizon.phone": "Horizon es un proyecto experimental de otro equipo. Conserva copias de tus mundos."
+  "horizon.phone": "Horizon es un proyecto experimental de otro equipo. Conserva copias de tus mundos.",
+  "both.title": "¿Administrar este móvil desde {pc}?",
+  "both.text": "Ese PC verá los servidores de este móvil y podrá hacer todo con ellos. Permítelo solo si el PC es tuyo. Puedes cambiarlo en Tus PC.",
+  "both.allow": "Permitir",
+  "both.on": "Administra los servidores de este móvil",
+  "both.allowed": "{pc} ya puede administrar los servidores de este móvil.",
+  "both.stopped": "{pc} ya no administra los servidores de este móvil."
 }

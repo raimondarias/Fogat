@@ -1982,5 +1982,13 @@
   "running.restarts": "Der Server läuft: Er wird gestoppt und danach wieder gestartet. Verbundene Spieler werden getrennt.",
   "delete.running": "Der Server läuft und wird deshalb zuerst gestoppt.",
   "files.inUse": "Der Server läuft und verwendet sie möglicherweise gerade.",
-  "files.worldInUse": "Der Server läuft und speichert diese Welt laufend. Wenn du jetzt ihre Dateien änderst, kann sie beschädigt werden."
+  "files.worldInUse": "Der Server läuft und speichert diese Welt laufend. Wenn du jetzt ihre Dateien änderst, kann sie beschädigt werden.",
+  "devices.connecting": "Verbindung wird hergestellt…",
+  "devices.away": "Nicht verbunden. Öffne Fogat auf dem Handy.",
+  "devices.noNetwork": "Keine Internetverbindung.",
+  "devices.empty": "Dieses Handy hat noch keine Server.",
+  "devices.forget": "Nicht mehr verwalten",
+  "devices.forgetTitle": "{name} nicht mehr verwalten?",
+  "devices.forgetText": "Seine Server erscheinen nicht mehr auf diesem PC. Das Handy kann diesen PC weiterhin steuern.",
+  "devices.setUp": "Schließe die Einrichtung dieses Servers auf dem Handy ab."
 }

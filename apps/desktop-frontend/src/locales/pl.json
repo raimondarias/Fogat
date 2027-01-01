@@ -2026,5 +2026,13 @@
   "running.restarts": "Serwer jest włączony: zostanie zatrzymany, a po zakończeniu uruchomi się ponownie. Połączeni gracze zostaną rozłączeni.",
   "delete.running": "Serwer jest włączony, więc najpierw zostanie zatrzymany.",
   "files.inUse": "Serwer jest włączony i może używać tego pliku.",
-  "files.worldInUse": "Serwer jest włączony i cały czas zapisuje ten świat. Zmiana jego plików może go teraz uszkodzić."
+  "files.worldInUse": "Serwer jest włączony i cały czas zapisuje ten świat. Zmiana jego plików może go teraz uszkodzić.",
+  "devices.connecting": "Łączenie…",
+  "devices.away": "Brak połączenia. Otwórz Fogat na telefonie.",
+  "devices.noNetwork": "Brak połączenia z Internetem.",
+  "devices.empty": "Ten telefon nie ma jeszcze serwerów.",
+  "devices.forget": "Przestań zarządzać",
+  "devices.forgetTitle": "Przestać zarządzać {name}?",
+  "devices.forgetText": "Jego serwery nie będą już widoczne na tym komputerze. Telefon nadal będzie mógł nim sterować.",
+  "devices.setUp": "Dokończ konfigurację tego serwera na telefonie."
 }

@@ -258,5 +258,11 @@
   "horizon.noPc": "Tautkan PC Anda dulu dari daftar perangkat.",
   "horizon.oldPc": "Perbarui Fogat di PC itu lalu coba lagi.",
   "horizon.pcOff": "PC itu tidak merespons. Buka Fogat di sana dengan koneksi Internet.",
-  "horizon.phone": "Horizon adalah proyek eksperimental dari tim lain. Simpan cadangan dunia Anda."
+  "horizon.phone": "Horizon adalah proyek eksperimental dari tim lain. Simpan cadangan dunia Anda.",
+  "both.title": "Kelola ponsel ini dari {pc}?",
+  "both.text": "PC itu akan melihat server di ponsel ini dan bisa melakukan apa saja dengannya. Izinkan hanya jika PC itu milikmu. Kamu bisa mengubahnya di daftar PC.",
+  "both.allow": "Izinkan",
+  "both.on": "Mengelola server di ponsel ini",
+  "both.allowed": "{pc} sekarang bisa mengelola server di ponsel ini.",
+  "both.stopped": "{pc} tidak lagi mengelola server di ponsel ini."
 }

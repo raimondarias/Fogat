@@ -258,5 +258,11 @@
   "horizon.noPc": "請先在裝置清單中連結您的電腦。",
   "horizon.oldPc": "請更新該電腦上的 Fogat 後再試一次。",
   "horizon.pcOff": "該電腦沒有回應。請在連網狀態下開啟其上的 Fogat。",
-  "horizon.phone": "Horizon 是其他團隊的實驗性專案。請保留世界的備份。"
+  "horizon.phone": "Horizon 是其他團隊的實驗性專案。請保留世界的備份。",
+  "both.title": "從 {pc} 管理這支手機？",
+  "both.text": "那台電腦將能看到這支手機的伺服器並對其進行任何操作。僅當電腦屬於你時才允許。可在電腦清單中變更。",
+  "both.allow": "允許",
+  "both.on": "管理這支手機的伺服器",
+  "both.allowed": "{pc} 現在可以管理這支手機的伺服器。",
+  "both.stopped": "{pc} 不再管理這支手機的伺服器。"
 }

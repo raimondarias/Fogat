@@ -258,5 +258,11 @@
   "horizon.noPc": "Primeiro vincule seu PC na lista de dispositivos.",
   "horizon.oldPc": "Atualize o Fogat nesse PC e tente novamente.",
   "horizon.pcOff": "Esse PC não responde. Abra o Fogat nele, com conexão à Internet.",
-  "horizon.phone": "O Horizon é um projeto experimental de outra equipe. Guarde cópias dos seus mundos."
+  "horizon.phone": "O Horizon é um projeto experimental de outra equipe. Guarde cópias dos seus mundos.",
+  "both.title": "Gerir este telemóvel a partir de {pc}?",
+  "both.text": "Esse PC verá os servidores deste telemóvel e poderá fazer tudo com eles. Permite apenas se o PC for teu. Podes alterar isto em Os teus PCs.",
+  "both.allow": "Permitir",
+  "both.on": "Gere os servidores deste telemóvel",
+  "both.allowed": "{pc} já pode gerir os servidores deste telemóvel.",
+  "both.stopped": "{pc} já não gere os servidores deste telemóvel."
 }

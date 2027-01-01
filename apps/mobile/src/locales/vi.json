@@ -258,5 +258,11 @@
   "horizon.noPc": "Trước tiên hãy liên kết máy tính từ danh sách thiết bị.",
   "horizon.oldPc": "Hãy cập nhật Fogat trên máy tính đó rồi thử lại.",
   "horizon.pcOff": "Máy tính đó không phản hồi. Hãy mở Fogat trên máy đó khi có Internet.",
-  "horizon.phone": "Horizon là dự án thử nghiệm của một nhóm khác. Hãy giữ bản sao lưu các thế giới của bạn."
+  "horizon.phone": "Horizon là dự án thử nghiệm của một nhóm khác. Hãy giữ bản sao lưu các thế giới của bạn.",
+  "both.title": "Quản lý điện thoại này từ {pc}?",
+  "both.text": "PC đó sẽ thấy các máy chủ của điện thoại này và làm được mọi thứ với chúng. Chỉ cho phép nếu PC là của bạn. Bạn có thể thay đổi trong danh sách PC.",
+  "both.allow": "Cho phép",
+  "both.on": "Quản lý máy chủ của điện thoại này",
+  "both.allowed": "{pc} giờ có thể quản lý máy chủ của điện thoại này.",
+  "both.stopped": "{pc} không còn quản lý máy chủ của điện thoại này."
 }

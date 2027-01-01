@@ -1674,3 +1674,61 @@ export function diagnosisInstall(serverId: number): Promise<void> {
 export function diagnosisRun(serverId: number): Promise<void> {
   return invoke<void>('diagnosis_run', { serverId });
 }
+
+/** A server of another device of the same person, as that device tells it. */
+export interface FarServer {
+  id: number;
+  name: string;
+  kind: string;
+  version: string;
+  installed: boolean;
+  eula: boolean;
+  running: boolean;
+  ready: boolean;
+  busy: boolean;
+  players: string[];
+  maxPlayers: number | null;
+  startedAt: number | null;
+  crashedAt: number | null;
+  address: string | null;
+  cpu: number | null;
+  memoryMb: number | null;
+  memoryLimitMb: number | null;
+  progress?: string | null;
+  problem?: string | null;
+}
+
+/** A phone that lets this PC handle its servers. */
+export interface FarDevice {
+  id: number;
+  name: string;
+  phase: 'connecting' | 'away' | 'noNetwork' | 'online';
+  servers: FarServer[];
+}
+
+export type FarPlayerAction = 'message' | 'kick' | 'ban' | 'pardon' | 'allow' | 'disallow' | 'op' | 'deop';
+export type FarPlayer = Pick<KnownPlayer, 'name' | 'uuid' | 'online' | 'op' | 'whitelisted' | 'banned' | 'lastSeen' | 'playedMinutes'>;
+/** What is asked to it: the same that a phone asks a PC. */
+export type FarRequest =
+  | { do: 'power'; server: number; action: 'start' | 'stop' | 'restart' | 'kill' }
+  | { do: 'console' | 'players'; server: number }
+  | { do: 'leaveConsole' }
+  | { do: 'command'; server: number; text: string }
+  | { do: 'player'; server: number; action: FarPlayerAction; name: string; text?: string };
+
+export function farList(): Promise<FarDevice[]> {
+  return invoke('far_list');
+}
+
+export function farAsk<T = unknown>(device: number, request: FarRequest): Promise<T> {
+  return invoke('far_ask', { device, request });
+}
+
+/** Tries again now with those that were not there. */
+export function farRetry(): Promise<void> {
+  return invoke('far_retry');
+}
+
+export function farForget(device: number): Promise<void> {
+  return invoke('far_forget', { device });
+}

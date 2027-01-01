@@ -1982,5 +1982,13 @@
   "running.restarts": "El servidor está encendido: se parará y volverá a arrancar al terminar. Los jugadores conectados se desconectarán.",
   "delete.running": "El servidor está encendido, así que primero se parará.",
   "files.inUse": "El servidor está encendido y puede estar usándolo.",
-  "files.worldInUse": "El servidor está encendido y sigue guardando este mundo. Cambiar sus archivos ahora puede dañarlo."
+  "files.worldInUse": "El servidor está encendido y sigue guardando este mundo. Cambiar sus archivos ahora puede dañarlo.",
+  "devices.connecting": "Conectando…",
+  "devices.away": "No conectado. Abre Fogat en el móvil.",
+  "devices.noNetwork": "Sin conexión a Internet.",
+  "devices.empty": "Este móvil aún no tiene servidores.",
+  "devices.forget": "Dejar de administrar",
+  "devices.forgetTitle": "¿Dejar de administrar {name}?",
+  "devices.forgetText": "Sus servidores dejarán de aparecer en este PC. El móvil seguirá pudiendo controlar este PC.",
+  "devices.setUp": "Termina de configurar este servidor en el móvil."
 }

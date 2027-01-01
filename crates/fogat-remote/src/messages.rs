@@ -1,5 +1,7 @@
 //! What a phone may ask and what the PC tells it, as JSON inside the channel.
 
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -8,8 +10,9 @@ use std::collections::BTreeMap;
 /// Fogat does not know: 1 adds properties, game rules, startup and tasks; 2,
 /// plugins, mods, worlds and datapacks; 3, files, what players carry and new
 /// servers; 4, all of it with the server on; 5, the files of the game that
-/// Horizon reads, for the servers that the phone itself has.
-pub const FEATURES: u32 = 5;
+/// Horizon reads, for the servers that the phone itself has; 6, this PC can
+/// handle those servers of the phone.
+pub const FEATURES: u32 = 6;
 /// The longest text of a file, in bytes.
 const LONGEST_FILE: usize = 128 * 1024;
 
@@ -167,6 +170,12 @@ pub enum Request {
         server: i64,
     },
     LeaveConsole,
+    /// The phone also has servers, and lets this PC handle them: where it is
+    /// and its public key. The answer is the key this PC will come with.
+    Manage {
+        room: String,
+        key: String,
+    },
     Power {
         server: i64,
         action: Power,
@@ -399,6 +408,8 @@ impl Request {
             | Self::Players { .. }
             | Self::Backups { .. }
             | Self::LeaveConsole
+            // It gives something to the PC, and takes nothing from it.
+            | Self::Manage { .. }
             | Self::Notices { .. } => View,
             Self::Console { .. }
             | Self::Whitelist { .. }
@@ -524,6 +535,7 @@ impl Request {
             | Self::InstallServer { .. }
             | Self::AcceptEula { .. }
             | Self::GameFiles { .. }
+            | Self::Manage { .. }
             | Self::Notices { .. } => Never,
         }
     }
@@ -542,6 +554,7 @@ impl Request {
 
     pub fn is_sane(&self) -> bool {
         match self {
+            Self::Manage { room, key } => is_room(room) && read_key(key).is_some(),
             Self::Player { name, text, .. } => name.len() <= 64 && text.len() <= 400,
             Self::Command { text, .. } => text.len() <= 1000,
             Self::RestoreBackup { file, .. }
@@ -669,6 +682,20 @@ fn is_path(text: &str) -> bool {
 /// Like `minecraft:oak_log`; those of a mod can have folders.
 fn is_item(id: &str) -> bool {
     !id.contains("..") && id.split('/').all(is_plain)
+}
+
+/// The name of a room, as `Keys::room` makes them.
+fn is_room(text: &str) -> bool {
+    URL_SAFE_NO_PAD.decode(text).is_ok_and(|r| r.len() == 16)
+}
+
+pub fn write_key(key: &[u8; 32]) -> String {
+    URL_SAFE_NO_PAD.encode(key)
+}
+
+/// A public key, as it travels in a message.
+pub fn read_key(text: &str) -> Option<[u8; 32]> {
+    URL_SAFE_NO_PAD.decode(text).ok()?.try_into().ok()
 }
 
 /// Settings that neither leave the PC nor are changed from outside.

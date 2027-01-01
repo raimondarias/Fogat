@@ -6,7 +6,7 @@
 use super::*;
 use fogat_core::game_files;
 use fogat_remote::line::{self, Piece};
-use fogat_remote::messages::{Down, Request, Role, FEATURES};
+use fogat_remote::messages::{read_key, Down, Request, Role, FEATURES};
 use fogat_remote::pc::{By, Host, SITE};
 use jni::objects::{GlobalRef, JClass, JObject, JString};
 use jni::{JNIEnv, JavaVM};
@@ -93,6 +93,60 @@ pub async fn here_ask(
         guest: None,
     };
     remote::PhoneHost(app).run(by, request).await
+}
+
+/// Where the servers of this phone are for a PC of the same person: its room
+/// and its public key.
+#[tauri::command]
+pub(crate) async fn here_place(app: AppHandle) -> Result<Value, String> {
+    let handle = app.clone();
+    blocking(app, move |_| {
+        let phones = handle.state::<remote::Phones>();
+        remote::ready_keys(&phones)?;
+        let (room, key) = phones
+            .remote
+            .address()
+            .ok_or("The keys for controlling this PC from a phone could not be read.")?;
+        Ok(json!({ "room": room, "key": key }))
+    })
+    .await
+}
+
+/// The person lets a PC, which has just given its key, do everything here.
+#[tauri::command]
+pub(crate) async fn here_allow(app: AppHandle, key: String, name: String) -> Result<(), String> {
+    if read_key(&key).is_none() {
+        return Err("That request is not valid.".to_string());
+    }
+    let name: String = name.chars().filter(|c| !c.is_control()).take(40).collect();
+    let handle = app.clone();
+    blocking(app, move |state| {
+        let now = backups::epoch_now();
+        with_db(state, |db| {
+            db.add_phone(name.trim(), &key, Role::Admin.text(), now)
+        })?;
+        remote::refresh(&handle, state)
+    })
+    .await
+}
+
+/// The keys of the PCs that can handle the servers of this phone.
+#[tauri::command]
+pub(crate) async fn here_allowed(app: AppHandle) -> Result<Vec<String>, String> {
+    let of = |state: &AppState| with_db(state, |db| db.phones());
+    let all = blocking(app, of).await?;
+    Ok(all.into_iter().map(|one| one.public_key).collect())
+}
+
+/// It is cut at once, also in the middle of something.
+#[tauri::command]
+pub(crate) async fn here_disallow(app: AppHandle, key: String) -> Result<(), String> {
+    let handle = app.clone();
+    blocking(app, move |state| {
+        with_db(state, |db| db.remove_phone_key(&key))?;
+        remote::refresh(&handle, state)
+    })
+    .await
 }
 
 /// A few times per second at most, and nothing while nobody looks.

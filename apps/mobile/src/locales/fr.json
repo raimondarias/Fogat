@@ -258,5 +258,11 @@
   "horizon.noPc": "Associez d’abord votre PC depuis la liste des appareils.",
   "horizon.oldPc": "Mettez à jour Fogat sur ce PC et réessayez.",
   "horizon.pcOff": "Ce PC ne répond pas. Ouvrez-y Fogat avec une connexion Internet.",
-  "horizon.phone": "Horizon est un projet expérimental d’une autre équipe. Conservez des sauvegardes de vos mondes."
+  "horizon.phone": "Horizon est un projet expérimental d’une autre équipe. Conservez des sauvegardes de vos mondes.",
+  "both.title": "Gérer ce téléphone depuis {pc} ?",
+  "both.text": "Ce PC verra les serveurs de ce téléphone et pourra tout faire avec eux. N’autorisez que si le PC est à vous. Vous pouvez changer cela dans Vos PC.",
+  "both.allow": "Autoriser",
+  "both.on": "Gère les serveurs de ce téléphone",
+  "both.allowed": "{pc} peut maintenant gérer les serveurs de ce téléphone.",
+  "both.stopped": "{pc} ne gère plus les serveurs de ce téléphone."
 }

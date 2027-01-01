@@ -2004,5 +2004,13 @@
   "running.restarts": "Serverul este pornit: va fi oprit și va porni din nou la final. Jucătorii conectați vor fi deconectați.",
   "delete.running": "Serverul este pornit, așa că mai întâi va fi oprit.",
   "files.inUse": "Serverul este pornit și s-ar putea să îl folosească.",
-  "files.worldInUse": "Serverul este pornit și salvează în continuare această lume. Dacă îi modifici fișierele acum, se poate strica."
+  "files.worldInUse": "Serverul este pornit și salvează în continuare această lume. Dacă îi modifici fișierele acum, se poate strica.",
+  "devices.connecting": "Se conectează…",
+  "devices.away": "Neconectat. Deschide Fogat pe telefon.",
+  "devices.noNetwork": "Fără conexiune la internet.",
+  "devices.empty": "Acest telefon nu are încă servere.",
+  "devices.forget": "Nu mai administra",
+  "devices.forgetTitle": "Nu mai administrezi {name}?",
+  "devices.forgetText": "Serverele lui nu vor mai apărea pe acest PC. Telefonul va putea controla în continuare acest PC.",
+  "devices.setUp": "Finalizează configurarea acestui server pe telefon."
 }

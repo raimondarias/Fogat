@@ -258,5 +258,11 @@
   "horizon.noPc": "Kopple zuerst deinen PC über die Geräteliste.",
   "horizon.oldPc": "Aktualisiere Fogat auf diesem PC und versuche es erneut.",
   "horizon.pcOff": "Dieser PC antwortet nicht. Öffne dort Fogat mit Internetverbindung.",
-  "horizon.phone": "Horizon ist ein experimentelles Projekt eines anderen Teams. Bewahre Sicherungen deiner Welten auf."
+  "horizon.phone": "Horizon ist ein experimentelles Projekt eines anderen Teams. Bewahre Sicherungen deiner Welten auf.",
+  "both.title": "Dieses Handy von {pc} aus verwalten?",
+  "both.text": "Dieser PC sieht die Server dieses Handys und kann alles mit ihnen machen. Erlaube es nur, wenn der PC dir gehört. Du kannst es unter „Deine PCs“ ändern.",
+  "both.allow": "Erlauben",
+  "both.on": "Verwaltet die Server dieses Handys",
+  "both.allowed": "{pc} kann jetzt die Server dieses Handys verwalten.",
+  "both.stopped": "{pc} verwaltet die Server dieses Handys nicht mehr."
 }

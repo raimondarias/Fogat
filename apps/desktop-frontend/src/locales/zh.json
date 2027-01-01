@@ -1982,5 +1982,13 @@
   "running.restarts": "服务器正在运行：将先停止，完成后再重新启动。已连接的玩家将被断开。",
   "delete.running": "服务器正在运行，因此会先停止它。",
   "files.inUse": "服务器正在运行，可能正在使用这个文件。",
-  "files.worldInUse": "服务器正在运行，并持续保存这个世界。现在更改它的文件可能会导致损坏。"
+  "files.worldInUse": "服务器正在运行，并持续保存这个世界。现在更改它的文件可能会导致损坏。",
+  "devices.connecting": "正在连接…",
+  "devices.away": "未连接。请在手机上打开 Fogat。",
+  "devices.noNetwork": "没有网络连接。",
+  "devices.empty": "这部手机还没有服务器。",
+  "devices.forget": "停止管理",
+  "devices.forgetTitle": "停止管理 {name}？",
+  "devices.forgetText": "它的服务器将不再显示在这台电脑上。手机仍可控制这台电脑。",
+  "devices.setUp": "请在手机上完成此服务器的设置。"
 }

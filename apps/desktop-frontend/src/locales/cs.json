@@ -2004,5 +2004,13 @@
   "running.restarts": "Server běží: zastaví se a po dokončení se znovu spustí. Připojení hráči budou odpojeni.",
   "delete.running": "Server běží, takže se nejdřív zastaví.",
   "files.inUse": "Server běží a může tento soubor používat.",
-  "files.worldInUse": "Server běží a tento svět stále ukládá. Úpravy jeho souborů ho teď mohou poškodit."
+  "files.worldInUse": "Server běží a tento svět stále ukládá. Úpravy jeho souborů ho teď mohou poškodit.",
+  "devices.connecting": "Připojování…",
+  "devices.away": "Nepřipojeno. Otevři Fogat v telefonu.",
+  "devices.noNetwork": "Bez připojení k internetu.",
+  "devices.empty": "Tento telefon zatím nemá žádné servery.",
+  "devices.forget": "Přestat spravovat",
+  "devices.forgetTitle": "Přestat spravovat {name}?",
+  "devices.forgetText": "Jeho servery se na tomto PC přestanou zobrazovat. Telefon bude moci toto PC dál ovládat.",
+  "devices.setUp": "Dokonči nastavení tohoto serveru v telefonu."
 }

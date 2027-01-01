@@ -258,5 +258,11 @@
   "horizon.noPc": "Nejprve propojte počítač ze seznamu zařízení.",
   "horizon.oldPc": "Aktualizujte Fogat na tomto počítači a zkuste to znovu.",
   "horizon.pcOff": "Tento počítač neodpovídá. Otevřete na něm Fogat s připojením k internetu.",
-  "horizon.phone": "Horizon je experimentální projekt jiného týmu. Uchovávejte zálohy svých světů."
+  "horizon.phone": "Horizon je experimentální projekt jiného týmu. Uchovávejte zálohy svých světů.",
+  "both.title": "Spravovat tento telefon z {pc}?",
+  "both.text": "To PC uvidí servery tohoto telefonu a bude s nimi moci dělat vše. Povol to, jen pokud je PC tvoje. Změnit to můžeš v části Tvoje PC.",
+  "both.allow": "Povolit",
+  "both.on": "Spravuje servery tohoto telefonu",
+  "both.allowed": "{pc} teď může spravovat servery tohoto telefonu.",
+  "both.stopped": "{pc} už nespravuje servery tohoto telefonu."
 }

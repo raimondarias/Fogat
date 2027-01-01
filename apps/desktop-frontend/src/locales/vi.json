@@ -1982,5 +1982,13 @@
   "running.restarts": "Máy chủ đang chạy: máy chủ sẽ dừng rồi khởi động lại khi hoàn tất. Người chơi đang kết nối sẽ bị ngắt.",
   "delete.running": "Máy chủ đang chạy nên sẽ được dừng trước.",
   "files.inUse": "Máy chủ đang chạy và có thể đang dùng tệp này.",
-  "files.worldInUse": "Máy chủ đang chạy và vẫn đang lưu thế giới này. Thay đổi tệp của nó lúc này có thể làm hỏng thế giới."
+  "files.worldInUse": "Máy chủ đang chạy và vẫn đang lưu thế giới này. Thay đổi tệp của nó lúc này có thể làm hỏng thế giới.",
+  "devices.connecting": "Đang kết nối…",
+  "devices.away": "Chưa kết nối. Hãy mở Fogat trên điện thoại.",
+  "devices.noNetwork": "Không có kết nối Internet.",
+  "devices.empty": "Điện thoại này chưa có máy chủ nào.",
+  "devices.forget": "Ngừng quản lý",
+  "devices.forgetTitle": "Ngừng quản lý {name}?",
+  "devices.forgetText": "Các máy chủ của nó sẽ không còn hiện trên PC này. Điện thoại vẫn điều khiển được PC này.",
+  "devices.setUp": "Hãy hoàn tất thiết lập máy chủ này trên điện thoại."
 }

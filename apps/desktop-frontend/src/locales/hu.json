@@ -1982,5 +1982,13 @@
   "running.restarts": "A szerver fut: le fog állni, majd a művelet végén újraindul. A csatlakozott játékosok le lesznek választva.",
   "delete.running": "A szerver fut, ezért először le lesz állítva.",
   "files.inUse": "A szerver fut, és lehet, hogy éppen használja.",
-  "files.worldInUse": "A szerver fut, és folyamatosan menti ezt a világot. Ha most módosítod a fájljait, megsérülhet."
+  "files.worldInUse": "A szerver fut, és folyamatosan menti ezt a világot. Ha most módosítod a fájljait, megsérülhet.",
+  "devices.connecting": "Csatlakozás…",
+  "devices.away": "Nincs csatlakozva. Nyisd meg a Fogatot a telefonon.",
+  "devices.noNetwork": "Nincs internetkapcsolat.",
+  "devices.empty": "Ezen a telefonon még nincs szerver.",
+  "devices.forget": "Kezelés befejezése",
+  "devices.forgetTitle": "Befejezed a következő kezelését: {name}?",
+  "devices.forgetText": "A szerverei többé nem jelennek meg ezen a PC-n. A telefon továbbra is vezérelheti ezt a PC-t.",
+  "devices.setUp": "Fejezd be a szerver beállítását a telefonon."
 }

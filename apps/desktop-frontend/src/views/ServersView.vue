@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 
 import { openLink } from '../api';
+import FarDevices from '../components/FarDevices.vue';
 import PackCard from '../components/PackCard.vue';
 import PixelBanner from '../components/PixelBanner.vue';
 import ServerMenu from '../components/ServerMenu.vue';
@@ -125,6 +126,8 @@ function playersText(id: number): string {
       </div>
     </li>
   </ul>
+
+  <FarDevices />
 
   <!-- Other people's servers live in the panel: they need no account here. -->
   <section v-if="loaded && !loadError" class="panel mt-6 flex flex-wrap items-center gap-4">

@@ -3,13 +3,18 @@
 //! `FAKE_NO_BEDROCK=1` is a PC that cannot run it; `FAKE_EMPTY=1`, one with
 //! no servers yet. A new server called `mal` fails until it is retried.
 //! On its input: `invite`, `accept view|moderate|admin`, `refuse`, `remove`,
-//! `role <role>`, `notice`, `quit`. With the public key of an auth service as
+//! `role <role>`, `notice`, `visit <link>`, `far [request]`, `quit`. With the public key of an auth service as
 //! the second argument it also has guests: `guest <Discord id> 1:power,console
 //! 2:` gives them two servers, and without servers takes them all away.
 
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
-use fogat_remote::messages::{Down, Grant, Kind, Notice, NoticeKind, Power, Request, Role};
+use fogat_remote::far::{Far, Heard, Place, Talk};
+use fogat_remote::invite::Invite;
+use fogat_remote::messages::{
+    read_key, write_key, Down, Grant, Kind, Notice, NoticeKind, Power, Request, Role, Up,
+};
+use fogat_remote::noise;
 use fogat_remote::pc::{
     Asking, AskingGuest, By, Device, Doing, Guest, GuestDevice, Host, Keys, Remote,
 };
@@ -17,8 +22,9 @@ use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::io::BufRead;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::SeqCst};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
+use tokio::runtime::Handle;
 
 #[derive(Default)]
 struct Pc {
@@ -440,6 +446,10 @@ impl Kept {
                 one.running = one.eula;
                 json!(true)
             }
+            Request::Manage { room, key } => {
+                let mine = handle(room, read_key(key)?)?;
+                json!({ "key": mine, "name": "PC de pruebas" })
+            }
             // `FAKE_PACK=<file>`, with its hash beside it in `<file>.sha256`.
             Request::GameFiles { at, .. } => {
                 let pack = std::env::var("FAKE_PACK").ok()?;
@@ -804,6 +814,85 @@ fn answer(remote: &Remote, role: Option<Role>) -> bool {
     last.is_some_and(|who| remote.decide(who.id, role))
 }
 
+/// The servers of the phone that lets this one in are handled from here.
+struct Seen;
+
+impl Heard for Seen {
+    fn changed(&self) {}
+    fn console(&self, _: i64, server: i64, lines: Vec<Value>) {
+        println!("far console of {server}: {} lines", lines.len());
+    }
+    fn welcome(&self, _: i64) {
+        println!("far welcome");
+    }
+    fn removed(&self, _: i64) -> bool {
+        println!("far removed");
+        true
+    }
+    fn is_looking(&self) -> bool {
+        true
+    }
+}
+
+static FAR: OnceLock<Far> = OnceLock::new();
+
+/// Its own public key, with which it will show up at the other one.
+fn handle(room: &str, key: [u8; 32]) -> Option<String> {
+    let pair = noise::new_pair().ok()?;
+    let room = room.to_string();
+    let on = Handle::current();
+    std::thread::spawn(move || {
+        // The other one has to write down the key first.
+        std::thread::sleep(Duration::from_secs(2));
+        let site = std::env::args().nth(1).unwrap_or_default();
+        let far = FAR.get_or_init(|| Far::new(Arc::new(Seen), &site));
+        far.set_places(&on, &pair.private, vec![Place { id: 1, room, key }]);
+    });
+    Some(write_key(&pair.public))
+}
+
+async fn visit(
+    site: &str,
+    link: &str,
+    remote: &Remote,
+    pc: &Pc,
+) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    let invite = Invite::read(link).ok_or("not a link")?;
+    let mine = noise::new_pair().map_err(|_| "no key")?.private;
+    let place = Place {
+        id: 0,
+        room: invite.room,
+        key: invite.pc,
+    };
+    let mut talk = Talk::dial(site, &mine, &place, Some(&invite.code), "Pretend phone").await?;
+    println!("number {}", talk.number());
+    let (room, key) = remote.address().ok_or("no keys")?;
+    loop {
+        match talk.next().await? {
+            Down::Welcome { .. } => {
+                let (room, key) = (room.clone(), key.clone());
+                let request = Request::Manage { room, key };
+                talk.tell(&Up::Ask { id: 1, request }).await?;
+            }
+            Down::Answer { id: 1, ok, value } => {
+                let key = value["key"].as_str().ok_or(format!("{ok} {value}"))?;
+                let device = Device {
+                    id: 1,
+                    name: value["name"].to_string(),
+                    key: key.to_string(),
+                    role: Role::Admin,
+                    notices: None,
+                };
+                *pc.phone.lock().unwrap() = Some(device.clone());
+                remote.set_devices(vec![device]);
+                return Ok(());
+            }
+            Down::Refused | Down::Removed => return Err("refused".into()),
+            _ => {}
+        }
+    }
+}
+
 #[tokio::main]
 async fn main() {
     let site = std::env::args().nth(1).expect("which relay?");
@@ -859,6 +948,32 @@ async fn main() {
                     server: "Supervivencia".into(),
                 };
                 remote.notify(&notice).await;
+            }
+            // It is a phone with servers: with the link of a real Fogat, it
+            // pairs there and lets it handle these.
+            "visit" => {
+                let (site, remote, pc) = (site.clone(), remote.clone(), pc.clone());
+                let link = rest.to_string();
+                tokio::spawn(async move {
+                    let done = visit(&site, &link, &remote, &pc).await;
+                    println!("visited {done:?}");
+                });
+            }
+            // What it knows of the phone that let it in, or something for it.
+            "far" => {
+                let Some(far) = FAR.get().cloned() else {
+                    println!("far nobody");
+                    continue;
+                };
+                let request = serde_json::from_str::<Request>(rest).ok();
+                tokio::spawn(async move {
+                    if let Some(request) = request {
+                        println!("far answer {:?}", far.ask(1, request).await);
+                    } else if let Some(state) = far.state(1) {
+                        let count = state.servers.as_array().map_or(0, Vec::len);
+                        println!("far {:?} {:?} {count} servers", state.phase, state.role);
+                    }
+                });
             }
             _ => break,
         }

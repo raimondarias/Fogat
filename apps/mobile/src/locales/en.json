@@ -258,5 +258,11 @@
   "horizon.noPc": "Link your PC first, from the list of devices.",
   "horizon.oldPc": "Update Fogat on that PC and try again.",
   "horizon.pcOff": "That PC does not answer. Open Fogat on it, with an Internet connection.",
-  "horizon.phone": "Horizon is an experimental project by another team. Keep backups of your worlds."
+  "horizon.phone": "Horizon is an experimental project by another team. Keep backups of your worlds.",
+  "both.title": "Manage this phone from {pc}?",
+  "both.text": "That PC will see this phone’s servers and be able to do everything with them. Allow it only if the PC is yours. You can change this in Your PCs.",
+  "both.allow": "Allow",
+  "both.on": "Manages this phone’s servers",
+  "both.allowed": "{pc} can now manage this phone’s servers.",
+  "both.stopped": "{pc} no longer manages this phone’s servers."
 }

@@ -525,5 +525,8 @@
   "Downloading Java {}…": "Đang tải Java {}…",
   "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "Máy tính này không có các tệp trò chơi mà điện thoại cần. Hãy cập nhật Fogat, tạo một máy chủ Horizon rồi thử lại.",
   "The files of the game did not arrive well. Try again.": "Các tệp trò chơi không đến nguyên vẹn. Hãy thử lại.",
-  "This phone does not have the files of the game yet. Get them from your PC.": "Điện thoại này chưa có các tệp trò chơi. Hãy lấy từ máy tính của bạn."
+  "This phone does not have the files of the game yet. Get them from your PC.": "Điện thoại này chưa có các tệp trò chơi. Hãy lấy từ máy tính của bạn.",
+  "The connection with that device was lost.": "Đã mất kết nối với thiết bị đó.",
+  "That device is not connected.": "Thiết bị đó chưa được kết nối.",
+  "The keys for controlling other devices could not be read.": "Không đọc được khóa để điều khiển thiết bị khác."
 }

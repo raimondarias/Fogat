@@ -1982,5 +1982,13 @@
   "running.restarts": "Sunucu çalışıyor: durdurulacak ve işlem bitince yeniden başlatılacak. Bağlı oyuncuların bağlantısı kesilecek.",
   "delete.running": "Sunucu çalışıyor, bu yüzden önce durdurulacak.",
   "files.inUse": "Sunucu çalışıyor ve bu dosyayı kullanıyor olabilir.",
-  "files.worldInUse": "Sunucu çalışıyor ve bu dünyayı kaydetmeye devam ediyor. Dosyalarını şimdi değiştirmek dünyaya zarar verebilir."
+  "files.worldInUse": "Sunucu çalışıyor ve bu dünyayı kaydetmeye devam ediyor. Dosyalarını şimdi değiştirmek dünyaya zarar verebilir.",
+  "devices.connecting": "Bağlanılıyor…",
+  "devices.away": "Bağlı değil. Telefonda Fogat'ı aç.",
+  "devices.noNetwork": "İnternet bağlantısı yok.",
+  "devices.empty": "Bu telefonda henüz sunucu yok.",
+  "devices.forget": "Yönetmeyi bırak",
+  "devices.forgetTitle": "{name} artık yönetilmesin mi?",
+  "devices.forgetText": "Sunucuları artık bu bilgisayarda görünmeyecek. Telefon bu bilgisayarı kontrol etmeye devam edebilir.",
+  "devices.setUp": "Bu sunucunun kurulumunu telefonda tamamla."
 }

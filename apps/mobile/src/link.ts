@@ -258,6 +258,7 @@ export type Request =
   | { do: 'looks'; server: number; items: string[]; enchantments: string[] }
   | { do: 'takeItem'; server: number; name: string; place: ItemPlace; slot: number; item: string }
   | { do: 'creating' }
+  | { do: 'manage'; room: string; key: string }
   | { do: 'gameVersions'; kind: string }
   | { do: 'gameFiles'; name: string; at: number }
   | { do: 'createServer'; name: string; kind: string; version: string; ramMb: number; eula: boolean }
@@ -294,6 +295,8 @@ export interface Pc {
   /** The name it has without the one given here. */
   own: string;
   guest: boolean;
+  /** It can handle the servers of this phone. */
+  back: boolean;
 }
 
 export const link = reactive({
@@ -313,6 +316,8 @@ export const link = reactive({
   removed: '',
   /** It was somebody else's. */
   removedGuest: false,
+  /** The person has not said yet whether this PC can handle the servers of this phone. */
+  offering: false,
 });
 
 const RANK: Record<Role, number> = { view: 0, moderate: 1, admin: 2 };
@@ -494,7 +499,7 @@ function dropAsked() {
   asked.clear();
 }
 
-const names = (all: store.Link[]) => (link.pcs = all.map((one) => ({ room: one.room, name: store.nameOf(one), own: one.pcName, guest: !!one.guest })));
+const names = (all: store.Link[]) => (link.pcs = all.map((one) => ({ room: one.room, name: store.nameOf(one), own: one.pcName, guest: !!one.guest, back: !!one.back })));
 const keep = async (one: store.Link) => names(await store.keepLink(one));
 
 /** Gives a PC another name on this phone only. Without one it goes back to its own. */
@@ -506,6 +511,36 @@ export async function rename(room: string, name: string) {
   await keep({ ...one, alias });
   one.alias = alias;
   if (link.room === room) link.pc = store.nameOf(one);
+}
+
+/** What a PC has to know to handle the servers of a phone. */
+const HANDLES = 6;
+/** The PC on screen could handle the servers of this phone, if the person wants. */
+export const canManageBack = (): boolean => app && !inside.value && !link.guest && link.phase === 'online' && link.features >= HANDLES;
+
+async function keepBack(room: string, back: string) {
+  const one = saved?.room === room ? saved : (await store.links()).all.find((l) => l.room === room);
+  if (!one) return;
+  one.back = back;
+  await keep({ ...one });
+  if (link.room === room) link.offering = false;
+}
+
+/** Lets the PC on screen handle the servers of this phone. Each one tells the other who it is through what is already encrypted between both. */
+export async function allowPc(): Promise<void> {
+  const room = link.room;
+  const here = await native<{ room: string; key: string }>('here_place');
+  const pc = (await ask({ do: 'manage', ...here })) as { key: string; name: string };
+  await native('here_allow', { key: pc.key, name: pc.name });
+  await keepBack(room, pc.key);
+}
+export const declinePc = (): Promise<void> => keepBack(link.room, '');
+
+/** That PC no longer handles them, from this moment. */
+export async function stopPc(room: string): Promise<void> {
+  const one = (await store.links()).all.find((l) => l.room === room);
+  if (one?.back) await native('here_disallow', { key: one.back });
+  await keepBack(room, '');
 }
 
 /** Lets go of the PC on screen without a word to whoever was listening to it. */
@@ -524,7 +559,7 @@ function show(one: store.Link | undefined) {
   saved = one;
   inside.value = one === PHONE;
   goHome();
-  Object.assign(link, { room: one?.room ?? '', pc: one ? store.nameOf(one) : '', servers: null, role: 'view', guest: one?.guest ? [] : null, pushKey: '', features: 0, phase: one ? 'connecting' : 'unpaired' });
+  Object.assign(link, { room: one?.room ?? '', pc: one ? store.nameOf(one) : '', servers: null, role: 'view', guest: one?.guest ? [] : null, pushKey: '', features: 0, offering: false, phase: one ? 'connecting' : 'unpaired' });
   if (one) void store.write('current', one.room);
 }
 
@@ -561,6 +596,7 @@ function hear(what: Down) {
     // A guest is not told the name of the PC.
     const pc = saved?.alias || what.pc || link.pc;
     Object.assign(link, { phase: 'online', role: what.role, guest: what.guest ?? null, pc, pushKey: what.pushKey, features: what.features ?? 0 });
+    link.offering = canManageBack() && saved?.back === undefined;
     if (saved && !inside.value && !what.guest && saved.pcName !== what.pc) {
       saved.pcName = what.pc;
       void keep(saved);
@@ -751,6 +787,9 @@ export const unpair = (): Promise<void> => (saved ? forget(saved.room) : Promise
 
 export async function forget(room: string) {
   const here = saved?.room === room;
+  // It works in both directions or in none.
+  const back = app && (await store.links()).all.find((one) => one.room === room)?.back;
+  if (back) await native('here_disallow', { key: back });
   if (here) {
     saved = undefined;
     letGo();

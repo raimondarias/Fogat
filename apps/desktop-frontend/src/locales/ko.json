@@ -1982,5 +1982,13 @@
   "running.restarts": "서버가 실행 중입니다. 서버를 중지한 뒤 작업이 끝나면 다시 시작합니다. 접속 중인 플레이어의 연결이 끊깁니다.",
   "delete.running": "서버가 실행 중이므로 먼저 중지합니다.",
   "files.inUse": "서버가 실행 중이며 이 파일을 사용하고 있을 수 있습니다.",
-  "files.worldInUse": "서버가 실행 중이며 이 월드를 계속 저장하고 있습니다. 지금 파일을 바꾸면 월드가 손상될 수 있습니다."
+  "files.worldInUse": "서버가 실행 중이며 이 월드를 계속 저장하고 있습니다. 지금 파일을 바꾸면 월드가 손상될 수 있습니다.",
+  "devices.connecting": "연결 중…",
+  "devices.away": "연결되지 않음. 휴대폰에서 Fogat을 여세요.",
+  "devices.noNetwork": "인터넷에 연결되어 있지 않습니다.",
+  "devices.empty": "이 휴대폰에는 아직 서버가 없습니다.",
+  "devices.forget": "관리 중지",
+  "devices.forgetTitle": "{name} 관리를 중지할까요?",
+  "devices.forgetText": "그 서버가 이 PC에 더 이상 표시되지 않습니다. 휴대폰은 계속 이 PC를 제어할 수 있습니다.",
+  "devices.setUp": "휴대폰에서 이 서버 설정을 마치세요."
 }

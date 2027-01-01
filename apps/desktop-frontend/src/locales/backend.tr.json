@@ -525,5 +525,8 @@
   "Downloading Java {}…": "Java {} indiriliyor…",
   "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "Bu bilgisayarda telefonun ihtiyaç duyduğu oyun dosyaları yok. Fogat’ı güncelleyin, bir Horizon sunucusu oluşturun ve tekrar deneyin.",
   "The files of the game did not arrive well. Try again.": "Oyun dosyaları düzgün ulaşmadı. Tekrar deneyin.",
-  "This phone does not have the files of the game yet. Get them from your PC.": "Bu telefonda oyun dosyaları henüz yok. Bilgisayarınızdan alın."
+  "This phone does not have the files of the game yet. Get them from your PC.": "Bu telefonda oyun dosyaları henüz yok. Bilgisayarınızdan alın.",
+  "The connection with that device was lost.": "O cihazla bağlantı kesildi.",
+  "That device is not connected.": "O cihaz bağlı değil.",
+  "The keys for controlling other devices could not be read.": "Diğer cihazları kontrol etme anahtarları okunamadı."
 }

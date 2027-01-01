@@ -525,5 +525,8 @@
   "Downloading Java {}…": "Загрузка Java {}…",
   "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "На этом компьютере нет файлов игры, которые нужны телефону. Обновите на нём Fogat, создайте сервер Horizon и повторите попытку.",
   "The files of the game did not arrive well. Try again.": "Файлы игры переданы с ошибкой. Повторите попытку.",
-  "This phone does not have the files of the game yet. Get them from your PC.": "На этом телефоне ещё нет файлов игры. Перенесите их с компьютера."
+  "This phone does not have the files of the game yet. Get them from your PC.": "На этом телефоне ещё нет файлов игры. Перенесите их с компьютера.",
+  "The connection with that device was lost.": "Соединение с этим устройством потеряно.",
+  "That device is not connected.": "Это устройство не подключено.",
+  "The keys for controlling other devices could not be read.": "Не удалось прочитать ключи для управления другими устройствами."
 }

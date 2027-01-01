@@ -840,6 +840,14 @@ async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String
                 "gameFiles": missing_game_files(&state),
             }))
         }
+        // A phone has nobody else's servers on its screen.
+        #[cfg(mobile)]
+        Request::Manage { .. } => Err("That request is not valid.".to_string()),
+        #[cfg(desktop)]
+        Request::Manage { room, key } => {
+            let phone = who.phone.ok_or("That request is not valid.")?;
+            far::accept(app, phone, room, key).await
+        }
         Request::GameFiles { name, at } => {
             on_state(app, move |state| {
                 let shared = state.app_data.join("horizon");
@@ -1341,5 +1349,7 @@ pub fn remote_remove(
     device: i64,
 ) -> Result<(), String> {
     with_db(&state, |db| db.remove_phone(device))?;
+    #[cfg(desktop)]
+    far::refresh(&app)?;
     refresh(&app, &state)
 }

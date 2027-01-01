@@ -38,6 +38,9 @@ export interface Link {
   alias?: string;
   /** The Discord id of the person signed in here when it is somebody else's PC. */
   guest?: string;
+  /** The key of that PC when it can handle the servers of this phone. Empty if the
+   * person said no, and missing if they have not been asked. */
+  back?: string;
   /** This phone's private key, encrypted with a key the browser never hands out. */
   sealed: ArrayBuffer;
   iv: Uint8Array;

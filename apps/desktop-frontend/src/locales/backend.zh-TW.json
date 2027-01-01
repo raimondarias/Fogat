@@ -525,5 +525,8 @@
   "Downloading Java {}…": "正在下載 Java {}…",
   "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "此電腦沒有手機所需的遊戲檔案。請更新其上的 Fogat，建立一個 Horizon 伺服器後再試一次。",
   "The files of the game did not arrive well. Try again.": "遊戲檔案未能正確傳輸，請再試一次。",
-  "This phone does not have the files of the game yet. Get them from your PC.": "此手機還沒有遊戲檔案。請從您的電腦取得。"
+  "This phone does not have the files of the game yet. Get them from your PC.": "此手機還沒有遊戲檔案。請從您的電腦取得。",
+  "The connection with that device was lost.": "與該裝置的連線已中斷。",
+  "That device is not connected.": "該裝置未連線。",
+  "The keys for controlling other devices could not be read.": "無法讀取用於控制其他裝置的金鑰。"
 }

@@ -258,5 +258,11 @@
   "horizon.noPc": "Önce cihaz listesinden bilgisayarınızı eşleştirin.",
   "horizon.oldPc": "O bilgisayardaki Fogat’ı güncelleyip tekrar deneyin.",
   "horizon.pcOff": "O bilgisayar yanıt vermiyor. İnternet bağlantısıyla Fogat’ı açın.",
-  "horizon.phone": "Horizon, başka bir ekibin deneysel projesidir. Dünyalarınızın yedeklerini saklayın."
+  "horizon.phone": "Horizon, başka bir ekibin deneysel projesidir. Dünyalarınızın yedeklerini saklayın.",
+  "both.title": "Bu telefon {pc} üzerinden yönetilsin mi?",
+  "both.text": "O bilgisayar bu telefonun sunucularını görecek ve onlarla her şeyi yapabilecek. Yalnızca bilgisayar seninse izin ver. Bunu Bilgisayarların bölümünden değiştirebilirsin.",
+  "both.allow": "İzin ver",
+  "both.on": "Bu telefonun sunucularını yönetir",
+  "both.allowed": "{pc} artık bu telefonun sunucularını yönetebilir.",
+  "both.stopped": "{pc} artık bu telefonun sunucularını yönetmiyor."
 }

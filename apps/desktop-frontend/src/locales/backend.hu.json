@@ -525,5 +525,8 @@
   "Downloading Java {}…": "Java {} letöltése…",
   "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "Ezen a számítógépen nincsenek meg a telefonhoz szükséges játékfájlok. Frissítsd rajta a Fogatot, hozz létre egy Horizon-szervert, és próbáld újra.",
   "The files of the game did not arrive well. Try again.": "A játékfájlok nem érkeztek meg rendben. Próbáld újra.",
-  "This phone does not have the files of the game yet. Get them from your PC.": "Ezen a telefonon még nincsenek meg a játékfájlok. Hozd át őket a számítógépedről."
+  "This phone does not have the files of the game yet. Get them from your PC.": "Ezen a telefonon még nincsenek meg a játékfájlok. Hozd át őket a számítógépedről.",
+  "The connection with that device was lost.": "Megszakadt a kapcsolat az eszközzel.",
+  "That device is not connected.": "Az eszköz nincs csatlakozva.",
+  "The keys for controlling other devices could not be read.": "Nem sikerült beolvasni a más eszközök vezérléséhez szükséges kulcsokat."
 }

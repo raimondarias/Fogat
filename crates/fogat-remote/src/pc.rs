@@ -1061,7 +1061,10 @@ impl Line {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::far::{Place, Talk};
+    use crate::line::Piece;
     use crate::noise::Calling;
+    use base64::engine::general_purpose::STANDARD;
     use serde_json::json;
     use Permission::{Command, Console, Files, Power};
 
@@ -1245,6 +1248,105 @@ mod tests {
                 other => panic!("{other:?}"),
             }
         }
+    }
+
+    /// What the relay does, for one conversation.
+    fn through(w: &World, mine: &noise::Pair) -> impl Future<Output = Result<Talk, Failure>> {
+        let (say, mut said) = mpsc::channel::<Piece>(64);
+        let (hear, heard) = mpsc::channel(256);
+        let (me, keys) = (w.remote.0.clone(), w.keys.clone());
+        tokio::spawn(async move {
+            hear.send(None).await.unwrap();
+            assert_eq!(said.recv().await, Some(Piece::Text(keys.room())));
+            hear.send(Some(Piece::Text(relay::OPEN.into())))
+                .await
+                .unwrap();
+            let (to, inbox) = mpsc::channel(64);
+            let (out, mut from) = mpsc::channel(256);
+            tokio::spawn(async move { me.session(&keys, inbox, Wire { id: 1, out }).await.ok() });
+            loop {
+                tokio::select! {
+                    piece = said.recv() => {
+                        let Some(Piece::Data(data)) = piece else { return };
+                        let _ = to.send(STANDARD.decode(data).unwrap().into()).await;
+                    }
+                    frame = from.recv() => {
+                        // Without the session there is nobody left.
+                        let Some(Frame::Data(_, data)) = frame else { return };
+                        let _ = hear.send(Some(Piece::Data(STANDARD.encode(data)))).await;
+                    }
+                }
+            }
+        });
+        let (room, key) = (w.keys.room(), w.keys.noise_public);
+        let (place, private) = (Place { id: 1, room, key }, mine.private);
+        async move { Talk::begin(say, heard, &private, &place, None, "").await }
+    }
+
+    #[tokio::test]
+    async fn another_fogat_handles_this_one_only_while_it_is_allowed() {
+        let w = World::new();
+        let mine = noise::new_pair().unwrap();
+        let mut stranger = through(&w, &mine).await.unwrap();
+        assert_eq!(stranger.next().await.unwrap(), Down::Removed);
+
+        let device = Device {
+            id: 4,
+            name: "My PC".into(),
+            key: B64.encode(mine.public),
+            role: Role::Admin,
+            notices: None,
+        };
+        w.remote.set_devices(vec![device]);
+        let mut talk = through(&w, &mine).await.unwrap();
+        let Down::Welcome { role, guest, .. } = talk.next().await.unwrap() else {
+            panic!("not welcome");
+        };
+        assert_eq!((role, guest), (Role::Admin, None));
+        let request = Request::Servers;
+        talk.tell(&Up::Ask { id: 3, request }).await.unwrap();
+        let Down::Answer {
+            id: 3, ok: true, ..
+        } = talk.next().await.unwrap()
+        else {
+            panic!("no answer");
+        };
+        w.remote.set_devices(vec![]);
+        assert_eq!(talk.next().await.unwrap(), Down::Removed);
+        assert!(talk.next().await.is_err());
+    }
+
+    #[tokio::test]
+    async fn nobody_passes_for_the_device() {
+        let w = World::new();
+        let mine = noise::new_pair().unwrap();
+        // The same room, with the keys of somebody else.
+        let (say, mut said) = mpsc::channel::<Piece>(8);
+        let (hear, heard) = mpsc::channel(8);
+        hear.send(None).await.unwrap();
+        hear.send(Some(Piece::Text(relay::OPEN.into())))
+            .await
+            .unwrap();
+        let room = w.keys.room();
+        let false_one = noise::new_pair().unwrap();
+        tokio::spawn(async move {
+            said.recv().await;
+            let Some(Piece::Data(_)) = said.recv().await else {
+                return;
+            };
+            let other = noise::new_pair().unwrap();
+            let (_, first) =
+                Calling::start(&other.private, &false_one.public, "r", None, "").unwrap();
+            let answer = noise::answer(&false_one.private, "r", None, &first).unwrap();
+            let _ = hear
+                .send(Some(Piece::Data(STANDARD.encode(answer.answer))))
+                .await;
+        });
+        let (id, key) = (1, w.keys.noise_public);
+        let place = Place { id, room, key };
+        assert!(Talk::begin(say, heard, &mine.private, &place, None, "")
+            .await
+            .is_err());
     }
 
     #[tokio::test]

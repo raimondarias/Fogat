@@ -53,6 +53,8 @@ mod closing;
 mod diagnosis;
 mod discord;
 mod duplicate;
+#[cfg(desktop)]
+mod far;
 mod guests;
 mod hosting;
 mod inviting;
@@ -3616,6 +3618,8 @@ fn begin(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     inviting::begin(app.handle());
     public::begin(app.handle());
     remote::begin(app.handle());
+    #[cfg(desktop)]
+    far::begin(app.handle());
     Ok(())
 }
 
@@ -3697,6 +3701,14 @@ fn commands() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         remote::remote_decide,
         remote::remote_set_role,
         remote::remote_remove,
+        #[cfg(desktop)]
+        far::far_list,
+        #[cfg(desktop)]
+        far::far_ask,
+        #[cfg(desktop)]
+        far::far_retry,
+        #[cfg(desktop)]
+        far::far_forget,
         guests::guests_overview,
         guests::guest_save,
         guests::guest_remove,
@@ -3845,7 +3857,15 @@ fn commands() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         #[cfg(mobile)]
         phone::here_open,
         #[cfg(mobile)]
-        phone::here_ask
+        phone::here_ask,
+        #[cfg(mobile)]
+        phone::here_place,
+        #[cfg(mobile)]
+        phone::here_allow,
+        #[cfg(mobile)]
+        phone::here_allowed,
+        #[cfg(mobile)]
+        phone::here_disallow
     ]
 }
 

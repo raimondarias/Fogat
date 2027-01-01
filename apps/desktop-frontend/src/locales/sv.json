@@ -1982,5 +1982,13 @@
   "running.restarts": "Servern är igång: den stoppas och startas igen när det är klart. Anslutna spelare kopplas från.",
   "delete.running": "Servern är igång, så den stoppas först.",
   "files.inUse": "Servern är igång och kanske använder den.",
-  "files.worldInUse": "Servern är igång och fortsätter att spara den här världen. Om du ändrar dess filer nu kan den skadas."
+  "files.worldInUse": "Servern är igång och fortsätter att spara den här världen. Om du ändrar dess filer nu kan den skadas.",
+  "devices.connecting": "Ansluter…",
+  "devices.away": "Inte ansluten. Öppna Fogat på telefonen.",
+  "devices.noNetwork": "Ingen internetanslutning.",
+  "devices.empty": "Den här telefonen har inga servrar än.",
+  "devices.forget": "Sluta hantera",
+  "devices.forgetTitle": "Sluta hantera {name}?",
+  "devices.forgetText": "Dess servrar visas inte längre på den här datorn. Telefonen kan fortfarande styra datorn.",
+  "devices.setUp": "Slutför konfigurationen av servern på telefonen."
 }
