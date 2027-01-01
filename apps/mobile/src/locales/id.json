@@ -251,5 +251,12 @@
   "here.signOutTitle": "Keluar di ponsel ini?",
   "here.signOutText": "Alamat tetap ada di akun dan ponsel ini akan berhenti menggunakannya.",
   "here.safe": "Tidak ada port yang dibuka di router dan IP Anda tidak ditampilkan. Alamat ini hanya menuju server Minecraft ini, bukan ponsel Anda.",
-  "backups.plan": "Jadwalkan cadangan"
+  "backups.plan": "Jadwalkan cadangan",
+  "horizon.needs": "Horizon memakai berkas dari salinan Minecraft milik Anda sendiri. Ambil dari PC tempat Anda membuat server Horizon dengan Fogat.",
+  "horizon.take": "Ambil dari {pc}",
+  "horizon.taking": "Mengambil berkas game… {percent}%",
+  "horizon.noPc": "Tautkan PC Anda dulu dari daftar perangkat.",
+  "horizon.oldPc": "Perbarui Fogat di PC itu lalu coba lagi.",
+  "horizon.pcOff": "PC itu tidak merespons. Buka Fogat di sana dengan koneksi Internet.",
+  "horizon.phone": "Horizon adalah proyek eksperimental dari tim lain. Simpan cadangan dunia Anda."
 }

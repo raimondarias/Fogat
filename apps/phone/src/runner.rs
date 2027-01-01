@@ -5,7 +5,8 @@
 
 #[cfg(target_os = "android")]
 fn main() {
-    let mut arguments = std::env::args_os().skip(1);
+    let all: Vec<_> = std::env::args_os().skip(1).collect();
+    let mut arguments = all.iter().cloned();
     let first = arguments.next();
     let is = |what: &str| first.as_deref().is_some_and(|a| a == what);
     let code = if is(fogat_core::keeper::ARGUMENT) {
@@ -17,6 +18,9 @@ fn main() {
         java::run(arguments.collect())
     } else if is(fogat_core::java::PROGRAM_ARGUMENT) {
         program(arguments.collect())
+    } else if let Some(engine) = std::env::var_os(fogat_core::horizon::ENGINE) {
+        // A server that opens another program, and was told that this is it.
+        program([vec![engine], all].concat())
     } else {
         64
     };

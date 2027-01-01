@@ -522,5 +522,8 @@
   "The app is not complete. Install it again.": "Ứng dụng không đầy đủ. Hãy cài đặt lại.",
   "Could not look for Java: {}": "Không thể tìm Java: {}",
   "There is no Java {} for this phone.": "Không có Java {} cho điện thoại này.",
-  "Downloading Java {}…": "Đang tải Java {}…"
+  "Downloading Java {}…": "Đang tải Java {}…",
+  "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "Máy tính này không có các tệp trò chơi mà điện thoại cần. Hãy cập nhật Fogat, tạo một máy chủ Horizon rồi thử lại.",
+  "The files of the game did not arrive well. Try again.": "Các tệp trò chơi không đến nguyên vẹn. Hãy thử lại.",
+  "This phone does not have the files of the game yet. Get them from your PC.": "Điện thoại này chưa có các tệp trò chơi. Hãy lấy từ máy tính của bạn."
 }

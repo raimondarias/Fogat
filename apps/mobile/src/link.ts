@@ -5,6 +5,7 @@
 import { reactive } from 'vue';
 
 import { app, askOpened, bridge, HERE, inside, native, onOpened } from './here';
+import { t } from './i18n';
 import { dropNotices } from './registration';
 import { goHome } from './route';
 import { dial, type Socket } from './socket';
@@ -220,6 +221,8 @@ export interface Creating {
   bedrockProblem: string | null;
   totalMb: number | null;
   suggestedMb: number | null;
+  /** What this phone has to get from a PC before it can have a Horizon server. */
+  gameFiles?: string | null;
 }
 export type Deed = 'message' | 'kick' | 'ban' | 'pardon' | 'allow' | 'disallow' | 'op' | 'deop';
 export type Request =
@@ -256,6 +259,7 @@ export type Request =
   | { do: 'takeItem'; server: number; name: string; place: ItemPlace; slot: number; item: string }
   | { do: 'creating' }
   | { do: 'gameVersions'; kind: string }
+  | { do: 'gameFiles'; name: string; at: number }
   | { do: 'createServer'; name: string; kind: string; version: string; ramMb: number; eula: boolean }
   | { do: 'installServer'; server: number; eula: boolean }
   | { do: 'acceptEula'; server: number }
@@ -762,3 +766,50 @@ export async function forget(room: string) {
 
 /** Before Fogat could change things with the server on, it had to be off. */
 export const mustStop = (server: Server): boolean => server.running && link.features < 4;
+
+/** What a PC has to know to lend the files of the game. */
+const LENDS = 5;
+/** Milliseconds between two pieces: a PC hangs up on whoever asks more than 60 times in 10 seconds. */
+const PACE = 200;
+/** Takes the files of the game from a PC, which stays out of the screen. Tells how much has come, from 0 to 1. */
+export async function takeGameFiles(room: string, name: string, tell: (done: number) => void): Promise<void> {
+  const from = (await store.links()).all.find((one) => one.room === room);
+  if (!from) throw new Refused(LOST);
+  const mine = await store.openKey(from);
+  let answer: ((what: Down) => void) | undefined;
+  let fail: (error: Error) => void = () => undefined;
+  const hearing = (wanted: Down['type']) =>
+    new Promise<Down>((resolve, reject) => {
+      fail = reject;
+      answer = (what) => {
+        if (what.type === wanted) resolve(what);
+        else if (what.type === 'removed' || what.type === 'refused') reject(new Refused(t('horizon.pcOff')));
+      };
+    });
+  const welcome = hearing('welcome');
+  const talk = new Line_(dial(), from.room, { mine, pc: from.pc, name: '' }, { type: 'hello' }, {
+    message: (what) => answer?.(what),
+    closed: (why) => fail(new Refused(why === 'pcOff' ? t('horizon.pcOff') : LOST)),
+  });
+  try {
+    const hello = await welcome;
+    if (hello.type !== 'welcome' || (hello.features ?? 0) < LENDS) throw new Refused(t('horizon.oldPc'));
+    for (let at = 0, id = 1; ; id++) {
+      const calm = new Promise((go) => setTimeout(go, PACE));
+      const coming = hearing('answer');
+      if (!talk.send({ type: 'ask', id, request: { do: 'gameFiles', name, at } })) throw new Refused(LOST);
+      const said = await coming;
+      if (said.type !== 'answer') throw new Refused(LOST);
+      if (!said.ok) throw new Refused(String(said.value));
+      const { size, sha256, data } = said.value as { size: number; sha256: string; data: string };
+      if (!data) throw new Refused(LOST);
+      await native('here_game_piece', { at, data });
+      at += (data.length / 4) * 3 - (data.endsWith('==') ? 2 : data.endsWith('=') ? 1 : 0);
+      tell(Math.min(1, at / size));
+      if (at >= size) return await native('here_game_files', { name, sha256 });
+      await calm;
+    }
+  } finally {
+    talk.end();
+  }
+}

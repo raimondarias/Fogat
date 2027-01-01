@@ -251,5 +251,12 @@
   "here.signOutTitle": "¿Cerrar sesión en este teléfono?",
   "here.signOutText": "Las direcciones se quedan en la cuenta y este teléfono dejará de usarlas.",
   "here.safe": "No se abre ningún puerto en tu router ni se muestra tu IP. Quien use esta dirección solo llega a este servidor de Minecraft, no a tu teléfono.",
-  "backups.plan": "Programar copias"
+  "backups.plan": "Programar copias",
+  "horizon.needs": "Horizon usa los archivos de tu propia copia de Minecraft. Tráelos de un PC en el que hayas creado un servidor de Horizon con Fogat.",
+  "horizon.take": "Traer de {pc}",
+  "horizon.taking": "Trayendo los archivos del juego… {percent}%",
+  "horizon.noPc": "Primero vincula tu PC desde la lista de dispositivos.",
+  "horizon.oldPc": "Actualiza Fogat en ese PC y vuelve a intentarlo.",
+  "horizon.pcOff": "Ese PC no responde. Ábrelo con Fogat y conexión a Internet.",
+  "horizon.phone": "Horizon es un proyecto experimental de otro equipo. Conserva copias de tus mundos."
 }

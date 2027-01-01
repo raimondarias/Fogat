@@ -522,5 +522,8 @@
   "The app is not complete. Install it again.": "Aplikasi tidak lengkap. Pasang lagi.",
   "Could not look for Java: {}": "Tidak dapat mencari Java: {}",
   "There is no Java {} for this phone.": "Tidak ada Java {} untuk ponsel ini.",
-  "Downloading Java {}…": "Mengunduh Java {}…"
+  "Downloading Java {}…": "Mengunduh Java {}…",
+  "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "PC ini tidak memiliki berkas game yang dibutuhkan ponsel. Perbarui Fogat di sana, buat server Horizon, lalu coba lagi.",
+  "The files of the game did not arrive well. Try again.": "Berkas game tidak sampai dengan benar. Coba lagi.",
+  "This phone does not have the files of the game yet. Get them from your PC.": "Ponsel ini belum memiliki berkas game. Ambil dari PC Anda."
 }

@@ -522,5 +522,8 @@
   "The app is not complete. Install it again.": "التطبيق غير مكتمل. ثبّته من جديد.",
   "Could not look for Java: {}": "تعذّر البحث عن Java: {}",
   "There is no Java {} for this phone.": "لا يوجد Java {} لهذا الهاتف.",
-  "Downloading Java {}…": "جارٍ تنزيل Java {}…"
+  "Downloading Java {}…": "جارٍ تنزيل Java {}…",
+  "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "لا يحتوي هذا الحاسوب على ملفات اللعبة التي يحتاجها الهاتف. حدّث Fogat عليه وأنشئ خادم Horizon ثم حاول مجددًا.",
+  "The files of the game did not arrive well. Try again.": "لم تصل ملفات اللعبة بشكل سليم. حاول مجددًا.",
+  "This phone does not have the files of the game yet. Get them from your PC.": "لا يحتوي هذا الهاتف على ملفات اللعبة بعد. أحضرها من حاسوبك."
 }

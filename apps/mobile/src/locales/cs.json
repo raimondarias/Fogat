@@ -251,5 +251,12 @@
   "here.signOutTitle": "Odhlásit se na tomto telefonu?",
   "here.signOutText": "Adresy zůstanou v účtu a tento telefon je přestane používat.",
   "here.safe": "Na routeru se neotevírá žádný port a vaše IP se nezobrazuje. Tato adresa vede jen na tento server Minecraftu, ne do vašeho telefonu.",
-  "backups.plan": "Naplánovat zálohy"
+  "backups.plan": "Naplánovat zálohy",
+  "horizon.needs": "Horizon používá soubory vaší vlastní kopie Minecraftu. Přeneste je z počítače, na kterém jste ve Fogatu vytvořili server Horizon.",
+  "horizon.take": "Přenést z {pc}",
+  "horizon.taking": "Přenášení souborů hry… {percent}%",
+  "horizon.noPc": "Nejprve propojte počítač ze seznamu zařízení.",
+  "horizon.oldPc": "Aktualizujte Fogat na tomto počítači a zkuste to znovu.",
+  "horizon.pcOff": "Tento počítač neodpovídá. Otevřete na něm Fogat s připojením k internetu.",
+  "horizon.phone": "Horizon je experimentální projekt jiného týmu. Uchovávejte zálohy svých světů."
 }

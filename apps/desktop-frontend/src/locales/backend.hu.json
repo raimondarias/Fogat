@@ -522,5 +522,8 @@
   "The app is not complete. Install it again.": "Az alkalmazás hiányos. Telepítsd újra.",
   "Could not look for Java: {}": "Nem sikerült a Java keresése: {}",
   "There is no Java {} for this phone.": "Ehhez a telefonhoz nincs Java {}.",
-  "Downloading Java {}…": "Java {} letöltése…"
+  "Downloading Java {}…": "Java {} letöltése…",
+  "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "Ezen a számítógépen nincsenek meg a telefonhoz szükséges játékfájlok. Frissítsd rajta a Fogatot, hozz létre egy Horizon-szervert, és próbáld újra.",
+  "The files of the game did not arrive well. Try again.": "A játékfájlok nem érkeztek meg rendben. Próbáld újra.",
+  "This phone does not have the files of the game yet. Get them from your PC.": "Ezen a telefonon még nincsenek meg a játékfájlok. Hozd át őket a számítógépedről."
 }

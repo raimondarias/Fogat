@@ -251,5 +251,12 @@
   "here.signOutTitle": "Uitloggen op deze telefoon?",
   "here.signOutText": "De adressen blijven in het account en deze telefoon gebruikt ze niet meer.",
   "here.safe": "Er wordt geen poort op je router geopend en je IP wordt niet getoond. Wie dit adres gebruikt, bereikt alleen deze Minecraft-server, niet je telefoon.",
-  "backups.plan": "Back-ups plannen"
+  "backups.plan": "Back-ups plannen",
+  "horizon.needs": "Horizon gebruikt de bestanden van je eigen exemplaar van Minecraft. Haal ze van een pc waarop je met Fogat een Horizon-server hebt gemaakt.",
+  "horizon.take": "Ophalen van {pc}",
+  "horizon.taking": "Spelbestanden ophalen… {percent}%",
+  "horizon.noPc": "Koppel eerst je pc via de lijst met apparaten.",
+  "horizon.oldPc": "Werk Fogat op die pc bij en probeer het opnieuw.",
+  "horizon.pcOff": "Die pc antwoordt niet. Open daar Fogat met een internetverbinding.",
+  "horizon.phone": "Horizon is een experimenteel project van een ander team. Bewaar back-ups van je werelden."
 }

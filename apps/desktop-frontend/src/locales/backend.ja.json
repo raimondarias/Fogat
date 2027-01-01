@@ -522,5 +522,8 @@
   "The app is not complete. Install it again.": "アプリが不完全です。もう一度インストールしてください。",
   "Could not look for Java: {}": "Javaを検索できませんでした: {}",
   "There is no Java {} for this phone.": "このスマートフォン用のJava {}はありません。",
-  "Downloading Java {}…": "Java {}をダウンロード中…"
+  "Downloading Java {}…": "Java {}をダウンロード中…",
+  "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "このPCには、スマートフォンに必要なゲームのファイルがありません。Fogatを更新し、Horizonサーバーを作成してからもう一度お試しください。",
+  "The files of the game did not arrive well. Try again.": "ゲームのファイルが正しく届きませんでした。もう一度お試しください。",
+  "This phone does not have the files of the game yet. Get them from your PC.": "このスマートフォンにはゲームのファイルがまだありません。PCから取得してください。"
 }

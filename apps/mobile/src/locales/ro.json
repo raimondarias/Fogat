@@ -251,5 +251,12 @@
   "here.signOutTitle": "Te deconectezi pe acest telefon?",
   "here.signOutText": "Adresele rămân în cont, iar acest telefon nu le va mai folosi.",
   "here.safe": "Nu se deschide niciun port pe router și IP-ul tău nu este afișat. Cine folosește această adresă ajunge doar la acest server Minecraft, nu la telefonul tău.",
-  "backups.plan": "Programează copii de rezervă"
+  "backups.plan": "Programează copii de rezervă",
+  "horizon.needs": "Horizon folosește fișierele propriei tale copii de Minecraft. Adu-le de pe un PC pe care ai creat un server Horizon cu Fogat.",
+  "horizon.take": "Adu de pe {pc}",
+  "horizon.taking": "Se aduc fișierele jocului… {percent}%",
+  "horizon.noPc": "Mai întâi asociază PC-ul din lista de dispozitive.",
+  "horizon.oldPc": "Actualizează Fogat pe acel PC și încearcă din nou.",
+  "horizon.pcOff": "Acel PC nu răspunde. Deschide Fogat pe el, cu conexiune la internet.",
+  "horizon.phone": "Horizon este un proiect experimental al altei echipe. Păstrează copii ale lumilor tale."
 }

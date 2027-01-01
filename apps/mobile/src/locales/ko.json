@@ -251,5 +251,12 @@
   "here.signOutTitle": "이 휴대전화에서 로그아웃할까요?",
   "here.signOutText": "주소는 계정에 남고 이 휴대전화에서는 더 이상 사용하지 않습니다.",
   "here.safe": "라우터의 포트를 열지 않으며 IP도 표시되지 않습니다. 이 주소로는 이 Minecraft 서버에만 연결되고 휴대전화에는 연결되지 않습니다.",
-  "backups.plan": "백업 예약"
+  "backups.plan": "백업 예약",
+  "horizon.needs": "Horizon은 보유한 Minecraft의 파일을 사용합니다. Fogat으로 Horizon 서버를 만든 PC에서 가져오세요.",
+  "horizon.take": "{pc}에서 가져오기",
+  "horizon.taking": "게임 파일 가져오는 중… {percent}%",
+  "horizon.noPc": "먼저 기기 목록에서 PC를 연결하세요.",
+  "horizon.oldPc": "해당 PC의 Fogat을 업데이트한 후 다시 시도하세요.",
+  "horizon.pcOff": "해당 PC가 응답하지 않습니다. 인터넷에 연결된 상태로 Fogat을 여세요.",
+  "horizon.phone": "Horizon은 다른 팀의 실험적인 프로젝트입니다. 월드 백업을 보관하세요."
 }

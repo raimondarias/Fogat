@@ -251,5 +251,12 @@
   "here.signOutTitle": "Đăng xuất trên điện thoại này?",
   "here.signOutText": "Các địa chỉ vẫn ở trong tài khoản và điện thoại này sẽ ngừng sử dụng chúng.",
   "here.safe": "Không có cổng nào được mở trên bộ định tuyến và IP của bạn không bị hiển thị. Địa chỉ này chỉ dẫn đến máy chủ Minecraft này, không dẫn đến điện thoại của bạn.",
-  "backups.plan": "Lên lịch sao lưu"
+  "backups.plan": "Lên lịch sao lưu",
+  "horizon.needs": "Horizon dùng các tệp từ bản Minecraft của chính bạn. Hãy lấy chúng từ máy tính nơi bạn đã tạo máy chủ Horizon bằng Fogat.",
+  "horizon.take": "Lấy từ {pc}",
+  "horizon.taking": "Đang lấy tệp của trò chơi… {percent}%",
+  "horizon.noPc": "Trước tiên hãy liên kết máy tính từ danh sách thiết bị.",
+  "horizon.oldPc": "Hãy cập nhật Fogat trên máy tính đó rồi thử lại.",
+  "horizon.pcOff": "Máy tính đó không phản hồi. Hãy mở Fogat trên máy đó khi có Internet.",
+  "horizon.phone": "Horizon là dự án thử nghiệm của một nhóm khác. Hãy giữ bản sao lưu các thế giới của bạn."
 }

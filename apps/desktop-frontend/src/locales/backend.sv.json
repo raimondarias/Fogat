@@ -522,5 +522,8 @@
   "The app is not complete. Install it again.": "Appen är inte komplett. Installera den igen.",
   "Could not look for Java: {}": "Det gick inte att söka efter Java: {}",
   "There is no Java {} for this phone.": "Det finns inget Java {} för den här telefonen.",
-  "Downloading Java {}…": "Laddar ner Java {}…"
+  "Downloading Java {}…": "Laddar ner Java {}…",
+  "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "Den här datorn har inte spelfilerna som telefonen behöver. Uppdatera Fogat på den, skapa en Horizon-server och försök igen.",
+  "The files of the game did not arrive well. Try again.": "Spelfilerna kom inte fram ordentligt. Försök igen.",
+  "This phone does not have the files of the game yet. Get them from your PC.": "Den här telefonen har inte spelfilerna ännu. Hämta dem från din dator."
 }

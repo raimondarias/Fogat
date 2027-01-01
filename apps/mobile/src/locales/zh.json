@@ -251,5 +251,12 @@
   "here.signOutTitle": "要在此手机上退出登录吗?",
   "here.signOutText": "地址会保留在账户中,此手机将不再使用它们。",
   "here.safe": "不会在你的路由器上打开任何端口,也不会显示你的 IP。使用此地址只能访问这个 Minecraft 服务器,无法访问你的手机。",
-  "backups.plan": "计划备份"
+  "backups.plan": "计划备份",
+  "horizon.needs": "Horizon 使用您自己的 Minecraft 副本中的文件。请从已用 Fogat 创建过 Horizon 服务器的电脑获取。",
+  "horizon.take": "从 {pc} 获取",
+  "horizon.taking": "正在获取游戏文件… {percent}%",
+  "horizon.noPc": "请先在设备列表中关联您的电脑。",
+  "horizon.oldPc": "请更新该电脑上的 Fogat 后重试。",
+  "horizon.pcOff": "该电脑没有响应。请在联网状态下打开其上的 Fogat。",
+  "horizon.phone": "Horizon 是其他团队的实验性项目。请保留世界的备份。"
 }

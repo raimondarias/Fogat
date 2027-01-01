@@ -522,5 +522,8 @@
   "The app is not complete. Install it again.": "Η εφαρμογή δεν είναι πλήρης. Εγκαταστήστε την ξανά.",
   "Could not look for Java: {}": "Δεν ήταν δυνατή η αναζήτηση της Java: {}",
   "There is no Java {} for this phone.": "Δεν υπάρχει Java {} για αυτό το τηλέφωνο.",
-  "Downloading Java {}…": "Λήψη Java {}…"
+  "Downloading Java {}…": "Λήψη Java {}…",
+  "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "Αυτός ο υπολογιστής δεν έχει τα αρχεία του παιχνιδιού που χρειάζεται το τηλέφωνο. Ενημερώστε εκεί το Fogat, δημιουργήστε έναν διακομιστή Horizon και δοκιμάστε ξανά.",
+  "The files of the game did not arrive well. Try again.": "Τα αρχεία του παιχνιδιού δεν έφτασαν σωστά. Δοκιμάστε ξανά.",
+  "This phone does not have the files of the game yet. Get them from your PC.": "Αυτό το τηλέφωνο δεν έχει ακόμη τα αρχεία του παιχνιδιού. Πάρτε τα από τον υπολογιστή σας."
 }

@@ -251,5 +251,12 @@
   "here.signOutTitle": "要在此手機上登出嗎?",
   "here.signOutText": "位址會保留在帳戶中,此手機將不再使用它們。",
   "here.safe": "不會在你的路由器上開啟任何連接埠,也不會顯示你的 IP。使用此位址只能連到這個 Minecraft 伺服器,無法連到你的手機。",
-  "backups.plan": "排程備份"
+  "backups.plan": "排程備份",
+  "horizon.needs": "Horizon 使用您自己的 Minecraft 副本中的檔案。請從已用 Fogat 建立過 Horizon 伺服器的電腦取得。",
+  "horizon.take": "從 {pc} 取得",
+  "horizon.taking": "正在取得遊戲檔案… {percent}%",
+  "horizon.noPc": "請先在裝置清單中連結您的電腦。",
+  "horizon.oldPc": "請更新該電腦上的 Fogat 後再試一次。",
+  "horizon.pcOff": "該電腦沒有回應。請在連網狀態下開啟其上的 Fogat。",
+  "horizon.phone": "Horizon 是其他團隊的實驗性專案。請保留世界的備份。"
 }

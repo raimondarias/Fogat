@@ -13,6 +13,7 @@ pub mod diagnosis;
 pub mod discord;
 pub mod downloads;
 pub mod files;
+pub mod game_files;
 pub mod gamerules;
 pub mod geyser;
 pub mod guests;

@@ -251,5 +251,12 @@
   "here.signOutTitle": "Bu telefonda oturum kapatılsın mı?",
   "here.signOutText": "Adresler hesapta kalır ve bu telefon onları kullanmayı bırakır.",
   "here.safe": "Yönlendiricinde hiçbir port açılmaz ve IP adresin gösterilmez. Bu adresi kullananlar yalnızca bu Minecraft sunucusuna ulaşır, telefonuna değil.",
-  "backups.plan": "Yedekleri zamanla"
+  "backups.plan": "Yedekleri zamanla",
+  "horizon.needs": "Horizon, kendi Minecraft kopyanızın dosyalarını kullanır. Onları Fogat ile Horizon sunucusu oluşturduğunuz bir bilgisayardan alın.",
+  "horizon.take": "{pc} bilgisayarından al",
+  "horizon.taking": "Oyun dosyaları alınıyor… {percent}%",
+  "horizon.noPc": "Önce cihaz listesinden bilgisayarınızı eşleştirin.",
+  "horizon.oldPc": "O bilgisayardaki Fogat’ı güncelleyip tekrar deneyin.",
+  "horizon.pcOff": "O bilgisayar yanıt vermiyor. İnternet bağlantısıyla Fogat’ı açın.",
+  "horizon.phone": "Horizon, başka bir ekibin deneysel projesidir. Dünyalarınızın yedeklerini saklayın."
 }

@@ -7,6 +7,8 @@
 //! the second argument it also has guests: `guest <Discord id> 1:power,console
 //! 2:` gives them two servers, and without servers takes them all away.
 
+use base64::engine::general_purpose::STANDARD;
+use base64::Engine;
 use fogat_remote::messages::{Down, Grant, Kind, Notice, NoticeKind, Power, Request, Role};
 use fogat_remote::pc::{
     Asking, AskingGuest, By, Device, Doing, Guest, GuestDevice, Host, Keys, Remote,
@@ -437,6 +439,15 @@ impl Kept {
                 one.eula |= eula;
                 one.running = one.eula;
                 json!(true)
+            }
+            // `FAKE_PACK=<file>`, with its hash beside it in `<file>.sha256`.
+            Request::GameFiles { at, .. } => {
+                let pack = std::env::var("FAKE_PACK").ok()?;
+                let sha256 = std::fs::read_to_string(format!("{pack}.sha256")).ok()?;
+                let all = std::fs::read(pack).ok()?;
+                let from = all.get(*at as usize..)?;
+                let data = STANDARD.encode(&from[..from.len().min(192 * 1024)]);
+                json!({ "size": all.len(), "sha256": sha256, "data": data })
             }
             Request::AcceptEula { server } => {
                 self.made.iter_mut().find(|one| one.id == *server)?.eula = true;

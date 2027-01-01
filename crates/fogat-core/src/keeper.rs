@@ -517,6 +517,8 @@ fn command_for(order: &Order) -> Command {
         command.envs(soulshale::environment(&order.dir));
     } else if horizon::is_program(&order.java) {
         command.envs(horizon::ENVIRONMENT);
+        #[cfg(target_os = "android")]
+        command.env(horizon::ENGINE, horizon::engine(&order.java));
     } else if !bedrock {
         // First: whoever sets them in their own options has the last word.
         command.args(COLOURS);

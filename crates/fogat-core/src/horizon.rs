@@ -31,6 +31,29 @@ const PREPARE: &str = if cfg!(windows) {
 } else {
     "horizon-prepare"
 };
+/// What has to be in a build. The files of the game never come from a phone.
+const PROGRAMS: &[&str] = if cfg!(target_os = "android") {
+    &[SERVER, GAME]
+} else {
+    &[SERVER, GAME, PREPARE]
+};
+/// Its project makes none for a phone: this is theirs, from their sources, made
+/// by `scripts/horizon/build.sh`. It reads the files with the name beside it.
+mod phone {
+    pub const MINECRAFT: &str = "26.4.1";
+    pub const DATE: &str = "2026-12-31";
+    pub const FILES: &str = "files-26.4.1-7-6";
+    pub const URL: &str = "https://github.com/raimondarias/Fogat/releases/download/horizon-phone-1/fogat-horizon-arm64.tar.gz";
+    pub const SIZE: u64 = 77881899;
+    pub const SHA256: &str = "b6d41502933caa7474a822306d72e910a2f1d5cd796c3952f82a52f5f89d6016";
+}
+/// Android does not let a server open the other program it needs. It opens the
+/// one of Fogat, which finds here which one it has to be.
+#[cfg(target_os = "android")]
+pub const ENGINE: &str = "FOGAT_ENGINE";
+/// Horizon refuses to start with less. It is only set apart, not used.
+#[cfg(target_os = "android")]
+const STACK: u64 = 160 * 1024 * 1024;
 const RELEASE: &str = "https://api.github.com/repos/horizon-rust/horizon/releases/tags/nightly";
 const DOWNLOADS: &str = "https://github.com/horizon-rust/horizon/releases/download/";
 const DESCRIPTIONS: &str = "https://piston-meta.mojang.com/v1/packages/";
@@ -71,6 +94,7 @@ fn platform() -> Option<&'static str> {
         ("macos", "x86_64") => "horizon-macos-x64.zip",
         ("macos", "aarch64") => "horizon-macos-arm64.zip",
         ("linux", "x86_64") => "horizon-server-linux-x86_64.tar.gz",
+        ("android", "aarch64") => "fogat-horizon-arm64.tar.gz",
         _ => return None,
     })
 }
@@ -112,7 +136,7 @@ fn no_answer(err: impl std::fmt::Display) -> CoreError {
     CoreError::message(format!("Could not find Horizon on GitHub: {err}"))
 }
 
-fn not_ready(err: impl std::fmt::Display) -> CoreError {
+pub(crate) fn not_ready(err: impl std::fmt::Display) -> CoreError {
     CoreError::message(format!("Could not prepare the server: {err}"))
 }
 
@@ -136,10 +160,25 @@ fn is_plain(text: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-'))
 }
 
+/// The files of the game that a phone still has to get from a PC.
+#[cfg(target_os = "android")]
+pub fn missing_files(shared: &Path) -> Option<&'static str> {
+    (!shared.join(phone::FILES).is_dir()).then_some(phone::FILES)
+}
+
 fn newest() -> Result<Build, CoreError> {
     let platform = platform().ok_or_else(|| {
         CoreError::message("Horizon does not work on the processor of this PC.".to_string())
     })?;
+    if cfg!(target_os = "android") {
+        return Ok(Build {
+            minecraft: phone::MINECRAFT.to_string(),
+            date: phone::DATE.to_string(),
+            url: phone::URL.to_string(),
+            size: phone::SIZE,
+            sha256: phone::SHA256.to_string(),
+        });
+    }
     let client = http_client_with_timeout(30)?;
     let release: Release = client
         .get(RELEASE)
@@ -179,6 +218,12 @@ pub fn versions(shared: &Path) -> Result<Vec<String>, CoreError> {
 }
 
 fn no_copy(version: &str) -> CoreError {
+    if cfg!(target_os = "android") {
+        return CoreError::message(
+            "This phone does not have the files of the game yet. Get them from your PC."
+                .to_string(),
+        );
+    }
     CoreError::message(format!(
         "Horizon uses the files of your own copy of Minecraft. Open Minecraft {version} once in your launcher on this PC and try again."
     ))
@@ -354,6 +399,35 @@ struct Abilities {
     output_version: u32,
 }
 
+#[cfg(target_os = "android")]
+fn quiet(program: &Path) -> Command {
+    crate::java::command(program)
+}
+
+/// What it needs from the system before it starts.
+#[cfg(target_os = "android")]
+pub(crate) fn make_room(command: &mut Command) {
+    use std::os::unix::process::CommandExt;
+    let more = || {
+        let mut limit = libc::rlimit {
+            rlim_cur: 0,
+            rlim_max: 0,
+        };
+        // SAFETY: it only fills that, and then reads it.
+        unsafe {
+            if libc::getrlimit(libc::RLIMIT_STACK, &mut limit) == 0 && limit.rlim_cur < STACK {
+                limit.rlim_cur = limit.rlim_max.min(STACK);
+                libc::setrlimit(libc::RLIMIT_STACK, &limit);
+            }
+        }
+        // If it is not enough, Horizon says it better.
+        Ok(())
+    };
+    // SAFETY: between the two programs it only makes those two calls.
+    unsafe { command.pre_exec(more) };
+}
+
+#[cfg(not(target_os = "android"))]
 fn quiet(program: &Path) -> Command {
     #[allow(unused_mut)]
     let mut command = Command::new(program);
@@ -367,6 +441,9 @@ fn quiet(program: &Path) -> Command {
 }
 
 fn abilities(program_dir: &Path) -> Result<Abilities, CoreError> {
+    if cfg!(target_os = "android") {
+        return phone_abilities().ok_or_else(|| not_ready(phone::FILES));
+    }
     let output = quiet(&program_dir.join(PREPARE))
         .arg("--launch-api")
         .arg("--root")
@@ -376,12 +453,31 @@ fn abilities(program_dir: &Path) -> Result<Abilities, CoreError> {
     serde_json::from_slice(&output.stdout).map_err(not_ready)
 }
 
+/// Nobody asks it there: it comes without the program that would answer.
+fn phone_abilities() -> Option<Abilities> {
+    let mut words = phone::FILES.rsplit('-');
+    Some(Abilities {
+        output_version: words.next()?.parse().ok()?,
+        schema: words.next()?.parse().ok()?,
+        minecraft: words.next()?.to_string(),
+        java_major: 0,
+    })
+}
+
 /// The prepared files that a build reads: another one may need others.
 fn files_name(of: &Abilities) -> String {
     format!("files-{}-{}-{}", of.minecraft, of.schema, of.output_version)
 }
 
+/// The name of such a folder, as somebody else says it.
+pub(crate) fn is_files_name(name: &str) -> bool {
+    is_plain(name) && name.starts_with("files-")
+}
+
 fn has_files_for(shared: &Path, version: &str) -> bool {
+    if cfg!(target_os = "android") {
+        return shared.join(phone::FILES).is_dir();
+    }
     let start = format!("files-{version}-");
     std::fs::read_dir(shared).is_ok_and(|entries| {
         entries
@@ -390,7 +486,7 @@ fn has_files_for(shared: &Path, version: &str) -> bool {
     })
 }
 
-fn untar(archive: &Path, to: &Path) -> Result<(), CoreError> {
+pub(crate) fn untar(archive: &Path, to: &Path) -> Result<(), CoreError> {
     let file = std::fs::File::open(archive).map_err(not_ready)?;
     let mut tar = tar::Archive::new(flate2::read::GzDecoder::new(file));
     std::fs::create_dir_all(to).map_err(not_ready)?;
@@ -409,11 +505,7 @@ fn programs_in(unpacked: &Path) -> Option<PathBuf> {
     let inside = std::fs::read_dir(unpacked).ok()?.flatten();
     std::iter::once(unpacked.to_path_buf())
         .chain(inside.map(|entry| entry.path()))
-        .find(|dir| {
-            [SERVER, GAME, PREPARE]
-                .iter()
-                .all(|name| dir.join(name).is_file())
-        })
+        .find(|dir| PROGRAMS.iter().all(|name| dir.join(name).is_file()))
 }
 
 /// Downloads a build unless it is already here. Returns its folder.
@@ -449,7 +541,7 @@ fn fetch(
     // Only for those who develop it.
     let _ = std::fs::remove_dir_all(programs.join("tools"));
     #[cfg(unix)]
-    for name in [SERVER, GAME, PREPARE] {
+    for name in PROGRAMS {
         use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(programs.join(name), std::fs::Permissions::from_mode(0o755))
             .map_err(not_ready)?;
@@ -677,6 +769,12 @@ pub fn leave(server_dir: &Path) {
 /// What it is told besides its settings. Fogat brings the new versions.
 pub(crate) const ENVIRONMENT: [(&str, &str); 1] = [("HORIZON_NO_UPDATE_CHECK", "1")];
 
+/// The program that it opens, for the one of Fogat that will be it.
+#[cfg(target_os = "android")]
+pub(crate) fn engine(server: &Path) -> PathBuf {
+    server.with_file_name(GAME)
+}
+
 /// Puts in its settings what `server.properties` says, which is what Fogat and
 /// everybody else changes: it writes that file from its own at every start.
 /// The rest of its settings stay as they are.
@@ -764,6 +862,13 @@ fn merged(current: Option<&str>, theirs: &str, files: &Path) -> Result<String, C
     }
     let files = files.to_string_lossy().into_owned();
     set(&mut settings, "engine", "resources", value(files));
+    #[cfg(target_os = "android")]
+    {
+        // Its place changes each time the app is updated.
+        let runner = crate::java::runner()?.to_string_lossy().into_owned();
+        set(&mut settings, "engine", "path", value(runner));
+        set(&mut settings, "engine", "low_memory", value(true));
+    }
     Ok(settings.to_string())
 }
 
@@ -858,6 +963,14 @@ mod tests {
         assert!(again.contains("every = \"1h\""), "{again}");
         assert!(again.contains("resources = \"/other\""), "{again}");
         assert!(merged(Some("no = = toml"), theirs, Path::new("/f")).is_err());
+    }
+
+    #[test]
+    fn a_phone_knows_which_files_it_reads() {
+        let all = phone_abilities().unwrap();
+        assert_eq!(files_name(&all), phone::FILES);
+        assert_eq!(all.minecraft, phone::MINECRAFT);
+        assert!(is_files_name(phone::FILES));
     }
 
     #[test]

@@ -251,5 +251,12 @@
   "here.signOutTitle": "このスマートフォンでログアウトしますか？",
   "here.signOutText": "アドレスはアカウントに残り、このスマートフォンでは使用されなくなります。",
   "here.safe": "ルーターのポートは開放されず、IP も表示されません。このアドレスから到達できるのはこの Minecraft サーバーだけで、スマートフォンには到達できません。",
-  "backups.plan": "バックアップを予約"
+  "backups.plan": "バックアップを予約",
+  "horizon.needs": "Horizonはお持ちのMinecraftのファイルを使用します。FogatでHorizonサーバーを作成したPCから取得してください。",
+  "horizon.take": "{pc}から取得",
+  "horizon.taking": "ゲームのファイルを取得しています… {percent}%",
+  "horizon.noPc": "まずデバイス一覧からPCを連携してください。",
+  "horizon.oldPc": "そのPCのFogatを更新して、もう一度お試しください。",
+  "horizon.pcOff": "そのPCが応答しません。インターネットに接続してFogatを開いてください。",
+  "horizon.phone": "Horizonは別のチームによる実験的なプロジェクトです。ワールドのバックアップを保管してください。"
 }

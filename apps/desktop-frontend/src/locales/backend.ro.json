@@ -522,5 +522,8 @@
   "The app is not complete. Install it again.": "Aplicația nu este completă. Instaleaz-o din nou.",
   "Could not look for Java: {}": "Nu s-a putut căuta Java: {}",
   "There is no Java {} for this phone.": "Nu există Java {} pentru acest telefon.",
-  "Downloading Java {}…": "Se descarcă Java {}…"
+  "Downloading Java {}…": "Se descarcă Java {}…",
+  "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "Acest PC nu are fișierele jocului de care are nevoie telefonul. Actualizează Fogat pe el, creează un server Horizon și încearcă din nou.",
+  "The files of the game did not arrive well. Try again.": "Fișierele jocului nu au ajuns bine. Încearcă din nou.",
+  "This phone does not have the files of the game yet. Get them from your PC.": "Acest telefon nu are încă fișierele jocului. Adu-le de pe PC."
 }

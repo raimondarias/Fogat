@@ -837,7 +837,17 @@ async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String
                 "bedrockProblem": bds::problem(),
                 "totalMb": pc.as_ref().map(|pc| pc.total_mb),
                 "suggestedMb": pc.map(|pc| pc.suggested_mb),
+                "gameFiles": missing_game_files(&state),
             }))
+        }
+        Request::GameFiles { name, at } => {
+            on_state(app, move |state| {
+                let shared = state.app_data.join("horizon");
+                fogat_core::game_files::piece(&shared, &name, at)
+                    .map(|piece| json!(piece))
+                    .map_err(report)
+            })
+            .await
         }
         Request::GameVersions { kind } => Ok(json!(list_versions(state, kind).await?)),
         Request::CreateServer {
@@ -877,10 +887,21 @@ async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String
     }
 }
 
-/// What starts here. A phone has no program for the first one, and Android
-/// forbids the second Java that the last three open by themselves.
+/// What a phone has to get from a PC before it can have a Horizon server.
+fn missing_game_files(state: &AppState) -> Option<&'static str> {
+    #[cfg(target_os = "android")]
+    return fogat_core::horizon::missing_files(&state.app_data.join("horizon"));
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = state;
+        None
+    }
+}
+
+/// What starts here. Android forbids the second Java that these open by
+/// themselves.
 fn kinds() -> Vec<&'static str> {
-    let not_yet = ["Horizon", "Forge", "NeoForge", "Arclight"];
+    let not_yet = ["Forge", "NeoForge", "Arclight"];
     let all = fogat_core::SERVER_KINDS.iter().copied();
     all.filter(|kind| cfg!(desktop) || !not_yet.contains(kind))
         .collect()

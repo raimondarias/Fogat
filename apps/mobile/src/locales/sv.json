@@ -251,5 +251,12 @@
   "here.signOutTitle": "Logga ut på den här telefonen?",
   "here.signOutText": "Adresserna finns kvar i kontot och den här telefonen slutar använda dem.",
   "here.safe": "Ingen port öppnas i din router och din IP visas inte. Den som använder adressen når bara den här Minecraft-servern, inte din telefon.",
-  "backups.plan": "Schemalägg säkerhetskopior"
+  "backups.plan": "Schemalägg säkerhetskopior",
+  "horizon.needs": "Horizon använder filerna från ditt eget exemplar av Minecraft. Hämta dem från en dator där du har skapat en Horizon-server med Fogat.",
+  "horizon.take": "Hämta från {pc}",
+  "horizon.taking": "Hämtar spelets filer… {percent}%",
+  "horizon.noPc": "Länka först din dator från listan över enheter.",
+  "horizon.oldPc": "Uppdatera Fogat på den datorn och försök igen.",
+  "horizon.pcOff": "Datorn svarar inte. Öppna Fogat på den med internetanslutning.",
+  "horizon.phone": "Horizon är ett experimentellt projekt från ett annat team. Spara säkerhetskopior av dina världar."
 }

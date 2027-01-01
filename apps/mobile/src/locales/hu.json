@@ -251,5 +251,12 @@
   "here.signOutTitle": "Kijelentkezel ezen a telefonon?",
   "here.signOutText": "A címek a fiókban maradnak, és ez a telefon nem használja őket többé.",
   "here.safe": "A routeren nem nyílik port, és az IP-címed nem látszik. Ez a cím csak ehhez a Minecraft-szerverhez vezet, nem a telefonodhoz.",
-  "backups.plan": "Mentések ütemezése"
+  "backups.plan": "Mentések ütemezése",
+  "horizon.needs": "A Horizon a saját Minecraft-példányod fájljait használja. Hozd át őket egy olyan számítógépről, amelyen Horizon-szervert hoztál létre a Fogattal.",
+  "horizon.take": "Áthozás innen: {pc}",
+  "horizon.taking": "A játékfájlok áthozása… {percent}%",
+  "horizon.noPc": "Előbb párosítsd a számítógépedet az eszközök listájából.",
+  "horizon.oldPc": "Frissítsd a Fogatot azon a számítógépen, és próbáld újra.",
+  "horizon.pcOff": "Az a számítógép nem válaszol. Nyisd meg rajta a Fogatot internetkapcsolattal.",
+  "horizon.phone": "A Horizon egy másik csapat kísérleti projektje. Őrizz meg biztonsági mentéseket a világaidról."
 }

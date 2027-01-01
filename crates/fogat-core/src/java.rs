@@ -56,13 +56,18 @@ pub(crate) fn command(program: &Path) -> std::process::Command {
 
 #[cfg(target_os = "android")]
 pub(crate) fn command(program: &Path) -> std::process::Command {
-    let alone = crate::soulshale::is_program(program) || crate::box64::is_program(program);
+    let alone = crate::soulshale::is_program(program)
+        || crate::horizon::is_program(program)
+        || crate::box64::is_program(program);
     if let (true, Some(runner)) = (alone, RUNNER.get()) {
         let mut command = std::process::Command::new(runner);
         command.arg(PROGRAM_ARGUMENT).arg(program);
         // Apps have no /tmp, and its own folder is the only one sure to be there.
         if let Some(folder) = program.parent() {
             command.env("TMPDIR", folder).env("HOME", folder);
+        }
+        if crate::horizon::is_program(program) {
+            crate::horizon::make_room(&mut command);
         }
         return command;
     }

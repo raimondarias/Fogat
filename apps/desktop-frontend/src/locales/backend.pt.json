@@ -522,5 +522,8 @@
   "The app is not complete. Install it again.": "O aplicativo não está completo. Instale-o novamente.",
   "Could not look for Java: {}": "Não foi possível procurar o Java: {}",
   "There is no Java {} for this phone.": "Não há Java {} para este celular.",
-  "Downloading Java {}…": "Baixando Java {}…"
+  "Downloading Java {}…": "Baixando Java {}…",
+  "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "Este PC não tem os arquivos do jogo de que o celular precisa. Atualize o Fogat nele, crie um servidor Horizon e tente novamente.",
+  "The files of the game did not arrive well. Try again.": "Os arquivos do jogo não chegaram bem. Tente novamente.",
+  "This phone does not have the files of the game yet. Get them from your PC.": "Este celular ainda não tem os arquivos do jogo. Traga-os do seu PC."
 }

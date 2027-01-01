@@ -4,6 +4,7 @@
 //! the panel cannot ask a PC for, it asks with the commands of the computer.
 
 use super::*;
+use fogat_core::game_files;
 use fogat_remote::line::{self, Piece};
 use fogat_remote::messages::{Down, Request, Role, FEATURES};
 use fogat_remote::pc::{By, Host, SITE};
@@ -341,6 +342,27 @@ pub(crate) fn here_log(state: State<'_, AppState>) -> String {
     let text = std::fs::read(file).unwrap_or_default();
     let text = String::from_utf8_lossy(&text[text.len().saturating_sub(MOST)..]).into_owned();
     [concat!("Fogat ", env!("CARGO_PKG_VERSION")), &text].join("\n")
+}
+
+/// A piece of the files of the game, which the page has asked a PC for.
+#[tauri::command]
+pub(crate) async fn here_game_piece(app: AppHandle, at: u64, data: String) -> Result<(), String> {
+    blocking(app, move |state| {
+        game_files::arrive(&state.app_data.join("horizon"), at, &data).map_err(report)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn here_game_files(
+    app: AppHandle,
+    name: String,
+    sha256: String,
+) -> Result<(), String> {
+    blocking(app, move |state| {
+        game_files::settle(&state.app_data.join("horizon"), &name, &sha256).map_err(report)
+    })
+    .await
 }
 
 /// Why Android ended this app the last times, which only it knows.

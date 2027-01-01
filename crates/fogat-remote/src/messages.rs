@@ -7,8 +7,9 @@ use std::collections::BTreeMap;
 /// How much this PC lets a phone do, so that a newer app hides what an older
 /// Fogat does not know: 1 adds properties, game rules, startup and tasks; 2,
 /// plugins, mods, worlds and datapacks; 3, files, what players carry and new
-/// servers; 4, all of it with the server on.
-pub const FEATURES: u32 = 4;
+/// servers; 4, all of it with the server on; 5, the files of the game that
+/// Horizon reads, for the servers that the phone itself has.
+pub const FEATURES: u32 = 5;
 /// The longest text of a file, in bytes.
 const LONGEST_FILE: usize = 128 * 1024;
 
@@ -376,6 +377,12 @@ pub enum Request {
     AcceptEula {
         server: i64,
     },
+    /// A piece of the files of the game with that name, for a Horizon server
+    /// that the phone itself has. They only go to the phones of their owner.
+    GameFiles {
+        name: String,
+        at: u64,
+    },
     /// Notices with the app closed.
     Notices {
         to: Option<Subscription>,
@@ -445,6 +452,7 @@ impl Request {
             | Self::GameVersions { .. }
             | Self::CreateServer { .. }
             | Self::InstallServer { .. }
+            | Self::GameFiles { .. }
             | Self::AcceptEula { .. } => Admin,
         }
     }
@@ -515,6 +523,7 @@ impl Request {
             | Self::CreateServer { .. }
             | Self::InstallServer { .. }
             | Self::AcceptEula { .. }
+            | Self::GameFiles { .. }
             | Self::Notices { .. } => Never,
         }
     }
@@ -577,6 +586,7 @@ impl Request {
             } => is_name(world) && is_id(project) && is_id(version),
             Self::RemoveDatapack { world, file, .. } => is_name(world) && is_name(file),
             Self::SaveTask { plan, .. } => plan.to_string().len() <= 4000,
+            Self::GameFiles { name, .. } => is_name(name),
             Self::Files { folder, .. } => folder.is_empty() || is_path(folder),
             Self::ReadFile { path, .. } | Self::DeleteFile { path, .. } => is_path(path),
             Self::WriteFile {

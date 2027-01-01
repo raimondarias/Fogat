@@ -3,9 +3,11 @@ import { ArrowLeft, ChevronRight, LoaderCircle } from 'lucide-vue-next';
 import { computed, nextTick, ref, watch } from 'vue';
 
 import Eula from '../components/Eula.vue';
+import GameFiles from '../components/GameFiles.vue';
 import Scene from '../components/Scene.vue';
 import Sheet from '../components/Sheet.vue';
 import { run } from '../feedback';
+import { inside } from '../here';
 import { formatSize, loadSettingTexts, locale, problem, s, t } from '../i18n';
 import { ask, link, type Creating } from '../link';
 import { useAnswer } from './manage/load';
@@ -33,6 +35,12 @@ const bedrock = computed(() => kind.value === 'Bedrock');
 const native = computed(() => bedrock.value || ['Soulshale', 'Horizon'].includes(kind.value));
 /** New engines whose rough edges are still being found. */
 const isExperimental = (one: string) => ['Soulshale', 'Horizon', 'Arclight', 'Folia', 'Sponge'].includes(one);
+/** A phone gets them from a PC first. */
+const missing = computed(() => (kind.value === 'Horizon' && data.value?.gameFiles) || null);
+async function arrived() {
+  await load();
+  await loadVersions();
+}
 const name = ref('');
 const version = ref('');
 const ramMb = ref(2048);
@@ -109,7 +117,9 @@ async function create() {
     <form v-else ref="top" class="stack" @submit.prevent="create">
       <button type="button" class="button start" :disabled="creating" @click="back"><ArrowLeft class="flip" :size="20" aria-hidden="true" />{{ s('create.changeKind') }}</button>
       <p v-if="kind === 'Soulshale'" class="card warn">{{ s('soulshale.notice') }}</p>
-      <p v-if="kind === 'Horizon'" class="card warn">{{ s('horizon.notice') }}</p>
+      <p v-if="kind === 'Horizon'" class="card warn">{{ inside ? t('horizon.phone') : s('horizon.notice') }}</p>
+      <GameFiles v-if="missing" :name="missing" @done="arrived" />
+      <template v-else>
       <div>
         <label for="new-name" class="label">{{ s('create.name') }}</label>
         <input id="new-name" v-model="name" class="field" type="text" maxlength="60" autocomplete="off" :placeholder="s('create.namePlaceholder')" />
@@ -138,6 +148,7 @@ async function create() {
       <button type="submit" class="button main wide" :disabled="blocked">
         <LoaderCircle v-if="creating" class="spin" :size="20" aria-hidden="true" />{{ t(eula ? 'create.andStart' : 'create.only') }}
       </button>
+      </template>
     </form>
   </Sheet>
 </template>

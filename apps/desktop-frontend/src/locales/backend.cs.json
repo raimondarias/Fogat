@@ -522,5 +522,8 @@
   "The app is not complete. Install it again.": "Aplikace není úplná. Nainstalujte ji znovu.",
   "Could not look for Java: {}": "Nepodařilo se vyhledat Javu: {}",
   "There is no Java {} for this phone.": "Pro tento telefon není Java {}.",
-  "Downloading Java {}…": "Stahuje se Java {}…"
+  "Downloading Java {}…": "Stahuje se Java {}…",
+  "This PC does not have the files of the game that the phone needs. Update Fogat on it, create a Horizon server and try again.": "Tento počítač nemá soubory hry, které telefon potřebuje. Aktualizujte na něm Fogat, vytvořte server Horizon a zkuste to znovu.",
+  "The files of the game did not arrive well. Try again.": "Soubory hry nedorazily v pořádku. Zkuste to znovu.",
+  "This phone does not have the files of the game yet. Get them from your PC.": "Tento telefon ještě nemá soubory hry. Přeneste je z počítače."
 }
