@@ -528,5 +528,7 @@
   "This phone does not have the files of the game yet. Get them from your PC.": "Tento telefon ještě nemá soubory hry. Přeneste je z počítače.",
   "The connection with that device was lost.": "Spojení s tímto zařízením bylo ztraceno.",
   "That device is not connected.": "Toto zařízení není připojeno.",
-  "The keys for controlling other devices could not be read.": "Nepodařilo se přečíst klíče pro ovládání jiných zařízení."
+  "The keys for controlling other devices could not be read.": "Nepodařilo se přečíst klíče pro ovládání jiných zařízení.",
+  "It could not be completed. Try again.": "Akci se nepodařilo dokončit. Zkuste to znovu.",
+  "You no longer have access to that server.": "K tomuto serveru už nemáte přístup."
 }

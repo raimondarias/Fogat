@@ -528,5 +528,7 @@
   "This phone does not have the files of the game yet. Get them from your PC.": "На этом телефоне ещё нет файлов игры. Перенесите их с компьютера.",
   "The connection with that device was lost.": "Соединение с этим устройством потеряно.",
   "That device is not connected.": "Это устройство не подключено.",
-  "The keys for controlling other devices could not be read.": "Не удалось прочитать ключи для управления другими устройствами."
+  "The keys for controlling other devices could not be read.": "Не удалось прочитать ключи для управления другими устройствами.",
+  "It could not be completed. Try again.": "Не удалось выполнить. Повторите попытку.",
+  "You no longer have access to that server.": "У вас больше нет доступа к этому серверу."
 }

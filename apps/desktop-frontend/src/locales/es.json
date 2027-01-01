@@ -1990,5 +1990,19 @@
   "devices.forget": "Dejar de administrar",
   "devices.forgetTitle": "¿Dejar de administrar {name}?",
   "devices.forgetText": "Sus servidores dejarán de aparecer en este PC. El móvil seguirá pudiendo controlar este PC.",
-  "devices.setUp": "Termina de configurar este servidor en el móvil."
+  "shared.may": "Podrás usar:",
+  "shared.onlyLook": "solo ver el servidor",
+  "shared.accept": "Aceptar",
+  "shared.decline": "Rechazar",
+  "shared.leave": "Dejar el servidor",
+  "shared.leaveTitle": "¿Dejar {name}?",
+  "shared.leaveText": "Para volver, tendrán que invitarte otra vez.",
+  "shared.empty": "Nadie comparte un servidor contigo todavía. Pasa tu ID de Discord a quien te vaya a invitar.",
+  "shared.id": "Tu ID de Discord",
+  "shared.waitTitle": "Falta que {name} te acepte",
+  "shared.waitText": "Dile a {name} este número. En su PC debe aparecer el mismo.",
+  "shared.waiting": "Esperando respuesta…",
+  "shared.hostOff": "La PC de {name} no está conectada. Inténtalo más tarde.",
+  "shared.hostRefused": "{name} no ha aceptado este dispositivo.",
+  "shared.from": "De {name}"
 }

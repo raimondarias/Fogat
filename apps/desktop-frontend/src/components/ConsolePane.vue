@@ -20,8 +20,8 @@ export interface ConsoleFeed {
   history(): Promise<ConsoleLine[]>;
   send(text: string): Promise<unknown>;
 }
-/** With `serverId`, the known problems are explained and repaired here. */
-const props = defineProps<{ feed: ConsoleFeed; running: boolean; serverId?: number }>();
+/** With `serverId`, the known problems are explained and repaired here. `silent` only lets it be read. */
+const props = defineProps<{ feed: ConsoleFeed; running: boolean; serverId?: number; silent?: boolean }>();
 
 const MAX_ENTRIES = 1000;
 const entries = shallowRef<Entry[]>([]);
@@ -215,7 +215,7 @@ onUnmounted(() => {
         {{ t('console.latest') }}
       </Button>
     </div>
-    <form dir="ltr" class="prompt flex items-center gap-2 border-0 border-t border-solid border-surface-5 bg-surface-2 py-2 ps-4 pe-2" @submit.prevent="send">
+    <form v-if="!silent" dir="ltr" class="prompt flex items-center gap-2 border-0 border-t border-solid border-surface-5 bg-surface-2 py-2 ps-4 pe-2" @submit.prevent="send">
       <ChevronRightIcon class="size-icon-sm shrink-0" :class="running ? 'text-brand' : 'text-secondary'" aria-hidden="true" />
       <input
         v-model="command"

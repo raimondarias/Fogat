@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router';
 
 import type { ServerRecord } from '../api';
 import { useMenu } from '../composables/menu';
-import { servers, statusOf } from '../composables/servers';
+import { farServers, servers, statusOf } from '../composables/servers';
 import { t } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
 import StatusBadge from './StatusBadge.vue';
@@ -60,7 +60,7 @@ function go(to: string) {
           </button>
           <div role="separator" class="mx-2 my-1.5 h-px bg-surface-5" />
           <button
-            v-for="other in servers"
+            v-for="other in [...servers, ...farServers]"
             :key="other.id"
             type="button"
             role="menuitemradio"

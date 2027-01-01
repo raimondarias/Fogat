@@ -3,7 +3,7 @@
 //! one may do is decided there, for every message.
 
 use crate::line::{self, Piece};
-use crate::messages::{Down, Request, Role, Up};
+use crate::messages::{Down, Grant, Request, Role, Up};
 use crate::noise::{Calling, Key, Session};
 use crate::pc::Failure;
 use base64::engine::general_purpose::STANDARD as B64;
@@ -51,6 +51,8 @@ pub enum Phase {
 pub struct State {
     pub phase: Phase,
     pub role: Role,
+    /// What may be done in each server, if they are somebody else's.
+    pub guest: Option<Vec<Grant>>,
     pub features: u32,
     /// As that device tells them. Empty until it does.
     pub servers: Value,
@@ -61,6 +63,7 @@ impl Default for State {
         Self {
             phase: Phase::Connecting,
             role: Role::View,
+            guest: None,
             features: 0,
             servers: Value::Array(Vec::new()),
         }
@@ -105,6 +108,28 @@ impl Talk {
         code: Option<&Key>,
         name: &str,
     ) -> Result<Self, Failure> {
+        Self::greet(site, mine, place, code, name, &Up::Hello).await
+    }
+
+    /// The first time in somebody else's PC: the badge says who this is.
+    pub async fn enter(
+        site: &str,
+        mine: &Key,
+        place: &Place,
+        badge: String,
+        name: &str,
+    ) -> Result<Self, Failure> {
+        Self::greet(site, mine, place, None, name, &Up::Guest { badge }).await
+    }
+
+    async fn greet(
+        site: &str,
+        mine: &Key,
+        place: &Place,
+        code: Option<&Key>,
+        name: &str,
+        greeting: &Up,
+    ) -> Result<Self, Failure> {
         let (say, out) = mpsc::channel(64);
         let (to, hear) = mpsc::channel(256);
         let site = site.to_string();
@@ -121,7 +146,7 @@ impl Talk {
                 _ = full.notified() => {}
             }
         });
-        Self::begin(say, hear, mine, place, code, name).await
+        Self::begin(say, hear, mine, place, code, name, greeting).await
     }
 
     pub(crate) async fn begin(
@@ -131,6 +156,7 @@ impl Talk {
         place: &Place,
         code: Option<&Key>,
         name: &str,
+        greeting: &Up,
     ) -> Result<Self, Failure> {
         let mut next = async || {
             timeout(PATIENCE, hear.recv())
@@ -155,7 +181,7 @@ impl Talk {
             .finish(&B64.decode(answer)?)
             .map_err(|_| "not the one it should be")?;
         let mut talk = Self { session, say, hear };
-        talk.tell(&Up::Hello).await?;
+        talk.tell(greeting).await?;
         Ok(talk)
     }
 
@@ -328,12 +354,12 @@ impl Far {
                     let Ok(what) = what else { return End::Lost };
                     match what {
                         Down::Removed | Down::Refused => return End::Removed,
-                        Down::Welcome { role, features, .. } => {
+                        Down::Welcome { role, features, guest, .. } => {
                             *wait = Duration::from_secs(1);
                             self.0.heard.welcome(place.id);
                             self.change(place.id, |one| {
                                 one.asks = Some(asks.clone());
-                                one.state = State { phase: Phase::Online, role, features, ..std::mem::take(&mut one.state) };
+                                one.state = State { phase: Phase::Online, role, features, guest, ..std::mem::take(&mut one.state) };
                             });
                             if talk.tell(&servers).await.is_err() { return End::Lost }
                         }
@@ -351,7 +377,8 @@ impl Far {
                             }
                         }
                         Down::Console { server, lines } => self.0.heard.console(place.id, server, lines),
-                        Down::Waiting | Down::Pong | Down::Access { .. } | Down::Notice { .. } => {}
+                        Down::Access { guest } => self.change(place.id, |one| one.state.guest = Some(guest)),
+                        Down::Waiting | Down::Pong | Down::Notice { .. } => {}
                     }
                 }
                 Some((request, answer)) = asked.recv() => {

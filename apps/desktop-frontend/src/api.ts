@@ -1,11 +1,22 @@
 import type { Permission } from './access';
-import { invoke } from '@tauri-apps/api/core';
+import { invoke as invokeHere } from '@tauri-apps/api/core';
 
 import { maskSensitive } from './composables/privacy';
+import { farCall, isFar } from './farCalls';
 import { tBackend } from './i18n';
 import type { MetricRow } from './metrics';
 
 import type { PageDesign } from './pageDesign';
+
+/** To the core of this PC or, for a server of another device, to that device. */
+async function invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  const id = args?.serverId;
+  if (!args || typeof id !== 'number' || !isFar(id)) return invokeHere<T>(command, args);
+  const call = farCall(command, id, args);
+  if (!call) throw new Error('That request is not valid.');
+  const { device, request, read } = call;
+  return read(await invokeHere('far_ask', { device, request })) as T;
+}
 
 export interface ServerRecord {
   id: number;
@@ -177,6 +188,8 @@ export interface FileEntry {
 export interface TextFile {
   text: string;
   revision: string;
+  /** Another device may only let it be read. */
+  editable?: boolean;
 }
 
 export interface PackInfo {
@@ -495,6 +508,8 @@ export interface Startup {
 export interface StartupInfo extends Startup {
   ramMb: number;
   recommendedJava: number | null;
+  /** Only from another device: what it has, and what it does not tell. */
+  there?: { hasCustom: boolean; totalMb: number | null; cores: number | null };
 }
 
 export function getStartup(serverId: number): Promise<StartupInfo> {
@@ -589,12 +604,12 @@ export function saveSchedule(serverId: number, scheduleId: number | null, plan: 
   return invoke<void>('save_schedule', { serverId, scheduleId, plan });
 }
 
-export function deleteSchedule(scheduleId: number): Promise<void> {
-  return invoke<void>('delete_schedule', { scheduleId });
+export function deleteSchedule(serverId: number, scheduleId: number): Promise<void> {
+  return invoke<void>('delete_schedule', { serverId, scheduleId });
 }
 
-export function runSchedule(scheduleId: number): Promise<void> {
-  return invoke<void>('run_schedule', { scheduleId });
+export function runSchedule(serverId: number, scheduleId: number): Promise<void> {
+  return invoke<void>('run_schedule', { serverId, scheduleId });
 }
 
 export function openServerFolder(serverId: number): Promise<void> {
@@ -744,8 +759,8 @@ export function listDatapacks(serverId: number, world: string): Promise<Datapack
   return invoke<DatapackView[]>('list_datapacks', { serverId, world });
 }
 
-export function installDatapack(serverId: number, world: string, versionId: string): Promise<void> {
-  return invoke('install_datapack', { serverId, world, versionId });
+export function installDatapack(serverId: number, world: string, versionId: string, projectId: string): Promise<void> {
+  return invoke('install_datapack', { serverId, world, versionId, projectId });
 }
 
 export function addDatapacks(serverId: number, world: string, paths: string[]): Promise<number> {
@@ -1465,6 +1480,10 @@ export function remoteSetRole(device: number, role: PhoneRole): Promise<void> {
   return invoke('remote_set_role', { device, role });
 }
 
+export function remoteRename(device: number, name: string): Promise<void> {
+  return invoke('remote_rename', { device, name });
+}
+
 export function remoteRemove(device: number): Promise<void> {
   return invoke('remote_remove', { device });
 }
@@ -1698,11 +1717,15 @@ export interface FarServer {
   problem?: string | null;
 }
 
-/** A phone that lets this PC handle its servers. */
+/** A phone that lets this PC handle its servers, or the PC of whoever shares one. */
 export interface FarDevice {
   id: number;
   name: string;
+  room: string;
   phase: 'connecting' | 'away' | 'noNetwork' | 'online';
+  role: string;
+  /** Only from other people: what this person may do in each server. */
+  guest?: { server: number; may: Permission[]; until: number | null }[] | null;
   servers: FarServer[];
 }
 
@@ -1731,4 +1754,43 @@ export function farRetry(): Promise<void> {
 
 export function farForget(device: number): Promise<void> {
   return invoke('far_forget', { device });
+}
+
+/** A server that somebody else shares, or offers to. */
+export interface SharedServer {
+  id: string;
+  /** The name of whoever shares it. */
+  host: string;
+  room: string;
+  server: number;
+  name: string;
+  kind: string;
+  may: Permission[];
+  /** Seconds since 1970. */
+  until: number | null;
+  accepted: boolean;
+}
+export interface SharedList {
+  /** The Discord id of the person of this PC. */
+  person: string;
+  name: string;
+  invitations: SharedServer[];
+}
+
+/** `account` is the Discord that the account of this PC is linked to. */
+export function sharedList(account: string): Promise<SharedList> {
+  return invoke('shared_list', { account });
+}
+
+export function sharedAnswer(account: string, id: string, accept: boolean): Promise<SharedList> {
+  return invoke('shared_answer', { account, id, accept });
+}
+
+/** Ends when its owner lets this PC in; `shared-number` tells what both see. */
+export function sharedEnter(account: string, id: string): Promise<void> {
+  return invoke('shared_enter', { account, id });
+}
+
+export function sharedCancel(): Promise<void> {
+  return invoke('shared_cancel');
 }

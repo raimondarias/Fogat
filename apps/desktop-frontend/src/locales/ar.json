@@ -2078,5 +2078,19 @@
   "devices.forget": "إيقاف الإدارة",
   "devices.forgetTitle": "هل تريد إيقاف إدارة {name}؟",
   "devices.forgetText": "لن تظهر خوادمه على هذا الحاسوب بعد الآن. وسيظل الهاتف قادرًا على التحكم في هذا الحاسوب.",
-  "devices.setUp": "أكمل إعداد هذا الخادم على الهاتف."
+  "shared.may": "ستتمكن من استخدام:",
+  "shared.onlyLook": "عرض الخادم فقط",
+  "shared.accept": "قبول",
+  "shared.decline": "رفض",
+  "shared.leave": "مغادرة الخادم",
+  "shared.leaveTitle": "مغادرة {name}؟",
+  "shared.leaveText": "للعودة، يجب أن تتلقى دعوة من جديد.",
+  "shared.empty": "لا أحد يشارك معك خادمًا بعد. أعطِ معرّف Discord الخاص بك لمن سيدعوك.",
+  "shared.id": "معرّف Discord الخاص بك",
+  "shared.waitTitle": "بانتظار قبولك من {name}",
+  "shared.waitText": "أعطِ {name} هذا الرقم. يجب أن يظهر الرقم نفسه على كمبيوتر صاحب الدعوة.",
+  "shared.waiting": "بانتظار الرد…",
+  "shared.hostOff": "كمبيوتر {name} غير متصل. أعد المحاولة لاحقًا.",
+  "shared.hostRefused": "لم يتم قبول هذا الجهاز من {name}.",
+  "shared.from": "من {name}"
 }

@@ -5,11 +5,16 @@ import {
   RefreshCwIcon,
   SkullIcon,
   StopCircleIcon,
+  UsersIcon,
 } from '@orbiont/assets';
 import { computed, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 
-import { acceptEula, openServerFolder, storageStatus } from '../api';
+import { acceptEula, farRetry, openServerFolder, storageStatus } from '../api';
+import PhoneIcon from '../assets/phone.svg';
+import CopyField from '../components/CopyField.vue';
+import FarPhase from '../components/FarPhase.vue';
+import FarPlayers from '../components/FarPlayers.vue';
 import InstallScreen from '../components/InstallScreen.vue';
 import PixelBanner from '../components/PixelBanner.vue';
 import ServerMenu from '../components/ServerMenu.vue';
@@ -17,8 +22,10 @@ import EulaCheckbox from '../components/EulaCheckbox.vue';
 import Notice from '../components/Notice.vue';
 import TabBar from '../components/TabBar.vue';
 import StatusBadge from '../components/StatusBadge.vue';
-import { CONFIG_TABS, hasTab, isBedrock, isConfigTab, isHorizon, isNative, isSoulshale, menuLook, tabLook, tabOf, type ServerTab } from '../composables/serverTabs';
+import { configTabsOf, isBedrock, isConfigTab, isHorizon, isNative, isSoulshale, menuLook, openable, tabLook, tabOf, type ServerTab } from '../composables/serverTabs';
+import { may, useFar } from '../composables/devices';
 import { confirm } from '../composables/feedback';
+import { privateValue } from '../composables/privacy';
 import { isBehind } from '../composables/restart';
 import {
   forceStop,
@@ -33,7 +40,8 @@ import {
   stop,
   useServer,
 } from '../composables/servers';
-import { formatTime, formatRam, t } from '../i18n';
+import { isFar, isShared } from '../farCalls';
+import { formatTime, formatRam, t, tBackend } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
 import AccessTab from './server/AccessTab.vue';
 import AddonsTab from './server/AddonsTab.vue';
@@ -58,6 +66,11 @@ const route = useRoute();
 const router = useRouter();
 const id = computed(() => Number(route.params.id));
 const { record, state, status } = useServer(() => id.value);
+/** In another device. What is done here is done there. */
+const far = computed(() => isFar(id.value));
+const { host, server: farServer, online } = useFar(() => id.value);
+const reachable = computed(() => !far.value || online.value);
+const owns = computed(() => !isShared(id.value));
 const acceptsEula = ref(false);
 const bedrock = computed(() => isBedrock(record.value?.kind));
 const native = computed(() => isNative(record.value?.kind));
@@ -66,16 +79,13 @@ const needsLicence = computed(() => bedrock.value && state.value?.eula !== true)
 const slowStop = computed(() => Boolean(state.value?.running && slowStops.value[id.value]));
 
 /** The section lives in the address; the sidebar links to it. */
-const tab = computed(() => {
-  const wanted = tabOf(route.query.tab);
-  return hasTab(wanted, record.value?.kind) ? wanted : 'console';
-});
+const tab = computed(() => openable(tabOf(route.query.tab), id.value, record.value?.kind));
 const component = computed(
   () =>
     ({
       console: ConsoleTab,
       metrics: MetricsTab,
-      players: PlayersTab,
+      players: far.value ? FarPlayers : PlayersTab,
       content: bedrock.value ? AddonsTab : ContentTab,
       datapacks: DatapacksTab,
       worlds: WorldsTab,
@@ -92,8 +102,15 @@ const component = computed(
     })[tab.value],
 );
 
+const facts = computed(() => {
+  const now = farServer.value;
+  if (!now?.running) return [];
+  const memory = now.memoryMb === null ? '' : now.memoryLimitMb ? `${formatRam(now.memoryMb)} / ${formatRam(now.memoryLimitMb)}` : formatRam(now.memoryMb);
+  return [now.ready ? t('players.count', { online: now.players.length, max: now.maxPlayers ?? 20 }) : '', now.cpu === null ? '' : `CPU ${Math.round(now.cpu)} %`, memory && `RAM ${memory}`].filter(Boolean);
+});
+
 const configTabs = computed(() =>
-  CONFIG_TABS.map((value) => {
+  configTabsOf(id.value, record.value?.kind).map((value) => {
     const { label, icon } = tabLook(value, record.value?.kind ?? '');
     return { value, label: t(label), icon };
   }),
@@ -109,6 +126,7 @@ watch(id, () => {
 watch(
   [id, tab],
   () => {
+    if (far.value) return;
     if (tab.value === 'metrics' || isConfigTab(tab.value)) void storageStatus(id.value, true).catch(() => {});
   },
   { immediate: true },
@@ -157,14 +175,16 @@ async function onInstall() {
       <div class="min-w-48 flex-1">
         <h1 class="page-title !text-xl" dir="auto">{{ record.name }}</h1>
         <p class="m-0 mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-secondary">
-          <StatusBadge :status="status" class="text-primary" aria-live="polite" />
+          <StatusBadge v-if="reachable" :status="status" class="text-primary" aria-live="polite" />
+          <span v-if="host" class="inline-flex items-center gap-1.5" dir="auto"><component :is="owns ? PhoneIcon : UsersIcon" class="size-4" aria-hidden="true" />{{ privateValue(host.name) }}</span>
           <span>{{ record.kind }} {{ record.version }}</span>
-          <span v-if="!native">{{ formatRam(record.ramMb) }}</span>
+          <template v-if="online"><span v-for="fact in facts" :key="fact">{{ fact }}</span></template>
+          <span v-if="!native && !far">{{ formatRam(record.ramMb) }}</span>
         </p>
       </div>
-      <div class="flex flex-wrap gap-2">
+      <div v-if="reachable" class="flex flex-wrap gap-2">
         <Button
-          v-if="state.installed"
+          v-if="state.installed && !far"
           icon-only
           :aria-label="t('detail.openFolder')"
           :title="t('detail.openFolder')"
@@ -172,7 +192,7 @@ async function onInstall() {
         >
           <FolderOpenIcon aria-hidden="true" />
         </Button>
-        <template v-if="state.running">
+        <template v-if="state.running && may(id, 'power')">
           <Button v-if="slowStop || status === 'stopping'" type="colored" color="red" @click="onForceStop">
             <SkullIcon aria-hidden="true" /> {{ t('actions.force') }}
           </Button>
@@ -188,20 +208,28 @@ async function onInstall() {
           <StopCircleIcon aria-hidden="true" /> {{ t('actions.turnOff') }}
         </Button>
         <Button
-          v-if="!state.running && ['stopped', 'asleep', 'starting'].includes(status)"
+          v-if="!state.running && may(id, 'power') && ['stopped', 'asleep', 'starting'].includes(status)"
           type="colored"
           :loading="status === 'starting' || state.busy"
           @click="start(id)"
         >
           <PlayIcon aria-hidden="true" /> {{ t(status === 'asleep' ? 'actions.wake' : 'actions.start') }}
         </Button>
-        <ServerMenu :key="id" :server-id="id" />
+        <ServerMenu v-if="!far" :key="id" :server-id="id" />
       </div>
       </div>
     </header>
 
+    <Notice v-if="!reachable && host" kind="warning" class="mt-6">
+      <FarPhase :phase="host.phase" :shared="owns ? undefined : host.name" />
+      <template #actions><Button :loading="host.phase === 'connecting'" @click="run(farRetry)">{{ t('common.retry') }}</Button></template>
+    </Notice>
+    <Notice v-if="online && farServer?.problem" kind="error" class="mt-6">{{ tBackend(farServer.problem) }}</Notice>
+    <CopyField v-if="online && farServer?.address" :value="farServer.address" class="mt-4" />
+
     <!-- Not installed yet, or its installation did not finish -->
-    <section v-if="!state.installed" class="panel mt-8 max-w-xl">
+    <template v-if="!reachable" />
+    <section v-else-if="!state.installed && owns" class="panel mt-8 max-w-xl">
       <h2 class="panel-title">{{ t('install.title') }}</h2>
       <p class="m-0 mt-1 leading-relaxed text-secondary">
         {{ t(bedrock ? 'install.textBedrock' : isHorizon(record.kind) ? 'install.textHorizon' : isSoulshale(record.kind) ? 'install.textSoulshale' : 'install.text', { kind: record.kind, version: record.version }) }}
@@ -220,8 +248,8 @@ async function onInstall() {
       </Button>
     </section>
 
-    <template v-else>
-      <form v-if="status === 'needsEula'" class="panel mt-6" @submit.prevent="onAcceptEula">
+    <template v-else-if="state.installed">
+      <form v-if="status === 'needsEula' && owns" class="panel mt-6" @submit.prevent="onAcceptEula">
         <h2 class="panel-title">{{ t('eula.title') }}</h2>
         <p class="m-0 mb-4 mt-1 leading-relaxed text-secondary">{{ t('eula.text') }}</p>
         <EulaCheckbox v-model="acceptsEula" :bedrock="bedrock" />
@@ -232,12 +260,12 @@ async function onInstall() {
       <Notice v-if="state.crashedAt && status === 'stopped'" kind="error" class="mt-6">
         {{ t('crash.text', { time: formatTime(state.crashedAt) }) }}
         <template #actions>
-          <Button v-if="tab !== 'console'" @click="router.push({ query: { tab: 'console' } })">{{ t('crash.console') }}</Button>
-          <Button v-if="tab !== 'startup'" @click="router.push({ query: { tab: 'startup' } })">{{ t('crash.startup') }}</Button>
+          <Button v-if="may(id, 'console') && tab !== 'console'" @click="router.push({ query: { tab: 'console' } })">{{ t('crash.console') }}</Button>
+          <Button v-if="!far && tab !== 'startup'" @click="router.push({ query: { tab: 'startup' } })">{{ t('crash.startup') }}</Button>
         </template>
       </Notice>
       <Notice v-if="status === 'asleep' && (tab === 'console' || tab === 'friends')" class="mt-6">{{ t('sleep.now') }}</Notice>
-      <Notice v-if="isBehind(id) && !slowStop && status !== 'stopping'" class="mt-6">
+      <Notice v-if="isBehind(id) && may(id, 'power') && !slowStop && status !== 'stopping'" class="mt-6">
         {{ t('restart.pending') }}
         <template #actions>
           <Button :loading="pending[id] !== undefined || state.busy" :disabled="!state.ready" @click="restart(id)">

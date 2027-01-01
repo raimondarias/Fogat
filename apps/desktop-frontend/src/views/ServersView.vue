@@ -5,6 +5,7 @@ import { RouterLink, useRouter } from 'vue-router';
 
 import { openLink } from '../api';
 import FarDevices from '../components/FarDevices.vue';
+import SharedServers from '../components/SharedServers.vue';
 import PackCard from '../components/PackCard.vue';
 import PixelBanner from '../components/PixelBanner.vue';
 import ServerMenu from '../components/ServerMenu.vue';
@@ -129,14 +130,7 @@ function playersText(id: number): string {
 
   <FarDevices />
 
-  <!-- Other people's servers live in the panel: they need no account here. -->
-  <section v-if="loaded && !loadError" class="panel mt-6 flex flex-wrap items-center gap-4">
-    <div class="min-w-48 flex-1">
-      <h2 class="panel-title">{{ t('shared.title') }}</h2>
-      <p class="m-0 mt-1 text-secondary">{{ t('shared.text') }}</p>
-    </div>
-    <Button @click="run(() => openLink('shared'))">{{ t('shared.open') }} <ExternalIcon aria-hidden="true" /></Button>
-  </section>
+  <SharedServers v-if="loaded && !loadError" />
 </template>
 
 <style scoped>

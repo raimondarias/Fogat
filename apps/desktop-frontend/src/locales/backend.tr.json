@@ -528,5 +528,7 @@
   "This phone does not have the files of the game yet. Get them from your PC.": "Bu telefonda oyun dosyaları henüz yok. Bilgisayarınızdan alın.",
   "The connection with that device was lost.": "O cihazla bağlantı kesildi.",
   "That device is not connected.": "O cihaz bağlı değil.",
-  "The keys for controlling other devices could not be read.": "Diğer cihazları kontrol etme anahtarları okunamadı."
+  "The keys for controlling other devices could not be read.": "Diğer cihazları kontrol etme anahtarları okunamadı.",
+  "It could not be completed. Try again.": "İşlem tamamlanamadı. Tekrar deneyin.",
+  "You no longer have access to that server.": "Artık bu sunucuya erişiminiz yok."
 }

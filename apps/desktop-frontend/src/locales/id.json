@@ -1990,5 +1990,19 @@
   "devices.forget": "Berhenti mengelola",
   "devices.forgetTitle": "Berhenti mengelola {name}?",
   "devices.forgetText": "Servernya tidak akan muncul lagi di PC ini. Ponsel tetap bisa mengendalikan PC ini.",
-  "devices.setUp": "Selesaikan penyiapan server ini di ponsel."
+  "shared.may": "Anda akan dapat memakai:",
+  "shared.onlyLook": "hanya melihat server",
+  "shared.accept": "Terima",
+  "shared.decline": "Tolak",
+  "shared.leave": "Keluar dari server",
+  "shared.leaveTitle": "Keluar dari {name}?",
+  "shared.leaveText": "Untuk kembali, Anda harus diundang lagi.",
+  "shared.empty": "Belum ada yang membagikan server kepada Anda. Berikan ID Discord Anda kepada orang yang akan mengundang Anda.",
+  "shared.id": "ID Discord Anda",
+  "shared.waitTitle": "Menunggu {name} menerima Anda",
+  "shared.waitText": "Beri tahu {name} nomor ini. Nomor yang sama harus muncul di PC-nya.",
+  "shared.waiting": "Menunggu jawaban…",
+  "shared.hostOff": "PC {name} tidak tersambung. Coba lagi nanti.",
+  "shared.hostRefused": "{name} tidak menerima perangkat ini.",
+  "shared.from": "Dari {name}"
 }

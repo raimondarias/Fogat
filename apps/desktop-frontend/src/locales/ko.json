@@ -1990,5 +1990,19 @@
   "devices.forget": "관리 중지",
   "devices.forgetTitle": "{name} 관리를 중지할까요?",
   "devices.forgetText": "그 서버가 이 PC에 더 이상 표시되지 않습니다. 휴대폰은 계속 이 PC를 제어할 수 있습니다.",
-  "devices.setUp": "휴대폰에서 이 서버 설정을 마치세요."
+  "shared.may": "사용할 수 있는 기능:",
+  "shared.onlyLook": "서버 보기만 가능",
+  "shared.accept": "수락",
+  "shared.decline": "거절",
+  "shared.leave": "서버 나가기",
+  "shared.leaveTitle": "{name}에서 나갈까요?",
+  "shared.leaveText": "다시 들어오려면 초대를 새로 받아야 합니다.",
+  "shared.empty": "아직 공유받은 서버가 없습니다. 초대할 사람에게 Discord ID를 알려 주세요.",
+  "shared.id": "내 Discord ID",
+  "shared.waitTitle": "{name} 님의 승인을 기다리는 중",
+  "shared.waitText": "{name} 님에게 이 번호를 알려 주세요. 상대방 PC에도 같은 번호가 표시되어야 합니다.",
+  "shared.waiting": "응답 기다리는 중…",
+  "shared.hostOff": "{name} 님의 PC가 연결되어 있지 않습니다. 나중에 다시 시도하세요.",
+  "shared.hostRefused": "{name} 님이 이 기기를 승인하지 않았습니다.",
+  "shared.from": "보낸 사람: {name}"
 }

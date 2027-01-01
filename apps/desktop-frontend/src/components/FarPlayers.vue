@@ -1,28 +1,51 @@
 <script setup lang="ts">
 import { CheckIcon, CrownIcon, LockOpenIcon, LogOutIcon, MessageIcon, MoreVerticalIcon, XIcon } from '@orbiont/assets';
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
-import { farAsk, type FarPlayer, type FarPlayerAction, type FarServer } from '../api';
+import * as api from '../api';
+import { farAsk, type FarPlayer, type FarPlayerAction } from '../api';
+import { may, useFar } from '../composables/devices';
 import { confirm } from '../composables/feedback';
-import { run } from '../composables/servers';
+import { run, useServer } from '../composables/servers';
 import { isBedrock } from '../composables/serverTabs';
+import { deviceOf, serverOf } from '../farCalls';
 import { formatDate, formatPlayed, t, tn } from '../i18n';
 import MenuButton, { type MenuItem } from './MenuButton.vue';
 import PlayerFace from './players/PlayerFace.vue';
+import Switch from './Switch.vue';
 
-const props = defineProps<{ device: number; server: FarServer }>();
+const props = defineProps<{ serverId: number }>();
+const { record, state } = useServer(() => props.serverId);
+const { online } = useFar(() => props.serverId);
+const [device, server] = [deviceOf(props.serverId), serverOf(props.serverId)];
+const handles = computed(() => may(props.serverId, 'players'));
+/** An operator can run any command from inside the game. */
+const names = computed(() => may(props.serverId, 'players', 'command'));
 
 const all = ref<FarPlayer[] | null>(null);
+const whitelist = ref(false);
 const working = ref(false);
+/** While it starts it neither reads its files nor takes commands. */
+const blocked = computed(() => Boolean(state.value?.running && !state.value.ready));
 async function load() {
-  await run(async () => (all.value = (await farAsk<{ players: FarPlayer[] }>(props.device, { do: 'players', server: props.server.id })).players));
+  await run(async () => {
+    const found = await farAsk<{ players: FarPlayer[]; whitelist: boolean }>(device, { do: 'players', server });
+    all.value = found.players;
+    whitelist.value = found.whitelist;
+  });
 }
 onMounted(load);
-watch([() => props.server.players.join(), () => props.server.ready], load);
+watch([() => state.value?.players.join(), () => state.value?.ready], () => online.value && load());
 
 async function act(action: FarPlayerAction, name: string, text = '', done = t('players.done')) {
   working.value = true;
-  await run(() => farAsk(props.device, { do: 'player', server: props.server.id, action, name, text }), done);
+  await run(() => farAsk(device, { do: 'player', server, action, name, text }), done);
+  working.value = false;
+  await load();
+}
+async function setWhitelist(on: boolean) {
+  working.value = true;
+  await run(() => api.setWhitelist(props.serverId, on));
   working.value = false;
   await load();
 }
@@ -55,10 +78,10 @@ function actions(player: FarPlayer): MenuItem[] {
           { label: t('players.kick'), icon: LogOutIcon, action: () => remove(name, 'kick') },
         ]
       : []),
-    { label: t(player.op ? 'phones.deed.deop' : 'phones.deed.op'), icon: CrownIcon, action: () => act(player.op ? 'deop' : 'op', name) },
+    ...(names.value ? [{ label: t(player.op ? 'phones.deed.deop' : 'phones.deed.op'), icon: CrownIcon, action: () => act(player.op ? 'deop' : 'op', name) }] : []),
     { label: t(player.whitelisted ? 'phones.deed.disallow' : 'phones.deed.allow'), icon: LockOpenIcon, action: () => act(player.whitelisted ? 'disallow' : 'allow', name) },
     // Bedrock has no list of banned players.
-    ...(isBedrock(props.server.kind)
+    ...(isBedrock(record.value?.kind)
       ? []
       : [
           player.banned
@@ -78,7 +101,8 @@ function meta(player: FarPlayer): string {
 </script>
 
 <template>
-  <p class="m-0 text-secondary">{{ server.ready ? tn('players.online', server.players.length) : t('players.known') }}</p>
+  <p class="m-0 text-secondary">{{ state?.ready ? tn('players.online', state.players.length) : t('players.known') }}</p>
+  <Switch v-if="all && handles" class="mt-4" :model-value="whitelist" :label="t('players.whitelistSwitch')" :hint="t('players.whitelistHint')" :disabled="working || blocked" @update:model-value="setWhitelist" />
   <p v-if="all && !all.length" class="panel mt-4 text-secondary">{{ t('players.noneYet') }}</p>
   <ul v-else-if="all" class="m-0 mt-3 flex list-none flex-col gap-2 p-0">
     <li v-for="player in all" :key="player.name" class="panel flex items-center gap-3 !py-3">
@@ -89,7 +113,7 @@ function meta(player: FarPlayer): string {
       </div>
       <span v-if="player.op" class="text-sm text-brand">{{ t('players.isOp') }}</span>
       <span v-if="player.banned" class="text-sm text-red">{{ t('players.isBanned') }}</span>
-      <MenuButton boxed :label="t('serverMenu.label', { name: player.name })" :items="actions(player)" :disabled="working || (server.running && !server.ready)">
+      <MenuButton v-if="handles" boxed :label="t('serverMenu.label', { name: player.name })" :items="actions(player)" :disabled="working || blocked">
         <MoreVerticalIcon aria-hidden="true" />
       </MenuButton>
     </li>

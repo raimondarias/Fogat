@@ -73,7 +73,7 @@ async function setEnabled(schedule: Schedule, enabled: boolean) {
 
 async function runNow(schedule: Schedule) {
   working.value = schedule.id;
-  await run(() => api.runSchedule(schedule.id), t('schedules.ran'));
+  await run(() => api.runSchedule(props.serverId, schedule.id), t('schedules.ran'));
   working.value = null;
   await Promise.all([load(), refreshStates()]);
 }
@@ -85,7 +85,7 @@ async function remove(schedule: Schedule) {
     confirmLabel: t('schedules.delete'),
     danger: true,
   });
-  if (confirmed) await run(() => api.deleteSchedule(schedule.id), t('schedules.deleted'));
+  if (confirmed) await run(() => api.deleteSchedule(props.serverId, schedule.id), t('schedules.deleted'));
   await load();
 }
 

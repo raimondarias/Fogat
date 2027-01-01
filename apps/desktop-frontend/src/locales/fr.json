@@ -1990,5 +1990,19 @@
   "devices.forget": "Ne plus gérer",
   "devices.forgetTitle": "Ne plus gérer {name} ?",
   "devices.forgetText": "Ses serveurs n’apparaîtront plus sur ce PC. Le téléphone pourra toujours contrôler ce PC.",
-  "devices.setUp": "Terminez la configuration de ce serveur sur le téléphone."
+  "shared.may": "Vous pourrez utiliser :",
+  "shared.onlyLook": "seulement voir le serveur",
+  "shared.accept": "Accepter",
+  "shared.decline": "Refuser",
+  "shared.leave": "Quitter le serveur",
+  "shared.leaveTitle": "Quitter {name} ?",
+  "shared.leaveText": "Pour revenir, il faudra une nouvelle invitation.",
+  "shared.empty": "Personne ne partage encore de serveur avec vous. Donnez votre identifiant Discord à la personne qui va vous inviter.",
+  "shared.id": "Votre identifiant Discord",
+  "shared.waitTitle": "En attente de l’accord de {name}",
+  "shared.waitText": "Donnez ce numéro à {name}. Le même doit s’afficher sur son PC.",
+  "shared.waiting": "En attente d’une réponse…",
+  "shared.hostOff": "Le PC de {name} n’est pas connecté. Réessayez plus tard.",
+  "shared.hostRefused": "{name} n’a pas accepté cet appareil.",
+  "shared.from": "De {name}"
 }

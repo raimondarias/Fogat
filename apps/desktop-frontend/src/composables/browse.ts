@@ -1,11 +1,12 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 
 import * as api from '../api';
+import { isFar } from '../farCalls';
 import type { ContentFilters, ContentKind, ContentProvider, ProjectSummary } from '../api';
 
 export const PAGE_SIZES = [10, 20, 50, 100];
 /** Kept while Fogat is open: nobody wants to choose it again on each tab. */
-const pageSize = ref(20);
+const chosenSize = ref(20);
 
 /** Modrinth's categories; plugins and datapacks use the ones of mods. */
 export const CATEGORIES: Record<'mod' | 'modpack', readonly string[]> = {
@@ -60,6 +61,8 @@ export function useBrowse(options: {
     side: null as ContentFilters['side'],
     sort: 'relevance' as ContentFilters['sort'],
   });
+  /** Another device has its own size of page. */
+  const pageSize = isFar(options.serverId()) ? ref(20) : chosenSize;
   const provider = ref<ContentProvider>(options.provider);
   const page = ref(1);
   const results = ref<ProjectSummary[]>([]);

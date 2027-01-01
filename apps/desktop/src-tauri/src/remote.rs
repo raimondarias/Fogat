@@ -1341,6 +1341,19 @@ pub fn remote_set_role(
     refresh(&app, &state)
 }
 
+#[tauri::command(async)]
+pub fn remote_rename(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    device: i64,
+    name: String,
+) -> Result<(), String> {
+    with_db(&state, |db| db.rename_phone(device, &name))?;
+    // Its servers are listed here under that name.
+    let _ = app.emit("far-changed", ());
+    refresh(&app, &state)
+}
+
 /// The phone loses its access right now, also if it is connected.
 #[tauri::command(async)]
 pub fn remote_remove(

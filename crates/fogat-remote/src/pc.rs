@@ -1252,6 +1252,14 @@ mod tests {
 
     /// What the relay does, for one conversation.
     fn through(w: &World, mine: &noise::Pair) -> impl Future<Output = Result<Talk, Failure>> {
+        greeted(w, mine, Up::Hello)
+    }
+
+    fn greeted(
+        w: &World,
+        mine: &noise::Pair,
+        greeting: Up,
+    ) -> impl Future<Output = Result<Talk, Failure>> {
         let (say, mut said) = mpsc::channel::<Piece>(64);
         let (hear, heard) = mpsc::channel(256);
         let (me, keys) = (w.remote.0.clone(), w.keys.clone());
@@ -1280,7 +1288,7 @@ mod tests {
         });
         let (room, key) = (w.keys.room(), w.keys.noise_public);
         let (place, private) = (Place { id: 1, room, key }, mine.private);
-        async move { Talk::begin(say, heard, &private, &place, None, "").await }
+        async move { Talk::begin(say, heard, &private, &place, None, "", &greeting).await }
     }
 
     #[tokio::test]
@@ -1344,9 +1352,32 @@ mod tests {
         });
         let (id, key) = (1, w.keys.noise_public);
         let place = Place { id, room, key };
-        assert!(Talk::begin(say, heard, &mine.private, &place, None, "")
-            .await
-            .is_err());
+        assert!(
+            Talk::begin(say, heard, &mine.private, &place, None, "", &Up::Hello)
+                .await
+                .is_err()
+        );
+    }
+
+    #[tokio::test]
+    async fn another_fogat_comes_in_as_a_guest() {
+        let w = World::new();
+        let given = vec![grant(1, &[Console], None)];
+        w.remote.set_guests(vec![guest(ANA, given.clone())], vec![]);
+        let mine = noise::new_pair().unwrap();
+        let badge = w.badge(ANA, &mine).seal(&w.issuer).unwrap();
+        let mut talk = greeted(&w, &mine, Up::Guest { badge }).await.unwrap();
+        assert_eq!(talk.next().await.unwrap(), Down::Waiting);
+        let asking = w.asked().await;
+        assert_eq!(asking.number, talk.number());
+        assert!(w.remote.decide(asking.id, Some(Role::Admin)));
+        let Down::Welcome {
+            guest: Some(may), ..
+        } = talk.next().await.unwrap()
+        else {
+            panic!("not as a guest");
+        };
+        assert_eq!(may, given);
     }
 
     #[tokio::test]

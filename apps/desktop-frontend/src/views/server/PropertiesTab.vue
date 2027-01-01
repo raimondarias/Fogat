@@ -11,6 +11,7 @@ import { applyConfig, formatOf, parseConfig, type ConfigEntry } from '../../conf
 import { guardUnsaved } from '../../composables/feedback';
 import { runChange } from '../../composables/restart';
 import { refreshServers, run, useServer } from '../../composables/servers';
+import { isFar } from '../../farCalls';
 import { t, tOptional, type TextKey } from '../../i18n';
 import { groupProperties, propertyOf } from '../../properties';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
@@ -169,7 +170,8 @@ async function save() {
   await runChange(props.serverId, async () => {
     if (current.value === MAIN) {
       // Starts from the file as it is now, so nothing else in it is lost.
-      const next = { ...saved.value, ...(await api.getProperties(props.serverId)), ...changes };
+      // Another device does that by itself.
+      const next = isFar(props.serverId) ? changes : { ...saved.value, ...(await api.getProperties(props.serverId)), ...changes };
       await api.saveProperties(props.serverId, next);
       if (changes['server-port'] && state.value?.tunnelEnabled) await api.tunnelEnable(props.serverId);
       await load();
@@ -202,6 +204,7 @@ watch(
 );
 onMounted(async () => {
   void load();
+  if (isFar(props.serverId)) return;
   await run(async () => {
     const found = await api.listConfigFiles(props.serverId);
     files.value = [MAIN, ...found.filter(formatOf)];

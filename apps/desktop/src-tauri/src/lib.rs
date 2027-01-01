@@ -67,6 +67,8 @@ pub mod phone;
 mod public;
 mod remote;
 mod repairs;
+#[cfg(desktop)]
+mod shared;
 mod sleeping;
 mod soulshale_plugins;
 mod trying;
@@ -3620,6 +3622,8 @@ fn begin(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     remote::begin(app.handle());
     #[cfg(desktop)]
     far::begin(app.handle());
+    #[cfg(desktop)]
+    shared::begin(app.handle());
     Ok(())
 }
 
@@ -3700,6 +3704,7 @@ fn commands() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         remote::remote_stop_inviting,
         remote::remote_decide,
         remote::remote_set_role,
+        remote::remote_rename,
         remote::remote_remove,
         #[cfg(desktop)]
         far::far_list,
@@ -3709,6 +3714,14 @@ fn commands() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         far::far_retry,
         #[cfg(desktop)]
         far::far_forget,
+        #[cfg(desktop)]
+        shared::shared_list,
+        #[cfg(desktop)]
+        shared::shared_answer,
+        #[cfg(desktop)]
+        shared::shared_enter,
+        #[cfg(desktop)]
+        shared::shared_cancel,
         guests::guests_overview,
         guests::guest_save,
         guests::guest_remove,

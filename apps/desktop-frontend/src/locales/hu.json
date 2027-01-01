@@ -1990,5 +1990,19 @@
   "devices.forget": "Kezelés befejezése",
   "devices.forgetTitle": "Befejezed a következő kezelését: {name}?",
   "devices.forgetText": "A szerverei többé nem jelennek meg ezen a PC-n. A telefon továbbra is vezérelheti ezt a PC-t.",
-  "devices.setUp": "Fejezd be a szerver beállítását a telefonon."
+  "shared.may": "Ezeket használhatod majd:",
+  "shared.onlyLook": "csak a szerver megtekintése",
+  "shared.accept": "Elfogadás",
+  "shared.decline": "Elutasítás",
+  "shared.leave": "Kilépés",
+  "shared.leaveTitle": "Kilépsz innen: {name}?",
+  "shared.leaveText": "A visszatéréshez új meghívás kell.",
+  "shared.empty": "Még senki nem oszt meg veled szervert. Add meg a Discord-azonosítódat annak, aki meghív.",
+  "shared.id": "A Discord-azonosítód",
+  "shared.waitTitle": "Várakozás az elfogadásra: {name}",
+  "shared.waitText": "Mondd meg ezt a számot neki: {name}. A számítógépén ugyanennek kell megjelennie.",
+  "shared.waiting": "Várakozás a válaszra…",
+  "shared.hostOff": "{name} számítógépe nem csatlakozik. Próbáld újra később.",
+  "shared.hostRefused": "{name} nem fogadta el ezt az eszközt.",
+  "shared.from": "Feladó: {name}"
 }

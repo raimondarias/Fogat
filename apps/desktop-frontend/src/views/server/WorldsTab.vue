@@ -12,6 +12,7 @@ import { needsRestart } from '../../composables/restart';
 import { refreshStates, run, useServer } from '../../composables/servers';
 import { isBedrock } from '../../composables/serverTabs';
 import { runTask } from '../../composables/tasks';
+import { isFar } from '../../farCalls';
 import { formatDate, formatSize, t } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
@@ -19,6 +20,9 @@ const props = defineProps<{ serverId: number }>();
 const { record, state } = useServer(() => props.serverId);
 
 const bedrock = computed(() => isBedrock(record.value?.kind));
+
+/** The files to add are in this PC: another device cannot take them. */
+const far = computed(() => isFar(props.serverId));
 
 type Section = 'worlds' | 'browse';
 const section = ref<Section>('worlds');
@@ -30,7 +34,7 @@ const locked = computed(
 );
 const sections = computed(() => [
   { value: 'worlds' as Section, label: t('worlds.worlds'), count: worlds.value.length, icon: WorldIcon },
-  { value: 'browse' as Section, label: t('worlds.browseMaps'), icon: SearchIcon },
+  ...(far.value ? [] : [{ value: 'browse' as Section, label: t('worlds.browseMaps'), icon: SearchIcon }]),
 ]);
 
 async function load() {
@@ -129,11 +133,11 @@ async function installMap(project: ProjectSummary, version: ContentVersion) {
 
   <template v-else-if="section === 'worlds'">
     <div class="flex flex-wrap items-center gap-2">
-      <p class="m-0 min-w-64 flex-1 leading-relaxed text-secondary">{{ t('worlds.text') }}</p>
-      <Button type="colored" :loading="working === 'add'" :disabled="locked" @click="addWorld(false)">
+      <p v-if="!far" class="m-0 min-w-64 flex-1 leading-relaxed text-secondary">{{ t('worlds.text') }}</p>
+      <Button v-if="!far" type="colored" :loading="working === 'add'" :disabled="locked" @click="addWorld(false)">
         <UploadIcon aria-hidden="true" /> {{ t(bedrock ? 'worlds.fromMcworld' : 'worlds.fromZip') }}
       </Button>
-      <Button :disabled="locked" @click="addWorld(true)">
+      <Button v-if="!far" :disabled="locked" @click="addWorld(true)">
         <FolderOpenIcon aria-hidden="true" /> {{ t('worlds.fromFolder') }}
       </Button>
     </div>

@@ -528,5 +528,7 @@
   "This phone does not have the files of the game yet. Get them from your PC.": "Αυτό το τηλέφωνο δεν έχει ακόμη τα αρχεία του παιχνιδιού. Πάρτε τα από τον υπολογιστή σας.",
   "The connection with that device was lost.": "Χάθηκε η σύνδεση με αυτή τη συσκευή.",
   "That device is not connected.": "Αυτή η συσκευή δεν είναι συνδεδεμένη.",
-  "The keys for controlling other devices could not be read.": "Δεν ήταν δυνατή η ανάγνωση των κλειδιών για τον έλεγχο άλλων συσκευών."
+  "The keys for controlling other devices could not be read.": "Δεν ήταν δυνατή η ανάγνωση των κλειδιών για τον έλεγχο άλλων συσκευών.",
+  "It could not be completed. Try again.": "Δεν ήταν δυνατή η ολοκλήρωση. Δοκιμάστε ξανά.",
+  "You no longer have access to that server.": "Δεν έχετε πλέον πρόσβαση σε αυτόν τον διακομιστή."
 }

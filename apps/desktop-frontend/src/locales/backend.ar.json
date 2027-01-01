@@ -528,5 +528,7 @@
   "This phone does not have the files of the game yet. Get them from your PC.": "لا يحتوي هذا الهاتف على ملفات اللعبة بعد. أحضرها من حاسوبك.",
   "The connection with that device was lost.": "انقطع الاتصال بذلك الجهاز.",
   "That device is not connected.": "ذلك الجهاز غير متصل.",
-  "The keys for controlling other devices could not be read.": "تعذّرت قراءة مفاتيح التحكم في الأجهزة الأخرى."
+  "The keys for controlling other devices could not be read.": "تعذّرت قراءة مفاتيح التحكم في الأجهزة الأخرى.",
+  "It could not be completed. Try again.": "تعذّر إكمال العملية. أعد المحاولة.",
+  "You no longer have access to that server.": "لم يعد لديك وصول إلى هذا الخادم."
 }

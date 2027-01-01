@@ -1990,5 +1990,19 @@
   "devices.forget": "Deixar de gerir",
   "devices.forgetTitle": "Deixar de gerir {name}?",
   "devices.forgetText": "Os seus servidores deixarão de aparecer neste PC. O telemóvel continuará a poder controlar este PC.",
-  "devices.setUp": "Termina a configuração deste servidor no telemóvel."
+  "shared.may": "Você poderá usar:",
+  "shared.onlyLook": "apenas ver o servidor",
+  "shared.accept": "Aceitar",
+  "shared.decline": "Recusar",
+  "shared.leave": "Sair do servidor",
+  "shared.leaveTitle": "Sair de {name}?",
+  "shared.leaveText": "Para voltar, será preciso um novo convite.",
+  "shared.empty": "Ninguém compartilha um servidor com você ainda. Passe seu ID do Discord para quem vai convidar você.",
+  "shared.id": "Seu ID do Discord",
+  "shared.waitTitle": "Aguardando {name} aceitar você",
+  "shared.waitText": "Diga este número a {name}. O mesmo deve aparecer no PC dessa pessoa.",
+  "shared.waiting": "Aguardando resposta…",
+  "shared.hostOff": "O PC de {name} não está conectado. Tente mais tarde.",
+  "shared.hostRefused": "{name} não aceitou este dispositivo.",
+  "shared.from": "De {name}"
 }

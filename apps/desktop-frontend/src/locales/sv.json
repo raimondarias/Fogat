@@ -1990,5 +1990,19 @@
   "devices.forget": "Sluta hantera",
   "devices.forgetTitle": "Sluta hantera {name}?",
   "devices.forgetText": "Dess servrar visas inte längre på den här datorn. Telefonen kan fortfarande styra datorn.",
-  "devices.setUp": "Slutför konfigurationen av servern på telefonen."
+  "shared.may": "Du kommer att kunna använda:",
+  "shared.onlyLook": "bara visa servern",
+  "shared.accept": "Acceptera",
+  "shared.decline": "Avböj",
+  "shared.leave": "Lämna servern",
+  "shared.leaveTitle": "Lämna {name}?",
+  "shared.leaveText": "För att komma tillbaka behöver du en ny inbjudan.",
+  "shared.empty": "Ingen delar någon server med dig än. Ge ditt Discord-ID till den som ska bjuda in dig.",
+  "shared.id": "Ditt Discord-ID",
+  "shared.waitTitle": "Väntar på att {name} ska godkänna dig",
+  "shared.waitText": "Säg det här numret till {name}. Samma nummer ska visas på datorn där.",
+  "shared.waiting": "Väntar på svar…",
+  "shared.hostOff": "Datorn hos {name} är inte ansluten. Försök igen senare.",
+  "shared.hostRefused": "{name} godkände inte den här enheten.",
+  "shared.from": "Från {name}"
 }

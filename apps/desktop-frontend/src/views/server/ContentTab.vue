@@ -29,6 +29,7 @@ import { installModpack, refreshStates, run, useServer } from '../../composables
 import { isSoulshale, jarsOf } from '../../composables/serverTabs';
 import { projectIcons } from '../../composables/projectIcons';
 import { useProgress } from '../../composables/tasks';
+import { isFar } from '../../farCalls';
 import { formatSize, t, tBackend, tn } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
@@ -55,6 +56,8 @@ const loading = ref(true);
 const working = ref<string | null>(null);
 
 const soulshale = computed(() => isSoulshale(record.value?.kind));
+/** Another device gets by itself what is in Modrinth, and nothing else. */
+const far = computed(() => isFar(props.serverId));
 /** What this server loads; an Arclight, both. */
 const jars = computed(() => jarsOf(record.value?.kind, record.value?.variant));
 const both = computed(() => jars.value.length > 1);
@@ -63,13 +66,13 @@ const locked = computed(
 );
 const sections = computed(() => [
   { value: 'installed' as Section, label: t('content.installed'), count: installed.value.length, icon: CheckCircleIcon },
-  ...(soulshale.value ? [{ value: 'soulshale' as Section, label: t('content.soulshalePlugins'), icon: PackageClosedIcon }] : []),
+  ...(soulshale.value && !far.value ? [{ value: 'soulshale' as Section, label: t('content.soulshalePlugins'), icon: PackageClosedIcon }] : []),
   ...jars.value.map((kind) => ({
     value: kind as Section,
     label: t(soulshale.value ? 'content.javaPlugins' : !both.value ? 'content.browse' : kind === 'mod' ? 'content.browseMods' : 'content.browsePlugins'),
     icon: SearchIcon,
   })),
-  ...(jars.value.includes('mod') && !both.value
+  ...(jars.value.includes('mod') && !both.value && !far.value
     ? [{ value: 'modpack' as Section, label: t('content.modpack'), icon: PackageClosedIcon }]
     : []),
 ]);
@@ -115,7 +118,7 @@ async function loadInstalled() {
   await run(async () => {
     installed.value = await api.listInstalledMods(props.serverId);
   });
-  if (soulshale.value) {
+  if (soulshale.value && !far.value) {
     await run(async () => {
       pluginsOn.value = await api.soulshalePluginsOn(props.serverId);
     });
@@ -172,6 +175,11 @@ const updateLocked = computed(() => Boolean(state.value?.busy) || working.value 
 async function updateChecked(key: string, items: InstalledModView[], shown: { title: string; icon?: string | null }) {
   const names = items.map((item) => item.fileName);
   if (!names.length || !(await accepted(names.map(typeOf)))) return;
+  if (far.value) {
+    let count = 0;
+    await task(key, { ...shown, done: () => tn('content.updatedAll', count) }, async () => (count = await api.updateAllMods(props.serverId, names)));
+    return;
+  }
   const { confirmed, option } = await confirm({
     title: tn('content.checkTitle', names.length),
     text: [t('content.checkText'), state.value?.running ? t('content.checkRunning') : ''].filter(Boolean).join(' '),
@@ -362,10 +370,10 @@ onMounted(loadInstalled);
     <div v-else-if="!installed.length" class="panel">
       <h2 class="panel-title">{{ t('content.emptyTitle') }}</h2>
       <p class="m-0 mt-1 text-secondary">{{ t(soulshale ? 'content.emptyTextSoulshale' : 'content.emptyText') }}</p>
-      <Button type="colored" class="mt-4" @click="section = soulshale ? 'soulshale' : (jars[0] ?? 'installed')">
+      <Button type="colored" class="mt-4" @click="section = soulshale && !far ? 'soulshale' : (jars[0] ?? 'installed')">
         <SearchIcon aria-hidden="true" /> {{ t('content.browse') }}
       </Button>
-      <Button class="ms-2 mt-4" :disabled="locked" @click="addFiles">
+      <Button v-if="!far" class="ms-2 mt-4" :disabled="locked" @click="addFiles">
         <PlusIcon aria-hidden="true" /> {{ t(soulshale ? 'content.addPlugin' : 'content.addFile') }}
       </Button>
     </div>
@@ -381,10 +389,10 @@ onMounted(loadInstalled);
       <Button v-if="updatable.length" type="colored" :loading="working === 'all'" :disabled="updateLocked" @click="updateAll">
         <RefreshCwIcon aria-hidden="true" /> {{ t('content.updateAll', { count: updatable.length }) }}
       </Button>
-      <Button v-if="unknown" :loading="working === 'identify'" :disabled="locked" :title="t('content.identifyHint')" @click="identify">
+      <Button v-if="unknown && !far" :loading="working === 'identify'" :disabled="locked" :title="t('content.identifyHint')" @click="identify">
         <SparklesIcon aria-hidden="true" /> {{ t('content.identify') }}
       </Button>
-      <Button :loading="working === 'add'" :disabled="locked" @click="addFiles">
+      <Button v-if="!far" :loading="working === 'add'" :disabled="locked" @click="addFiles">
         <PlusIcon aria-hidden="true" /> {{ t(soulshale ? 'content.addPlugin' : 'content.addFile') }}
       </Button>
     </div>

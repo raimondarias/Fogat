@@ -39,6 +39,7 @@ import { useWide } from '../../composables/popup';
 import { runChange } from '../../composables/restart';
 import { copyText, run, useServer } from '../../composables/servers';
 import { settingsSection } from '../../composables/settingsWindow';
+import { isFar } from '../../farCalls';
 import { formatDate, formatSize, t, tn } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
@@ -47,6 +48,9 @@ const props = defineProps<{ serverId: number }>();
 const route = useRoute();
 const router = useRouter();
 const { state } = useServer(() => props.serverId);
+/** In another device: no trash to see nor files of this PC to send. */
+const far = computed(() => isFar(props.serverId));
+const readonly = computed(() => opened.value?.editable === false);
 
 const TEXT = /\.(txt|ya?ml|toml|json5?|properties|conf|cfg|ini|log|md|sk|js|zs|mcmeta|mcfunction|sh|bat|csv|xml|html|css|lang)$/i;
 const entries = ref<FileEntry[]>([]);
@@ -58,6 +62,7 @@ const trash = ref<api.TrashItem[]>([]);
 const showingTrash = ref(false);
 const trashDays = ref(3);
 async function loadTrashDays() {
+  if (far.value) return;
   try {
     trashDays.value = (await api.getSettings()).trashDays;
   } catch {
@@ -66,7 +71,8 @@ async function loadTrashDays() {
 }
 // The days are changed in a window over this page.
 watch(settingsSection, (section) => section || void loadTrashDays());
-const loadTrash = () =>
+const loadTrash = async () =>
+  far.value ||
   run(async () => {
     trash.value = await api.listTrash(props.serverId);
   });
@@ -134,11 +140,15 @@ function iconOf(entry: FileEntry) {
 const newItems = computed<MenuItem[]>(() => [
   { label: t('files.newFile'), icon: FileTextIcon, action: () => create(false) },
   { label: t('files.newFolder'), icon: FolderIcon, action: () => create(true) },
-  { label: t('files.upload'), icon: UploadIcon, disabled: !canChange.value, action: () => upload(false) },
-  { label: t('files.uploadFolder'), icon: UploadIcon, disabled: !canChange.value, action: () => upload(true) },
+  ...(far.value
+    ? []
+    : [
+        { label: t('files.upload'), icon: UploadIcon, disabled: !canChange.value, action: () => upload(false) },
+        { label: t('files.uploadFolder'), icon: UploadIcon, disabled: !canChange.value, action: () => upload(true) },
+      ]),
 ]);
 const entryItems = (entry: FileEntry): MenuItem[] => [
-  { label: t('files.copyPath'), icon: CopyIcon, action: () => copyText(`${state.value?.dirPath}/${child(entry.name)}`) },
+  { label: t('files.copyPath'), icon: CopyIcon, action: () => copyText(far.value ? child(entry.name) : `${state.value?.dirPath}/${child(entry.name)}`) },
   { label: t('files.rename'), icon: PencilIcon, disabled: !canChange.value, action: () => rename(entry) },
   { label: t('files.delete'), icon: TrashIcon, danger: true, disabled: !canChange.value, action: () => remove([entry.name]) },
 ];
@@ -211,7 +221,7 @@ async function remove(names: string[]) {
   const { confirmed } = await confirm({
     title: one ? t('files.deleteTitle', { name: first }) : t('files.deleteMany', { count: names.length }),
     text: [
-      trashDays.value ? tn('files.deleteTextDays', trashDays.value) : t('files.deleteTextForever'),
+      far.value ? '' : trashDays.value ? tn('files.deleteTextDays', trashDays.value) : t('files.deleteTextForever'),
       state.value?.running ? t('files.inUse') : '',
     ].filter(Boolean).join(' '),
     confirmLabel: t('files.delete'),
@@ -262,7 +272,7 @@ let unlisten: UnlistenFn | undefined;
 let unmounted = false;
 async function listenDrops() {
   const stop = await getCurrentWebview().onDragDropEvent(({ payload }) => {
-    const accepts = canChange.value && !filePath.value;
+    const accepts = !far.value && canChange.value && !filePath.value;
     dropping.value = accepts && (payload.type === 'enter' || payload.type === 'over');
     if (accepts && payload.type === 'drop') void addPaths(payload.paths);
   });
@@ -312,7 +322,7 @@ onMounted(() => {
       </div>
       <div v-else-if="!filePath" class="flex items-center gap-2">
         <Input v-model="query" type="search" clearable :clear-label="t('common.clear')" :icon="SearchIcon" wrapper-class="w-56" :aria-label="t('files.search')" :placeholder="t('common.search')" />
-        <Button @click="showingTrash = true">
+        <Button v-if="!far" @click="showingTrash = true">
           <TrashIcon aria-hidden="true" /> {{ t('trash.title') }}
           <span v-if="trash.length" class="rounded-md bg-surface-5 px-1.5 text-xs font-semibold tabular-nums">{{ trash.length }}</span>
         </Button>
@@ -324,7 +334,7 @@ onMounted(() => {
 
     <Notice v-if="state?.running && inWorld" kind="warning" class="mt-4">{{ t('files.worldInUse') }}</Notice>
     <template v-if="opened && filePath">
-      <CodeEditor :key="filePath" ref="editor" v-model="text" :path="filePath" :readonly="working" class="mt-4" @save="save" />
+      <CodeEditor :key="filePath" ref="editor" v-model="text" :path="filePath" :readonly="working || readonly" class="mt-4" @save="save" />
       <p class="field-hint">{{ t('files.editorHint') }}</p>
       <SaveBar :shown="dirty" :saving="working" :disabled="locked" @save="save" @reset="text = opened.text" />
     </template>
@@ -393,7 +403,7 @@ onMounted(() => {
           </li>
         </ul>
       </div>
-      <p v-if="canChange" class="field-hint">{{ t('files.dropHint') }}</p>
+      <p v-if="canChange && !far" class="field-hint">{{ t('files.dropHint') }}</p>
       <FloatingBar :shown="selected.length > 0" :label="tn('files.selected', selected.length)">
         <p class="m-0 min-w-32 flex-1 font-semibold text-contrast">{{ tn('files.selected', selected.length) }}</p>
         <Button type="quiet" @click="selected = []">{{ t('files.unselect') }}</Button>

@@ -528,5 +528,7 @@
   "This phone does not have the files of the game yet. Get them from your PC.": "Acest telefon nu are încă fișierele jocului. Adu-le de pe PC.",
   "The connection with that device was lost.": "Conexiunea cu acel dispozitiv s-a pierdut.",
   "That device is not connected.": "Acel dispozitiv nu este conectat.",
-  "The keys for controlling other devices could not be read.": "Cheile pentru controlul altor dispozitive nu au putut fi citite."
+  "The keys for controlling other devices could not be read.": "Cheile pentru controlul altor dispozitive nu au putut fi citite.",
+  "It could not be completed. Try again.": "Nu s-a putut finaliza. Încearcă din nou.",
+  "You no longer have access to that server.": "Nu mai ai acces la acel server."
 }

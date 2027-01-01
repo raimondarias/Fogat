@@ -13,6 +13,7 @@ import { confirm } from '../../composables/feedback';
 import { projectIcons } from '../../composables/projectIcons';
 import { runChangeTask } from '../../composables/restart';
 import { refreshStates, run, useServer } from '../../composables/servers';
+import { isFar } from '../../farCalls';
 import { formatSize, t, tn } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
@@ -50,7 +51,9 @@ async function load() {
     worlds.value = found.map((item) => item.name);
     if (!worlds.value.includes(world.value)) {
       const active = found.find((item) => item.active)?.name;
-      world.value = active ?? ((await api.getProperties(props.serverId))['level-name'] || 'world');
+      // Its settings may not be for whoever is looking.
+      const named = async () => (await api.getProperties(props.serverId).catch((error) => (isFar(props.serverId) ? {} : Promise.reject(error)) as Record<string, string>))['level-name'];
+      world.value = active ?? ((await named()) || 'world');
     }
   });
   await loadDatapacks();
@@ -81,7 +84,7 @@ const installPack = (project: ProjectSummary, version: ContentVersion) =>
   change(
     project.projectId,
     { title: project.title, icon: project.iconUrl, done: t('content.installedOk', { name: project.title }) },
-    () => api.installDatapack(props.serverId, world.value, version.id),
+    () => api.installDatapack(props.serverId, world.value, version.id, project.projectId),
   );
 
 async function addPacks() {
@@ -131,7 +134,7 @@ async function removePack(pack: DatapackView) {
       <Button type="colored" @click="section = 'browse'">
         <SearchIcon aria-hidden="true" /> {{ t('content.browse') }}
       </Button>
-      <Button :loading="working === 'pack'" :disabled="locked" @click="addPacks">
+      <Button v-if="!isFar(serverId)" :loading="working === 'pack'" :disabled="locked" @click="addPacks">
         <PlusIcon aria-hidden="true" /> {{ t('worlds.addPack') }}
       </Button>
     </div>

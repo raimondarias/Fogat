@@ -32,9 +32,9 @@ import { calm } from './composables/appearance';
 import { confirm } from './composables/feedback';
 import { modalOpen } from './composables/modal';
 import { openSettings, settingsSection } from './composables/settingsWindow';
-import { groupsOf, menuLook, menuOf, tabOf } from './composables/serverTabs';
+import { groupsOf, menuLook, menuOf, openable, tabOf } from './composables/serverTabs';
 import { startDeviceUpdates } from './composables/devices';
-import { loadError, refreshServers, servers, startServerUpdates, states, statusOf } from './composables/servers';
+import { findServer, loadError, refreshServers, servers, startServerUpdates, states, statusOf } from './composables/servers';
 import { collapsed, watchWindowButtons } from './composables/shell';
 import { newVersion, watchUpdates } from './composables/updates';
 import { applyTourSettings, autoStartWelcomeTour } from './composables/welcomeTour';
@@ -48,17 +48,17 @@ const router = useRouter();
 /** Inside a server, the sidebar becomes its menu. */
 const openServer = computed(() =>
   route.name === 'server-detail'
-    ? servers.value.find((server) => server.id === Number(route.params.id))
+    ? findServer(Number(route.params.id))
     : undefined,
 );
-const openTab = computed(() => menuOf(tabOf(route.query.tab)));
+const openTab = computed(() => menuOf(openServer.value ? openable(tabOf(route.query.tab), openServer.value.id, openServer.value.kind) : tabOf(route.query.tab)));
 
 const mainLinks = [
   { to: '/', label: 'nav.servers', icon: ServerStackIcon, tour: 'nav-servers' },
   { to: '/create', label: 'nav.create', icon: PlusIcon, tour: 'nav-create' },
   { to: '/import', label: 'nav.import', icon: BoxImportIcon, tour: 'nav-import' },
 ] as const;
-const sidebarGroups = computed(() => groupsOf(openServer.value?.kind));
+const sidebarGroups = computed(() => groupsOf(openServer.value?.id ?? 0, openServer.value?.kind));
 
 const ready = ref(false);
 const loadingDone = ref(false);

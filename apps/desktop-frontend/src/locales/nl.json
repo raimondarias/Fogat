@@ -1990,5 +1990,19 @@
   "devices.forget": "Niet meer beheren",
   "devices.forgetTitle": "{name} niet meer beheren?",
   "devices.forgetText": "De servers ervan verschijnen niet meer op deze pc. De telefoon kan deze pc nog steeds bedienen.",
-  "devices.setUp": "Rond het instellen van deze server af op de telefoon."
+  "shared.may": "Je kunt dit gebruiken:",
+  "shared.onlyLook": "alleen de server bekijken",
+  "shared.accept": "Accepteren",
+  "shared.decline": "Weigeren",
+  "shared.leave": "Server verlaten",
+  "shared.leaveTitle": "{name} verlaten?",
+  "shared.leaveText": "Om terug te komen heb je een nieuwe uitnodiging nodig.",
+  "shared.empty": "Nog niemand deelt een server met je. Geef je Discord-ID aan degene die je gaat uitnodigen.",
+  "shared.id": "Je Discord-ID",
+  "shared.waitTitle": "Wachten tot {name} je accepteert",
+  "shared.waitText": "Geef {name} dit nummer. Op de pc daar moet hetzelfde nummer staan.",
+  "shared.waiting": "Wachten op antwoord…",
+  "shared.hostOff": "De pc van {name} is niet verbonden. Probeer het later opnieuw.",
+  "shared.hostRefused": "{name} heeft dit apparaat niet geaccepteerd.",
+  "shared.from": "Van {name}"
 }

@@ -12,6 +12,8 @@ use serde_json::{json, Value};
 
 /// What this PC shows to the phones to be known. Made with the first one.
 const KEY: SystemKeyStore = SystemKeyStore("far-key");
+/// Devices from here on are the PCs of other people; the page knows it too.
+pub const GUESTS: i64 = 1_000_000;
 /// A phone writes this PC down a moment after giving its address.
 const MOMENT: i64 = 120;
 
@@ -31,12 +33,20 @@ impl Heard for Listener {
     }
 
     fn welcome(&self, id: i64) {
+        if id >= GUESTS {
+            return;
+        }
         let state = self.0.state::<AppState>();
         let _ = with_db(&state, |db| db.set_far_seen(id, backups::epoch_now()));
     }
 
     fn removed(&self, id: i64) -> bool {
         let state = self.0.state::<AppState>();
+        if id >= GUESTS {
+            let gone = with_db(&state, |db| db.remove_far_host(id - GUESTS)).is_ok();
+            self.changed();
+            return gone;
+        }
         let now = backups::epoch_now();
         let all = with_db(&state, |db| db.far_devices()).unwrap_or_default();
         let fresh = |d: &fogat_core::remote::FarDevice| {
@@ -77,7 +87,7 @@ fn read_pair(text: &str) -> Option<Pair> {
 }
 
 /// Reading it may ask the person for permission: only when it is needed.
-fn my_keys(app: &AppHandle) -> Result<Arc<Pair>, String> {
+pub fn my_keys(app: &AppHandle) -> Result<Arc<Pair>, String> {
     let broken = || "The keys for controlling other devices could not be read.".to_string();
     let mine = app.state::<Mine>();
     let mut kept = mine.0.lock().map_err(|_| broken())?;
@@ -100,6 +110,7 @@ fn my_keys(app: &AppHandle) -> Result<Arc<Pair>, String> {
 pub fn refresh(app: &AppHandle) -> Result<(), String> {
     let state = app.state::<AppState>();
     let all = with_db(&state, |db| db.far_devices())?;
+    let hosts = with_db(&state, |db| db.far_hosts())?;
     let places: Vec<Place> = all
         .into_iter()
         .filter_map(|d| {
@@ -109,6 +120,13 @@ pub fn refresh(app: &AppHandle) -> Result<(), String> {
                 key: read_key(&d.public_key)?,
             })
         })
+        .chain(hosts.into_iter().filter_map(|h| {
+            Some(Place {
+                id: GUESTS + h.id,
+                room: h.room,
+                key: read_key(&h.public_key)?,
+            })
+        }))
         .collect();
     let key = if places.is_empty() {
         Key::default()
@@ -146,6 +164,7 @@ pub async fn accept(
 pub struct Device {
     id: i64,
     name: String,
+    room: String,
     #[serde(flatten)]
     state: FarState,
 }
@@ -156,12 +175,16 @@ pub async fn far_list(app: AppHandle) -> Result<Vec<Device>, String> {
     blocking(app, move |state| {
         let far = handle.state::<Far>();
         let all = with_db(state, |db| db.far_devices())?;
-        let with_state = |d: fogat_core::remote::FarDevice| Device {
-            state: far.state(d.id).unwrap_or_default(),
-            id: d.id,
-            name: d.name,
+        let hosts = with_db(state, |db| db.far_hosts())?;
+        let with_state = |(id, name, room)| Device {
+            state: far.state(id).unwrap_or_default(),
+            id,
+            name,
+            room,
         };
-        Ok(all.into_iter().map(with_state).collect())
+        let devices = all.into_iter().map(|d| (d.id, d.name, d.room));
+        let hosts = hosts.into_iter().map(|h| (GUESTS + h.id, h.name, h.room));
+        Ok(devices.chain(hosts).map(with_state).collect())
     })
     .await
 }

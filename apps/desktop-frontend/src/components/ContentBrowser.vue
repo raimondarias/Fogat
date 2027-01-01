@@ -6,6 +6,7 @@ import * as api from '../api';
 import type { ContentKind, ContentVersion, ProjectSummary } from '../api';
 import { CATEGORIES, PAGE_SIZES, useBrowse } from '../composables/browse';
 import { isBedrock, isOnCurseforge } from '../composables/serverTabs';
+import { isFar } from '../farCalls';
 import { formatDate, formatLocale, formatNumber, t, type TextKey } from '../i18n';
 import FilterGroup from './FilterGroup.vue';
 import FilterOption from './FilterOption.vue';
@@ -49,7 +50,12 @@ const { filters, provider, page, pages, pageSize, results, total, searching, err
   provider: onlyCurseforge ? 'curseforge' : 'modrinth',
   hide: () => (hideInstalled.value ? (props.installed ?? []) : []),
 });
+/** Another device searches by itself for what its server can use. */
+const far = isFar(props.serverId);
 const providers = computed(() => [
+  ...(far ? [{ value: 'modrinth' as const, label: t('browse.sourceModrinth') }] : listed.value),
+]);
+const listed = computed(() => [
   ...(onlyCurseforge ? [] : [{ value: 'modrinth' as const, label: t('browse.sourceModrinth') }]),
   ...(props.kind === 'plugin' && !isOnCurseforge(props.serverKind) ? [] : [{ value: 'curseforge' as const, label: t('browse.sourceCurseforge') }]),
 ]);
@@ -180,8 +186,9 @@ onMounted(async () => {
     compact
   />
   <div class="mt-3 flex flex-wrap items-center gap-2">
-    <Select v-model="filters.sort" class="w-60" :options="sortOptions" :prefix="t('browse.sortBy')" :aria-label="t('browse.sortBy')" />
+    <Select v-if="!far" v-model="filters.sort" class="w-60" :options="sortOptions" :prefix="t('browse.sortBy')" :aria-label="t('browse.sortBy')" />
     <Select
+      v-if="!far"
       class="w-32"
       :model-value="String(pageSize)"
       :options="sizeOptions"
@@ -189,7 +196,7 @@ onMounted(async () => {
       :aria-label="t('browse.show')"
       @update:model-value="pageSize = Number($event)"
     />
-    <Button v-if="!forBedrock" class="lg:!hidden" :aria-expanded="showFilters" @click="showFilters = !showFilters">
+    <Button v-if="!forBedrock && !far" class="lg:!hidden" :aria-expanded="showFilters" @click="showFilters = !showFilters">
       <ListFilterIcon aria-hidden="true" />
       {{ active ? t('browse.filtersActive', { count: active }) : t('browse.filters') }}
     </Button>
@@ -198,7 +205,7 @@ onMounted(async () => {
 
   <div class="mt-4 flex items-start gap-5 max-lg:flex-col">
     <aside
-      v-if="!forBedrock"
+      v-if="!forBedrock && !far"
       class="panel w-60 shrink-0 !px-4 !py-1 max-lg:w-full"
       :class="showFilters ? '' : 'max-lg:hidden'"
       :aria-label="t('browse.filters')"

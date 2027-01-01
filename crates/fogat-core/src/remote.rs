@@ -24,6 +24,12 @@ pub(crate) const TABLES: &str = "CREATE TABLE IF NOT EXISTS remote_devices (
         created INTEGER NOT NULL,
         last_seen INTEGER
     );
+    CREATE TABLE IF NOT EXISTS far_hosts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        room TEXT NOT NULL UNIQUE,
+        public_key TEXT NOT NULL,
+        name TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS remote_log (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         at INTEGER NOT NULL,
@@ -72,6 +78,15 @@ pub struct FarDevice {
     pub public_key: String,
     pub created: i64,
     pub last_seen: Option<i64>,
+}
+
+/// The PC of somebody who shares a server with the person of this one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FarHost {
+    pub id: i64,
+    pub room: String,
+    pub public_key: String,
+    pub name: String,
 }
 
 fn phone(row: &Row<'_>) -> rusqlite::Result<Phone> {
@@ -173,6 +188,36 @@ impl Database {
         Ok(())
     }
 
+    /// The PCs of other people that let this one in.
+    pub fn far_hosts(&self) -> Result<Vec<FarHost>, CoreError> {
+        let mut stmt = self
+            .connection
+            .prepare("SELECT id, room, public_key, name FROM far_hosts ORDER BY id")?;
+        let rows = stmt.query_map([], |row| {
+            Ok(FarHost {
+                id: row.get(0)?,
+                room: row.get(1)?,
+                public_key: row.get(2)?,
+                name: row.get(3)?,
+            })
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    pub fn add_far_host(&self, room: &str, public_key: &str, name: &str) -> Result<(), CoreError> {
+        self.connection.execute(
+            "INSERT OR REPLACE INTO far_hosts (room, public_key, name) VALUES (?1, ?2, ?3)",
+            params![room, public_key, name],
+        )?;
+        Ok(())
+    }
+
+    pub fn remove_far_host(&self, id: i64) -> Result<(), CoreError> {
+        self.connection
+            .execute("DELETE FROM far_hosts WHERE id = ?1", params![id])?;
+        Ok(())
+    }
+
     /// Takes away the permission of whoever comes with this key.
     pub fn remove_phone_key(&self, public_key: &str) -> Result<(), CoreError> {
         let of = |p: &Phone| p.public_key == public_key;
@@ -186,6 +231,24 @@ impl Database {
         let changed = self.connection.execute(
             "UPDATE remote_devices SET role = ?2 WHERE id = ?1",
             params![id, role],
+        )?;
+        if changed == 0 {
+            return Err(CoreError::message(
+                "That phone is no longer in the list.".to_string(),
+            ));
+        }
+        Ok(())
+    }
+
+    /// The name this PC gives it; nobody else sees it.
+    pub fn rename_phone(&self, id: i64, name: &str) -> Result<(), CoreError> {
+        let name = name.trim();
+        if name.is_empty() || name.chars().count() > 40 || name.chars().any(char::is_control) {
+            return Err(CoreError::message("That request is not valid.".to_string()));
+        }
+        let changed = self.connection.execute(
+            "UPDATE remote_devices SET name = ?2 WHERE id = ?1",
+            params![id, name],
         )?;
         if changed == 0 {
             return Err(CoreError::message(
@@ -284,6 +347,17 @@ mod tests {
         assert_eq!((far.len(), far[0].last_seen), (1, Some(9)));
         db.remove_far_device(far[0].id).unwrap();
         assert!(db.far_devices().unwrap().is_empty());
+        db.add_far_host("h", "f4", "Ana").unwrap();
+        db.add_far_host("h", "f5", "Ana bis").unwrap();
+        let hosts = db.far_hosts().unwrap();
+        assert_eq!((hosts.len(), hosts[0].name.as_str()), (1, "Ana bis"));
+        db.remove_far_host(hosts[0].id).unwrap();
+        assert!(db.far_hosts().unwrap().is_empty());
+        db.rename_phone(one.id, "  El mío ").unwrap();
+        assert_eq!(db.phones().unwrap()[0].name, "El mío");
+        assert!(db.rename_phone(one.id, " ").is_err());
+        assert!(db.rename_phone(two.id, "Dos").is_err());
+        db.rename_phone(one.id, "Uno bis").unwrap();
         db.add_phone("PC", "k3", "admin", 9).unwrap();
         db.remove_phone_key("k3").unwrap();
         db.remove_phone_key("k3").unwrap();

@@ -528,5 +528,7 @@
   "This phone does not have the files of the game yet. Get them from your PC.": "此手机还没有游戏文件。请从您的电脑获取。",
   "The connection with that device was lost.": "与该设备的连接已断开。",
   "That device is not connected.": "该设备未连接。",
-  "The keys for controlling other devices could not be read.": "无法读取用于控制其他设备的密钥。"
+  "The keys for controlling other devices could not be read.": "无法读取用于控制其他设备的密钥。",
+  "It could not be completed. Try again.": "无法完成。请重试。",
+  "You no longer have access to that server.": "你已无法访问该服务器。"
 }

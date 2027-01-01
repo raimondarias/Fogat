@@ -965,13 +965,22 @@ async fn main() {
                     println!("far nobody");
                     continue;
                 };
-                let request = serde_json::from_str::<Request>(rest).ok();
+                let request = serde_json::from_str::<Request>(rest);
+                if let (false, Err(why)) = (rest.is_empty(), &request) {
+                    println!("far answer {}", json!([false, format!("{why}: {rest}")]));
+                    continue;
+                }
                 tokio::spawn(async move {
-                    if let Some(request) = request {
-                        println!("far answer {:?}", far.ask(1, request).await);
+                    if let Ok(request) = request {
+                        let (ok, value) = match far.ask(1, request).await {
+                            Ok(value) => (true, value),
+                            Err(why) => (false, why.into()),
+                        };
+                        println!("far answer {}", json!([ok, value]));
                     } else if let Some(state) = far.state(1) {
                         let count = state.servers.as_array().map_or(0, Vec::len);
                         println!("far {:?} {:?} {count} servers", state.phase, state.role);
+                        println!("far state {}", json!(state));
                     }
                 });
             }

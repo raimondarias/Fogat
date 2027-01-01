@@ -15,6 +15,7 @@ import { streamerMode } from '../../composables/privacy';
 import { copyText, refreshServers, run, useServer } from '../../composables/servers';
 import { isBedrock, isNative } from '../../composables/serverTabs';
 import { openSettings, settingsSection } from '../../composables/settingsWindow';
+import { isFar } from '../../farCalls';
 import { formatSize, t, tn } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
@@ -24,10 +25,12 @@ const { record, state } = useServer(() => props.serverId);
 
 /** Bedrock's server and Soulshale have no Java nor memory to choose. */
 const native = computed(() => isNative(record.value?.kind));
+/** Java, its command and the storage limit are only changed where the server is. */
+const far = computed(() => isFar(props.serverId));
 /** Sleeping needs a server that speaks Java Edition. */
 const bedrock = computed(() => isBedrock(record.value?.kind));
 
-type Form = Startup & { ramMb: number | undefined };
+type Form = Startup & { ramMb: number | undefined; there?: api.StartupInfo['there'] };
 const form = ref<Form | null>(null);
 const saved = ref('');
 const recommended = ref<number | null>(null);
@@ -43,6 +46,7 @@ const dirty = computed(() => startupDirty.value || limitDirty.value);
 guardUnsaved(() => dirty.value);
 
 async function loadStorage() {
+  if (far.value) return;
   try {
     const status = await api.storageStatus(props.serverId);
     used.value = status.bytes;
@@ -79,7 +83,7 @@ let round = 0;
 watch(
   form,
   async (value) => {
-    if (native.value || !value?.ramMb || value.ramMb < 512) return;
+    if (native.value || far.value || !value?.ramMb || value.ramMb < 512) return;
     const { ramMb, ...startup } = value;
     const mine = ++round;
     try {
@@ -156,9 +160,9 @@ function cancelEditing() {
 /** Chosen by hand, it starts from the options in use. */
 function choosePreset(preset: StartupPreset) {
   if (!form.value) return;
-  if (preset === 'custom' && !form.value.custom) Object.assign(form.value, { custom: tuning.value, javaArgs: '' });
+  if (preset === 'custom' && !form.value.custom && !far.value) Object.assign(form.value, { custom: tuning.value, javaArgs: '' });
   form.value.preset = preset;
-  if (preset === 'custom' && !editing.value) void edit();
+  if (preset === 'custom' && !editing.value && !far.value) void edit();
 }
 
 const pieces = computed(() =>
@@ -214,11 +218,11 @@ const sleepAfter = computed({
 
 // Processor
 const cpuOptions = computed(() => {
-  const all = memory.value?.cpuCores ?? 1;
+  const all = (far.value ? form.value?.there?.cores : memory.value?.cpuCores) ?? 1;
   const saved = form.value?.cpuCores ?? 0;
   const amounts = Array.from({ length: Math.max(all - 1, saved) }, (_, index) => index + 1);
   return [
-    { value: '', label: t('startup.cpuAll', { count: all }) },
+    { value: '', label: far.value ? t('metrics.noLimit') : t('startup.cpuAll', { count: all }) },
     ...amounts.map((count) => ({ value: String(count), label: tn('startup.cpuCores', count) })),
   ];
 });
@@ -232,6 +236,7 @@ const cpu = computed({
 // Java
 const javas = ref<JavaInfo[]>([]);
 async function loadJavas() {
+  if (far.value) return;
   try {
     javas.value = await api.listJavas();
   } catch {
@@ -260,7 +265,9 @@ const oldJava = computed(
 // Java is installed in a window over this page.
 watch(settingsSection, (section) => section || void loadJavas());
 
-const presets: StartupPreset[] = ['none', 'g1', 'players', 'mods', 'modpack', 'zgc', 'memory', 'shared', 'worldgen', 'custom'];
+const everyPreset: StartupPreset[] = ['none', 'g1', 'players', 'mods', 'modpack', 'zgc', 'memory', 'shared', 'worldgen', 'custom'];
+/** Writing its own needs the command. */
+const presets = computed(() => everyPreset.filter((preset) => preset !== 'custom' || !far.value || form.value?.there?.hasCustom));
 /** The one that suits its software and memory best. */
 const suggested = computed<StartupPreset>(() => {
   const ram = form.value?.ramMb ?? 0;
@@ -285,7 +292,7 @@ onMounted(() => {
   <form v-else class="flex flex-col gap-4" novalidate @submit.prevent="save">
     <Notice v-if="state?.running">{{ t('startup.nextStart') }}</Notice>
 
-    <template v-if="!native">
+    <template v-if="!native && !far">
     <section class="panel">
       <div class="flex items-start gap-4">
         <div class="min-w-0 flex-1">
@@ -327,13 +334,13 @@ onMounted(() => {
 
     </template>
 
-    <section class="panel">
+    <section v-if="!native || !far" class="panel">
       <h3 class="panel-title">{{ t(native ? 'metrics.storage' : 'startup.memory') }}</h3>
       <div class="mt-4 grid grid-cols-2 gap-x-6 gap-y-5">
         <template v-if="!native">
           <div>
             <label for="start-ram" class="field-label">{{ t('create.ram') }}</label>
-            <RamSelect id="start-ram" v-model="form.ramMb" />
+            <RamSelect id="start-ram" v-model="form.ramMb" :total-mb="form.there?.totalMb" />
           </div>
           <div>
             <label for="start-cpu" class="field-label">{{ t('startup.cpu') }}</label>
@@ -341,7 +348,7 @@ onMounted(() => {
             <p class="field-hint">{{ form.cpuCores ? t('startup.cpuHint') : t('startup.cpuAllHint') }}</p>
           </div>
         </template>
-        <div>
+        <div v-if="!far">
           <label for="start-storage" class="field-label">{{ t('storage.limit') }}</label>
           <Input id="start-storage" v-model="limit" wrapper-class="w-full" inputmode="numeric" autocomplete="off" :placeholder="t('metrics.noLimit')" :error="!limitValid" aria-describedby="start-storage-help" />
           <p v-if="!limitValid" id="start-storage-help" class="field-error" role="alert">{{ t('storage.invalid') }}</p>
@@ -349,7 +356,7 @@ onMounted(() => {
             {{ used === null ? t('storage.hint') : t('storage.used', { size: formatSize(used) }) }}
           </p>
         </div>
-        <div v-if="!native">
+        <div v-if="!native && !far">
           <label for="start-java" class="field-label">{{ t('startup.java') }}</label>
           <Select id="start-java" v-model="chosenJava" :options="javaOptions" />
           <p v-if="missingJava" class="field-error">
@@ -360,7 +367,7 @@ onMounted(() => {
           <p v-else class="field-hint">{{ t('startup.javaHint') }}</p>
         </div>
       </div>
-      <Switch v-if="!native" v-model="form.reserveRam" class="mt-5" :label="t('startup.reserve')" :hint="t('startup.reserveHint')" />
+      <Switch v-if="!native" v-model="form.reserveRam" class="mt-5" :label="t('startup.reserve')" :hint="far ? undefined : t('startup.reserveHint')" />
     </section>
 
     <template v-if="!native">
@@ -391,7 +398,7 @@ onMounted(() => {
       </div>
     </section>
 
-    <section v-if="!native" class="panel">
+    <section v-if="!native && !far" class="panel">
       <h3 class="panel-title">{{ t('startup.advanced') }}</h3>
       <p class="m-0 mt-1 text-secondary">{{ t('startup.advancedText') }}</p>
       <div class="mt-4 grid grid-cols-2 gap-x-6">

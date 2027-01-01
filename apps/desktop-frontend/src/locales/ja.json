@@ -1990,5 +1990,19 @@
   "devices.forget": "管理をやめる",
   "devices.forgetTitle": "{name} の管理をやめますか？",
   "devices.forgetText": "そのサーバーはこの PC に表示されなくなります。スマホからこの PC は引き続き操作できます。",
-  "devices.setUp": "このサーバーの設定をスマホで完了してください。"
+  "shared.may": "使える機能:",
+  "shared.onlyLook": "サーバーの閲覧のみ",
+  "shared.accept": "承諾",
+  "shared.decline": "辞退",
+  "shared.leave": "サーバーから退出",
+  "shared.leaveTitle": "{name}から退出しますか？",
+  "shared.leaveText": "戻るには、もう一度招待してもらう必要があります。",
+  "shared.empty": "まだ誰もサーバーを共有していません。招待してくれる人にDiscord IDを伝えてください。",
+  "shared.id": "あなたのDiscord ID",
+  "shared.waitTitle": "{name}さんの承認を待っています",
+  "shared.waitText": "{name}さんにこの番号を伝えてください。相手のPCにも同じ番号が表示されるはずです。",
+  "shared.waiting": "応答を待っています…",
+  "shared.hostOff": "{name}さんのPCが接続されていません。しばらくしてからもう一度お試しください。",
+  "shared.hostRefused": "{name}さんはこのデバイスを承認しませんでした。",
+  "shared.from": "{name}さんから"
 }

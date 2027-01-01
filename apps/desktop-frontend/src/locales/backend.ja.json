@@ -528,5 +528,7 @@
   "This phone does not have the files of the game yet. Get them from your PC.": "このスマートフォンにはゲームのファイルがまだありません。PCから取得してください。",
   "The connection with that device was lost.": "そのデバイスとの接続が切れました。",
   "That device is not connected.": "そのデバイスは接続されていません。",
-  "The keys for controlling other devices could not be read.": "他のデバイスを操作するための鍵を読み込めませんでした。"
+  "The keys for controlling other devices could not be read.": "他のデバイスを操作するための鍵を読み込めませんでした。",
+  "It could not be completed. Try again.": "完了できませんでした。もう一度お試しください。",
+  "You no longer have access to that server.": "このサーバーへのアクセス権はなくなりました。"
 }

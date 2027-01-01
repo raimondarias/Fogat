@@ -528,5 +528,7 @@
   "This phone does not have the files of the game yet. Get them from your PC.": "이 휴대전화에는 아직 게임 파일이 없습니다. PC에서 가져오세요.",
   "The connection with that device was lost.": "해당 기기와의 연결이 끊겼습니다.",
   "That device is not connected.": "해당 기기가 연결되어 있지 않습니다.",
-  "The keys for controlling other devices could not be read.": "다른 기기를 제어하기 위한 키를 읽을 수 없습니다."
+  "The keys for controlling other devices could not be read.": "다른 기기를 제어하기 위한 키를 읽을 수 없습니다.",
+  "It could not be completed. Try again.": "완료하지 못했습니다. 다시 시도하세요.",
+  "You no longer have access to that server.": "더 이상 이 서버에 접근할 수 없습니다."
 }

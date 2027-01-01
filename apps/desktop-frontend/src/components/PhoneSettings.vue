@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { CopyIcon, PlusIcon } from '@orbiont/assets';
+import { CopyIcon, PencilIcon, PlusIcon } from '@orbiont/assets';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import * as api from '../api';
-import { confirm } from '../composables/feedback';
+import { ask, confirm } from '../composables/feedback';
 import { privateValue, streamerMode } from '../composables/privacy';
 import { copyText, run } from '../composables/servers';
 import { formatDate, t, tBackend, type TextKey } from '../i18n';
@@ -57,6 +57,12 @@ const setRole = async (phone: api.Phone, role: string) => {
   await run(() => api.remoteSetRole(phone.id, role as api.PhoneRole));
   await load();
 };
+async function rename(phone: api.Phone) {
+  const name = await ask({ title: t('serverMenu.renameTitle', { name: privateValue(phone.name) }), label: t('create.name'), value: phone.name, confirmLabel: t('common.save') });
+  if (!name || name === phone.name) return;
+  await run(() => api.remoteRename(phone.id, name.slice(0, 40)));
+  await load();
+}
 async function remove(phone: api.Phone) {
   const { confirmed } = await confirm({
     title: t('phones.removeTitle', { name: phone.name }),
@@ -131,6 +137,7 @@ onUnmounted(() => {
               {{ phone.connected ? t('phones.connected') : phone.lastSeen ? t('phones.seen', { date: when(phone.lastSeen) }) : t('phones.never') }}
             </p>
           </div>
+          <Button icon-only :aria-label="`${t('serverMenu.rename')}: ${privateValue(phone.name)}`" :title="t('serverMenu.rename')" @click="rename(phone)"><PencilIcon aria-hidden="true" /></Button>
           <div class="w-44">
             <Select :model-value="phone.role" :options="roles" :aria-label="`${t('phones.roleLabel')}: ${phone.name}`" @update:model-value="setRole(phone, $event)" />
           </div>

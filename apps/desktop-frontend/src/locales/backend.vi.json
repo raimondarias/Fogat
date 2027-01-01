@@ -528,5 +528,7 @@
   "This phone does not have the files of the game yet. Get them from your PC.": "Điện thoại này chưa có các tệp trò chơi. Hãy lấy từ máy tính của bạn.",
   "The connection with that device was lost.": "Đã mất kết nối với thiết bị đó.",
   "That device is not connected.": "Thiết bị đó chưa được kết nối.",
-  "The keys for controlling other devices could not be read.": "Không đọc được khóa để điều khiển thiết bị khác."
+  "The keys for controlling other devices could not be read.": "Không đọc được khóa để điều khiển thiết bị khác.",
+  "It could not be completed. Try again.": "Không thể hoàn tất. Hãy thử lại.",
+  "You no longer have access to that server.": "Bạn không còn quyền truy cập máy chủ đó."
 }

@@ -2012,5 +2012,19 @@
   "devices.forget": "Nu mai administra",
   "devices.forgetTitle": "Nu mai administrezi {name}?",
   "devices.forgetText": "Serverele lui nu vor mai apărea pe acest PC. Telefonul va putea controla în continuare acest PC.",
-  "devices.setUp": "Finalizează configurarea acestui server pe telefon."
+  "shared.may": "Vei putea folosi:",
+  "shared.onlyLook": "doar vizualizarea serverului",
+  "shared.accept": "Acceptă",
+  "shared.decline": "Refuză",
+  "shared.leave": "Părăsește serverul",
+  "shared.leaveTitle": "Părăsești {name}?",
+  "shared.leaveText": "Ca să revii, vei avea nevoie de o nouă invitație.",
+  "shared.empty": "Nimeni nu partajează încă un server cu tine. Dă-i ID-ul tău Discord persoanei care te va invita.",
+  "shared.id": "ID-ul tău Discord",
+  "shared.waitTitle": "Se așteaptă să te accepte {name}",
+  "shared.waitText": "Spune-i acest număr persoanei {name}. Pe PC-ul său trebuie să apară același număr.",
+  "shared.waiting": "Se așteaptă răspunsul…",
+  "shared.hostOff": "PC-ul lui {name} nu este conectat. Încearcă mai târziu.",
+  "shared.hostRefused": "{name} nu a acceptat acest dispozitiv.",
+  "shared.from": "De la {name}"
 }

@@ -1990,5 +1990,19 @@
   "devices.forget": "Ngừng quản lý",
   "devices.forgetTitle": "Ngừng quản lý {name}?",
   "devices.forgetText": "Các máy chủ của nó sẽ không còn hiện trên PC này. Điện thoại vẫn điều khiển được PC này.",
-  "devices.setUp": "Hãy hoàn tất thiết lập máy chủ này trên điện thoại."
+  "shared.may": "Bạn sẽ dùng được:",
+  "shared.onlyLook": "chỉ xem máy chủ",
+  "shared.accept": "Chấp nhận",
+  "shared.decline": "Từ chối",
+  "shared.leave": "Rời máy chủ",
+  "shared.leaveTitle": "Rời {name}?",
+  "shared.leaveText": "Để quay lại, bạn phải được mời lần nữa.",
+  "shared.empty": "Chưa ai chia sẻ máy chủ với bạn. Hãy đưa ID Discord của bạn cho người sẽ mời bạn.",
+  "shared.id": "ID Discord của bạn",
+  "shared.waitTitle": "Đang chờ {name} chấp thuận bạn",
+  "shared.waitText": "Hãy cho {name} biết số này. PC của người đó phải hiện đúng số đó.",
+  "shared.waiting": "Đang chờ trả lời…",
+  "shared.hostOff": "PC của {name} chưa kết nối. Hãy thử lại sau.",
+  "shared.hostRefused": "{name} không chấp nhận thiết bị này.",
+  "shared.from": "Từ {name}"
 }

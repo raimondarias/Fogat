@@ -1990,5 +1990,19 @@
   "devices.forget": "停止管理",
   "devices.forgetTitle": "停止管理 {name}？",
   "devices.forgetText": "它的服务器将不再显示在这台电脑上。手机仍可控制这台电脑。",
-  "devices.setUp": "请在手机上完成此服务器的设置。"
+  "shared.may": "你将可以使用：",
+  "shared.onlyLook": "仅能查看服务器",
+  "shared.accept": "接受",
+  "shared.decline": "拒绝",
+  "shared.leave": "退出服务器",
+  "shared.leaveTitle": "要退出 {name} 吗？",
+  "shared.leaveText": "要再次加入，需要重新受邀。",
+  "shared.empty": "还没有人与你共享服务器。请把你的 Discord ID 提供给要邀请你的人。",
+  "shared.id": "你的 Discord ID",
+  "shared.waitTitle": "等待 {name} 接受你",
+  "shared.waitText": "请把这个号码告诉 {name}。对方电脑上应显示相同的号码。",
+  "shared.waiting": "正在等待回复…",
+  "shared.hostOff": "{name} 的电脑未连接。请稍后重试。",
+  "shared.hostRefused": "{name} 未接受此设备。",
+  "shared.from": "来自 {name}"
 }

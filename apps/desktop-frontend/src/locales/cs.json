@@ -2012,5 +2012,19 @@
   "devices.forget": "Přestat spravovat",
   "devices.forgetTitle": "Přestat spravovat {name}?",
   "devices.forgetText": "Jeho servery se na tomto PC přestanou zobrazovat. Telefon bude moci toto PC dál ovládat.",
-  "devices.setUp": "Dokonči nastavení tohoto serveru v telefonu."
+  "shared.may": "Budete moci používat:",
+  "shared.onlyLook": "jen zobrazení serveru",
+  "shared.accept": "Přijmout",
+  "shared.decline": "Odmítnout",
+  "shared.leave": "Opustit server",
+  "shared.leaveTitle": "Opustit {name}?",
+  "shared.leaveText": "Pro návrat budete potřebovat novou pozvánku.",
+  "shared.empty": "Zatím s vámi nikdo žádný server nesdílí. Dejte své ID na Discordu tomu, kdo vás bude zvát.",
+  "shared.id": "Vaše ID na Discordu",
+  "shared.waitTitle": "Čeká se na přijetí: {name}",
+  "shared.waitText": "Sdělte toto číslo této osobě: {name}. Na jejím PC se musí zobrazit stejné.",
+  "shared.waiting": "Čeká se na odpověď…",
+  "shared.hostOff": "PC uživatele {name} není připojen. Zkuste to později.",
+  "shared.hostRefused": "{name}: toto zařízení nebylo přijato.",
+  "shared.from": "Od: {name}"
 }

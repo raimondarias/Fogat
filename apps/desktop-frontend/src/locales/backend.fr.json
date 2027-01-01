@@ -528,5 +528,7 @@
   "This phone does not have the files of the game yet. Get them from your PC.": "Ce téléphone n’a pas encore les fichiers du jeu. Récupérez-les depuis votre PC.",
   "The connection with that device was lost.": "La connexion avec cet appareil a été perdue.",
   "That device is not connected.": "Cet appareil n’est pas connecté.",
-  "The keys for controlling other devices could not be read.": "Impossible de lire les clés pour contrôler d’autres appareils."
+  "The keys for controlling other devices could not be read.": "Impossible de lire les clés pour contrôler d’autres appareils.",
+  "It could not be completed. Try again.": "L’opération n’a pas pu aboutir. Réessayez.",
+  "You no longer have access to that server.": "Vous n’avez plus accès à ce serveur."
 }

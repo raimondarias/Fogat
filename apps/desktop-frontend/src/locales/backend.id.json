@@ -528,5 +528,7 @@
   "This phone does not have the files of the game yet. Get them from your PC.": "Ponsel ini belum memiliki berkas game. Ambil dari PC Anda.",
   "The connection with that device was lost.": "Koneksi dengan perangkat itu terputus.",
   "That device is not connected.": "Perangkat itu tidak terhubung.",
-  "The keys for controlling other devices could not be read.": "Kunci untuk mengendalikan perangkat lain tidak dapat dibaca."
+  "The keys for controlling other devices could not be read.": "Kunci untuk mengendalikan perangkat lain tidak dapat dibaca.",
+  "It could not be completed. Try again.": "Tidak dapat diselesaikan. Coba lagi.",
+  "You no longer have access to that server.": "Anda tidak lagi punya akses ke server itu."
 }

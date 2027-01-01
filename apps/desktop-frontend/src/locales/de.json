@@ -1990,5 +1990,19 @@
   "devices.forget": "Nicht mehr verwalten",
   "devices.forgetTitle": "{name} nicht mehr verwalten?",
   "devices.forgetText": "Seine Server erscheinen nicht mehr auf diesem PC. Das Handy kann diesen PC weiterhin steuern.",
-  "devices.setUp": "Schließe die Einrichtung dieses Servers auf dem Handy ab."
+  "shared.may": "Du kannst Folgendes nutzen:",
+  "shared.onlyLook": "nur den Server ansehen",
+  "shared.accept": "Annehmen",
+  "shared.decline": "Ablehnen",
+  "shared.leave": "Server verlassen",
+  "shared.leaveTitle": "{name} verlassen?",
+  "shared.leaveText": "Um zurückzukommen, brauchst du eine neue Einladung.",
+  "shared.empty": "Noch teilt niemand einen Server mit dir. Gib deine Discord-ID an die Person weiter, die dich einladen will.",
+  "shared.id": "Deine Discord-ID",
+  "shared.waitTitle": "Warten, bis {name} dich annimmt",
+  "shared.waitText": "Nenne {name} diese Nummer. Auf dem PC dort muss dieselbe erscheinen.",
+  "shared.waiting": "Warten auf Antwort…",
+  "shared.hostOff": "Der PC von {name} ist nicht verbunden. Versuch es später erneut.",
+  "shared.hostRefused": "{name} hat dieses Gerät nicht angenommen.",
+  "shared.from": "Von {name}"
 }

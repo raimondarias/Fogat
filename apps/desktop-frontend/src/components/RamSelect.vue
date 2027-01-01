@@ -10,15 +10,17 @@ import Input from '@fogat/ui/components/base/inputs/Input.vue';
 const SIZES_MB = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64].map((gb) => gb * 1024);
 const CUSTOM = 'custom';
 
-const props = defineProps<{ id?: string; modelValue: number | undefined; disabled?: boolean }>();
+const props = defineProps<{ id?: string; modelValue: number | undefined; disabled?: boolean; totalMb?: number | null }>();
 const emit = defineEmits<{ 'update:modelValue': [value: number | undefined] }>();
 void loadMemory();
+/** Of the device that has the server, which may be another one. */
+const total = computed(() => props.totalMb ?? memory.value?.totalMb ?? null);
 
 /** Stays while typing: "4096" goes through sizes that are in the list. */
 const typing = ref(false);
 /** Only what fits in this PC, plus whatever it already had. */
 const sizes = computed(() =>
-  SIZES_MB.filter((mb) => mb === props.modelValue || mb < (memory.value?.totalMb ?? 16 * 1024 + 1)),
+  SIZES_MB.filter((mb) => mb === props.modelValue || mb < (total.value ?? 16 * 1024 + 1)),
 );
 const choice = computed(() =>
   !typing.value && sizes.value.includes(props.modelValue ?? 0) ? String(props.modelValue) : CUSTOM,
@@ -33,7 +35,7 @@ const options = computed(() => [
 
 const tooSmall = computed(() => choice.value === CUSTOM && (props.modelValue ?? 0) < 512);
 const tooMuch = computed(
-  () => memory.value !== null && (props.modelValue ?? 0) > memory.value.totalMb * 0.75,
+  () => total.value !== null && (props.modelValue ?? 0) > total.value * 0.75,
 );
 
 type Unit = 'GB' | 'MB';
@@ -107,7 +109,7 @@ function choose(value: string) {
     </Input>
     <p v-if="tooSmall" class="field-error" role="alert">{{ t('ram.min') }}</p>
     <p v-else-if="tooMuch" class="m-0 mt-1.5 text-sm text-orange" role="status">
-      {{ t('ram.tooMuch', { total: formatRam(Math.round((memory?.totalMb ?? 0) / 1024) * 1024) }) }}
+      {{ t('ram.tooMuch', { total: formatRam(Math.round((total ?? 0) / 1024) * 1024) }) }}
     </p>
   </div>
 </template>

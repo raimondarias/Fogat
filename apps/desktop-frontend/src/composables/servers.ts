@@ -13,6 +13,17 @@ type Action = 'install' | 'start' | 'stop' | 'restart' | 'version' | 'reinstall'
 
 export const servers = ref<ServerRecord[]>([]);
 export const states = ref<Record<number, ServerState>>({});
+/** The ones of other devices, with their states. Their ids are below zero. */
+export const farServers = ref<ServerRecord[]>([]);
+let farStates: Record<number, ServerState> = {};
+export function setFarServers(list: ServerRecord[], now: Record<number, ServerState>): void {
+  farServers.value = list;
+  const here = Object.entries(states.value).filter(([id]) => Number(id) > 0);
+  farStates = now;
+  states.value = { ...Object.fromEntries(here), ...now };
+}
+export const findServer = (id: number): ServerRecord | undefined =>
+  (id < 0 ? farServers : servers).value.find((server) => server.id === id);
 export const loaded = ref(false);
 export const loadError = ref('');
 export const pending = ref<Record<number, Action | undefined>>({});
@@ -22,7 +33,7 @@ export const progress = ref<Record<number, string>>({});
 export async function refreshStates(): Promise<void> {
   try {
     const list = await api.listServerStates();
-    states.value = Object.fromEntries(list.map((state) => [state.id, state]));
+    states.value = { ...Object.fromEntries(list.map((state) => [state.id, state])), ...farStates };
     // Created or installed from a phone.
     const known = new Map(servers.value.map((server) => [server.id, server.installed]));
     if (loaded.value && list.some((state) => known.get(state.id) !== state.installed)) servers.value = await api.listServers();
@@ -70,7 +81,7 @@ function onNotice({ serverId, notice, error }: { serverId: number; notice: Notic
 }
 
 export function useServer(id: () => number) {
-  const record = computed(() => servers.value.find((server) => server.id === id()));
+  const record = computed(() => findServer(id()));
   const state = computed<ServerState | undefined>(() => states.value[id()]);
   const status = computed(() => statusOf(id()));
   return { record, state, status };

@@ -8,6 +8,7 @@ import { confirm } from '../../composables/feedback';
 import { refreshServers, run, useServer } from '../../composables/servers';
 import { openSettings, settingsSection } from '../../composables/settingsWindow';
 import { runTask } from '../../composables/tasks';
+import { isFar } from '../../farCalls';
 import { formatDate, formatSize, t, tn, type TextKey } from '../../i18n';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
@@ -112,6 +113,7 @@ watch(
   },
 );
 async function loadLimits() {
+  if (isFar(props.serverId)) return;
   try {
     const settings = await api.getSettings();
     interval.value = settings.backupsIntervalHours;
@@ -130,7 +132,7 @@ onMounted(() => {
 
 <template>
   <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
-    <p class="m-0 min-w-64 flex-1 leading-relaxed text-secondary">
+    <p v-if="!isFar(serverId)" class="m-0 min-w-64 flex-1 leading-relaxed text-secondary">
       {{ interval > 0 ? t('backups.scheduleOn', { hours: interval }) : t('backups.scheduleOff') }}
       <template v-if="kept">{{ tn('backups.kept', kept) }}</template>
       <button type="button" class="link-button ms-2 align-middle" @click="openSettings('backups')">{{ t('backups.changeSchedule') }}</button>

@@ -2034,5 +2034,19 @@
   "devices.forget": "Przestań zarządzać",
   "devices.forgetTitle": "Przestać zarządzać {name}?",
   "devices.forgetText": "Jego serwery nie będą już widoczne na tym komputerze. Telefon nadal będzie mógł nim sterować.",
-  "devices.setUp": "Dokończ konfigurację tego serwera na telefonie."
+  "shared.may": "Będzie można używać:",
+  "shared.onlyLook": "tylko podgląd serwera",
+  "shared.accept": "Przyjmij",
+  "shared.decline": "Odrzuć",
+  "shared.leave": "Opuść serwer",
+  "shared.leaveTitle": "Opuścić {name}?",
+  "shared.leaveText": "Aby wrócić, potrzebne będzie nowe zaproszenie.",
+  "shared.empty": "Nikt jeszcze nie udostępnia ci serwera. Podaj swój ID Discord osobie, która ma cię zaprosić.",
+  "shared.id": "Twój ID Discord",
+  "shared.waitTitle": "Oczekiwanie na akceptację: {name}",
+  "shared.waitText": "Podaj ten numer tej osobie: {name}. Na jej PC musi pojawić się ten sam.",
+  "shared.waiting": "Oczekiwanie na odpowiedź…",
+  "shared.hostOff": "PC użytkownika {name} nie jest połączony. Spróbuj później.",
+  "shared.hostRefused": "{name}: to urządzenie nie zostało zaakceptowane.",
+  "shared.from": "Od: {name}"
 }

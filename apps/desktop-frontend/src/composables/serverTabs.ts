@@ -19,7 +19,10 @@ import {
 } from '@orbiont/assets';
 import type { Component } from 'vue';
 
+import type { Permission } from '../access';
+import { isFar, isShared } from '../farCalls';
 import type { TextKey } from '../i18n';
+import { may } from './devices';
 
 /** Sections of a server, by what they are for. The first group has no heading. */
 export const TAB_GROUPS = [
@@ -64,8 +67,42 @@ export function hasTab(tab: ServerTab, kind = ''): boolean {
   if (tab === 'content') return isBedrock(kind) || jarsOf(kind).length > 0;
   return tab !== 'datapacks' || !isBedrock(kind);
 }
-export const groupsOf = (kind = '') =>
-  TAB_GROUPS.map((group) => ({ ...group, tabs: group.tabs.filter((tab) => hasTab(tab, kind)) }));
+/** What each page takes in another device. The ones that are not here need that device. */
+const FAR: Partial<Record<ServerTab, Permission[]>> = {
+  console: ['console'],
+  players: [],
+  content: ['content'],
+  datapacks: ['worlds'],
+  worlds: ['worlds'],
+  files: ['files'],
+  backups: ['backups'],
+  schedules: ['settings'],
+  startup: ['settings'],
+  properties: ['settings'],
+  gamerules: ['settings'],
+};
+/** The pages of one server: its software, and what it lets do from here. */
+export function canOpen(tab: ServerTab, id: number, kind = ''): boolean {
+  if (!hasTab(tab, kind)) return false;
+  if (!isFar(id)) return true;
+  // The memory and processor are of whoever shares it.
+  if (tab === 'startup' && isShared(id)) return false;
+  if (tab === 'content' && isBedrock(kind)) return false;
+  const needs = FAR[tab];
+  return needs !== undefined && may(id, ...needs);
+}
+export const configTabsOf = (id: number, kind = '') => CONFIG_TABS.filter((tab) => canOpen(tab, id, kind));
+/** The one that was asked for or, if it is not there, the closest. */
+export function openable(wanted: ServerTab, id: number, kind = ''): ServerTab {
+  if (canOpen(wanted, id, kind)) return wanted;
+  const config = isConfigTab(wanted) ? configTabsOf(id, kind)[0] : undefined;
+  return config ?? (canOpen('console', id, kind) ? 'console' : 'players');
+}
+export const groupsOf = (id: number, kind = '') =>
+  TAB_GROUPS.map((group) => ({
+    ...group,
+    tabs: group.tabs.filter((tab) => (tab === 'settings' ? configTabsOf(id, kind).length > 0 : canOpen(tab, id, kind))),
+  })).filter((group) => group.tabs.length);
 
 export function tabOf(value: unknown): ServerTab {
   return SERVER_TABS.find((name) => name === value) ?? 'console';
