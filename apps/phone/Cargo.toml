@@ -21,6 +21,4 @@ tauri-build = { version = "2", features = [] }
 fogat-core = { path = "../../crates/fogat-core" }
 fogat-desktop = { path = "../desktop/src-tauri" }
 tauri = { version = "2", features = [] }
-# Here too: only its direct dependencies can give permissions to the page.
-tauri-plugin-dialog = "2" # MIT/Apache-2.0
 libc = "0.2" # MIT/Apache-2.0

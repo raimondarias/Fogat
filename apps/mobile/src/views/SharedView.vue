@@ -179,7 +179,7 @@ async function copyId() {
 
 <style scoped>
 .shared {
-  padding-top: calc(0.5rem + env(safe-area-inset-top));
+  padding-top: calc(0.5rem + var(--safe-top));
 }
 .top {
   min-height: 3rem;

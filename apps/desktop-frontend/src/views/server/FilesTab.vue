@@ -287,7 +287,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col" :class="wide ? 'fixed inset-0 z-30 bg-surface-1 p-6 pt-[calc(1.5rem+var(--safe-top))] pb-[calc(1.5rem+var(--safe-bottom))]' : ''">
+  <div class="flex min-h-0 flex-1 flex-col" :class="wide ? 'fixed inset-0 z-30 bg-surface-1 p-6' : ''">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
       <nav class="flex min-w-48 flex-1 flex-wrap items-center" :aria-label="t('files.path')">
         <Button icon-only class="me-2" :aria-label="t('files.root')" :title="t('files.root')" @click="go({})">

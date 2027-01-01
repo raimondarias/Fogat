@@ -91,7 +91,7 @@ async function save() {
           <Input id="task-command" v-model="command" wrapper-class="w-full" input-class="font-mono !text-sm" placeholder="say Hola" :maxlength="250" autocomplete="off" autocapitalize="off" :spellcheck="false" />
           <p class="field-hint">{{ t('schedules.commandHint') }}</p>
         </div>
-        <div class="grid grid-cols-2 max-md:grid-cols-1 gap-x-5">
+        <div class="grid grid-cols-2 gap-x-5">
           <div>
             <label for="task-when" class="field-label">{{ t('schedules.when') }}</label>
             <Select

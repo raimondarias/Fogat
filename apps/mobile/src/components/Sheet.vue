@@ -51,7 +51,7 @@ dialog {
   width: calc(100% - 1rem);
   max-width: 40rem;
   max-height: 86dvh;
-  margin: auto auto calc(0.5rem + env(safe-area-inset-bottom));
+  margin: auto auto calc(0.5rem + var(--safe-bottom));
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 1.75rem;

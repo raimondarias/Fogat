@@ -1979,9 +1979,5 @@
   "running.restarts": "The server is on: it will stop, and it will start again when this finishes. Connected players will be disconnected.",
   "delete.running": "The server is on, so it will be stopped first.",
   "files.inUse": "The server is on and may be using it.",
-  "files.worldInUse": "The server is on and keeps saving this world. Changing its files now can damage it.",
-  "phone.pcs": "Your PCs",
-  "phone.battery": "Android may close your servers to save battery. Let Fogat run without limits so they stay on.",
-  "phone.batteryAllow": "Allow",
-  "phone.notYet": "Not available on the phone yet."
+  "files.worldInUse": "The server is on and keeps saving this world. Changing its files now can damage it."
 }

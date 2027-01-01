@@ -28,7 +28,6 @@ import PhoneIcon from '../assets/phone.svg';
 import AccountSettings from './AccountSettings.vue';
 import AddressSettings from './AddressSettings.vue';
 import AppearanceSettings from './AppearanceSettings.vue';
-import { phone } from '../composables/shell';
 import ModalWindow from './ModalWindow.vue';
 import NumberChoice from './NumberChoice.vue';
 import PhoneSettings from './PhoneSettings.vue';
@@ -217,17 +216,17 @@ onUnmounted(() => unlisten?.());
 
 <template>
   <ModalWindow :title="t('settings.title')" large @close="close">
-    <div class="flex min-h-0 flex-1 max-md:flex-col">
+    <div class="flex min-h-0 flex-1">
       <!-- The same measures as the sidebar of the window behind. -->
-      <div class="settings-nav flex shrink-0 flex-col border-0 border-e border-solid border-surface-5 bg-surface-3 p-2 pt-0 max-md:border-b max-md:border-e-0 max-md:pt-2">
-        <nav class="min-h-0 flex-1 overflow-y-auto max-md:flex max-md:gap-0.5" :aria-label="t('settings.title')">
-          <section v-for="group in SETTINGS_GROUPS" :key="group.title" class="flex flex-col gap-0.5 max-md:shrink-0 max-md:flex-row" :aria-labelledby="group.title">
-            <h3 :id="group.title" class="nav-heading truncate max-md:sr-only">{{ t(group.title) }}</h3>
+      <div class="settings-nav flex shrink-0 flex-col border-0 border-e border-solid border-surface-5 bg-surface-3 p-2 pt-0">
+        <nav class="min-h-0 flex-1 overflow-y-auto" :aria-label="t('settings.title')">
+          <section v-for="group in SETTINGS_GROUPS" :key="group.title" class="flex flex-col gap-0.5" :aria-labelledby="group.title">
+            <h3 :id="group.title" class="nav-heading truncate">{{ t(group.title) }}</h3>
             <button
               v-for="section in group.sections"
               :key="section"
               type="button"
-              class="nav-link max-md:!w-auto max-md:whitespace-nowrap"
+              class="nav-link"
               :class="section === settingsSection ? 'nav-current' : ''"
               :aria-current="section === settingsSection ? 'page' : undefined"
               @click="settingsSection = section"
@@ -239,7 +238,7 @@ onUnmounted(() => unlisten?.());
         </nav>
       </div>
 
-      <div class="flex min-w-0 flex-1 flex-col overflow-y-auto bg-surface-2 p-6 max-md:p-4">
+      <div class="flex min-w-0 flex-1 flex-col overflow-y-auto bg-surface-2 p-6">
         <p v-if="loading" class="m-0 text-secondary" aria-live="polite">{{ t('common.loading') }}</p>
 
         <section v-else-if="settingsSection === 'appearance'" class="flex max-w-xl flex-col gap-7">
@@ -247,7 +246,7 @@ onUnmounted(() => unlisten?.());
             <label for="field-language" class="field-label">{{ t('settings.language') }}</label>
             <Select id="field-language" v-model="language" :options="LANGUAGES" />
           </div>
-          <div v-if="!phone">
+          <div>
             <label for="field-close" class="field-label">{{ t('settings.closeAction') }}</label>
             <Select id="field-close" v-model="closeAction" :options="closeOptions" />
             <p class="field-hint">{{ t('settings.closeActionHint') }}</p>
@@ -348,7 +347,7 @@ onUnmounted(() => unlisten?.());
             </div>
             <Button @click="replayTour">{{ t('tour.replay') }}</Button>
           </div>
-          <div v-if="!phone" class="flex flex-wrap items-center gap-4 border-0 border-t border-solid border-surface-5 pt-5">
+          <div class="flex flex-wrap items-center gap-4 border-0 border-t border-solid border-surface-5 pt-5">
             <div class="min-w-64 flex-1">
               <h3 class="panel-title">{{ t('settings.logs') }}</h3>
               <p class="m-0 mt-1 text-secondary">{{ t('settings.logsText') }}</p>
@@ -367,10 +366,5 @@ onUnmounted(() => unlisten?.());
 <style scoped>
 .settings-nav {
   width: var(--sidebar);
-}
-@media (max-width: 767px) {
-  .settings-nav {
-    width: auto;
-  }
 }
 </style>

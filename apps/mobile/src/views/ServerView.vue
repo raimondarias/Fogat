@@ -119,7 +119,7 @@ const slide = sideways({
   flex-shrink: 0;
   width: calc(100% - 2rem);
   max-width: 38rem;
-  margin: calc(0.5rem + env(safe-area-inset-top)) auto 0.75rem;
+  margin: calc(0.5rem + var(--safe-top)) auto 0.75rem;
   border: 1px solid var(--line);
   border-radius: 1.5rem;
   background: var(--card);

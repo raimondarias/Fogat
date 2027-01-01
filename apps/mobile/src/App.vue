@@ -8,6 +8,7 @@ import PcsSheet from './components/PcsSheet.vue';
 import SettingsSheet from './components/SettingsSheet.vue';
 import Sheet from './components/Sheet.vue';
 import { question, run, toast, toasts } from './feedback';
+import { inside } from './here';
 import { locale, t } from './i18n';
 import { link, onNotice, reconnect } from './link';
 import { noticeText } from './notices';
@@ -46,6 +47,11 @@ function takeGuest() {
   void run(() => finishSignIn(back[1]!)).then(() => (entering.value = false));
 }
 function takeHash() {
+  // From the servers of this phone, to pair one more PC.
+  if (location.hash === '#add') {
+    history.replaceState(history.state, '', location.pathname);
+    add();
+  }
   takeInvite();
   takeGuest();
 }
@@ -89,8 +95,8 @@ function answer(yes: boolean) {
   question.value = null;
 }
 onNotice((notice) => toast(notice.kind === 'restarting' ? 'plain' : 'bad', noticeText(notice, locale.value).join('. ')));
-onMounted(checkPush);
-watch(() => link.room + link.phase, () => link.phase === 'online' && void checkPush());
+if (!inside) onMounted(checkPush);
+watch(() => link.room + link.phase, () => !inside && link.phase === 'online' && void checkPush());
 watch(() => link.removed, (pc) => pc && (link.pcs.length > 0 || account.person) && toast('bad', link.removedGuest ? t('shared.gone') : t('pair.removed', { pc })));
 </script>
 
@@ -170,7 +176,7 @@ main .trouble {
 .toasts {
   position: fixed;
   z-index: 10;
-  inset: calc(0.75rem + env(safe-area-inset-top)) 1rem auto;
+  inset: calc(0.75rem + var(--safe-top)) 1rem auto;
   /* Nothing of the look a popover brings. */
   width: auto;
   height: auto;

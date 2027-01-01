@@ -3508,6 +3508,8 @@ fn begin(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let handle = app.app_handle().clone();
     let on_line = Arc::new(move |server_id, line| {
         remote::on_line(&handle, server_id, &line);
+        #[cfg(mobile)]
+        phone::on_line(&handle, server_id, &line);
         let _ = handle.emit("server-console", ConsoleEvent { server_id, line });
     });
     #[cfg(desktop)]
@@ -3778,7 +3780,13 @@ fn commands() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         #[cfg(mobile)]
         phone::here_bars,
         #[cfg(mobile)]
-        phone::here_panel
+        phone::here_panel,
+        #[cfg(mobile)]
+        phone::here_opened,
+        #[cfg(mobile)]
+        phone::here_open,
+        #[cfg(mobile)]
+        phone::here_ask
     ]
 }
 

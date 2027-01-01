@@ -30,7 +30,7 @@ onUnmounted(() => (unsaved.value = false));
   position: fixed;
   z-index: 6;
   left: 50%;
-  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  bottom: calc(0.75rem + var(--safe-bottom));
   display: flex;
   gap: 0.5rem;
   width: min(27rem, calc(100% - 2rem));

@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { CalendarClock, ChevronRight, Folder, Globe, LoaderCircle, Puzzle, Rocket, ScrollText, SlidersHorizontal } from 'lucide-vue-next';
+import { CalendarClock, ChevronRight, Folder, Globe, Link, LoaderCircle, Puzzle, Rocket, ScrollText, SlidersHorizontal } from 'lucide-vue-next';
 import { computed, ref, watch, type Component } from 'vue';
 
+import OwnServer from '../components/OwnServer.vue';
+import { inside } from '../here';
 import { locale, loadSettingTexts, problem, t } from '../i18n';
 import { link, type Server } from '../link';
 import { openPage, route, type Page } from '../route';
+import AddressPage from './manage/AddressPage.vue';
 import ContentPage from './manage/ContentPage.vue';
 import FilesPage from './manage/FilesPage.vue';
 import GamerulesPage from './manage/GamerulesPage.vue';
@@ -23,6 +26,7 @@ const pages: Record<Page, { icon: Component; view: Component }> = {
   content: { icon: Puzzle, view: ContentPage },
   worlds: { icon: Globe, view: WorldsPage },
   files: { icon: Folder, view: FilesPage },
+  address: { icon: Link, view: AddressPage },
 };
 const names = computed(() => pagesOf(props.server));
 /** That Fogat is from before these pages. */
@@ -51,18 +55,21 @@ watch(locale, prepare, { immediate: true });
     </div>
     <p v-else-if="!ready" class="wait" role="status"><LoaderCircle class="spin soft" :size="24" aria-hidden="true" /><span class="sr">{{ t('common.loading') }}</span></p>
     <component :is="pages[route.page].view" v-else-if="route.page && names.includes(route.page)" :server="server" />
-    <ul v-else class="list">
-      <li v-for="name in names" :key="name">
-        <button type="button" class="item row" @click="openPage(name)">
-          <span class="what" aria-hidden="true"><component :is="pages[name].icon" :size="20" /></span>
-          <span class="grow">
-            <span class="name">{{ pageTitle(name, server) }}</span>
-            <span class="soft small about">{{ t(`manage.${name}`) }}</span>
-          </span>
-          <ChevronRight :size="18" class="soft flip" aria-hidden="true" />
-        </button>
-      </li>
-    </ul>
+    <template v-else>
+      <ul class="list">
+        <li v-for="name in names" :key="name">
+          <button type="button" class="item row" @click="openPage(name)">
+            <span class="what" aria-hidden="true"><component :is="pages[name].icon" :size="20" /></span>
+            <span class="grow">
+              <span class="name">{{ pageTitle(name, server) }}</span>
+              <span class="soft small about">{{ t(`manage.${name}`) }}</span>
+            </span>
+            <ChevronRight :size="18" class="soft flip" aria-hidden="true" />
+          </button>
+        </li>
+      </ul>
+      <OwnServer v-if="inside" :server="server" />
+    </template>
   </div>
 </template>
 

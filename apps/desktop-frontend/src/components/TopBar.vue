@@ -6,7 +6,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router';
 import type { ServerRecord } from '../api';
 import { servers, states } from '../composables/servers';
 import { menuLook, tabOf } from '../composables/serverTabs';
-import { collapsed, drawer, narrow, windowButtons } from '../composables/shell';
+import { collapsed, windowButtons } from '../composables/shell';
 import { t, tn } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
 import FogatLogo from './FogatLogo.vue';
@@ -50,32 +50,31 @@ const running = computed(() => servers.value.filter((server) => states.value[ser
 
 <template>
   <header data-tauri-drag-region class="flex h-12 shrink-0 select-none items-center gap-4 pr-4" :class="windowButtons ? 'pl-[88px]' : 'pl-4'">
-    <div data-tauri-drag-region class="brand flex shrink-0 items-center max-md:hidden" :class="{ 'brand-wide': !collapsed, 'brand-mac': windowButtons }">
+    <div data-tauri-drag-region class="brand flex shrink-0 items-center" :class="{ 'brand-wide': !collapsed, 'brand-mac': windowButtons }">
       <RouterLink to="/" class="rounded-lg" :aria-label="`Fogat: ${t('nav.servers')}`"><FogatLogo :scale="2" /></RouterLink>
     </div>
     <div data-tauri-drag-region class="flex shrink-0 items-center gap-2">
       <Button
         icon-only
         size="sm"
-        :aria-label="collapsed || narrow ? t('nav.expand') : t('nav.collapse')"
-        :title="collapsed || narrow ? t('nav.expand') : t('nav.collapse')"
-        :aria-expanded="narrow ? drawer : !collapsed"
-        aria-controls="sidebar"
-        @click="narrow ? (drawer = !drawer) : (collapsed = !collapsed)"
+        :aria-label="collapsed ? t('nav.expand') : t('nav.collapse')"
+        :title="collapsed ? t('nav.expand') : t('nav.collapse')"
+        :aria-expanded="!collapsed"
+        @click="collapsed = !collapsed"
       >
         <PanelLeftIcon class="flip size-icon-sm" aria-hidden="true" />
       </Button>
       <Button icon-only size="sm" :disabled="!can.back" :aria-label="t('nav.goBack')" :title="t('nav.goBack')" @click="router.back()">
         <ChevronLeftIcon class="flip size-icon-sm" aria-hidden="true" />
       </Button>
-      <Button v-if="!narrow" icon-only size="sm" :disabled="!can.forward" :aria-label="t('nav.goForward')" :title="t('nav.goForward')" @click="router.forward()">
+      <Button icon-only size="sm" :disabled="!can.forward" :aria-label="t('nav.goForward')" :title="t('nav.goForward')" @click="router.forward()">
         <ChevronRightIcon class="flip size-icon-sm" aria-hidden="true" />
       </Button>
     </div>
     <nav data-tauri-drag-region class="min-w-0 flex-1" :aria-label="t('nav.path')">
       <ol data-tauri-drag-region class="m-0 flex min-w-0 list-none items-center gap-1.5 p-0">
-        <li v-for="(crumb, index) in crumbs" :key="index" data-tauri-drag-region class="flex items-center gap-1.5" :class="[crumb.image ? 'min-w-0' : 'shrink-0', index < crumbs.length - 1 ? 'max-md:hidden' : '']">
-          <ChevronRightIcon v-if="index && !narrow" class="flip pointer-events-none size-icon-sm shrink-0" aria-hidden="true" />
+        <li v-for="(crumb, index) in crumbs" :key="index" data-tauri-drag-region class="flex items-center gap-1.5" :class="crumb.image ? 'min-w-0' : 'shrink-0'">
+          <ChevronRightIcon v-if="index" class="flip pointer-events-none size-icon-sm shrink-0" aria-hidden="true" />
           <component
             :is="index < crumbs.length - 1 && crumb.to ? RouterLink : 'span'"
             :to="index < crumbs.length - 1 ? crumb.to : undefined"
@@ -91,7 +90,7 @@ const running = computed(() => servers.value.filter((server) => states.value[ser
         </li>
       </ol>
     </nav>
-    <p v-if="running && !narrow" data-tauri-drag-region class="m-0 flex shrink-0 items-center gap-2 text-sm font-semibold text-primary">
+    <p v-if="running" data-tauri-drag-region class="m-0 flex shrink-0 items-center gap-2 text-sm font-semibold text-primary">
       <span class="size-2 rounded-full bg-green" aria-hidden="true" />
       <span class="pointer-events-none">{{ tn('servers.running', running) }}</span>
     </p>

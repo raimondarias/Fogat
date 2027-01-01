@@ -233,5 +233,9 @@
   "pcs.here": "Dieses Telefon",
   "pcs.hereText": "Hier gehostete Server",
   "pcs.rename": "Umbenennen",
-  "pcs.renameHelp": "Ändert sich nur auf diesem Telefon. Leer lassen, um den ursprünglichen Namen zu verwenden: {name}."
+  "pcs.renameHelp": "Ändert sich nur auf diesem Telefon. Leer lassen, um den ursprünglichen Namen zu verwenden: {name}.",
+  "here.battery": "Android kann deine Server schließen, um Akku zu sparen. Lass Fogat ohne Einschränkungen laufen, damit sie an bleiben.",
+  "here.batteryAllow": "Erlauben",
+  "here.deleteText": "Seine Welten, Dateien und Backups werden endgültig von diesem Telefon gelöscht.",
+  "manage.address": "Eine Adresse, über die deine Freunde beitreten."
 }

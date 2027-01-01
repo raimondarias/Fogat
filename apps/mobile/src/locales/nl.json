@@ -233,5 +233,9 @@
   "pcs.here": "Deze telefoon",
   "pcs.hereText": "Servers die hier draaien",
   "pcs.rename": "Naam wijzigen",
-  "pcs.renameHelp": "Verandert alleen op deze telefoon. Laat leeg om de oorspronkelijke naam te gebruiken: {name}."
+  "pcs.renameHelp": "Verandert alleen op deze telefoon. Laat leeg om de oorspronkelijke naam te gebruiken: {name}.",
+  "here.battery": "Android kan je servers sluiten om batterij te sparen. Laat Fogat zonder beperkingen werken zodat ze aan blijven.",
+  "here.batteryAllow": "Toestaan",
+  "here.deleteText": "De werelden, bestanden en back-ups worden definitief van deze telefoon verwijderd.",
+  "manage.address": "Een adres waarmee je vrienden meedoen."
 }

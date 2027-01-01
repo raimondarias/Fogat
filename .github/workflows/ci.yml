@@ -187,7 +187,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android
+          targets: aarch64-linux-android,wasm32-unknown-unknown
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -201,6 +201,8 @@ jobs:
       - name: Build
         run: |
           npm ci
+          cargo install wasm-bindgen-cli --version 0.2.131 --locked
+          npm --prefix apps/mobile run wasm
           NDK_HOME="$ANDROID_NDK_LATEST_HOME" sh scripts/build-phone.sh arm64-v8a
 
       # Unsigned: the key is not on GitHub. scripts/sign-apk.sh signs it.

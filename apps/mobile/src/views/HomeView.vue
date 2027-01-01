@@ -3,12 +3,13 @@ import { BellRing, ChevronRight, ChevronsUpDown, Play, Plus, Server as ServerIco
 import { computed, ref, watch } from 'vue';
 
 import { pending } from '../account';
+import BatteryCard from '../components/BatteryCard.vue';
 import Installing from '../components/Installing.vue';
 import Logo from '../components/Logo.vue';
 import Scene from '../components/Scene.vue';
 import { run } from '../feedback';
-import { canHost, openHere } from '../here';
-import { t } from '../i18n';
+import { canHost, inside, openHere } from '../here';
+import { locale, t } from '../i18n';
 import { ask, can, link, may, type Server } from '../link';
 import { buzz } from '../motion';
 import { push, turnOn } from '../push';
@@ -64,7 +65,7 @@ async function start(server: Server) {
     <div class="head">
       <h1>
         <button type="button" class="pc" @click="$emit('pcs')">
-          <span class="cut" dir="auto">{{ link.guest ? t('guest.servers', { name: link.pc }) : link.pc }}</span>
+          <span class="cut" dir="auto">{{ inside ? t('pcs.here') : link.guest ? t('guest.servers', { name: link.pc }) : link.pc }}</span>
           <ChevronsUpDown :size="20" class="soft" aria-hidden="true" />
           <span class="sr">{{ t('pcs.change') }}</span>
         </button>
@@ -78,13 +79,14 @@ async function start(server: Server) {
     <button v-if="pending()" type="button" class="card row invited" @click="$emit('shared')">
       <UserPlus :size="22" class="mark" aria-hidden="true" /><span class="grow">{{ t('shared.new', { count: pending() }) }}</span><span class="button">{{ t('shared.see') }}</span>
     </button>
-    <button v-if="canHost" type="button" class="card row invited" @click="openHere">
+    <BatteryCard v-if="inside" />
+    <button v-if="canHost" type="button" class="card row invited" @click="openHere(link.pcs, locale)">
       <Smartphone :size="22" class="mark" aria-hidden="true" />
       <span class="grow"><span class="here">{{ t('pcs.here') }}</span><span class="soft small line">{{ t('pcs.hereText') }}</span></span>
       <ChevronRight :size="20" class="soft flip" aria-hidden="true" />
     </button>
     <Transition name="fade">
-      <section v-if="!link.guest && push === 'off' && !later && link.phase === 'online'" class="card row">
+      <section v-if="!inside && !link.guest && push === 'off' && !later && link.phase === 'online'" class="card row">
         <BellRing :size="22" class="bell" aria-hidden="true" />
         <div class="grow stack ask">
           <p>{{ t('notices.offer') }}</p>
@@ -129,7 +131,7 @@ async function start(server: Server) {
   justify-content: space-between;
   max-width: 40rem;
   margin: 0 auto;
-  padding-block: calc(0.5rem + env(safe-area-inset-top)) 0.25rem;
+  padding-block: calc(0.5rem + var(--safe-top)) 0.25rem;
   padding-inline: 1rem 0.5rem;
 }
 .gear svg {

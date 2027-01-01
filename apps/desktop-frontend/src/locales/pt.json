@@ -1979,9 +1979,5 @@
   "running.restarts": "O servidor está ligado: ele será parado e iniciado de novo ao terminar. Os jogadores conectados serão desconectados.",
   "delete.running": "O servidor está ligado, então será parado primeiro.",
   "files.inUse": "O servidor está ligado e pode estar usando este arquivo.",
-  "files.worldInUse": "O servidor está ligado e continua salvando este mundo. Alterar os arquivos dele agora pode danificá-lo.",
-  "phone.pcs": "Seus PCs",
-  "phone.battery": "O Android pode fechar seus servidores para economizar bateria. Deixe o Fogat funcionar sem limites para que continuem ligados.",
-  "phone.batteryAllow": "Permitir",
-  "phone.notYet": "Ainda não disponível no telefone."
+  "files.worldInUse": "O servidor está ligado e continua salvando este mundo. Alterar os arquivos dele agora pode danificá-lo."
 }

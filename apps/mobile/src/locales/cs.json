@@ -233,5 +233,9 @@
   "pcs.here": "Tento telefon",
   "pcs.hereText": "Servery hostované zde",
   "pcs.rename": "Přejmenovat",
-  "pcs.renameHelp": "Změní se jen v tomto telefonu. Nechte prázdné, chcete-li použít původní název: {name}."
+  "pcs.renameHelp": "Změní se jen v tomto telefonu. Nechte prázdné, chcete-li použít původní název: {name}.",
+  "here.battery": "Android může vaše servery zavřít, aby šetřil baterii. Nechte Fogat běžet bez omezení, aby zůstaly zapnuté.",
+  "here.batteryAllow": "Povolit",
+  "here.deleteText": "Jeho světy, soubory a zálohy se z tohoto telefonu trvale smažou.",
+  "manage.address": "Adresa, přes kterou se připojí přátelé."
 }

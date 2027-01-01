@@ -233,5 +233,9 @@
   "pcs.here": "Điện thoại này",
   "pcs.hereText": "Máy chủ được lưu trữ tại đây",
   "pcs.rename": "Đổi tên",
-  "pcs.renameHelp": "Chỉ thay đổi trên điện thoại này. Để trống để dùng tên gốc: {name}."
+  "pcs.renameHelp": "Chỉ thay đổi trên điện thoại này. Để trống để dùng tên gốc: {name}.",
+  "here.battery": "Android có thể đóng máy chủ của bạn để tiết kiệm pin. Hãy cho phép Fogat chạy không giới hạn để chúng luôn bật.",
+  "here.batteryAllow": "Cho phép",
+  "here.deleteText": "Thế giới, tệp và bản sao lưu của máy chủ sẽ bị xóa vĩnh viễn khỏi điện thoại này.",
+  "manage.address": "Địa chỉ để bạn bè tham gia."
 }

@@ -4,6 +4,7 @@
  */
 import { reactive } from 'vue';
 
+import { bridge, HERE, inside, native } from './here';
 import { dropNotices } from './registration';
 import { goHome } from './route';
 import * as store from './store';
@@ -353,7 +354,16 @@ const PING = 15_000;
 /** A guest whose device the PC does not know yet says who they are. */
 type Greeting = { type: 'hello' } | { type: 'guest'; badge: string };
 
-class Line_ {
+type Why = 'pcOff' | 'network' | 'answer' | 'end';
+type Sent = { type: 'ping' } | { type: 'ask'; id: number; request: Request };
+/** A conversation with whoever has the servers. */
+interface Talk {
+  /** Whether it could be sent. */
+  send(what: Sent): boolean;
+  end(): void;
+}
+
+class Line_ implements Talk {
   private channel: Channel;
   private greeted = false;
   private heard = Date.now();
@@ -365,7 +375,7 @@ class Line_ {
     room: string,
     keys: { mine: Uint8Array; pc: Uint8Array; code?: Uint8Array; name: string },
     private greeting: Greeting,
-    private events: { number?: (text: string) => void; message: (what: Down) => void; closed: (why: 'pcOff' | 'network' | 'answer' | 'end') => void },
+    private events: { number?: (text: string) => void; message: (what: Down) => void; closed: (why: Why) => void },
   ) {
     this.channel = new Channel(keys.mine, keys.pc, room, keys.code, keys.name);
     socket.binaryType = 'arraybuffer';
@@ -378,7 +388,7 @@ class Line_ {
     }, PING);
   }
 
-  private why: 'pcOff' | 'network' | 'answer' | 'end' = 'network';
+  private why: Why = 'network';
   private ended = false;
 
   end() {
@@ -418,12 +428,48 @@ class Line_ {
     }
   }
 
-  send(what: Greeting | { type: 'ping' } | { type: 'ask'; id: number; request: Request }) {
+  send(what: Greeting | Sent) {
     if (this.ended || this.socket.readyState !== WebSocket.OPEN) return false;
     for (const piece of this.channel.seal(JSON.stringify(what))) {
       this.socket.send(piece.bytes() as BufferSource);
       piece.free();
     }
+    return true;
+  }
+}
+
+/** Like `Line_`, with the servers of this same phone: nothing leaves it. */
+class Inside implements Talk {
+  private ended = false;
+  private stop?: () => void;
+
+  constructor(private events: { message: (what: Down) => void; closed: (why: Why) => void }) {
+    void this.open();
+  }
+
+  private async open() {
+    try {
+      this.stop = await bridge!.event.listen<Down>('here', ({ payload }) => !this.ended && this.events.message(payload));
+      if (this.ended) return this.stop();
+      const welcome = await native<Down>('here_open');
+      if (!this.ended) this.events.message(welcome);
+    } catch {
+      this.end();
+    }
+  }
+
+  end() {
+    if (this.ended) return;
+    this.ended = true;
+    this.stop?.();
+    this.events.closed('end');
+  }
+
+  send(what: Sent) {
+    if (this.ended) return false;
+    if (what.type !== 'ask') return true;
+    const answer = (ok: boolean) => (value: unknown) => !this.ended && this.events.message({ type: 'answer', id: what.id, ok, value });
+    native<unknown>('here_ask', { request: what.request }).then(answer(true), answer(false));
     return true;
   }
 }
@@ -435,7 +481,7 @@ const url = () => {
 };
 
 let saved: store.Link | undefined;
-let line: Line_ | null = null;
+let line: Talk | null = null;
 let next = 1;
 let wait = 1000;
 let retry: ReturnType<typeof setTimeout> | undefined;
@@ -510,7 +556,7 @@ function hear(what: Down) {
     // A guest is not told the name of the PC.
     const pc = saved?.alias || what.pc || link.pc;
     Object.assign(link, { phase: 'online', role: what.role, guest: what.guest ?? null, pc, pushKey: what.pushKey, features: what.features ?? 0 });
-    if (saved && !what.guest && saved.pcName !== what.pc) {
+    if (saved && !inside && !what.guest && saved.pcName !== what.pc) {
       saved.pcName = what.pc;
       void keep(saved);
     }
@@ -536,12 +582,12 @@ async function connect() {
   clearTimeout(retry);
   if (!saved || line || document.hidden) return;
   const to = saved;
-  const mine = await store.openKey(to);
+  const mine = inside ? null : await store.openKey(to);
   if (saved !== to || line) return;
   if (link.phase === 'starting' || link.phase === 'online') link.phase = 'connecting';
-  const talking = new Line_(new WebSocket(url()), to.room, { mine, pc: to.pc, name: '' }, { type: 'hello' }, {
+  const events = {
     message: hear,
-    closed: (why) => {
+    closed: (why: Why) => {
       if (line !== talking) return;
       line = null;
       dropAsked();
@@ -551,7 +597,8 @@ async function connect() {
       retry = setTimeout(() => void connect(), wait);
       wait = Math.min(wait * 2, 15_000);
     },
-  });
+  };
+  const talking: Talk = mine ? new Line_(new WebSocket(url()), to.room, { mine, pc: to.pc, name: '' }, { type: 'hello' }, events) : new Inside(events);
   line = talking;
 }
 
@@ -572,7 +619,20 @@ export function ask(request: Request): Promise<unknown> {
   });
 }
 
+/** In the app there is only this phone, and nobody to introduce it to. */
+function startInside() {
+  saved = { room: HERE, pc: new Uint8Array(), pcName: '', sealed: new ArrayBuffer(0), iv: new Uint8Array() };
+  Object.assign(link, { room: HERE, phase: 'connecting' });
+  void connect();
+}
+
 export async function start() {
+  // Out of sight it lets go: the PC then uses notices, and the battery lasts.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) line?.end();
+    else reconnect();
+  });
+  if (inside) return startInside();
   await init();
   const { all, current } = await store.links();
   names(all);
@@ -588,10 +648,10 @@ export async function start() {
   navigator.serviceWorker?.addEventListener('message', ({ data }) => {
     if (typeof data?.room === 'string') void choose(data.room);
   });
-  // Out of sight it lets go: the PC then uses notices, and the battery lasts.
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) line?.end();
-    else reconnect();
+  // Back from the servers of this phone, with a PC chosen there.
+  addEventListener('hashchange', () => {
+    const room = roomInAddress();
+    if (room) void choose(room);
   });
   addEventListener('online', reconnect);
 }

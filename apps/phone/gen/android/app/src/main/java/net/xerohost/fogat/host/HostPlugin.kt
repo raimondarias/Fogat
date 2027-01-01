@@ -23,6 +23,11 @@ class SecretArgs {
   var value: String? = null
 }
 
+@InvokeArg
+class PanelArgs {
+  lateinit var to: String
+}
+
 /** What only Android can do for Fogat. The page has no permission to call it. */
 @TauriPlugin
 class HostPlugin(private val activity: Activity) : Plugin(activity) {
@@ -51,12 +56,21 @@ class HostPlugin(private val activity: Activity) : Plugin(activity) {
     JSObject()
   }
 
-  /** Back to the panel, with the PCs. */
+  /** The panel with the PCs: at what `to` says, in the part of the address after the #. */
   @Command
   fun panel(invoke: Invoke) = attempt(invoke) {
-    // The same as touching the icon of the app: it comes back as it was left.
-    activity.startActivity(checkNotNull(activity.packageManager.getLaunchIntentForPackage(activity.packageName)))
+    val to = invoke.parseArgs(PanelArgs::class.java).to
+    require(to.matches(Regex("[A-Za-z0-9_=-]{1,120}")))
+    val address = Uri.parse(activity.getString(R.string.site_url)).buildUpon().encodedFragment(to).build()
+    val panel = Intent(Intent.ACTION_VIEW, address, activity, PanelActivity::class.java)
+    activity.startActivity(panel.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     JSObject()
+  }
+
+  /** What it said on opening this. Any page can open it: it is only text to show. */
+  @Command
+  fun opened(invoke: Invoke) = attempt(invoke) {
+    JSObject().put("text", activity.intent?.data?.getQueryParameter("with")?.take(LONGEST))
   }
 
   /** What the bars of Android cover of the page, in its own pixels. */
@@ -89,5 +103,9 @@ class HostPlugin(private val activity: Activity) : Plugin(activity) {
       // Never with what was being kept.
       invoke.reject(error.javaClass.simpleName)
     }
+  }
+
+  private companion object {
+    const val LONGEST = 8000
   }
 }

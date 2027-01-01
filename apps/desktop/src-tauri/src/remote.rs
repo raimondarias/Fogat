@@ -48,7 +48,7 @@ enum Step {
     Failed(String),
 }
 
-struct PhoneHost(AppHandle);
+pub struct PhoneHost(pub AppHandle);
 
 fn device_of(phone: fogat_core::remote::Phone) -> Option<Device> {
     Some(Device {
@@ -192,7 +192,7 @@ pub fn on_line(app: &AppHandle, server_id: i64, line: &ConsoleLine) {
     };
 }
 
-fn short(line: &ConsoleLine) -> Value {
+pub fn short(line: &ConsoleLine) -> Value {
     let text: String = line.text.chars().take(LONGEST_LINE).collect();
     let mut short = json!({ "seq": line.seq, "run": line.run, "text": text });
     if let Some(styled) = line.styled.as_ref().filter(|s| s.len() <= LONGEST_LINE * 2) {
@@ -218,7 +218,7 @@ fn set_step(app: &AppHandle, server_id: i64, step: Option<Step>) {
     };
 }
 
-async fn overview(app: &AppHandle) -> Result<Value, String> {
+pub async fn overview(app: &AppHandle) -> Result<Value, String> {
     let steps = app
         .try_state::<Phones>()
         .and_then(|phones| Some(phones.steps.lock().ok()?.clone()))
@@ -833,7 +833,7 @@ async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String
         Request::Creating => {
             let pc = memory_info();
             Ok(json!({
-                "kinds": fogat_core::SERVER_KINDS,
+                "kinds": kinds(),
                 "bedrockProblem": bds::problem(),
                 "totalMb": pc.as_ref().map(|pc| pc.total_mb),
                 "suggestedMb": pc.map(|pc| pc.suggested_mb),
@@ -875,6 +875,22 @@ async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String
             Ok(Value::Bool(true))
         }
     }
+}
+
+/// What starts here. A phone has no program for those made for a computer, and
+/// Android forbids the second Java that the last three open by themselves.
+fn kinds() -> Vec<&'static str> {
+    let not_yet = [
+        "Bedrock",
+        "Soulshale",
+        "Horizon",
+        "Forge",
+        "NeoForge",
+        "Arclight",
+    ];
+    let all = fogat_core::SERVER_KINDS.iter().copied();
+    all.filter(|kind| cfg!(desktop) || !not_yet.contains(kind))
+        .collect()
 }
 
 async fn on_files<T: Send + 'static>(

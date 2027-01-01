@@ -18,7 +18,7 @@ export "AR_${rust}_linux_android=$tools/bin/llvm-ar"
 export "CARGO_TARGET_${upper}_LINUX_ANDROID_LINKER=$tools/bin/${target}28-clang"
 flag=--release
 [ "$mode" = debug ] && flag=
-npm --prefix apps/desktop-frontend run build
+npm --prefix apps/mobile run build
 # The program that keeps the servers on and loads Java. Android only runs what
 # is called like a library.
 cargo build -p fogat-phone --bin fogat-runner --target "$target" $flag

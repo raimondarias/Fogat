@@ -2001,9 +2001,5 @@
   "running.restarts": "Serverul este pornit: va fi oprit și va porni din nou la final. Jucătorii conectați vor fi deconectați.",
   "delete.running": "Serverul este pornit, așa că mai întâi va fi oprit.",
   "files.inUse": "Serverul este pornit și s-ar putea să îl folosească.",
-  "files.worldInUse": "Serverul este pornit și salvează în continuare această lume. Dacă îi modifici fișierele acum, se poate strica.",
-  "phone.pcs": "PC-urile tale",
-  "phone.battery": "Android îți poate închide serverele pentru a economisi bateria. Lasă Fogat să ruleze fără limite ca să rămână pornite.",
-  "phone.batteryAllow": "Permite",
-  "phone.notYet": "Încă nu este disponibil pe telefon."
+  "files.worldInUse": "Serverul este pornit și salvează în continuare această lume. Dacă îi modifici fișierele acum, se poate strica."
 }

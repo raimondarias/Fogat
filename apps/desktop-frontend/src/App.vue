@@ -4,7 +4,6 @@ import {
   BoxImportIcon,
   DownloadIcon,
   MessageIcon,
-  MonitorIcon,
   PlusIcon,
   ServerStackIcon,
   SettingsIcon,
@@ -13,14 +12,13 @@ import {
 import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 
-import { discordTexts, errorMessage, forceExit, getSettings, openPcs } from './api';
+import { discordTexts, errorMessage, forceExit, getSettings } from './api';
 import { applySettings, rememberedLocale } from './applySettings';
 import BuilderScene from './components/BuilderScene.vue';
 import CloseWindow from './components/CloseWindow.vue';
 import ConfirmDialog from './components/ConfirmDialog.vue';
 import FeedbackWindow from './components/FeedbackWindow.vue';
 import Notice from './components/Notice.vue';
-import PhoneBattery from './components/PhoneBattery.vue';
 import PhoneAsking from './components/PhoneAsking.vue';
 import ServerSwitcher from './components/ServerSwitcher.vue';
 import SettingsWindow from './components/SettingsWindow.vue';
@@ -33,11 +31,10 @@ import XeroHostBanner from './components/XeroHostBanner.vue';
 import { calm } from './composables/appearance';
 import { confirm } from './composables/feedback';
 import { modalOpen } from './composables/modal';
-import { fitPhoneScreen } from './composables/phoneScreen';
 import { openSettings, settingsSection } from './composables/settingsWindow';
 import { groupsOf, menuLook, menuOf, tabOf } from './composables/serverTabs';
-import { loadError, refreshServers, run, servers, startServerUpdates, states, statusOf } from './composables/servers';
-import { collapsed, drawer, narrow, phone, watchWindowButtons } from './composables/shell';
+import { loadError, refreshServers, servers, startServerUpdates, states, statusOf } from './composables/servers';
+import { collapsed, watchWindowButtons } from './composables/shell';
 import { newVersion, watchUpdates } from './composables/updates';
 import { applyTourSettings, autoStartWelcomeTour } from './composables/welcomeTour';
 import { locale, setLocale, t } from './i18n';
@@ -61,10 +58,6 @@ const mainLinks = [
   { to: '/import', label: 'nav.import', icon: BoxImportIcon, tour: 'nav-import' },
 ] as const;
 const sidebarGroups = computed(() => groupsOf(openServer.value?.kind));
-
-// Whatever was chosen in it, the page is what the person wants to see now.
-watch(() => route.fullPath, () => (drawer.value = false));
-watch(settingsSection, () => (drawer.value = false));
 
 const ready = ref(false);
 const loadingDone = ref(false);
@@ -126,7 +119,6 @@ async function onForceExit() {
 }
 
 onMounted(async () => {
-  fitPhoneScreen();
   // Before anything slow: the window can be closed while it is loading.
   void listen<Parameters<typeof onClosing>[0]>('app-closing', ({ payload }) => onClosing(payload));
   await setLocale(rememberedLocale());
@@ -147,11 +139,10 @@ onMounted(async () => {
 
 <template>
   <!-- The frame is Orbiont's: bar and sidebar in one tone, and the page over them. -->
-  <div class="frame flex h-screen flex-col overflow-hidden bg-surface-3 text-primary" :class="collapsed ? 'frame-narrow' : ''" :style="{ paddingTop: 'var(--safe-top)' }" :inert="closing !== null || modalOpen">
+  <div class="frame flex h-screen flex-col overflow-hidden bg-surface-3 text-primary" :class="collapsed ? 'frame-narrow' : ''" :inert="closing !== null || modalOpen">
     <TopBar :server="openServer" />
     <div class="flex min-h-0 flex-1">
-      <div v-if="narrow && drawer" class="fixed inset-0 z-20 bg-black/60" @click="drawer = false" />
-      <aside id="sidebar" data-tips="beside" class="sidebar flex shrink-0 flex-col p-2 pt-0" :class="[collapsed ? 'nav-narrow' : '', narrow ? 'over' : '', drawer ? 'over-open' : '']" :inert="narrow && !drawer" @keydown.esc="drawer = false" :style="{ '--nav-links': newVersion ? 13 : 12 }">
+      <aside data-tips="beside" class="sidebar flex shrink-0 flex-col p-2 pt-0" :class="collapsed ? 'nav-narrow' : ''" :style="{ '--nav-links': newVersion ? 13 : 12 }">
         <Transition name="menu" mode="out-in">
           <nav v-if="openServer" key="server" class="flex min-h-0 flex-1 flex-col" :aria-label="openServer.name">
             <ServerSwitcher :server="openServer" :compact="collapsed" class="mb-1 mt-2 short:mt-0" />
@@ -220,10 +211,6 @@ onMounted(async () => {
             <DownloadIcon class="size-icon shrink-0 text-brand" aria-hidden="true" />
             <span :class="collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'">{{ t('updates.available', { version: newVersion.version }) }}</span>
           </button>
-          <button v-if="phone" type="button" class="nav-link mb-1" @click="run(openPcs)">
-            <MonitorIcon class="size-icon shrink-0" aria-hidden="true" />
-            <span class="min-w-0 flex-1 truncate">{{ t('phone.pcs') }}</span>
-          </button>
           <!-- Folded, the two are one above the other. -->
           <div class="flex gap-1" :class="collapsed ? 'flex-col' : ''">
             <button v-if="collapsed" type="button" class="nav-link" aria-haspopup="dialog" :title="t('feedback.title')" :aria-label="t('feedback.title')" @click="feedbackOpen = true">
@@ -242,8 +229,7 @@ onMounted(async () => {
 
       <div class="page-frame min-w-0 flex-1 overflow-hidden bg-surface-1">
         <main class="relative h-full overflow-y-scroll">
-          <div class="mx-auto flex min-h-full max-w-6xl flex-col py-6 ps-7 pe-4 short:py-4 max-md:px-4 max-md:pt-4 max-md:pb-[calc(1rem+var(--safe-bottom))]">
-            <PhoneBattery v-if="phone && route.path === '/'" class="mb-4" />
+          <div class="mx-auto flex min-h-full max-w-6xl flex-col py-6 ps-7 pe-4 short:py-4">
             <Notice v-if="settingsError" kind="error" class="mb-6">
               {{ settingsError }}
               <template #actions>
@@ -300,21 +286,6 @@ onMounted(async () => {
 .sidebar {
   width: var(--sidebar);
   transition: width 0.2s ease;
-}
-.over {
-  position: fixed;
-  z-index: 30;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: min(18rem, 85vw);
-  padding-top: calc(0.5rem + var(--safe-top));
-  padding-bottom: calc(0.5rem + var(--safe-bottom));
-  background: var(--surface-3);
-  transform: translateX(calc(var(--way) * -100%));
-  transition: transform 0.2s ease;
-}
-.over-open {
-  transform: none;
 }
 .page-frame {
   border: solid var(--surface-5);

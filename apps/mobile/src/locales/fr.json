@@ -233,5 +233,9 @@
   "pcs.here": "Ce téléphone",
   "pcs.hereText": "Serveurs hébergés ici",
   "pcs.rename": "Renommer",
-  "pcs.renameHelp": "Le nom ne change que sur ce téléphone. Laissez vide pour utiliser le nom d'origine : {name}."
+  "pcs.renameHelp": "Le nom ne change que sur ce téléphone. Laissez vide pour utiliser le nom d'origine : {name}.",
+  "here.battery": "Android peut fermer vos serveurs pour économiser la batterie. Laissez Fogat fonctionner sans limites pour qu’ils restent allumés.",
+  "here.batteryAllow": "Autoriser",
+  "here.deleteText": "Ses mondes, fichiers et sauvegardes seront définitivement supprimés de ce téléphone.",
+  "manage.address": "Une adresse pour que vos amis rejoignent le serveur."
 }

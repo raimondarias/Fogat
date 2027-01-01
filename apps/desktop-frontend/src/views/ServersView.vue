@@ -78,7 +78,7 @@ function playersText(id: number): string {
     </template>
   </Notice>
 
-  <ul v-else-if="servers.length || newServerPacks.length" class="stagger m-0 mt-5 grid list-none grid-cols-2 max-md:grid-cols-1 gap-4 p-0">
+  <ul v-else-if="servers.length || newServerPacks.length" class="stagger m-0 mt-5 grid list-none grid-cols-2 gap-4 p-0">
     <PackCard v-for="pack in newServerPacks" :key="pack.id" :pack="pack" />
     <li v-for="server in servers" :key="server.id" class="banner-card">
       <div class="banner h-24"><PixelBanner :scene="server.kind" animated /></div>

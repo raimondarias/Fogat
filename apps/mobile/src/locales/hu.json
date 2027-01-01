@@ -233,5 +233,9 @@
   "pcs.here": "Ez a telefon",
   "pcs.hereText": "Itt futó szerverek",
   "pcs.rename": "Átnevezés",
-  "pcs.renameHelp": "Csak ezen a telefonon változik. Hagyd üresen az eredeti név használatához: {name}."
+  "pcs.renameHelp": "Csak ezen a telefonon változik. Hagyd üresen az eredeti név használatához: {name}.",
+  "here.battery": "Az Android bezárhatja a szervereidet, hogy kímélje az akkumulátort. Engedd a Fogatot korlátozás nélkül futni, hogy bekapcsolva maradjanak.",
+  "here.batteryAllow": "Engedélyezés",
+  "here.deleteText": "A világai, fájljai és biztonsági mentései véglegesen törlődnek erről a telefonról.",
+  "manage.address": "Cím, amelyen a barátaid csatlakozhatnak."
 }

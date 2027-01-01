@@ -2023,9 +2023,5 @@
   "running.restarts": "Serwer jest włączony: zostanie zatrzymany, a po zakończeniu uruchomi się ponownie. Połączeni gracze zostaną rozłączeni.",
   "delete.running": "Serwer jest włączony, więc najpierw zostanie zatrzymany.",
   "files.inUse": "Serwer jest włączony i może używać tego pliku.",
-  "files.worldInUse": "Serwer jest włączony i cały czas zapisuje ten świat. Zmiana jego plików może go teraz uszkodzić.",
-  "phone.pcs": "Twoje PC",
-  "phone.battery": "Android może zamknąć Twoje serwery, aby oszczędzać baterię. Pozwól Fogatowi działać bez ograniczeń, aby pozostały włączone.",
-  "phone.batteryAllow": "Zezwól",
-  "phone.notYet": "Jeszcze niedostępne na telefonie."
+  "files.worldInUse": "Serwer jest włączony i cały czas zapisuje ten świat. Zmiana jego plików może go teraz uszkodzić."
 }

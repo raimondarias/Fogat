@@ -98,7 +98,7 @@ onMounted(async () => {
       <label for="import-name" class="field-label">{{ t('create.name') }}</label>
       <Input id="import-name" v-model="name" wrapper-class="w-full" :maxlength="60" />
     </div>
-    <div class="grid grid-cols-2 max-md:grid-cols-1 gap-4">
+    <div class="grid grid-cols-2 gap-4">
       <div>
         <label for="import-kind" class="field-label">{{ t('import.kind') }}</label>
         <Select id="import-kind" v-model="kind" :options="kindOptions" />

@@ -233,5 +233,9 @@
   "pcs.here": "Acest telefon",
   "pcs.hereText": "Servere găzduite aici",
   "pcs.rename": "Redenumește",
-  "pcs.renameHelp": "Se schimbă doar pe acest telefon. Lasă gol pentru a folosi numele original: {name}."
+  "pcs.renameHelp": "Se schimbă doar pe acest telefon. Lasă gol pentru a folosi numele original: {name}.",
+  "here.battery": "Android îți poate închide serverele pentru a economisi bateria. Lasă Fogat să ruleze fără limite ca să rămână pornite.",
+  "here.batteryAllow": "Permite",
+  "here.deleteText": "Lumile, fișierele și copiile de rezervă vor fi șterse definitiv de pe acest telefon.",
+  "manage.address": "O adresă prin care intră prietenii tăi."
 }

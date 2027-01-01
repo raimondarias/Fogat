@@ -31,7 +31,7 @@ function go(id: T) {
   position: fixed;
   z-index: 5;
   left: 50%;
-  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  bottom: calc(0.75rem + var(--safe-bottom));
   display: flex;
   width: min(27rem, calc(100% - 1rem));
   padding: 0.375rem;

@@ -1979,9 +1979,5 @@
   "running.restarts": "Server sedang berjalan: server akan dihentikan dan dijalankan lagi setelah selesai. Pemain yang terhubung akan terputus.",
   "delete.running": "Server sedang berjalan, jadi akan dihentikan dulu.",
   "files.inUse": "Server sedang berjalan dan mungkin sedang menggunakannya.",
-  "files.worldInUse": "Server sedang berjalan dan terus menyimpan dunia ini. Mengubah berkasnya sekarang dapat merusaknya.",
-  "phone.pcs": "PC Anda",
-  "phone.battery": "Android dapat menutup server Anda untuk menghemat baterai. Izinkan Fogat berjalan tanpa batasan agar server tetap menyala.",
-  "phone.batteryAllow": "Izinkan",
-  "phone.notYet": "Belum tersedia di ponsel."
+  "files.worldInUse": "Server sedang berjalan dan terus menyimpan dunia ini. Mengubah berkasnya sekarang dapat merusaknya."
 }

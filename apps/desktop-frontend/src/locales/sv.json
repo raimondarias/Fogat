@@ -1979,9 +1979,5 @@
   "running.restarts": "Servern är igång: den stoppas och startas igen när det är klart. Anslutna spelare kopplas från.",
   "delete.running": "Servern är igång, så den stoppas först.",
   "files.inUse": "Servern är igång och kanske använder den.",
-  "files.worldInUse": "Servern är igång och fortsätter att spara den här världen. Om du ändrar dess filer nu kan den skadas.",
-  "phone.pcs": "Dina datorer",
-  "phone.battery": "Android kan stänga dina servrar för att spara batteri. Låt Fogat köra utan begränsningar så att de förblir på.",
-  "phone.batteryAllow": "Tillåt",
-  "phone.notYet": "Inte tillgängligt på telefonen än."
+  "files.worldInUse": "Servern är igång och fortsätter att spara den här världen. Om du ändrar dess filer nu kan den skadas."
 }

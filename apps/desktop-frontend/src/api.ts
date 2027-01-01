@@ -1,4 +1,3 @@
-import { phone } from './composables/shell';
 import type { Permission } from './access';
 import { invoke } from '@tauri-apps/api/core';
 
@@ -60,7 +59,6 @@ export interface Settings {
 
 /** Icon of the app in the Dock or taskbar, while it is open. */
 export function setAppIcon(color: string): Promise<void> {
-  if (phone) return Promise.resolve();
   return invoke<void>('set_app_icon', { color });
 }
 
@@ -464,7 +462,6 @@ export type UpdateStep = { step: 'downloading'; percent: number | null } | { ste
 
 /** A newer Fogat, or `null` if this is the last one. */
 export function findUpdate(): Promise<NewVersion | null> {
-  if (phone) return Promise.resolve(null);
   return invoke('find_update');
 }
 
@@ -1442,17 +1439,7 @@ export interface RemoteOverview {
 }
 
 /** The text in the system's clipboard; the web view does not let the page read it. */
-/** Whether Android lets the servers go on without saving battery. */
-export const batteryIsFree = (): Promise<boolean> => invoke('here_battery');
-/** Android asks the person, with its own question. */
-export const askBattery = (): Promise<void> => invoke('here_ask_battery');
-/** What the bars of Android cover of the page. */
-export const phoneBars = (): Promise<[top: number, bottom: number]> => invoke('here_bars');
-/** The panel, to control the PCs from this phone. */
-export const openPcs = (): Promise<void> => invoke('here_panel');
-
 export function readClipboard(): Promise<string> {
-  if (phone) return navigator.clipboard.readText();
   return invoke('read_clipboard');
 }
 

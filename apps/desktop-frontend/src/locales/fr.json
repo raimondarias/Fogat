@@ -1979,9 +1979,5 @@
   "running.restarts": "Le serveur est en marche : il sera arrêté, puis redémarré une fois l’opération terminée. Les joueurs connectés seront déconnectés.",
   "delete.running": "Le serveur est en marche, il sera donc d’abord arrêté.",
   "files.inUse": "Le serveur est en marche et l’utilise peut-être.",
-  "files.worldInUse": "Le serveur est en marche et continue d’enregistrer ce monde. Modifier ses fichiers maintenant peut l’endommager.",
-  "phone.pcs": "Vos PC",
-  "phone.battery": "Android peut fermer vos serveurs pour économiser la batterie. Laissez Fogat fonctionner sans limites pour qu’ils restent allumés.",
-  "phone.batteryAllow": "Autoriser",
-  "phone.notYet": "Pas encore disponible sur le téléphone."
+  "files.worldInUse": "Le serveur est en marche et continue d’enregistrer ce monde. Modifier ses fichiers maintenant peut l’endommager."
 }
