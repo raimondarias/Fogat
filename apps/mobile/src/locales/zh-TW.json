@@ -237,5 +237,7 @@
   "here.battery": "Android 可能會為了省電而關閉你的伺服器。允許 Fogat 不受限制地執行，讓伺服器保持開啟。",
   "here.batteryAllow": "允許",
   "here.deleteText": "它的世界、檔案和備份將從這支手機上永久刪除。",
-  "manage.address": "供朋友加入的位址。"
+  "manage.address": "供朋友加入的位址。",
+  "manage.access": "與你一起管理此伺服器的人。",
+  "manage.version": "切換到其他 Minecraft 版本。"
 }

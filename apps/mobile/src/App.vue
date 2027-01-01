@@ -3,6 +3,7 @@ import { CircleAlert, CircleCheck, CloudOff, Info, LoaderCircle, MonitorOff } fr
 import { computed, onMounted, ref, watch } from 'vue';
 
 import { account, finishSignIn, refresh } from './account';
+import GuestAsking from './components/GuestAsking.vue';
 import Logo from './components/Logo.vue';
 import PcsSheet from './components/PcsSheet.vue';
 import SettingsSheet from './components/SettingsSheet.vue';
@@ -119,6 +120,7 @@ watch(() => link.removed, (pc) => pc && (link.pcs.length > 0 || account.person) 
   </component>
 
   <Transition name="sheet" appear><PcsSheet v-if="choosing" @add="add" @shared="[shared, choosing] = [true, false]" @close="choosing = false" /></Transition>
+  <GuestAsking v-if="inside" />
   <Transition name="sheet" appear><SettingsSheet v-if="settings" @close="settings = false" /></Transition>
   <Transition name="sheet" appear>
   <Sheet v-if="question" :title="question.title" @close="answer(false)">

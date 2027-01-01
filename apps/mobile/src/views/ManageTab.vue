@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarClock, ChevronRight, Folder, Globe, Link, LoaderCircle, Puzzle, Rocket, ScrollText, SlidersHorizontal } from 'lucide-vue-next';
+import { CalendarClock, ChevronRight, Folder, Globe, History, Link, LoaderCircle, Puzzle, Rocket, ScrollText, SlidersHorizontal, UserCheck } from 'lucide-vue-next';
 import { computed, ref, watch, type Component } from 'vue';
 
 import OwnServer from '../components/OwnServer.vue';
@@ -7,6 +7,7 @@ import { inside } from '../here';
 import { locale, loadSettingTexts, problem, t } from '../i18n';
 import { link, type Server } from '../link';
 import { openPage, route, type Page } from '../route';
+import AccessPage from './manage/AccessPage.vue';
 import AddressPage from './manage/AddressPage.vue';
 import ContentPage from './manage/ContentPage.vue';
 import FilesPage from './manage/FilesPage.vue';
@@ -15,6 +16,7 @@ import PropertiesPage from './manage/PropertiesPage.vue';
 import StartupPage from './manage/StartupPage.vue';
 import TasksPage from './manage/TasksPage.vue';
 import { pagesOf, pageTitle } from './manage/titles';
+import VersionPage from './manage/VersionPage.vue';
 import WorldsPage from './manage/WorldsPage.vue';
 
 const props = defineProps<{ server: Server }>();
@@ -27,6 +29,8 @@ const pages: Record<Page, { icon: Component; view: Component }> = {
   worlds: { icon: Globe, view: WorldsPage },
   files: { icon: Folder, view: FilesPage },
   address: { icon: Link, view: AddressPage },
+  access: { icon: UserCheck, view: AccessPage },
+  version: { icon: History, view: VersionPage },
 };
 const names = computed(() => pagesOf(props.server));
 /** That Fogat is from before these pages. */

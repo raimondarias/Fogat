@@ -4,6 +4,7 @@ import { inside } from '../here';
 import { LANGUAGES, locale, setLocale, t, type Locale } from '../i18n';
 import { link, unpair } from '../link';
 import { push, turnOff, turnOn } from '../push';
+import AccountCard from './AccountCard.vue';
 import Sheet from './Sheet.vue';
 
 const emit = defineEmits<{ close: [] }>();
@@ -37,6 +38,7 @@ async function leave() {
       </div>
       <button type="button" class="button danger" @click="leave">{{ t('settings.leave') }}</button>
     </div>
+    <AccountCard v-if="inside" />
     <button type="button" class="button wide" @click="emit('close')">{{ t('common.close') }}</button>
   </Sheet>
 </template>

@@ -237,5 +237,7 @@
   "here.battery": "Android kan je servers sluiten om batterij te sparen. Laat Fogat zonder beperkingen werken zodat ze aan blijven.",
   "here.batteryAllow": "Toestaan",
   "here.deleteText": "De werelden, bestanden en back-ups worden definitief van deze telefoon verwijderd.",
-  "manage.address": "Een adres waarmee je vrienden meedoen."
+  "manage.address": "Een adres waarmee je vrienden meedoen.",
+  "manage.access": "Mensen die deze server samen met jou beheren.",
+  "manage.version": "Overstappen op een andere Minecraft-versie."
 }

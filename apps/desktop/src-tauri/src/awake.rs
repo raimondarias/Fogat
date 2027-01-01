@@ -17,6 +17,10 @@ fn need_of(state: &AppState) -> Need {
     // Installing takes minutes with the screen off, and one asleep has to hear
     // whoever joins: a phone would close the app in both cases.
     #[cfg(mobile)]
+    if phone::is_away() {
+        return Need::Running;
+    }
+    #[cfg(mobile)]
     if state.busy.lock().is_ok_and(|busy| !busy.is_empty()) || !state.sleepers.ids().is_empty() {
         return Need::Running;
     }
@@ -42,8 +46,13 @@ pub fn begin(app: &AppHandle) {
             let Some(state) = app.try_state::<AppState>() else {
                 continue;
             };
+            // Before looking at the need, or it could let go of what was just asked.
+            #[cfg(mobile)]
+            let asked = phone::was_asked();
+            #[cfg(desktop)]
+            let asked = false;
             let need = need_of(&state);
-            if need != now {
+            if need != now || asked {
                 // The new one first, so that there is never a gap between them.
                 #[cfg(mobile)]
                 phone::hold(&app, need != Need::Nothing);

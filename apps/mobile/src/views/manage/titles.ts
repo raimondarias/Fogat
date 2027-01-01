@@ -5,7 +5,7 @@ import { PAGES, type Page } from '../../route';
 
 const usesPlugins = (kind: string) => ['Paper', 'Purpur', 'Leaf', 'Arclight', 'Spigot', 'Folia', 'Sponge', 'Soulshale'].includes(kind);
 
-const KEYS: Record<Exclude<Page, 'content'>, string> = { properties: 'tabs.properties', gamerules: 'tabs.gamerules', startup: 'tabs.startup', tasks: 'tabs.schedules', worlds: 'tabs.worlds', files: 'tabs.files', address: 'friends.internetTitle' };
+const KEYS: Record<Exclude<Page, 'content'>, string> = { properties: 'tabs.properties', gamerules: 'tabs.gamerules', startup: 'tabs.startup', tasks: 'tabs.schedules', worlds: 'tabs.worlds', files: 'tabs.files', address: 'friends.internetTitle', access: 'tabs.access', version: 'version.section' };
 export const pageTitle = (page: Page, server: Server): string =>
   s(page === 'content' ? (usesPlugins(server.kind) ? 'tabs.plugins' : 'tabs.mods') : KEYS[page]);
 
@@ -15,7 +15,9 @@ const NEEDS: Partial<Record<Page, Permission>> = { properties: 'settings', gamer
 export const pagesOf = (server: Server): Page[] =>
   PAGES.filter((page) => {
     // Nobody asks a PC for this: it is done there.
-    if (page === 'address') return inside;
+    if (page === 'address' || page === 'access') return inside;
+    // Mojang only offers its newest.
+    if (page === 'version') return inside && server.kind !== 'Bedrock';
     const need = NEEDS[page];
     // The memory and the rest of the startup are only its owner's.
     if (link.guest && !(need && may(server.id, need))) return false;

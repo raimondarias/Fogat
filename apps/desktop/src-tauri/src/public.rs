@@ -370,6 +370,8 @@ pub async fn public_discord(
     page: Page,
 ) -> Result<Option<AccountReply>, String> {
     let open = |url: &str| open_url(url).map_err(fogat_tunnel::TunnelError::message);
+    #[cfg(mobile)]
+    let _away = phone::Away::begin(&app);
     let reply = state.public.discord(request, page, open).await;
     // Back from the browser.
     if let Some(window) = app.get_webview_window("main") {

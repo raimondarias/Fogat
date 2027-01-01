@@ -62,6 +62,14 @@ async function fit() {
   document.documentElement.style.setProperty('--safe-bottom', `${bottom}px`);
 }
 if (inside) {
+  // The licences are read in the browser: here there is no way back from them.
+  const LINKS: Record<string, string> = { 'https://aka.ms/MinecraftEULA': 'eula', 'https://go.microsoft.com/fwlink/?LinkId=521839': 'privacy' };
+  document.addEventListener('click', (event) => {
+    const to = (event.target as Element | null)?.closest?.('a[target="_blank"]')?.getAttribute('href');
+    if (!to) return;
+    event.preventDefault();
+    if (LINKS[to]) void native('open_link', { link: LINKS[to] }).catch(() => undefined);
+  });
   const again = () => void fit().catch(() => undefined);
   again();
   // Turned, or with the keyboard open, they are others.

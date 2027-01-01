@@ -237,5 +237,7 @@
   "here.battery": "Android pil tasarrufu için sunucularınızı kapatabilir. Açık kalmaları için Fogat’ın sınırsız çalışmasına izin verin.",
   "here.batteryAllow": "İzin ver",
   "here.deleteText": "Dünyaları, dosyaları ve yedekleri bu telefondan kalıcı olarak silinecek.",
-  "manage.address": "Arkadaşlarınızın katılacağı adres."
+  "manage.address": "Arkadaşlarınızın katılacağı adres.",
+  "manage.access": "Bu sunucuyu sizinle birlikte yöneten kişiler.",
+  "manage.version": "Başka bir Minecraft sürümüne geçin."
 }

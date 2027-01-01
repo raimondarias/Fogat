@@ -67,6 +67,15 @@ class HostPlugin(private val activity: Activity) : Plugin(activity) {
     JSObject()
   }
 
+  /** A web page, in the browser. */
+  @Command
+  fun browse(invoke: Invoke) = attempt(invoke) {
+    val address = Uri.parse(invoke.parseArgs(PanelArgs::class.java).to)
+    require(address.scheme == "https")
+    activity.startActivity(Intent(Intent.ACTION_VIEW, address))
+    JSObject()
+  }
+
   /** What it said on opening this. Any page can open it: it is only text to show. */
   @Command
   fun opened(invoke: Invoke) = attempt(invoke) {

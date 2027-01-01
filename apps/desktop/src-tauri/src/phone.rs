@@ -7,6 +7,7 @@ use super::*;
 use fogat_remote::messages::{Down, Request, Role, FEATURES};
 use fogat_remote::pc::{By, Host};
 use serde_json::{json, Value};
+use std::sync::OnceLock;
 use tauri::plugin::PluginHandle;
 use tauri::Wry;
 
@@ -129,6 +130,47 @@ pub fn hold(app: &AppHandle, on: bool) {
     }
 }
 
+/// The app, for what has to open the browser and was not given it.
+static APP: OnceLock<AppHandle> = OnceLock::new();
+/// The person is in the browser and has to find Fogat alive when they are back.
+static AWAY: AtomicBool = AtomicBool::new(false);
+/// Held from here, which `awake` has to hear of: otherwise it would never let go.
+static ASKED: AtomicBool = AtomicBool::new(false);
+
+pub fn was_asked() -> bool {
+    ASKED.swap(false, Ordering::SeqCst)
+}
+
+pub fn is_away() -> bool {
+    AWAY.load(Ordering::SeqCst)
+}
+
+/// Android stops an app soon after another one covers it. Asked for while this
+/// one is still on screen, because later it is not allowed.
+pub struct Away;
+
+impl Away {
+    pub fn begin(app: &AppHandle) -> Self {
+        AWAY.store(true, Ordering::SeqCst);
+        hold(app, true);
+        ASKED.store(true, Ordering::SeqCst);
+        Self
+    }
+}
+
+impl Drop for Away {
+    /// `awake` lets go in its next round, if there is nothing else.
+    fn drop(&mut self) {
+        AWAY.store(false, Ordering::SeqCst);
+    }
+}
+
+/// Opens a web page in the browser of the phone.
+pub fn browse(url: &str) -> Result<(), String> {
+    let app = APP.get().ok_or("closed")?;
+    android(app, "browse", json!({ "to": url })).map(|_| ())
+}
+
 /// The secrets, in Android's own storage.
 struct Ring(AppHandle);
 
@@ -183,6 +225,7 @@ fn plugin() -> tauri::plugin::TauriPlugin<Wry> {
         .setup(|app, api| {
             let made = api.register_android_plugin("net.xerohost.fogat.host", "HostPlugin")?;
             app.manage(Android(made));
+            let _ = APP.set(app.clone());
             fogat_tunnel::set_key_ring(Box::new(Ring(app.clone())));
             Ok(())
         })

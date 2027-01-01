@@ -237,5 +237,7 @@
   "here.battery": "Android îți poate închide serverele pentru a economisi bateria. Lasă Fogat să ruleze fără limite ca să rămână pornite.",
   "here.batteryAllow": "Permite",
   "here.deleteText": "Lumile, fișierele și copiile de rezervă vor fi șterse definitiv de pe acest telefon.",
-  "manage.address": "O adresă prin care intră prietenii tăi."
+  "manage.address": "O adresă prin care intră prietenii tăi.",
+  "manage.access": "Persoane care administrează acest server împreună cu tine.",
+  "manage.version": "Treci la altă versiune de Minecraft."
 }

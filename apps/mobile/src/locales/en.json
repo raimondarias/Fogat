@@ -237,5 +237,7 @@
   "here.battery": "Android may close your servers to save battery. Let Fogat run without limits so they stay on.",
   "here.batteryAllow": "Allow",
   "here.deleteText": "Its worlds, files and backups will be permanently deleted from this phone.",
-  "manage.address": "An address for your friends to join."
+  "manage.address": "An address for your friends to join.",
+  "manage.access": "People who manage this server with you.",
+  "manage.version": "Move to another version of Minecraft."
 }

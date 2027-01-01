@@ -237,5 +237,7 @@
   "here.battery": "Android dapat menutup server Anda untuk menghemat baterai. Izinkan Fogat berjalan tanpa batasan agar server tetap menyala.",
   "here.batteryAllow": "Izinkan",
   "here.deleteText": "Dunia, file, dan cadangannya akan dihapus permanen dari ponsel ini.",
-  "manage.address": "Alamat agar teman Anda bisa bergabung."
+  "manage.address": "Alamat agar teman Anda bisa bergabung.",
+  "manage.access": "Orang yang mengelola server ini bersama Anda.",
+  "manage.version": "Pindah ke versi Minecraft lain."
 }

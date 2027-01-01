@@ -1624,6 +1624,12 @@ fn open_link(link: String) -> Result<(), String> {
     open_in_system(url)
 }
 
+#[cfg(mobile)]
+fn open_in_system(target: impl AsRef<std::ffi::OsStr>) -> Result<(), String> {
+    phone::browse(&target.as_ref().to_string_lossy())
+}
+
+#[cfg(desktop)]
 fn open_in_system(target: impl AsRef<std::ffi::OsStr>) -> Result<(), String> {
     let opener = if cfg!(target_os = "macos") {
         "open"
