@@ -231,5 +231,7 @@
   "guest.lost": "Conexiunea s-a pierdut. Verifică dacă acțiunea s-a făcut înainte de a încerca din nou.",
   "guest.restoreText": "Serverul revine la {date}. Ce există acum ajunge în coșul de gunoi al proprietarului.",
   "pcs.here": "Acest telefon",
-  "pcs.hereText": "Servere găzduite aici"
+  "pcs.hereText": "Servere găzduite aici",
+  "pcs.rename": "Redenumește",
+  "pcs.renameHelp": "Se schimbă doar pe acest telefon. Lasă gol pentru a folosi numele original: {name}."
 }

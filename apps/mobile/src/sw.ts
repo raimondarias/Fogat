@@ -3,7 +3,7 @@
 import type { NoticeInfo } from './link';
 import { noticeText } from './notices';
 import { roomOf } from './registration';
-import { links, read } from './store';
+import { links, nameOf, read } from './store';
 
 declare const self: ServiceWorkerGlobalScope;
 const CACHE = 'fogat-1';
@@ -46,7 +46,8 @@ self.addEventListener('push', (event) => {
       const lang = (await read<string>('language').catch(() => undefined)) ?? 'en';
       const [title, body] = noticeText(notice, lang);
       const { all } = await links().catch(() => ({ all: [] }));
-      const from = all.length > 1 ? all.find((one) => one.room === room)?.pcName : undefined;
+      const which = all.length > 1 ? all.find((one) => one.room === room) : undefined;
+      const from = which && nameOf(which);
       await self.registration.showNotification(title, {
         body: from ? `${from}: ${body}` : body,
         icon: '/icon-192.png',

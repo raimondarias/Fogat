@@ -231,5 +231,7 @@
   "guest.lost": "Koneksi terputus. Periksa apakah sudah dilakukan sebelum mencoba lagi.",
   "guest.restoreText": "Server kembali ke {date}. Isi yang ada sekarang masuk ke tempat sampah pemiliknya.",
   "pcs.here": "Ponsel ini",
-  "pcs.hereText": "Server yang dihosting di sini"
+  "pcs.hereText": "Server yang dihosting di sini",
+  "pcs.rename": "Ganti nama",
+  "pcs.renameHelp": "Hanya berubah di ponsel ini. Kosongkan untuk memakai nama aslinya: {name}."
 }

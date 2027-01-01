@@ -231,5 +231,7 @@
   "guest.lost": "The connection was lost. Check whether it was done before trying again.",
   "guest.restoreText": "The server goes back to {date}. What is there now goes to its owner's trash.",
   "pcs.here": "This phone",
-  "pcs.hereText": "Servers hosted here"
+  "pcs.hereText": "Servers hosted here",
+  "pcs.rename": "Rename",
+  "pcs.renameHelp": "It only changes on this phone. Leave it empty to use its original name: {name}."
 }

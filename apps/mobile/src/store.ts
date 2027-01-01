@@ -34,12 +34,16 @@ export interface Link {
   pc: Uint8Array;
   /** For a guest, the name of whoever shares it: that of the PC is not theirs to know. */
   pcName: string;
+  /** The name given to it on this phone, which goes before its own. */
+  alias?: string;
   /** The Discord id of the person signed in here when it is somebody else's PC. */
   guest?: string;
   /** This phone's private key, encrypted with a key the browser never hands out. */
   sealed: ArrayBuffer;
   iv: Uint8Array;
 }
+
+export const nameOf = (link: Link): string => link.alias || link.pcName;
 
 async function lockKey(): Promise<CryptoKey> {
   const kept = await read<CryptoKey>('lock');
@@ -73,8 +77,8 @@ async function unseal({ sealed, iv }: Sealed): Promise<Uint8Array> {
   return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv as BufferSource }, await lockKey(), sealed));
 }
 
-export async function saveLink(link: Pick<Link, 'room' | 'pc' | 'pcName' | 'guest'>, key: Uint8Array): Promise<Link> {
-  const whole: Link = { room: link.room, pc: link.pc, pcName: link.pcName, ...(link.guest ? { guest: link.guest } : {}), ...(await seal(key)) };
+export async function saveLink(link: Pick<Link, 'room' | 'pc' | 'pcName' | 'alias' | 'guest'>, key: Uint8Array): Promise<Link> {
+  const whole: Link = { room: link.room, pc: link.pc, pcName: link.pcName, ...(link.alias ? { alias: link.alias } : {}), ...(link.guest ? { guest: link.guest } : {}), ...(await seal(key)) };
   // Without this the browser may forget it when space runs out.
   void navigator.storage?.persist?.().catch(() => false);
   return whole;

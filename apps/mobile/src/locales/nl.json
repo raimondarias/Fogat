@@ -231,5 +231,7 @@
   "guest.lost": "De verbinding is verbroken. Controleer of het gelukt is voordat je het opnieuw probeert.",
   "guest.restoreText": "De server gaat terug naar {date}. Wat er nu staat, gaat naar de prullenbak van de eigenaar.",
   "pcs.here": "Deze telefoon",
-  "pcs.hereText": "Servers die hier draaien"
+  "pcs.hereText": "Servers die hier draaien",
+  "pcs.rename": "Naam wijzigen",
+  "pcs.renameHelp": "Verandert alleen op deze telefoon. Laat leeg om de oorspronkelijke naam te gebruiken: {name}."
 }

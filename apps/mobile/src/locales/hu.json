@@ -231,5 +231,7 @@
   "guest.lost": "Megszakadt a kapcsolat. Mielőtt újrapróbálod, ellenőrizd, hogy megtörtént-e.",
   "guest.restoreText": "A szerver visszatér erre az időpontra: {date}. A jelenlegi állapot a tulajdonos kukájába kerül.",
   "pcs.here": "Ez a telefon",
-  "pcs.hereText": "Itt futó szerverek"
+  "pcs.hereText": "Itt futó szerverek",
+  "pcs.rename": "Átnevezés",
+  "pcs.renameHelp": "Csak ezen a telefonon változik. Hagyd üresen az eredeti név használatához: {name}."
 }

@@ -231,5 +231,7 @@
   "guest.lost": "A conexão foi perdida. Verifique se a ação foi feita antes de tentar de novo.",
   "guest.restoreText": "O servidor volta para {date}. O que existe agora vai para a lixeira do dono.",
   "pcs.here": "Este telefone",
-  "pcs.hereText": "Servidores hospedados aqui"
+  "pcs.hereText": "Servidores hospedados aqui",
+  "pcs.rename": "Renomear",
+  "pcs.renameHelp": "Muda apenas neste telefone. Deixe em branco para usar o nome original: {name}."
 }

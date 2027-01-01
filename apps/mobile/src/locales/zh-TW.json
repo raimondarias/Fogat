@@ -231,5 +231,7 @@
   "guest.lost": "連線中斷。重試前請先確認操作是否已完成。",
   "guest.restoreText": "伺服器會回到 {date} 的狀態。目前內容會移到擁有者的垃圾桶。",
   "pcs.here": "這支手機",
-  "pcs.hereText": "託管在此處的伺服器"
+  "pcs.hereText": "託管在此處的伺服器",
+  "pcs.rename": "重新命名",
+  "pcs.renameHelp": "僅在這支手機上變更。留空則使用原本的名稱：{name}。"
 }

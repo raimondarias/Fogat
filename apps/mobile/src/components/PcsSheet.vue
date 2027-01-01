@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { Check, Plus, Smartphone, Users } from 'lucide-vue-next';
-import { reactive } from 'vue';
+import { Check, Pencil, Plus, Smartphone, Users } from 'lucide-vue-next';
+import { reactive, ref } from 'vue';
 
 import { account, pending } from '../account';
+import { run } from '../feedback';
 import { canHost, openHere } from '../here';
 import { t, type TextKey } from '../i18n';
-import { choose, isThere, link } from '../link';
+import { choose, isThere, link, rename } from '../link';
 import Sheet from './Sheet.vue';
 
 /** The PCs of this phone: change from one to another, or add one more. */
 const emit = defineEmits<{ close: []; add: []; shared: [] }>();
+
+const vFocus = { mounted: (field: HTMLInputElement) => field.select() };
 
 const there = reactive<Record<string, boolean | null>>({});
 for (const { room } of link.pcs) if (room !== link.room) void isThere(room).then((yes) => (there[room] = yes));
@@ -23,40 +26,64 @@ function go(room: string) {
   emit('close');
   void choose(room);
 }
+
+const naming = ref<(typeof link.pcs)[number] | null>(null);
+const name = ref('');
+function startNaming(pc: (typeof link.pcs)[number]) {
+  naming.value = pc;
+  name.value = pc.name;
+}
+async function saveName() {
+  const pc = naming.value;
+  if (!pc) return;
+  await run(() => rename(pc.room, name.value));
+  naming.value = null;
+}
 </script>
 
 <template>
-  <Sheet :title="t('pcs.title')" @close="emit('close')">
-    <ul class="stack">
-      <li v-for="pc in link.pcs" :key="pc.room">
-        <button type="button" class="pc row" :aria-current="pc.room === link.room" @click="go(pc.room)">
-          <span class="dot" :class="look(pc.room).on ? 'on' : ''" />
-          <span class="grow">
-            <span class="name cut" dir="auto">{{ pc.guest ? t('guest.servers', { name: pc.name }) : pc.name }}</span>
-            <span class="soft small line">{{ t(look(pc.room).text) }}</span>
-          </span>
-          <Check v-if="pc.room === link.room" :size="20" class="mark" aria-hidden="true" />
-        </button>
-      </li>
-      <li v-if="canHost">
-        <button type="button" class="pc row" @click="openHere">
-          <Smartphone :size="20" aria-hidden="true" />
-          <span class="grow">
-            <span class="name cut">{{ t('pcs.here') }}</span>
-            <span class="soft small line">{{ t('pcs.hereText') }}</span>
-          </span>
-        </button>
-      </li>
-    </ul>
-    <button type="button" class="button wide" @click="emit('shared')"><Users :size="20" aria-hidden="true" /> {{ t('shared.title') }}<span v-if="account.person && pending()" class="count">{{ pending() }}<span class="sr"> {{ t('shared.new', { count: pending() }) }}</span></span></button>
-    <button type="button" class="button wide" @click="emit('add')"><Plus :size="20" aria-hidden="true" /> {{ t('pcs.add') }}</button>
-    <button type="button" class="button wide" @click="emit('close')">{{ t('common.close') }}</button>
+  <Sheet :title="t(naming ? 'pcs.rename' : 'pcs.title')" @close="emit('close')">
+    <form v-if="naming" class="stack" @submit.prevent="saveName">
+      <input v-model="name" v-focus class="field" type="text" dir="auto" maxlength="40" autocomplete="off" :placeholder="naming.own" :aria-label="t('pcs.rename')" aria-describedby="name-help" />
+      <p id="name-help" class="soft small">{{ t('pcs.renameHelp', { name: naming.own }) }}</p>
+      <button type="submit" class="button main wide">{{ t('save.save') }}</button>
+      <button type="button" class="button wide" @click="naming = null">{{ t('common.cancel') }}</button>
+    </form>
+    <template v-else>
+      <ul class="stack">
+        <li v-for="pc in link.pcs" :key="pc.room" class="row">
+          <button type="button" class="pc row" :aria-current="pc.room === link.room" @click="go(pc.room)">
+            <span class="dot" :class="look(pc.room).on ? 'on' : ''" />
+            <span class="grow">
+              <span class="name cut" dir="auto">{{ pc.guest ? t('guest.servers', { name: pc.name }) : pc.name }}</span>
+              <span class="soft small line">{{ t(look(pc.room).text) }}</span>
+            </span>
+            <Check v-if="pc.room === link.room" :size="20" class="mark" aria-hidden="true" />
+          </button>
+          <button type="button" class="icon" :aria-label="`${t('pcs.rename')}: ${pc.name}`" @click="startNaming(pc)"><Pencil :size="20" aria-hidden="true" /></button>
+        </li>
+        <li v-if="canHost">
+          <button type="button" class="pc row" @click="openHere">
+            <Smartphone :size="20" aria-hidden="true" />
+            <span class="grow">
+              <span class="name cut">{{ t('pcs.here') }}</span>
+              <span class="soft small line">{{ t('pcs.hereText') }}</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+      <button type="button" class="button wide" @click="emit('shared')"><Users :size="20" aria-hidden="true" /> {{ t('shared.title') }}<span v-if="account.person && pending()" class="count">{{ pending() }}<span class="sr"> {{ t('shared.new', { count: pending() }) }}</span></span></button>
+      <button type="button" class="button wide" @click="emit('add')"><Plus :size="20" aria-hidden="true" /> {{ t('pcs.add') }}</button>
+      <button type="button" class="button wide" @click="emit('close')">{{ t('common.close') }}</button>
+    </template>
   </Sheet>
 </template>
 
 <style scoped>
 .pc {
+  flex: 1;
   width: 100%;
+  min-width: 0;
   padding: 0.75rem 1rem;
   border: 1px solid var(--line);
   border-radius: 1rem;

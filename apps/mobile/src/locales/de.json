@@ -231,5 +231,7 @@
   "guest.lost": "Die Verbindung wurde unterbrochen. Prüfe, ob es ausgeführt wurde, bevor du es erneut versuchst.",
   "guest.restoreText": "Der Server wird auf den Stand von {date} zurückgesetzt. Der jetzige Stand kommt in den Papierkorb des Besitzers.",
   "pcs.here": "Dieses Telefon",
-  "pcs.hereText": "Hier gehostete Server"
+  "pcs.hereText": "Hier gehostete Server",
+  "pcs.rename": "Umbenennen",
+  "pcs.renameHelp": "Ändert sich nur auf diesem Telefon. Leer lassen, um den ursprünglichen Namen zu verwenden: {name}."
 }

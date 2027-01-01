@@ -285,6 +285,8 @@ export type Phase =
 export interface Pc {
   room: string;
   name: string;
+  /** The name it has without the one given here. */
+  own: string;
   guest: boolean;
 }
 
@@ -444,8 +446,19 @@ function dropAsked() {
   asked.clear();
 }
 
-const names = (all: store.Link[]) => (link.pcs = all.map((one) => ({ room: one.room, name: one.pcName, guest: !!one.guest })));
+const names = (all: store.Link[]) => (link.pcs = all.map((one) => ({ room: one.room, name: store.nameOf(one), own: one.pcName, guest: !!one.guest })));
 const keep = async (one: store.Link) => names(await store.keepLink(one));
+
+/** Gives a PC another name on this phone only. Without one it goes back to its own. */
+export async function rename(room: string, name: string) {
+  const one = saved?.room === room ? saved : (await store.links()).all.find((l) => l.room === room);
+  if (!one) return;
+  const given = name.trim();
+  const alias = given === one.pcName ? '' : given;
+  await keep({ ...one, alias });
+  one.alias = alias;
+  if (link.room === room) link.pc = store.nameOf(one);
+}
 
 /** Lets go of the PC on screen without a word to whoever was listening to it. */
 function letGo() {
@@ -460,7 +473,7 @@ function letGo() {
 function show(one: store.Link | undefined) {
   saved = one;
   goHome();
-  Object.assign(link, { room: one?.room ?? '', pc: one?.pcName ?? '', servers: null, role: 'view', guest: one?.guest ? [] : null, pushKey: '', features: 0, phase: one ? 'connecting' : 'unpaired' });
+  Object.assign(link, { room: one?.room ?? '', pc: one ? store.nameOf(one) : '', servers: null, role: 'view', guest: one?.guest ? [] : null, pushKey: '', features: 0, phase: one ? 'connecting' : 'unpaired' });
   if (one) void store.write('current', one.room);
 }
 
@@ -495,7 +508,7 @@ function hear(what: Down) {
   if (what.type === 'welcome') {
     wait = 1000;
     // A guest is not told the name of the PC.
-    const pc = what.pc || link.pc;
+    const pc = saved?.alias || what.pc || link.pc;
     Object.assign(link, { phase: 'online', role: what.role, guest: what.guest ?? null, pc, pushKey: what.pushKey, features: what.features ?? 0 });
     if (saved && !what.guest && saved.pcName !== what.pc) {
       saved.pcName = what.pc;
@@ -568,7 +581,7 @@ export async function start() {
   saved = all.find((one) => one.room === asked) ?? all.find((one) => one.room === current) ?? all[0];
   if (saved) {
     if (saved.room !== current) show(saved);
-    Object.assign(link, { room: saved.room, pc: saved.pcName, guest: saved.guest ? [] : null, phase: 'connecting' });
+    Object.assign(link, { room: saved.room, pc: store.nameOf(saved), guest: saved.guest ? [] : null, phase: 'connecting' });
     void connect();
   } else link.phase = 'unpaired';
   // A notice touched with the app open.
@@ -647,7 +660,9 @@ function introduce(
           number(talking.number);
         } else if (what.type === 'welcome') {
           done = true;
-          const made = await store.saveLink({ room, pc, pcName: host?.name ?? what.pc, guest: host?.person }, mine);
+          // Paired again, it keeps the name it had here.
+          const alias = (await store.links()).all.find((one) => one.room === room)?.alias;
+          const made = await store.saveLink({ room, pc, pcName: host?.name ?? what.pc, alias, guest: host?.person }, mine);
           await keep(made);
           letGo();
           show(made);

@@ -231,5 +231,7 @@
   "guest.lost": "连接已断开。重试前请先确认操作是否已完成。",
   "guest.restoreText": "服务器将回到 {date} 的状态。当前内容会移到所有者的回收站。",
   "pcs.here": "这部手机",
-  "pcs.hereText": "托管在此处的服务器"
+  "pcs.hereText": "托管在此处的服务器",
+  "pcs.rename": "重命名",
+  "pcs.renameHelp": "仅在这部手机上更改。留空则使用原来的名称：{name}。"
 }

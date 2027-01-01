@@ -231,5 +231,7 @@
   "guest.lost": "Spojení se přerušilo. Než to zkusíte znovu, ověřte, zda se akce provedla.",
   "guest.restoreText": "Server se vrátí k {date}. Co je tam nyní, půjde do koše majitele.",
   "pcs.here": "Tento telefon",
-  "pcs.hereText": "Servery hostované zde"
+  "pcs.hereText": "Servery hostované zde",
+  "pcs.rename": "Přejmenovat",
+  "pcs.renameHelp": "Změní se jen v tomto telefonu. Nechte prázdné, chcete-li použít původní název: {name}."
 }

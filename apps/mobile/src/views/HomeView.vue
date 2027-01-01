@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BellRing, ChevronsUpDown, Play, Plus, Server as ServerIcon, Settings, UserPlus, Users, X } from 'lucide-vue-next';
+import { BellRing, ChevronRight, ChevronsUpDown, Play, Plus, Server as ServerIcon, Settings, Smartphone, UserPlus, Users, X } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 import { pending } from '../account';
@@ -7,6 +7,7 @@ import Installing from '../components/Installing.vue';
 import Logo from '../components/Logo.vue';
 import Scene from '../components/Scene.vue';
 import { run } from '../feedback';
+import { canHost, openHere } from '../here';
 import { t } from '../i18n';
 import { ask, can, link, may, type Server } from '../link';
 import { buzz } from '../motion';
@@ -77,6 +78,11 @@ async function start(server: Server) {
     <button v-if="pending()" type="button" class="card row invited" @click="$emit('shared')">
       <UserPlus :size="22" class="mark" aria-hidden="true" /><span class="grow">{{ t('shared.new', { count: pending() }) }}</span><span class="button">{{ t('shared.see') }}</span>
     </button>
+    <button v-if="canHost" type="button" class="card row invited" @click="openHere">
+      <Smartphone :size="22" class="mark" aria-hidden="true" />
+      <span class="grow"><span class="here">{{ t('pcs.here') }}</span><span class="soft small line">{{ t('pcs.hereText') }}</span></span>
+      <ChevronRight :size="20" class="soft flip" aria-hidden="true" />
+    </button>
     <Transition name="fade">
       <section v-if="!link.guest && push === 'off' && !later && link.phase === 'online'" class="card row">
         <BellRing :size="22" class="bell" aria-hidden="true" />
@@ -145,6 +151,11 @@ async function start(server: Server) {
 .invited {
   width: 100%;
   text-align: start;
+}
+.here {
+  display: block;
+  color: var(--strong);
+  font-weight: 500;
 }
 .invited .mark {
   color: var(--brand);

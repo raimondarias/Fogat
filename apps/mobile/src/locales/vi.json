@@ -231,5 +231,7 @@
   "guest.lost": "Đã mất kết nối. Hãy kiểm tra xem thao tác đã xong chưa trước khi thử lại.",
   "guest.restoreText": "Máy chủ trở về {date}. Những gì đang có sẽ chuyển vào thùng rác của chủ máy chủ.",
   "pcs.here": "Điện thoại này",
-  "pcs.hereText": "Máy chủ được lưu trữ tại đây"
+  "pcs.hereText": "Máy chủ được lưu trữ tại đây",
+  "pcs.rename": "Đổi tên",
+  "pcs.renameHelp": "Chỉ thay đổi trên điện thoại này. Để trống để dùng tên gốc: {name}."
 }

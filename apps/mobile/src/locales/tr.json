@@ -231,5 +231,7 @@
   "guest.lost": "Bağlantı kesildi. Tekrar denemeden önce işlemin yapılıp yapılmadığını kontrol edin.",
   "guest.restoreText": "Sunucu {date} tarihine döner. Şu anda oradaki her şey sunucu sahibinin çöp kutusuna gider.",
   "pcs.here": "Bu telefon",
-  "pcs.hereText": "Burada barındırılan sunucular"
+  "pcs.hereText": "Burada barındırılan sunucular",
+  "pcs.rename": "Yeniden adlandır",
+  "pcs.renameHelp": "Yalnızca bu telefonda değişir. Özgün adı kullanmak için boş bırakın: {name}."
 }

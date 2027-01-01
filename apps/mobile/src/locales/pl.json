@@ -231,5 +231,7 @@
   "guest.lost": "Połączenie zostało przerwane. Zanim spróbujesz ponownie, sprawdź, czy operacja została wykonana.",
   "guest.restoreText": "Serwer wróci do stanu z {date}. To, co jest teraz, trafi do kosza właściciela.",
   "pcs.here": "Ten telefon",
-  "pcs.hereText": "Serwery działające tutaj"
+  "pcs.hereText": "Serwery działające tutaj",
+  "pcs.rename": "Zmień nazwę",
+  "pcs.renameHelp": "Zmieni się tylko na tym telefonie. Pozostaw puste, aby użyć oryginalnej nazwy: {name}."
 }

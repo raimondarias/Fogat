@@ -231,5 +231,7 @@
   "guest.lost": "Anslutningen bröts. Kontrollera om det utfördes innan du försöker igen.",
   "guest.restoreText": "Servern går tillbaka till {date}. Det som finns där nu hamnar i ägarens papperskorg.",
   "pcs.here": "Den här telefonen",
-  "pcs.hereText": "Servrar som körs här"
+  "pcs.hereText": "Servrar som körs här",
+  "pcs.rename": "Byt namn",
+  "pcs.renameHelp": "Ändras bara på den här telefonen. Lämna tomt för att använda det ursprungliga namnet: {name}."
 }
