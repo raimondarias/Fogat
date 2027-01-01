@@ -20,6 +20,13 @@ const TRUSTED: [&str; 2] = [
     "/apex/com.android.conscrypt/cacerts",
     "/system/etc/security/cacerts",
 ];
+/// Where it looks for the servers of names, which Android does not have, and
+/// where our loader leaves them open. It does this change by itself in other
+/// programs, but this one keeps it among its code, which cannot be changed
+/// once in memory.
+const LOOKED: &[u8] = b"/etc/resolv.conf\0";
+const GIVEN: &[u8] = b"/proc/self/fd/99\0";
+const _: () = assert!(LOOKED.len() == GIVEN.len());
 static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 
 fn failed(err: impl std::fmt::Display) -> CoreError {
@@ -65,6 +72,8 @@ pub fn ensure(shared: &Path, progress: ProgressCallback<'_>) -> Result<(), CoreE
         }
         std::fs::rename(&draft, &folder).map_err(failed)?;
     }
+    // Each time: it could be from a Fogat that did not do it.
+    give_names(&folder.join(PROGRAM))?;
     // Each time: the phone changes them with its updates.
     let trusted = TRUSTED
         .iter()
@@ -75,6 +84,29 @@ pub fn ensure(shared: &Path, progress: ProgressCallback<'_>) -> Result<(), CoreE
         std::fs::rename(&draft, folder.join(CERTIFICATES)).map_err(failed)?;
     }
     Ok(())
+}
+
+/// Without this a server finds no site, and Mojang's does not start.
+fn give_names(program: &Path) -> Result<(), CoreError> {
+    let mut all = std::fs::read(program).map_err(failed)?;
+    let places: Vec<usize> = all
+        .windows(LOOKED.len())
+        .enumerate()
+        .filter(|(_, text)| *text == LOOKED)
+        .map(|(at, _)| at)
+        .collect();
+    if places.is_empty() {
+        return Ok(());
+    }
+    for at in places {
+        all[at..at + GIVEN.len()].copy_from_slice(GIVEN);
+    }
+    // In another file: a server could be using this one.
+    let draft = program.with_extension("new");
+    std::fs::write(&draft, all).map_err(failed)?;
+    let permissions = std::fs::metadata(program).map_err(failed)?.permissions();
+    std::fs::set_permissions(&draft, permissions).map_err(failed)?;
+    std::fs::rename(&draft, program).map_err(failed)
 }
 
 /// All those of a folder in one file, as programs of Linux want them. Each one
@@ -135,6 +167,22 @@ mod tests {
         assert_eq!(all.len(), one("AA").len() + one("BB").len());
         assert!(all.contains(&one("AA")) && all.contains(&one("BB")));
         assert!(certificates(&dir).is_none());
+    }
+
+    #[test]
+    fn looks_for_names_where_the_loader_leaves_them() {
+        let dir = std::env::temp_dir().join(format!("fogat-box64-names-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let program = dir.join(PROGRAM);
+        std::fs::write(&program, b"a\0/etc/resolv.conf\0b").unwrap();
+        for _ in 0..2 {
+            give_names(&program).unwrap();
+            let now = std::fs::read(&program).unwrap();
+            assert_eq!(now, b"a\0/proc/self/fd/99\0b");
+        }
+        let left = std::fs::read_dir(&dir).unwrap().count();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(left, 1);
     }
 
     #[test]

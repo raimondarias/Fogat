@@ -20,8 +20,9 @@ const MACHINE: u16 = 62;
 
 /// Where programs look for the servers of names. Android does not have it, so
 /// it is changed for a file that is already open. They have the same length.
-const LOOKED: &[u8] = b"/etc/resolv.conf\0";
-const GIVEN: &[u8] = b"/proc/self/fd/99\0";
+/// Some programs put a zero after it and others do not.
+const LOOKED: &[u8] = b"/etc/resolv.conf";
+const GIVEN: &[u8] = b"/proc/self/fd/99";
 const _: () = assert!(LOOKED.len() == GIVEN.len() && NAMES == 99);
 
 /// `MAP_FIXED_NOREPLACE`, which the library of Android does not name.
@@ -175,7 +176,8 @@ fn give_names(names: &Path, program: &Program, base: u64) -> Result<()> {
         return Err(Error::last_os_error());
     }
     let page = page();
-    // Only where there is no code: Android does not let it be changed.
+    // Only where there is no code: Android does not let it be changed. Whoever
+    // has it there needs the change in its file (see `box64.rs` of the core).
     for part in program
         .parts
         .iter()
