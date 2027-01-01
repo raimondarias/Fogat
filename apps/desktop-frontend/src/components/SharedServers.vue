@@ -129,7 +129,7 @@ onUnmounted(() => {
       <Button v-else-if="!linked" @click="openSettings('account')">{{ t('access.openAccount') }}</Button>
       <template v-else-if="list">
         <Button @click="copyText(list.person)"><CopyIcon aria-hidden="true" /> {{ t('shared.id') }}</Button>
-        <Button type="colored" :disabled="Boolean(working)" @click="joining = true"><LinkIcon aria-hidden="true" /> {{ t('shared.haveLink') }}</Button>
+        <Button :disabled="Boolean(working)" @click="joining = true"><LinkIcon aria-hidden="true" /> {{ t('shared.haveLink') }}</Button>
       </template>
     </div>
 
