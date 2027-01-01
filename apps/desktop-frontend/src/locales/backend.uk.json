@@ -286,6 +286,7 @@
   "The download has no Bedrock server inside.": "У завантаженні немає сервера Bedrock.",
   "The official Bedrock server does not work on the processor of this PC.": "Офіційний сервер Bedrock не працює на процесорі цього ПК.",
   "The official Bedrock server needs macOS 13 or later. On this Mac, create a Paper server and turn on Bedrock players in Friends.": "Офіційному серверу Bedrock потрібна macOS 13 або новіша. На цьому Mac створіть сервер Paper і ввімкніть гравців Bedrock у розділі «Друзі».",
+  "Downloading what Bedrock needs on this phone…": "Завантаження того, що потрібно Bedrock на цьому телефоні…",
   "Downloading the Linux system that Bedrock needs…": "Завантаження системи Linux, потрібної для Bedrock…",
   "There is no Minecraft world in there: no level.dat was found.": "Там немає світу Minecraft: level.dat не знайдено.",
   "This is a Java world. A Bedrock server cannot open it.": "Це світ Java. Сервер Bedrock не може його відкрити.",

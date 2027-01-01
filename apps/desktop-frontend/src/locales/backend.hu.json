@@ -286,6 +286,7 @@
   "The download has no Bedrock server inside.": "A letöltés nem tartalmaz Bedrock szervert.",
   "The official Bedrock server does not work on the processor of this PC.": "A hivatalos Bedrock szerver nem működik a számítógép processzorán.",
   "The official Bedrock server needs macOS 13 or later. On this Mac, create a Paper server and turn on Bedrock players in Friends.": "A hivatalos Bedrock szerverhez macOS 13 vagy újabb szükséges. Ezen a Macen hozz létre Paper szervert, és kapcsold be a Bedrock játékosokat a Barátokban.",
+  "Downloading what Bedrock needs on this phone…": "A Bedrockhoz szükséges elemek letöltése erre a telefonra…",
   "Downloading the Linux system that Bedrock needs…": "A Bedrockhoz szükséges Linux rendszer letöltése…",
   "There is no Minecraft world in there: no level.dat was found.": "Ott nincs Minecraft világ: nem található level.dat.",
   "This is a Java world. A Bedrock server cannot open it.": "Ez egy Java világ. Egy Bedrock szerver nem tudja megnyitni.",

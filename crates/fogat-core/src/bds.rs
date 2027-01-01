@@ -1,6 +1,6 @@
 //! Mojang's official Bedrock server: its download, its players and the few
-//! things it does differently. It only exists for Windows and Linux; a Mac runs
-//! the one of Linux (see `small_linux`).
+//! things it does differently. It only exists for Windows and Linux; a Mac and a
+//! phone run the one of Linux (see `small_linux` and `box64`).
 
 use crate::content::{move_into, Staging};
 use crate::downloads::{download_file, http_client_with_timeout, unzip_to};
@@ -47,9 +47,9 @@ pub fn problem() -> Option<&'static str> {
     #[cfg(target_os = "macos")]
     let problem = (!fogat_linux::is_possible()).then_some("The official Bedrock server needs macOS 13 or later. On this Mac, create a Paper server and turn on Bedrock players in Friends.");
     #[cfg(not(target_os = "macos"))]
-    let problem = (!cfg!(all(
-        target_arch = "x86_64",
-        any(windows, target_os = "linux")
+    let problem = (!cfg!(any(
+        all(target_arch = "x86_64", any(windows, target_os = "linux")),
+        all(target_arch = "aarch64", target_os = "android")
     )))
     .then_some("The official Bedrock server does not work on the processor of this PC.");
     problem

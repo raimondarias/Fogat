@@ -702,10 +702,14 @@ async fn install_files(
         let mut progress = progress_for(app.clone(), server_id);
         #[cfg(target_os = "macos")]
         let shared = state.app_data.join("linux");
+        #[cfg(target_os = "android")]
+        let shared = state.app_data.join("box64");
         return tauri::async_runtime::spawn_blocking(move || {
             let (version, program) = bds::install(&dir, &mut progress)?;
             #[cfg(target_os = "macos")]
             fogat_core::small_linux::ensure(&shared, &mut progress)?;
+            #[cfg(target_os = "android")]
+            fogat_core::box64::ensure(&shared, &mut progress)?;
             progress("Installation finished.".to_string());
             Ok(Installed {
                 program,
@@ -1198,9 +1202,11 @@ fn resolve_start(state: &AppState, record: &ServerRecord) -> Result<Launch, Stri
         }
         #[cfg(target_os = "macos")]
         return on_a_mac(state, dir);
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(target_os = "android")]
+        return on_a_phone(state, dir);
+        #[cfg(not(any(target_os = "macos", target_os = "android")))]
         let program = dir.join(bds::program(&dir).unwrap_or("bedrock_server"));
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(not(any(target_os = "macos", target_os = "android")))]
         return Ok(Launch {
             dir,
             jar: program.clone(),
@@ -1270,6 +1276,23 @@ fn on_a_mac(state: &AppState, dir: PathBuf) -> Result<Launch, String> {
     Ok(Launch {
         arguments: fogat_core::small_linux::arguments(&state.app_data.join("linux"), &dir, port),
         java: std::env::current_exe().map_err(report)?,
+        dir,
+        jar,
+    })
+}
+
+/// The server is Box64, being told which program to run.
+#[cfg(target_os = "android")]
+fn on_a_phone(state: &AppState, dir: PathBuf) -> Result<Launch, String> {
+    let jar = dir.join("bedrock_server");
+    if !jar.is_file() {
+        // One brought from Windows, for example.
+        return Err("The server's program is missing; install it again.".to_string());
+    }
+    let shared = state.app_data.join("box64");
+    Ok(Launch {
+        arguments: vec![jar.to_string_lossy().to_string()],
+        java: fogat_core::box64::program(&shared),
         dir,
         jar,
     })
@@ -1371,6 +1394,13 @@ async fn launch(app: &AppHandle, state: &AppState, record: &ServerRecord) -> Res
         blocking(app.clone(), |state| {
             fogat_core::small_linux::ensure(&state.app_data.join("linux"), &mut |_| {})
                 .map_err(report)
+        })
+        .await?;
+    }
+    #[cfg(target_os = "android")]
+    if record.kind == bds::KIND {
+        blocking(app.clone(), |state| {
+            fogat_core::box64::ensure(&state.app_data.join("box64"), &mut |_| {}).map_err(report)
         })
         .await?;
     }

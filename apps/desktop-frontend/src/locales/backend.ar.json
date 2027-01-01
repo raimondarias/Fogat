@@ -286,6 +286,7 @@
   "The download has no Bedrock server inside.": "لا يحتوي التنزيل على خادم Bedrock بداخله.",
   "The official Bedrock server does not work on the processor of this PC.": "خادم Bedrock الرسمي لا يعمل على معالج هذا الكمبيوتر.",
   "The official Bedrock server needs macOS 13 or later. On this Mac, create a Paper server and turn on Bedrock players in Friends.": "يحتاج خادم Bedrock الرسمي إلى macOS 13 أو أحدث. على هذا الـ Mac، أنشئ خادم Paper وفعّل لاعبي Bedrock في «الأصدقاء».",
+  "Downloading what Bedrock needs on this phone…": "جارٍ تنزيل ما يحتاجه Bedrock على هذا الهاتف…",
   "Downloading the Linux system that Bedrock needs…": "جارٍ تنزيل نظام Linux الذي يحتاجه Bedrock…",
   "There is no Minecraft world in there: no level.dat was found.": "لا يوجد عالم Minecraft هناك: لم يُعثر على level.dat.",
   "This is a Java world. A Bedrock server cannot open it.": "هذا عالم Java. لا يستطيع خادم Bedrock فتحه.",

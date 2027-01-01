@@ -286,6 +286,7 @@
   "The download has no Bedrock server inside.": "下载内容中没有基岩版服务器。",
   "The official Bedrock server does not work on the processor of this PC.": "官方基岩版服务器无法在这台电脑的处理器上运行。",
   "The official Bedrock server needs macOS 13 or later. On this Mac, create a Paper server and turn on Bedrock players in Friends.": "官方基岩版服务器需要 macOS 13 或更高版本。在这台 Mac 上，请创建一个 Paper 服务器并在“好友”中开启基岩版玩家。",
+  "Downloading what Bedrock needs on this phone…": "正在下载基岩版在此手机上所需的内容…",
   "Downloading the Linux system that Bedrock needs…": "正在下载基岩版所需的 Linux 系统…",
   "There is no Minecraft world in there: no level.dat was found.": "其中没有 Minecraft 世界：未找到 level.dat。",
   "This is a Java world. A Bedrock server cannot open it.": "这是 Java 版世界。基岩版服务器无法打开它。",

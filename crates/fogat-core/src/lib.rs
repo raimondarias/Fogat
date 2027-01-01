@@ -5,6 +5,8 @@
 pub mod addons;
 pub mod backups;
 pub mod bds;
+#[cfg(any(target_os = "android", test))]
+pub mod box64;
 pub mod content;
 pub mod curseforge;
 pub mod diagnosis;

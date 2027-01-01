@@ -286,6 +286,7 @@
   "The download has no Bedrock server inside.": "ダウンロードしたものにBedrock版サーバーが含まれていません。",
   "The official Bedrock server does not work on the processor of this PC.": "公式のBedrock版サーバーはこのPCのプロセッサでは動作しません。",
   "The official Bedrock server needs macOS 13 or later. On this Mac, create a Paper server and turn on Bedrock players in Friends.": "公式のBedrock版サーバーにはmacOS 13以降が必要です。このMacではPaperサーバーを作成し、「フレンド」でBedrock版のプレイヤーを有効にしてください。",
+  "Downloading what Bedrock needs on this phone…": "このスマートフォンでBedrock版に必要なものをダウンロードしています…",
   "Downloading the Linux system that Bedrock needs…": "Bedrock版に必要なLinuxシステムをダウンロードしています…",
   "There is no Minecraft world in there: no level.dat was found.": "そこにMinecraftのワールドはありません: level.datが見つかりませんでした。",
   "This is a Java world. A Bedrock server cannot open it.": "これはJava版のワールドです。Bedrock版サーバーでは開けません。",

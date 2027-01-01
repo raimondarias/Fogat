@@ -286,6 +286,7 @@
   "The download has no Bedrock server inside.": "Η λήψη δεν περιέχει διακομιστή Bedrock.",
   "The official Bedrock server does not work on the processor of this PC.": "Ο επίσημος διακομιστής Bedrock δεν λειτουργεί στον επεξεργαστή αυτού του υπολογιστή.",
   "The official Bedrock server needs macOS 13 or later. On this Mac, create a Paper server and turn on Bedrock players in Friends.": "Ο επίσημος διακομιστής Bedrock χρειάζεται macOS 13 ή νεότερο. Σε αυτό το Mac, δημιουργήστε διακομιστή Paper και ενεργοποιήστε τους παίκτες Bedrock στους Φίλους.",
+  "Downloading what Bedrock needs on this phone…": "Λήψη όσων χρειάζεται το Bedrock σε αυτό το τηλέφωνο…",
   "Downloading the Linux system that Bedrock needs…": "Λήψη του συστήματος Linux που χρειάζεται το Bedrock…",
   "There is no Minecraft world in there: no level.dat was found.": "Εκεί δεν υπάρχει κόσμος Minecraft: δεν βρέθηκε level.dat.",
   "This is a Java world. A Bedrock server cannot open it.": "Αυτός είναι κόσμος Java. Ένας διακομιστής Bedrock δεν μπορεί να τον ανοίξει.",

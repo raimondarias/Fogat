@@ -286,6 +286,7 @@
   "The download has no Bedrock server inside.": "La descarga no contiene un servidor Bedrock.",
   "The official Bedrock server does not work on the processor of this PC.": "El servidor oficial de Bedrock no funciona en el procesador de esta PC.",
   "The official Bedrock server needs macOS 13 or later. On this Mac, create a Paper server and turn on Bedrock players in Friends.": "El servidor oficial de Bedrock necesita macOS 13 o posterior. En esta Mac, crea uno Paper y activa los jugadores de Bedrock en Amigos.",
+  "Downloading what Bedrock needs on this phone…": "Descargando lo que necesita Bedrock en este teléfono…",
   "Downloading the Linux system that Bedrock needs…": "Descargando el sistema Linux que necesita Bedrock…",
   "There is no Minecraft world in there: no level.dat was found.": "Ahí no hay un mundo de Minecraft: no se encontró level.dat.",
   "This is a Java world. A Bedrock server cannot open it.": "Es un mundo de Java. Un servidor Bedrock no puede abrirlo.",

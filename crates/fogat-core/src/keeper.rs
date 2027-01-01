@@ -541,6 +541,11 @@ fn command_for(order: &Order) -> Command {
             command.env("PATH", joined);
         }
     }
+    #[cfg(target_os = "android")]
+    if bedrock {
+        command.envs(crate::box64::environment(&order.java, &order.dir));
+    }
+    #[cfg(not(target_os = "android"))]
     if bedrock {
         // Mojang's own instructions for Linux: its libraries are here.
         command.env("LD_LIBRARY_PATH", &order.dir);

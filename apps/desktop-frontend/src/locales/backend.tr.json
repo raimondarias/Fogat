@@ -286,6 +286,7 @@
   "The download has no Bedrock server inside.": "İndirmede bir Bedrock sunucusu yok.",
   "The official Bedrock server does not work on the processor of this PC.": "Resmi Bedrock sunucusu bu bilgisayarın işlemcisinde çalışmaz.",
   "The official Bedrock server needs macOS 13 or later. On this Mac, create a Paper server and turn on Bedrock players in Friends.": "Resmi Bedrock sunucusu macOS 13 veya üstünü gerektirir. Bu Mac'te bir Paper sunucusu oluşturun ve Arkadaşlar bölümünde Bedrock oyuncularını açın.",
+  "Downloading what Bedrock needs on this phone…": "Bedrock'un bu telefonda ihtiyaç duydukları indiriliyor…",
   "Downloading the Linux system that Bedrock needs…": "Bedrock'un ihtiyaç duyduğu Linux sistemi indiriliyor…",
   "There is no Minecraft world in there: no level.dat was found.": "Orada bir Minecraft dünyası yok: level.dat bulunamadı.",
   "This is a Java world. A Bedrock server cannot open it.": "Bu bir Java dünyası. Bedrock sunucusu onu açamaz.",
