@@ -41,7 +41,9 @@ pub fn ensure(shared: &Path, progress: ProgressCallback<'_>) -> Result<PathBuf, 
     // Those of other versions too: the ones in use are already in memory.
     let _ = std::fs::remove_dir_all(shared);
     std::fs::create_dir_all(shared).map_err(failed)?;
-    let url = format!("https://catalog.xero.lol/files/bedrock-linux-{VERSION}/fogat-linux-{ARCHITECTURE}.zip");
+    let url = format!(
+        "https://catalog.xero.lol/files/bedrock-linux-{VERSION}/fogat-linux-{ARCHITECTURE}.zip"
+    );
     let zip = shared.join("linux.zip");
     download_file(&url, &zip, 0, Some(SHA256), None, None, progress)?;
     let draft = shared.join("draft");

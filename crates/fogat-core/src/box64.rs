@@ -60,7 +60,8 @@ pub fn ensure(shared: &Path, progress: ProgressCallback<'_>) -> Result<(), CoreE
         // Those of other versions stay: a server could be using them.
         let _ = std::fs::remove_dir_all(&folder);
         std::fs::create_dir_all(shared).map_err(failed)?;
-        let url = format!("https://catalog.xero.lol/files/bedrock-phone-{VERSION}/fogat-box64-arm64.zip");
+        let url =
+            format!("https://catalog.xero.lol/files/bedrock-phone-{VERSION}/fogat-box64-arm64.zip");
         let zip = shared.join("box64.zip");
         download_file(&url, &zip, 0, Some(SHA256), None, None, progress)?;
         let draft = shared.join("draft");
