@@ -43,7 +43,7 @@ mod phone {
     pub const MINECRAFT: &str = "26.4.1";
     pub const DATE: &str = "2026-12-31";
     pub const FILES: &str = "files-26.4.1-7-6";
-    pub const URL: &str = "https://github.com/raimondarias/Fogat/releases/download/horizon-phone-1/fogat-horizon-arm64.tar.gz";
+    pub const URL: &str = "https://catalog.xero.lol/files/horizon-phone-1/fogat-horizon-arm64.tar.gz";
     pub const SIZE: u64 = 77881899;
     pub const SHA256: &str = "b6d41502933caa7474a822306d72e910a2f1d5cd796c3952f82a52f5f89d6016";
 }

@@ -5,8 +5,8 @@
 #
 #   sh scripts/horizon/build.sh <folder>      (needs rustup, clang and 8 GB of memory)
 #
-# It leaves there fogat-horizon-arm64.tar.gz, which goes in the release
-# `horizon-phone-<number>`; its hash, its size and the files of the game that it
+# It leaves there fogat-horizon-arm64.tar.gz, which goes in the folder
+# `horizon-phone-<number>` of catalog.xero.lol/files; its hash, its size and the files of the game that it
 # reads go in `phone`, in crates/fogat-core/src/horizon.rs.
 set -e
 mkdir -p "$1" && cd "$1" && root=$PWD
@@ -21,7 +21,7 @@ get() { # name, address, hash
 }
 get tools.tar.xz "https://toolchains.bootlin.com/downloads/releases/toolchains/aarch64/tarballs/$TOOLS.tar.xz" f847da1195325525f3f07eef045ef40c6b48464a37e0f7fea77360dfe0bc1aa1
 # Each day the one of the day before is gone: ours keeps the one it was made of.
-get horizon-source.tar.gz "https://github.com/raimondarias/Fogat/releases/download/horizon-phone-1/horizon-source.tar.gz" "$SOURCE"
+get horizon-source.tar.gz "https://catalog.xero.lol/files/horizon-phone-1/horizon-source.tar.gz" "$SOURCE"
 # Only the headers of its C library: the compiler is clang, and Rust has the rest.
 [ -d headers ] || { mkdir headers.part && tar xJf tools.tar.xz -C headers.part --strip-components=5 "$TOOLS/aarch64-buildroot-linux-musl/sysroot/usr/include" && mv headers.part headers; }
 [ -d source ] || { mkdir source.part && tar xzf horizon-source.tar.gz -C source.part --strip-components=1 && mv source.part source; }

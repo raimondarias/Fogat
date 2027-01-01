@@ -4,8 +4,8 @@
 //   node scripts/build-guest.mjs <x64|arm64> <folder>
 //
 // Needs `rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl`.
-// It leaves there fogat-linux-<arch>.zip, which goes in the release
-// `bedrock-linux-<version>`; its hash goes in crates/fogat-core/src/small_linux.rs.
+// It leaves there fogat-linux-<arch>.zip, which goes in the folder
+// `bedrock-linux-<version>` of catalog.xero.lol/files; its hash goes in crates/fogat-core/src/small_linux.rs.
 // Everything downloaded is checked against the hashes below. What is needed to
 // build those programs again is in the links of the README written beside it.
 import { execFileSync } from 'node:child_process';

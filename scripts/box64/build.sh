@@ -4,8 +4,8 @@
 #
 #   sh scripts/box64/build.sh <folder>      (on an x86-64 Linux)
 #
-# It leaves there fogat-box64-arm64.zip, which goes in the release
-# `bedrock-phone-<version>`; its hash goes in crates/fogat-core/src/box64.rs.
+# It leaves there fogat-box64-arm64.zip, which goes in the folder
+# `bedrock-phone-<version>` of catalog.xero.lol/files; its hash goes in crates/fogat-core/src/box64.rs.
 # It has nothing of Mojang's. Everything downloaded is checked first.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
