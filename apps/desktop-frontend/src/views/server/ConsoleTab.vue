@@ -165,7 +165,7 @@ onUnmounted(() => {
 <template>
   <div
     class="flex min-h-0 flex-1 flex-col"
-    :class="wide ? 'fixed inset-0 z-30 bg-surface-1 p-6' : ''"
+    :class="wide ? 'fixed inset-0 z-30 bg-surface-1 p-6 pt-[calc(1.5rem+var(--safe-top))] pb-[calc(1.5rem+var(--safe-bottom))]' : ''"
   >
     <ConsoleProblems :server-id="serverId" :problems="problems" @dismiss="dismiss" @show="show" />
     <!-- One piece: filters, what the server says and what is sent to it. -->

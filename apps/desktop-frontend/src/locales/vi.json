@@ -1982,5 +1982,6 @@
   "files.worldInUse": "Máy chủ đang chạy và vẫn đang lưu thế giới này. Thay đổi tệp của nó lúc này có thể làm hỏng thế giới.",
   "phone.pcs": "Các PC của bạn",
   "phone.battery": "Android có thể đóng máy chủ của bạn để tiết kiệm pin. Hãy cho phép Fogat chạy không giới hạn để chúng luôn bật.",
-  "phone.batteryAllow": "Cho phép"
+  "phone.batteryAllow": "Cho phép",
+  "phone.notYet": "Chưa có trên điện thoại."
 }

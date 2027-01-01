@@ -2026,5 +2026,6 @@
   "files.worldInUse": "Serwer jest włączony i cały czas zapisuje ten świat. Zmiana jego plików może go teraz uszkodzić.",
   "phone.pcs": "Twoje PC",
   "phone.battery": "Android może zamknąć Twoje serwery, aby oszczędzać baterię. Pozwól Fogatowi działać bez ograniczeń, aby pozostały włączone.",
-  "phone.batteryAllow": "Zezwól"
+  "phone.batteryAllow": "Zezwól",
+  "phone.notYet": "Jeszcze niedostępne na telefonie."
 }

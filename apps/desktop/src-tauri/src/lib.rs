@@ -3776,6 +3776,8 @@ fn commands() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         #[cfg(mobile)]
         phone::here_ask_battery,
         #[cfg(mobile)]
+        phone::here_bars,
+        #[cfg(mobile)]
         phone::here_panel
     ]
 }

@@ -1982,5 +1982,6 @@
   "files.worldInUse": "サーバーは稼働中で、このワールドを保存し続けています。今ファイルを変更すると、ワールドが壊れるおそれがあります。",
   "phone.pcs": "あなたのPC",
   "phone.battery": "Androidはバッテリー節約のためサーバーを終了することがあります。起動したままにするには、Fogatを制限なしで動作させてください。",
-  "phone.batteryAllow": "許可"
+  "phone.batteryAllow": "許可",
+  "phone.notYet": "スマートフォンではまだ利用できません。"
 }

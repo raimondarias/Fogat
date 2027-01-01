@@ -20,6 +20,7 @@ import {
 import type { Component } from 'vue';
 
 import type { TextKey } from '../i18n';
+import { phone } from './shell';
 
 /** Sections of a server, by what they are for. The first group has no heading. */
 export const TAB_GROUPS = [
@@ -56,6 +57,9 @@ export const isSoulshale = (kind?: string) => kind === 'Soulshale';
 export const isHorizon = (kind?: string) => kind === 'Horizon';
 /** New engines whose rough edges are still being found. */
 export const isExperimental = (kind?: string) => kind === 'Soulshale' || kind === 'Horizon' || kind === 'Arclight' || kind === 'Folia' || kind === 'Sponge';
+/** What does not start on a phone yet: programs made for a computer, and those
+ * that open a second Java by themselves, which Android forbids. */
+export const startsHere = (kind = '') => !phone || !['Soulshale', 'Horizon', 'Bedrock', 'Forge', 'NeoForge', 'Arclight'].includes(kind);
 /** One program, no Java: no memory nor JVM options to choose. */
 export const isNative = (kind?: string) => isBedrock(kind) || isSoulshale(kind) || isHorizon(kind);
 

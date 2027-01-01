@@ -1982,5 +1982,6 @@
   "files.worldInUse": "El servidor está encendido y sigue guardando este mundo. Cambiar sus archivos ahora puede dañarlo.",
   "phone.pcs": "Tus PC",
   "phone.battery": "Android puede cerrar tus servidores para ahorrar batería. Deja que Fogat funcione sin límites para que sigan encendidos.",
-  "phone.batteryAllow": "Permitir"
+  "phone.batteryAllow": "Permitir",
+  "phone.notYet": "Aún no está disponible en el teléfono."
 }

@@ -2004,5 +2004,6 @@
   "files.worldInUse": "Server běží a tento svět stále ukládá. Úpravy jeho souborů ho teď mohou poškodit.",
   "phone.pcs": "Vaše počítače",
   "phone.battery": "Android může vaše servery zavřít, aby šetřil baterii. Nechte Fogat běžet bez omezení, aby zůstaly zapnuté.",
-  "phone.batteryAllow": "Povolit"
+  "phone.batteryAllow": "Povolit",
+  "phone.notYet": "V telefonu zatím není k dispozici."
 }

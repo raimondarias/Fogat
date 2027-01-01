@@ -52,6 +52,7 @@ onMounted(async () => {
 <style scoped>
 .backdrop {
   background: rgb(0 0 0 / 0.6);
+  margin-block: var(--safe-top) var(--safe-bottom);
   animation: appear 0.15s ease-out;
 }
 .panel-window {

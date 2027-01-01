@@ -33,9 +33,10 @@ import XeroHostBanner from './components/XeroHostBanner.vue';
 import { calm } from './composables/appearance';
 import { confirm } from './composables/feedback';
 import { modalOpen } from './composables/modal';
+import { fitPhoneScreen } from './composables/phoneScreen';
 import { openSettings, settingsSection } from './composables/settingsWindow';
 import { groupsOf, menuLook, menuOf, tabOf } from './composables/serverTabs';
-import { loadError, refreshServers, servers, startServerUpdates, states, statusOf } from './composables/servers';
+import { loadError, refreshServers, run, servers, startServerUpdates, states, statusOf } from './composables/servers';
 import { collapsed, drawer, narrow, phone, watchWindowButtons } from './composables/shell';
 import { newVersion, watchUpdates } from './composables/updates';
 import { applyTourSettings, autoStartWelcomeTour } from './composables/welcomeTour';
@@ -125,6 +126,7 @@ async function onForceExit() {
 }
 
 onMounted(async () => {
+  fitPhoneScreen();
   // Before anything slow: the window can be closed while it is loading.
   void listen<Parameters<typeof onClosing>[0]>('app-closing', ({ payload }) => onClosing(payload));
   await setLocale(rememberedLocale());
@@ -145,7 +147,7 @@ onMounted(async () => {
 
 <template>
   <!-- The frame is Orbiont's: bar and sidebar in one tone, and the page over them. -->
-  <div class="frame flex h-screen flex-col overflow-hidden bg-surface-3 text-primary" :class="collapsed ? 'frame-narrow' : ''" :inert="closing !== null || modalOpen">
+  <div class="frame flex h-screen flex-col overflow-hidden bg-surface-3 text-primary" :class="collapsed ? 'frame-narrow' : ''" :style="{ paddingTop: 'var(--safe-top)' }" :inert="closing !== null || modalOpen">
     <TopBar :server="openServer" />
     <div class="flex min-h-0 flex-1">
       <div v-if="narrow && drawer" class="fixed inset-0 z-20 bg-black/60" @click="drawer = false" />
@@ -218,7 +220,7 @@ onMounted(async () => {
             <DownloadIcon class="size-icon shrink-0 text-brand" aria-hidden="true" />
             <span :class="collapsed ? 'sr-only' : 'min-w-0 flex-1 truncate'">{{ t('updates.available', { version: newVersion.version }) }}</span>
           </button>
-          <button v-if="phone" type="button" class="nav-link mb-1" @click="openPcs()">
+          <button v-if="phone" type="button" class="nav-link mb-1" @click="run(openPcs)">
             <MonitorIcon class="size-icon shrink-0" aria-hidden="true" />
             <span class="min-w-0 flex-1 truncate">{{ t('phone.pcs') }}</span>
           </button>
@@ -240,8 +242,8 @@ onMounted(async () => {
 
       <div class="page-frame min-w-0 flex-1 overflow-hidden bg-surface-1">
         <main class="relative h-full overflow-y-scroll">
-          <div class="mx-auto flex min-h-full max-w-6xl flex-col py-6 ps-7 pe-4 short:py-4 max-md:px-4 max-md:py-4">
-            <PhoneBattery v-if="phone" class="mb-4" />
+          <div class="mx-auto flex min-h-full max-w-6xl flex-col py-6 ps-7 pe-4 short:py-4 max-md:px-4 max-md:pt-4 max-md:pb-[calc(1rem+var(--safe-bottom))]">
+            <PhoneBattery v-if="phone && route.path === '/'" class="mb-4" />
             <Notice v-if="settingsError" kind="error" class="mb-6">
               {{ settingsError }}
               <template #actions>
@@ -305,8 +307,8 @@ onMounted(async () => {
   inset-block: 0;
   inset-inline-start: 0;
   width: min(18rem, 85vw);
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  padding-top: calc(0.5rem + var(--safe-top));
+  padding-bottom: calc(0.5rem + var(--safe-bottom));
   background: var(--surface-3);
   transform: translateX(calc(var(--way) * -100%));
   transition: transform 0.2s ease;

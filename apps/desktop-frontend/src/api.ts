@@ -1446,6 +1446,8 @@ export interface RemoteOverview {
 export const batteryIsFree = (): Promise<boolean> => invoke('here_battery');
 /** Android asks the person, with its own question. */
 export const askBattery = (): Promise<void> => invoke('here_ask_battery');
+/** What the bars of Android cover of the page. */
+export const phoneBars = (): Promise<[top: number, bottom: number]> => invoke('here_bars');
 /** The panel, to control the PCs from this phone. */
 export const openPcs = (): Promise<void> => invoke('here_panel');
 

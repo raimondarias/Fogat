@@ -50,6 +50,14 @@ pub fn here_ask_battery(app: AppHandle) -> Result<(), String> {
     android(&app, "askBattery", json!({})).map(|_| ())
 }
 
+/// What the bars of Android cover of the page: at the top and at the bottom.
+#[tauri::command(async)]
+pub fn here_bars(app: AppHandle) -> Result<(f64, f64), String> {
+    let bars = android(&app, "bars", json!({}))?;
+    let of = |side: &str| bars[side].as_f64().unwrap_or(0.0);
+    Ok((of("top"), of("bottom")))
+}
+
 /// The panel that controls the PCs, in this same app.
 #[tauri::command(async)]
 pub fn here_panel(app: AppHandle) -> Result<(), String> {

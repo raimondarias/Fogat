@@ -1982,5 +1982,6 @@
   "files.worldInUse": "Sunucu çalışıyor ve bu dünyayı kaydetmeye devam ediyor. Dosyalarını şimdi değiştirmek dünyaya zarar verebilir.",
   "phone.pcs": "Bilgisayarlarınız",
   "phone.battery": "Android pil tasarrufu için sunucularınızı kapatabilir. Açık kalmaları için Fogat’ın sınırsız çalışmasına izin verin.",
-  "phone.batteryAllow": "İzin ver"
+  "phone.batteryAllow": "İzin ver",
+  "phone.notYet": "Telefonda henüz kullanılamıyor."
 }

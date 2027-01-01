@@ -20,13 +20,15 @@
         android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
         android:theme="@style/Theme.Fogat"
         android:usesCleartextTraffic="${usesCleartextTraffic}">
-        <!-- The servers of this phone. The panel opens it. -->
+        <!-- The servers of this phone. The panel opens it. It has a task of its
+             own: in the one of the panel it would stay over it, with no way back. -->
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|layoutDirection|smallestScreenSize|screenLayout|uiMode"
             android:exported="true"
             android:label="@string/app_name"
             android:launchMode="singleTask"
             android:name=".MainActivity"
+            android:taskAffinity="${applicationId}.servers"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

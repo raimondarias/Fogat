@@ -2004,5 +2004,6 @@
   "files.worldInUse": "Serverul este pornit și salvează în continuare această lume. Dacă îi modifici fișierele acum, se poate strica.",
   "phone.pcs": "PC-urile tale",
   "phone.battery": "Android îți poate închide serverele pentru a economisi bateria. Lasă Fogat să ruleze fără limite ca să rămână pornite.",
-  "phone.batteryAllow": "Permite"
+  "phone.batteryAllow": "Permite",
+  "phone.notYet": "Încă nu este disponibil pe telefon."
 }

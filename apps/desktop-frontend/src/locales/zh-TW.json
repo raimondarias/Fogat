@@ -1982,5 +1982,6 @@
   "files.worldInUse": "伺服器正在執行，並持續儲存這個世界。現在變更它的檔案可能會造成損壞。",
   "phone.pcs": "你的電腦",
   "phone.battery": "Android 可能會為了省電而關閉你的伺服器。允許 Fogat 不受限制地執行，讓伺服器保持開啟。",
-  "phone.batteryAllow": "允許"
+  "phone.batteryAllow": "允許",
+  "phone.notYet": "手機上尚未提供。"
 }

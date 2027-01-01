@@ -1982,5 +1982,6 @@
   "files.worldInUse": "Le serveur est en marche et continue d’enregistrer ce monde. Modifier ses fichiers maintenant peut l’endommager.",
   "phone.pcs": "Vos PC",
   "phone.battery": "Android peut fermer vos serveurs pour économiser la batterie. Laissez Fogat fonctionner sans limites pour qu’ils restent allumés.",
-  "phone.batteryAllow": "Autoriser"
+  "phone.batteryAllow": "Autoriser",
+  "phone.notYet": "Pas encore disponible sur le téléphone."
 }

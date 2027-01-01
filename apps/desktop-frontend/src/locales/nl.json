@@ -1982,5 +1982,6 @@
   "files.worldInUse": "De server draait en blijft deze wereld opslaan. Als je nu de bestanden wijzigt, kan de wereld beschadigd raken.",
   "phone.pcs": "Je pc's",
   "phone.battery": "Android kan je servers sluiten om batterij te sparen. Laat Fogat zonder beperkingen werken zodat ze aan blijven.",
-  "phone.batteryAllow": "Toestaan"
+  "phone.batteryAllow": "Toestaan",
+  "phone.notYet": "Nog niet beschikbaar op de telefoon."
 }

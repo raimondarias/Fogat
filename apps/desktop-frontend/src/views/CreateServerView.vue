@@ -15,7 +15,7 @@ import VersionField from '../components/VersionField.vue';
 import { loadMemory } from '../composables/memory';
 import { forgetPack, packs } from '../composables/modpacks';
 import { refreshServers, run, setUp } from '../composables/servers';
-import { isBedrock, isHorizon, isNative, isSoulshale } from '../composables/serverTabs';
+import { isBedrock, isHorizon, isNative, isSoulshale, startsHere } from '../composables/serverTabs';
 import { useVersions } from '../composables/versions';
 import { t } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
@@ -166,6 +166,7 @@ onMounted(async () => {
       <span class="pt-6">{{ pack ? pack.info.name : t('create.detailsTitle', { kind }) }}</span>
     </h1>
     <form class="mt-6 flex max-w-lg flex-col gap-6" novalidate @submit.prevent="submit">
+      <Notice v-if="!startsHere(kind)" kind="error">{{ t('phone.notYet') }}</Notice>
       <Notice v-if="isSoulshale(kind)" kind="warning">{{ t('soulshale.notice') }}</Notice>
       <Notice v-if="isHorizon(kind)" kind="warning">{{ t('horizon.notice') }}</Notice>
       <div>
@@ -214,7 +215,7 @@ onMounted(async () => {
         <p v-else class="m-0 ms-7 mt-2 text-sm text-secondary">{{ t(bedrock ? 'eula.first' : 'create.eulaHint') }}</p>
       </div>
       <div>
-        <Button type="colored" size="lg" native-type="submit" :loading="creating" :disabled="loadingVersions">
+        <Button type="colored" size="lg" native-type="submit" :loading="creating" :disabled="loadingVersions || Boolean(versionsError) || !startsHere(kind)">
           {{ acceptsEula ? t('create.submitStart') : t('create.submit') }}
         </Button>
       </div>

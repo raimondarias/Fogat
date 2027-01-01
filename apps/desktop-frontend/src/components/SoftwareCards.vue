@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { isBedrock, isExperimental } from '../composables/serverTabs';
+import { isBedrock, isExperimental, startsHere } from '../composables/serverTabs';
 import { t, tBackend, type TextKey } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
 import PixelBanner from './PixelBanner.vue';
@@ -60,7 +60,7 @@ const groups: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
         class="banner-card kind-card"
         :class="selected === option.name ? 'is-selected' : ''"
         :aria-pressed="selected === undefined ? undefined : selected === option.name"
-        :disabled="isBedrock(option.name) && bedrockProblem !== null"
+        :disabled="!startsHere(option.name) || (isBedrock(option.name) && bedrockProblem !== null)"
         @click="emit('choose', option.name)"
       >
         <span class="banner h-20 w-full"><PixelBanner :scene="option.name" animated class="absolute inset-0" /></span>
@@ -81,7 +81,10 @@ const groups: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
             </span>
           </span>
           <span class="mt-0.5 block text-sm leading-snug text-secondary">{{ t(option.text) }}</span>
-          <span v-if="isBedrock(option.name) && bedrockProblem" class="mt-2 block text-sm leading-snug text-orange">
+          <span v-if="!startsHere(option.name)" class="mt-2 block text-sm leading-snug text-orange">
+            {{ t('phone.notYet') }}
+          </span>
+          <span v-else-if="isBedrock(option.name) && bedrockProblem" class="mt-2 block text-sm leading-snug text-orange">
             {{ tBackend(bedrockProblem) }}
           </span>
         </span>

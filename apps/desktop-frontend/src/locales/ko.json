@@ -1982,5 +1982,6 @@
   "files.worldInUse": "서버가 실행 중이며 이 월드를 계속 저장하고 있습니다. 지금 파일을 바꾸면 월드가 손상될 수 있습니다.",
   "phone.pcs": "내 PC",
   "phone.battery": "Android가 배터리를 아끼려고 서버를 종료할 수 있습니다. 서버가 계속 켜져 있도록 Fogat을 제한 없이 실행하게 해 주세요.",
-  "phone.batteryAllow": "허용"
+  "phone.batteryAllow": "허용",
+  "phone.notYet": "휴대전화에서는 아직 사용할 수 없습니다."
 }

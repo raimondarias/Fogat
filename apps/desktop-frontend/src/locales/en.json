@@ -1982,5 +1982,6 @@
   "files.worldInUse": "The server is on and keeps saving this world. Changing its files now can damage it.",
   "phone.pcs": "Your PCs",
   "phone.battery": "Android may close your servers to save battery. Let Fogat run without limits so they stay on.",
-  "phone.batteryAllow": "Allow"
+  "phone.batteryAllow": "Allow",
+  "phone.notYet": "Not available on the phone yet."
 }

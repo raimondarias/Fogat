@@ -54,8 +54,17 @@ class HostPlugin(private val activity: Activity) : Plugin(activity) {
   /** Back to the panel, with the PCs. */
   @Command
   fun panel(invoke: Invoke) = attempt(invoke) {
-    activity.startActivity(Intent(activity, PanelActivity::class.java))
+    // The same as touching the icon of the app: it comes back as it was left.
+    activity.startActivity(checkNotNull(activity.packageManager.getLaunchIntentForPackage(activity.packageName)))
     JSObject()
+  }
+
+  /** What the bars of Android cover of the page, in its own pixels. */
+  @Command
+  fun bars(invoke: Invoke) = attempt(invoke) {
+    val covered = (activity as MainActivity).covered
+    val density = activity.resources.displayMetrics.density
+    JSObject().put("top", (covered.top / density).toDouble()).put("bottom", (covered.bottom / density).toDouble())
   }
 
   /** Whether Android lets the app go on without counting its battery. */

@@ -89,7 +89,7 @@ onBeforeUnmount(() => {
       <button ref="leave" type="button" class="leave" :aria-label="t('install.leave')" :title="t('install.leave')" @click="emit('leave')">
         <XIcon class="size-icon" aria-hidden="true" />
       </button>
-      <div class="absolute inset-x-0 bottom-0 flex justify-center p-6">
+      <div class="absolute inset-x-0 bottom-[var(--safe-bottom)] flex justify-center p-6">
         <div class="card w-full max-w-xl rounded-3xl p-5 text-white">
           <div class="flex items-center gap-4">
             <img :src="softwareIcon(server.kind)" alt="" class="size-12 shrink-0 object-contain" />
@@ -130,7 +130,7 @@ onBeforeUnmount(() => {
 }
 .leave {
   position: absolute;
-  top: 1rem;
+  top: calc(1rem + var(--safe-top));
   inset-inline-end: 1.25rem;
   display: inline-flex;
   width: 2.75rem;

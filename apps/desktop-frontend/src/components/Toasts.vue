@@ -12,7 +12,7 @@ import Button from '@fogat/ui/components/base/buttons/Button.vue';
   <TransitionGroup
     tag="div"
     name="toast"
-    class="notices pointer-events-none fixed top-6 end-6 z-50 flex w-96 max-w-[calc(100vw-3rem)] flex-col gap-2"
+    class="notices pointer-events-none fixed top-[calc(1.5rem+var(--safe-top))] end-6 z-50 flex w-96 max-w-[calc(100vw-3rem)] flex-col gap-2"
     aria-live="polite"
   >
     <TaskCard v-for="task in tasks" :key="`task-${task.id}`" :task="task" class="pointer-events-auto" />

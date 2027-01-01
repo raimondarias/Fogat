@@ -1982,5 +1982,6 @@
   "files.worldInUse": "A szerver fut, és folyamatosan menti ezt a világot. Ha most módosítod a fájljait, megsérülhet.",
   "phone.pcs": "A számítógépeid",
   "phone.battery": "Az Android bezárhatja a szervereidet, hogy kímélje az akkumulátort. Engedd a Fogatot korlátozás nélkül futni, hogy bekapcsolva maradjanak.",
-  "phone.batteryAllow": "Engedélyezés"
+  "phone.batteryAllow": "Engedélyezés",
+  "phone.notYet": "Telefonon még nem érhető el."
 }
