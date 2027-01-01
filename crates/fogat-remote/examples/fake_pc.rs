@@ -818,9 +818,15 @@ fn answer(remote: &Remote, role: Option<Role>) -> bool {
 struct Seen;
 
 impl Heard for Seen {
-    fn changed(&self) {}
+    fn changed(&self) {
+        println!("far changed");
+    }
     fn console(&self, _: i64, server: i64, lines: Vec<Value>) {
-        println!("far console of {server}: {} lines", lines.len());
+        println!(
+            "far console of {server}: {} lines {}",
+            lines.len(),
+            json!(lines)
+        );
     }
     fn welcome(&self, _: i64) {
         println!("far welcome");
