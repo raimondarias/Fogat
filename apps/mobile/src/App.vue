@@ -88,7 +88,11 @@ watch(
   () => link.phase === 'connecting',
   (is, _, clean) => {
     slow.value = false;
-    const timer = is ? setTimeout(() => (slow.value = true), inside.value ? 6000 : 800) : undefined;
+    if (!is) return;
+    const patience = inside.value ? 6000 : 800;
+    let timer = 0;
+    const wait = () => (timer = window.setTimeout(() => (document.hidden ? wait() : (slow.value = true)), patience));
+    wait();
     clean(() => clearTimeout(timer));
   },
   { immediate: true },
