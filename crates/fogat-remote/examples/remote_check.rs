@@ -59,6 +59,9 @@ impl Host for Pc {
         Err("No guests here.".into())
     }
     fn guest_seen(&self, _: i64) {}
+    fn use_link(&self, _: &AskingGuest, _: &str) -> Result<bool, String> {
+        Ok(false)
+    }
 }
 
 struct Phone {

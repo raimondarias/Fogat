@@ -12,8 +12,11 @@ import type { Guest, Guests } from './access';
 
 /** Invites someone, or changes what they may do. */
 const props = defineProps<{ server: number; guest: Guest | null; known: string[] }>();
-const emit = defineEmits<{ saved: [next: Guests]; changed: []; close: [] }>();
+const emit = defineEmits<{ saved: [next: Guests]; linked: [next: Guests]; changed: []; close: [] }>();
 
+/** With a link, which needs to know nothing of the person, or for one Discord account. */
+const by = ref<'link' | 'id'>('link');
+const byLink = computed(() => !props.guest && by.value === 'link');
 const id = ref('');
 const may = ref<Permission[]>([...(props.guest?.may ?? PROFILES.moderator)]);
 const custom = ref(false);
@@ -37,18 +40,19 @@ function end(): number | null {
 }
 
 const wrong = computed(() => {
-  if (props.guest || !id.value.trim()) return '';
+  if (props.guest || byLink.value || !id.value.trim()) return '';
   if (!isDiscordId(id.value)) return s('access.idWrong');
   return props.known.includes(id.value.trim()) ? s('access.idKnown') : '';
 });
 const working = ref(false);
-const blocked = computed(() => working.value || !may.value.length || !!wrong.value || (!props.guest && !id.value.trim()));
+const blocked = computed(() => working.value || !may.value.length || !!wrong.value || (!props.guest && !byLink.value && !id.value.trim()));
 const called = computed(() => props.guest?.name ?? props.guest?.person ?? '');
 
 async function save() {
   if (blocked.value) return;
   working.value = true;
-  await run(async () => {
+  if (byLink.value) await run(async () => emit('linked', await native<Guests>('guest_link', { server: props.server, may: may.value, until: end() })));
+  else await run(async () => {
     const person = props.guest?.person ?? id.value.trim();
     emit('saved', await native<Guests>('guest_save', { server: props.server, person, may: may.value, until: end() }));
   }, s(props.guest ? 'access.changed' : 'access.sent'));
@@ -72,6 +76,14 @@ async function forget(device: number) {
   <Sheet :title="guest ? s('access.editTitle', { name: called }) : s('access.add')" tall @close="emit('close')">
     <form class="stack" @submit.prevent="save">
       <div v-if="!guest">
+        <label for="by" class="label">{{ s('access.how') }}</label>
+        <select id="by" v-model="by" class="field" :aria-describedby="byLink ? 'by-help' : undefined">
+          <option value="link">{{ s('access.byLink') }}</option>
+          <option value="id">{{ s('access.byId') }}</option>
+        </select>
+        <p v-if="byLink" id="by-help" class="small hint soft">{{ s('access.linkHint') }}</p>
+      </div>
+      <div v-if="!guest && !byLink">
         <label for="person" class="label">{{ s('access.id') }}</label>
         <input id="person" v-model="id" class="field" type="text" inputmode="numeric" maxlength="24" autocomplete="off" aria-describedby="person-help" :aria-invalid="!!wrong" />
         <p id="person-help" class="small hint" :class="wrong ? 'bad' : 'soft'">{{ wrong || s('access.idHint') }}</p>
@@ -100,7 +112,7 @@ async function forget(device: number) {
           <option v-for="days in DAYS" :key="days" :value="days">{{ s(`access.until.${days}`) }}</option>
         </select>
       </div>
-      <button type="submit" class="button main wide" :disabled="blocked">{{ guest ? t('save.save') : s('access.send') }}</button>
+      <button type="submit" class="button main wide" :disabled="blocked">{{ guest ? t('save.save') : s(byLink ? 'access.linkCreate' : 'access.send') }}</button>
     </form>
     <template v-if="guest">
       <ul v-if="guest.devices.length" class="list" :aria-label="s('access.devices', { count: guest.devices.length })">

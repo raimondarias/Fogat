@@ -530,5 +530,9 @@
   "That device is not connected.": "Acel dispozitiv nu este conectat.",
   "The keys for controlling other devices could not be read.": "Cheile pentru controlul altor dispozitive nu au putut fi citite.",
   "It could not be completed. Try again.": "Nu s-a putut finaliza. Încearcă din nou.",
-  "You no longer have access to that server.": "Nu mai ai acces la acel server."
+  "You no longer have access to that server.": "Nu mai ai acces la acel server.",
+  "That link has already been used or has expired. Ask for another one.": "Linkul a fost deja folosit sau a expirat. Cere altul.",
+  "That link is yours. Send it to the person you want to invite.": "Linkul este al tău. Trimite-l persoanei pe care vrei să o inviți.",
+  "That is not an invitation link of Fogat.": "Acesta nu este un link de invitație Fogat.",
+  "The link could not be created. Try again.": "Linkul nu a putut fi creat. Încearcă din nou."
 }

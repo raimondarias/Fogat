@@ -530,5 +530,9 @@
   "That device is not connected.": "Dat apparaat is niet verbonden.",
   "The keys for controlling other devices could not be read.": "De sleutels om andere apparaten te bedienen konden niet worden gelezen.",
   "It could not be completed. Try again.": "Het is niet gelukt. Probeer het opnieuw.",
-  "You no longer have access to that server.": "Je hebt geen toegang meer tot die server."
+  "You no longer have access to that server.": "Je hebt geen toegang meer tot die server.",
+  "That link has already been used or has expired. Ask for another one.": "Deze link is al gebruikt of verlopen. Vraag om een nieuwe.",
+  "That link is yours. Send it to the person you want to invite.": "Deze link is van jou. Stuur hem naar de persoon die je wilt uitnodigen.",
+  "That is not an invitation link of Fogat.": "Dat is geen uitnodigingslink van Fogat.",
+  "The link could not be created. Try again.": "De link kon niet worden gemaakt. Probeer het opnieuw."
 }

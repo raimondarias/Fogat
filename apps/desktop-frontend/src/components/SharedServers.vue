@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CheckIcon, CopyIcon, LogOutIcon, RefreshCwIcon, UsersIcon, XIcon } from '@orbiont/assets';
+import { CheckIcon, CopyIcon, LinkIcon, LogOutIcon, RefreshCwIcon, UsersIcon, XIcon } from '@orbiont/assets';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
@@ -14,6 +14,7 @@ import { formatDate, t, type TextKey } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
 import FarCards from './FarCards.vue';
 import FarPhase from './FarPhase.vue';
+import LinkJoin from './LinkJoin.vue';
 import ModalWindow from './ModalWindow.vue';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
@@ -84,6 +85,15 @@ async function enter(one: SharedServer) {
   working.value = '';
 }
 
+const joining = ref(false);
+/** It was accepted with a link: its PC lets them in without waiting. */
+async function taken(next: api.SharedList, id: string) {
+  joining.value = false;
+  list.value = next;
+  const one = next.invitations.find((other) => other.id === id);
+  if (one) await enter(one);
+}
+
 const mayText = (one: SharedServer) =>
   one.may.length ? `${t('shared.may')} ${one.may.map((what) => t(`access.may.${what}` as TextKey)).join(', ')}` : t('shared.onlyLook');
 const untilText = (one: SharedServer) => (one.until ? t('access.ends', { date: formatDate(new Date(one.until * 1000).toISOString()) }) : '');
@@ -117,7 +127,10 @@ onUnmounted(() => {
       </div>
       <Button v-if="failed" @click="load"><RefreshCwIcon aria-hidden="true" /> {{ t('common.retry') }}</Button>
       <Button v-else-if="!linked" @click="openSettings('account')">{{ t('access.openAccount') }}</Button>
-      <Button v-else-if="list" @click="copyText(list.person)"><CopyIcon aria-hidden="true" /> {{ t('shared.id') }}</Button>
+      <template v-else-if="list">
+        <Button @click="copyText(list.person)"><CopyIcon aria-hidden="true" /> {{ t('shared.id') }}</Button>
+        <Button type="colored" :disabled="Boolean(working)" @click="joining = true"><LinkIcon aria-hidden="true" /> {{ t('shared.haveLink') }}</Button>
+      </template>
     </div>
 
     <ul v-if="invited.length" class="panel m-0 mt-4 list-none !py-2">
@@ -155,6 +168,7 @@ onUnmounted(() => {
       </ul>
     </div>
 
+    <LinkJoin v-if="joining && linked" :account="linked" @close="joining = false" @taken="taken" />
     <ModalWindow v-if="waiting" :title="t('shared.waitTitle', { name: waiting.name })" @close="api.sharedCancel()">
       <div class="p-6 text-center" aria-live="polite">
         <template v-if="waiting.number">

@@ -4,6 +4,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
 import { remoteDecide, remoteOverview, type AskingPhone, type PhoneRole } from '../api';
 import { privateValue } from '../composables/privacy';
+import { toast } from '../composables/feedback';
 import { run } from '../composables/servers';
 import { t } from '../i18n';
 import ModalWindow from './ModalWindow.vue';
@@ -28,11 +29,19 @@ async function decide(answer: PhoneRole | null) {
 }
 
 let unlisten: UnlistenFn | undefined;
+/** Nobody had to accept them, so at least it is said. */
+let unlistenJoined: UnlistenFn | undefined;
 onMounted(async () => {
   unlisten = await listen<AskingPhone[]>('remote-asking', ({ payload }) => (all.value = payload));
+  unlistenJoined = await listen<{ name: string; server: string }>('guest-joined', ({ payload }) =>
+    toast('success', t('access.joined', { name: privateValue(payload.name), server: payload.server })),
+  );
   remoteOverview().then((o) => (all.value = o.asking), () => undefined);
 });
-onUnmounted(() => unlisten?.());
+onUnmounted(() => {
+  unlisten?.();
+  unlistenJoined?.();
+});
 </script>
 
 <template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight, Copy, UserPlus } from 'lucide-vue-next';
+import { ChevronRight, Copy, Link2, UserPlus } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import { profileOf } from '../../../../desktop-frontend/src/access';
@@ -7,9 +7,10 @@ import AccountCard from '../../components/AccountCard.vue';
 import { run } from '../../feedback';
 import { bridge, native } from '../../here';
 import { comma, formatDate, problem, s, t } from '../../i18n';
-import type { Server } from '../../link';
-import type { Guest, Guests } from './access';
+import type { Permission, Server } from '../../link';
+import type { Guest, GuestLink, Guests } from './access';
 import AccessSheet from './AccessSheet.vue';
+import LinkSheet from './LinkSheet.vue';
 import Waiting from './Waiting.vue';
 
 /** The people who may use this server of the phone, each with their own Discord account. */
@@ -21,6 +22,7 @@ const failed = ref('');
 /** Whether the account has a Discord, which inviting takes. */
 const linked = ref(false);
 const editing = ref<{ guest: Guest | null } | null>(null);
+const shown = ref<GuestLink | null>(null);
 const people = computed(() => data.value?.people ?? []);
 
 /** What our servers said last is not lost by looking only at this phone. */
@@ -46,11 +48,16 @@ function status(one: Guest) {
   const seen = Math.max(0, ...one.devices.map((device) => device.lastSeen ?? 0));
   return seen ? s('phones.seen', { date: formatDate(seen * 1000) }) : s('phones.never');
 }
-const rights = (one: Guest) => [s(`access.profile.${profileOf(one.may)}`), one.may.map((what) => s(`access.may.${what}`)).join(comma.value)].filter(Boolean).join(' · ');
+const rights = (one: { may: Permission[] }) => [s(`access.profile.${profileOf(one.may)}`), one.may.map((what) => s(`access.may.${what}`)).join(comma.value)].filter(Boolean).join(' · ');
 const copy = (text: string) => navigator.clipboard.writeText(text);
 function saved(next: Guests) {
   show(next);
-  editing.value = null;
+  editing.value = shown.value = null;
+}
+/** A new link opens at once: what is left is sending it. */
+function linkMade(next: Guests) {
+  saved(next);
+  shown.value = next.links.at(-1) ?? null;
 }
 
 let stop: (() => void) | undefined;
@@ -79,6 +86,19 @@ onUnmounted(() => {
       <p v-if="!linked" class="soft small">{{ s('access.needsDiscord') }}</p>
       <AccountCard v-show="!linked" @linked="linked = $event" />
       <button v-if="linked" type="button" class="button main wide" @click="editing = { guest: null }"><UserPlus :size="20" aria-hidden="true" />{{ s('access.add') }}</button>
+      <ul v-if="data.links.length" class="list" :aria-label="s('access.linkUnused')">
+        <li v-for="one in data.links" :key="one.id">
+          <button type="button" class="item row" @click="shown = one">
+            <Link2 :size="20" class="soft" aria-hidden="true" />
+            <span class="grow">
+              <span class="name">{{ s('access.linkUnused') }}</span>
+              <span class="soft small line">{{ s('access.linkExpires', { date: formatDate(one.expires * 1000) }) }}</span>
+              <span class="small line">{{ rights(one) }}</span>
+            </span>
+            <ChevronRight :size="18" class="soft flip" aria-hidden="true" />
+          </button>
+        </li>
+      </ul>
       <ul v-if="people.length" class="list">
         <li v-for="one in people" :key="one.person">
           <button type="button" class="item row" @click="editing = { guest: one }">
@@ -91,8 +111,8 @@ onUnmounted(() => {
           </button>
         </li>
       </ul>
-      <p v-else-if="linked" class="card soft">{{ s('access.nobody') }}</p>
-      <section v-if="people.length" class="card stack">
+      <p v-else-if="linked && !data.links.length" class="card soft">{{ s('access.nobody') }}</p>
+      <section v-if="people.some((one) => one.state === 'pending')" class="card stack">
         <h2>{{ s('access.howTitle') }}</h2>
         <p class="soft small">{{ s('access.howText') }}</p>
         <button type="button" class="button wide" @click="run(() => copy(PANEL), t('common.copied'))"><Copy :size="20" aria-hidden="true" />app.xero.lol/#shared</button>
@@ -107,7 +127,10 @@ onUnmounted(() => {
       </section>
     </template>
     <Transition name="sheet" appear>
-      <AccessSheet v-if="editing" :server="server.id" :guest="editing.guest" :known="people.map((one) => one.person)" @saved="saved" @changed="load(false)" @close="editing = null" />
+      <AccessSheet v-if="editing" :server="server.id" :guest="editing.guest" :known="people.map((one) => one.person)" @saved="saved" @linked="linkMade" @changed="load(false)" @close="editing = null" />
+    </Transition>
+    <Transition name="sheet" appear>
+      <LinkSheet v-if="shown" :server="server.id" :link="shown" @saved="saved" @close="shown = null" />
     </Transition>
   </div>
 </template>

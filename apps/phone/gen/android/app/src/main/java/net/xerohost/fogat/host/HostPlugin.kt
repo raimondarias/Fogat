@@ -24,6 +24,11 @@ class BrowseArgs {
 }
 
 @InvokeArg
+class ShareArgs {
+  lateinit var text: String
+}
+
+@InvokeArg
 class NoticeArgs {
   lateinit var room: String
   var key: String? = null
@@ -73,6 +78,15 @@ class HostPlugin(private val first: Activity) : Plugin(first) {
     val colours = CustomTabColorSchemeParams.Builder().setToolbarColor(activity.getColor(R.color.background)).build()
     val tab = CustomTabsIntent.Builder().setDefaultColorSchemeParams(colours).setShowTitle(true).build()
     tab.launchUrl(activity, address)
+    JSObject()
+  }
+
+  /** Android's own list of apps to send a text with. */
+  @Command
+  fun share(invoke: Invoke) = attempt(invoke) {
+    val text = invoke.parseArgs(ShareArgs::class.java).text
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+    activity.startActivity(Intent.createChooser(send, null))
     JSObject()
   }
 

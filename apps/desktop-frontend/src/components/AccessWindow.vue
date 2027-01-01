@@ -15,8 +15,11 @@ import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
 /** Invites someone to a server, or changes what they may do in it. */
 const props = defineProps<{ serverId: number; guest: api.Guest | null; known: string[] }>();
-const emit = defineEmits<{ close: []; saved: [overview: api.GuestsOverview] }>();
+const emit = defineEmits<{ close: []; saved: [overview: api.GuestsOverview]; linked: [overview: api.GuestsOverview] }>();
 
+/** With a link, which needs to know nothing of the person, or for one Discord account. */
+const by = ref<'link' | 'id'>('link');
+const byLink = computed(() => !props.guest && by.value === 'link');
 const person = ref(props.guest?.person ?? '');
 const may = ref<Permission[]>([...(props.guest?.may ?? PROFILES.moderator)]);
 /** Chosen by hand: it stays, also while the permissions are those of a profile. */
@@ -43,16 +46,17 @@ const seconds = () =>
   until.value === 'never' ? null : until.value === 'same' ? (props.guest?.until ?? null) : Math.floor(Date.now() / 1000) + Number(until.value) * 86_400;
 
 const problem = computed(() => {
-  if (props.guest || !person.value.trim()) return '';
+  if (props.guest || byLink.value || !person.value.trim()) return '';
   if (!isDiscordId(person.value)) return t('access.idWrong');
   return props.known.includes(person.value.trim()) ? t('access.idKnown') : '';
 });
-const valid = computed(() => Boolean(person.value.trim()) && !problem.value);
+const valid = computed(() => (byLink.value || Boolean(person.value.trim())) && !problem.value);
 const saving = ref(false);
 async function save() {
   if (!valid.value || saving.value) return;
   saving.value = true;
-  await run(
+  if (byLink.value) await run(async () => emit('linked', await api.guestLink(props.serverId, may.value, seconds())));
+  else await run(
     async () => emit('saved', await api.guestSave(props.serverId, person.value.trim(), may.value, seconds())),
     t(props.guest ? 'access.changed' : 'access.sent'),
   );
@@ -65,6 +69,10 @@ async function save() {
     <form class="flex min-h-0 flex-col" novalidate @submit.prevent="save">
       <div class="flex min-h-0 flex-col gap-6 overflow-y-auto p-6">
         <div v-if="!guest">
+          <ChoiceCards v-model="by" :label="t('access.how')" :options="[{ value: 'link', label: t('access.byLink') }, { value: 'id', label: t('access.byId') }]" />
+          <p v-if="byLink" class="field-hint">{{ t('access.linkHint') }}</p>
+        </div>
+        <div v-if="!guest && !byLink">
           <label for="access-id" class="field-label">{{ t('access.id') }}</label>
           <Input id="access-id" v-model="person" wrapper-class="w-full" inputmode="numeric" placeholder="123456789012345678" autocomplete="off" :maxlength="24" :error="Boolean(problem)" aria-describedby="access-id-hint" />
           <p v-if="problem" class="field-error" role="alert">{{ problem }}</p>
@@ -95,7 +103,7 @@ async function save() {
       </div>
       <footer class="flex justify-end gap-2 border-0 border-t border-solid border-surface-5 px-6 py-4">
         <Button @click="emit('close')">{{ t('common.cancel') }}</Button>
-        <Button type="colored" native-type="submit" :loading="saving" :disabled="!valid || saving">{{ guest ? t('common.save') : t('access.send') }}</Button>
+        <Button type="colored" native-type="submit" :loading="saving" :disabled="!valid || saving">{{ guest ? t('common.save') : t(byLink ? 'access.linkCreate' : 'access.send') }}</Button>
       </footer>
     </form>
   </ModalWindow>

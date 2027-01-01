@@ -111,15 +111,18 @@ impl Talk {
         Self::greet(site, mine, place, code, name, &Up::Hello).await
     }
 
-    /// The first time in somebody else's PC: the badge says who this is.
+    /// The first time in somebody else's PC: the badge says who this is, and
+    /// the link, if there is one, that they were invited.
     pub async fn enter(
         site: &str,
         mine: &Key,
         place: &Place,
         badge: String,
+        link: Option<String>,
         name: &str,
     ) -> Result<Self, Failure> {
-        Self::greet(site, mine, place, None, name, &Up::Guest { badge }).await
+        let greeting = Up::Guest { badge, link };
+        Self::greet(site, mine, place, None, name, &greeting).await
     }
 
     async fn greet(

@@ -4,6 +4,8 @@
 use crate::keys::{verify, Key};
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
 use base64::Engine;
+use ring::digest::{digest, SHA256};
+use ring::rand::{SecureRandom, SystemRandom};
 use serde::{Deserialize, Serialize};
 
 /// Only to introduce a new device, right after it was asked for.
@@ -11,6 +13,7 @@ pub const BADGE_SECONDS: u64 = 300;
 /// The public key of auth.xero.lol, which signs the badges.
 pub const ISSUER: &str = "I2cHLQ8iKOjYChgRastkyZXqbNAf1a8v7yeA3iWQjA0";
 const MARK: &str = "fogat-guest-v1";
+const LINK_MARK: &str = "fogat-link-v1";
 
 /// Says that whoever has this key signed in as this person, for one PC.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -39,6 +42,25 @@ impl Badge {
         let badge: Self = serde_json::from_slice(&B64.decode(body).ok()?).ok()?;
         (badge.expires > now && is_person(&badge.person)).then_some(badge)
     }
+}
+
+/// The end of an invitation link. Only whoever has the link and the PC that
+/// made it know it: our servers are only told the digest of a word made from
+/// it, which is not enough to enter.
+pub fn new_link() -> Option<String> {
+    let mut bytes = [0; 32];
+    SystemRandom::new().fill(&mut bytes).ok()?;
+    Some(B64.encode(bytes))
+}
+
+/// What is said to our servers of a link, to take it.
+pub fn link_word(secret: &str) -> String {
+    link_digest(&format!("{LINK_MARK}\n{secret}"))
+}
+
+/// What they keep to know that word.
+pub fn link_digest(word: &str) -> String {
+    B64.encode(digest(&SHA256, word.as_bytes()))
 }
 
 /// The shape of a Discord id.
@@ -77,6 +99,16 @@ mod tests {
             None
         );
         assert_eq!(Pass::open(&text, &issuer.public(), 99), None);
+    }
+
+    #[test]
+    fn the_word_of_a_link_is_the_same_in_the_page() {
+        // `wordOf` in apps/mobile/src/account.ts has to give this too.
+        assert_eq!(
+            link_word("abc"),
+            "vIo60GzDMDYwsD7ZmoUd2mJXRVPG9O9F-bH3wE-QM2c"
+        );
+        assert_ne!(new_link(), new_link());
     }
 
     #[test]

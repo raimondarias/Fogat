@@ -530,5 +530,9 @@
   "That device is not connected.": "O cihaz bağlı değil.",
   "The keys for controlling other devices could not be read.": "Diğer cihazları kontrol etme anahtarları okunamadı.",
   "It could not be completed. Try again.": "İşlem tamamlanamadı. Tekrar deneyin.",
-  "You no longer have access to that server.": "Artık bu sunucuya erişiminiz yok."
+  "You no longer have access to that server.": "Artık bu sunucuya erişiminiz yok.",
+  "That link has already been used or has expired. Ask for another one.": "Bu bağlantı zaten kullanılmış veya süresi dolmuş. Yenisini isteyin.",
+  "That link is yours. Send it to the person you want to invite.": "Bu bağlantı sizin. Davet etmek istediğiniz kişiye gönderin.",
+  "That is not an invitation link of Fogat.": "Bu bir Fogat davet bağlantısı değil.",
+  "The link could not be created. Try again.": "Bağlantı oluşturulamadı. Tekrar deneyin."
 }

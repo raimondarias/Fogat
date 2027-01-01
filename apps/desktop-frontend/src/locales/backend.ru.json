@@ -530,5 +530,9 @@
   "That device is not connected.": "Это устройство не подключено.",
   "The keys for controlling other devices could not be read.": "Не удалось прочитать ключи для управления другими устройствами.",
   "It could not be completed. Try again.": "Не удалось выполнить. Повторите попытку.",
-  "You no longer have access to that server.": "У вас больше нет доступа к этому серверу."
+  "You no longer have access to that server.": "У вас больше нет доступа к этому серверу.",
+  "That link has already been used or has expired. Ask for another one.": "Эта ссылка уже использована или истекла. Попросите другую.",
+  "That link is yours. Send it to the person you want to invite.": "Это ваша собственная ссылка. Отправьте её тому, кого хотите пригласить.",
+  "That is not an invitation link of Fogat.": "Это не ссылка-приглашение Fogat.",
+  "The link could not be created. Try again.": "Не удалось создать ссылку. Попробуйте ещё раз."
 }

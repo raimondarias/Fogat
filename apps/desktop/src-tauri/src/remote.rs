@@ -71,9 +71,11 @@ pub fn refresh(app: &AppHandle, state: &AppState) -> Result<(), String> {
     let phones = with_db(state, |db| db.phones())?;
     let devices = phones.into_iter().filter_map(device_of).collect();
     let guests = guests::load(state)?;
+    let links = guests::links_until(state)?;
     if let Some(all) = app.try_state::<Phones>() {
         all.remote.set_devices(devices);
         all.remote.set_guests(guests.0, guests.1);
+        all.remote.expect_links(links);
     }
     changed(app);
     Ok(())
@@ -517,6 +519,10 @@ impl Host for PhoneHost {
     fn guest_seen(&self, device: i64) {
         let state = self.0.state::<AppState>();
         let _ = with_db(&state, |db| db.set_guest_seen(device, backups::epoch_now()));
+    }
+
+    fn use_link(&self, guest: &AskingGuest, link: &str) -> Result<bool, String> {
+        guests::use_link(&self.0, guest, link)
     }
 }
 

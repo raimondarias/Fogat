@@ -530,5 +530,9 @@
   "That device is not connected.": "To urządzenie nie jest połączone.",
   "The keys for controlling other devices could not be read.": "Nie udało się odczytać kluczy do sterowania innymi urządzeniami.",
   "It could not be completed. Try again.": "Nie udało się dokończyć. Spróbuj ponownie.",
-  "You no longer have access to that server.": "Nie masz już dostępu do tego serwera."
+  "You no longer have access to that server.": "Nie masz już dostępu do tego serwera.",
+  "That link has already been used or has expired. Ask for another one.": "Ten link został już wykorzystany lub wygasł. Poproś o nowy.",
+  "That link is yours. Send it to the person you want to invite.": "To twój własny link. Wyślij go osobie, którą chcesz zaprosić.",
+  "That is not an invitation link of Fogat.": "To nie jest link z zaproszeniem Fogat.",
+  "The link could not be created. Try again.": "Nie udało się utworzyć linku. Spróbuj ponownie."
 }

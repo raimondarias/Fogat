@@ -530,5 +530,9 @@
   "That device is not connected.": "해당 기기가 연결되어 있지 않습니다.",
   "The keys for controlling other devices could not be read.": "다른 기기를 제어하기 위한 키를 읽을 수 없습니다.",
   "It could not be completed. Try again.": "완료하지 못했습니다. 다시 시도하세요.",
-  "You no longer have access to that server.": "더 이상 이 서버에 접근할 수 없습니다."
+  "You no longer have access to that server.": "더 이상 이 서버에 접근할 수 없습니다.",
+  "That link has already been used or has expired. Ask for another one.": "이미 사용되었거나 만료된 링크입니다. 새 링크를 요청하세요.",
+  "That link is yours. Send it to the person you want to invite.": "본인의 링크입니다. 초대할 사람에게 보내세요.",
+  "That is not an invitation link of Fogat.": "Fogat 초대 링크가 아닙니다.",
+  "The link could not be created. Try again.": "링크를 만들지 못했습니다. 다시 시도하세요."
 }

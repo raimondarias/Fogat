@@ -714,6 +714,10 @@ pub enum Up {
     /// The greeting of a guest's device the PC does not know yet.
     Guest {
         badge: String,
+        /// The end of an invitation link made here, with which they enter
+        /// without waiting for anybody.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        link: Option<String>,
     },
     Ping,
     Ask {

@@ -207,7 +207,7 @@
   "shared.leave": "Rời máy chủ",
   "shared.leaveTitle": "Rời {name}?",
   "shared.leaveText": "Để quay lại, bạn phải được mời lần nữa.",
-  "shared.empty": "Chưa ai chia sẻ máy chủ với bạn. Hãy đưa ID Discord của bạn cho người sẽ mời bạn.",
+  "shared.empty": "Chưa ai chia sẻ máy chủ với bạn. Hãy xin liên kết mời từ người muốn chia sẻ.",
   "shared.id": "ID Discord của bạn",
   "shared.signedAs": "Đã đăng nhập: {name}",
   "shared.signOut": "Đăng xuất",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "Điện thoại này không thể nhận chúng",
   "files.more.here": "Đang hiện {shown} trên {total}.",
   "pcs.titleApp": "Thiết bị của bạn",
-  "pcs.changeApp": "Đổi thiết bị"
+  "pcs.changeApp": "Đổi thiết bị",
+  "shared.invites": "{name} mời bạn vào máy chủ của họ",
+  "shared.linkGone": "Liên kết này đã được dùng hoặc đã hết hạn. Hãy xin liên kết khác.",
+  "shared.linkYours": "Đây là liên kết của bạn. Hãy gửi cho người bạn muốn mời.",
+  "shared.acceptDiscord": "Chấp nhận bằng Discord",
+  "shared.notNow": "Để sau",
+  "access.share": "Chia sẻ"
 }

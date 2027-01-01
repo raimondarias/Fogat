@@ -160,6 +160,9 @@ pub trait Host: Send + Sync + 'static {
         key: String,
     ) -> Result<GuestDevice, String>;
     fn guest_seen(&self, device: i64);
+    /// Somebody brings an invitation link. If it is good it is spent, what it
+    /// gives is theirs, and `set_guests` is called before answering.
+    fn use_link(&self, guest: &AskingGuest, link: &str) -> Result<bool, String>;
 }
 
 /// The keys of this PC for the phones. Kept in the system's secure storage.
@@ -231,6 +234,8 @@ struct Inner {
     guests: Mutex<HashMap<String, Guest>>,
     guest_devices: Mutex<HashMap<String, GuestDevice>>,
     refused: Mutex<HashMap<String, Instant>>,
+    /// Until when there is some invitation link that can be used.
+    links: AtomicU64,
     code: Mutex<Option<Code>>,
     /// New phones waiting for the person, in order. Several may ask at once.
     waiting: Mutex<BTreeMap<u64, Waiting>>,
@@ -261,6 +266,7 @@ impl Remote {
             guests: Mutex::default(),
             guest_devices: Mutex::default(),
             refused: Mutex::default(),
+            links: AtomicU64::new(0),
             code: Mutex::default(),
             waiting: Mutex::default(),
             live: Mutex::default(),
@@ -328,6 +334,13 @@ impl Remote {
                 None => live.end.notify_one(),
             }
         }
+        self.0.changed.notify_one();
+    }
+
+    /// Someone may come with an invitation link until then, so this has to be
+    /// connected for them.
+    pub fn expect_links(&self, until: u64) {
+        self.0.links.store(until, SeqCst);
         self.0.changed.notify_one();
     }
 
@@ -543,6 +556,7 @@ impl Inner {
             || self.current_code().is_some()
             || !lock(&self.waiting).is_empty()
             || lock(&self.guests).values().any(Guest::is_on)
+            || self.links.load(SeqCst) > keys::now()
     }
 
     fn asking(&self) -> Vec<Asking> {
@@ -701,7 +715,7 @@ impl Inner {
         // A first message can be a copy of an old one. This proves it is not.
         let badge = match line.read(timeout(PATIENCE, from.recv()).await?.ok_or("left")?)? {
             Some(Up::Hello) => None,
-            Some(Up::Guest { badge }) if !pairing => Some(badge),
+            Some(Up::Guest { badge, link }) if !pairing => Some((badge, link)),
             _ => return Err("no greeting".into()),
         };
         if pairing {
@@ -721,21 +735,30 @@ impl Inner {
         } else {
             let phone = lock(&self.devices).get(&key).map(|d| d.id);
             let guest = lock(&self.guest_devices).get(&key).map(|d| d.id);
+            let (badge, link) = badge.unzip();
+            let badge = badge
+                .and_then(|b| Badge::open(&b, &self.issuer, keys::now()))
+                // For this key and this PC, and for nobody else's.
+                .filter(|b| b.key == key && b.room == keys_of.room());
+            // Also from a device that is already known: it can give more.
+            let invited = match (&badge, link.flatten()) {
+                (Some(badge), Some(link)) if phone.is_none() => {
+                    self.host.use_link(&asking_guest(badge), &link)?
+                }
+                _ => false,
+            };
+            let badge = badge.filter(|b| self.may_enter(&b.person));
             match (phone, guest, badge) {
                 (Some(id), ..) => Who::Phone(id),
                 (None, Some(id), _) => Who::Guest(id),
                 (None, None, Some(badge)) => {
                     let label = clean(&caller.name);
-                    let badge = Badge::open(&badge, &self.issuer, keys::now())
-                        // For this key and this PC, and for nobody else's.
-                        .filter(|b| b.key == key && b.room == keys_of.room())
-                        .filter(|b| self.may_enter(&b.person));
-                    let Some(badge) = badge else {
-                        return line.tell(&Down::Removed).await;
+                    let device = if invited {
+                        self.keep_guest(badge, label)?
+                    } else {
+                        self.approve_guest(&mut line, &mut from, badge, label)
+                            .await?
                     };
-                    let device = self
-                        .approve_guest(&mut line, &mut from, badge, label)
-                        .await?;
                     Who::Guest(device.id)
                 }
                 (None, None, None) => return line.tell(&Down::Removed).await,
@@ -931,10 +954,7 @@ impl Inner {
             refused.retain(|_, at| at.elapsed() < AFTER_REFUSAL);
             refused.contains_key(&badge.person)
         };
-        let guest = AskingGuest {
-            person: badge.person.clone(),
-            name: clean(&badge.name),
-        };
+        let guest = asking_guest(&badge);
         let accepted = if too_soon {
             None
         } else {
@@ -949,6 +969,11 @@ impl Inner {
             line.tell(&Down::Refused).await?;
             return Err("refused".into());
         }
+        self.keep_guest(badge, label)
+    }
+
+    fn keep_guest(&self, badge: Badge, label: String) -> Result<GuestDevice, Failure> {
+        let guest = asking_guest(&badge);
         let device = self
             .host
             .add_guest_device(&guest, label, badge.key.clone())?;
@@ -1001,6 +1026,13 @@ impl Inner {
         };
         drop(asked);
         Ok(role)
+    }
+}
+
+fn asking_guest(badge: &Badge) -> AskingGuest {
+    AskingGuest {
+        person: badge.person.clone(),
+        name: clean(&badge.name),
     }
 }
 
@@ -1075,6 +1107,7 @@ mod tests {
     struct Pc {
         ran: Mutex<Vec<(By, Request)>>,
         kept: AtomicU64,
+        link: Mutex<Option<(String, Remote)>>,
     }
 
     impl Host for Pc {
@@ -1117,6 +1150,18 @@ mod tests {
             })
         }
         fn guest_seen(&self, _: i64) {}
+        fn use_link(&self, guest: &AskingGuest, link: &str) -> Result<bool, String> {
+            let taken = lock(&self.link).take_if(|(good, _)| good == link);
+            let Some((_, remote)) = taken else {
+                return Ok(false);
+            };
+            let person = guest.person.clone();
+            let grants = vec![grant(2, &[Files], None)];
+            // With the devices there were, as it happens in the app.
+            let devices = lock(&remote.0.guest_devices).values().cloned().collect();
+            remote.set_guests(vec![Guest { person, grants }], devices);
+            Ok(true)
+        }
     }
 
     struct World {
@@ -1188,7 +1233,7 @@ mod tests {
             let session = calling.finish(&answer).unwrap();
             let mut browser = Browser { to, from, session };
             browser
-                .say(&badge.map_or(Up::Hello, |badge| Up::Guest { badge }))
+                .say(&badge.map_or(Up::Hello, |badge| Up::Guest { badge, link: None }))
                 .await;
             browser
         }
@@ -1366,7 +1411,9 @@ mod tests {
         w.remote.set_guests(vec![guest(ANA, given.clone())], vec![]);
         let mine = noise::new_pair().unwrap();
         let badge = w.badge(ANA, &mine).seal(&w.issuer).unwrap();
-        let mut talk = greeted(&w, &mine, Up::Guest { badge }).await.unwrap();
+        let mut talk = greeted(&w, &mine, Up::Guest { badge, link: None })
+            .await
+            .unwrap();
         assert_eq!(talk.next().await.unwrap(), Down::Waiting);
         let asking = w.asked().await;
         assert_eq!(asking.number, talk.number());
@@ -1378,6 +1425,51 @@ mod tests {
             panic!("not as a guest");
         };
         assert_eq!(may, given);
+    }
+
+    #[tokio::test]
+    async fn a_link_lets_in_without_asking_and_only_once() {
+        let w = World::new();
+        assert!(!w.remote.0.is_needed());
+        w.remote.expect_links(keys::now() + 60);
+        assert!(w.remote.0.is_needed(), "someone may come");
+        *lock(&w.host.link) = Some(("good".into(), w.remote.clone()));
+        let mine = noise::new_pair().unwrap();
+        let greeting = |badge: Option<String>, link: &str| Up::Guest {
+            badge: badge.unwrap(),
+            link: Some(link.into()),
+        };
+        // Without a good badge the link is not even looked at.
+        let other = keys::Key::from_text(&keys::Key::generate().unwrap()).unwrap();
+        let fake = w.badge(ANA, &mine).seal(&other);
+        let badge = w.badge(ANA, &mine).seal(&w.issuer);
+        for bad in [
+            greeting(fake, "good"),
+            greeting(badge.clone(), "bad"),
+            Up::Hello,
+        ] {
+            let mut talk = greeted(&w, &mine, bad).await.unwrap();
+            assert_eq!(talk.next().await.unwrap(), Down::Removed);
+        }
+        let mut talk = greeted(&w, &mine, greeting(badge.clone(), "good"))
+            .await
+            .unwrap();
+        let Down::Welcome { guest, .. } = talk.next().await.unwrap() else {
+            panic!("it had to wait");
+        };
+        assert_eq!(guest, Some(vec![grant(2, &[Files], None)]));
+        // The same device comes back without it, and with one more.
+        *lock(&w.host.link) = Some(("more".into(), w.remote.clone()));
+        let mut again = greeted(&w, &mine, greeting(badge, "more")).await.unwrap();
+        assert!(matches!(again.next().await.unwrap(), Down::Welcome { .. }));
+        assert!(lock(&w.host.link).is_none());
+        assert_eq!(w.host.kept.load(SeqCst), 1);
+        // Nobody else enters with a spent one.
+        let leo = noise::new_pair().unwrap();
+        let badge = w.badge(LEO, &leo).seal(&w.issuer);
+        let mut late = greeted(&w, &leo, greeting(badge, "good")).await.unwrap();
+        assert_eq!(late.next().await.unwrap(), Down::Removed);
+        assert!(w.remote.asking().is_empty());
     }
 
     #[tokio::test]

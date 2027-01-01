@@ -207,7 +207,7 @@
   "shared.leave": "Lämna servern",
   "shared.leaveTitle": "Lämna {name}?",
   "shared.leaveText": "För att komma tillbaka behöver du en ny inbjudan.",
-  "shared.empty": "Ingen delar någon server med dig än. Ge ditt Discord-ID till den som ska bjuda in dig.",
+  "shared.empty": "Ingen delar någon server med dig än. Be om en inbjudningslänk från den som vill dela en.",
   "shared.id": "Ditt Discord-ID",
   "shared.signedAs": "Inloggad som {name}",
   "shared.signOut": "Logga ut",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "Den här telefonen kan inte ta emot dem",
   "files.more.here": "Visar {shown} av {total}.",
   "pcs.titleApp": "Dina enheter",
-  "pcs.changeApp": "Byt enhet"
+  "pcs.changeApp": "Byt enhet",
+  "shared.invites": "{name} bjuder in dig till sin server",
+  "shared.linkGone": "Länken har redan använts eller har gått ut. Be om en ny.",
+  "shared.linkYours": "Länken är din egen. Skicka den till den du vill bjuda in.",
+  "shared.acceptDiscord": "Acceptera med Discord",
+  "shared.notNow": "Inte nu",
+  "access.share": "Dela"
 }

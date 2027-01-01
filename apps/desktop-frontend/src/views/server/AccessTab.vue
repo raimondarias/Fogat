@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PencilIcon, PlusIcon, TrashIcon } from '@orbiont/assets';
+import { LinkIcon, PencilIcon, PlusIcon, TrashIcon } from '@orbiont/assets';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
@@ -7,6 +7,7 @@ import { profileOf } from '../../access';
 import * as api from '../../api';
 import AccessWindow from '../../components/AccessWindow.vue';
 import CopyField from '../../components/CopyField.vue';
+import LinkWindow from '../../components/LinkWindow.vue';
 import Notice from '../../components/Notice.vue';
 import { confirm } from '../../composables/feedback';
 import { privateValue } from '../../composables/privacy';
@@ -25,6 +26,7 @@ const error = ref('');
 const linked = ref<boolean | null>(null);
 /** The person being changed, or nobody for a new one. */
 const editing = ref<{ guest: api.Guest | null } | null>(null);
+const shown = ref<api.GuestLink | null>(null);
 const working = ref('');
 const people = computed(() => overview.value?.people ?? []);
 
@@ -83,6 +85,18 @@ function saved(next: api.GuestsOverview) {
   show(next);
   editing.value = null;
 }
+/** A new link opens at once: what is left is sending it. */
+function linkMade(next: api.GuestsOverview) {
+  saved(next);
+  shown.value = next.links.at(-1) ?? null;
+}
+async function removeLink(one: api.GuestLink) {
+  const { confirmed } = await confirm({ title: t('access.linkRemove'), text: t('access.linkRemoveText'), confirmLabel: t('access.linkRemove'), danger: true });
+  if (!confirmed) return;
+  working.value = one.id;
+  await run(async () => show(await api.guestLinkRemove(props.serverId, one.id)), t('access.linkRemoved'));
+  working.value = '';
+}
 
 let unlisten: UnlistenFn | undefined;
 let gone = false;
@@ -126,6 +140,20 @@ onUnmounted(() => {
         <template #actions><Button type="colored" @click="openSettings('account')">{{ t('access.openAccount') }}</Button></template>
       </Notice>
 
+      <ul v-if="overview.links.length" class="m-0 mt-3 list-none p-0" :aria-label="t('access.linkUnused')">
+        <li v-for="one in overview.links" :key="one.id" class="row">
+          <div class="min-w-48 flex-1">
+            <p class="m-0 font-semibold text-contrast">{{ t('access.linkUnused') }}</p>
+            <p class="m-0 text-sm text-secondary">{{ t('access.linkExpires', { date: when(one.expires) }) }}</p>
+            <p class="m-0 mt-1 text-sm">
+              <span class="font-semibold text-contrast">{{ t(`access.profile.${profileOf(one.may)}`) }}</span>
+              <template v-if="one.may.length"> · {{ one.may.map((what) => t(`access.may.${what}`)).join(', ') }}</template>
+            </p>
+          </div>
+          <Button icon-only :aria-label="t('access.linkReady')" :title="t('access.linkReady')" @click="shown = one"><LinkIcon aria-hidden="true" /></Button>
+          <Button icon-only :disabled="working === one.id" :aria-label="t('access.linkRemove')" :title="t('access.linkRemove')" @click="removeLink(one)"><TrashIcon aria-hidden="true" /></Button>
+        </li>
+      </ul>
       <ul v-if="people.length" class="m-0 mt-3 list-none p-0">
         <li v-for="one in people" :key="one.person" class="row">
           <div class="min-w-48 flex-1">
@@ -152,10 +180,10 @@ onUnmounted(() => {
           <Button icon-only :disabled="working === one.person" :aria-label="`${t('phones.remove')}: ${nameOf(one)}`" :title="t('phones.remove')" @click="remove(one)"><TrashIcon aria-hidden="true" /></Button>
         </li>
       </ul>
-      <p v-else-if="linked !== false" class="m-0 mt-4 text-secondary">{{ t('access.nobody') }}</p>
+      <p v-else-if="linked !== false && !overview.links.length" class="m-0 mt-4 text-secondary">{{ t('access.nobody') }}</p>
     </section>
 
-    <section v-if="people.length" class="panel">
+    <section v-if="people.some((one) => one.state === 'pending')" class="panel">
       <h2 class="panel-title">{{ t('access.howTitle') }}</h2>
       <p class="m-0 mb-4 mt-1 max-w-3xl leading-relaxed text-secondary">{{ t('access.howText') }}</p>
       <CopyField :value="PANEL" />
@@ -175,5 +203,6 @@ onUnmounted(() => {
     </section>
   </div>
 
-  <AccessWindow v-if="editing" :server-id="serverId" :guest="editing.guest" :known="people.map((one) => one.person)" @close="editing = null" @saved="saved" />
+  <AccessWindow v-if="editing" :server-id="serverId" :guest="editing.guest" :known="people.map((one) => one.person)" @close="editing = null" @saved="saved" @linked="linkMade" />
+  <LinkWindow v-if="shown" :address="shown.address" :expires="shown.expires" @close="shown = null" />
 </template>

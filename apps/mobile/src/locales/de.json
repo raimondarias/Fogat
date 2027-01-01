@@ -207,7 +207,7 @@
   "shared.leave": "Server verlassen",
   "shared.leaveTitle": "{name} verlassen?",
   "shared.leaveText": "Um zurückzukommen, brauchst du eine neue Einladung.",
-  "shared.empty": "Noch teilt niemand einen Server mit dir. Gib deine Discord-ID an die Person weiter, die dich einladen will.",
+  "shared.empty": "Noch teilt niemand einen Server mit dir. Bitte die Person, die ihn teilen will, um einen Einladungslink.",
   "shared.id": "Deine Discord-ID",
   "shared.signedAs": "Angemeldet als {name}",
   "shared.signOut": "Abmelden",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "Dieses Telefon kann sie nicht empfangen",
   "files.more.here": "{shown} von {total} werden angezeigt.",
   "pcs.titleApp": "Deine Geräte",
-  "pcs.changeApp": "Gerät wechseln"
+  "pcs.changeApp": "Gerät wechseln",
+  "shared.invites": "{name} lädt dich auf einen Server ein",
+  "shared.linkGone": "Dieser Link wurde bereits benutzt oder ist abgelaufen. Bitte um einen neuen.",
+  "shared.linkYours": "Das ist dein eigener Link. Schick ihn der Person, die du einladen willst.",
+  "shared.acceptDiscord": "Mit Discord annehmen",
+  "shared.notNow": "Nicht jetzt",
+  "access.share": "Teilen"
 }

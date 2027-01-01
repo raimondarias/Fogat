@@ -207,7 +207,7 @@
   "shared.leave": "Leave the server",
   "shared.leaveTitle": "Leave {name}?",
   "shared.leaveText": "To come back, you will have to be invited again.",
-  "shared.empty": "Nobody shares a server with you yet. Give your Discord ID to whoever is going to invite you.",
+  "shared.empty": "Nobody shares a server with you yet. Ask for an invitation link from whoever wants to share one.",
   "shared.id": "Your Discord ID",
   "shared.signedAs": "Signed in as {name}",
   "shared.signOut": "Sign out",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "This phone cannot receive them",
   "files.more.here": "Showing {shown} of {total}.",
   "pcs.titleApp": "Your devices",
-  "pcs.changeApp": "Change device"
+  "pcs.changeApp": "Change device",
+  "shared.invites": "{name} invites you to their server",
+  "shared.linkGone": "That link has already been used or has expired. Ask for another one.",
+  "shared.linkYours": "That link is yours. Send it to the person you want to invite.",
+  "shared.acceptDiscord": "Accept with Discord",
+  "shared.notNow": "Not now",
+  "access.share": "Share"
 }

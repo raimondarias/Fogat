@@ -207,7 +207,7 @@
   "shared.leave": "Sair do servidor",
   "shared.leaveTitle": "Sair de {name}?",
   "shared.leaveText": "Para voltar, será preciso um novo convite.",
-  "shared.empty": "Ninguém compartilha um servidor com você ainda. Passe seu ID do Discord para quem vai convidar você.",
+  "shared.empty": "Ninguém compartilha um servidor com você ainda. Peça um link de convite a quem quiser compartilhar.",
   "shared.id": "Seu ID do Discord",
   "shared.signedAs": "Conectado como {name}",
   "shared.signOut": "Sair",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "Este celular não pode recebê-los",
   "files.more.here": "Mostrando {shown} de {total}.",
   "pcs.titleApp": "Seus dispositivos",
-  "pcs.changeApp": "Trocar de dispositivo"
+  "pcs.changeApp": "Trocar de dispositivo",
+  "shared.invites": "{name} convida você para o servidor dele(a)",
+  "shared.linkGone": "Esse link já foi usado ou expirou. Peça outro.",
+  "shared.linkYours": "Esse link é seu. Envie para a pessoa que você quer convidar.",
+  "shared.acceptDiscord": "Aceitar com o Discord",
+  "shared.notNow": "Agora não",
+  "access.share": "Compartilhar"
 }

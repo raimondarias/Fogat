@@ -190,7 +190,7 @@ pub struct GuestSession {
 
 /// The page of the guests, which is the only one their service answers to.
 const PANEL: &str = "https://app.xero.lol";
-const GUEST_REQUESTS: [&str; 4] = ["invitations", "answer", "badge", "leave"];
+const GUEST_REQUESTS: [&str; 6] = ["invitations", "answer", "badge", "leave", "offer", "take"];
 
 #[derive(Debug, Clone, Deserialize)]
 struct Known {

@@ -207,7 +207,7 @@
   "shared.leave": "Quitter le serveur",
   "shared.leaveTitle": "Quitter {name} ?",
   "shared.leaveText": "Pour revenir, il faudra une nouvelle invitation.",
-  "shared.empty": "Personne ne partage encore de serveur avec vous. Donnez votre identifiant Discord à la personne qui va vous inviter.",
+  "shared.empty": "Personne ne partage encore de serveur avec vous. Demandez un lien d'invitation à la personne qui veut en partager un.",
   "shared.id": "Votre identifiant Discord",
   "shared.signedAs": "Session ouverte : {name}",
   "shared.signOut": "Se déconnecter",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "Ce téléphone ne peut pas les recevoir",
   "files.more.here": "{shown} sur {total} affichés.",
   "pcs.titleApp": "Vos appareils",
-  "pcs.changeApp": "Changer d’appareil"
+  "pcs.changeApp": "Changer d’appareil",
+  "shared.invites": "{name} vous invite sur son serveur",
+  "shared.linkGone": "Ce lien a déjà été utilisé ou a expiré. Demandez-en un autre.",
+  "shared.linkYours": "Ce lien est le vôtre. Envoyez-le à la personne que vous voulez inviter.",
+  "shared.acceptDiscord": "Accepter avec Discord",
+  "shared.notNow": "Pas maintenant",
+  "access.share": "Partager"
 }

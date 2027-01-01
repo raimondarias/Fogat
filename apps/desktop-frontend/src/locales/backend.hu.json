@@ -530,5 +530,9 @@
   "That device is not connected.": "Az eszköz nincs csatlakozva.",
   "The keys for controlling other devices could not be read.": "Nem sikerült beolvasni a más eszközök vezérléséhez szükséges kulcsokat.",
   "It could not be completed. Try again.": "Nem sikerült befejezni. Próbáld újra.",
-  "You no longer have access to that server.": "Már nincs hozzáférésed ehhez a szerverhez."
+  "You no longer have access to that server.": "Már nincs hozzáférésed ehhez a szerverhez.",
+  "That link has already been used or has expired. Ask for another one.": "Ezt a linket már felhasználták, vagy lejárt. Kérj másikat.",
+  "That link is yours. Send it to the person you want to invite.": "Ez a te linked. Küldd el annak, akit meg szeretnél hívni.",
+  "That is not an invitation link of Fogat.": "Ez nem Fogat-meghívó link.",
+  "The link could not be created. Try again.": "A linket nem sikerült létrehozni. Próbáld újra."
 }

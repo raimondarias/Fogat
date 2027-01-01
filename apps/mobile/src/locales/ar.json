@@ -207,7 +207,7 @@
   "shared.leave": "مغادرة الخادم",
   "shared.leaveTitle": "مغادرة {name}؟",
   "shared.leaveText": "للعودة، يجب أن تتلقى دعوة من جديد.",
-  "shared.empty": "لا أحد يشارك معك خادمًا بعد. أعطِ معرّف Discord الخاص بك لمن سيدعوك.",
+  "shared.empty": "لا أحد يشارك معك خادمًا بعد. اطلب رابط دعوة ممن يريد مشاركة خادمه.",
   "shared.id": "معرّف Discord الخاص بك",
   "shared.signedAs": "تم تسجيل الدخول باسم {name}",
   "shared.signOut": "تسجيل الخروج",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "لا يمكن لهذا الهاتف استقبالها",
   "files.more.here": "عرض {shown} من {total}.",
   "pcs.titleApp": "أجهزتك",
-  "pcs.changeApp": "تبديل الجهاز"
+  "pcs.changeApp": "تبديل الجهاز",
+  "shared.invites": "يدعوك {name} إلى خادمه",
+  "shared.linkGone": "استُخدم هذا الرابط من قبل أو انتهت صلاحيته. اطلب رابطًا آخر.",
+  "shared.linkYours": "هذا الرابط لك. أرسله إلى الشخص الذي تريد دعوته.",
+  "shared.acceptDiscord": "القبول عبر Discord",
+  "shared.notNow": "ليس الآن",
+  "access.share": "مشاركة"
 }

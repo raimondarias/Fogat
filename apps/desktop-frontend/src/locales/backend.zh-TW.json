@@ -530,5 +530,9 @@
   "That device is not connected.": "該裝置未連線。",
   "The keys for controlling other devices could not be read.": "無法讀取用於控制其他裝置的金鑰。",
   "It could not be completed. Try again.": "無法完成。請重試。",
-  "You no longer have access to that server.": "你已無法存取該伺服器。"
+  "You no longer have access to that server.": "你已無法存取該伺服器。",
+  "That link has already been used or has expired. Ask for another one.": "此連結已被使用或已到期。請索取新的連結。",
+  "That link is yours. Send it to the person you want to invite.": "這是你自己的連結。請把它傳給你想邀請的人。",
+  "That is not an invitation link of Fogat.": "這不是 Fogat 的邀請連結。",
+  "The link could not be created. Try again.": "無法建立連結。請再試一次。"
 }

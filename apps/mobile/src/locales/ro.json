@@ -207,7 +207,7 @@
   "shared.leave": "Părăsește serverul",
   "shared.leaveTitle": "Părăsești {name}?",
   "shared.leaveText": "Ca să revii, vei avea nevoie de o nouă invitație.",
-  "shared.empty": "Nimeni nu partajează încă un server cu tine. Dă-i ID-ul tău Discord persoanei care te va invita.",
+  "shared.empty": "Nimeni nu partajează încă un server cu tine. Cere un link de invitație de la cine vrea să îl partajeze.",
   "shared.id": "ID-ul tău Discord",
   "shared.signedAs": "Conectare ca {name}",
   "shared.signOut": "Deconectează-te",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "Acest telefon nu le poate primi",
   "files.more.here": "Se afișează {shown} din {total}.",
   "pcs.titleApp": "Dispozitivele tale",
-  "pcs.changeApp": "Schimbă dispozitivul"
+  "pcs.changeApp": "Schimbă dispozitivul",
+  "shared.invites": "{name} te invită pe serverul său",
+  "shared.linkGone": "Linkul a fost deja folosit sau a expirat. Cere altul.",
+  "shared.linkYours": "Linkul este al tău. Trimite-l persoanei pe care vrei să o inviți.",
+  "shared.acceptDiscord": "Acceptă cu Discord",
+  "shared.notNow": "Nu acum",
+  "access.share": "Distribuie"
 }

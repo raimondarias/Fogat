@@ -2,7 +2,7 @@
 import { ArrowLeft, Check, Copy, LoaderCircle, LogOut, RefreshCw } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
-import { account, answer, enterWithAccount, open, refresh, signIn, signOut, whyNot, type Invitation } from '../account';
+import { account, answer, enterWithAccount, offer, open, refresh, signIn, signOut, takeLink, whyNot, type Invitation, type Offer } from '../account';
 import AccountCard from '../components/AccountCard.vue';
 import Logo from '../components/Logo.vue';
 import Scene from '../components/Scene.vue';
@@ -16,6 +16,8 @@ import { buzz } from '../motion';
 /** The servers of other people: the invitations, and the ones already accepted. */
 const props = defineProps<{ refused: boolean }>();
 const emit = defineEmits<{ done: []; back: [] }>();
+/** The invitation link that was opened, if that is how they came. */
+const join = defineModel<{ secret: string; accepted: boolean } | null>('join', { required: true });
 
 const working = ref('');
 const failed = ref(props.refused ? t('shared.refused') : '');
@@ -87,7 +89,34 @@ async function linked(yes: boolean) {
   }
 }
 
-const may = (one: Invitation) => (one.may.length ? one.may.map((what) => sOptional(`access.may.${what}`)).filter(Boolean).join(comma.value) : t('shared.onlyLook'));
+const offered = ref<Offer | null>(null);
+const noOffer = ref('');
+async function look() {
+  const secret = join.value?.secret;
+  [offered.value, noOffer.value] = [null, ''];
+  if (!secret) return;
+  try {
+    const found = await offer(secret);
+    if (join.value?.secret === secret) offered.value = found;
+  } catch (error) {
+    if (join.value?.secret === secret) noOffer.value = problem(error);
+  }
+}
+async function joinIn() {
+  const secret = join.value?.secret;
+  if (!secret) return;
+  // Accepting is going to Discord and coming back: then it goes on by itself.
+  if (!account.person) return doing('join', () => signIn(secret));
+  let taken: Invitation | undefined;
+  await doing('join', async () => (taken = await takeLink(secret)));
+  // Not even seen when it was accepted before signing in.
+  if (!taken) return offered.value ? undefined : look();
+  join.value = null;
+  await enter(taken);
+}
+watch(() => join.value?.secret, () => (join.value?.accepted ? void joinIn() : void look()), { immediate: true });
+
+const may = (one: Offer) => (one.may.length ? one.may.map((what) => sOptional(`access.may.${what}`)).filter(Boolean).join(comma.value) : t('shared.onlyLook'));
 const copied = ref(false);
 async function copyId() {
   if (!(await run(() => navigator.clipboard.writeText(account.person)))) return;
@@ -111,6 +140,39 @@ async function copyId() {
       <button type="button" class="button wide" @click="stop?.abort()">{{ t('common.cancel') }}</button>
     </section>
 
+    <section v-else-if="join" class="stack big arrive">
+      <template v-if="noOffer">
+        <h1>{{ t('shared.title') }}</h1>
+        <p class="card" role="alert">{{ noOffer }}</p>
+        <button type="button" class="button wide" @click="look"><RefreshCw :size="20" aria-hidden="true" />{{ t('common.retry') }}</button>
+        <button type="button" class="button wide" @click="join = null">{{ t('common.close') }}</button>
+      </template>
+      <template v-else-if="!offered">
+        <span class="sr" role="status">{{ t('common.loading') }}</span>
+        <div class="ghost" style="height: 16rem" />
+      </template>
+      <template v-else>
+        <h1>{{ t('shared.invites', { name: offered.host }) }}</h1>
+        <article class="shares">
+          <div class="scene" aria-hidden="true"><Scene :of="offered.kind" alive /></div>
+          <div class="stack inside">
+            <div>
+              <h2 class="cut" dir="auto">{{ offered.name }}</h2>
+              <p class="soft small">{{ offered.kind }}</p>
+            </div>
+            <p class="small">{{ t('shared.may') }} {{ may(offered) }}</p>
+            <p v-if="offered.until" class="soft small">{{ t('shared.until', { date: formatDate(offered.until * 1000) }) }}</p>
+          </div>
+        </article>
+        <p v-if="failed" class="card" role="alert">{{ failed }}</p>
+        <AccountCard v-if="app && !account.person" @linked="linked" />
+        <button v-else type="button" class="button main wide" :disabled="working !== ''" @click="joinIn">
+          <LoaderCircle v-if="working" class="spin" :size="20" aria-hidden="true" />{{ t(account.person ? 'shared.accept' : 'shared.acceptDiscord') }}
+        </button>
+        <button type="button" class="button wide" :disabled="working !== ''" @click="join = null">{{ t('shared.notNow') }}</button>
+      </template>
+    </section>
+
     <section v-else-if="!account.person" class="stack big arrive">
       <div class="stack">
         <h1>{{ t('shared.title') }}</h1>
@@ -118,7 +180,7 @@ async function copyId() {
       </div>
       <p v-if="failed" class="card" role="alert">{{ failed }}</p>
       <AccountCard v-if="app" @linked="linked" />
-      <button v-else type="button" class="button main wide" :disabled="working !== ''" @click="doing('in', signIn)">
+      <button v-else type="button" class="button main wide" :disabled="working !== ''" @click="doing('in', () => signIn())">
         <LoaderCircle v-if="working === 'in'" class="spin" :size="20" aria-hidden="true" />{{ t('shared.signIn') }}
       </button>
     </section>

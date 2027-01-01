@@ -2,7 +2,7 @@
 //! decided by what is written here.
 
 use crate::{CoreError, Database};
-use rusqlite::params;
+use rusqlite::{params, OptionalExtension};
 use serde::Serialize;
 
 pub(crate) const TABLES: &str = "CREATE TABLE IF NOT EXISTS guests (
@@ -31,6 +31,14 @@ pub(crate) const TABLES: &str = "CREATE TABLE IF NOT EXISTS guests (
         action TEXT NOT NULL,
         detail TEXT NOT NULL,
         ok INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS guest_links (
+        digest TEXT PRIMARY KEY,
+        server_id INTEGER NOT NULL,
+        secret TEXT NOT NULL,
+        may TEXT NOT NULL,
+        until INTEGER,
+        expires INTEGER NOT NULL
     );";
 
 /// Actions kept in the list. The oldest ones go away.
@@ -74,6 +82,27 @@ pub struct GuestDeed {
     pub ok: bool,
 }
 
+/// An invitation for whoever opens its link first. It is used once.
+/// It has no `Debug`: the link gives access.
+#[derive(Clone, PartialEq, Eq)]
+pub struct GuestLink {
+    /// What our servers know it by.
+    pub digest: String,
+    pub server: i64,
+    /// The end of the link.
+    pub secret: String,
+    pub may: Vec<String>,
+    pub until: Option<i64>,
+    pub expires: i64,
+}
+
+fn words(may: &str) -> Vec<String> {
+    may.split(',')
+        .filter(|m| !m.is_empty())
+        .map(String::from)
+        .collect()
+}
+
 /// Devices of people who can no longer use anything.
 const ORPHANS: &str = "DELETE FROM guest_devices WHERE person NOT IN (SELECT person FROM guests)";
 
@@ -89,11 +118,7 @@ impl Database {
                 server: row.get(0)?,
                 person: row.get(1)?,
                 name: row.get(2)?,
-                may: may
-                    .split(',')
-                    .filter(|m| !m.is_empty())
-                    .map(String::from)
-                    .collect(),
+                may: words(&may),
                 until: row.get(4)?,
                 created: row.get(5)?,
             })
@@ -133,6 +158,87 @@ impl Database {
         )?;
         tx.execute(ORPHANS, [])?;
         Ok(tx.commit()?)
+    }
+
+    /// The ones that can still be used.
+    pub fn guest_links(&self, now: i64) -> Result<Vec<GuestLink>, CoreError> {
+        self.connection
+            .execute("DELETE FROM guest_links WHERE expires <= ?1", params![now])?;
+        let mut stmt = self.connection.prepare(
+            "SELECT digest, server_id, secret, may, until, expires FROM guest_links ORDER BY rowid",
+        )?;
+        let rows = stmt.query_map([], |row| {
+            Ok(GuestLink {
+                digest: row.get(0)?,
+                server: row.get(1)?,
+                secret: row.get(2)?,
+                may: words(&row.get::<_, String>(3)?),
+                until: row.get(4)?,
+                expires: row.get(5)?,
+            })
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    pub fn add_guest_link(&self, link: &GuestLink) -> Result<(), CoreError> {
+        self.connection.execute(
+            "INSERT INTO guest_links (digest, server_id, secret, may, until, expires)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![
+                link.digest,
+                link.server,
+                link.secret,
+                link.may.join(","),
+                link.until,
+                link.expires
+            ],
+        )?;
+        Ok(())
+    }
+
+    pub fn remove_guest_link(&self, digest: &str) -> Result<(), CoreError> {
+        self.connection
+            .execute("DELETE FROM guest_links WHERE digest = ?1", params![digest])?;
+        Ok(())
+    }
+
+    /// Whoever brings a link gets what it gives, and it stops working. Gives the
+    /// server, or nothing when that link is not good.
+    pub fn use_guest_link(
+        &self,
+        digest: &str,
+        secret: &str,
+        person: &str,
+        name: &str,
+        now: i64,
+    ) -> Result<Option<i64>, CoreError> {
+        let tx = self.connection.unchecked_transaction()?;
+        let found = tx
+            .query_row(
+                "DELETE FROM guest_links
+                 WHERE digest = ?1 AND secret = ?2 AND expires > ?3 AND (until IS NULL OR until > ?3)
+                 RETURNING server_id, may, until",
+                params![digest, secret, now],
+                |row| {
+                    Ok((
+                        row.get::<_, i64>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, Option<i64>>(2)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((server, may, until)) = found else {
+            return Ok(None);
+        };
+        tx.execute(
+            "INSERT INTO guests (server_id, person, name, may, until, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+             ON CONFLICT (server_id, person) DO UPDATE SET
+                 name = excluded.name, may = excluded.may, until = excluded.until",
+            params![server, person, name, may, until, now],
+        )?;
+        tx.commit()?;
+        Ok(Some(server))
     }
 
     pub fn guest_devices(&self) -> Result<Vec<GuestDeviceRow>, CoreError> {
@@ -233,6 +339,7 @@ impl Database {
 pub(crate) fn forget_server(tx: &rusqlite::Transaction<'_>, id: i64) -> rusqlite::Result<()> {
     tx.execute("DELETE FROM guests WHERE server_id = ?1", params![id])?;
     tx.execute("DELETE FROM guest_log WHERE server_id = ?1", params![id])?;
+    tx.execute("DELETE FROM guest_links WHERE server_id = ?1", params![id])?;
     tx.execute(ORPHANS, [])?;
     Ok(())
 }
@@ -240,6 +347,45 @@ pub(crate) fn forget_server(tx: &rusqlite::Transaction<'_>, id: i64) -> rusqlite
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_link_lets_one_person_in_once() {
+        let dir = std::env::temp_dir().join(format!("fogat-links-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let db = Database::open(&dir.join("db.sqlite"), String::new()).unwrap();
+        let link = |digest: &str, until, expires| GuestLink {
+            digest: digest.into(),
+            server: 1,
+            secret: format!("s-{digest}"),
+            may: vec!["power".into(), "files".into()],
+            until,
+            expires,
+        };
+        for one in [
+            link("a", None, 50),
+            link("b", Some(20), 50),
+            link("c", None, 10),
+        ] {
+            db.add_guest_link(&one).unwrap();
+        }
+        let take = |digest: &str, secret: &str, person: &str| {
+            db.use_guest_link(digest, secret, person, "Ana", 20)
+                .unwrap()
+        };
+        assert_eq!(take("a", "a", "ana"), None, "what our servers know");
+        assert_eq!(take("b", "s-b", "ana"), None, "the access is over");
+        assert_eq!(take("c", "s-c", "ana"), None, "the link is over");
+        assert!(db.guests().unwrap().is_empty());
+        assert_eq!(take("a", "s-a", "ana"), Some(1));
+        assert_eq!(take("a", "s-a", "leo"), None, "used");
+        let all = db.guests().unwrap();
+        assert_eq!((all.len(), all[0].name.as_deref()), (1, Some("Ana")));
+        assert_eq!(all[0].may, ["power", "files"]);
+        assert_eq!(db.guest_links(20).unwrap().len(), 1);
+        db.delete_server(1).unwrap();
+        assert!(db.guest_links(0).unwrap().is_empty());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn devices_go_with_the_last_server_of_their_person() {

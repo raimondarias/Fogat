@@ -530,5 +530,9 @@
   "That device is not connected.": "Enheten är inte ansluten.",
   "The keys for controlling other devices could not be read.": "Nycklarna för att styra andra enheter kunde inte läsas.",
   "It could not be completed. Try again.": "Det gick inte att slutföra. Försök igen.",
-  "You no longer have access to that server.": "Du har inte längre åtkomst till den servern."
+  "You no longer have access to that server.": "Du har inte längre åtkomst till den servern.",
+  "That link has already been used or has expired. Ask for another one.": "Länken har redan använts eller har gått ut. Be om en ny.",
+  "That link is yours. Send it to the person you want to invite.": "Länken är din egen. Skicka den till den du vill bjuda in.",
+  "That is not an invitation link of Fogat.": "Det är inte en inbjudningslänk från Fogat.",
+  "The link could not be created. Try again.": "Det gick inte att skapa länken. Försök igen."
 }

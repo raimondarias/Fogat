@@ -530,5 +530,9 @@
   "That device is not connected.": "ذلك الجهاز غير متصل.",
   "The keys for controlling other devices could not be read.": "تعذّرت قراءة مفاتيح التحكم في الأجهزة الأخرى.",
   "It could not be completed. Try again.": "تعذّر إكمال العملية. أعد المحاولة.",
-  "You no longer have access to that server.": "لم يعد لديك وصول إلى هذا الخادم."
+  "You no longer have access to that server.": "لم يعد لديك وصول إلى هذا الخادم.",
+  "That link has already been used or has expired. Ask for another one.": "استُخدم هذا الرابط من قبل أو انتهت صلاحيته. اطلب رابطًا آخر.",
+  "That link is yours. Send it to the person you want to invite.": "هذا الرابط لك. أرسله إلى الشخص الذي تريد دعوته.",
+  "That is not an invitation link of Fogat.": "هذا ليس رابط دعوة من Fogat.",
+  "The link could not be created. Try again.": "تعذّر إنشاء الرابط. حاول مرة أخرى."
 }

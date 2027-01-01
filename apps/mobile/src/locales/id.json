@@ -207,7 +207,7 @@
   "shared.leave": "Keluar dari server",
   "shared.leaveTitle": "Keluar dari {name}?",
   "shared.leaveText": "Untuk kembali, Anda harus diundang lagi.",
-  "shared.empty": "Belum ada yang membagikan server kepada Anda. Berikan ID Discord Anda kepada orang yang akan mengundang Anda.",
+  "shared.empty": "Belum ada yang membagikan server kepada Anda. Minta tautan undangan kepada orang yang ingin membagikannya.",
   "shared.id": "ID Discord Anda",
   "shared.signedAs": "Masuk sebagai {name}",
   "shared.signOut": "Keluar",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "Ponsel ini tidak dapat menerimanya",
   "files.more.here": "Menampilkan {shown} dari {total}.",
   "pcs.titleApp": "Perangkat Anda",
-  "pcs.changeApp": "Ganti perangkat"
+  "pcs.changeApp": "Ganti perangkat",
+  "shared.invites": "{name} mengundang Anda ke servernya",
+  "shared.linkGone": "Tautan itu sudah dipakai atau kedaluwarsa. Minta yang baru.",
+  "shared.linkYours": "Tautan itu milik Anda. Kirimkan kepada orang yang ingin Anda undang.",
+  "shared.acceptDiscord": "Terima dengan Discord",
+  "shared.notNow": "Nanti saja",
+  "access.share": "Bagikan"
 }

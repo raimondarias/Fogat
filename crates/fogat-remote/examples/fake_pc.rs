@@ -34,6 +34,8 @@ struct Pc {
     push: Mutex<Option<Value>>,
     kept: Mutex<Option<Kept>>,
     guest_devices: Mutex<Vec<GuestDevice>>,
+    /// An invitation link: its end, what it gives and who to tell.
+    link: Mutex<Option<(String, String, Remote)>>,
 }
 
 /// What the pages of the last tab change.
@@ -788,6 +790,17 @@ impl Host for Shared {
         Ok(device)
     }
     fn guest_seen(&self, _: i64) {}
+    fn use_link(&self, who: &AskingGuest, link: &str) -> Result<bool, String> {
+        let taken = self.0.link.lock().unwrap().take_if(|l| l.0 == link);
+        let Some((_, grants, remote)) = taken else {
+            println!("link refused");
+            return Ok(false);
+        };
+        println!("link used by {}", who.name);
+        let devices = self.0.guest_devices.lock().unwrap().clone();
+        remote.set_guests(vec![guest(&format!("{} {grants}", who.person))], devices);
+        Ok(true)
+    }
 }
 
 /// `<person> <server>:<permission>,<permission> …`
@@ -947,6 +960,13 @@ async fn main() {
                 let devices = pc.guest_devices.lock().unwrap().clone();
                 remote.set_guests(vec![guest(rest)], devices);
                 println!("guests set");
+            }
+            "link" => {
+                let (secret, grants) = rest.split_once(' ').unwrap();
+                let link = (secret.to_string(), grants.to_string(), remote.clone());
+                *pc.link.lock().unwrap() = Some(link);
+                remote.expect_links(u64::MAX);
+                println!("link set");
             }
             "notice" => {
                 let notice = Notice {

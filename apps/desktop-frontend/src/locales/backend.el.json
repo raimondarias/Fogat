@@ -530,5 +530,9 @@
   "That device is not connected.": "Αυτή η συσκευή δεν είναι συνδεδεμένη.",
   "The keys for controlling other devices could not be read.": "Δεν ήταν δυνατή η ανάγνωση των κλειδιών για τον έλεγχο άλλων συσκευών.",
   "It could not be completed. Try again.": "Δεν ήταν δυνατή η ολοκλήρωση. Δοκιμάστε ξανά.",
-  "You no longer have access to that server.": "Δεν έχετε πλέον πρόσβαση σε αυτόν τον διακομιστή."
+  "You no longer have access to that server.": "Δεν έχετε πλέον πρόσβαση σε αυτόν τον διακομιστή.",
+  "That link has already been used or has expired. Ask for another one.": "Ο σύνδεσμος έχει ήδη χρησιμοποιηθεί ή έχει λήξει. Ζητήστε άλλον.",
+  "That link is yours. Send it to the person you want to invite.": "Ο σύνδεσμος είναι δικός σας. Στείλτε τον στο άτομο που θέλετε να προσκαλέσετε.",
+  "That is not an invitation link of Fogat.": "Αυτός δεν είναι σύνδεσμος πρόσκλησης του Fogat.",
+  "The link could not be created. Try again.": "Δεν ήταν δυνατή η δημιουργία του συνδέσμου. Δοκιμάστε ξανά."
 }

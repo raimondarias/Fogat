@@ -207,7 +207,7 @@
   "shared.leave": "Opustit server",
   "shared.leaveTitle": "Opustit {name}?",
   "shared.leaveText": "Pro návrat budete potřebovat novou pozvánku.",
-  "shared.empty": "Zatím s vámi nikdo žádný server nesdílí. Dejte své ID na Discordu tomu, kdo vás bude zvát.",
+  "shared.empty": "Zatím s vámi nikdo žádný server nesdílí. Požádejte o odkaz s pozvánkou toho, kdo ho chce sdílet.",
   "shared.id": "Vaše ID na Discordu",
   "shared.signedAs": "Přihlášený účet: {name}",
   "shared.signOut": "Odhlásit se",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "Tento telefon je nemůže přijímat",
   "files.more.here": "Zobrazeno {shown} z {total}.",
   "pcs.titleApp": "Vaše zařízení",
-  "pcs.changeApp": "Změnit zařízení"
+  "pcs.changeApp": "Změnit zařízení",
+  "shared.invites": "{name} vás zve na svůj server",
+  "shared.linkGone": "Tento odkaz už byl použit nebo vypršel. Požádejte o jiný.",
+  "shared.linkYours": "Tento odkaz je váš. Pošlete ho tomu, koho chcete pozvat.",
+  "shared.acceptDiscord": "Přijmout přes Discord",
+  "shared.notNow": "Teď ne",
+  "access.share": "Sdílet"
 }

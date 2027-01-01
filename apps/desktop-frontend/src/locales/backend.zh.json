@@ -530,5 +530,9 @@
   "That device is not connected.": "该设备未连接。",
   "The keys for controlling other devices could not be read.": "无法读取用于控制其他设备的密钥。",
   "It could not be completed. Try again.": "无法完成。请重试。",
-  "You no longer have access to that server.": "你已无法访问该服务器。"
+  "You no longer have access to that server.": "你已无法访问该服务器。",
+  "That link has already been used or has expired. Ask for another one.": "该链接已被使用或已过期。请索要新的链接。",
+  "That link is yours. Send it to the person you want to invite.": "这是你自己的链接。请把它发给你想邀请的人。",
+  "That is not an invitation link of Fogat.": "这不是 Fogat 的邀请链接。",
+  "The link could not be created. Try again.": "无法创建链接。请重试。"
 }

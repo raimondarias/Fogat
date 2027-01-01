@@ -1504,8 +1504,18 @@ export interface Guest {
   devices: { id: number; label: string; created: number; lastSeen: number | null }[];
 }
 
+/** An invitation link that nobody has used yet. */
+export interface GuestLink {
+  id: string;
+  address: string;
+  may: Permission[];
+  until: number | null;
+  expires: number;
+}
+
 export interface GuestsOverview {
   people: Guest[];
+  links: GuestLink[];
   log: { at: number; name: string; action: string; detail: string; ok: boolean }[];
   error: string | null;
 }
@@ -1518,6 +1528,15 @@ export function guestsOverview(server: number, sync: boolean): Promise<GuestsOve
 /** Invites someone, or changes what they may do. */
 export function guestSave(server: number, person: string, may: Permission[], until: number | null): Promise<GuestsOverview> {
   return invoke('guest_save', { server, person, may, until });
+}
+
+/** Makes a link that lets in the first who opens it. It is the last one of `links`. */
+export function guestLink(server: number, may: Permission[], until: number | null): Promise<GuestsOverview> {
+  return invoke('guest_link', { server, may, until });
+}
+
+export function guestLinkRemove(server: number, id: string): Promise<GuestsOverview> {
+  return invoke('guest_link_remove', { server, id });
 }
 
 export function guestRemove(server: number, person: string): Promise<GuestsOverview> {
@@ -1784,6 +1803,17 @@ export function sharedList(account: string): Promise<SharedList> {
 
 export function sharedAnswer(account: string, id: string, accept: boolean): Promise<SharedList> {
   return invoke('shared_answer', { account, id, accept });
+}
+
+export type SharedOffer = Pick<SharedServer, 'host' | 'name' | 'kind' | 'may' | 'until'>;
+/** What an invitation link offers, before taking it. */
+export function sharedOffer(link: string): Promise<SharedOffer> {
+  return invoke('shared_offer', { link });
+}
+
+/** Takes it. `sharedEnter` with `taken` is what tells its PC. */
+export function sharedTake(account: string, link: string): Promise<SharedList & { taken: string }> {
+  return invoke('shared_take', { account, link });
 }
 
 /** Ends when its owner lets this PC in; `shared-number` tells what both see. */

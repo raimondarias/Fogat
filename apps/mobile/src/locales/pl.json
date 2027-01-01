@@ -207,7 +207,7 @@
   "shared.leave": "Opuść serwer",
   "shared.leaveTitle": "Opuścić {name}?",
   "shared.leaveText": "Aby wrócić, potrzebne będzie nowe zaproszenie.",
-  "shared.empty": "Nikt jeszcze nie udostępnia ci serwera. Podaj swój ID Discord osobie, która ma cię zaprosić.",
+  "shared.empty": "Nikt jeszcze nie udostępnia ci serwera. Poproś o link z zaproszeniem osobę, która chce go udostępnić.",
   "shared.id": "Twój ID Discord",
   "shared.signedAs": "Zalogowano jako {name}",
   "shared.signOut": "Wyloguj się",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "Ten telefon nie może ich odbierać",
   "files.more.here": "Pokazywanie {shown} z {total}.",
   "pcs.titleApp": "Twoje urządzenia",
-  "pcs.changeApp": "Zmień urządzenie"
+  "pcs.changeApp": "Zmień urządzenie",
+  "shared.invites": "{name} zaprasza cię na swój serwer",
+  "shared.linkGone": "Ten link został już wykorzystany lub wygasł. Poproś o nowy.",
+  "shared.linkYours": "To twój własny link. Wyślij go osobie, którą chcesz zaprosić.",
+  "shared.acceptDiscord": "Przyjmij przez Discord",
+  "shared.notNow": "Nie teraz",
+  "access.share": "Udostępnij"
 }

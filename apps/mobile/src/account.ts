@@ -6,7 +6,7 @@ import { reactive } from 'vue';
 
 import { app, native } from './here';
 import { t } from './i18n';
-import { choose, enter, forget, link, type GuestProblem, type Permission } from './link';
+import { choose, enter, forget, link, text64, type GuestProblem, type Permission } from './link';
 import * as store from './store';
 
 const AUTH: string = import.meta.env.VITE_AUTH ?? 'https://auth.xero.lol';
@@ -36,13 +36,12 @@ export const account = reactive({
 });
 export const pending = (): number => account.invitations?.filter((one) => !one.accepted).length ?? 0;
 
-const text64 = (bytes: Uint8Array): string => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
 const bytes64 = (text: string): Uint8Array => Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
 
 class SignedOut extends Error {}
 
 async function call<T>(what: string, body: object, token = ''): Promise<T> {
-  if (app) return read<T>(...(await native<[number, unknown]>('here_web', { what, body, token })));
+  if (app) return read<T>(what, ...(await native<[number, unknown]>('here_web', { what, body, token })));
   let answer: Response;
   try {
     answer = await fetch(`${AUTH}/v1/web/${what}`, {
@@ -54,11 +53,15 @@ async function call<T>(what: string, body: object, token = ''): Promise<T> {
   } catch {
     throw new Error(t('pair.problem.network'));
   }
-  return read<T>(answer.status, answer.ok ? await answer.json() : null);
+  return read<T>(what, answer.status, answer.ok ? await answer.json() : null);
 }
-function read<T>(status: number, value: unknown): T {
+/** What is wrong with a link, where the rest of the problems would say less. */
+const LINK_PROBLEMS: Record<number, 'shared.linkGone' | 'shared.linkYours'> = { 404: 'shared.linkGone', 409: 'shared.linkYours' };
+function read<T>(what: string, status: number, value: unknown): T {
   if (status >= 200 && status < 300) return value as T;
   if (status === 401) throw new SignedOut(t('shared.again'));
+  const wrong = (what === 'offer' || what === 'take') && LINK_PROBLEMS[status];
+  if (wrong) throw new Error(t(wrong));
   throw new Error(t(status === 429 ? 'shared.slow' : 'shared.failed'));
 }
 
@@ -103,8 +106,16 @@ export async function enterWithAccount() {
   await refresh();
 }
 
+const JOINING = 'joining';
+/** The link that was accepted before going to Discord, once. */
+export async function joining(): Promise<string | undefined> {
+  const secret = await store.read<string>(JOINING);
+  await store.erase(JOINING);
+  return secret;
+}
 /** Goes to Discord. The secret stays here: only this browser can finish it. */
-export async function signIn() {
+export async function signIn(joins?: string) {
+  await (joins ? store.write(JOINING, joins) : store.erase(JOINING));
   const verifier = text64(crypto.getRandomValues(new Uint8Array(32)));
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
   await store.write('verifier', verifier);
@@ -126,6 +137,7 @@ export async function finishSignIn(ticket: string) {
 export async function signOut() {
   await mine('leave', {}).catch(() => undefined);
   await store.endSession();
+  await store.erase(DOORS);
   for (const one of (await store.links()).all) if (one.guest) await forget(one.room);
   Object.assign(account, { person: '', name: '', invitations: null, opening: null });
 }
@@ -134,13 +146,44 @@ export async function answer(invitation: Invitation, accept: boolean) {
   await take(await mine<List>('answer', { id: invitation.id, accept }));
 }
 
+/** What an invitation link offers, before taking it. */
+export type Offer = Pick<Invitation, 'host' | 'name' | 'kind' | 'may' | 'until'>;
+/** What is said to our servers of a link. All of it is only for the PC that made it: `link_word` in Rust. */
+async function wordOf(secret: string): Promise<string> {
+  return text64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`fogat-link-v1\n${secret}`))));
+}
+export const offer = async (secret: string): Promise<Offer> => call<Offer>('offer', { word: await wordOf(secret) });
+
+const DOORS = 'doors';
+/** The links taken whose PC has not seen them yet, by invitation: it can be off. */
+const doors = async () => (await store.read<Record<string, string>>(DOORS)) ?? {};
+/** It is theirs from now on. Opening it is what tells its PC. */
+export async function takeLink(secret: string): Promise<Invitation | undefined> {
+  const list = await mine<List & { taken: string }>('take', { word: await wordOf(secret) });
+  // Before anything else can fail: it cannot be asked for twice.
+  await store.write(DOORS, { ...(await doors()), [list.taken]: secret });
+  await take(list);
+  return list.invitations.find((one) => one.id === list.taken);
+}
+async function shutDoor(id: string) {
+  const { [id]: used, ...rest } = await doors();
+  if (used) await store.write(DOORS, rest);
+}
+
 /** Opens a shared server. The first time from here, its owner has to accept: then `number` arrives. */
 export async function open(invitation: Invitation, device: string, number: (text: string) => void, stop: AbortSignal) {
-  if (link.pcs.some((one) => one.room === invitation.room)) await choose(invitation.room);
+  const secret = (await doors())[invitation.id];
+  if (!secret && link.pcs.some((one) => one.room === invitation.room)) await choose(invitation.room);
   else {
-    const badge = async (key: Uint8Array) => (await mine<{ badge: string }>('badge', { id: invitation.id, key: text64(key) })).badge;
-    const host = { room: invitation.room, pc: bytes64(invitation.pc), name: invitation.host, person: account.person };
-    await enter(host, device, badge, number, stop);
+    const badge = async (key: string) => (await mine<{ badge: string }>('badge', { id: invitation.id, key })).badge;
+    const host = { room: invitation.room, pc: bytes64(invitation.pc), name: invitation.host, person: account.person, link: secret };
+    try {
+      await enter(host, device, badge, number, stop);
+    } catch (error) {
+      if ((error as Error).message === 'gone') await shutDoor(invitation.id);
+      throw error;
+    }
+    await shutDoor(invitation.id);
   }
   account.opening = invitation.server;
 }

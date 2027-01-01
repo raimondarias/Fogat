@@ -530,5 +530,9 @@
   "That device is not connected.": "Toto zařízení není připojeno.",
   "The keys for controlling other devices could not be read.": "Nepodařilo se přečíst klíče pro ovládání jiných zařízení.",
   "It could not be completed. Try again.": "Akci se nepodařilo dokončit. Zkuste to znovu.",
-  "You no longer have access to that server.": "K tomuto serveru už nemáte přístup."
+  "You no longer have access to that server.": "K tomuto serveru už nemáte přístup.",
+  "That link has already been used or has expired. Ask for another one.": "Tento odkaz už byl použit nebo vypršel. Požádejte o jiný.",
+  "That link is yours. Send it to the person you want to invite.": "Tento odkaz je váš. Pošlete ho tomu, koho chcete pozvat.",
+  "That is not an invitation link of Fogat.": "Toto není odkaz s pozvánkou od Fogatu.",
+  "The link could not be created. Try again.": "Odkaz se nepodařilo vytvořit. Zkuste to znovu."
 }

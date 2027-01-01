@@ -207,7 +207,7 @@
   "shared.leave": "Sunucudan ayrıl",
   "shared.leaveTitle": "{name} sunucusundan ayrılmak istiyor musunuz?",
   "shared.leaveText": "Geri dönmek için yeniden davet edilmeniz gerekir.",
-  "shared.empty": "Henüz kimse sizinle sunucu paylaşmıyor. Discord ID'nizi sizi davet edecek kişiye verin.",
+  "shared.empty": "Henüz kimse sizinle sunucu paylaşmıyor. Paylaşmak isteyen kişiden bir davet bağlantısı isteyin.",
   "shared.id": "Discord ID'niz",
   "shared.signedAs": "Giriş yapan: {name}",
   "shared.signOut": "Çıkış yap",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "Bu telefon bunları alamaz",
   "files.more.here": "{total} dosyadan {shown} tanesi gösteriliyor.",
   "pcs.titleApp": "Cihazlarınız",
-  "pcs.changeApp": "Cihazı değiştir"
+  "pcs.changeApp": "Cihazı değiştir",
+  "shared.invites": "{name} sizi sunucusuna davet ediyor",
+  "shared.linkGone": "Bu bağlantı zaten kullanılmış veya süresi dolmuş. Yenisini isteyin.",
+  "shared.linkYours": "Bu bağlantı sizin. Davet etmek istediğiniz kişiye gönderin.",
+  "shared.acceptDiscord": "Discord ile kabul et",
+  "shared.notNow": "Şimdi değil",
+  "access.share": "Paylaş"
 }

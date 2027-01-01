@@ -207,7 +207,7 @@
   "shared.leave": "Покинути сервер",
   "shared.leaveTitle": "Покинути {name}?",
   "shared.leaveText": "Щоб повернутися, потрібне нове запрошення.",
-  "shared.empty": "Поки ніхто не ділиться з вами сервером. Передайте свій ID у Discord тому, хто вас запрошуватиме.",
+  "shared.empty": "Поки ніхто не ділиться з вами сервером. Попросіть посилання-запрошення в того, хто хоче ним поділитися.",
   "shared.id": "Ваш ID у Discord",
   "shared.signedAs": "Вхід виконано: {name}",
   "shared.signOut": "Вийти",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "Цей телефон не може їх отримувати",
   "files.more.here": "Показано {shown} з {total}.",
   "pcs.titleApp": "Ваші пристрої",
-  "pcs.changeApp": "Змінити пристрій"
+  "pcs.changeApp": "Змінити пристрій",
+  "shared.invites": "{name} запрошує вас на свій сервер",
+  "shared.linkGone": "Це посилання вже використано або воно спливло. Попросіть інше.",
+  "shared.linkYours": "Це ваше власне посилання. Надішліть його тому, кого хочете запросити.",
+  "shared.acceptDiscord": "Прийняти через Discord",
+  "shared.notNow": "Не зараз",
+  "access.share": "Поділитися"
 }

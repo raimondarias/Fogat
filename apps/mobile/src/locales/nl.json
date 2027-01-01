@@ -207,7 +207,7 @@
   "shared.leave": "Server verlaten",
   "shared.leaveTitle": "{name} verlaten?",
   "shared.leaveText": "Om terug te komen heb je een nieuwe uitnodiging nodig.",
-  "shared.empty": "Nog niemand deelt een server met je. Geef je Discord-ID aan degene die je gaat uitnodigen.",
+  "shared.empty": "Nog niemand deelt een server met je. Vraag om een uitnodigingslink aan wie er een wil delen.",
   "shared.id": "Je Discord-ID",
   "shared.signedAs": "Ingelogd als {name}",
   "shared.signOut": "Uitloggen",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "Deze telefoon kan ze niet ontvangen",
   "files.more.here": "{shown} van {total} getoond.",
   "pcs.titleApp": "Je apparaten",
-  "pcs.changeApp": "Van apparaat wisselen"
+  "pcs.changeApp": "Van apparaat wisselen",
+  "shared.invites": "{name} nodigt je uit op een server",
+  "shared.linkGone": "Deze link is al gebruikt of verlopen. Vraag om een nieuwe.",
+  "shared.linkYours": "Deze link is van jou. Stuur hem naar de persoon die je wilt uitnodigen.",
+  "shared.acceptDiscord": "Accepteren met Discord",
+  "shared.notNow": "Niet nu",
+  "access.share": "Delen"
 }

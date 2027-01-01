@@ -362,7 +362,7 @@ const SILENCE = 45_000;
 const PING = 15_000;
 
 /** A guest whose device the PC does not know yet says who they are. */
-type Greeting = { type: 'hello' } | { type: 'guest'; badge: string };
+type Greeting = { type: 'hello' } | { type: 'guest'; badge: string; link?: string };
 
 type Why = 'pcOff' | 'network' | 'answer' | 'end';
 type Sent = { type: 'ping' } | { type: 'ask'; id: number; request: Request };
@@ -716,6 +716,8 @@ export async function pair(text: string, name: string, number: (text: string) =>
   await introduce({ room, pc, code, name }, mine, { type: 'hello' }, number);
 }
 
+export const text64 = (bytes: Uint8Array): string => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+
 export interface Host {
   room: string;
   pc: Uint8Array;
@@ -723,18 +725,26 @@ export interface Host {
   name: string;
   /** Who is signed in here. */
   person: string;
+  /** The end of the link that invited them. With it nobody has to accept. */
+  link?: string;
 }
-/** Enters somebody else's PC for the first time from this device. `number` arrives when its owner has to accept it. */
-export async function enter(host: Host, device: string, badge: (key: Uint8Array) => Promise<string>, number: (text: string) => void, stop: AbortSignal): Promise<void> {
-  const made = new Pair();
-  const [mine, key] = [made.private, made.public];
-  made.free();
-  await introduce({ room: host.room, pc: host.pc, name: device, host }, mine, { type: 'guest', badge: await badge(key) }, number, stop);
+/** Enters somebody else's PC for the first time from this device, or with one more invitation. `number` arrives when its owner has to accept it. */
+export async function enter(host: Host, device: string, badge: (key: string) => Promise<string>, number: (text: string) => void, stop: AbortSignal): Promise<void> {
+  const known = (await store.links()).all.find((one) => one.room === host.room && one.guest === host.person);
+  let mine: Uint8Array;
+  let key = known?.key;
+  if (known && key) mine = await store.openKey(known);
+  else {
+    const made = new Pair();
+    [mine, key] = [made.private, text64(made.public)];
+    made.free();
+  }
+  await introduce({ room: host.room, pc: host.pc, name: device, host, key }, mine, { type: 'guest', badge: await badge(key), ...(host.link ? { link: host.link } : {}) }, number, stop);
 }
 
 /** The first conversation with a PC, which ends when the person there accepts. */
 function introduce(
-  { room, pc, code, name, host }: { room: string; pc: Uint8Array; code?: Uint8Array; name: string; host?: Host },
+  { room, pc, code, name, host, key }: { room: string; pc: Uint8Array; code?: Uint8Array; name: string; host?: Host; key?: string },
   mine: Uint8Array,
   greeting: Greeting,
   number: (text: string) => void,
@@ -758,7 +768,7 @@ function introduce(
           done = true;
           // Paired again, it keeps the name it had here.
           const alias = (await store.links()).all.find((one) => one.room === room)?.alias;
-          const made = await store.saveLink({ room, pc, pcName: host?.name ?? what.pc, alias, guest: host?.person }, mine);
+          const made = await store.saveLink({ room, pc, pcName: host?.name ?? what.pc, alias, guest: host?.person, key }, mine);
           await keep(made);
           letGo();
           show(made);

@@ -530,5 +530,9 @@
   "That device is not connected.": "そのデバイスは接続されていません。",
   "The keys for controlling other devices could not be read.": "他のデバイスを操作するための鍵を読み込めませんでした。",
   "It could not be completed. Try again.": "完了できませんでした。もう一度お試しください。",
-  "You no longer have access to that server.": "このサーバーへのアクセス権はなくなりました。"
+  "You no longer have access to that server.": "このサーバーへのアクセス権はなくなりました。",
+  "That link has already been used or has expired. Ask for another one.": "このリンクは使用済みか、期限が切れています。新しいリンクを送ってもらってください。",
+  "That link is yours. Send it to the person you want to invite.": "これはあなたのリンクです。招待したい人に送ってください。",
+  "That is not an invitation link of Fogat.": "これはFogatの招待リンクではありません。",
+  "The link could not be created. Try again.": "リンクを作成できませんでした。もう一度お試しください。"
 }

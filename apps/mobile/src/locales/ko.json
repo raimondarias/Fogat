@@ -207,7 +207,7 @@
   "shared.leave": "서버 나가기",
   "shared.leaveTitle": "{name}에서 나갈까요?",
   "shared.leaveText": "다시 들어오려면 초대를 새로 받아야 합니다.",
-  "shared.empty": "아직 공유받은 서버가 없습니다. 초대할 사람에게 Discord ID를 알려 주세요.",
+  "shared.empty": "아직 공유받은 서버가 없습니다. 서버를 공유할 사람에게 초대 링크를 요청하세요.",
   "shared.id": "내 Discord ID",
   "shared.signedAs": "{name} 계정으로 로그인함",
   "shared.signOut": "로그아웃",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "이 휴대전화는 받을 수 없습니다",
   "files.more.here": "{total}개 중 {shown}개 표시 중.",
   "pcs.titleApp": "내 기기",
-  "pcs.changeApp": "기기 변경"
+  "pcs.changeApp": "기기 변경",
+  "shared.invites": "{name} 님이 서버에 초대했습니다",
+  "shared.linkGone": "이미 사용되었거나 만료된 링크입니다. 새 링크를 요청하세요.",
+  "shared.linkYours": "본인의 링크입니다. 초대할 사람에게 보내세요.",
+  "shared.acceptDiscord": "Discord로 수락",
+  "shared.notNow": "나중에",
+  "access.share": "공유"
 }

@@ -207,7 +207,7 @@
   "shared.leave": "サーバーから退出",
   "shared.leaveTitle": "{name}から退出しますか？",
   "shared.leaveText": "戻るには、もう一度招待してもらう必要があります。",
-  "shared.empty": "まだ誰もサーバーを共有していません。招待してくれる人にDiscord IDを伝えてください。",
+  "shared.empty": "まだ誰もサーバーを共有していません。共有してくれる人に招待リンクを送ってもらってください。",
   "shared.id": "あなたのDiscord ID",
   "shared.signedAs": "{name}としてログイン中",
   "shared.signOut": "ログアウト",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "このスマートフォンでは受け取れません",
   "files.more.here": "{total}件中{shown}件を表示。",
   "pcs.titleApp": "あなたのデバイス",
-  "pcs.changeApp": "デバイスを切り替え"
+  "pcs.changeApp": "デバイスを切り替え",
+  "shared.invites": "{name}さんがサーバーに招待しています",
+  "shared.linkGone": "このリンクは使用済みか、期限が切れています。新しいリンクを送ってもらってください。",
+  "shared.linkYours": "これはあなたのリンクです。招待したい人に送ってください。",
+  "shared.acceptDiscord": "Discordで承諾",
+  "shared.notNow": "今はしない",
+  "access.share": "共有"
 }

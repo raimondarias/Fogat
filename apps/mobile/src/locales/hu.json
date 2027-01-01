@@ -207,7 +207,7 @@
   "shared.leave": "Kilépés",
   "shared.leaveTitle": "Kilépsz innen: {name}?",
   "shared.leaveText": "A visszatéréshez új meghívás kell.",
-  "shared.empty": "Még senki nem oszt meg veled szervert. Add meg a Discord-azonosítódat annak, aki meghív.",
+  "shared.empty": "Még senki nem oszt meg veled szervert. Kérj meghívó linket attól, aki meg szeretné osztani.",
   "shared.id": "A Discord-azonosítód",
   "shared.signedAs": "Bejelentkezve: {name}",
   "shared.signOut": "Kijelentkezés",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "Ez a telefon nem tudja fogadni őket",
   "files.more.here": "{shown} / {total} látható.",
   "pcs.titleApp": "Az eszközeid",
-  "pcs.changeApp": "Eszköz váltása"
+  "pcs.changeApp": "Eszköz váltása",
+  "shared.invites": "{name} meghív a szerverére",
+  "shared.linkGone": "Ezt a linket már felhasználták, vagy lejárt. Kérj másikat.",
+  "shared.linkYours": "Ez a te linked. Küldd el annak, akit meg szeretnél hívni.",
+  "shared.acceptDiscord": "Elfogadás Discorddal",
+  "shared.notNow": "Most nem",
+  "access.share": "Megosztás"
 }

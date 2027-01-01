@@ -2,7 +2,7 @@
 import { CircleAlert, CircleCheck, CloudOff, Info, LoaderCircle, MonitorOff } from 'lucide-vue-next';
 import { computed, onMounted, ref, watch } from 'vue';
 
-import { account, finishSignIn, refresh } from './account';
+import { account, finishSignIn, joining, refresh } from './account';
 import AddressesSheet from './components/AddressesSheet.vue';
 import BothWays from './components/BothWays.vue';
 import GuestAsking from './components/GuestAsking.vue';
@@ -38,6 +38,15 @@ function takeInvite(address = location.href) {
 const shared = ref(false);
 const entering = ref(false);
 const refused = ref(false);
+/** The invitation link that was opened, and whether it was already accepted before signing in. */
+const join = ref<{ secret: string; accepted: boolean } | null>(null);
+function takeJoin(address = location.href) {
+  const secret = /^#join=([\w-]{43})$/.exec(new URL(address).hash)?.[1];
+  if (!secret) return;
+  history.replaceState(history.state, '', location.pathname);
+  join.value = { secret, accepted: false };
+  [shared.value, adding.value] = [true, false];
+}
 /** Back from Discord, or from the address its owner sends to a guest. */
 function takeGuest() {
   const back = /^#(?:ticket=([\w-]+)|(refused)=1|shared)$/.exec(location.hash);
@@ -47,10 +56,15 @@ function takeGuest() {
   refused.value = !!back[2];
   if (!back[1]) return;
   entering.value = true;
-  void run(() => finishSignIn(back[1]!)).then(() => (entering.value = false));
+  void run(async () => {
+    await finishSignIn(back[1]!);
+    const secret = await joining();
+    if (secret) join.value = { secret, accepted: true };
+  }).then(() => (entering.value = false));
 }
 function takeHash() {
   takeInvite();
+  takeJoin();
   takeGuest();
 }
 takeHash();
@@ -59,6 +73,7 @@ addEventListener('hashchange', takeHash);
 onOpened((address) => {
   if (!address.startsWith('https://app.xero.lol/')) return;
   takeInvite(address);
+  takeJoin(address);
   if (address.endsWith('#shared')) shared.value = true;
 });
 /** Someone who only uses the servers of others never sees how to pair a PC. */
@@ -119,7 +134,7 @@ if (!app) onMounted(checkPush);
 watch(() => link.room + link.phase, () => !inside.value && !link.guest && link.phase === 'online' && void checkPush());
 if (app) watch([() => link.pcs, locale], () => void tellNotices().catch(() => undefined));
 /** What is over the page and is not a sheet. */
-const over = computed(() => (onShared.value ? () => (shared.value = false) : adding.value ? () => (adding.value = false) : null));
+const over = computed(() => (onShared.value ? () => (([shared.value, join.value] = [false, null]), undefined) : adding.value ? () => (adding.value = false) : null));
 let leaveOver: (() => void) | undefined;
 watch(over, (close) => {
   leaveOver?.();
@@ -131,7 +146,7 @@ watch(() => link.removed, (pc) => pc && (link.pcs.length > 0 || account.person) 
 <template>
   <div v-if="link.phase === 'starting'" class="starting"><Logo :scale="4" /></div>
   <div v-else-if="entering" class="starting" role="status"><Logo :scale="4" /><span class="sr">{{ t('common.loading') }}</span></div>
-  <SharedView v-else-if="onShared" :refused="refused" @done="shared = false" @back="shared = false" />
+  <SharedView v-else-if="onShared" v-model:join="join" :refused="refused" @done="shared = false" @back="[shared, join] = [false, null]" />
   <PairView v-else-if="link.phase === 'unpaired' || adding" :key="invites" :invite="invite" @used="invite = ''" @done="adding = false" @shared="[shared, adding] = [true, false]" />
   <component :is="server ? ServerView : HomeView" v-else :key="link.room" :server="server!" @settings="settings = true" @pcs="choosing = true" @shared="shared = true">
     <Transition name="fade">

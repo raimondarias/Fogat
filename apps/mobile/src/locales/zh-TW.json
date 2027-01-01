@@ -207,7 +207,7 @@
   "shared.leave": "退出伺服器",
   "shared.leaveTitle": "要退出 {name} 嗎？",
   "shared.leaveText": "若要再次加入，必須重新受邀。",
-  "shared.empty": "還沒有人與你共用伺服器。請把你的 Discord ID 提供給要邀請你的人。",
+  "shared.empty": "還沒有人與你共用伺服器。請向願意共用的人索取邀請連結。",
   "shared.id": "你的 Discord ID",
   "shared.signedAs": "目前登入：{name}",
   "shared.signOut": "登出",
@@ -273,5 +273,11 @@
   "notices.unsupported.here": "這支手機無法接收通知",
   "files.more.here": "顯示 {shown} 個，共 {total} 個。",
   "pcs.titleApp": "你的裝置",
-  "pcs.changeApp": "切換裝置"
+  "pcs.changeApp": "切換裝置",
+  "shared.invites": "{name} 邀請你使用其伺服器",
+  "shared.linkGone": "此連結已被使用或已到期。請索取新的連結。",
+  "shared.linkYours": "這是你自己的連結。請把它傳給你想邀請的人。",
+  "shared.acceptDiscord": "使用 Discord 接受",
+  "shared.notNow": "暫時不要",
+  "access.share": "分享"
 }

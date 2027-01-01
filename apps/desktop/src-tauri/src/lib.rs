@@ -3732,12 +3732,16 @@ fn commands() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         shared::shared_list,
         #[cfg(desktop)]
         shared::shared_answer,
+        shared::shared_offer,
+        shared::shared_take,
         #[cfg(desktop)]
         shared::shared_enter,
         #[cfg(desktop)]
         shared::shared_cancel,
         guests::guests_overview,
         guests::guest_save,
+        guests::guest_link,
+        guests::guest_link_remove,
         guests::guest_remove,
         guests::guest_forget_device,
         #[cfg(desktop)]
@@ -3879,6 +3883,8 @@ fn commands() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         phone::here_notices,
         #[cfg(mobile)]
         phone::here_notices_on,
+        #[cfg(mobile)]
+        phone::here_share,
         #[cfg(mobile)]
         phone::here_notices_off,
         #[cfg(mobile)]

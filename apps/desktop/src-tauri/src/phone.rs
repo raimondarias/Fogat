@@ -643,6 +643,12 @@ pub fn here_notices(app: AppHandle, room: String) -> Result<Value, String> {
     android(&app, "notices", json!({ "room": room }))
 }
 
+/// Any app of the phone can take a text, such as an invitation link.
+#[tauri::command(async)]
+pub fn here_share(app: AppHandle, text: String) -> Result<(), String> {
+    android(&app, "share", json!({ "text": text })).map(|_| ())
+}
+
 /// Turns them on with the key of that PC, and gives where it has to send them.
 #[tauri::command(async)]
 pub fn here_notices_on(app: AppHandle, room: String, key: String) -> Result<Value, String> {

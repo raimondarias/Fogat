@@ -530,5 +530,9 @@
   "That device is not connected.": "Perangkat itu tidak terhubung.",
   "The keys for controlling other devices could not be read.": "Kunci untuk mengendalikan perangkat lain tidak dapat dibaca.",
   "It could not be completed. Try again.": "Tidak dapat diselesaikan. Coba lagi.",
-  "You no longer have access to that server.": "Anda tidak lagi punya akses ke server itu."
+  "You no longer have access to that server.": "Anda tidak lagi punya akses ke server itu.",
+  "That link has already been used or has expired. Ask for another one.": "Tautan itu sudah dipakai atau kedaluwarsa. Minta yang baru.",
+  "That link is yours. Send it to the person you want to invite.": "Tautan itu milik Anda. Kirimkan kepada orang yang ingin Anda undang.",
+  "That is not an invitation link of Fogat.": "Itu bukan tautan undangan Fogat.",
+  "The link could not be created. Try again.": "Tautan tidak dapat dibuat. Coba lagi."
 }

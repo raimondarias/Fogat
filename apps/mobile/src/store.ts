@@ -41,6 +41,8 @@ export interface Link {
   /** The key of that PC when it can handle the servers of this phone. Empty if the
    * person said no, and missing if they have not been asked. */
   back?: string;
+  /** The public half of the key, for a guest: it goes in their badge. */
+  key?: string;
   /** This phone's private key, encrypted with a key the browser never hands out. */
   sealed: ArrayBuffer;
   iv: Uint8Array;
@@ -80,8 +82,8 @@ async function unseal({ sealed, iv }: Sealed): Promise<Uint8Array> {
   return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv as BufferSource }, await lockKey(), sealed));
 }
 
-export async function saveLink(link: Pick<Link, 'room' | 'pc' | 'pcName' | 'alias' | 'guest'>, key: Uint8Array): Promise<Link> {
-  const whole: Link = { room: link.room, pc: link.pc, pcName: link.pcName, ...(link.alias ? { alias: link.alias } : {}), ...(link.guest ? { guest: link.guest } : {}), ...(await seal(key)) };
+export async function saveLink(link: Pick<Link, 'room' | 'pc' | 'pcName' | 'alias' | 'guest' | 'key'>, key: Uint8Array): Promise<Link> {
+  const whole: Link = { room: link.room, pc: link.pc, pcName: link.pcName, ...(link.alias ? { alias: link.alias } : {}), ...(link.guest ? { guest: link.guest } : {}), ...(link.key ? { key: link.key } : {}), ...(await seal(key)) };
   // Without this the browser may forget it when space runs out.
   void navigator.storage?.persist?.().catch(() => false);
   return whole;
