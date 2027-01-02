@@ -35,7 +35,8 @@ const [build] = JSON.parse(run('gh', ['run', 'list', '--workflow', 'ci.yml', '--
 if (!build) stop(`GitHub has not built ${tag}: gh workflow run ci.yml`);
 if (build.status !== 'completed') stop('GitHub is still building it.');
 const { jobs } = JSON.parse(run('gh', ['run', 'view', String(build.databaseId), '--json', 'jobs']));
-if (jobs.some((job) => job.conclusion !== 'success' && !(macHere && job.name === 'macos'))) stop(`The build has problems. To repeat only what failed: gh run rerun ${build.databaseId} --failed`);
+// The one of Chorus is not part of a release.
+if (jobs.some((job) => job.conclusion !== 'success' && !job.name.startsWith('chorus') && !(macHere && job.name === 'macos'))) stop(`The build has problems. To repeat only what failed: gh run rerun ${build.databaseId} --failed`);
 
 const work = mkdtempSync(join(tmpdir(), 'fogat-release-'));
 const from = join(work, 'built');
