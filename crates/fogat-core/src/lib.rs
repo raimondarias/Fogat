@@ -9,7 +9,8 @@ pub mod bds;
 mod bedrock_builds;
 pub mod bedrock_db;
 pub mod bedrock_plugins;
-#[cfg(any(target_os = "android", test))]
+// Its paths are not those of Windows, so it is not tried there either.
+#[cfg(any(target_os = "android", all(test, unix)))]
 pub mod box64;
 pub mod chorus;
 pub mod content;
@@ -407,7 +408,7 @@ impl Database {
             params![name, input.kind, version, input.ram_mb, variant],
         )?;
         let id = self.connection.last_insert_rowid();
-        let dir_path = self.free_folder(&folder, name)?;
+        let dir_path = self.free_folder(&folder, name, None)?;
         self.connection.execute(
             "UPDATE servers SET dir_path = ?1 WHERE id = ?2",
             params![dir_path.to_string_lossy(), id],
@@ -418,12 +419,14 @@ impl Database {
 
     /// A folder for a server with this name that neither the disk nor another
     /// server, maybe not installed yet, already has.
-    fn free_folder(&self, base: &Path, name: &str) -> Result<PathBuf, CoreError> {
+    /// `own`: the server that it is for, if it already has a folder.
+    fn free_folder(&self, base: &Path, name: &str, own: Option<i64>) -> Result<PathBuf, CoreError> {
         // On most systems `A` and `a` are the same folder.
         let same = |path: &Path| path.to_string_lossy().to_lowercase();
         let known: Vec<String> = self
             .list_servers()?
             .iter()
+            .filter(|server| Some(server.id) != own)
             .map(|server| same(Path::new(&server.dir_path)))
             .collect();
         Ok(import::free_folder(base, name, |path| {
@@ -474,7 +477,7 @@ impl Database {
         let target = if itself {
             wanted
         } else {
-            self.free_folder(base, &record.name)?
+            self.free_folder(base, &record.name, Some(id))?
         };
         self.set_meta(&moving, &target.to_string_lossy())?;
         std::fs::rename(&dir, &target)

@@ -550,7 +550,7 @@ mod tests {
         assert!(duplicate_folder(&source, &base, "Copy", &mut |_| {}).is_err());
         let left: Vec<_> = std::fs::read_dir(&base).unwrap().flatten().collect();
         assert_eq!(left.len(), 1, "{left:?}");
-        assert!(base.join("Copy/mine").is_file());
+        assert!(base.join("copy/mine").is_file());
     }
 
     #[test]

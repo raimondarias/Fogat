@@ -105,7 +105,7 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Core tests
-        run: cargo test -p fogat-core -p fogat-tunnel -p fogat-remote -p fogat-protocol
+        run: cargo test --no-fail-fast -p fogat-core -p fogat-tunnel -p fogat-remote -p fogat-protocol
 
       - name: Phone app
         if: matrix.name == 'linux'
