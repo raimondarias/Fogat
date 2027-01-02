@@ -27,7 +27,7 @@ android {
         applicationId = "net.xerohost.fogat"
         minSdk = 28
         targetSdk = 36
-        versionCode = 16
+        versionCode = 17
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
         manifestPlaceholders["site"] = site
     }
