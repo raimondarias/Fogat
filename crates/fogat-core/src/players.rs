@@ -3,7 +3,7 @@
 //! backup copy first and writes via a temporary file that is renamed.
 
 use crate::properties::{read_properties, write_with_backup};
-use crate::{bds, CoreError};
+use crate::{altay, bds, chorus, CoreError};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::path::Path;
@@ -379,6 +379,12 @@ pub fn contains(entries: &[PlayerEntry], name: &str) -> bool {
 }
 
 pub fn read_list(dir: &Path, list: PlayerList) -> Result<Vec<PlayerEntry>, CoreError> {
+    if altay::is_here(dir) {
+        return altay::list_players(dir, list);
+    }
+    if chorus::is_here(dir) {
+        return chorus::list_players(dir, list);
+    }
     if bds::is_bedrock(dir) {
         return bds::list_players(dir, list);
     }
@@ -426,6 +432,12 @@ pub fn add_until(
     reason: Option<&str>,
     until: Option<i64>,
 ) -> Result<Vec<PlayerEntry>, CoreError> {
+    if altay::is_here(dir) {
+        return altay::change_player(dir, list, name, reason, true);
+    }
+    if chorus::is_here(dir) {
+        return chorus::change_player(dir, list, name, true);
+    }
     if bds::is_bedrock(dir) {
         return bds::change_player(dir, list, name, true);
     }
@@ -499,6 +511,12 @@ pub fn add_until(
 }
 
 pub fn remove(dir: &Path, list: PlayerList, name: &str) -> Result<Vec<PlayerEntry>, CoreError> {
+    if altay::is_here(dir) {
+        return altay::change_player(dir, list, name, None, false);
+    }
+    if chorus::is_here(dir) {
+        return chorus::change_player(dir, list, name, false);
+    }
     if bds::is_bedrock(dir) {
         return bds::change_player(dir, list, name, false);
     }
@@ -679,7 +697,7 @@ pub(crate) fn current_date() -> String {
 }
 
 /// Epoch to "YYYY-MM-DD HH:MM:SS +0000" (UTC), with no date dependencies.
-fn format_date_utc(epoch: i64) -> String {
+pub(crate) fn format_date_utc(epoch: i64) -> String {
     let days = epoch.div_euclid(86_400);
     let remainder = epoch.rem_euclid(86_400);
     let (hours, minutes, seconds) = (remainder / 3600, (remainder % 3600) / 60, remainder % 60);

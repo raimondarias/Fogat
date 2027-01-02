@@ -955,7 +955,7 @@
   "bedrock.updateNow": "Güncelle",
   "create.groupBedrock": "Mobil, konsol ve Windows için",
   "kind.bedrock": "Bedrock sürümü için resmi sunucu.",
-  "create.versionBedrock": "Mojang yalnızca en yeni sürümü sunar.",
+  "create.versionBedrock": "Oyuncuların oyun sürümüyle eşleşmelidir.",
   "create.errorEula": "İndirebilmek için lisansı kabul edin.",
   "eula.acceptBedrock": "Minecraft lisansını (EULA) ve Microsoft'un gizlilik ilkesini okudum ve kabul ediyorum.",
   "eula.privacy": "Gizlilik ilkesini oku",
@@ -1092,7 +1092,7 @@
   "software.filesTitle": "Sunucu dosyaları",
   "software.keep": "Dosyaları koru",
   "software.keepText": "Dünya, ayarlar ve içerik korunur; önce yedek alınır. Önceki yazılımın modları veya eklentileri uyumlu olmayabilir.",
-  "software.cannotKeep": "Java ve Bedrock dosyaları paylaşmaz.",
+  "software.cannotKeep": "Bu iki sunucu dosya paylaşmaz.",
   "software.clean": "Yedekli temiz kurulum",
   "software.cleanText": "Sunucu sıfırdan yüklenir. Önce Yedekler bölümüne tam ve kilitli bir kopya kaydedilir.",
   "software.erase": "Yedeksiz temiz kurulum",
@@ -2040,5 +2040,10 @@
   "jar.text": "Kendi server.jar dosyanız. Fogat onu güncellemez.",
   "jar.replace": "server.jar dosyasını değiştir",
   "jar.confirm": "Sunucu, Minecraft {version} ile {file} dosyasını kullanacak.",
-  "jar.done": "server.jar değiştirildi."
+  "jar.done": "server.jar değiştirildi.",
+  "kind.endstone": "Python ve C++ eklentileri olan resmî sunucu.",
+  "kind.altay": "Hafiftir ve PocketMine eklentileri kullanır. Mojang'ın sunucusunu kullanmaz.",
+  "kind.chorus": "Rust ile yazılmış yeni bir sunucu. Oyunun bazı bölümleri henüz eksik.",
+  "chorus.notice": "Chorus, başka bir ekibin deneysel projesidir. Henüz oyuncuları atamaz veya yasaklayamaz ve bazı yaratıklar eksiktir. Dünyalarınızın yedeklerini saklayın.",
+  "chorus.ops": "Değişiklikler sunucu yeniden başlatılınca geçerli olur."
 }

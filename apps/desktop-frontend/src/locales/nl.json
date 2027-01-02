@@ -955,7 +955,7 @@
   "bedrock.updateNow": "Bijwerken",
   "create.groupBedrock": "Voor mobiel, console en Windows",
   "kind.bedrock": "De officiële server voor de Bedrock-editie.",
-  "create.versionBedrock": "Mojang biedt alleen de nieuwste versie aan.",
+  "create.versionBedrock": "Moet overeenkomen met de spelversie van de spelers.",
   "create.errorEula": "Accepteer de licentie om het te kunnen downloaden.",
   "eula.acceptBedrock": "Ik heb de Minecraft-licentie (EULA) en het privacybeleid van Microsoft gelezen en accepteer deze.",
   "eula.privacy": "Privacybeleid lezen",
@@ -1092,7 +1092,7 @@
   "software.filesTitle": "Serverbestanden",
   "software.keep": "Bestanden behouden",
   "software.keepText": "De wereld, instellingen en content blijven behouden, en er wordt eerst een back-up gemaakt. Mods of plugins van de vorige software zijn mogelijk niet compatibel.",
-  "software.cannotKeep": "Java en Bedrock delen geen bestanden.",
+  "software.cannotKeep": "Deze twee servers delen geen bestanden.",
   "software.clean": "Schone installatie met back-up",
   "software.cleanText": "De server wordt vanaf nul geïnstalleerd. Er wordt eerst een volledige, vergrendelde kopie in Back-ups opgeslagen.",
   "software.erase": "Schone installatie zonder back-up",
@@ -2040,5 +2040,10 @@
   "jar.text": "Je eigen server.jar. Fogat werkt het niet bij.",
   "jar.replace": "server.jar vervangen",
   "jar.confirm": "De server gebruikt dan {file} met Minecraft {version}.",
-  "jar.done": "server.jar vervangen."
+  "jar.done": "server.jar vervangen.",
+  "kind.endstone": "De officiële server met plugins in Python en C++.",
+  "kind.altay": "Licht en met plugins van PocketMine. Gebruikt de server van Mojang niet.",
+  "kind.chorus": "Een nieuwe server, geschreven in Rust. Delen van het spel ontbreken nog.",
+  "chorus.notice": "Chorus is een experimenteel project van een ander team. Het kan spelers nog niet verwijderen of verbannen en er ontbreken wezens. Bewaar back-ups van je werelden.",
+  "chorus.ops": "Wijzigingen gelden na het herstarten van de server."
 }

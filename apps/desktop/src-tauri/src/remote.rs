@@ -545,7 +545,7 @@ async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String
                     "whitelist": properties::whitelist_enabled(&dir),
                     "bedrock": bds::is_bedrock(&dir),
                     // Older versions could not see what Bedrock players carry.
-                    "carries": true,
+                    "carries": !chorus::is_here(&dir) && !altay::is_here(&dir),
                 }))
             })
             .await
@@ -843,6 +843,8 @@ async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String
             Ok(json!({
                 "kinds": kinds(),
                 "bedrockProblem": bds::problem(),
+                // Not tried on a phone yet.
+                "crossplay": cfg!(desktop),
                 "totalMb": pc.as_ref().map(|pc| pc.total_mb),
                 "suggestedMb": pc.map(|pc| pc.suggested_mb),
                 "gameFiles": missing_game_files(&state),
@@ -872,6 +874,7 @@ async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String
             version,
             ram_mb,
             eula,
+            geyser,
         } => {
             let new = NewServer {
                 name,
@@ -880,7 +883,7 @@ async fn act(app: &AppHandle, who: By, request: Request) -> Result<Value, String
                 ram_mb,
                 variant: None,
             };
-            let id = create_from_phone(app, new, eula).await?;
+            let id = create_from_phone(app, new, eula, geyser).await?;
             Ok(json!(id))
         }
         Request::InstallServer { server, eula } => {
@@ -920,6 +923,12 @@ fn kinds() -> Vec<&'static str> {
     let not_yet = ["Forge", "NeoForge", "Arclight"];
     let all = fogat_core::SERVER_KINDS.iter().copied();
     all.filter(|kind| cfg!(desktop) || !not_yet.contains(kind))
+        .filter(|kind| match *kind {
+            chorus::KIND => chorus::problem().is_none(),
+            altay::KIND => altay::problem().is_none(),
+            endstone::KIND => cfg!(desktop),
+            _ => true,
+        })
         .collect()
 }
 
@@ -945,9 +954,14 @@ fn uuid_of(state: &AppState, server: i64, name: &str) -> Result<Option<String>, 
         .and_then(|player| player.uuid))
 }
 
-async fn create_from_phone(app: &AppHandle, new: NewServer, eula: bool) -> Result<i64, String> {
-    if new.kind == bds::KIND {
-        if let Some(problem) = bds::problem() {
+async fn create_from_phone(
+    app: &AppHandle,
+    new: NewServer,
+    eula: bool,
+    geyser: bool,
+) -> Result<i64, String> {
+    if bds::is_mojangs(&new.kind) {
+        if let Some(problem) = problem_of(&new.kind) {
             return Err(problem.to_string());
         }
         if !eula {
@@ -957,7 +971,20 @@ async fn create_from_phone(app: &AppHandle, new: NewServer, eula: bool) -> Resul
         }
     }
     has_room(app)?;
+    if geyser {
+        if let Some(problem) = fogat_core::geyser::problem(&new.kind, &new.version) {
+            return Err(problem);
+        }
+    }
     let record = on_state(app, move |state| create_server(state, new)).await?;
+    if geyser {
+        // Remembered: the first try of installing it may fail.
+        let key = wants_geyser(record.id);
+        on_state(app, move |state| {
+            with_db(&state, |db| db.set_meta(&key, "yes"))
+        })
+        .await?;
+    }
     begin_install(app, &record, eula).await?;
     Ok(record.id)
 }
@@ -999,11 +1026,28 @@ async fn begin_install(app: &AppHandle, record: &ServerRecord, eula: bool) -> Re
     Ok(())
 }
 
+/// Where it is kept that a new server has to let Bedrock players in.
+fn wants_geyser(server: i64) -> String {
+    format!("wants-geyser:{server}")
+}
+
 async fn install_and_start(app: &AppHandle, id: i64, eula: bool) -> Result<(), String> {
     if eula {
         on_state(app, move |state| accept_eula(state, id)).await?;
     }
     install_server(app.clone(), app.state(), id).await?;
+    let key = wants_geyser(id);
+    let asked = on_state(app, {
+        let key = key.clone();
+        move |state| with_db(&state, |db| db.get_meta(&key))
+    });
+    if asked.await?.is_some_and(|value| value == "yes") {
+        bedrock::bedrock_enable(app.clone(), app.state(), id).await?;
+        on_state(app, move |state| {
+            with_db(&state, |db| db.set_meta(&key, ""))
+        })
+        .await?;
+    }
     // It may have been accepted before a try that failed.
     let accepted = on_state(app, move |state| {
         Ok(properties::eula_accepted(&server_dir(&state, id)?) == Some(true))

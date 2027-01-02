@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { isBedrock, isExperimental } from '../composables/serverTabs';
+import { isExperimental, isMojangs } from '../composables/serverTabs';
 import { t, tBackend, type TextKey } from '../i18n';
 import { softwareIcon } from '../softwareIcons';
 import PixelBanner from './PixelBanner.vue';
@@ -49,7 +49,15 @@ const all: { title: TextKey; kinds: { name: string; text: TextKey }[] }[] = [
       { name: 'Horizon', text: 'kind.horizon' },
     ],
   },
-  { title: 'create.groupBedrock', kinds: [{ name: 'Bedrock', text: 'kind.bedrock' }] },
+  {
+    title: 'create.groupBedrock',
+    kinds: [
+      { name: 'Bedrock', text: 'kind.bedrock' },
+      { name: 'Endstone', text: 'kind.endstone' },
+      { name: 'Altay', text: 'kind.altay' },
+      { name: 'Chorus', text: 'kind.chorus' },
+    ],
+  },
 ];
 const groups = computed(() =>
   all
@@ -69,7 +77,7 @@ const groups = computed(() =>
         class="banner-card kind-card"
         :class="selected === option.name ? 'is-selected' : ''"
         :aria-pressed="selected === undefined ? undefined : selected === option.name"
-        :disabled="isBedrock(option.name) && bedrockProblem !== null"
+        :disabled="isMojangs(option.name) && bedrockProblem !== null"
         @click="emit('choose', option.name)"
       >
         <span class="banner h-20 w-full"><PixelBanner :scene="option.name" animated class="absolute inset-0" /></span>
@@ -90,7 +98,7 @@ const groups = computed(() =>
             </span>
           </span>
           <span class="mt-0.5 block text-sm leading-snug text-secondary">{{ t(option.text) }}</span>
-          <span v-if="isBedrock(option.name) && bedrockProblem" class="mt-2 block text-sm leading-snug text-orange">
+          <span v-if="isMojangs(option.name) && bedrockProblem" class="mt-2 block text-sm leading-snug text-orange">
             {{ tBackend(bedrockProblem) }}
           </span>
         </span>

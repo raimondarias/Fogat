@@ -32,6 +32,9 @@ pub const SCENES: &[&str] = &[
     "soulshale",
     "horizon",
     "bedrock",
+    "endstone",
+    "altay",
+    "chorus",
     "modpack",
 ];
 

@@ -438,7 +438,6 @@
   "The server stopped while it was being measured.": "Server se zastavil během měření.",
   "This server is already being measured.": "Tento server se už měří.",
   "This server has no spark that Fogat can use.": "Tento server nemá spark, který by Fogat mohl použít.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock nabízí jen svou nejnovější verzi. Pro přechod na ni použijte „Změnit verzi“.",
   "The previous version of {} is no longer there.": "Předchozí verze {} už tam není.",
   "The last update was left halfway. Start the server to finish it.": "Poslední aktualizace zůstala nedokončená. Spusťte server, aby se dokončila.",
   "The check was cancelled.": "Ověření bylo zrušeno.",
@@ -543,5 +542,10 @@
   "The server.jar of this server is missing. Choose it again.": "Chybí server.jar tohoto serveru. Vyberte ho znovu.",
   "This server uses your own server.jar. Replace that file instead.": "Tento server používá váš vlastní server.jar. Místo toho vyměňte tento soubor.",
   "A server with your own server.jar cannot be moved to XeroHost yet.": "Server s vlastním server.jar zatím nelze přesunout na XeroHost.",
-  "The world is being saved or copied. Wait until it finishes and try again.": "Svět se právě ukládá nebo kopíruje. Počkejte, až to skončí, a zkuste to znovu."
+  "The world is being saved or copied. Wait until it finishes and try again.": "Svět se právě ukládá nebo kopíruje. Počkejte, až to skončí, a zkuste to znovu.",
+  "This server does not work on this device yet.": "Tento server na tomto zařízení zatím nefunguje.",
+  "Could not find {}: {}": "{} se nepodařilo najít: {}",
+  "Looking for {}…": "Hledá se {}…",
+  "{} does not have that list.": "{} tento seznam nemá.",
+  "{} cannot do that yet.": "{} to zatím neumí."
 }

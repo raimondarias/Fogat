@@ -377,6 +377,9 @@ pub enum Request {
         ram_mb: i64,
         /// Whether the person has just accepted Minecraft's licence.
         eula: bool,
+        /// Also lets Bedrock players in, with Geyser.
+        #[serde(default)]
+        geyser: bool,
     },
     /// Continues with one that could not be installed.
     InstallServer {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 
+import { isBedrock, isNative } from '../../kinds';
 import SaveBar from '../../components/SaveBar.vue';
 import Switch from '../../components/Switch.vue';
 import { run } from '../../feedback';
@@ -13,9 +14,9 @@ import Waiting from './Waiting.vue';
 const props = defineProps<{ server: Server }>();
 const { data, failed, load } = useAnswer<StartupInfo>(() => ({ do: 'startup', server: props.server.id }));
 /** Sleeping needs a server that speaks Java Edition. */
-const bedrock = computed(() => props.server.kind.toLowerCase().includes('bedrock'));
+const bedrock = computed(() => isBedrock(props.server.kind));
 /** Bedrock's server and Soulshale have no Java nor memory to choose. */
-const native = computed(() => bedrock.value || ['Soulshale', 'Horizon'].includes(props.server.kind));
+const native = computed(() => isNative(props.server.kind));
 
 const pick = ({ ramMb, preset, cpuCores, reserveRam, autoStart, restartOnCrash, sleepAfter }: Startup): Startup => ({
   ramMb,

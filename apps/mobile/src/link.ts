@@ -221,6 +221,8 @@ export interface Creating {
   bedrockProblem: string | null;
   totalMb: number | null;
   suggestedMb: number | null;
+  /** Whether it can install Geyser with a new server. An older Fogat does not say it. */
+  crossplay?: boolean;
   /** What this phone has to get from a PC before it can have a Horizon server. */
   gameFiles?: string | null;
 }
@@ -261,7 +263,7 @@ export type Request =
   | { do: 'manage'; room: string; key: string }
   | { do: 'gameVersions'; kind: string }
   | { do: 'gameFiles'; name: string; at: number }
-  | { do: 'createServer'; name: string; kind: string; version: string; ramMb: number; eula: boolean }
+  | { do: 'createServer'; name: string; kind: string; version: string; ramMb: number; eula: boolean; geyser?: true }
   | { do: 'installServer'; server: number; eula: boolean }
   | { do: 'acceptEula'; server: number }
   | { do: 'notices'; to: { endpoint: string; p256dh: string; auth: string } | null };

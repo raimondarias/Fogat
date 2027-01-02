@@ -955,7 +955,7 @@
   "bedrock.updateNow": "Mettre à jour",
   "create.groupBedrock": "Pour mobile, console et Windows",
   "kind.bedrock": "Le serveur officiel pour l'édition Bedrock.",
-  "create.versionBedrock": "Mojang ne propose que la version la plus récente.",
+  "create.versionBedrock": "Elle doit correspondre à la version du jeu des joueurs.",
   "create.errorEula": "Acceptez la licence pour pouvoir le télécharger.",
   "eula.acceptBedrock": "J'ai lu et j'accepte la licence de Minecraft (EULA) et la politique de confidentialité de Microsoft.",
   "eula.privacy": "Lire la politique de confidentialité",
@@ -1092,7 +1092,7 @@
   "software.filesTitle": "Fichiers du serveur",
   "software.keep": "Conserver les fichiers",
   "software.keepText": "Le monde, la configuration et le contenu sont conservés, avec une sauvegarde préalable. Les mods ou plugins de l’ancien logiciel peuvent être incompatibles.",
-  "software.cannotKeep": "Java et Bedrock ne partagent pas leurs fichiers.",
+  "software.cannotKeep": "Ces deux serveurs ne partagent pas de fichiers.",
   "software.clean": "Installation propre avec sauvegarde",
   "software.cleanText": "Le serveur est réinstallé à neuf. Une copie complète et verrouillée est d’abord enregistrée dans les sauvegardes.",
   "software.erase": "Installation propre sans sauvegarde",
@@ -2040,5 +2040,10 @@
   "jar.text": "Votre propre server.jar. Fogat ne le met pas à jour.",
   "jar.replace": "Remplacer server.jar",
   "jar.confirm": "Le serveur utilisera {file} avec Minecraft {version}.",
-  "jar.done": "server.jar remplacé."
+  "jar.done": "server.jar remplacé.",
+  "kind.endstone": "Le serveur officiel avec des plugins en Python et C++.",
+  "kind.altay": "Léger, avec des plugins PocketMine. N’utilise pas le serveur de Mojang.",
+  "kind.chorus": "Un nouveau serveur écrit en Rust. Il manque encore des parties du jeu.",
+  "chorus.notice": "Chorus est un projet expérimental d’une autre équipe. Il ne peut pas encore expulser ni bannir de joueurs, et il manque des créatures. Conservez des sauvegardes de vos mondes.",
+  "chorus.ops": "Les changements s’appliquent au redémarrage du serveur."
 }

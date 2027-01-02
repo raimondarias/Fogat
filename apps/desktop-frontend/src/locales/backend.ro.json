@@ -438,7 +438,6 @@
   "The server stopped while it was being measured.": "Serverul s-a oprit în timp ce era măsurat.",
   "This server is already being measured.": "Acest server este deja măsurat.",
   "This server has no spark that Fogat can use.": "Acest server nu are un spark pe care Fogat să îl poată folosi.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock oferă doar cea mai nouă versiune. Folosește „Schimbă versiunea” pentru a trece la ea.",
   "The previous version of {} is no longer there.": "Versiunea anterioară pentru {} nu mai există.",
   "The last update was left halfway. Start the server to finish it.": "Ultima actualizare a rămas neterminată. Pornește serverul pentru a o finaliza.",
   "The check was cancelled.": "Verificarea a fost anulată.",
@@ -543,5 +542,10 @@
   "The server.jar of this server is missing. Choose it again.": "Lipsește server.jar al acestui server. Alege-l din nou.",
   "This server uses your own server.jar. Replace that file instead.": "Acest server folosește propriul tău server.jar. Înlocuiește în schimb acel fișier.",
   "A server with your own server.jar cannot be moved to XeroHost yet.": "Un server cu propriul server.jar nu poate fi mutat încă pe XeroHost.",
-  "The world is being saved or copied. Wait until it finishes and try again.": "Lumea se salvează sau se copiază. Așteaptă să se termine și încearcă din nou."
+  "The world is being saved or copied. Wait until it finishes and try again.": "Lumea se salvează sau se copiază. Așteaptă să se termine și încearcă din nou.",
+  "This server does not work on this device yet.": "Acest server încă nu funcționează pe acest dispozitiv.",
+  "Could not find {}: {}": "Nu s-a găsit {}: {}",
+  "Looking for {}…": "Se caută {}…",
+  "{} does not have that list.": "{} nu are această listă.",
+  "{} cannot do that yet.": "{} încă nu poate face asta."
 }

@@ -3,16 +3,20 @@
 //! It does not depend on Tauri: it can be tested and used without a window.
 
 pub mod addons;
+pub mod altay;
 pub mod backups;
 pub mod bds;
+mod bedrock_builds;
 pub mod bedrock_db;
 #[cfg(any(target_os = "android", test))]
 pub mod box64;
+pub mod chorus;
 pub mod content;
 pub mod curseforge;
 pub mod diagnosis;
 pub mod discord;
 pub mod downloads;
+pub mod endstone;
 pub mod files;
 pub mod game_files;
 pub mod gamerules;
@@ -82,6 +86,9 @@ pub const SERVER_KINDS: &[&str] = &[
     "Soulshale",
     "Horizon",
     "Bedrock",
+    "Endstone",
+    "Altay",
+    "Chorus",
 ];
 
 pub const LANGUAGES: &[&str] = &[

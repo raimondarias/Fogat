@@ -1,4 +1,5 @@
 import { inside } from '../../here';
+import { isBedrock } from '../../kinds';
 import { s } from '../../i18n';
 import { link, may, type Permission, type Server } from '../../link';
 import { PAGES, type Page } from '../../route';
@@ -16,8 +17,9 @@ export const pagesOf = (server: Server): Page[] =>
   PAGES.filter((page) => {
     // Nobody asks a PC for this: it is done there.
     if (page === 'address' || page === 'access') return inside.value;
-    // Mojang only offers its newest.
-    if (page === 'version') return inside.value && server.kind !== 'Bedrock';
+    if (page === 'version') return inside.value;
+    // It has none.
+    if (page === 'gamerules' && server.kind === 'Altay') return false;
     const need = NEEDS[page];
     // The memory and the rest of the startup are only its owner's.
     if (link.guest && !(need && may(server.id, need))) return false;
@@ -25,5 +27,5 @@ export const pagesOf = (server: Server): Page[] =>
     if (page !== 'content' && page !== 'worlds') return true;
     // Its plugins need a part of Linux that a phone does not have.
     if (page === 'content' && inside.value && server.kind === 'Soulshale') return false;
-    return link.features >= 2 && (page === 'worlds' || !['Vanilla', 'Horizon', 'Bedrock'].includes(server.kind));
+    return link.features >= 2 && (page === 'worlds' || !(['Vanilla', 'Horizon'].includes(server.kind) || isBedrock(server.kind)));
   });

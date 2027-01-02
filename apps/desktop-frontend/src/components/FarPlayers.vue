@@ -7,7 +7,7 @@ import { farAsk, type FarPlayer, type FarPlayerAction } from '../api';
 import { may, useFar } from '../composables/devices';
 import { confirm } from '../composables/feedback';
 import { run, useServer } from '../composables/servers';
-import { isBedrock } from '../composables/serverTabs';
+import { listsOf } from '../composables/serverTabs';
 import { deviceOf, serverOf } from '../farCalls';
 import { formatDate, formatPlayed, t, tn } from '../i18n';
 import MenuButton, { type MenuItem } from './MenuButton.vue';
@@ -81,7 +81,7 @@ function actions(player: FarPlayer): MenuItem[] {
     ...(names.value ? [{ label: t(player.op ? 'phones.deed.deop' : 'phones.deed.op'), icon: CrownIcon, action: () => act(player.op ? 'deop' : 'op', name) }] : []),
     { label: t(player.whitelisted ? 'phones.deed.disallow' : 'phones.deed.allow'), icon: LockOpenIcon, action: () => act(player.whitelisted ? 'disallow' : 'allow', name) },
     // Bedrock has no list of banned players.
-    ...(isBedrock(record.value?.kind)
+    ...(!listsOf(record.value?.kind).includes('bannedPlayers')
       ? []
       : [
           player.banned

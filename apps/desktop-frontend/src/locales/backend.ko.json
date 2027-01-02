@@ -438,7 +438,6 @@
   "The server stopped while it was being measured.": "측정하는 동안 서버가 중지되었습니다.",
   "This server is already being measured.": "이 서버는 이미 측정 중입니다.",
   "This server has no spark that Fogat can use.": "이 서버에는 Fogat이 사용할 수 있는 spark가 없습니다.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock은 최신 버전만 제공합니다. “버전 변경”을 사용해 그 버전으로 옮기세요.",
   "The previous version of {} is no longer there.": "{}의 이전 버전이 더 이상 없습니다.",
   "The last update was left halfway. Start the server to finish it.": "마지막 업데이트가 중간에 멈췄습니다. 서버를 시작해 마무리하세요.",
   "The check was cancelled.": "확인이 취소되었습니다.",
@@ -543,5 +542,10 @@
   "The server.jar of this server is missing. Choose it again.": "이 서버의 server.jar가 없습니다. 다시 선택하세요.",
   "This server uses your own server.jar. Replace that file instead.": "이 서버는 내 server.jar를 사용합니다. 대신 그 파일을 바꾸세요.",
   "A server with your own server.jar cannot be moved to XeroHost yet.": "내 server.jar를 쓰는 서버는 아직 XeroHost로 옮길 수 없습니다.",
-  "The world is being saved or copied. Wait until it finishes and try again.": "월드를 저장하거나 복사하는 중입니다. 끝날 때까지 기다린 후 다시 시도하세요."
+  "The world is being saved or copied. Wait until it finishes and try again.": "월드를 저장하거나 복사하는 중입니다. 끝날 때까지 기다린 후 다시 시도하세요.",
+  "This server does not work on this device yet.": "이 서버는 아직 이 기기에서 작동하지 않습니다.",
+  "Could not find {}: {}": "{}을(를) 찾을 수 없습니다: {}",
+  "Looking for {}…": "{} 찾는 중…",
+  "{} does not have that list.": "{}에는 그 목록이 없습니다.",
+  "{} cannot do that yet.": "{}은(는) 아직 그렇게 할 수 없습니다."
 }

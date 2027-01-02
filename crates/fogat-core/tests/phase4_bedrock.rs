@@ -63,9 +63,13 @@ fn official_bedrock_server() {
     let mut progress = |_| {};
     let from = Instant::now();
     let step = |name: &str| println!("{:?} {name}", from.elapsed());
-    assert!(bds::install(&dir, &mut progress).is_err(), "without terms");
+    let version = bds::versions().unwrap().remove(0);
+    assert!(
+        bds::install(&dir, &version, &mut progress).is_err(),
+        "without terms"
+    );
     properties::write_eula(&dir, true).unwrap();
-    let (version, _) = bds::install(&dir, &mut progress).unwrap();
+    bds::install(&dir, &version, &mut progress).unwrap();
     step(&version);
     bds::first_settings(&dir, "My server; test", 19150).unwrap();
 
@@ -120,7 +124,7 @@ fn official_bedrock_server() {
     assert!(worlds::list_worlds(&dir).unwrap()[0].active);
 
     // An update keeps everything, and what was copied opens again.
-    bds::install(&dir, &mut progress).unwrap();
+    bds::install(&dir, &version, &mut progress).unwrap();
     assert_eq!(properties::server_port(&dir), 19150);
     step("updated");
     let old = backups::restore_backup(&dir, &backup.file_name).unwrap();
@@ -135,7 +139,7 @@ fn official_bedrock_server() {
     let other = dir.with_extension("other");
     std::fs::create_dir_all(&other).unwrap();
     properties::write_eula(&other, true).unwrap();
-    bds::install(&other, &mut progress).unwrap();
+    bds::install(&other, &version, &mut progress).unwrap();
     bds::first_settings(&other, "Otro", 19151).unwrap();
     start(&manager, 2, &other);
     let said = manager.history(2).into_iter().map(|l| l.text);

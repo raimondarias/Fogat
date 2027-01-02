@@ -5,6 +5,7 @@ import type { KnownPlayer } from '../../api';
 import { confirm } from '../../composables/feedback';
 import { banLabel, usePlayerActions } from '../../composables/players';
 import { useServer } from '../../composables/servers';
+import { cannot, listsOf } from '../../composables/serverTabs';
 import { t } from '../../i18n';
 import Select from '../Select.vue';
 import BanWindow from './BanWindow.vue';
@@ -14,12 +15,14 @@ import Input from '@fogat/ui/components/base/inputs/Input.vue';
 
 const props = defineProps<{ serverId: number; player: KnownPlayer; connected: boolean; bedrock: boolean }>();
 const emit = defineEmits<{ changed: [] }>();
-const { state } = useServer(() => props.serverId);
+const { record, state } = useServer(() => props.serverId);
 const { working, blocked, setList, act, message, kick, mode } = usePlayerActions(
   () => props.serverId,
   () => emit('changed'),
 );
 
+const kind = computed(() => record.value?.kind);
+const hasBans = computed(() => listsOf(kind.value).includes('bannedPlayers'));
 const off = computed(() => !props.connected || working.value);
 const modes = computed(() => [
   { value: '', label: t('players.gameMode') },
@@ -82,7 +85,7 @@ async function banIp() {
     <p v-if="blocked" class="m-0 text-sm text-secondary">{{ t('players.blocked') }}</p>
     <p v-else-if="!connected" class="m-0 text-sm text-secondary">{{ t('players.needsOnline') }}</p>
 
-    <section class="panel">
+    <section v-if="!cannot(kind, 'talk')" class="panel">
       <h3 class="panel-title mb-3">{{ t('players.communication') }}</h3>
       <Button :disabled="off" @click="message(player.name)">{{ t('players.message') }}</Button>
     </section>
@@ -90,6 +93,7 @@ async function banIp() {
     <section class="panel flex flex-col gap-3">
       <h3 class="panel-title">{{ t('players.gameplay') }}</h3>
       <Select
+        v-if="!cannot(kind, 'mode')"
         class="w-64"
         model-value=""
         :options="modes"
@@ -97,11 +101,11 @@ async function banIp() {
         :aria-label="t('players.gameMode')"
         @update:model-value="mode(player.name, $event)"
       />
-      <div class="flex flex-wrap items-center gap-2">
+      <div v-if="!cannot(kind, 'teleport')" class="flex flex-wrap items-center gap-2">
         <Select v-model="target" class="w-64" :options="targets" :disabled="off || !others.length" :aria-label="t('players.teleportTo')" />
         <Button :disabled="off || !others.includes(target)" @click="teleport">{{ t('players.teleport') }}</Button>
       </div>
-      <form class="flex flex-wrap items-center gap-2" @submit.prevent="giveLevels">
+      <form v-if="!cannot(kind, 'levels')" class="flex flex-wrap items-center gap-2" @submit.prevent="giveLevels">
         <Input
           v-model="levels"
           wrapper-class="w-64"
@@ -127,17 +131,17 @@ async function banIp() {
         <span v-if="player.banReason" class="block break-words text-sm text-secondary" dir="auto">{{ player.banReason }}</span>
       </p>
       <div class="flex flex-wrap gap-2">
-        <Button type="outlined" color="red" :disabled="off" @click="kick(player.name)">{{ t('players.kick') }}</Button>
-        <template v-if="!bedrock">
+        <Button v-if="!cannot(kind, 'kick')" type="outlined" color="red" :disabled="off" @click="kick(player.name)">{{ t('players.kick') }}</Button>
+        <template v-if="hasBans">
           <Button v-if="player.banned" :disabled="working || blocked" @click="setList(player.name, 'bannedPlayers', false)">
             {{ t('players.unban') }}
           </Button>
           <Button v-else type="outlined" color="red" :disabled="working || blocked" @click="banning = true">
             {{ t('players.ban') }}
           </Button>
-          <Button type="outlined" color="red" :disabled="off" @click="banIp">{{ t('players.banIp') }}</Button>
+          <Button v-if="!bedrock" type="outlined" color="red" :disabled="off" @click="banIp">{{ t('players.banIp') }}</Button>
         </template>
-        <Button type="outlined" color="red" :disabled="off" @click="destroy('clear')">{{ t('players.clear') }}</Button>
+        <Button v-if="!cannot(kind, 'clear')" type="outlined" color="red" :disabled="off" @click="destroy('clear')">{{ t('players.clear') }}</Button>
         <Button type="outlined" color="red" :disabled="off" @click="destroy('kill')">{{ t('players.kill') }}</Button>
       </div>
     </section>

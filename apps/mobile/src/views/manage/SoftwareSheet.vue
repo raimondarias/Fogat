@@ -2,6 +2,7 @@
 import { ArrowLeft, LoaderCircle } from 'lucide-vue-next';
 import { computed, nextTick, ref, watch } from 'vue';
 
+import { canShareFiles, isMojangs } from '../../kinds';
 import Eula from '../../components/Eula.vue';
 import GameFiles from '../../components/GameFiles.vue';
 import KindList from '../../components/KindList.vue';
@@ -38,8 +39,8 @@ void ask({ do: 'backups', server: props.server.id }).then(
   () => undefined,
 );
 
-const bedrock = computed(() => kind.value === 'Bedrock');
-const cannotKeep = computed(() => bedrock.value !== (props.server.kind === 'Bedrock'));
+const bedrock = computed(() => isMojangs(kind.value));
+const cannotKeep = computed(() => !canShareFiles(props.server.kind, kind.value));
 const older = computed(() => version.value.localeCompare(props.server.version, undefined, { numeric: true }) < 0);
 /** A phone gets them from a PC first. */
 const missing = computed(() => (kind.value === 'Horizon' && data.value?.gameFiles) || null);

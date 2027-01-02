@@ -955,7 +955,7 @@
   "bedrock.updateNow": "更新",
   "create.groupBedrock": "スマートフォン・コンソール・Windows向け",
   "kind.bedrock": "Bedrock版の公式サーバーです。",
-  "create.versionBedrock": "Mojangは最新バージョンのみ提供しています。",
+  "create.versionBedrock": "プレイヤーのゲームのバージョンと一致している必要があります。",
   "create.errorEula": "ダウンロードするにはライセンスに同意してください。",
   "eula.acceptBedrock": "Minecraftの使用許諾契約（EULA）とMicrosoftのプライバシーポリシーを読み、同意します。",
   "eula.privacy": "プライバシーポリシーを読む",
@@ -1092,7 +1092,7 @@
   "software.filesTitle": "サーバーファイル",
   "software.keep": "ファイルを保持",
   "software.keepText": "ワールド、設定、コンテンツを保持し、事前にバックアップを作成します。以前のソフトウェアのMODやプラグインとは互換性がない場合があります。",
-  "software.cannotKeep": "Java版とBedrock版はファイルを共有できません。",
+  "software.cannotKeep": "この 2 つのサーバーはファイルを共有しません。",
   "software.clean": "バックアップ付きでクリーンインストール",
   "software.cleanText": "サーバーを一からインストールします。まず完全なロック付きバックアップを「バックアップ」に保存します。",
   "software.erase": "バックアップなしでクリーンインストール",
@@ -2040,5 +2040,10 @@
   "jar.text": "自分の server.jar です。Fogat は更新しません。",
   "jar.replace": "server.jar を置き換える",
   "jar.confirm": "サーバーは Minecraft {version} で {file} を使用します。",
-  "jar.done": "server.jar を置き換えました。"
+  "jar.done": "server.jar を置き換えました。",
+  "kind.endstone": "Python と C++ のプラグインが使える公式サーバー。",
+  "kind.altay": "軽量で、PocketMine のプラグインが使えます。Mojang のサーバーは使いません。",
+  "kind.chorus": "Rust で書かれた新しいサーバー。ゲームの一部はまだありません。",
+  "chorus.notice": "Chorus は別のチームによる実験的なプロジェクトです。プレイヤーのキックや BAN はまだできず、一部の生き物もいません。ワールドのバックアップを保管してください。",
+  "chorus.ops": "変更はサーバーの再起動後に反映されます。"
 }

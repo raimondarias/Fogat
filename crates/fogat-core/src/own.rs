@@ -11,8 +11,11 @@ pub const TRASH: &str = ".fogat/trash";
 pub const UPDATE: &str = ".fogat/update";
 /// The program of a Horizon server, which is big and can be installed again.
 pub(crate) const HORIZON: &str = ".fogat/horizon";
+/// What runs an Altay server and an Endstone one: the same for each version.
+pub(crate) const PHP: &str = ".fogat/php";
+pub(crate) const PYTHON: &str = ".fogat/python";
 /// What a backup leaves out, and a restore carries over.
-pub(crate) const NOT_IN_BACKUPS: &[&str] = &[EDITS, STAGING, TRASH, UPDATE, HORIZON];
+pub(crate) const NOT_IN_BACKUPS: &[&str] = &[EDITS, STAGING, TRASH, UPDATE, HORIZON, PHP, PYTHON];
 
 pub(crate) const MANIFEST: &str = "manifest.json";
 /// Packs that came with a Bedrock server.

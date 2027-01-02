@@ -955,7 +955,7 @@
   "bedrock.updateNow": "Frissítés",
   "create.groupBedrock": "Mobilra, konzolra és Windowsra",
   "kind.bedrock": "A hivatalos szerver a Bedrock kiadáshoz.",
-  "create.versionBedrock": "A Mojang csak a legújabb verziót kínálja.",
+  "create.versionBedrock": "Egyeznie kell a játékosok játékverziójával.",
   "create.errorEula": "Fogadd el a licencet a letöltéshez.",
   "eula.acceptBedrock": "Elolvastam és elfogadom a Minecraft licencét (EULA) és a Microsoft adatvédelmi szabályzatát.",
   "eula.privacy": "Adatvédelmi szabályzat elolvasása",
@@ -1092,7 +1092,7 @@
   "software.filesTitle": "Szerverfájlok",
   "software.keep": "Fájlok megtartása",
   "software.keepText": "A világ, a beállítások és a tartalom megmarad, előtte biztonsági mentés készül. Az előző szoftver modjai vagy pluginjai nem biztos, hogy kompatibilisek.",
-  "software.cannotKeep": "A Java és a Bedrock nem osztja meg a fájlokat.",
+  "software.cannotKeep": "Ez a két szerver nem osztozik a fájlokon.",
   "software.clean": "Tiszta telepítés biztonsági mentéssel",
   "software.cleanText": "A szerver elölről telepítésre kerül. Előbb egy teljes, zárolt példány mentésre kerül a Mentések közé.",
   "software.erase": "Tiszta telepítés biztonsági mentés nélkül",
@@ -2040,5 +2040,10 @@
   "jar.text": "A saját server.jar fájlod. A Fogat nem frissíti.",
   "jar.replace": "server.jar cseréje",
   "jar.confirm": "A szerver a(z) {file} fájlt fogja használni a Minecraft {version} verzióval.",
-  "jar.done": "A server.jar lecserélve."
+  "jar.done": "A server.jar lecserélve.",
+  "kind.endstone": "A hivatalos szerver Python- és C++-bővítményekkel.",
+  "kind.altay": "Könnyű, PocketMine-bővítményekkel. Nem a Mojang szerverét használja.",
+  "kind.chorus": "Új, Rust nyelven írt szerver. A játék egyes részei még hiányoznak.",
+  "chorus.notice": "A Chorus egy másik csapat kísérleti projektje. Még nem tud játékosokat kirúgni vagy kitiltani, és néhány lény hiányzik. Őrizd meg a világaid mentéseit.",
+  "chorus.ops": "A módosítások a szerver újraindításakor lépnek életbe."
 }

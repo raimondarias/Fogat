@@ -8,9 +8,13 @@ use std::path::{Path, PathBuf};
 const KEPT: &[&str] = &[backups::BACKUPS_DIR, own::EDITS, own::TRASH];
 
 /// Whether the files of one kind of server are of any use to the other:
-/// Java's and Bedrock's worlds and settings have nothing in common.
+/// Java's and Bedrock's worlds and settings have nothing in common, and the
+/// servers of Bedrock that are not Mojang's have their settings each in its own way.
 pub fn can_share_files(from: &str, to: &str) -> bool {
-    (from == crate::bds::KIND) == (to == crate::bds::KIND)
+    use crate::bds::{is_bedrock_kind, is_mojangs};
+    from == to
+        || is_mojangs(from) && is_mojangs(to)
+        || !is_bedrock_kind(from) && !is_bedrock_kind(to)
 }
 
 fn move_kept(from: &Path, to: &Path) -> std::io::Result<()> {
@@ -146,6 +150,10 @@ mod tests {
         assert!(can_share_files("Bedrock", "Bedrock"));
         assert!(!can_share_files("Paper", "Bedrock"));
         assert!(!can_share_files("Bedrock", "Vanilla"));
+        assert!(can_share_files("Bedrock", "Endstone"));
+        assert!(!can_share_files("Bedrock", "Chorus"));
+        assert!(!can_share_files("Altay", "Chorus"));
+        assert!(!can_share_files("Chorus", "Paper"));
         for kind in ["Leaf", "Arclight", "Spigot", "Folia", "Sponge"] {
             assert!(can_share_files("Paper", kind), "{kind}");
             assert!(can_share_files(kind, "Paper"), "{kind}");

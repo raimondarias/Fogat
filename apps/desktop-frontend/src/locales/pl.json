@@ -981,7 +981,7 @@
   "bedrock.updateNow": "Aktualizuj",
   "create.groupBedrock": "Dla telefonów, konsol i Windows",
   "kind.bedrock": "Oficjalny serwer wydania Bedrock.",
-  "create.versionBedrock": "Mojang udostępnia tylko najnowszą wersję.",
+  "create.versionBedrock": "Musi pasować do wersji gry graczy.",
   "create.errorEula": "Zaakceptuj licencję, aby móc go pobrać.",
   "eula.acceptBedrock": "Przeczytałem i akceptuję licencję Minecrafta (EULA) oraz politykę prywatności Microsoftu.",
   "eula.privacy": "Przeczytaj politykę prywatności",
@@ -1126,7 +1126,7 @@
   "software.filesTitle": "Pliki serwera",
   "software.keep": "Zachowaj pliki",
   "software.keepText": "Świat, ustawienia i zawartość zostaną zachowane, a najpierw zostanie utworzona kopia zapasowa. Mody lub pluginy poprzedniego oprogramowania mogą być niezgodne.",
-  "software.cannotKeep": "Java i Bedrock nie współdzielą plików.",
+  "software.cannotKeep": "Te dwa serwery nie mają wspólnych plików.",
   "software.clean": "Czysta instalacja z kopią zapasową",
   "software.cleanText": "Serwer zostanie zainstalowany od zera. Najpierw pełna, zablokowana kopia zostanie zapisana w Kopiach zapasowych.",
   "software.erase": "Czysta instalacja bez kopii zapasowej",
@@ -2084,5 +2084,10 @@
   "jar.text": "Twój własny server.jar. Fogat go nie aktualizuje.",
   "jar.replace": "Zmień server.jar",
   "jar.confirm": "Serwer będzie używać {file} z Minecraftem {version}.",
-  "jar.done": "Zmieniono server.jar."
+  "jar.done": "Zmieniono server.jar.",
+  "kind.endstone": "Oficjalny serwer z wtyczkami w Pythonie i C++.",
+  "kind.altay": "Lekki, z wtyczkami PocketMine. Nie używa serwera Mojang.",
+  "kind.chorus": "Nowy serwer napisany w Rust. Brakuje jeszcze części gry.",
+  "chorus.notice": "Chorus to eksperymentalny projekt innego zespołu. Nie potrafi jeszcze wyrzucać ani banować graczy i brakuje w nim niektórych stworzeń. Zachowuj kopie swoich światów.",
+  "chorus.ops": "Zmiany zaczną działać po ponownym uruchomieniu serwera."
 }

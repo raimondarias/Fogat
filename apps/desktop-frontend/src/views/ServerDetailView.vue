@@ -22,7 +22,7 @@ import EulaCheckbox from '../components/EulaCheckbox.vue';
 import Notice from '../components/Notice.vue';
 import TabBar from '../components/TabBar.vue';
 import StatusBadge from '../components/StatusBadge.vue';
-import { configTabsOf, isBedrock, isConfigTab, isHorizon, isNative, isSoulshale, menuLook, openable, tabLook, tabOf, type ServerTab } from '../composables/serverTabs';
+import { configTabsOf, isMojangs, isConfigTab, isHorizon, isNative, isSoulshale, menuLook, openable, tabLook, tabOf, type ServerTab } from '../composables/serverTabs';
 import { may, useFar } from '../composables/devices';
 import { confirm } from '../composables/feedback';
 import { pickOwnJar } from '../composables/ownJar';
@@ -74,7 +74,7 @@ const { host, server: farServer, online } = useFar(() => id.value);
 const reachable = computed(() => !far.value || online.value);
 const owns = computed(() => !isShared(id.value));
 const acceptsEula = ref(false);
-const bedrock = computed(() => isBedrock(record.value?.kind));
+const bedrock = computed(() => isMojangs(record.value?.kind));
 const native = computed(() => isNative(record.value?.kind));
 /** Bedrock's licence has to be accepted before downloading it. */
 const needsLicence = computed(() => bedrock.value && state.value?.eula !== true);

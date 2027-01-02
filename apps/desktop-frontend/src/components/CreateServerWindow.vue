@@ -9,7 +9,7 @@ import { loadMemory } from '../composables/memory';
 import { forgetPack, packs } from '../composables/modpacks';
 import { pickOwnJar } from '../composables/ownJar';
 import { refreshServers, run, setUp } from '../composables/servers';
-import { isBedrock, isHorizon, isNative, isSoulshale } from '../composables/serverTabs';
+import { isBedrock, isChorus, isHorizon, isMojangs, isNative, isSoulshale } from '../composables/serverTabs';
 import { useVersions } from '../composables/versions';
 import { KINDS_OF, OWN_JAR, OWN_JAR_KINDS, takesGeyser, type Edition } from '../editions';
 import { formatRam, t } from '../i18n';
@@ -62,7 +62,7 @@ const bedrockProblem = ref<string | null>(null);
 const submitted = ref(false);
 const creating = ref(false);
 
-const bedrock = computed(() => isBedrock(kind.value));
+const bedrock = computed(() => isMojangs(kind.value));
 const native = computed(() => isNative(kind.value));
 const isArclight = computed(() => kind.value === 'Arclight' && edition.value === 'java');
 /** Soulshale takes them by itself. */
@@ -83,7 +83,7 @@ const scene = computed(() => {
   return kind.value;
 });
 const joins = computed(() => {
-  if (bedrock.value) return 'Bedrock';
+  if (isBedrock(kind.value)) return 'Bedrock';
   return edition.value === 'crossplay' || isSoulshale(kind.value) ? 'Java + Bedrock' : 'Java';
 });
 const facts = computed(() =>
@@ -245,6 +245,7 @@ onMounted(async () => {
               {{ pack ? pack.info.name : t('create.detailsTitle', { kind: jar ? t('create.customTitle') : kind }) }}
             </h3>
             <Notice v-if="isSoulshale(kind)" kind="warning">{{ t('soulshale.notice') }}</Notice>
+            <Notice v-if="isChorus(kind)" kind="warning">{{ t('chorus.notice') }}</Notice>
             <Notice v-if="isHorizon(kind)" kind="warning">{{ t('horizon.notice') }}</Notice>
             <Notice v-if="jar && !jar.known" kind="warning">{{ t('create.customUnknown') }}</Notice>
             <div>

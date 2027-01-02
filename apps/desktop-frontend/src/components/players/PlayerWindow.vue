@@ -6,7 +6,7 @@ import * as api from '../../api';
 import type { Deed, KnownPlayer, PlayerState } from '../../api';
 import { banLabel, usePlayerActions } from '../../composables/players';
 import { copyText, run, useServer } from '../../composables/servers';
-import { isBedrock } from '../../composables/serverTabs';
+import { isBedrock, showsInventory } from '../../composables/serverTabs';
 import { useSkin } from '../../composables/skins';
 import { formatDate, formatPlayed, t } from '../../i18n';
 import ModalWindow from '../ModalWindow.vue';
@@ -41,7 +41,7 @@ const tabs = computed(() =>
     { value: 'inventory' as const, label: t('players.inventory'), icon: PackageClosedIcon },
     { value: 'moderation' as const, label: t('players.moderation'), icon: SlidersHorizontalIcon },
     { value: 'history' as const, label: t('players.history'), icon: HistoryIcon },
-  ],
+  ].filter(({ value }) => value !== 'inventory' || showsInventory(record.value?.kind)),
 );
 
 /** Every read asks the server to save: not more often than this. */
@@ -177,6 +177,7 @@ const facts = computed(() => {
           <PlayerSummary
             v-if="tab === 'summary'"
             :player="player"
+            :kind="record?.kind"
             :state="data"
             :loaded="loaded"
             :failure="failure"

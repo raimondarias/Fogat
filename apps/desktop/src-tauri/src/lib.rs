@@ -3,7 +3,6 @@
 #![cfg_attr(mobile, allow(dead_code, unused_imports))]
 
 use fogat_core::backups::{self, BackupInfo};
-use fogat_core::bds;
 use fogat_core::content;
 use fogat_core::curseforge::{self, Catalog};
 use fogat_core::downloads;
@@ -30,6 +29,7 @@ use fogat_core::system;
 use fogat_core::trash as bin;
 use fogat_core::usage::UsageMonitor;
 use fogat_core::worlds;
+use fogat_core::{altay, bds, chorus, endstone};
 use fogat_core::{Database, InstalledModRecord, NewServer, ServerRecord, Settings};
 use fogat_protocol::keys;
 use fogat_tunnel::xero::XeroTunnel;
@@ -332,10 +332,18 @@ fn prune_every_server(state: &AppState, limits: backups::Limits) {
     }
 }
 
-/// Mojang only offers its Bedrock server in the newest version.
 fn versions_of(kind: &str, app_data: &Path) -> Result<Vec<String>, fogat_core::CoreError> {
     if kind == bds::KIND {
-        return Ok(vec![bds::latest()?.0]);
+        return bds::versions();
+    }
+    if kind == endstone::KIND {
+        return endstone::versions();
+    }
+    if kind == altay::KIND {
+        return altay::versions();
+    }
+    if kind == chorus::KIND {
+        return chorus::versions();
     }
     if kind == soulshale::KIND {
         return soulshale::versions();
@@ -628,9 +636,15 @@ async fn install_server(
     let record = record_of(&state, server_id)?;
     let settings = with_db(&state, |db| db.get_settings())?;
     let dir = dir_of(&record, &settings);
-    let new = !dir.join("server.properties").exists();
+    let settings_file = if record.kind == chorus::KIND {
+        "chorus.toml"
+    } else {
+        "server.properties"
+    };
+    let new = !dir.join(settings_file).exists();
     // A download cut short may have left the settings that Bedrock brings.
-    let new_bedrock = record.kind == bds::KIND && !record.installed && !dir.join("worlds").exists();
+    let new_bedrock =
+        bds::is_mojangs(&record.kind) && !record.installed && !dir.join("worlds").exists();
     let done = install_files(
         &app,
         &state,
@@ -641,7 +655,7 @@ async fn install_server(
         &dir,
     )
     .await?;
-    if new_bedrock || new && record.kind != bds::KIND {
+    if new_bedrock || new && !bds::is_mojangs(&record.kind) {
         first_settings(
             &state,
             server_id,
@@ -713,6 +727,15 @@ async fn use_server_jar(
     live::while_off(&app, &state, server_id, work).await
 }
 
+/// Why this device cannot have one of the servers with Mojang's inside.
+fn problem_of(kind: &str) -> Option<&'static str> {
+    if kind == endstone::KIND {
+        endstone::problem()
+    } else {
+        bds::problem()
+    }
+}
+
 /// What a server that starts from nothing needs: above all, a free port.
 fn first_settings(
     state: &AppState,
@@ -723,10 +746,16 @@ fn first_settings(
     settings: &Settings,
 ) -> Result<(), String> {
     let used = ports_of_others(state, server_id, settings)?;
-    if kind == bds::KIND {
+    if bds::is_bedrock_kind(kind) {
         let port = (bds::DEFAULT_PORT..)
             .find(|port| !used.contains(port))
             .unwrap_or(bds::DEFAULT_PORT);
+        if kind == chorus::KIND {
+            return chorus::first_settings(dir, name, port).map_err(report);
+        }
+        if kind == altay::KIND {
+            return altay::first_settings(dir, name, port).map_err(report);
+        }
         return bds::first_settings(dir, name, port).map_err(report);
     }
     let port = (properties::DEFAULT_PORT..).find(|port| !used.contains(port));
@@ -770,19 +799,45 @@ async fn install_files(
     variant: Option<&str>,
     dir: &Path,
 ) -> Result<Installed, String> {
-    if kind == bds::KIND {
-        let dir = dir.to_path_buf();
+    if bds::is_mojangs(kind) {
+        let plugins = kind == endstone::KIND;
+        let (dir, version) = (dir.to_path_buf(), version.to_string());
         let mut progress = progress_for(app.clone(), server_id);
         #[cfg(target_os = "macos")]
         let shared = state.app_data.join("linux");
         #[cfg(target_os = "android")]
         let shared = state.app_data.join("box64");
         return tauri::async_runtime::spawn_blocking(move || {
-            let (version, program) = bds::install(&dir, &mut progress)?;
+            let program = if plugins {
+                endstone::install(&dir, &version, &mut progress)?
+            } else {
+                bds::install(&dir, &version, &mut progress)?
+            };
             #[cfg(target_os = "macos")]
             fogat_core::small_linux::ensure(&shared, &mut progress)?;
             #[cfg(target_os = "android")]
             fogat_core::box64::ensure(&shared, &mut progress)?;
+            progress("Installation finished.".to_string());
+            Ok(Installed {
+                program,
+                java: None,
+                version,
+            })
+        })
+        .await
+        .map_err(report)?
+        .map_err(|err: fogat_core::CoreError| report(err));
+    }
+    if kind == chorus::KIND || kind == altay::KIND {
+        let install = if kind == altay::KIND {
+            altay::install
+        } else {
+            chorus::install
+        };
+        let (dir, version) = (dir.to_path_buf(), version.to_string());
+        let mut progress = progress_for(app.clone(), server_id);
+        return tauri::async_runtime::spawn_blocking(move || {
+            let program = install(&dir, &version, &mut progress)?;
             progress("Installation finished.".to_string());
             Ok(Installed {
                 program,
@@ -998,17 +1053,6 @@ async fn reinstall_server(
     if !record.installed || !dir.is_dir() {
         return Err("Install the server first.".to_string());
     }
-    if record.kind == bds::KIND {
-        // Only its newest version can be downloaded, and it changes the world.
-        let version = record.version.clone();
-        let known = blocking(app.clone(), |_| Ok(vec![bds::latest().map_err(report)?.0])).await?;
-        if !known.contains(&version) {
-            return Err(
-                "Bedrock only offers its newest version. Use “Change version” to move to it."
-                    .to_string(),
-            );
-        }
-    }
     let work = async {
         let theirs = std::fs::read(dir.join(THEIRS)).ok();
         let done = install_files(
@@ -1101,8 +1145,8 @@ async fn change_software(
                 .to_string(),
         );
     }
-    if kind == bds::KIND {
-        if let Some(problem) = bds::problem() {
+    if bds::is_mojangs(&kind) {
+        if let Some(problem) = problem_of(&kind) {
             return Err(problem.to_string());
         }
         if files != OldFiles::Keep && !wanted.accept_eula {
@@ -1260,7 +1304,7 @@ fn make_backup(
     let limit = Duration::from_secs(120);
     let info = if !processes.is_running(server_id) {
         backups::create_backup(dir, kind, progress)?
-    } else if bds::is_bedrock(dir) {
+    } else if bds::is_bedrock(dir) && !altay::is_here(dir) {
         processes.with_bedrock_saving_paused(server_id, limit, |sizes| {
             backups::create_backup_of(dir, kind, &sizes, progress)
         })?
@@ -1286,17 +1330,52 @@ fn resolve_start(state: &AppState, record: &ServerRecord) -> Result<Launch, Stri
     let settings = with_db(state, |db| db.get_settings())?;
     let startup = with_db(state, |db| db.startup(record.id))?;
     let dir = dir_of(record, &settings);
-    if record.kind == bds::KIND {
-        if let Some(problem) = bds::problem() {
+    if record.kind == altay::KIND {
+        let (java, arguments) = altay::launch(&dir).map_err(report)?;
+        return Ok(Launch {
+            jar: dir.join(altay::PROGRAM),
+            dir,
+            java,
+            arguments,
+        });
+    }
+    if bds::is_mojangs(&record.kind) {
+        if let Some(problem) = problem_of(&record.kind) {
             return Err(problem.to_string());
+        }
+        #[cfg(target_os = "macos")]
+        if record.kind == endstone::KIND {
+            endstone::launch(&dir).map_err(report)?;
         }
         #[cfg(target_os = "macos")]
         return on_a_mac(state, dir);
         #[cfg(target_os = "android")]
         return on_a_phone(state, dir);
         #[cfg(not(any(target_os = "macos", target_os = "android")))]
+        if record.kind == endstone::KIND {
+            let (java, arguments) = endstone::launch(&dir).map_err(report)?;
+            return Ok(Launch {
+                jar: dir.join(bds::program(&dir).unwrap_or("bedrock_server")),
+                dir,
+                java,
+                arguments,
+            });
+        }
+        #[cfg(not(any(target_os = "macos", target_os = "android")))]
         let program = dir.join(bds::program(&dir).unwrap_or("bedrock_server"));
         #[cfg(not(any(target_os = "macos", target_os = "android")))]
+        return Ok(Launch {
+            dir,
+            jar: program.clone(),
+            java: program,
+            arguments: Vec::new(),
+        });
+    }
+    if record.kind == chorus::KIND {
+        let program = dir.join(
+            chorus::program(&dir)
+                .ok_or_else(|| "The server's program is missing; install it again.".to_string())?,
+        );
         return Ok(Launch {
             dir,
             jar: program.clone(),
@@ -1479,7 +1558,7 @@ async fn launch(app: &AppHandle, state: &AppState, record: &ServerRecord) -> Res
     })
     .await;
     #[cfg(target_os = "macos")]
-    if record.kind == bds::KIND {
+    if bds::is_mojangs(&record.kind) {
         // It may have been made on another PC, or before this Linux changed.
         blocking(app.clone(), |state| {
             fogat_core::small_linux::ensure(&state.app_data.join("linux"), &mut |_| {})
@@ -1851,7 +1930,7 @@ fn set_whitelist(state: State<'_, AppState>, server_id: i64, enabled: bool) -> R
             "The server is still starting. Wait until it is ready and try again.".to_string(),
         );
     }
-    if bds::is_bedrock(&dir) {
+    if bds::is_bedrock(&dir) && !altay::is_here(&dir) {
         // Its command is forgotten when it stops: both are needed.
         properties::set_whitelist(&dir, enabled).map_err(report)?;
         let command = if enabled {
@@ -1922,7 +2001,7 @@ async fn import_server(
     let jar_name = importer::detect_jar(&dest);
     let java_major = if matches!(
         input.kind.as_str(),
-        bds::KIND | soulshale::KIND | horizon::KIND
+        bds::KIND | endstone::KIND | altay::KIND | chorus::KIND | soulshale::KIND | horizon::KIND
     ) {
         None
     } else {
@@ -2115,7 +2194,7 @@ async fn search_content(
             let bedrock = server_id
                 .map(|id| record_of(state, id))
                 .transpose()?
-                .is_some_and(|record| record.kind == bds::KIND);
+                .is_some_and(|record| bds::is_bedrock_kind(&record.kind));
             if is_jar && !modrinth::is_on_curseforge(&fitting) {
                 return Ok(SearchPage {
                     hits: Vec::new(),
@@ -2216,7 +2295,9 @@ async fn list_content_versions(
         let loaders = loaders_for(state, server_id, kind)?;
         if curseforge::is_curseforge(&project_id) {
             let record = server_id.map(|id| record_of(state, id)).transpose()?;
-            let bedrock = record.as_ref().is_some_and(|r| r.kind == bds::KIND);
+            let bedrock = record
+                .as_ref()
+                .is_some_and(|r| bds::is_bedrock_kind(&r.kind));
             let endings = catalog_content::endings(kind, bedrock);
             // Worlds and packs of an older version open in a newer server.
             let by_version = matches!(

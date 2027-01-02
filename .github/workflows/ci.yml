@@ -14,6 +14,10 @@ name: Release build
 # To try the Android app on a phone before a version, only its job:
 #
 #   gh workflow run ci.yml --ref <branch> -f only_android=true
+#
+# Chorus publishes only its code. To build one state of it, and nothing else:
+#
+#   gh workflow run ci.yml --ref <branch> -f chorus=<whole commit>
 on:
   workflow_dispatch:
     inputs:
@@ -21,6 +25,10 @@ on:
         description: Only the Android app, to try it
         type: boolean
         default: false
+      chorus:
+        description: Only the Chorus server, from this commit of its project
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -38,7 +46,7 @@ jobs:
   # a few minutes, before the installers, and everything is prepared once.
   build:
     name: ${{ matrix.name }}
-    if: ${{ !inputs.only_android }}
+    if: ${{ !inputs.only_android && !inputs.chorus }}
     # The oldest Linux with what Tauri needs: what is built there also works on newer systems.
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 60
@@ -175,6 +183,7 @@ jobs:
   # One app: the panel of the PCs and the servers of the phone itself.
   android:
     name: android
+    if: ${{ !inputs.chorus }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -216,6 +225,62 @@ jobs:
         with:
           name: unsigned-apk
           path: apk/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  # What it leaves goes in `chorus-<commit>` of catalog.xero.lol/files, and its
+  # sizes and hashes in `chorus.json` beside it: see scripts/chorus-list.mjs.
+  chorus:
+    name: chorus ${{ matrix.name }}
+    if: ${{ inputs.chorus }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest one: what is built there also works on newer systems.
+          - name: linux-x86_64
+            machine: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - name: windows-x86_64.exe
+            machine: windows-latest
+            target: x86_64-pc-windows-msvc
+          - name: macos-x86_64
+            machine: macos-latest
+            target: x86_64-apple-darwin
+          - name: macos-aarch64
+            machine: macos-latest
+            target: aarch64-apple-darwin
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: bedrock-crustaceans/chorus
+          ref: ${{ inputs.chorus }}
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Build
+        shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
+          # Nothing else to install on Windows.
+          RUSTFLAGS: ${{ matrix.machine == 'windows-latest' && '-C target-feature=+crt-static' || '' }}
+        run: |
+          cargo build --release --locked --bin chorus --target ${{ matrix.target }}
+          mkdir ready
+          cp "target/${{ matrix.target }}/release/chorus${{ matrix.machine == 'windows-latest' && '.exe' || '' }}" "ready/chorus-${{ matrix.name }}"
+          [ "$RUNNER_OS" != Linux ] || strip "ready/chorus-${{ matrix.name }}"
+          cp LICENSE NOTICE ready/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: chorus-${{ matrix.name }}
+          path: ready/
           if-no-files-found: error
           overwrite: true
           retention-days: 14

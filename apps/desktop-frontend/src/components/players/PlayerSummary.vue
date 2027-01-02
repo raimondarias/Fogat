@@ -4,6 +4,7 @@ import { computed } from 'vue';
 
 import type { KnownPlayer, PlayerList, PlayerState } from '../../api';
 import { copyText } from '../../composables/servers';
+import { listsOf, showsInventory } from '../../composables/serverTabs';
 import { formatNumber, formatPlayed, formatLocale, t, type TextKey } from '../../i18n';
 import ProgressBar from '../ProgressBar.vue';
 import Switch from '../Switch.vue';
@@ -12,6 +13,7 @@ import Button from '@fogat/ui/components/base/buttons/Button.vue';
 
 const props = defineProps<{
   player: KnownPlayer;
+  kind?: string;
   state: PlayerState | null;
   loaded: boolean;
   failure: string;
@@ -61,12 +63,13 @@ const deeds = computed(() => {
     <section class="panel">
       <div class="grid grid-cols-2 gap-x-8 gap-y-3">
         <Switch :model-value="player.op" :label="t('players.opSwitch')" :disabled="disabled" @update:model-value="emit('setList', 'ops', $event)" />
-        <Switch :model-value="player.whitelisted" :label="t('players.allowSwitch')" :disabled="disabled" @update:model-value="emit('setList', 'whitelist', $event)" />
+        <Switch v-if="listsOf(kind).includes('whitelist')" :model-value="player.whitelisted" :label="t('players.allowSwitch')" :disabled="disabled" @update:model-value="emit('setList', 'whitelist', $event)" />
       </div>
       <p v-if="blocked" class="field-hint">{{ t('players.blocked') }}</p>
     </section>
 
-    <p v-if="!loaded" class="m-0 text-secondary" aria-live="polite">{{ t('common.loading') }}</p>
+    <template v-if="!showsInventory(kind)" />
+    <p v-else-if="!loaded" class="m-0 text-secondary" aria-live="polite">{{ t('common.loading') }}</p>
     <div v-else-if="failure && !state" class="panel">
       <p class="m-0 mb-3 text-red" role="alert">{{ failure }}</p>
       <Button @click="emit('retry')">{{ t('common.retry') }}</Button>

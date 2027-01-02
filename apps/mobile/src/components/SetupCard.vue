@@ -2,6 +2,7 @@
 import { LoaderCircle } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
+import { isMojangs } from '../kinds';
 import { run } from '../feedback';
 import { problem, t } from '../i18n';
 import { ask, can, link, type Server } from '../link';
@@ -10,7 +11,7 @@ import Installing from './Installing.vue';
 
 /** What is missing before a server can be started. */
 const props = defineProps<{ server: Server }>();
-const bedrock = computed(() => props.server.kind === 'Bedrock');
+const bedrock = computed(() => isMojangs(props.server.kind));
 const installing = computed(() => !props.server.installed && props.server.busy);
 const accepted = ref(false);
 const working = ref(false);

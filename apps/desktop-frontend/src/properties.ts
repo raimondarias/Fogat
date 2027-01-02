@@ -109,6 +109,7 @@ export const PROPERTY_GROUPS = {
 const BEDROCK_GROUPS: Partial<Record<keyof typeof PROPERTY_GROUPS, Record<string, Property>>> = {
   game: {
     'server-name': text,
+    motd: text,
     gamemode: select(['survival', 'creative', 'adventure']),
     'force-gamemode': off,
     difficulty: select(['peaceful', 'easy', 'normal', 'hard']),
@@ -138,8 +139,8 @@ const BEDROCK_GROUPS: Partial<Record<keyof typeof PROPERTY_GROUPS, Record<string
   pack: { 'texturepack-required': off },
 };
 
-/** Only Bedrock's file has this one. */
-const isBedrockFile = (saved: Record<string, string>) => 'allow-list' in saved;
+/** Only Mojang's file for Bedrock has the first one, and only Chorus the second. */
+const isBedrockFile = (saved: Record<string, string>) => 'allow-list' in saved || 'max-threads' in saved;
 const groupsOf = (saved: Record<string, string>) =>
   Object.entries(isBedrockFile(saved) ? BEDROCK_GROUPS : PROPERTY_GROUPS) as [
     PropertyGroup,
@@ -167,7 +168,7 @@ export function propertyOf(key: string, saved: Record<string, string>): Property
 export function groupProperties(
   saved: Record<string, string>,
 ): { group: PropertyGroup; keys: string[] }[] {
-  const complete = 'gamemode' in saved;
+  const complete = 'gamemode' in saved || isBedrockFile(saved);
   const listed = new Set<string>();
   const groups: { group: PropertyGroup; keys: string[] }[] = [];
   for (const [group, properties] of groupsOf(saved)) {

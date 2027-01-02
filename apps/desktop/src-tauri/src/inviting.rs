@@ -48,10 +48,10 @@ fn read(state: &AppState, record: &ServerRecord) -> Result<Invitation, String> {
     };
     let mut invitation = invite::invitation(&dir, &about, &rows);
     // Who may join; the page already knows the address it was opened with.
-    if record.kind == bds::KIND || geyser::bedrock_port(&dir).is_some() {
+    if bds::is_bedrock_kind(&record.kind) || geyser::bedrock_port(&dir).is_some() {
         invitation.bedrock = Some(String::new());
     }
-    if record.kind != bds::KIND {
+    if !bds::is_bedrock_kind(&record.kind) {
         invitation.java = Some(String::new());
     }
     Ok(invitation)

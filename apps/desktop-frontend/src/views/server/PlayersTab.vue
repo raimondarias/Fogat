@@ -21,7 +21,7 @@ import PlayerWindow from '../../components/players/PlayerWindow.vue';
 import TabBar from '../../components/TabBar.vue';
 import { banLabel, usePlayerActions } from '../../composables/players';
 import { run, useServer } from '../../composables/servers';
-import { isBedrock } from '../../composables/serverTabs';
+import { cannot, isBedrock, listsOf } from '../../composables/serverTabs';
 import { formatDate, formatPlayed, t, tn } from '../../i18n';
 import Input from '@fogat/ui/components/base/inputs/Input.vue';
 import Button from '@fogat/ui/components/base/buttons/Button.vue';
@@ -53,9 +53,7 @@ let request = 0;
 async function load() {
   const current = ++request;
   const serverId = props.serverId;
-  const wanted: PlayerList[] = bedrock.value
-    ? ['whitelist', 'ops']
-    : ['whitelist', 'ops', 'bannedPlayers', 'bannedIps'];
+  const wanted = listsOf(record.value?.kind);
   await run(async () => {
     const [players, deeds, ...lists] = await Promise.all([
       api.knownPlayers(serverId),
@@ -86,6 +84,7 @@ const MATCHES: Record<Filter, (player: KnownPlayer) => boolean> = {
   allowed: (player) => player.whitelisted,
   banned: (player) => player.banned,
 };
+const LIST_OF = { ops: 'ops', allowed: 'whitelist', banned: 'bannedPlayers' } as const;
 const filters = ref<Filter[]>([]);
 const options = computed(() =>
   (
@@ -96,7 +95,7 @@ const options = computed(() =>
       ['banned', t('players.banned')],
     ] as const
   )
-    .filter(([id]) => !bedrock.value || id !== 'banned')
+    .filter(([id]) => id === 'online' || listsOf(record.value?.kind).includes(LIST_OF[id]))
     .map(([id, label]) => ({ id: id as Filter, label, count: known.value.filter(MATCHES[id]).length })),
 );
 const query = ref('');
@@ -185,6 +184,7 @@ onMounted(load);
         </button>
         <template v-if="isOnline(player.name) && state?.ready">
           <Button
+            v-if="!cannot(record?.kind, 'talk')"
             icon-only
             :disabled="working"
             :aria-label="t('players.messageTitle', { name: player.name })"
@@ -194,6 +194,7 @@ onMounted(load);
             <MessageIcon class="size-icon-sm" aria-hidden="true" />
           </Button>
           <Button
+            v-if="!cannot(record?.kind, 'kick')"
             icon-only
             :disabled="working"
             :aria-label="`${t('players.kick')}: ${player.name}`"

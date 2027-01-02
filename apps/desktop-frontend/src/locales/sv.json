@@ -955,7 +955,7 @@
   "bedrock.updateNow": "Uppdatera",
   "create.groupBedrock": "För mobil, konsol och Windows",
   "kind.bedrock": "Den officiella servern för Bedrock-utgåvan.",
-  "create.versionBedrock": "Mojang erbjuder bara den nyaste versionen.",
+  "create.versionBedrock": "Den måste stämma med spelarnas spelversion.",
   "create.errorEula": "Godkänn licensen för att kunna ladda ner det.",
   "eula.acceptBedrock": "Jag har läst och godkänner Minecraft-licensen (EULA) och Microsofts integritetspolicy.",
   "eula.privacy": "Läs integritetspolicyn",
@@ -1092,7 +1092,7 @@
   "software.filesTitle": "Serverfiler",
   "software.keep": "Behåll filer",
   "software.keepText": "Världen, inställningarna och innehållet behålls, efter att en säkerhetskopia gjorts först. Moddar eller plugins från den tidigare programvaran kanske inte är kompatibla.",
-  "software.cannotKeep": "Java och Bedrock delar inte filer.",
+  "software.cannotKeep": "De här två servrarna delar inte filer.",
   "software.clean": "Ren installation med säkerhetskopia",
   "software.cleanText": "Servern installeras från grunden. Först sparas en fullständig, låst kopia under Säkerhetskopior.",
   "software.erase": "Ren installation utan säkerhetskopia",
@@ -2040,5 +2040,10 @@
   "jar.text": "Din egen server.jar. Fogat uppdaterar den inte.",
   "jar.replace": "Byt server.jar",
   "jar.confirm": "Servern kommer att använda {file} med Minecraft {version}.",
-  "jar.done": "server.jar har bytts ut."
+  "jar.done": "server.jar har bytts ut.",
+  "kind.endstone": "Den officiella servern med plugins i Python och C++.",
+  "kind.altay": "Lätt och med plugins från PocketMine. Använder inte Mojangs server.",
+  "kind.chorus": "En ny server skriven i Rust. Delar av spelet saknas fortfarande.",
+  "chorus.notice": "Chorus är ett experimentellt projekt från ett annat team. Det kan ännu inte sparka ut eller bannlysa spelare, och vissa varelser saknas. Behåll säkerhetskopior av dina världar.",
+  "chorus.ops": "Ändringarna gäller när servern startas om."
 }

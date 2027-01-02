@@ -1,5 +1,8 @@
 import arclightIcon from './assets/software/arclight.svg?url';
 import bedrockIcon from './assets/software/bedrock.svg?url';
+import altayIcon from './assets/software/altay.svg?url';
+import chorusIcon from './assets/software/chorus.svg?url';
+import endstoneIcon from './assets/software/endstone.svg?url';
 import fabricIcon from './assets/software/fabric.svg?url';
 import foliaIcon from './assets/software/folia.svg?url';
 import forgeIcon from './assets/software/forge.svg?url';
@@ -17,6 +20,9 @@ import vanillaIcon from './assets/software/vanilla.svg?url';
 const icons: Record<string, string> = {
   Vanilla: vanillaIcon,
   Bedrock: bedrockIcon,
+  Endstone: endstoneIcon,
+  Altay: altayIcon,
+  Chorus: chorusIcon,
   Paper: paperIcon,
   Purpur: purpurIcon,
   Leaf: leafIcon,

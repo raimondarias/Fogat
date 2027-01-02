@@ -44,7 +44,14 @@ const COMPRESSED: &[&str] = &[
     "xz", "zst", "lz4", "7z", "bz2", "mrpack",
 ];
 /// Folders a restore carries over from the current server instead of losing them.
-const KEPT_ON_RESTORE: &[&str] = &[BACKUPS_DIR, own::EDITS, own::TRASH, own::HORIZON];
+const KEPT_ON_RESTORE: &[&str] = &[
+    BACKUPS_DIR,
+    own::EDITS,
+    own::TRASH,
+    own::HORIZON,
+    own::PHP,
+    own::PYTHON,
+];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]

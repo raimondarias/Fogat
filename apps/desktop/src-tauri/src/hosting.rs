@@ -107,7 +107,7 @@ pub async fn hosting_move(
     blocking(app.clone(), move |state| {
         let record = record_of(state, server_id)?;
         let dir = server_dir(state, server_id)?;
-        if record.kind == "Bedrock" {
+        if fogat_core::bds::is_bedrock_kind(&record.kind) {
             return Err("Only Java servers can be moved to XeroHost for now.".to_string());
         }
         if fogat_core::own_jar::is_own(record.variant.as_deref()) {

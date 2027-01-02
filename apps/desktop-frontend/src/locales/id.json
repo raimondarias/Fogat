@@ -955,7 +955,7 @@
   "bedrock.updateNow": "Perbarui",
   "create.groupBedrock": "Untuk ponsel, konsol, dan Windows",
   "kind.bedrock": "Server resmi untuk edisi Bedrock.",
-  "create.versionBedrock": "Mojang hanya menyediakan versi terbaru.",
+  "create.versionBedrock": "Harus cocok dengan versi permainan para pemain.",
   "create.errorEula": "Setujui lisensi agar bisa mengunduhnya.",
   "eula.acceptBedrock": "Saya telah membaca dan menyetujui lisensi Minecraft (EULA) dan kebijakan privasi Microsoft.",
   "eula.privacy": "Baca kebijakan privasi",
@@ -1092,7 +1092,7 @@
   "software.filesTitle": "Berkas server",
   "software.keep": "Pertahankan berkas",
   "software.keepText": "Dunia, konfigurasi, dan konten dipertahankan, dengan cadangan sebelumnya. Mod atau plugin dari perangkat lunak sebelumnya mungkin tidak kompatibel.",
-  "software.cannotKeep": "Java dan Bedrock tidak berbagi berkas.",
+  "software.cannotKeep": "Kedua server ini tidak berbagi berkas.",
   "software.clean": "Pemasangan bersih dengan cadangan",
   "software.cleanText": "Server dipasang dari awal. Sebelumnya, cadangan lengkap dan terkunci disimpan di Cadangan.",
   "software.erase": "Pemasangan bersih tanpa cadangan",
@@ -2040,5 +2040,10 @@
   "jar.text": "server.jar Anda sendiri. Fogat tidak memperbaruinya.",
   "jar.replace": "Ganti server.jar",
   "jar.confirm": "Server akan menggunakan {file} dengan Minecraft {version}.",
-  "jar.done": "server.jar telah diganti."
+  "jar.done": "server.jar telah diganti.",
+  "kind.endstone": "Server resmi dengan plugin Python dan C++.",
+  "kind.altay": "Ringan, dengan plugin PocketMine. Tidak memakai server Mojang.",
+  "kind.chorus": "Server baru yang ditulis dengan Rust. Beberapa bagian permainan masih belum ada.",
+  "chorus.notice": "Chorus adalah proyek eksperimental dari tim lain. Server ini belum dapat mengeluarkan atau memblokir pemain, dan beberapa makhluk belum ada. Simpan cadangan dunia Anda.",
+  "chorus.ops": "Perubahan berlaku setelah server dimulai ulang."
 }

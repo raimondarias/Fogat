@@ -26,7 +26,9 @@ const FILES = {
   ubuntu: ['https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-amd64.tar.gz', 'e77b6f10c2590cef872b33ee9f635a0e3fd1f57fb074c0e52b5c7f56147a0c86'],
 };
 const MODULES = ['rng-core', 'virtio-rng', 'fuse', 'virtiofs', 'vsock', 'vmw_vsock_virtio_transport_common', 'vmw_vsock_virtio_transport', 'dummy'];
-const LIBRARIES = ['libc.so.6', 'libm.so.6', 'libdl.so.2', 'libpthread.so.0', 'librt.so.1', 'libresolv.so.2', 'libnss_dns.so.2', 'libnss_files.so.2', 'libgcc_s.so.1'];
+const LIBRARIES = ['libc.so.6', 'libm.so.6', 'libdl.so.2', 'libpthread.so.0', 'librt.so.1', 'libresolv.so.2', 'libnss_dns.so.2', 'libnss_files.so.2', 'libgcc_s.so.1',
+  // For Endstone: its Python and its plugins in C++.
+  'libutil.so.1', 'libstdc++.so.6'];
 
 const [arch, folder] = process.argv.slice(2);
 if (!['x64', 'arm64'].includes(arch) || !folder) throw new Error('node scripts/build-guest.mjs <x64|arm64> <folder>');

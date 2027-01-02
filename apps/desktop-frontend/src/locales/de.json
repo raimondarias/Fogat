@@ -955,7 +955,7 @@
   "bedrock.updateNow": "Aktualisieren",
   "create.groupBedrock": "Für Handy, Konsole und Windows",
   "kind.bedrock": "Der offizielle Server für die Bedrock-Edition.",
-  "create.versionBedrock": "Mojang bietet nur die neueste Version an.",
+  "create.versionBedrock": "Sie muss zur Spielversion der Spieler passen.",
   "create.errorEula": "Akzeptiere die Lizenz, um ihn herunterladen zu können.",
   "eula.acceptBedrock": "Ich habe die Minecraft-Lizenz (EULA) und die Datenschutzerklärung von Microsoft gelesen und akzeptiere sie.",
   "eula.privacy": "Datenschutzerklärung lesen",
@@ -1092,7 +1092,7 @@
   "software.filesTitle": "Serverdateien",
   "software.keep": "Dateien behalten",
   "software.keepText": "Welt, Einstellungen und Inhalte bleiben erhalten; vorher wird eine Sicherung erstellt. Mods oder Plugins der bisherigen Software sind eventuell nicht kompatibel.",
-  "software.cannotKeep": "Java und Bedrock teilen keine Dateien.",
+  "software.cannotKeep": "Diese beiden Server teilen keine Dateien.",
   "software.clean": "Neuinstallation mit Sicherung",
   "software.cleanText": "Der Server wird neu installiert. Vorher wird eine vollständige, gesperrte Sicherung angelegt.",
   "software.erase": "Neuinstallation ohne Sicherung",
@@ -2040,5 +2040,10 @@
   "jar.text": "Deine eigene server.jar. Fogat aktualisiert sie nicht.",
   "jar.replace": "server.jar ersetzen",
   "jar.confirm": "Der Server verwendet dann {file} mit Minecraft {version}.",
-  "jar.done": "server.jar ersetzt."
+  "jar.done": "server.jar ersetzt.",
+  "kind.endstone": "Der offizielle Server mit Plugins in Python und C++.",
+  "kind.altay": "Schlank und mit PocketMine-Plugins. Nutzt nicht den Server von Mojang.",
+  "kind.chorus": "Ein neuer Server, geschrieben in Rust. Teile des Spiels fehlen noch.",
+  "chorus.notice": "Chorus ist ein experimentelles Projekt eines anderen Teams. Es kann Spieler noch nicht hinauswerfen oder sperren, und einige Kreaturen fehlen. Behalte Sicherungen deiner Welten.",
+  "chorus.ops": "Änderungen gelten nach dem Neustart des Servers."
 }

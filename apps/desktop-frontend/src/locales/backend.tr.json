@@ -438,7 +438,6 @@
   "The server stopped while it was being measured.": "Ölçülürken sunucu durdu.",
   "This server is already being measured.": "Bu sunucu zaten ölçülüyor.",
   "This server has no spark that Fogat can use.": "Bu sunucuda Fogat'ın kullanabileceği bir spark yok.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock yalnızca en yeni sürümünü sunar. Ona geçmek için “Sürümü değiştir” seçeneğini kullanın.",
   "The previous version of {} is no longer there.": "{} için önceki sürüm artık yok.",
   "The last update was left halfway. Start the server to finish it.": "Son güncelleme yarım kaldı. Tamamlamak için sunucuyu başlatın.",
   "The check was cancelled.": "Denetim iptal edildi.",
@@ -543,5 +542,10 @@
   "The server.jar of this server is missing. Choose it again.": "Bu sunucunun server.jar dosyası eksik. Yeniden seçin.",
   "This server uses your own server.jar. Replace that file instead.": "Bu sunucu kendi server.jar dosyanızı kullanıyor. Bunun yerine o dosyayı değiştirin.",
   "A server with your own server.jar cannot be moved to XeroHost yet.": "Kendi server.jar dosyanızı kullanan bir sunucu henüz XeroHost'a taşınamaz.",
-  "The world is being saved or copied. Wait until it finishes and try again.": "Dünya kaydediliyor veya kopyalanıyor. Bitmesini bekleyip yeniden deneyin."
+  "The world is being saved or copied. Wait until it finishes and try again.": "Dünya kaydediliyor veya kopyalanıyor. Bitmesini bekleyip yeniden deneyin.",
+  "This server does not work on this device yet.": "Bu sunucu henüz bu cihazda çalışmıyor.",
+  "Could not find {}: {}": "{} bulunamadı: {}",
+  "Looking for {}…": "{} aranıyor…",
+  "{} does not have that list.": "{} bu listeye sahip değil.",
+  "{} cannot do that yet.": "{} bunu henüz yapamıyor."
 }

@@ -968,7 +968,7 @@
   "bedrock.updateNow": "Aktualizovat",
   "create.groupBedrock": "Pro mobil, konzole a Windows",
   "kind.bedrock": "Oficiální server pro edici Bedrock.",
-  "create.versionBedrock": "Mojang nabízí jen nejnovější verzi.",
+  "create.versionBedrock": "Musí odpovídat verzi hry hráčů.",
   "create.errorEula": "Pro stažení přijměte licenci.",
   "eula.acceptBedrock": "Přečetl jsem si licenci Minecraftu (EULA) a zásady ochrany osobních údajů Microsoftu a souhlasím s nimi.",
   "eula.privacy": "Přečíst zásady ochrany osobních údajů",
@@ -1109,7 +1109,7 @@
   "software.filesTitle": "Soubory serveru",
   "software.keep": "Ponechat soubory",
   "software.keepText": "Svět, nastavení a obsah se ponechají a nejprve se vytvoří záloha. Mody nebo pluginy předchozího softwaru nemusí být kompatibilní.",
-  "software.cannotKeep": "Java a Bedrock nesdílejí soubory.",
+  "software.cannotKeep": "Tyto dva servery nesdílejí soubory.",
   "software.clean": "Čistá instalace se zálohou",
   "software.cleanText": "Server se nainstaluje od začátku. Nejprve se v sekci Zálohy uloží úplná uzamčená kopie.",
   "software.erase": "Čistá instalace bez zálohy",
@@ -2062,5 +2062,10 @@
   "jar.text": "Váš vlastní server.jar. Fogat ho neaktualizuje.",
   "jar.replace": "Vyměnit server.jar",
   "jar.confirm": "Server bude používat {file} s Minecraftem {version}.",
-  "jar.done": "server.jar vyměněn."
+  "jar.done": "server.jar vyměněn.",
+  "kind.endstone": "Oficiální server s pluginy v Pythonu a C++.",
+  "kind.altay": "Nenáročný, s pluginy PocketMine. Nepoužívá server Mojangu.",
+  "kind.chorus": "Nový server napsaný v Rustu. Některé části hry zatím chybí.",
+  "chorus.notice": "Chorus je experimentální projekt jiného týmu. Zatím neumí vyhazovat ani blokovat hráče a některá stvoření chybí. Uchovávejte zálohy svých světů.",
+  "chorus.ops": "Změny se projeví po restartu serveru."
 }

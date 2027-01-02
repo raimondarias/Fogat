@@ -955,7 +955,7 @@
   "bedrock.updateNow": "Atualizar",
   "create.groupBedrock": "Para celular, console e Windows",
   "kind.bedrock": "O servidor oficial para a edição Bedrock.",
-  "create.versionBedrock": "A Mojang só oferece a versão mais recente.",
+  "create.versionBedrock": "Precisa ser compatível com a versão do jogo dos jogadores.",
   "create.errorEula": "Aceite a licença para poder baixá-lo.",
   "eula.acceptBedrock": "Li e aceito a licença do Minecraft (EULA) e a política de privacidade da Microsoft.",
   "eula.privacy": "Ler a política de privacidade",
@@ -1092,7 +1092,7 @@
   "software.filesTitle": "Arquivos do servidor",
   "software.keep": "Manter os arquivos",
   "software.keepText": "O mundo, a configuração e o conteúdo são mantidos, com um backup prévio. Mods ou plugins do software anterior podem não ser compatíveis.",
-  "software.cannotKeep": "Java e Bedrock não compartilham arquivos.",
+  "software.cannotKeep": "Esses dois servidores não compartilham arquivos.",
   "software.clean": "Instalação limpa com backup",
   "software.cleanText": "O servidor é instalado do zero. Antes, uma cópia completa e protegida é salva em Backups.",
   "software.erase": "Instalação limpa sem backup",
@@ -2040,5 +2040,10 @@
   "jar.text": "Seu próprio server.jar. O Fogat não o atualiza.",
   "jar.replace": "Trocar server.jar",
   "jar.confirm": "O servidor usará {file} com Minecraft {version}.",
-  "jar.done": "server.jar trocado."
+  "jar.done": "server.jar trocado.",
+  "kind.endstone": "O servidor oficial com plugins em Python e C++.",
+  "kind.altay": "Leve e com plugins do PocketMine. Não usa o servidor da Mojang.",
+  "kind.chorus": "Um servidor novo escrito em Rust. Ainda faltam partes do jogo.",
+  "chorus.notice": "O Chorus é um projeto experimental de outra equipe. Ainda não pode expulsar nem banir jogadores, e faltam algumas criaturas. Mantenha cópias dos seus mundos.",
+  "chorus.ops": "As mudanças valem quando o servidor reinicia."
 }

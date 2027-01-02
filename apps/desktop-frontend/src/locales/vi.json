@@ -955,7 +955,7 @@
   "bedrock.updateNow": "Cập nhật",
   "create.groupBedrock": "Cho di động, máy chơi game và Windows",
   "kind.bedrock": "Máy chủ chính thức của phiên bản Bedrock.",
-  "create.versionBedrock": "Mojang chỉ cung cấp phiên bản mới nhất.",
+  "create.versionBedrock": "Phải khớp với phiên bản trò chơi của người chơi.",
   "create.errorEula": "Chấp nhận giấy phép để có thể tải xuống.",
   "eula.acceptBedrock": "Tôi đã đọc và chấp nhận giấy phép Minecraft (EULA) và chính sách quyền riêng tư của Microsoft.",
   "eula.privacy": "Đọc chính sách quyền riêng tư",
@@ -1092,7 +1092,7 @@
   "software.filesTitle": "Tệp máy chủ",
   "software.keep": "Giữ tệp",
   "software.keepText": "Thế giới, cài đặt và nội dung được giữ lại, có bản sao lưu tạo trước. Mod hoặc plugin của phần mềm trước có thể không tương thích.",
-  "software.cannotKeep": "Java và Bedrock không dùng chung tệp.",
+  "software.cannotKeep": "Hai máy chủ này không dùng chung tệp.",
   "software.clean": "Cài đặt sạch có sao lưu",
   "software.cleanText": "Máy chủ được cài từ đầu. Một bản sao đầy đủ, có khóa được lưu ở Sao lưu trước.",
   "software.erase": "Cài đặt sạch không sao lưu",
@@ -2040,5 +2040,10 @@
   "jar.text": "server.jar của riêng bạn. Fogat không cập nhật tệp này.",
   "jar.replace": "Thay server.jar",
   "jar.confirm": "Máy chủ sẽ dùng {file} với Minecraft {version}.",
-  "jar.done": "Đã thay server.jar."
+  "jar.done": "Đã thay server.jar.",
+  "kind.endstone": "Máy chủ chính thức với plugin viết bằng Python và C++.",
+  "kind.altay": "Nhẹ, dùng plugin của PocketMine. Không dùng máy chủ của Mojang.",
+  "kind.chorus": "Máy chủ mới viết bằng Rust. Một số phần của trò chơi vẫn còn thiếu.",
+  "chorus.notice": "Chorus là dự án thử nghiệm của một nhóm khác. Nó chưa thể đuổi hay cấm người chơi và còn thiếu một số sinh vật. Hãy giữ bản sao lưu các thế giới của bạn.",
+  "chorus.ops": "Thay đổi có hiệu lực khi máy chủ khởi động lại."
 }

@@ -19,6 +19,9 @@ export type Scene =
   | 'Quilt'
   | 'Vanilla'
   | 'Bedrock'
+  | 'Endstone'
+  | 'Altay'
+  | 'Chorus'
   | 'Soulshale'
   | 'Horizon'
   | 'modpack'
@@ -193,6 +196,77 @@ const scenes: Record<Scene, (paint: Paint, frame: number) => void> = {
       if (rise < 9) paint(57 + i * 9, 42 - rise, 1, 1, i % 2 ? '#ffb020' : '#ff6b1a');
     }
     for (let x = 0; x < SCENE_WIDTH; x += 10) paint(x + ((x / 10) % 3), 45, 6, 3, '#1b1f27');
+  },
+  Endstone(paint, frame) {
+    // Pale islands that float in the dark, tied to each other by lights.
+    sky(paint, ['#0d0a17', '#130f22', '#1a152e', '#221b3b', '#2b2249']);
+    stars(paint, 34, '#b9a8e8', 57, frame);
+    for (const [x, y, w] of [[6, 27, 40], [58, 20, 44], [116, 29, 38]] as const) {
+      paint(x, y, w, 3, '#efecb9');
+      paint(x, y + 3, w, 3, '#d9d596');
+      for (let row = 0; row < 4; row++) {
+        const cut = (row + 1) * 4;
+        if (w > cut * 2) paint(x + cut, y + 6 + row * 3, w - cut * 2, 3, row % 2 ? '#a9a46c' : '#c6c184');
+      }
+      for (let at = x + 4; at < x + w - 3; at += 9) paint(at, y + 2 + (at % 3), 3, 1, '#b0ab74');
+    }
+    // What is added to it: a block of plugins on the biggest one.
+    paint(72, 10, 16, 10, '#ff6b1a');
+    paint(72, 10, 16, 3, '#ffb020');
+    paint(75, 6, 3, 4, '#aab6c9');
+    paint(82, 6, 3, 4, '#aab6c9');
+    for (const [from, to, y] of [[46, 58, 25], [102, 116, 25]] as const) {
+      for (let x = from; x < to; x += 3) paint(x, y, 2, 1, (x + frame) % 4 < 2 ? '#ffb020' : '#6a5a2c');
+    }
+  },
+  Altay(paint, frame) {
+    // High snowy mountains over a valley of fir trees.
+    sky(paint, ['#3c78b8', '#568fca', '#78a9da', '#9dc4e8', '#c3ddf2']);
+    drift(paint, 12, 6, '#ffffff', frame);
+    drift(paint, 106, 10, '#eaf4fc', frame, 7);
+    for (const [top, y, rock, shade] of [[34, 10, '#8795b3', '#73819f'], [122, 7, '#8795b3', '#73819f'], [78, 3, '#6f7f9c', '#5b6a86']] as const) {
+      for (let row = 0; y + row * 2 < SCENE_HEIGHT; row++) {
+        const half = 2 + row * 3;
+        paint(top - half, y + row * 2, half, 2, rock);
+        paint(top, y + row * 2, half, 2, shade);
+        if (row < 5) {
+          paint(top - half, y + row * 2, half - (row % 2), 2, '#ffffff');
+          paint(top, y + row * 2, half - 1 - (row % 2), 2, '#d8e6f4');
+        }
+      }
+    }
+    hills(paint, 40, 2, 1.1, '#58a04c', '#3b7a4f');
+    for (const x of [4, 15, 27, 44, 101, 117, 133, 148]) {
+      const y = 31 + (x % 4);
+      paint(x + 2, y, 1, 2, '#234f38');
+      paint(x + 1, y + 2, 3, 3, '#2b6244');
+      paint(x, y + 5, 5, 4, '#234f38');
+      paint(x + 2, y + 9, 1, 2, '#5b3d25');
+    }
+  },
+  Chorus(paint, frame) {
+    // A garden of tall plants in flower, at night.
+    sky(paint, ['#140d24', '#1e1436', '#2a1c4a', '#38265f', '#483176']);
+    stars(paint, 26, '#e3bdf7', 73, frame);
+    hills(paint, 40, 1.5, 0.4, '#d9d596', '#a9a46c');
+    const flower = (x: number, y: number, open: boolean) => {
+      paint(x - 2, y - 2, 5, 5, '#c58be8');
+      paint(x - 1, y - 1, 3, 3, open ? '#ffffff' : '#e3bdf7');
+      paint(x, y, 1, 1, '#ffd36b');
+    };
+    for (const [x, top, late] of [[22, 16, 0], [58, 9, 5], [97, 13, 9], [136, 18, 3]] as const) {
+      paint(x - 1, top + 6, 4, 42 - top - 6, '#7d4aa0');
+      paint(x - 1, top + 6, 1, 42 - top - 6, '#a06cc4');
+      for (const [side, up] of [[-9, 5], [9, 9]] as const) {
+        const y = top + 8 + up;
+        paint(side < 0 ? x + side : x + 2, y, 9, 3, '#7d4aa0');
+        paint(x + side, y - 7, 3, 8, '#7d4aa0');
+        paint(x + side, y - 7, 1, 8, '#a06cc4');
+        flower(x + side + 1, y - 9, (frame + late + up) % 16 < 8);
+      }
+      paint(x, top + 1, 2, 6, '#7d4aa0');
+      flower(x + 1, top, (frame + late) % 16 >= 8);
+    }
   },
   Soulshale(paint, frame) {
     // A valley of slate, cut in layers, with blue-green fires.

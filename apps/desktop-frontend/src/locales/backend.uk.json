@@ -438,7 +438,6 @@
   "The server stopped while it was being measured.": "Сервер зупинився, поки тривало вимірювання.",
   "This server is already being measured.": "Цей сервер уже вимірюється.",
   "This server has no spark that Fogat can use.": "На цьому сервері немає spark, який міг би використати Fogat.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock пропонує лише найновішу версію. Скористайтеся «Змінити версію», щоб перейти на неї.",
   "The previous version of {} is no longer there.": "Попередньої версії {} більше немає.",
   "The last update was left halfway. Start the server to finish it.": "Останнє оновлення не було завершене. Запустіть сервер, щоб завершити його.",
   "The check was cancelled.": "Перевірку скасовано.",
@@ -543,5 +542,10 @@
   "The server.jar of this server is missing. Choose it again.": "Немає server.jar цього сервера. Виберіть його знову.",
   "This server uses your own server.jar. Replace that file instead.": "Цей сервер використовує ваш власний server.jar. Замініть цей файл.",
   "A server with your own server.jar cannot be moved to XeroHost yet.": "Сервер із власним server.jar поки не можна перенести на XeroHost.",
-  "The world is being saved or copied. Wait until it finishes and try again.": "Світ зберігається або копіюється. Дочекайтеся завершення й спробуйте знову."
+  "The world is being saved or copied. Wait until it finishes and try again.": "Світ зберігається або копіюється. Дочекайтеся завершення й спробуйте знову.",
+  "This server does not work on this device yet.": "Цей сервер ще не працює на цьому пристрої.",
+  "Could not find {}: {}": "Не вдалося знайти {}: {}",
+  "Looking for {}…": "Пошук {}…",
+  "{} does not have that list.": "У {} немає такого списку.",
+  "{} cannot do that yet.": "{} ще цього не вміє."
 }

@@ -92,7 +92,7 @@ fn rules_change_on_and_off() {
         let dir = base.path().join("copy");
         std::fs::create_dir_all(&dir).unwrap();
         properties::write_eula(&dir, true).unwrap();
-        bds::install(&dir, &mut |_| {}).unwrap();
+        bds::install(&dir, &bds::versions().unwrap()[0], &mut |_| {}).unwrap();
         bds::first_settings(&dir, "Rules", 19160).unwrap();
         dir
     };

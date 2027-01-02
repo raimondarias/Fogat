@@ -18,6 +18,9 @@ const REST = 36;
 const SKIES: Record<string, { sky: string[]; hill: string; ground: string; roof: string; dark?: boolean }> = {
   Vanilla: { sky: ['#3f8fd0', '#5aa9e6', '#7fbfec', '#a6d5f4'], hill: '#5f9f52', ground: '#6fae58', roof: '#a5482f' },
   Bedrock: { sky: ['#14161c', '#1c2029', '#262c38', '#333b4a'], hill: '#2b303b', ground: '#3a404d', roof: '#3fa7a0', dark: true },
+  Endstone: { sky: ['#130f22', '#1a152e', '#221b3b', '#2b2249'], hill: '#c6c184', ground: '#e5e2a8', roof: '#ff6b1a', dark: true },
+  Altay: { sky: ['#568fca', '#78a9da', '#9dc4e8', '#c3ddf2'], hill: '#6f7f9c', ground: '#58a04c', roof: '#5b6a86' },
+  Chorus: { sky: ['#1e1436', '#2a1c4a', '#38265f', '#483176'], hill: '#7d4aa0', ground: '#d9d596', roof: '#c58be8', dark: true },
   Soulshale: { sky: ['#0b1417', '#12242a', '#1a3438', '#244547'], hill: '#2b3242', ground: '#3a4256', roof: '#2fa39c', dark: true },
   Horizon: { sky: ['#1c2a52', '#4a4a86', '#b8647a', '#f2a15c'], hill: '#2a3f66', ground: '#2f6a6a', roof: '#ff6b1a', dark: true },
   Paper: { sky: ['#2a62a5', '#3c7bc0', '#5e9cdb', '#8dbdeb'], hill: '#3f7f6c', ground: '#4f9674', roof: '#d2453d' },

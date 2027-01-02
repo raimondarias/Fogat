@@ -5,7 +5,7 @@
 
 use crate::keeper::{self, Order, Record, Said, Shut, Snapshot, Visit, Wish};
 use crate::startup::Startup;
-use crate::{bds, CoreError};
+use crate::{altay, bds, chorus, CoreError};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::net::TcpStream;
@@ -886,9 +886,20 @@ pub(crate) fn bedrock_player(line: &str) -> Option<(&str, &str)> {
     bds::player_in(message_of(line)).map(|(name, xuid, _)| (name, xuid))
 }
 
+/// Who joins or leaves, for the servers that do not say their number.
+pub(crate) fn mover(line: &str) -> Option<&str> {
+    match server_event(line)? {
+        ServerEvent::Joined(name) | ServerEvent::Left(name) => Some(name),
+        _ => None,
+    }
+}
+
 fn is_saved_message(line: &str) -> bool {
     let message = message_of(line);
-    message.starts_with("Saved the game") || message.starts_with("Saved the world")
+    message.starts_with("Saved the game")
+        || message.starts_with("Saved the world")
+        // Altay's.
+        || message.starts_with("[CONSOLE: Save completed")
 }
 
 /// What Minecraft prints when it closes because of an error.
@@ -900,7 +911,23 @@ const BROKE: &[&str] = &[
 
 fn server_event(line: &str) -> Option<ServerEvent<'_>> {
     let message = message_of(line);
+    if let Some(said) = chorus::message_of(line) {
+        return match chorus::player_in(line) {
+            Some((name, true)) => Some(ServerEvent::Joined(name)),
+            Some((name, false)) => Some(ServerEvent::Left(name)),
+            None => said
+                .starts_with("started on ")
+                .then_some(ServerEvent::Ready),
+        };
+    }
     if let Some((name, _, joined)) = bds::player_in(message) {
+        return Some(if joined {
+            ServerEvent::Joined(name)
+        } else {
+            ServerEvent::Left(name)
+        });
+    }
+    if let Some((name, joined)) = altay::player_in(message) {
         return Some(if joined {
             ServerEvent::Joined(name)
         } else {

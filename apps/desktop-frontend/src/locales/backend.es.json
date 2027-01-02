@@ -438,7 +438,6 @@
   "The server stopped while it was being measured.": "El servidor se paró mientras se medía.",
   "This server is already being measured.": "Este servidor ya se está midiendo.",
   "This server has no spark that Fogat can use.": "Este servidor no tiene un spark que Fogat pueda usar.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock solo ofrece su versión más reciente. Usa «Cambiar versión» para pasar a ella.",
   "The previous version of {} is no longer there.": "La versión anterior de {} ya no está.",
   "The last update was left halfway. Start the server to finish it.": "La última actualización quedó a medias. Inicia el servidor para terminarla.",
   "The check was cancelled.": "Se canceló la comprobación.",
@@ -543,5 +542,10 @@
   "The server.jar of this server is missing. Choose it again.": "Falta el server.jar de este servidor. Elígelo de nuevo.",
   "This server uses your own server.jar. Replace that file instead.": "Este servidor usa tu propio server.jar. Cambia ese archivo en su lugar.",
   "A server with your own server.jar cannot be moved to XeroHost yet.": "Un servidor con tu propio server.jar todavía no se puede pasar a XeroHost.",
-  "The world is being saved or copied. Wait until it finishes and try again.": "El mundo se está guardando o copiando. Espera a que termine e inténtalo de nuevo."
+  "The world is being saved or copied. Wait until it finishes and try again.": "El mundo se está guardando o copiando. Espera a que termine e inténtalo de nuevo.",
+  "This server does not work on this device yet.": "Este servidor todavía no funciona en este dispositivo.",
+  "Could not find {}: {}": "No se encontró {}: {}",
+  "Looking for {}…": "Buscando {}…",
+  "{} does not have that list.": "{} no tiene esa lista.",
+  "{} cannot do that yet.": "{} todavía no puede hacer eso."
 }

@@ -438,7 +438,6 @@
   "The server stopped while it was being measured.": "A szerver leállt a mérés közben.",
   "This server is already being measured.": "Ennek a szervernek már folyik a mérése.",
   "This server has no spark that Fogat can use.": "Ennek a szerveren nincs olyan spark, amelyet a Fogat használhatna.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "A Bedrock csak a legújabb verzióját kínálja. A „Verzió módosítása” használatával válts át rá.",
   "The previous version of {} is no longer there.": "A(z) {} előző verziója már nincs meg.",
   "The last update was left halfway. Start the server to finish it.": "A legutóbbi frissítés félbemaradt. Indítsd el a szervert a befejezéséhez.",
   "The check was cancelled.": "Az ellenőrzést megszakították.",
@@ -543,5 +542,10 @@
   "The server.jar of this server is missing. Choose it again.": "Hiányzik a szerver server.jar fájlja. Válaszd ki újra.",
   "This server uses your own server.jar. Replace that file instead.": "Ez a szerver a saját server.jar fájlodat használja. Inkább azt a fájlt cseréld le.",
   "A server with your own server.jar cannot be moved to XeroHost yet.": "Saját server.jar fájlt használó szerver még nem költöztethető a XeroHostra.",
-  "The world is being saved or copied. Wait until it finishes and try again.": "A világ mentése vagy másolása folyamatban van. Várd meg, amíg befejeződik, majd próbáld újra."
+  "The world is being saved or copied. Wait until it finishes and try again.": "A világ mentése vagy másolása folyamatban van. Várd meg, amíg befejeződik, majd próbáld újra.",
+  "This server does not work on this device yet.": "Ez a szerver még nem működik ezen az eszközön.",
+  "Could not find {}: {}": "Nem található: {}: {}",
+  "Looking for {}…": "{} keresése…",
+  "{} does not have that list.": "Ennek nincs ilyen listája: {}.",
+  "{} cannot do that yet.": "Erre még nem képes: {}."
 }

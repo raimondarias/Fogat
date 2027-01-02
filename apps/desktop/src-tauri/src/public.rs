@@ -24,7 +24,7 @@ pub fn forget(state: &AppState, server_id: i64) {
 fn target_of(state: &AppState, record: &ServerRecord) -> Option<Target> {
     let dir = dir_of(record, &with_db(state, |db| db.get_settings()).ok()?);
     let (map, ports) = network::opened(state, record.id, &dir);
-    if record.kind == bds::KIND {
+    if bds::is_bedrock_kind(&record.kind) {
         return Some(Target {
             java: None,
             bedrock: Some(properties::server_port(&dir)),

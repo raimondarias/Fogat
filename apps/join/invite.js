@@ -9,7 +9,7 @@ const FILES = 'https://cdn.modrinth.com/';
 const API = 'https://api.modrinth.com/v2';
 
 const LOADERS = { Fabric: 'fabric-loader', Quilt: 'quilt-loader', Forge: 'forge', NeoForge: 'neoforge' };
-const KINDS = ['Vanilla', 'Paper', 'Purpur', 'Leaf', 'Arclight', 'Spigot', 'Folia', 'Sponge', 'Soulshale', 'Horizon', 'Bedrock', ...Object.keys(LOADERS)];
+const KINDS = ['Vanilla', 'Paper', 'Purpur', 'Leaf', 'Arclight', 'Spigot', 'Folia', 'Sponge', 'Soulshale', 'Horizon', 'Bedrock', 'Endstone', 'Altay', 'Chorus', ...Object.keys(LOADERS)];
 
 const unseen = /[\p{Cc}\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/gu;
 const text = (raw) => (typeof raw === 'string' ? [...raw.replace(unseen, '')].slice(0, 80).join('').trim() : '');
@@ -48,7 +48,7 @@ const secure = (raw) => {
     return null;
   }
 };
-export const SCENES = ['welcome', 'vanilla', 'paper', 'purpur', 'leaf', 'arclight', 'spigot', 'folia', 'sponge', 'fabric', 'quilt', 'forge', 'neoforge', 'soulshale', 'horizon', 'bedrock', 'modpack'];
+export const SCENES = ['welcome', 'vanilla', 'paper', 'purpur', 'leaf', 'arclight', 'spigot', 'folia', 'sponge', 'fabric', 'quilt', 'forge', 'neoforge', 'soulshale', 'horizon', 'bedrock', 'endstone', 'altay', 'chorus', 'modpack'];
 const picture = (raw) => (SCENES.includes(raw) ? raw : image(raw));
 
 const BLOCKS = {

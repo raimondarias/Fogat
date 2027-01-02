@@ -8,7 +8,7 @@
 //! that changes on every start. Without the secret, nothing is said nor heard.
 
 use crate::processes::{Console, ConsoleLine, End};
-use crate::{bds, horizon, soulshale, CoreError};
+use crate::{bds, endstone, horizon, soulshale, CoreError};
 use serde::{Deserialize, Serialize};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Ipv4Addr, Shutdown, SocketAddr, TcpListener, TcpStream};
@@ -419,6 +419,9 @@ impl Shared {
                 // Its files do not say who has joined.
                 if let Some((name, xuid)) = crate::processes::bedrock_player(&text) {
                     bds::remember(dir, name, xuid);
+                } else if let Some(name) = crate::processes::mover(&text) {
+                    let key = format!("{}{}", bds::UNKNOWN, name.to_lowercase());
+                    bds::remember(dir, name, &key);
                 }
             }
             let mut state = lock(&self.state);
@@ -542,6 +545,9 @@ fn command_for(order: &Order) -> Command {
         if let Ok(joined) = std::env::join_paths(paths) {
             command.env("PATH", joined);
         }
+    }
+    if endstone::is_here(&order.dir) {
+        command.envs(endstone::environment(&order.dir));
     }
     #[cfg(target_os = "android")]
     if bedrock {

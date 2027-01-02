@@ -91,6 +91,10 @@ pub struct PlayerState {
 
 /// Nothing if they have never joined.
 pub fn read(server_dir: &Path, uuid: &str) -> Result<Option<PlayerState>, CoreError> {
+    // These keep them in their own way.
+    if crate::chorus::is_here(server_dir) || crate::altay::is_here(server_dir) {
+        return Ok(None);
+    }
     if bds::is_bedrock(server_dir) {
         return read_bedrock(server_dir, uuid, None);
     }

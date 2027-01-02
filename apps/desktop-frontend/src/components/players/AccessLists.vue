@@ -6,6 +6,7 @@ import * as api from '../../api';
 import type { KnownPlayer, PlayerEntry, PlayerList } from '../../api';
 import { formatMoment, usePlayerActions } from '../../composables/players';
 import { refreshStates, useServer } from '../../composables/servers';
+import { isChorus, listsOf } from '../../composables/serverTabs';
 import { t, type TextKey } from '../../i18n';
 import Switch from '../Switch.vue';
 import TabBar from '../TabBar.vue';
@@ -20,7 +21,7 @@ const props = defineProps<{
   bedrock: boolean;
 }>();
 const emit = defineEmits<{ changed: [] }>();
-const { state } = useServer(() => props.serverId);
+const { record, state } = useServer(() => props.serverId);
 const { working, blocked, change, setList } = usePlayerActions(
   () => props.serverId,
   () => emit('changed'),
@@ -32,14 +33,13 @@ const LISTS: Record<PlayerList, { label: TextKey; hint: TextKey; empty: TextKey;
   bannedPlayers: { label: 'players.banned', hint: 'players.bannedHint', empty: 'players.bannedEmpty', icon: LockIcon },
   bannedIps: { label: 'players.bannedIps', hint: 'players.bannedIpsHint', empty: 'players.bannedEmpty', icon: GlobeIcon },
 };
-/** Bedrock's server has no bans: whoever must not come in stays off the allowed list. */
+/** Each server has its own: without bans, whoever must not come in stays off the allowed list. */
 const tabs = computed(() =>
-  (Object.keys(LISTS) as PlayerList[])
-    .filter((list) => !props.bedrock || list === 'whitelist' || list === 'ops')
+  listsOf(record.value?.kind)
     .map((value) => ({ value, label: t(LISTS[value].label), count: props.entries[value].length, icon: LISTS[value].icon })),
 );
 
-const current = ref<PlayerList>('whitelist');
+const current = ref<PlayerList>(listsOf(record.value?.kind)[0] ?? 'ops');
 const name = ref('');
 const reason = ref('');
 const isBan = computed(() => current.value === 'bannedPlayers' || current.value === 'bannedIps');
@@ -87,6 +87,7 @@ watch(current, () => {
     />
     <p v-else class="m-0 mb-4 text-secondary">{{ t(LISTS[current].hint) }}</p>
     <p v-if="bedrock" class="-mt-2 mb-4 text-sm text-secondary">{{ t('players.xbox') }}</p>
+    <p v-if="isChorus(record?.kind)" class="-mt-2 mb-4 text-sm text-secondary">{{ t('chorus.ops') }}</p>
 
     <form class="flex flex-wrap gap-2" @submit.prevent="add">
       <Input

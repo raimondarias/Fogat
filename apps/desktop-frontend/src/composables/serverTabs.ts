@@ -20,6 +20,7 @@ import {
 import type { Component } from 'vue';
 
 import type { Permission } from '../access';
+import type { PlayerList } from '../api';
 import { isFar, isShared } from '../farCalls';
 import type { TextKey } from '../i18n';
 import { may } from './devices';
@@ -51,20 +52,41 @@ export function jarsOf(kind = '', variant?: string | null): JarKind[] {
 /** CurseForge's plugins are the ones of Bukkit, which these do not run. */
 export const isOnCurseforge = (kind = '') => kind !== 'Folia' && kind !== 'Sponge';
 
-/** Mojang's own server for Bedrock. */
-export const isBedrock = (kind?: string) => kind === 'Bedrock';
+/** Whether its players and worlds are Bedrock's, whoever made the server. */
+export const isBedrock = (kind = '') => ['Bedrock', 'Endstone', 'Altay', 'Chorus'].includes(kind);
+/** The ones with Mojang's own server inside, whose licence comes before the download. */
+export const isMojangs = (kind?: string) => kind === 'Bedrock' || kind === 'Endstone';
+/** Chorus is young: it does not ban, kick nor keep a list of who may join. */
+export const isChorus = (kind?: string) => kind === 'Chorus';
+export const isAltay = (kind?: string) => kind === 'Altay';
+/** Whether the files of one are of any use to the other, like in the core. */
+export const canShareFiles = (from: string, to: string) =>
+  from === to || (isMojangs(from) && isMojangs(to)) || (!isBedrock(from) && !isBedrock(to));
+/** The lists of players that it has. */
+export function listsOf(kind = ''): PlayerList[] {
+  if (isChorus(kind)) return ['ops'];
+  if (isMojangs(kind)) return ['whitelist', 'ops'];
+  return isAltay(kind) ? ['whitelist', 'ops', 'bannedPlayers'] : ['whitelist', 'ops', 'bannedPlayers', 'bannedIps'];
+}
+/** What a young server cannot do yet to who is playing. */
+export const cannot = (kind: string | undefined, deed: 'talk' | 'kick' | 'mode' | 'teleport' | 'clear' | 'levels') =>
+  (isChorus(kind) && deed !== 'levels') || (isAltay(kind) && deed === 'levels');
+/** Whether what its players carry can be seen. */
+export const showsInventory = (kind?: string) => !isChorus(kind) && !isAltay(kind);
 /** A server written in Rust by its own project, still a beta. */
 export const isSoulshale = (kind?: string) => kind === 'Soulshale';
 /** Minecraft rewritten in Rust by its own project, with a build every day. */
 export const isHorizon = (kind?: string) => kind === 'Horizon';
 /** New engines whose rough edges are still being found. */
-export const isExperimental = (kind?: string) => kind === 'Soulshale' || kind === 'Horizon' || kind === 'Arclight' || kind === 'Folia' || kind === 'Sponge';
+export const isExperimental = (kind?: string) => kind === 'Soulshale' || kind === 'Horizon' || kind === 'Arclight' || kind === 'Folia' || kind === 'Sponge' || isChorus(kind);
 /** One program, no Java: no memory nor JVM options to choose. */
 export const isNative = (kind?: string) => isBedrock(kind) || isSoulshale(kind) || isHorizon(kind);
 
 /** Each server only has the pages of what it can use. */
 export function hasTab(tab: ServerTab, kind = ''): boolean {
-  if (tab === 'content') return isBedrock(kind) || jarsOf(kind).length > 0;
+  if (tab === 'content') return isMojangs(kind) || jarsOf(kind).length > 0;
+  // It has none.
+  if (tab === 'gamerules') return !isAltay(kind);
   return tab !== 'datapacks' || !isBedrock(kind);
 }
 /** What each page takes in another device. The ones that are not here need that device. */

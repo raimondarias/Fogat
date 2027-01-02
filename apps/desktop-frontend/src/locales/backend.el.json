@@ -438,7 +438,6 @@
   "The server stopped while it was being measured.": "Ο διακομιστής σταμάτησε όσο μετριόταν.",
   "This server is already being measured.": "Αυτός ο διακομιστής μετριέται ήδη.",
   "This server has no spark that Fogat can use.": "Αυτός ο διακομιστής δεν έχει spark που μπορεί να χρησιμοποιήσει το Fogat.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Το Bedrock προσφέρει μόνο την πιο πρόσφατη έκδοσή του. Χρησιμοποιήστε την «Αλλαγή έκδοσης» για να περάσετε σε αυτήν.",
   "The previous version of {} is no longer there.": "Η προηγούμενη έκδοση του {} δεν υπάρχει πια.",
   "The last update was left halfway. Start the server to finish it.": "Η τελευταία ενημέρωση έμεινε στη μέση. Ξεκινήστε τον διακομιστή για να ολοκληρωθεί.",
   "The check was cancelled.": "Ο έλεγχος ακυρώθηκε.",
@@ -543,5 +542,10 @@
   "The server.jar of this server is missing. Choose it again.": "Λείπει το server.jar αυτού του διακομιστή. Επιλέξτε το ξανά.",
   "This server uses your own server.jar. Replace that file instead.": "Αυτός ο διακομιστής χρησιμοποιεί το δικό σας server.jar. Αντικαταστήστε αυτό το αρχείο.",
   "A server with your own server.jar cannot be moved to XeroHost yet.": "Ένας διακομιστής με δικό σας server.jar δεν μπορεί ακόμη να μεταφερθεί στο XeroHost.",
-  "The world is being saved or copied. Wait until it finishes and try again.": "Ο κόσμος αποθηκεύεται ή αντιγράφεται. Περιμένετε να ολοκληρωθεί και δοκιμάστε ξανά."
+  "The world is being saved or copied. Wait until it finishes and try again.": "Ο κόσμος αποθηκεύεται ή αντιγράφεται. Περιμένετε να ολοκληρωθεί και δοκιμάστε ξανά.",
+  "This server does not work on this device yet.": "Αυτός ο διακομιστής δεν λειτουργεί ακόμα σε αυτή τη συσκευή.",
+  "Could not find {}: {}": "Δεν βρέθηκε το {}: {}",
+  "Looking for {}…": "Αναζήτηση {}…",
+  "{} does not have that list.": "Το {} δεν έχει αυτή τη λίστα.",
+  "{} cannot do that yet.": "Το {} δεν μπορεί να το κάνει ακόμα."
 }

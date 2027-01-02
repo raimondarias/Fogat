@@ -968,7 +968,7 @@
   "bedrock.updateNow": "Actualizează",
   "create.groupBedrock": "Pentru mobil, consolă și Windows",
   "kind.bedrock": "Serverul oficial pentru ediția Bedrock.",
-  "create.versionBedrock": "Mojang oferă doar cea mai nouă versiune.",
+  "create.versionBedrock": "Trebuie să corespundă versiunii de joc a jucătorilor.",
   "create.errorEula": "Acceptă licența pentru a-l putea descărca.",
   "eula.acceptBedrock": "Am citit și accept licența Minecraft (EULA) și politica de confidențialitate a Microsoft.",
   "eula.privacy": "Citește politica de confidențialitate",
@@ -1109,7 +1109,7 @@
   "software.filesTitle": "Fișierele serverului",
   "software.keep": "Păstrează fișierele",
   "software.keepText": "Lumea, setările și conținutul sunt păstrate, după o copie de rezervă făcută în prealabil. Modurile sau pluginurile software-ului anterior pot să nu fie compatibile.",
-  "software.cannotKeep": "Java și Bedrock nu împart fișierele.",
+  "software.cannotKeep": "Aceste două servere nu au fișiere comune.",
   "software.clean": "Instalare curată cu copie de rezervă",
   "software.cleanText": "Serverul este instalat de la zero. Mai întâi se salvează o copie completă, blocată, în Copii de rezervă.",
   "software.erase": "Instalare curată fără copie de rezervă",
@@ -2062,5 +2062,10 @@
   "jar.text": "Propriul tău server.jar. Fogat nu îl actualizează.",
   "jar.replace": "Înlocuiește server.jar",
   "jar.confirm": "Serverul va folosi {file} cu Minecraft {version}.",
-  "jar.done": "server.jar a fost înlocuit."
+  "jar.done": "server.jar a fost înlocuit.",
+  "kind.endstone": "Serverul oficial cu pluginuri în Python și C++.",
+  "kind.altay": "Ușor și cu pluginuri PocketMine. Nu folosește serverul Mojang.",
+  "kind.chorus": "Un server nou scris în Rust. Încă lipsesc părți din joc.",
+  "chorus.notice": "Chorus este un proiect experimental al altei echipe. Încă nu poate da afară sau interzice jucători, iar unele creaturi lipsesc. Păstrează copii ale lumilor tale.",
+  "chorus.ops": "Modificările se aplică la repornirea serverului."
 }

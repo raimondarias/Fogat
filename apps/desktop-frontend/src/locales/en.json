@@ -955,7 +955,7 @@
   "bedrock.updateNow": "Update",
   "create.groupBedrock": "For mobile, console and Windows",
   "kind.bedrock": "The official server for the Bedrock edition.",
-  "create.versionBedrock": "Mojang only offers the newest version.",
+  "create.versionBedrock": "It has to match the game version of the players.",
   "create.errorEula": "Accept the licence to be able to download it.",
   "eula.acceptBedrock": "I have read and accept the Minecraft licence (EULA) and Microsoft's privacy policy.",
   "eula.privacy": "Read the privacy policy",
@@ -1092,7 +1092,7 @@
   "software.filesTitle": "Server files",
   "software.keep": "Keep files",
   "software.keepText": "The world, settings and content are kept, with a backup made first. Mods or plugins of the previous software may not be compatible.",
-  "software.cannotKeep": "Java and Bedrock do not share files.",
+  "software.cannotKeep": "These two servers do not share files.",
   "software.clean": "Clean installation with backup",
   "software.cleanText": "The server is installed from scratch. A full, locked copy is saved in Backups first.",
   "software.erase": "Clean installation without backup",
@@ -2040,5 +2040,10 @@
   "jar.text": "Your own server.jar. Fogat does not update it.",
   "jar.replace": "Replace server.jar",
   "jar.confirm": "The server will use {file} with Minecraft {version}.",
-  "jar.done": "server.jar replaced."
+  "jar.done": "server.jar replaced.",
+  "kind.endstone": "The official server with plugins in Python and C++.",
+  "kind.altay": "Lightweight, with PocketMine plugins. It does not use Mojang's server.",
+  "kind.chorus": "A new server written in Rust. Parts of the game are still missing.",
+  "chorus.notice": "Chorus is an experimental project by another team. It cannot kick or ban players yet, and some creatures are missing. Keep backups of your worlds.",
+  "chorus.ops": "Changes apply when the server restarts."
 }

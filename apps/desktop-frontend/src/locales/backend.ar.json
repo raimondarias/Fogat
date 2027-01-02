@@ -438,7 +438,6 @@
   "The server stopped while it was being measured.": "توقف الخادم أثناء القياس.",
   "This server is already being measured.": "هذا الخادم قيد القياس بالفعل.",
   "This server has no spark that Fogat can use.": "لا يوجد في هذا الخادم spark يمكن لـ Fogat استخدامه.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "لا يقدّم Bedrock سوى أحدث إصدار له. استخدم «تغيير الإصدار» للانتقال إليه.",
   "The previous version of {} is no longer there.": "لم يعد الإصدار السابق من {} موجودًا.",
   "The last update was left halfway. Start the server to finish it.": "بقي التحديث الأخير غير مكتمل. شغّل الخادم لإكماله.",
   "The check was cancelled.": "أُلغي التحقق.",
@@ -543,5 +542,10 @@
   "The server.jar of this server is missing. Choose it again.": "ملف server.jar لهذا الخادم مفقود. اختره من جديد.",
   "This server uses your own server.jar. Replace that file instead.": "يستخدم هذا الخادم ملف server.jar الخاص بك. استبدل ذلك الملف بدلًا من ذلك.",
   "A server with your own server.jar cannot be moved to XeroHost yet.": "لا يمكن بعد نقل خادم يستخدم ملف server.jar الخاص بك إلى XeroHost.",
-  "The world is being saved or copied. Wait until it finishes and try again.": "يجري حفظ العالم أو نسخه. انتظر حتى ينتهي ثم حاول مجددًا."
+  "The world is being saved or copied. Wait until it finishes and try again.": "يجري حفظ العالم أو نسخه. انتظر حتى ينتهي ثم حاول مجددًا.",
+  "This server does not work on this device yet.": "هذا الخادم لا يعمل على هذا الجهاز بعد.",
+  "Could not find {}: {}": "تعذر العثور على {}: {}",
+  "Looking for {}…": "جارٍ البحث عن {}…",
+  "{} does not have that list.": "لا يملك {} هذه القائمة.",
+  "{} cannot do that yet.": "لا يستطيع {} فعل ذلك بعد."
 }

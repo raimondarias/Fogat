@@ -27,6 +27,9 @@ const KINDS: &[&str] = &[
     "Soulshale",
     "Horizon",
     "Bedrock",
+    "Endstone",
+    "Altay",
+    "Chorus",
 ];
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

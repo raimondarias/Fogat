@@ -86,7 +86,7 @@ fn tend(app: &AppHandle, state: &AppState, idle: &mut Idle) {
         }
         let status = state.processes.status(id);
         let started = status.started_at.unwrap_or_default();
-        let wants = startup.sleep_after > 0 && record.kind != bds::KIND;
+        let wants = startup.sleep_after > 0 && !bds::is_bedrock_kind(&record.kind);
         if !wants || !status.ready || !status.players.is_empty() {
             idle.0.remove(&id);
             continue;

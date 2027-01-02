@@ -2,6 +2,7 @@
 import { ChevronRight, Globe, LoaderCircle } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
+import { isBedrock } from '../../kinds';
 import PickFiles from '../../components/PickFiles.vue';
 import { confirm, run } from '../../feedback';
 import { inside, native } from '../../here';
@@ -17,7 +18,7 @@ const { data, failed, load } = useAnswer<World[]>(() => ({ do: 'worlds', server:
 // The server creates its world on its first start, and the PC may change them.
 watch([() => props.server.running, () => props.server.busy], () => void load());
 
-const bedrock = computed(() => props.server.kind === 'Bedrock');
+const bedrock = computed(() => isBedrock(props.server.kind));
 const stopText = computed(() => s(bedrock.value ? 'worlds.stopBedrock' : 'worlds.stopFirst'));
 const working = ref<string | null>(null);
 const locked = computed(() => mustStop(props.server) || props.server.busy || working.value !== null || link.phase !== 'online');

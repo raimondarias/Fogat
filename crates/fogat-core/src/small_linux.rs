@@ -9,11 +9,11 @@ use fogat_linux::{command_arguments, Machine, ARCHITECTURE, KERNEL, START};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-const VERSION: &str = "1";
+const VERSION: &str = "2";
 const SHA256: &str = if cfg!(target_arch = "aarch64") {
-    "24b937e13d1e5e2076cba873cfa004ae78d8001e03f46f13250fd63d67d003a0"
+    "4f3c761b489016209ea233bdb22336cd6676f9c49ebd84773c832dbbef117606"
 } else {
-    "c5a6c5d96e084df34224131e97c5a5077c3b7008894dc1fd2b72e396646a9065"
+    "2371b1fe1236bb96150ea134a4bda090bfb1ccab5940653345b35611c4a2e439"
 };
 static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 

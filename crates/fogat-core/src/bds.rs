@@ -2,6 +2,7 @@
 //! things it does differently. It only exists for Windows and Linux; a Mac and a
 //! phone run the one of Linux (see `small_linux` and `box64`).
 
+use crate::bedrock_builds::{offers, Piece};
 use crate::content::{move_into, Staging};
 use crate::downloads::{download_file, http_client_with_timeout, unzip_to};
 use crate::mcjars::ProgressCallback;
@@ -32,8 +33,33 @@ const KEPT: &[&str] = &[
 pub(crate) const PACK_FOLDERS: [&str; 2] = ["behavior_packs", "resource_packs"];
 
 /// Whether this folder has the official Bedrock server.
+/// Whether its players and worlds are Bedrock's, whoever made the server.
 pub fn is_bedrock(server_dir: &Path) -> bool {
     program(server_dir).is_some()
+        || crate::chorus::is_here(server_dir)
+        || crate::altay::is_here(server_dir)
+}
+
+/// The same, by the name of its software.
+pub fn is_bedrock_kind(kind: &str) -> bool {
+    is_mojangs(kind) || kind == crate::chorus::KIND || kind == crate::altay::KIND
+}
+
+/// The ones with Mojang's own server inside, whose terms come before the download.
+pub fn is_mojangs(kind: &str) -> bool {
+    kind == KIND || kind == crate::endstone::KIND
+}
+
+pub(crate) fn require_terms(server_dir: &Path) -> Result<(), CoreError> {
+    if let Some(problem) = problem() {
+        return Err(CoreError::message(problem.to_string()));
+    }
+    if properties::eula_accepted(server_dir) != Some(true) {
+        return Err(CoreError::message(
+            "Accept the Minecraft licence before downloading the Bedrock server.".to_string(),
+        ));
+    }
+    Ok(())
 }
 
 pub fn program(server_dir: &Path) -> Option<&'static str> {
@@ -78,8 +104,8 @@ fn no_answer(err: impl std::fmt::Display) -> CoreError {
     ))
 }
 
-/// Version and address of the only one Mojang offers: the newest.
-pub fn latest() -> Result<(String, String), CoreError> {
+/// Version and address of the only one Mojang itself offers: the newest.
+fn latest() -> Result<(String, String), CoreError> {
     let wanted = if cfg!(windows) {
         "serverBedrockWindows"
     } else {
@@ -103,7 +129,7 @@ pub fn latest() -> Result<(String, String), CoreError> {
     Ok((version, url))
 }
 
-fn version_in(url: &str) -> Option<String> {
+pub(crate) fn version_in(url: &str) -> Option<String> {
     let name = url.rsplit('/').next()?;
     let version = name.strip_prefix("bedrock-server-")?.strip_suffix(".zip")?;
     let valid = version.contains('.') && version.chars().all(|c| c.is_ascii_digit() || c == '.');
@@ -136,49 +162,79 @@ fn md5_of(path: &Path) -> std::io::Result<String> {
     Ok(base64(&context.compute().0))
 }
 
-/// Installs or updates the server. Returns the version and its program. The
-/// person must have accepted Mojang's terms before: they cover the download.
+pub(crate) const FROM: &str = "https://www.minecraft.net/bedrockdedicatedserver/";
+
+/// The published ones, by the version in the name of their file: `1.26.71.1`.
+fn published() -> Result<Vec<(String, Piece)>, CoreError> {
+    let all = offers("bedrock", &[FROM])?;
+    Ok(all
+        .into_iter()
+        .filter_map(|offer| {
+            let piece = offer.pieces.into_iter().next()?;
+            Some((version_in(&piece.url)?, piece))
+        })
+        .collect())
+}
+
+/// Every version that works here, newest first. The very newest may be at
+/// Mojang a while before it is in the list, and players are updated to it.
+pub fn versions() -> Result<Vec<String>, CoreError> {
+    let (newest, published) = (latest(), published());
+    let mut all: Vec<String> = match published {
+        Ok(published) => published.into_iter().map(|(version, _)| version).collect(),
+        // Without the list there is still the newest.
+        Err(err) => return newest.map(|(version, _)| vec![version]).map_err(|_| err),
+    };
+    if let Ok((newest, _)) = newest {
+        if !all.contains(&newest) {
+            all.insert(0, newest);
+        }
+    }
+    Ok(all)
+}
+
+/// Installs the server, or puts another version in its place. Returns its
+/// program. The person must have accepted Mojang's terms before: they cover the
+/// download.
 pub fn install(
     server_dir: &Path,
+    version: &str,
     progress: ProgressCallback<'_>,
-) -> Result<(String, String), CoreError> {
-    if let Some(problem) = problem() {
-        return Err(CoreError::message(problem.to_string()));
-    }
-    if properties::eula_accepted(server_dir) != Some(true) {
-        return Err(CoreError::message(
-            "Accept the Minecraft licence before downloading the Bedrock server.".to_string(),
-        ));
-    }
+) -> Result<String, CoreError> {
+    require_terms(server_dir)?;
     progress("Looking for the Bedrock server…".to_string());
-    let (version, url) = latest()?;
-    let head = http_client_with_timeout(30)?
-        .head(&url)
-        .send()
-        .and_then(|r| r.error_for_status())
-        .map_err(no_answer)?;
-    let published = head
-        .headers()
-        .get("content-md5")
-        .and_then(|v| v.to_str().ok())
-        .map(str::to_string);
+    let published = published().unwrap_or_default();
+    let found = published.into_iter().find(|(one, _)| one == version);
     let staging = Staging::new(server_dir)?;
     let zip = staging.path.join("server.zip");
     progress(format!("Downloading Bedrock {version}…"));
-    download_file(&url, &zip, 0, None, None, None, progress)?;
-    if let Some(published) = published {
-        let found = md5_of(&zip)
-            .map_err(|err| CoreError::message(format!("Could not read a server file: {err}")))?;
-        if found != published {
-            return Err(CoreError::message(
-                "The download does not match the published MD5 checksum; it has been discarded."
-                    .to_string(),
-            ));
+    if let Some((_, piece)) = found {
+        let hash = Some(piece.sha256.as_str());
+        download_file(&piece.url, &zip, piece.size, hash, None, None, progress)?;
+    } else {
+        let (_, url) = latest()?;
+        if version_in(&url).as_deref() != Some(version) {
+            return Err(CoreError::message(format!(
+                "{KIND} has no version {version}."
+            )));
         }
+        download_newest(&url, &zip, progress)?;
     }
+    unpack(&[zip], &staging.path, server_dir, progress)
+}
+
+/// Puts what there is in some `.zip` files in the server. Returns its program.
+pub(crate) fn unpack(
+    zips: &[std::path::PathBuf],
+    staging: &Path,
+    server_dir: &Path,
+    progress: ProgressCallback<'_>,
+) -> Result<String, CoreError> {
     progress("Unzipping the server…".to_string());
-    let unpacked = staging.path.join("server");
-    unzip_to(&zip, &unpacked)?;
+    let unpacked = staging.join("server");
+    for zip in zips {
+        unzip_to(zip, &unpacked)?;
+    }
     let program = program(&unpacked).ok_or_else(|| {
         CoreError::message("The download has no Bedrock server inside.".to_string())
     })?;
@@ -192,7 +248,34 @@ pub fn install(
         .map_err(|err| CoreError::message(format!("Could not prepare the server: {err}")))?;
     }
     put_in_place(&unpacked, server_dir)?;
-    Ok((version, program.to_string()))
+    Ok(program.to_string())
+}
+
+/// From Mojang itself, which only says the MD5 of its file.
+fn download_newest(url: &str, zip: &Path, progress: ProgressCallback<'_>) -> Result<(), CoreError> {
+    let head = http_client_with_timeout(30)?
+        .head(url)
+        .send()
+        .and_then(|r| r.error_for_status())
+        .map_err(no_answer)?;
+    let published = head
+        .headers()
+        .get("content-md5")
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_string);
+    download_file(url, zip, 0, None, None, None, progress)?;
+    let Some(published) = published else {
+        return Ok(());
+    };
+    let found = md5_of(zip)
+        .map_err(|err| CoreError::message(format!("Could not read a server file: {err}")))?;
+    if found == published {
+        return Ok(());
+    }
+    Err(CoreError::message(
+        "The download does not match the published MD5 checksum; it has been discarded."
+            .to_string(),
+    ))
 }
 
 fn write_own(server_dir: &Path, name: &str, text: &str) -> Result<(), CoreError> {
@@ -288,6 +371,9 @@ fn seen(server_dir: &Path) -> BTreeMap<String, Seen> {
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default()
 }
+
+/// Before the name of whoever joined without the server saying their number.
+pub(crate) const UNKNOWN: &str = "name:";
 
 /// Remembers who has just joined or left.
 pub(crate) fn remember(server_dir: &Path, name: &str, xuid: &str) {
@@ -477,7 +563,7 @@ pub(crate) fn known_players(server_dir: &Path, online: &[String]) -> Vec<KnownPl
         .into_iter()
         .map(|(xuid, s)| KnownPlayer {
             name: s.name,
-            uuid: Some(xuid),
+            uuid: Some(xuid).filter(|xuid| !xuid.starts_with(UNKNOWN)),
             last_seen: Some(s.last).filter(|at| *at > 0),
             ..KnownPlayer::default()
         })
@@ -498,10 +584,16 @@ pub(crate) fn known_players(server_dir: &Path, online: &[String]) -> Vec<KnownPl
     for name in online {
         mark(name, &|p| p.online = true);
     }
-    for entry in list_players(server_dir, PlayerList::Whitelist).unwrap_or_default() {
+    for entry in players::read_list(server_dir, PlayerList::Whitelist).unwrap_or_default() {
         mark(&entry.name, &|p| p.whitelisted = true);
     }
-    for entry in list_players(server_dir, PlayerList::Ops).unwrap_or_default() {
+    for entry in players::read_list(server_dir, PlayerList::BannedPlayers).unwrap_or_default() {
+        mark(&entry.name, &|p| {
+            p.banned = true;
+            p.ban_reason.clone_from(&entry.reason);
+        });
+    }
+    for entry in players::read_list(server_dir, PlayerList::Ops).unwrap_or_default() {
         mark(&entry.name, &|p| p.op = true);
     }
     all.sort_by_key(|p| {
@@ -619,5 +711,13 @@ mod tests {
             .unwrap()
             .is_empty());
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    #[ignore = "asks the real servers"]
+    fn the_real_versions() {
+        let all = versions().unwrap();
+        println!("{} {all:?}", all.len());
+        assert!(all.len() > 10);
     }
 }

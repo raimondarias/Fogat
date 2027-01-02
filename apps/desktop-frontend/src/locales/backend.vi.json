@@ -438,7 +438,6 @@
   "The server stopped while it was being measured.": "Máy chủ đã dừng trong lúc đo.",
   "This server is already being measured.": "Máy chủ này đang được đo rồi.",
   "This server has no spark that Fogat can use.": "Máy chủ này không có spark mà Fogat dùng được.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock chỉ cung cấp phiên bản mới nhất. Dùng “Đổi phiên bản” để chuyển sang.",
   "The previous version of {} is no longer there.": "Phiên bản trước của {} không còn nữa.",
   "The last update was left halfway. Start the server to finish it.": "Lần cập nhật trước còn dang dở. Khởi động máy chủ để hoàn tất.",
   "The check was cancelled.": "Đã hủy kiểm tra.",
@@ -543,5 +542,10 @@
   "The server.jar of this server is missing. Choose it again.": "Thiếu server.jar của máy chủ này. Hãy chọn lại.",
   "This server uses your own server.jar. Replace that file instead.": "Máy chủ này dùng server.jar của bạn. Hãy thay tệp đó.",
   "A server with your own server.jar cannot be moved to XeroHost yet.": "Chưa thể chuyển máy chủ dùng server.jar của bạn sang XeroHost.",
-  "The world is being saved or copied. Wait until it finishes and try again.": "Thế giới đang được lưu hoặc sao chép. Hãy đợi hoàn tất rồi thử lại."
+  "The world is being saved or copied. Wait until it finishes and try again.": "Thế giới đang được lưu hoặc sao chép. Hãy đợi hoàn tất rồi thử lại.",
+  "This server does not work on this device yet.": "Máy chủ này chưa hoạt động trên thiết bị này.",
+  "Could not find {}: {}": "Không tìm thấy {}: {}",
+  "Looking for {}…": "Đang tìm {}…",
+  "{} does not have that list.": "{} không có danh sách đó.",
+  "{} cannot do that yet.": "{} chưa thể làm việc đó."
 }

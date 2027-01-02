@@ -314,10 +314,20 @@ fn set_clock(milliseconds: i64) {
 /// Memory in MB that this Linux has taken from the Mac, and processor time of
 /// the server in ms.
 fn used_by(pid: u32) -> Option<(u64, u64)> {
-    let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
-    let fields: Vec<&str> = stat.rsplit_once(')')?.1.split_whitespace().collect();
     // Hundredths of a second, in this kernel and in all of them.
-    let ticks: u64 = fields.get(11)?.parse::<u64>().ok()? + fields.get(12)?.parse::<u64>().ok()?;
+    let ticks_of = |pid: u32| -> Option<u64> {
+        let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
+        let fields: Vec<&str> = stat.rsplit_once(')')?.1.split_whitespace().collect();
+        Some(fields.get(11)?.parse::<u64>().ok()? + fields.get(12)?.parse::<u64>().ok()?)
+    };
+    // With Endstone, the server is a child of it.
+    let children = std::fs::read_to_string(format!("/proc/{pid}/task/{pid}/children"));
+    let children: u64 = children
+        .unwrap_or_default()
+        .split_whitespace()
+        .filter_map(|child| ticks_of(child.parse().ok()?))
+        .sum();
+    let ticks = ticks_of(pid)? + children;
     let memory = std::fs::read_to_string("/proc/meminfo").ok()?;
     let kilobytes = |name: &str| -> Option<u64> {
         let line = memory.lines().find_map(|line| line.strip_prefix(name))?;
@@ -325,6 +335,19 @@ fn used_by(pid: u32) -> Option<(u64, u64)> {
     };
     let taken = kilobytes("MemTotal:")?.saturating_sub(kilobytes("MemFree:")?);
     Some((taken / 1024, ticks * 10))
+}
+
+/// Endstone's own part, if the server has it.
+const ENDSTONE: &str = "/server/.python/endstone";
+
+/// Mojang's server, or the Python that starts it with its plugins.
+fn server_command() -> Command {
+    if !std::path::Path::new(ENDSTONE).is_dir() {
+        return Command::new("/server/bedrock_server");
+    }
+    let mut command = Command::new("/server/.fogat/python/bin/python3.13");
+    command.args(["-m", "endstone", "-s", "/server", "-y", "--no-interactive"]);
+    command
 }
 
 fn run() -> Result<i32, Failure> {
@@ -365,9 +388,14 @@ fn run() -> Result<i32, Failure> {
 
     let mut control = to_mac(CONTROL)?;
     let console = to_mac(CONSOLE)?;
-    let mut server = Command::new("/server/bedrock_server")
+    let mut server = server_command()
         .current_dir("/server")
         .env_clear()
+        .envs(
+            std::path::Path::new(ENDSTONE)
+                .is_dir()
+                .then_some(("PYTHONPATH", "/server/.python")),
+        )
         .env("PATH", "/")
         .env("HOME", "/tmp")
         .env("TZ", option("fogat.tz").unwrap_or("UTC0"))

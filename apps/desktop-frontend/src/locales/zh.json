@@ -955,7 +955,7 @@
   "bedrock.updateNow": "更新",
   "create.groupBedrock": "适用于手机、主机和 Windows",
   "kind.bedrock": "基岩版的官方服务器。",
-  "create.versionBedrock": "Mojang 只提供最新版本。",
+  "create.versionBedrock": "必须与玩家的游戏版本一致。",
   "create.errorEula": "请接受许可协议后才能下载。",
   "eula.acceptBedrock": "我已阅读并接受 Minecraft 许可协议（EULA）和 Microsoft 隐私声明。",
   "eula.privacy": "阅读隐私声明",
@@ -1092,7 +1092,7 @@
   "software.filesTitle": "服务器文件",
   "software.keep": "保留文件",
   "software.keepText": "世界、设置和内容都会保留，且会先制作备份。之前软件的模组或插件可能不兼容。",
-  "software.cannotKeep": "Java 版和基岩版不共用文件。",
+  "software.cannotKeep": "这两种服务器不共用文件。",
   "software.clean": "全新安装并备份",
   "software.cleanText": "服务器将从头安装。会先在备份中保存一份完整且锁定的副本。",
   "software.erase": "全新安装且不备份",
@@ -2040,5 +2040,10 @@
   "jar.text": "你自己的 server.jar。Fogat 不会更新它。",
   "jar.replace": "更换 server.jar",
   "jar.confirm": "服务器将在 Minecraft {version} 下使用 {file}。",
-  "jar.done": "已更换 server.jar。"
+  "jar.done": "已更换 server.jar。",
+  "kind.endstone": "支持 Python 和 C++ 插件的官方服务器。",
+  "kind.altay": "轻量，支持 PocketMine 插件。不使用 Mojang 的服务器。",
+  "kind.chorus": "用 Rust 编写的新服务器。游戏的部分内容尚未实现。",
+  "chorus.notice": "Chorus 是另一个团队的实验性项目。它还不能踢出或封禁玩家，也缺少一些生物。请保留世界的备份。",
+  "chorus.ops": "更改在服务器重启后生效。"
 }

@@ -11,7 +11,7 @@ pub async fn duplicate_server(
 ) -> Result<ServerRecord, String> {
     let state = app.state::<AppState>();
     let _guard = reserve(&state, server_id)?;
-    let bedrock = record_of(&state, server_id)?.kind == bds::KIND;
+    let bedrock = bds::is_bedrock_kind(&record_of(&state, server_id)?.kind);
     let handle = app.clone();
     let work = blocking(app.clone(), move |state| {
         duplicate(handle, state, server_id, name.trim())

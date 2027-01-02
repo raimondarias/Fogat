@@ -295,6 +295,12 @@ pub fn detect_jar(dir: &Path) -> Option<String> {
     if let Some(program) = crate::bds::program(dir) {
         return Some(program.to_string());
     }
+    if crate::altay::is_here(dir) {
+        return Some(crate::altay::PROGRAM.to_string());
+    }
+    if let Some(program) = crate::chorus::program(dir) {
+        return Some(program.to_string());
+    }
     if let Some(program) = crate::soulshale::program(dir) {
         return Some(program.to_string());
     }
@@ -341,7 +347,13 @@ pub fn inspect_folder(dir: &Path) -> Result<FolderInfo, CoreError> {
     }
     let jar = detect_jar(dir);
     let has = |path: &str| dir.join(path).exists();
-    let kind = if crate::bds::is_bedrock(dir) {
+    let kind = if crate::altay::is_here(dir) {
+        Some(crate::altay::KIND)
+    } else if crate::endstone::is_here(dir) {
+        Some(crate::endstone::KIND)
+    } else if crate::chorus::is_here(dir) {
+        Some(crate::chorus::KIND)
+    } else if crate::bds::is_bedrock(dir) {
         Some(crate::bds::KIND)
     } else if crate::soulshale::program(dir).is_some() {
         Some(crate::soulshale::KIND)

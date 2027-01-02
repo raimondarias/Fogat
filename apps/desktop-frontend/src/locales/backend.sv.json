@@ -438,7 +438,6 @@
   "The server stopped while it was being measured.": "Servern stoppades medan den mättes.",
   "This server is already being measured.": "Den här servern mäts redan.",
   "This server has no spark that Fogat can use.": "Den här servern har ingen spark som Fogat kan använda.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock erbjuder bara sin nyaste version. Använd ”Byt version” för att byta till den.",
   "The previous version of {} is no longer there.": "Den tidigare versionen av {} finns inte längre kvar.",
   "The last update was left halfway. Start the server to finish it.": "Den senaste uppdateringen blev inte klar. Starta servern för att slutföra den.",
   "The check was cancelled.": "Kontrollen avbröts.",
@@ -543,5 +542,10 @@
   "The server.jar of this server is missing. Choose it again.": "Serverns server.jar saknas. Välj den igen.",
   "This server uses your own server.jar. Replace that file instead.": "Den här servern använder din egen server.jar. Byt ut den filen i stället.",
   "A server with your own server.jar cannot be moved to XeroHost yet.": "En server med din egen server.jar kan inte flyttas till XeroHost än.",
-  "The world is being saved or copied. Wait until it finishes and try again.": "Världen sparas eller kopieras. Vänta tills det är klart och försök igen."
+  "The world is being saved or copied. Wait until it finishes and try again.": "Världen sparas eller kopieras. Vänta tills det är klart och försök igen.",
+  "This server does not work on this device yet.": "Den här servern fungerar inte på den här enheten än.",
+  "Could not find {}: {}": "Det gick inte att hitta {}: {}",
+  "Looking for {}…": "Söker efter {}…",
+  "{} does not have that list.": "{} har inte den listan.",
+  "{} cannot do that yet.": "{} kan inte göra det än."
 }

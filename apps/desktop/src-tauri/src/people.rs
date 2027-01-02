@@ -120,19 +120,35 @@ fn change_list(
             .send_command(server_id, command)
             .map_err(report)
     };
+    if altay::is_here(&dir) {
+        let command = altay::live_command(list, adding, name, reason).map_err(report)?;
+        say(&command)?;
+        return applied(&dir, list, name, adding);
+    }
     if bds::is_bedrock(&dir) {
         let entries = in_files()?;
-        if let Some(command) = bds::reload_command(list) {
+        // Chorus reads them when it starts.
+        if let Some(command) = bds::reload_command(list).filter(|_| !chorus::is_here(&dir)) {
             say(command)?;
         }
         return Ok(entries);
     }
     let name = players::check_name(list, name).map_err(report)?;
     say(&players::live_command(list, adding, name, reason).map_err(report)?)?;
+    applied(&dir, list, name, adding)
+}
+
+/// Waits for the server to have written the change in its list.
+fn applied(
+    dir: &Path,
+    list: players::PlayerList,
+    name: &str,
+    adding: bool,
+) -> Result<Vec<players::PlayerEntry>, String> {
     for _ in 0..50 {
         std::thread::sleep(Duration::from_millis(100));
         // A read halfway through the server's own write fails: just retry.
-        if let Ok(entries) = players::read_list(&dir, list) {
+        if let Ok(entries) = players::read_list(dir, list) {
             if players::contains(&entries, name) == adding {
                 return Ok(entries);
             }
@@ -152,6 +168,17 @@ pub fn act_on(
 ) -> Result<(), String> {
     let dir = server_dir(state, server_id)?;
     let bedrock = bds::is_bedrock(&dir);
+    use players::PlayerAction as Do;
+    if chorus::is_here(&dir)
+        && !matches!(
+            action,
+            Do::Give | Do::Heal | Do::Feed | Do::Levels | Do::Kill
+        )
+        || altay::is_here(&dir) && matches!(action, Do::Levels | Do::BanIp)
+    {
+        let kind = record_of(state, server_id)?.kind;
+        return Err(format!("{kind} cannot do that yet."));
+    }
     let command = players::action_command(action, name, value, bedrock).map_err(report)?;
     if !state.processes.status(server_id).ready {
         return Err("This server is not running.".to_string());
@@ -292,7 +319,7 @@ pub fn take_item(
     }
     let nowhere = || "That place of the inventory does not exist.".to_string();
     let record = record_of(state, server_id)?;
-    let command = if record.kind == bds::KIND {
+    let command = if bds::is_bedrock_kind(&record.kind) {
         let slot = playerdata::bedrock_slot_name(seen.place, seen.slot).ok_or_else(nowhere)?;
         players::empty_bedrock_slot_command(name, &slot)
     } else {
@@ -353,7 +380,7 @@ fn java_looks(cache: &Path) -> Result<String, String> {
 
 fn open_items(app: &AppHandle, state: &AppState, server_id: i64) -> Result<Items, String> {
     let record = record_of(state, server_id)?;
-    let version = if record.kind == bds::KIND {
+    let version = if bds::is_bedrock_kind(&record.kind) {
         java_looks(&state.app_data.join("items"))?
     } else {
         record.version
@@ -390,7 +417,7 @@ pub async fn item_looks(
     let handle = app.clone();
     blocking(app, move |state| {
         let mut game = open_items(&handle, state, server_id)?;
-        let bedrock = record_of(state, server_id)?.kind == bds::KIND;
+        let bedrock = bds::is_bedrock_kind(&record_of(state, server_id)?.kind);
         let mut looks = Looks::default();
         for id in items.into_iter().take(MOST_ITEMS) {
             let own = if bedrock {

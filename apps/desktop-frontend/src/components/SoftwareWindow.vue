@@ -5,7 +5,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import * as api from '../api';
 import type { NewSoftware, OldFiles, ServerRecord } from '../api';
 import { states } from '../composables/servers';
-import { isBedrock, isHorizon, isSoulshale } from '../composables/serverTabs';
+import { canShareFiles, isChorus, isHorizon, isMojangs, isSoulshale } from '../composables/serverTabs';
 import { useVersions } from '../composables/versions';
 import { t, type TextKey } from '../i18n';
 import EulaCheckbox from './EulaCheckbox.vue';
@@ -35,8 +35,8 @@ const backups = ref<api.BackupInfo[]>([]);
 /** The ones that would be deleted: locked ones stay. */
 const deletable = computed(() => backups.value.filter((backup) => !backup.locked).length);
 
-const bedrock = computed(() => isBedrock(kind.value));
-const cannotKeep = computed(() => bedrock.value !== isBedrock(props.server.kind));
+const bedrock = computed(() => isMojangs(kind.value));
+const cannotKeep = computed(() => !canShareFiles(props.server.kind, kind.value));
 const older = computed(() => version.value.localeCompare(props.server.version, undefined, { numeric: true }) < 0);
 
 const choices: { value: OldFiles; title: TextKey; text: TextKey }[] = [
@@ -135,6 +135,7 @@ onMounted(async () => {
           <div v-else-if="step === 1" class="max-w-lg">
             <h3 tabindex="-1" class="panel-title">{{ t('software.versionTitle', { kind }) }}</h3>
             <Notice v-if="isSoulshale(kind)" kind="warning" class="mt-4">{{ t('soulshale.notice') }}</Notice>
+            <Notice v-if="isChorus(kind)" kind="warning" class="mt-4">{{ t('chorus.notice') }}</Notice>
             <Notice v-if="isHorizon(kind)" kind="warning" class="mt-4">{{ t('horizon.notice') }}</Notice>
             <label for="software-version" class="field-label mt-4">{{ t('create.version') }}</label>
             <VersionField

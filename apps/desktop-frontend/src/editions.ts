@@ -7,7 +7,7 @@ export const KINDS_OF: Record<'java' | 'bedrock' | 'crossplay', string[]> = {
     'Paper', 'Leaf', 'Purpur', 'Spigot', 'Folia', 'Arclight', 'Sponge', 'Soulshale',
     'Fabric', 'NeoForge', 'Forge', 'Quilt', 'Vanilla', 'Horizon',
   ],
-  bedrock: ['Bedrock'],
+  bedrock: ['Bedrock', 'Endstone', 'Altay', 'Chorus'],
   // The ones that Geyser works with, and the one that does not need it.
   crossplay: ['Paper', 'Leaf', 'Purpur', 'Spigot', 'Soulshale', 'Fabric', 'NeoForge'],
 };

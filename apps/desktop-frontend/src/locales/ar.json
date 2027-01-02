@@ -1007,7 +1007,7 @@
   "bedrock.updateNow": "تحديث",
   "create.groupBedrock": "للهواتف وأجهزة الألعاب وWindows",
   "kind.bedrock": "الخادم الرسمي لإصدار Bedrock.",
-  "create.versionBedrock": "لا تقدّم Mojang سوى أحدث إصدار.",
+  "create.versionBedrock": "يجب أن يتوافق مع إصدار اللعبة لدى اللاعبين.",
   "create.errorEula": "اقبل الترخيص لتتمكن من تنزيله.",
   "eula.acceptBedrock": "قرأت ترخيص Minecraft (EULA) وسياسة خصوصية Microsoft وأوافق عليهما.",
   "eula.privacy": "قراءة سياسة الخصوصية",
@@ -1160,7 +1160,7 @@
   "software.filesTitle": "ملفات الخادم",
   "software.keep": "الاحتفاظ بالملفات",
   "software.keepText": "يُحتفظ بالعالم والإعدادات والمحتوى، مع إنشاء نسخة احتياطية أولًا. قد لا تتوافق تعديلات أو إضافات البرنامج السابق.",
-  "software.cannotKeep": "لا يتشارك Java وBedrock الملفات.",
+  "software.cannotKeep": "لا يتشارك هذان الخادمان الملفات.",
   "software.clean": "تثبيت نظيف مع نسخة احتياطية",
   "software.cleanText": "يُثبَّت الخادم من الصفر. تُحفظ نسخة كاملة مقفلة في النسخ الاحتياطية أولًا.",
   "software.erase": "تثبيت نظيف دون نسخة احتياطية",
@@ -2128,5 +2128,10 @@
   "jar.text": "ملف server.jar الخاص بك. لا يحدّثه Fogat.",
   "jar.replace": "استبدال server.jar",
   "jar.confirm": "سيستخدم الخادم {file} مع ماينكرافت {version}.",
-  "jar.done": "تم استبدال server.jar."
+  "jar.done": "تم استبدال server.jar.",
+  "kind.endstone": "الخادم الرسمي مع إضافات بلغتي Python وC++.",
+  "kind.altay": "خفيف ويدعم إضافات PocketMine. لا يستخدم خادم Mojang.",
+  "kind.chorus": "خادم جديد مكتوب بلغة Rust. ما زالت أجزاء من اللعبة ناقصة.",
+  "chorus.notice": "Chorus مشروع تجريبي لفريق آخر. لا يمكنه بعد طرد اللاعبين أو حظرهم، وتنقصه بعض المخلوقات. احتفظ بنسخ من عوالمك.",
+  "chorus.ops": "تُطبَّق التغييرات عند إعادة تشغيل الخادم."
 }

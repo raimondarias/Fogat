@@ -210,7 +210,7 @@ export function showInvitation(root, { t, invitation, said, picture, find = look
           {},
           design?.logo && el('img', { class: 'logo', src: picture(design.logo), alt: '' }),
           el('h1', { dir: 'auto' }, title),
-          el('p', { class: 'lead' }, kind === 'Bedrock' ? t('aboutBedrock', { version }) : t('about', { kind, version })),
+          el('p', { class: 'lead' }, ['Bedrock', 'Endstone', 'Altay', 'Chorus'].includes(kind) ? t('aboutBedrock', { version }) : t('about', { kind, version })),
           design?.intro && paragraph(design.intro),
         ),
         ...(design?.blocks ?? [{ kind: 'join' }]).map((one) => blocks[one.kind]?.(one, all)),

@@ -438,7 +438,6 @@
   "The server stopped while it was being measured.": "伺服器在測量時停止了。",
   "This server is already being measured.": "此伺服器已在測量中。",
   "This server has no spark that Fogat can use.": "此伺服器沒有 Fogat 可用的 spark。",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "基岩版只提供最新版本。請使用「變更版本」切換到該版本。",
   "The previous version of {} is no longer there.": "{} 的先前版本已不存在。",
   "The last update was left halfway. Start the server to finish it.": "上次更新未完成。請啟動伺服器以完成更新。",
   "The check was cancelled.": "檢查已取消。",
@@ -543,5 +542,10 @@
   "The server.jar of this server is missing. Choose it again.": "此伺服器缺少 server.jar。請重新選擇。",
   "This server uses your own server.jar. Replace that file instead.": "此伺服器使用你自己的 server.jar。請改為更換該檔案。",
   "A server with your own server.jar cannot be moved to XeroHost yet.": "使用自己的 server.jar 的伺服器目前還無法移至 XeroHost。",
-  "The world is being saved or copied. Wait until it finishes and try again.": "世界正在儲存或複製。請等待完成後再試一次。"
+  "The world is being saved or copied. Wait until it finishes and try again.": "世界正在儲存或複製。請等待完成後再試一次。",
+  "This server does not work on this device yet.": "此伺服器尚無法在此裝置上執行。",
+  "Could not find {}: {}": "找不到 {}：{}",
+  "Looking for {}…": "正在尋找 {}…",
+  "{} does not have that list.": "{} 沒有該清單。",
+  "{} cannot do that yet.": "{} 還無法這樣做。"
 }

@@ -2,7 +2,7 @@
 //! Every write makes a backup copy first and writes via a temporary file
 //! that is renamed, so the file is not left half-written if something fails.
 
-use crate::{bds, CoreError};
+use crate::{altay, bds, chorus, CoreError};
 use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::Path;
@@ -24,6 +24,9 @@ pub const PROPERTY_KEYS: &[&str] = &[
 ];
 
 pub fn read_properties(dir: &Path) -> Result<BTreeMap<String, String>, CoreError> {
+    if chorus::is_here(dir) {
+        return chorus::read_settings(dir);
+    }
     let path = dir.join("server.properties");
     if !path.exists() {
         return Ok(BTreeMap::new());
@@ -31,7 +34,12 @@ pub fn read_properties(dir: &Path) -> Result<BTreeMap<String, String>, CoreError
     let bytes = std::fs::read(&path)
         .map_err(|err| CoreError::message(format!("Failed to read server.properties: {err}")))?;
     if bds::is_bedrock(dir) {
-        return Ok(parse_plain(&String::from_utf8_lossy(&bytes)));
+        let map = parse_plain(&String::from_utf8_lossy(&bytes));
+        return Ok(if altay::is_here(dir) {
+            altay::as_usual(map)
+        } else {
+            map
+        });
     }
     // Older versions of Minecraft write Latin-1, where each byte is a character.
     let text = String::from_utf8(bytes)
@@ -167,9 +175,17 @@ pub fn write_properties(dir: &Path, map: &BTreeMap<String, String>) -> Result<()
         ));
     }
     let map = &map;
+    if chorus::is_here(dir) {
+        return chorus::write_settings(dir, map);
+    }
     if bds::is_bedrock(dir) {
         let current = std::fs::read(dir.join("server.properties")).unwrap_or_default();
-        let text = write_plain(&String::from_utf8_lossy(&current), map);
+        let map = if altay::is_here(dir) {
+            altay::as_its_own(map.clone())
+        } else {
+            map.clone()
+        };
+        let text = write_plain(&String::from_utf8_lossy(&current), &map);
         return write_with_backup(dir, "server.properties", &text);
     }
     write_with_backup(dir, "server.properties", &text_of(map))
@@ -261,7 +277,7 @@ pub fn write_eula(dir: &Path, accepted: bool) -> Result<(), CoreError> {
 }
 
 fn whitelist_key(dir: &Path) -> &'static str {
-    if bds::is_bedrock(dir) {
+    if bds::is_bedrock(dir) && !altay::is_here(dir) {
         "allow-list"
     } else {
         "white-list"
@@ -270,6 +286,9 @@ fn whitelist_key(dir: &Path) -> &'static str {
 
 /// Turns the whitelist on or off, keeping every other property.
 pub fn set_whitelist(dir: &Path, enabled: bool) -> Result<(), CoreError> {
+    if chorus::is_here(dir) {
+        return Err(chorus::no_allowlist());
+    }
     let mut map = read_properties(dir)?;
     map.insert(whitelist_key(dir).to_string(), enabled.to_string());
     write_properties(dir, &map)
@@ -286,7 +305,9 @@ pub fn level_name(dir: &Path) -> String {
         .and_then(|map| map.get("level-name").cloned())
         .filter(|name| !name.is_empty())
         .unwrap_or_else(|| {
-            let usual = if bds::is_bedrock(dir) {
+            let usual = if altay::is_here(dir) {
+                altay::DEFAULT_WORLD
+            } else if bds::is_bedrock(dir) {
                 bds::DEFAULT_WORLD
             } else {
                 "world"

@@ -7,9 +7,13 @@ import Sheet from '../components/Sheet.vue';
 import { confirm, run } from '../feedback';
 import { formatDate, formatTime, problem, t, type TextKey } from '../i18n';
 import { ask, link, may, onWelcome, type Deed, type Player, type Server } from '../link';
+import { isBedrock } from '../kinds';
 import InventorySheet from './InventorySheet.vue';
 
 const props = defineProps<{ server: Server }>();
+/** Chorus only knows who its operators are. */
+const simple = computed(() => props.server.kind === 'Chorus');
+const hasBans = computed(() => !isBedrock(props.server.kind) || props.server.kind === 'Altay');
 const players = ref<Player[] | null>(null);
 const whitelist = ref(false);
 /** The PC's Fogat can read what these players carry: an older one cannot in Bedrock. */
@@ -118,7 +122,7 @@ function close() {
           </TransitionGroup>
         </template>
       </section>
-      <form v-if="may(server.id, 'players')" class="stack group" @submit.prevent="allow">
+      <form v-if="may(server.id, 'players') && !simple" class="stack group" @submit.prevent="allow">
         <h2><label for="allow">{{ t('players.allowTitle') }}</label></h2>
         <label v-if="link.features" class="card row">
           <span class="grow">{{ t('players.whitelist') }}</span>
@@ -140,18 +144,20 @@ function close() {
       </form>
       <div v-else class="deeds">
         <button v-if="link.features >= 3 && carries" type="button" class="deed" :disabled="link.phase !== 'online'" @click="look(chosen.name)"><Backpack :size="22" aria-hidden="true" />{{ t('inventory.title') }}</button>
-        <template v-if="chosen.online">
+        <template v-if="chosen.online && !simple">
           <button type="button" class="deed" :disabled="!ready" @click="writing = true"><MessageCircle :size="22" aria-hidden="true" />{{ t('player.message') }}</button>
           <button type="button" class="deed" :disabled="!ready" @click="sure('kick', chosen)"><LogOut class="flip" :size="22" aria-hidden="true" />{{ t('player.kick') }}</button>
         </template>
-        <button v-if="chosen.whitelisted" type="button" class="deed" :disabled="!ready" @click="act('disallow', chosen.name, 'player.disallowDone')"><UserMinus :size="22" aria-hidden="true" />{{ t('player.disallow') }}</button>
-        <button v-else type="button" class="deed" :disabled="!ready" @click="act('allow', chosen.name, 'player.allowDone')"><UserCheck :size="22" aria-hidden="true" />{{ t('player.allow') }}</button>
+        <button v-if="chosen.whitelisted && !simple" type="button" class="deed" :disabled="!ready" @click="act('disallow', chosen.name, 'player.disallowDone')"><UserMinus :size="22" aria-hidden="true" />{{ t('player.disallow') }}</button>
+        <button v-else-if="!simple" type="button" class="deed" :disabled="!ready" @click="act('allow', chosen.name, 'player.allowDone')"><UserCheck :size="22" aria-hidden="true" />{{ t('player.allow') }}</button>
         <template v-if="may(server.id, 'players', 'command')">
           <button v-if="chosen.op" type="button" class="deed" :disabled="!ready" @click="act('deop', chosen.name, 'player.deopDone')"><ShieldOff :size="22" aria-hidden="true" />{{ t('player.deop') }}</button>
           <button v-else type="button" class="deed" :disabled="!ready" @click="sure('op', chosen)"><ShieldCheck :size="22" aria-hidden="true" />{{ t('player.op') }}</button>
         </template>
+        <template v-if="hasBans">
         <button v-if="chosen.banned" type="button" class="deed" :disabled="!ready" @click="act('pardon', chosen.name, 'player.pardonDone')"><Check :size="22" aria-hidden="true" />{{ t('player.pardon') }}</button>
         <button v-else type="button" class="deed bad" :disabled="!ready" @click="sure('ban', chosen)"><Ban :size="22" aria-hidden="true" />{{ t('player.ban') }}</button>
+        </template>
       </div>
       <button type="button" class="button wide" @click="close">{{ t('common.close') }}</button>
     </Sheet>

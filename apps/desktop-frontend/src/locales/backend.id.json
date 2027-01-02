@@ -438,7 +438,6 @@
   "The server stopped while it was being measured.": "Server berhenti saat sedang diukur.",
   "This server is already being measured.": "Server ini sedang diukur.",
   "This server has no spark that Fogat can use.": "Server ini tidak memiliki spark yang dapat digunakan Fogat.",
-  "Bedrock only offers its newest version. Use “Change version” to move to it.": "Bedrock hanya menyediakan versi terbarunya. Gunakan “Ganti versi” untuk berpindah ke sana.",
   "The previous version of {} is no longer there.": "Versi sebelumnya dari {} sudah tidak ada.",
   "The last update was left halfway. Start the server to finish it.": "Pembaruan terakhir terhenti di tengah jalan. Nyalakan server untuk menyelesaikannya.",
   "The check was cancelled.": "Pemeriksaan dibatalkan.",
@@ -543,5 +542,10 @@
   "The server.jar of this server is missing. Choose it again.": "server.jar milik server ini tidak ada. Pilih lagi.",
   "This server uses your own server.jar. Replace that file instead.": "Server ini menggunakan server.jar Anda sendiri. Ganti berkas itu saja.",
   "A server with your own server.jar cannot be moved to XeroHost yet.": "Server dengan server.jar Anda sendiri belum dapat dipindahkan ke XeroHost.",
-  "The world is being saved or copied. Wait until it finishes and try again.": "Dunia sedang disimpan atau disalin. Tunggu hingga selesai, lalu coba lagi."
+  "The world is being saved or copied. Wait until it finishes and try again.": "Dunia sedang disimpan atau disalin. Tunggu hingga selesai, lalu coba lagi.",
+  "This server does not work on this device yet.": "Server ini belum berfungsi di perangkat ini.",
+  "Could not find {}: {}": "{} tidak ditemukan: {}",
+  "Looking for {}…": "Mencari {}…",
+  "{} does not have that list.": "{} tidak memiliki daftar itu.",
+  "{} cannot do that yet.": "{} belum bisa melakukan itu."
 }

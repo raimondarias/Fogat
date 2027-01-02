@@ -112,7 +112,8 @@ pub async fn install_from_curseforge(
         let record = record_of(state, server_id)?;
         let dir = server_dir(state, server_id)?;
         let bedrock = bds::is_bedrock(&dir);
-        if matches!(kind, ContentKind::Addon | ContentKind::Texture) && !bedrock {
+        let official = bds::program(&dir).is_some();
+        if matches!(kind, ContentKind::Addon | ContentKind::Texture) && !official {
             return Err("This only works on Bedrock servers.".to_string());
         }
         let catalog = catalog()?;

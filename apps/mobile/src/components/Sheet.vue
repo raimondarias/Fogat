@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue';
+import { nextTick, onMounted, onUnmounted, ref } from 'vue';
 
 import { onBack } from '../here';
 import { calm } from '../motion';
@@ -10,6 +10,16 @@ const emit = defineEmits<{ close: [] }>();
 const dialog = ref<HTMLDialogElement>();
 onMounted(() => dialog.value?.showModal());
 onUnmounted(onBack(() => emit('close')));
+
+const heading = ref<HTMLElement>();
+/** For a sheet whose content became another: back to the top, and read from its title. */
+async function restart() {
+  await nextTick();
+  dialog.value?.scrollTo(0, 0);
+  heading.value?.setAttribute('tabindex', '-1');
+  heading.value?.focus({ preventScroll: true });
+}
+defineExpose({ restart });
 
 const pulled = ref(0);
 const held = ref(false);
@@ -35,16 +45,17 @@ function drop(event: PointerEvent) {
   <dialog
     ref="dialog"
     :aria-label="title"
-    :class="{ held, tall }"
+    :class="{ held, tall, footed: $slots.foot }"
     :style="pulled ? { translate: `0 ${pulled}px` } : undefined"
     @cancel.prevent="emit('close')"
     @click.self="emit('close')"
   >
     <div class="handle" :class="{ still: calm() }" @pointerdown="grab" @pointermove="pull" @pointerup="drop" @pointercancel="drop">
       <span class="grip" aria-hidden="true" />
-      <h2 class="title">{{ title }}</h2>
+      <h2 ref="heading" class="title">{{ title }}</h2>
     </div>
     <div class="body arrive"><slot /></div>
+    <footer v-if="$slots.foot" class="foot"><slot name="foot" /></footer>
   </dialog>
 </template>
 
@@ -107,5 +118,32 @@ dialog::backdrop {
 }
 .title {
   overflow-wrap: anywhere;
+}
+.title:focus {
+  outline: none;
+}
+/* The foot stays in sight, and at the bottom even with little above it. */
+dialog[open].footed {
+  display: flex;
+  flex-direction: column;
+  /* What gets the focus is not left behind the foot. */
+  scroll-padding-bottom: 5rem;
+}
+.footed > * {
+  flex-shrink: 0;
+}
+.footed > .body {
+  flex-grow: 1;
+}
+.foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--line);
+  background: var(--card);
 }
 </style>
