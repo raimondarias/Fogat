@@ -1,6 +1,6 @@
 [package]
 name = "fogat-loader"
-version = "0.6.0"
+version = "0.7.0"
 edition = "2021"
 license = "GPL-3.0-only"
 description = "Starts a downloaded Linux program inside the process that calls it, where Android does not let apps run one"

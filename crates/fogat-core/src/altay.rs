@@ -204,9 +204,17 @@ pub fn launch(server_dir: &Path) -> Result<(PathBuf, Vec<String>), CoreError> {
     let text = prepared(std::fs::read_to_string(&file))?;
     let others = text
         .lines()
-        .filter(|line| !line.trim_start().starts_with("extension_dir"));
+        // Without one there, the server looks for the time zone of the PC.
+        .filter(|line| {
+            let line = line.trim_start();
+            !line.starts_with("extension_dir") && !line.starts_with("date.timezone")
+        });
     let first = format!("extension_dir=\"{}\"", parts.display());
-    let text: Vec<&str> = std::iter::once(first.as_str()).chain(others).collect();
+    let zone = time_zone().map(|zone| format!("date.timezone={zone}"));
+    let text: Vec<&str> = std::iter::once(first.as_str())
+        .chain(zone.as_deref())
+        .chain(others)
+        .collect();
     prepared(std::fs::write(&file, text.join("\n") + "\n"))?;
     let arguments = [
         PROGRAM,
@@ -215,6 +223,17 @@ pub fn launch(server_dir: &Path) -> Result<(PathBuf, Vec<String>), CoreError> {
         "--console.title-tick=0",
     ];
     Ok((php, arguments.map(str::to_string).to_vec()))
+}
+
+/// The name of the time zone of this PC, such as `America/Santo_Domingo`. By
+/// itself the server only knows its difference with UTC, and with that it may
+/// choose one that changes the hour in another date.
+fn time_zone() -> Option<String> {
+    let file = std::fs::read_link("/etc/localtime").ok()?;
+    let file = file.to_string_lossy();
+    let (_, name) = file.split_once("zoneinfo/")?;
+    let plain = |b: u8| b.is_ascii_alphanumeric() || b"/_+-".contains(&b);
+    (!name.is_empty() && name.bytes().all(plain)).then(|| name.to_string())
 }
 
 // ---- Its settings ----

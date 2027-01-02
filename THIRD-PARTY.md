@@ -311,6 +311,7 @@ On a Mac, the official Bedrock server runs in a small Linux that is downloaded t
 - [log](https://github.com/rust-lang/log) 0.4.35: MIT OR Apache-2.0
 - [lru-slab](https://github.com/Ralith/lru-slab) 0.1.3: MIT OR Apache-2.0 OR Zlib
 - [lucide-vue-next](https://github.com/lucide-icons/lucide) 1.0.0: ISC
+- [lzma-sys](https://github.com/alexcrichton/xz2-rs) 0.1.20: MIT/Apache-2.0
 - [magic-string](https://github.com/Rich-Harris/magic-string) 0.30.21: MIT
 - [markup5ever](https://github.com/servo/html5ever) 0.40.0: MIT OR Apache-2.0
 - [md5](https://github.com/stainless-steel/md5) 0.7.0: Apache-2.0/MIT
@@ -698,6 +699,7 @@ On a Mac, the official Bedrock server runs in a small Linux that is downloaded t
 - [x509-parser](https://github.com/rusticata/x509-parser.git) 0.18.1: MIT OR Apache-2.0
 - [xattr](https://github.com/Stebalien/xattr) 1.7.0: MIT OR Apache-2.0
 - [xdg-home](https://github.com/zeenix/xdg-home) 1.3.0: MIT
+- [xz2](https://github.com/alexcrichton/xz2-rs) 0.1.7: MIT/Apache-2.0
 - [yasna](https://github.com/qnighy/yasna.rs) 0.6.0: MIT OR Apache-2.0
 - [yoke](https://github.com/unicode-org/icu4x) 0.8.4: Unicode-3.0
 - [yoke-derive](https://github.com/unicode-org/icu4x) 0.8.4: Unicode-3.0
@@ -1343,7 +1345,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ~~~
 
-### aead, aes, aes-gcm, arrayvec, asn1-rs, asn1-rs-derive, async-channel, async-compression, async-executor, async-io, async-lock, async-process, async-recursion, async-signal, async-task, atomic-waker, autocfg, base16ct, base64, base64ct, bit-set, bit-vec, bitflags, blake2, block-buffer, block-padding, blocking, bumpalo, camino, cbc, cc, cfg-expr, cfg-if, chacha20, chacha20poly1305, cipher, cmov, compression-codecs, compression-core, concurrent-queue, const-oid, core-foundation, core-foundation-sys, core-graphics, core-graphics-types, cpubits, cpufeatures, crossbeam-channel, crossbeam-deque, crossbeam-epoch, crossbeam-queue, crossbeam-utils, crypto-bigint, crypto-common, ctr, ctutils, curve25519-dalek-derive, dbus-secret-service, der, der-parser, digest, displaydoc, downcast-rs, elliptic-curve, embed_plist, equivalent, errno, event-listener, event-listener-strategy, fastrand, ff, filetime, find-msvc-tools, fixedbitset, flate2, fnv, form_urlencoded, futures-lite, futures-timer, gethostname, ghash, glob, group, hashbrown, hashlink, heck, hermit-abi, hkdf, hmac, html5ever, httparse, httpdate, hybrid-array, hyper-rustls, idna, idna_adapter, indexmap, inout, instant-acme, jni, js-sys, keyboard-types, lazy_static, libappindicator, linux-raw-sys, lock_api, log, lru-slab, markup5ever, mime, minimal-lexical, muda, ntapi, num, num-bigint, num-complex, num-integer, num-iter, num-rational, num-traits, oid-registry, once_cell, openssl-probe, openssl-src, ordered-stream, p256, parking, parking_lot, parking_lot_core, pem-rfc7468, percent-encoding, petgraph, piper, pkcs8, pkg-config, png, polling, poly1305, polyval, primefield, primeorder, quinn, quinn-proto, quinn-udp, regex, regex-automata, regex-syntax, rustc_version, rusticata-macros, rustix, rustls, rustls-native-certs, rustls-platform-verifier, scopeguard, sec1, secret-service, security-framework, security-framework-sys, serde_with, serde_with_macros, serdect, serialize-to-javascript, serialize-to-javascript-impl, servo_arc, sha1, sha2, signal-hook-registry, signature, simd_cesu8, siphasher, smallvec, socket2, spinning_top, spki, stable_deref_trait, static_assertions, static_vcruntime, string_cache, string_cache_codegen, system-configuration, system-configuration-sys, system-deps, tao-macros, tar, tempfile, tendril, tinyvec, tray-icon, tungstenite, unicase, unicode-segmentation, universal-hash, url, utf_types, utf8_iter, uuid, vcpkg, version_check, wasi, wasip2, wasm-bindgen, wasm-bindgen-futures, wasm-bindgen-macro, wasm-bindgen-macro-support, wasm-bindgen-shared, web_atoms, web-sys, window-vibrancy, wit-bindgen, wl-clipboard-rs, wnaf, wry, x11rb, x11rb-protocol, x509-parser, xattr, yasna, zeroize, zeroize_derive
+### aead, aes, aes-gcm, arrayvec, asn1-rs, asn1-rs-derive, async-channel, async-compression, async-executor, async-io, async-lock, async-process, async-recursion, async-signal, async-task, atomic-waker, autocfg, base16ct, base64, base64ct, bit-set, bit-vec, bitflags, blake2, block-buffer, block-padding, blocking, bumpalo, camino, cbc, cc, cfg-expr, cfg-if, chacha20, chacha20poly1305, cipher, cmov, compression-codecs, compression-core, concurrent-queue, const-oid, core-foundation, core-foundation-sys, core-graphics, core-graphics-types, cpubits, cpufeatures, crossbeam-channel, crossbeam-deque, crossbeam-epoch, crossbeam-queue, crossbeam-utils, crypto-bigint, crypto-common, ctr, ctutils, curve25519-dalek-derive, dbus-secret-service, der, der-parser, digest, displaydoc, downcast-rs, elliptic-curve, embed_plist, equivalent, errno, event-listener, event-listener-strategy, fastrand, ff, filetime, find-msvc-tools, fixedbitset, flate2, fnv, form_urlencoded, futures-lite, futures-timer, gethostname, ghash, glob, group, hashbrown, hashlink, heck, hermit-abi, hkdf, hmac, html5ever, httparse, httpdate, hybrid-array, hyper-rustls, idna, idna_adapter, indexmap, inout, instant-acme, jni, js-sys, keyboard-types, lazy_static, libappindicator, linux-raw-sys, lock_api, log, lru-slab, lzma-sys, markup5ever, mime, minimal-lexical, muda, ntapi, num, num-bigint, num-complex, num-integer, num-iter, num-rational, num-traits, oid-registry, once_cell, openssl-probe, openssl-src, ordered-stream, p256, parking, parking_lot, parking_lot_core, pem-rfc7468, percent-encoding, petgraph, piper, pkcs8, pkg-config, png, polling, poly1305, polyval, primefield, primeorder, quinn, quinn-proto, quinn-udp, regex, regex-automata, regex-syntax, rustc_version, rusticata-macros, rustix, rustls, rustls-native-certs, rustls-platform-verifier, scopeguard, sec1, secret-service, security-framework, security-framework-sys, serde_with, serde_with_macros, serdect, serialize-to-javascript, serialize-to-javascript-impl, servo_arc, sha1, sha2, signal-hook-registry, signature, simd_cesu8, siphasher, smallvec, socket2, spinning_top, spki, stable_deref_trait, static_assertions, static_vcruntime, string_cache, string_cache_codegen, system-configuration, system-configuration-sys, system-deps, tao-macros, tar, tempfile, tendril, tinyvec, tray-icon, tungstenite, unicase, unicode-segmentation, universal-hash, url, utf_types, utf8_iter, uuid, vcpkg, version_check, wasi, wasip2, wasm-bindgen, wasm-bindgen-futures, wasm-bindgen-macro, wasm-bindgen-macro-support, wasm-bindgen-shared, web_atoms, web-sys, window-vibrancy, wit-bindgen, wl-clipboard-rs, wnaf, wry, x11rb, x11rb-protocol, x509-parser, xattr, xz2, yasna, zeroize, zeroize_derive
 
 ~~~text
 Apache License
@@ -10770,6 +10772,36 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+~~~
+
+### lzma-sys, xz2
+
+~~~text
+Copyright (c) 2016 Alex Crichton
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
 ~~~
 
 ### magic-string
