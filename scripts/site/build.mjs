@@ -17,7 +17,7 @@ import { LANG_ORDER, TEXTS } from './texts.mjs';
 const DOC_LANGS = LANG_ORDER;
 
 /** The version offered for download: the last one published. */
-const VERSION = '0.6.0';
+const VERSION = '0.7.0';
 const REPO = 'https://github.com/raimondarias/Fogat';
 const EDGE = 'https://github.com/raimondarias/fogat-edge';
 const SITE = 'https://fogat.xero.lol/';
@@ -79,12 +79,15 @@ const ENGINES = [
   ['Vanilla', 'vanilla.svg', 'plain'],
   ['Fabric', 'fabric.svg', 'mods'],
   ['Bedrock', 'bedrock.svg', 'bedrock'],
+  ['Endstone', 'endstone.svg', 'bedrock'],
+  ['Altay', 'altay.svg', 'bedrock'],
   ['Purpur', 'purpur.svg', 'plugins'],
   ['NeoForge', 'neoforge.svg', 'mods'],
   ['Forge', 'forge.svg', 'mods'],
   ['Quilt', 'quilt.svg', 'mods'],
   ['Soulshale', 'soulshale.svg', 'soulshale', 'experimental'],
   ['Horizon', 'horizon.svg', 'horizon', 'experimental'],
+  ['Chorus', 'chorus.svg', 'bedrock', 'experimental'],
   ['Leaf', 'leaf.svg', 'plugins'],
   ['Folia', 'folia.svg', 'plugins', 'experimental'],
   ['Spigot', 'spigot.svg', 'plugins'],

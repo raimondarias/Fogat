@@ -197,6 +197,24 @@
             </div>
           </li>
           <li class="engine">
+            <canvas class="scene" data-scene="Endstone" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/endstone.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Endstone</h3>
+              <p>手机和主机</p>
+              
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Altay" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/altay.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Altay</h3>
+              <p>手机和主机</p>
+              
+            </div>
+          </li>
+          <li class="engine">
             <canvas class="scene" data-scene="Purpur" width="160" height="48" aria-hidden="true"></canvas>
             <div class="engine-body">
               <img src="../assets/engines/purpur.svg" alt="" width="32" height="32" loading="lazy">
@@ -247,6 +265,15 @@
               <img src="../assets/engines/horizon.svg" alt="" width="32" height="32" loading="lazy">
               <h3>Horizon</h3>
               <p>用 Rust 重写</p>
+              <span class="badge">实验性</span>
+            </div>
+          </li>
+          <li class="engine">
+            <canvas class="scene" data-scene="Chorus" width="160" height="48" aria-hidden="true"></canvas>
+            <div class="engine-body">
+              <img src="../assets/engines/chorus.svg" alt="" width="32" height="32" loading="lazy">
+              <h3>Chorus</h3>
+              <p>手机和主机</p>
               <span class="badge">实验性</span>
             </div>
           </li>
@@ -436,7 +463,7 @@
           <ul>
             <li>Minecraft Java 只在在线模式开启时加密玩家流量。关闭时，任何承载连接的人，包括 xero.lol 的边缘节点，都可能读到它。请保持开启。</li>
             <li>网页地图、额外端口和公共邀请页面会经过边缘节点，在那里可能被看到。永远不要在邀请中放秘密。</li>
-            <li>手机应用由 <code>app.xero.lol</code> 提供，Android 和 iPhone 应用打开的是同一个地址。控制那个网页服务器的人可以提供一个不同的页面。你随时可以在 Fogat 中撤销一台手机，它会立刻被锁定在外。</li>
+            <li>手机应用由 <code>app.xero.lol</code> 提供，iPhone 应用打开的是同一地址；Android 应用自带一份副本。控制那个网页服务器的人可以提供一个不同的页面。你随时可以在 Fogat 中撤销一台手机，它会立刻被锁定在外。</li>
             <li>你允许谁安装插件或模组，谁就能在你的 PC 上运行程序；谁能发送命令，谁就能把自己变成操作员。只把这些权限给值得信任的人。为了邀请某个人，xero.lol 会保存他们的 Discord ID、服务器名称以及你允许的内容。</li>
             <li>如果你不想依赖 XeroHost，Fogat 也能与 playit.gg 一起用、开一个你自己的端口，或只在家里用。</li>
           </ul>
@@ -474,7 +501,7 @@
       <div class="wrap get">
         <div>
           <h2 id="download-title">下载 Fogat</h2>
-          <p class="lead">版本 0.6.0，测试版。免费，而且会自动更新。</p>
+          <p class="lead">版本 0.7.0，测试版。免费，而且会自动更新。</p>
           <h3>第一次打开时</h3>
           <p>安装程序尚未用付费证书签名，所以你的系统会在打开前询问你。</p>
           <dl>
@@ -487,15 +514,15 @@
         </div>
         <div>
           <ul class="downloads" aria-label="全部系统">
-            <li data-os="windows"><div><h3>Windows <span class="badge yours" hidden>适用于这台电脑</span></h3><p>Windows 10 和 11</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.6.0-beta/Fogat_0.6.0_windows_x64-setup.exe" aria-label="下载: Windows"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
-            <li data-os="macos"><div><h3>macOS <span class="badge yours" hidden>适用于这台电脑</span></h3><p>Apple 芯片和 Intel</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.6.0-beta/Fogat_0.6.0_macos_universal.dmg" aria-label="下载: macOS"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
-            <li data-os="deb"><div><h3>Linux，.deb <span class="badge yours" hidden>适用于这台电脑</span></h3><p>Debian 和 Ubuntu</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.6.0-beta/Fogat_0.6.0_linux_amd64.deb" aria-label="下载: Linux，.deb"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
-            <li data-os="rpm"><div><h3>Linux，.rpm <span class="badge yours" hidden>适用于这台电脑</span></h3><p>Fedora 和 openSUSE</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.6.0-beta/Fogat_0.6.0_linux_x86_64.rpm" aria-label="下载: Linux，.rpm"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
-            <li data-os="appimage"><div><h3>Linux，AppImage <span class="badge yours" hidden>适用于这台电脑</span></h3><p>其他发行版</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.6.0-beta/Fogat_0.6.0_linux_x86_64.AppImage" aria-label="下载: Linux，AppImage"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
-            <li data-os="android"><div><h3>Android <span class="badge yours" hidden>适用于这台电脑</span></h3><p>Android 7 或更新版本</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.6.0-beta/Fogat_0.6.0_android.apk" aria-label="下载: Android"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
+            <li data-os="windows"><div><h3>Windows <span class="badge yours" hidden>适用于这台电脑</span></h3><p>Windows 10 和 11</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.7.0-beta/Fogat_0.7.0_windows_x64-setup.exe" aria-label="下载: Windows"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
+            <li data-os="macos"><div><h3>macOS <span class="badge yours" hidden>适用于这台电脑</span></h3><p>Apple 芯片和 Intel</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.7.0-beta/Fogat_0.7.0_macos_universal.dmg" aria-label="下载: macOS"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
+            <li data-os="deb"><div><h3>Linux，.deb <span class="badge yours" hidden>适用于这台电脑</span></h3><p>Debian 和 Ubuntu</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.7.0-beta/Fogat_0.7.0_linux_amd64.deb" aria-label="下载: Linux，.deb"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
+            <li data-os="rpm"><div><h3>Linux，.rpm <span class="badge yours" hidden>适用于这台电脑</span></h3><p>Fedora 和 openSUSE</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.7.0-beta/Fogat_0.7.0_linux_x86_64.rpm" aria-label="下载: Linux，.rpm"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
+            <li data-os="appimage"><div><h3>Linux，AppImage <span class="badge yours" hidden>适用于这台电脑</span></h3><p>其他发行版</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.7.0-beta/Fogat_0.7.0_linux_x86_64.AppImage" aria-label="下载: Linux，AppImage"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
+            <li data-os="android"><div><h3>Android <span class="badge yours" hidden>适用于这台电脑</span></h3><p>Android 9 或更新版本</p></div><a class="btn" href="https://github.com/raimondarias/Fogat/releases/download/v0.7.0-beta/Fogat_0.7.0_android.apk" aria-label="下载: Android"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.99969 17.0002C2.99969 17.9302 2.99969 18.3952 3.10192 18.7767C3.37932 19.8119 4.18796 20.6206 5.22324 20.898C5.60474 21.0002 6.06972 21.0002 6.99969 21.0002L16.9997 21.0002C17.9297 21.0002 18.3947 21.0002 18.7762 20.898C19.8114 20.6206 20.6201 19.8119 20.8975 18.7767C20.9997 18.3952 20.9997 17.9302 20.9997 17.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.4998 11.5002C16.4998 11.5002 13.1856 16.0002 11.9997 16.0002C10.8139 16.0002 7.49976 11.5002 7.49976 11.5002M11.9997 15.0002V3.00016" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>下载</a></li>
             <li data-os="ios"><div><h3>iPhone 和 iPad <span class="badge yours" hidden>适用于这台电脑</span></h3><p>在浏览器中，从主屏幕打开</p></div><a class="btn" href="https://app.xero.lol" aria-label="打开: iPhone 和 iPad"><svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11.1004 3.00208C7.4515 3.00864 5.54073 3.09822 4.31962 4.31931C3.00183 5.63706 3.00183 7.75796 3.00183 11.9997C3.00183 16.2415 3.00183 18.3624 4.31962 19.6801C5.6374 20.9979 7.75836 20.9979 12.0003 20.9979C16.2421 20.9979 18.3631 20.9979 19.6809 19.6801C20.902 18.4591 20.9916 16.5484 20.9982 12.8996" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20.4803 3.51751L14.931 9.0515M20.4803 3.51751C19.9863 3.023 16.6587 3.0691 15.9552 3.0791M20.4803 3.51751C20.9742 4.01202 20.9282 7.34329 20.9182 8.04754" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>打开</a></li>
           </ul>
-          <p class="download-links"><a href="https://github.com/raimondarias/Fogat/releases/download/v0.6.0-beta/SHA256SUMS.txt">SHA-256 校验和</a><a href="https://github.com/raimondarias/Fogat/releases">全部版本</a></p>
+          <p class="download-links"><a href="https://github.com/raimondarias/Fogat/releases/download/v0.7.0-beta/SHA256SUMS.txt">SHA-256 校验和</a><a href="https://github.com/raimondarias/Fogat/releases">全部版本</a></p>
         </div>
       </div>
     </section>
@@ -522,7 +549,7 @@
           </details>
           <details>
             <summary>我能创建多少个服务器？<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
-            <p>只要你的电脑带得动，建多少都可以。唯一限制在公共地址上：<strong>每个账号 3 个 xero.lol 名称</strong>。</p>
+            <p>只要你的电脑带得动，建多少都可以。唯一限制在公共地址上：<strong>每个账号 6 个 xero.lol 名称</strong>。</p>
           </details>
           <details>
             <summary>基岩版玩家能加入 Java 服务器吗？<svg class="icon small" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></summary>
