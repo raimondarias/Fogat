@@ -1,6 +1,6 @@
 //! The other servers for Bedrock, for real: they are downloaded, started, told
 //! things and copied. `cargo test --test other_bedrock -- --ignored <which>`
-//! Chorus: `FOGAT_CHORUS`, its program. Endstone only for who has accepted
+//! Chorus: `FOGAT_CHORUS`, its program, to try one not published yet. Endstone only for who has accepted
 //! Mojang's terms (`BEDROCK_TERMS=accepted`), and on a Mac also `FOGAT_MACHINE`
 //! and `FOGAT_LINUX`, like `phase4_bedrock`.
 use fogat_core::players::{self, PlayerList};
@@ -95,7 +95,13 @@ fn altay_runs() {
 fn chorus_runs() {
     let dir = place("chorus");
     let program = dir.join("chorus");
-    std::fs::copy(std::env::var_os("FOGAT_CHORUS").unwrap(), &program).unwrap();
+    if let Some(own) = std::env::var_os("FOGAT_CHORUS") {
+        std::fs::copy(own, &program).unwrap();
+    } else {
+        let versions = chorus::versions().unwrap();
+        println!("{versions:?}");
+        chorus::install(&dir, &versions[0], &mut |line| println!("{line}")).unwrap();
+    }
     chorus::first_settings(&dir, "My server", 19220).unwrap();
     players::add(&dir, PlayerList::Ops, "Un Nombre", None).unwrap();
     let manager = begin(&dir, &program, &program, &[]);
