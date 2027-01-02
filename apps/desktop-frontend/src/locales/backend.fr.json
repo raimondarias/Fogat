@@ -547,5 +547,9 @@
   "Could not find {}: {}": "{} introuvable : {}",
   "Looking for {}…": "Recherche de {}…",
   "{} does not have that list.": "{} n’a pas cette liste.",
-  "{} cannot do that yet.": "{} ne peut pas encore faire cela."
+  "{} cannot do that yet.": "{} ne peut pas encore faire cela.",
+  "Could not open the list of {} plugins: {}": "Impossible d’ouvrir la liste des plugins de {} : {}",
+  "This server does not use that kind of plugins.": "Ce serveur n’utilise pas ce type de plugins.",
+  "That plugin is no longer in the list.": "Ce plugin n’est plus dans la liste.",
+  "{} is not a plugin for {}. Its plugins end in {}.": "{} n’est pas un plugin pour {}. Ses plugins se terminent par {}."
 }

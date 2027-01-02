@@ -547,5 +547,9 @@
   "Could not find {}: {}": "Nu s-a găsit {}: {}",
   "Looking for {}…": "Se caută {}…",
   "{} does not have that list.": "{} nu are această listă.",
-  "{} cannot do that yet.": "{} încă nu poate face asta."
+  "{} cannot do that yet.": "{} încă nu poate face asta.",
+  "Could not open the list of {} plugins: {}": "Lista de pluginuri pentru {} nu a putut fi deschisă: {}",
+  "This server does not use that kind of plugins.": "Acest server nu folosește acest tip de pluginuri.",
+  "That plugin is no longer in the list.": "Acel plugin nu mai este în listă.",
+  "{} is not a plugin for {}. Its plugins end in {}.": "{} nu este un plugin pentru {}. Pluginurile sale se termină în {}."
 }

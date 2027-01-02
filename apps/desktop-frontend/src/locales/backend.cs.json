@@ -547,5 +547,9 @@
   "Could not find {}: {}": "{} se nepodařilo najít: {}",
   "Looking for {}…": "Hledá se {}…",
   "{} does not have that list.": "{} tento seznam nemá.",
-  "{} cannot do that yet.": "{} to zatím neumí."
+  "{} cannot do that yet.": "{} to zatím neumí.",
+  "Could not open the list of {} plugins: {}": "Seznam pluginů pro {} se nepodařilo otevřít: {}",
+  "This server does not use that kind of plugins.": "Tento server takové pluginy nepoužívá.",
+  "That plugin is no longer in the list.": "Tento plugin už v seznamu není.",
+  "{} is not a plugin for {}. Its plugins end in {}.": "{} není plugin pro {}. Jeho pluginy končí na {}."
 }

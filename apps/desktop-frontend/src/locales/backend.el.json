@@ -547,5 +547,9 @@
   "Could not find {}: {}": "Δεν βρέθηκε το {}: {}",
   "Looking for {}…": "Αναζήτηση {}…",
   "{} does not have that list.": "Το {} δεν έχει αυτή τη λίστα.",
-  "{} cannot do that yet.": "Το {} δεν μπορεί να το κάνει ακόμα."
+  "{} cannot do that yet.": "Το {} δεν μπορεί να το κάνει ακόμα.",
+  "Could not open the list of {} plugins: {}": "Δεν ήταν δυνατό το άνοιγμα της λίστας προσθέτων για {}: {}",
+  "This server does not use that kind of plugins.": "Αυτός ο διακομιστής δεν χρησιμοποιεί τέτοια πρόσθετα.",
+  "That plugin is no longer in the list.": "Αυτό το πρόσθετο δεν υπάρχει πια στη λίστα.",
+  "{} is not a plugin for {}. Its plugins end in {}.": "Το {} δεν είναι πρόσθετο για {}. Τα πρόσθετά του τελειώνουν σε {}."
 }

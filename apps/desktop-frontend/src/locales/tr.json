@@ -2045,5 +2045,7 @@
   "kind.altay": "Hafiftir ve PocketMine eklentileri kullanır. Mojang'ın sunucusunu kullanmaz.",
   "kind.chorus": "Rust ile yazılmış yeni bir sunucu. Oyunun bazı bölümleri henüz eksik.",
   "chorus.notice": "Chorus, başka bir ekibin deneysel projesidir. Henüz oyuncuları atamaz veya yasaklayamaz ve bazı yaratıklar eksiktir. Dünyalarınızın yedeklerini saklayın.",
-  "chorus.ops": "Değişiklikler sunucu yeniden başlatılınca geçerli olur."
+  "chorus.ops": "Değişiklikler sunucu yeniden başlatılınca geçerli olur.",
+  "plugins.altaySource": "hub.getaltay.org eklentileri. Her sürümü bir moderatör inceler.",
+  "plugins.endstoneSource": "Yazarlarının GitHub ve PyPI'de yayımladığı eklentiler. Kimse incelemez ve bu bilgisayarda her şeyi yapabilirler: yalnızca güvendiklerinizi kurun."
 }

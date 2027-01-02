@@ -8,6 +8,7 @@ pub mod backups;
 pub mod bds;
 mod bedrock_builds;
 pub mod bedrock_db;
+pub mod bedrock_plugins;
 #[cfg(any(target_os = "android", test))]
 pub mod box64;
 pub mod chorus;

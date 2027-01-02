@@ -547,5 +547,9 @@
   "Could not find {}: {}": "找不到 {}：{}",
   "Looking for {}…": "正在查找 {}…",
   "{} does not have that list.": "{} 没有该列表。",
-  "{} cannot do that yet.": "{} 还不能这样做。"
+  "{} cannot do that yet.": "{} 还不能这样做。",
+  "Could not open the list of {} plugins: {}": "无法打开 {} 的插件列表：{}",
+  "This server does not use that kind of plugins.": "此服务器不使用这类插件。",
+  "That plugin is no longer in the list.": "该插件已不在列表中。",
+  "{} is not a plugin for {}. Its plugins end in {}.": "{} 不是适用于 {} 的插件。其插件以 {} 结尾。"
 }

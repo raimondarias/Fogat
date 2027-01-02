@@ -2045,5 +2045,7 @@
   "kind.altay": "Ligero y con plugins de PocketMine. No usa el servidor de Mojang.",
   "kind.chorus": "Un servidor nuevo escrito en Rust. Todavía le faltan partes del juego.",
   "chorus.notice": "Chorus es un proyecto experimental de otro equipo. Todavía no puede expulsar ni bloquear jugadores y le faltan criaturas. Conserva copias de tus mundos.",
-  "chorus.ops": "Los cambios se aplican al reiniciar el servidor."
+  "chorus.ops": "Los cambios se aplican al reiniciar el servidor.",
+  "plugins.altaySource": "Plugins de hub.getaltay.org. Un moderador revisa cada versión.",
+  "plugins.endstoneSource": "Plugins que sus autores publican en GitHub y PyPI. Nadie los revisa y pueden hacer cualquier cosa en esta PC: instala solo los que te den confianza."
 }

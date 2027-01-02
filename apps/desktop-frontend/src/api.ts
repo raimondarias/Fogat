@@ -808,6 +808,23 @@ export function installMod(
   return invoke<string[]>('install_mod', { serverId, projectId, versionId });
 }
 
+/** A plugin of the lists for Altay and Endstone. */
+export interface ListedPlugin {
+  projectId: string;
+  title: string;
+  repo: string;
+  description: string;
+  tags: string[];
+  iconUrl: string | null;
+  stars: number;
+  updatedAt: string | null;
+  version: string;
+  size: number;
+}
+export const listedPlugins = (serverId: number) => invoke<ListedPlugin[]>('listed_plugins', { serverId });
+/** Opens its page on GitHub in the browser. */
+export const openListedPlugin = (projectId: string) => invoke<void>('open_listed_plugin', { projectId });
+
 export function soulshaleCatalogue(): Promise<SoulshalePlugin[]> {
   return invoke<SoulshalePlugin[]>('soulshale_catalogue');
 }

@@ -14,10 +14,11 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import * as api from '../../api';
-import type { ContentVersion, InstalledModView, ProjectSummary, SoulshaleDownloadKind, SoulshalePlugin, UpdateReport } from '../../api';
+import type { ContentVersion, InstalledModView, ListedPlugin, ProjectSummary, SoulshaleDownloadKind, SoulshalePlugin, UpdateReport } from '../../api';
 import ContentBrowser from '../../components/ContentBrowser.vue';
 import ModpackBrowser from '../../components/ModpackBrowser.vue';
 import Notice from '../../components/Notice.vue';
+import PluginBrowser from '../../components/PluginBrowser.vue';
 import ProjectIcon from '../../components/ProjectIcon.vue';
 import SoulshaleBrowser from '../../components/SoulshaleBrowser.vue';
 import Toggle from '../../components/Toggle.vue';
@@ -26,7 +27,7 @@ import { confirm } from '../../composables/feedback';
 import { forgetPack } from '../../composables/modpacks';
 import { needsRestart, runChange, runChangeTask } from '../../composables/restart';
 import { installModpack, refreshStates, run, useServer } from '../../composables/servers';
-import { isSoulshale, jarsOf } from '../../composables/serverTabs';
+import { isSoulshale, jarsOf, ownPlugins } from '../../composables/serverTabs';
 import { projectIcons } from '../../composables/projectIcons';
 import { useProgress } from '../../composables/tasks';
 import { isFar } from '../../farCalls';
@@ -37,7 +38,7 @@ import Input from '@fogat/ui/components/base/inputs/Input.vue';
 const props = defineProps<{ serverId: number }>();
 const { record, state } = useServer(() => props.serverId);
 
-type Section = 'installed' | 'soulshale' | 'plugin' | 'mod' | 'modpack';
+type Section = 'installed' | 'listed' | 'soulshale' | 'plugin' | 'mod' | 'modpack';
 const section = ref<Section>('installed');
 const route = useRoute();
 // Comes from the notice of a modpack that was downloaded.
@@ -56,6 +57,9 @@ const loading = ref(true);
 const working = ref<string | null>(null);
 
 const soulshale = computed(() => isSoulshale(record.value?.kind));
+/** How the plugins of Altay and Endstone end; none for the rest. */
+const endings = computed(() => ownPlugins(record.value?.kind));
+const listed = computed(() => endings.value.length > 0);
 /** Another device gets by itself what is in Modrinth, and nothing else. */
 const far = computed(() => isFar(props.serverId));
 /** What this server loads; an Arclight, both. */
@@ -67,6 +71,7 @@ const locked = computed(
 const sections = computed(() => [
   { value: 'installed' as Section, label: t('content.installed'), count: installed.value.length, icon: CheckCircleIcon },
   ...(soulshale.value && !far.value ? [{ value: 'soulshale' as Section, label: t('content.soulshalePlugins'), icon: PackageClosedIcon }] : []),
+  ...(listed.value ? [{ value: 'listed' as Section, label: t('content.browse'), icon: SearchIcon }] : []),
   ...jars.value.map((kind) => ({
     value: kind as Section,
     label: t(soulshale.value ? 'content.javaPlugins' : !both.value ? 'content.browse' : kind === 'mod' ? 'content.browseMods' : 'content.browsePlugins'),
@@ -175,7 +180,8 @@ const updateLocked = computed(() => Boolean(state.value?.busy) || working.value 
 async function updateChecked(key: string, items: InstalledModView[], shown: { title: string; icon?: string | null }) {
   const names = items.map((item) => item.fileName);
   if (!names.length || !(await accepted(names.map(typeOf)))) return;
-  if (far.value) {
+  // The check looks for the faults of Java servers.
+  if (far.value || listed.value) {
     let count = 0;
     await task(key, { ...shown, done: () => tn('content.updatedAll', count) }, async () => (count = await api.updateAllMods(props.serverId, names)));
     return;
@@ -258,6 +264,14 @@ async function installListed(listed: SoulshalePlugin, kind: SoulshaleDownloadKin
   );
 }
 
+async function installPlugin(plugin: ListedPlugin) {
+  await task(
+    plugin.projectId,
+    { title: plugin.title, icon: plugin.iconUrl, done: () => t('content.installedOk', { name: plugin.title }) },
+    () => api.installMod(props.serverId, plugin.projectId, null),
+  );
+}
+
 async function installProject(project: ProjectSummary, version: ContentVersion) {
   // Modrinth only has Java plugins for Soulshale.
   if (!(await accepted(['java']))) return;
@@ -287,7 +301,7 @@ const updatable = computed(() => installed.value.filter((item) => updates.value[
 // Only Java ones can be looked up on Modrinth for Soulshale.
 const unknown = computed(
   () =>
-    installed.value.filter((item) => !item.projectId && (!soulshale.value || typeOf(item.fileName) === 'java'))
+    listed.value ? 0 : installed.value.filter((item) => !item.projectId && (!soulshale.value || typeOf(item.fileName) === 'java'))
       .length,
 );
 const filter = ref('');
@@ -302,8 +316,8 @@ const updateAll = () =>
   updateChecked('all', updatable.value, { title: t('content.updateAll', { count: updatable.value.length }) });
 
 async function addFiles() {
-  const title = t(soulshale.value ? 'content.addPlugin' : 'content.addFile');
-  const extensions = soulshale.value ? Object.keys(TYPES) : ['jar'];
+  const title = t(soulshale.value || listed.value ? 'content.addPlugin' : 'content.addFile');
+  const extensions = soulshale.value ? Object.keys(TYPES) : listed.value ? endings.value : ['jar'];
   const picked = await open({
     multiple: true,
     title,
@@ -369,12 +383,12 @@ onMounted(loadInstalled);
     <p v-if="loading" class="text-secondary">{{ t('common.loading') }}</p>
     <div v-else-if="!installed.length" class="panel">
       <h2 class="panel-title">{{ t('content.emptyTitle') }}</h2>
-      <p class="m-0 mt-1 text-secondary">{{ t(soulshale ? 'content.emptyTextSoulshale' : 'content.emptyText') }}</p>
-      <Button type="colored" class="mt-4" @click="section = soulshale && !far ? 'soulshale' : (jars[0] ?? 'installed')">
+      <p class="m-0 mt-1 text-secondary">{{ t(soulshale || listed ? 'content.emptyTextSoulshale' : 'content.emptyText') }}</p>
+      <Button type="colored" class="mt-4" @click="section = soulshale && !far ? 'soulshale' : listed ? 'listed' : (jars[0] ?? 'installed')">
         <SearchIcon aria-hidden="true" /> {{ t('content.browse') }}
       </Button>
       <Button v-if="!far" class="ms-2 mt-4" :disabled="locked" @click="addFiles">
-        <PlusIcon aria-hidden="true" /> {{ t(soulshale ? 'content.addPlugin' : 'content.addFile') }}
+        <PlusIcon aria-hidden="true" /> {{ t(soulshale || listed ? 'content.addPlugin' : 'content.addFile') }}
       </Button>
     </div>
     <div v-if="!loading && installed.length" class="flex flex-wrap items-center gap-2">
@@ -393,7 +407,7 @@ onMounted(loadInstalled);
         <SparklesIcon aria-hidden="true" /> {{ t('content.identify') }}
       </Button>
       <Button v-if="!far" :loading="working === 'add'" :disabled="locked" @click="addFiles">
-        <PlusIcon aria-hidden="true" /> {{ t(soulshale ? 'content.addPlugin' : 'content.addFile') }}
+        <PlusIcon aria-hidden="true" /> {{ t(soulshale || listed ? 'content.addPlugin' : 'content.addFile') }}
       </Button>
     </div>
     <p v-if="installed.length && !shown.length" class="text-secondary">{{ t('content.noResults') }}</p>
@@ -443,6 +457,16 @@ onMounted(loadInstalled);
     </ul>
     <p v-if="soulshale && hasWasm" class="m-0 mt-2 text-sm text-secondary">{{ t('content.wasmHint') }}</p>
   </template>
+
+  <PluginBrowser
+    v-else-if="section === 'listed' && record"
+    :server-id="serverId"
+    :kind="record.kind"
+    :installed="installedProjects"
+    :working="working"
+    :locked="locked"
+    @install="installPlugin"
+  />
 
   <SoulshaleBrowser
     v-else-if="section === 'soulshale'"

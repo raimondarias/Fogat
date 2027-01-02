@@ -547,5 +547,9 @@
   "Could not find {}: {}": "{} is niet gevonden: {}",
   "Looking for {}…": "{} zoeken…",
   "{} does not have that list.": "{} heeft die lijst niet.",
-  "{} cannot do that yet.": "{} kan dat nog niet."
+  "{} cannot do that yet.": "{} kan dat nog niet.",
+  "Could not open the list of {} plugins: {}": "De lijst met plugins voor {} kon niet worden geopend: {}",
+  "This server does not use that kind of plugins.": "Deze server gebruikt dat soort plugins niet.",
+  "That plugin is no longer in the list.": "Die plugin staat niet meer in de lijst.",
+  "{} is not a plugin for {}. Its plugins end in {}.": "{} is geen plugin voor {}. De plugins daarvan eindigen op {}."
 }

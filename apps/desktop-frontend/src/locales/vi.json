@@ -2045,5 +2045,7 @@
   "kind.altay": "Nhẹ, dùng plugin của PocketMine. Không dùng máy chủ của Mojang.",
   "kind.chorus": "Máy chủ mới viết bằng Rust. Một số phần của trò chơi vẫn còn thiếu.",
   "chorus.notice": "Chorus là dự án thử nghiệm của một nhóm khác. Nó chưa thể đuổi hay cấm người chơi và còn thiếu một số sinh vật. Hãy giữ bản sao lưu các thế giới của bạn.",
-  "chorus.ops": "Thay đổi có hiệu lực khi máy chủ khởi động lại."
+  "chorus.ops": "Thay đổi có hiệu lực khi máy chủ khởi động lại.",
+  "plugins.altaySource": "Plugin từ hub.getaltay.org. Người kiểm duyệt xem xét mọi phiên bản.",
+  "plugins.endstoneSource": "Plugin do tác giả đăng trên GitHub và PyPI. Không ai kiểm duyệt và chúng có thể làm mọi thứ trên máy này: chỉ cài những gì bạn tin tưởng."
 }

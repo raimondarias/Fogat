@@ -2067,5 +2067,7 @@
   "kind.altay": "Nenáročný, s pluginy PocketMine. Nepoužívá server Mojangu.",
   "kind.chorus": "Nový server napsaný v Rustu. Některé části hry zatím chybí.",
   "chorus.notice": "Chorus je experimentální projekt jiného týmu. Zatím neumí vyhazovat ani blokovat hráče a některá stvoření chybí. Uchovávejte zálohy svých světů.",
-  "chorus.ops": "Změny se projeví po restartu serveru."
+  "chorus.ops": "Změny se projeví po restartu serveru.",
+  "plugins.altaySource": "Pluginy z hub.getaltay.org. Každou verzi kontroluje moderátor.",
+  "plugins.endstoneSource": "Pluginy, které jejich autoři zveřejňují na GitHubu a PyPI. Nikdo je nekontroluje a na tomto počítači mohou dělat cokoli: instalujte jen ty, kterým důvěřujete."
 }

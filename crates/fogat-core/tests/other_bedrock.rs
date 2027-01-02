@@ -5,7 +5,7 @@
 //! and `FOGAT_LINUX`, like `phase4_bedrock`.
 use fogat_core::players::{self, PlayerList};
 use fogat_core::processes::ProcessManager;
-use fogat_core::{altay, backups, bds, chorus, endstone, properties, worlds};
+use fogat_core::{altay, backups, bds, bedrock_plugins, chorus, endstone, properties, worlds};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -69,6 +69,7 @@ fn altay_runs() {
     let version = altay::versions().unwrap().remove(0);
     altay::install(&dir, &version, &mut |line| println!("{line}")).unwrap();
     altay::first_settings(&dir, "My server", 19210).unwrap();
+    bedrock_plugins::install(&dir, altay::KIND, "altay:worlds", &[], &mut |_| {}).unwrap();
     let (php, arguments) = altay::launch(&dir).unwrap();
     let manager = begin(&dir, &dir.join(altay::PROGRAM), &php, &arguments);
     assert!(std::net::TcpStream::connect(("127.0.0.1", 19210)).is_ok());
@@ -76,6 +77,8 @@ fn altay_runs() {
     let command = altay::live_command(PlayerList::Ops, true, "Un Nombre", None).unwrap();
     manager.send_command(1, &command).unwrap();
     said(&manager, "Opped Un Nombre");
+    manager.send_command(1, "plugins").unwrap();
+    said(&manager, "Plugins (1)");
     let ops = players::read_list(&dir, PlayerList::Ops).unwrap();
     assert_eq!(ops[0].name, "un nombre");
     let backup = manager
@@ -137,6 +140,9 @@ fn endstone_runs() {
         endstone::install(&dir, &version, &mut |line| println!("{line}")).unwrap();
     }
     bds::first_settings(&dir, "My server", 19230).unwrap();
+    for plugin in ["endstone:endstone-tps", "endstone:endstone-sidebar"] {
+        bedrock_plugins::install(&dir, endstone::KIND, plugin, &[], &mut |_| {}).unwrap();
+    }
     let (python, arguments) = endstone::launch(&dir).unwrap();
     #[cfg(target_os = "macos")]
     let (python, arguments) = {
@@ -152,6 +158,7 @@ fn endstone_runs() {
     let program = dir.join(bds::program(&dir).unwrap());
     let manager = begin(&dir, &program, &python, &arguments);
     manager.send_command(1, "plugins").unwrap();
+    said(&manager, "Plugins (2)");
     manager.send_command(1, "list").unwrap();
     said(&manager, "0/");
     let backup = manager

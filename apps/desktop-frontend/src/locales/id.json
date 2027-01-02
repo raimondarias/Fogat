@@ -2045,5 +2045,7 @@
   "kind.altay": "Ringan, dengan plugin PocketMine. Tidak memakai server Mojang.",
   "kind.chorus": "Server baru yang ditulis dengan Rust. Beberapa bagian permainan masih belum ada.",
   "chorus.notice": "Chorus adalah proyek eksperimental dari tim lain. Server ini belum dapat mengeluarkan atau memblokir pemain, dan beberapa makhluk belum ada. Simpan cadangan dunia Anda.",
-  "chorus.ops": "Perubahan berlaku setelah server dimulai ulang."
+  "chorus.ops": "Perubahan berlaku setelah server dimulai ulang.",
+  "plugins.altaySource": "Plugin dari hub.getaltay.org. Moderator meninjau setiap versi.",
+  "plugins.endstoneSource": "Plugin yang diterbitkan pembuatnya di GitHub dan PyPI. Tidak ada yang meninjaunya dan plugin dapat melakukan apa saja di PC ini: pasang hanya yang Anda percaya."
 }

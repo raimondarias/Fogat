@@ -547,5 +547,9 @@
   "Could not find {}: {}": "Не вдалося знайти {}: {}",
   "Looking for {}…": "Пошук {}…",
   "{} does not have that list.": "У {} немає такого списку.",
-  "{} cannot do that yet.": "{} ще цього не вміє."
+  "{} cannot do that yet.": "{} ще цього не вміє.",
+  "Could not open the list of {} plugins: {}": "Не вдалося відкрити список плагінів для {}: {}",
+  "This server does not use that kind of plugins.": "Цей сервер не використовує такі плагіни.",
+  "That plugin is no longer in the list.": "Цього плагіна більше немає у списку.",
+  "{} is not a plugin for {}. Its plugins end in {}.": "{} — не плагін для {}. Його плагіни закінчуються на {}."
 }

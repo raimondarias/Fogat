@@ -547,5 +547,9 @@
   "Could not find {}: {}": "{} tidak ditemukan: {}",
   "Looking for {}…": "Mencari {}…",
   "{} does not have that list.": "{} tidak memiliki daftar itu.",
-  "{} cannot do that yet.": "{} belum bisa melakukan itu."
+  "{} cannot do that yet.": "{} belum bisa melakukan itu.",
+  "Could not open the list of {} plugins: {}": "Daftar plugin {} tidak dapat dibuka: {}",
+  "This server does not use that kind of plugins.": "Server ini tidak memakai jenis plugin itu.",
+  "That plugin is no longer in the list.": "Plugin itu sudah tidak ada di daftar.",
+  "{} is not a plugin for {}. Its plugins end in {}.": "{} bukan plugin untuk {}. Plugin-nya berakhiran {}."
 }

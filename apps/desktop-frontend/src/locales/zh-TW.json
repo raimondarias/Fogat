@@ -2045,5 +2045,7 @@
   "kind.altay": "輕量，支援 PocketMine 外掛程式。不使用 Mojang 的伺服器。",
   "kind.chorus": "以 Rust 編寫的新伺服器。遊戲的部分內容尚未完成。",
   "chorus.notice": "Chorus 是另一個團隊的實驗性專案。它還無法踢出或封鎖玩家，也缺少一些生物。請保留世界的備份。",
-  "chorus.ops": "變更會在伺服器重新啟動後生效。"
+  "chorus.ops": "變更會在伺服器重新啟動後生效。",
+  "plugins.altaySource": "來自 hub.getaltay.org 的外掛程式。每個版本都經過管理員審核。",
+  "plugins.endstoneSource": "作者在 GitHub 和 PyPI 上發布的外掛程式。無人審核，且可在此電腦上執行任何操作：只安裝你信任的。"
 }

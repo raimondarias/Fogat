@@ -454,6 +454,9 @@ pub fn add_local(
     if kind == crate::soulshale::KIND {
         return crate::soulshale_plugins::add_local(server_dir, sources);
     }
+    if crate::bedrock_plugins::has_plugins(kind) {
+        return crate::bedrock_plugins::add_local(server_dir, kind, sources);
+    }
     let (folder, _) = modrinth::loaders_for_kind(kind)?;
     let staging = Staging::new(server_dir)?;
     let mut files = Vec::new();

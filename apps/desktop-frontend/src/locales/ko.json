@@ -2045,5 +2045,7 @@
   "kind.altay": "가볍고 PocketMine 플러그인을 지원합니다. Mojang 서버를 사용하지 않습니다.",
   "kind.chorus": "Rust로 작성된 새로운 서버입니다. 게임의 일부가 아직 없습니다.",
   "chorus.notice": "Chorus는 다른 팀의 실험적인 프로젝트입니다. 아직 플레이어를 추방하거나 차단할 수 없고 일부 생물이 없습니다. 월드의 백업을 보관하세요.",
-  "chorus.ops": "변경 사항은 서버를 다시 시작하면 적용됩니다."
+  "chorus.ops": "변경 사항은 서버를 다시 시작하면 적용됩니다.",
+  "plugins.altaySource": "hub.getaltay.org의 플러그인입니다. 모든 버전을 관리자가 검토합니다.",
+  "plugins.endstoneSource": "제작자가 GitHub와 PyPI에 공개한 플러그인입니다. 아무도 검토하지 않으며 이 PC에서 무엇이든 할 수 있습니다. 신뢰하는 것만 설치하세요."
 }

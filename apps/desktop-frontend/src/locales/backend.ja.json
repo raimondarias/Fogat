@@ -547,5 +547,9 @@
   "Could not find {}: {}": "{} が見つかりませんでした: {}",
   "Looking for {}…": "{} を探しています…",
   "{} does not have that list.": "{} にそのリストはありません。",
-  "{} cannot do that yet.": "{} ではまだそれができません。"
+  "{} cannot do that yet.": "{} ではまだそれができません。",
+  "Could not open the list of {} plugins: {}": "{} のプラグイン一覧を開けませんでした: {}",
+  "This server does not use that kind of plugins.": "このサーバーはその種類のプラグインを使いません。",
+  "That plugin is no longer in the list.": "そのプラグインはもう一覧にありません。",
+  "{} is not a plugin for {}. Its plugins end in {}.": "{} は {} 用のプラグインではありません。プラグインの拡張子は {} です。"
 }

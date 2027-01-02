@@ -547,5 +547,9 @@
   "Could not find {}: {}": "找不到 {}：{}",
   "Looking for {}…": "正在尋找 {}…",
   "{} does not have that list.": "{} 沒有該清單。",
-  "{} cannot do that yet.": "{} 還無法這樣做。"
+  "{} cannot do that yet.": "{} 還無法這樣做。",
+  "Could not open the list of {} plugins: {}": "無法開啟 {} 的外掛程式清單：{}",
+  "This server does not use that kind of plugins.": "此伺服器不使用這類外掛程式。",
+  "That plugin is no longer in the list.": "該外掛程式已不在清單中。",
+  "{} is not a plugin for {}. Its plugins end in {}.": "{} 不是適用於 {} 的外掛程式。其外掛程式以 {} 結尾。"
 }

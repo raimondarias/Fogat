@@ -478,6 +478,10 @@ pub fn newer(list: &[Listed], row: &InstalledModRecord) -> Option<String> {
 
 /// Whether a file of a server is content of it, on or off.
 pub fn is_content_of(server_kind: &str, folder: &str, file_name: &str) -> bool {
+    if crate::bedrock_plugins::has_plugins(server_kind) {
+        return folder == crate::bedrock_plugins::FOLDER
+            && crate::bedrock_plugins::is_plugin(server_kind, file_name);
+    }
     if server_kind != KIND {
         return content::is_content(file_name) && folder != PluginType::Wasm.folder();
     }

@@ -2045,5 +2045,7 @@
   "kind.altay": "Schlank und mit PocketMine-Plugins. Nutzt nicht den Server von Mojang.",
   "kind.chorus": "Ein neuer Server, geschrieben in Rust. Teile des Spiels fehlen noch.",
   "chorus.notice": "Chorus ist ein experimentelles Projekt eines anderen Teams. Es kann Spieler noch nicht hinauswerfen oder sperren, und einige Kreaturen fehlen. Behalte Sicherungen deiner Welten.",
-  "chorus.ops": "Änderungen gelten nach dem Neustart des Servers."
+  "chorus.ops": "Änderungen gelten nach dem Neustart des Servers.",
+  "plugins.altaySource": "Plugins von hub.getaltay.org. Ein Moderator prüft jede Version.",
+  "plugins.endstoneSource": "Plugins, die ihre Autoren auf GitHub und PyPI veröffentlichen. Niemand prüft sie, und sie können auf diesem PC alles tun: Installiere nur solche, denen du vertraust."
 }

@@ -2089,5 +2089,7 @@
   "kind.altay": "Lekki, z wtyczkami PocketMine. Nie używa serwera Mojang.",
   "kind.chorus": "Nowy serwer napisany w Rust. Brakuje jeszcze części gry.",
   "chorus.notice": "Chorus to eksperymentalny projekt innego zespołu. Nie potrafi jeszcze wyrzucać ani banować graczy i brakuje w nim niektórych stworzeń. Zachowuj kopie swoich światów.",
-  "chorus.ops": "Zmiany zaczną działać po ponownym uruchomieniu serwera."
+  "chorus.ops": "Zmiany zaczną działać po ponownym uruchomieniu serwera.",
+  "plugins.altaySource": "Wtyczki z hub.getaltay.org. Moderator sprawdza każdą wersję.",
+  "plugins.endstoneSource": "Wtyczki publikowane przez autorów na GitHubie i PyPI. Nikt ich nie sprawdza i mogą zrobić na tym komputerze wszystko: instaluj tylko te, którym ufasz."
 }

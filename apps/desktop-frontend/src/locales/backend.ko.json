@@ -547,5 +547,9 @@
   "Could not find {}: {}": "{}을(를) 찾을 수 없습니다: {}",
   "Looking for {}…": "{} 찾는 중…",
   "{} does not have that list.": "{}에는 그 목록이 없습니다.",
-  "{} cannot do that yet.": "{}은(는) 아직 그렇게 할 수 없습니다."
+  "{} cannot do that yet.": "{}은(는) 아직 그렇게 할 수 없습니다.",
+  "Could not open the list of {} plugins: {}": "{} 플러그인 목록을 열 수 없습니다: {}",
+  "This server does not use that kind of plugins.": "이 서버는 그런 종류의 플러그인을 사용하지 않습니다.",
+  "That plugin is no longer in the list.": "그 플러그인은 더 이상 목록에 없습니다.",
+  "{} is not a plugin for {}. Its plugins end in {}.": "{}은(는) {}용 플러그인이 아닙니다. 플러그인은 {}(으)로 끝납니다."
 }

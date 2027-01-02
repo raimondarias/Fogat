@@ -104,6 +104,10 @@ pub fn icons(project_ids: &[String]) -> Result<HashMap<String, String>, String> 
                 .filter_map(|one| Some((one.project_id, one.icon_url?))),
         );
     }
+    let (own, others): (Vec<String>, Vec<String>) = others
+        .into_iter()
+        .partition(|id| bedrock_plugins::list_of(id).is_some());
+    icons.extend(listed_plugins::icons(&own));
     let (curse, others): (Vec<String>, Vec<String>) = others
         .into_iter()
         .partition(|id| fogat_core::curseforge::is_curseforge(id));

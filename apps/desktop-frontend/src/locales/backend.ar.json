@@ -547,5 +547,9 @@
   "Could not find {}: {}": "تعذر العثور على {}: {}",
   "Looking for {}…": "جارٍ البحث عن {}…",
   "{} does not have that list.": "لا يملك {} هذه القائمة.",
-  "{} cannot do that yet.": "لا يستطيع {} فعل ذلك بعد."
+  "{} cannot do that yet.": "لا يستطيع {} فعل ذلك بعد.",
+  "Could not open the list of {} plugins: {}": "تعذر فتح قائمة إضافات {}: {}",
+  "This server does not use that kind of plugins.": "لا يستخدم هذا الخادم هذا النوع من الإضافات.",
+  "That plugin is no longer in the list.": "لم تعد هذه الإضافة في القائمة.",
+  "{} is not a plugin for {}. Its plugins end in {}.": "{} ليس إضافة لـ {}. تنتهي إضافاته بـ {}."
 }

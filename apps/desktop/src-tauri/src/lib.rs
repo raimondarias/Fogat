@@ -29,7 +29,7 @@ use fogat_core::system;
 use fogat_core::trash as bin;
 use fogat_core::usage::UsageMonitor;
 use fogat_core::worlds;
-use fogat_core::{altay, bds, chorus, endstone};
+use fogat_core::{altay, bds, bedrock_plugins, chorus, endstone};
 use fogat_core::{Database, InstalledModRecord, NewServer, ServerRecord, Settings};
 use fogat_protocol::keys;
 use fogat_tunnel::xero::XeroTunnel;
@@ -59,6 +59,7 @@ mod far;
 mod guests;
 mod hosting;
 mod inviting;
+mod listed_plugins;
 mod live;
 mod metrics;
 mod network;
@@ -2515,6 +2516,9 @@ async fn install_content(
     {
         return install_curseforge_content(app, state, server_id, project_id, version_id).await;
     }
+    if bedrock_plugins::list_of(project_id).is_some() {
+        return listed_plugins::install(app, state, server_id, project_id.to_string()).await;
+    }
     if fogat_core::soulshale_plugins::is_listed(project_id) {
         let project = project_id.to_string();
         return soulshale_plugins::install(app, state, server_id, project, version_id).await;
@@ -2664,6 +2668,9 @@ async fn check_mod_updates(app: AppHandle, server_id: i64) -> Result<Vec<ModUpda
 
 fn newer_versions(state: &AppState, server_id: i64) -> Result<Vec<ModUpdate>, String> {
     let record = record_of(state, server_id)?;
+    if bedrock_plugins::has_plugins(&record.kind) {
+        return listed_plugins::updates(state, server_id, &record.kind);
+    }
     let Ok((_, own)) = modrinth::loaders_for_kind(&record.kind) else {
         return Ok(Vec::new());
     };
@@ -3813,6 +3820,8 @@ fn commands() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         inspect_server_folder,
         check_mod_updates,
         content_icons,
+        listed_plugins::listed_plugins,
+        listed_plugins::open_listed_plugin,
         soulshale_plugins::soulshale_catalogue,
         soulshale_plugins::open_soulshale_plugin,
         soulshale_plugins::soulshale_plugins_on,

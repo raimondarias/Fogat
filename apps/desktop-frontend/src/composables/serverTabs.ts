@@ -1,5 +1,6 @@
 import {
   ArchiveIcon,
+  BoxImportIcon,
   CalendarIcon,
   ChartLineIcon,
   FileCogIcon,
@@ -28,7 +29,7 @@ import { may } from './devices';
 /** Sections of a server, by what they are for. The first group has no heading. */
 export const TAB_GROUPS = [
   { id: 'nav-main', label: 'nav.group.main', title: null, tabs: ['console', 'metrics', 'players', 'friends'] },
-  { id: 'nav-content', label: 'nav.group.content', title: 'nav.group.content', tabs: ['content', 'datapacks', 'worlds', 'files'] },
+  { id: 'nav-content', label: 'nav.group.content', title: 'nav.group.content', tabs: ['content', 'addons', 'datapacks', 'worlds', 'files'] },
   { id: 'nav-care', label: 'nav.group.care', title: 'nav.group.care', tabs: ['backups', 'schedules', 'access', 'settings'] },
 ] as const;
 /** Pages behind the one "Configuration" entry of the menu, which links to the first. */
@@ -71,6 +72,8 @@ export function listsOf(kind = ''): PlayerList[] {
 /** What a young server cannot do yet to who is playing. */
 export const cannot = (kind: string | undefined, deed: 'talk' | 'kick' | 'mode' | 'teleport' | 'clear' | 'levels') =>
   (isChorus(kind) && deed !== 'levels') || (isAltay(kind) && deed === 'levels');
+/** Servers for Bedrock with plugins of their own, and how their files end. */
+export const ownPlugins = (kind = ''): string[] => (kind === 'Altay' ? ['phar'] : kind === 'Endstone' ? ['whl', 'so', 'dll'] : []);
 /** Whether what its players carry can be seen. */
 export const showsInventory = (kind?: string) => !isChorus(kind) && !isAltay(kind);
 /** A server written in Rust by its own project, still a beta. */
@@ -84,7 +87,9 @@ export const isNative = (kind?: string) => isBedrock(kind) || isSoulshale(kind) 
 
 /** Each server only has the pages of what it can use. */
 export function hasTab(tab: ServerTab, kind = ''): boolean {
-  if (tab === 'content') return isMojangs(kind) || jarsOf(kind).length > 0;
+  if (tab === 'content') return kind === 'Bedrock' || ownPlugins(kind).length > 0 || jarsOf(kind).length > 0;
+  // Apart only where there are plugins too.
+  if (tab === 'addons') return kind === 'Endstone';
   // It has none.
   if (tab === 'gamerules') return !isAltay(kind);
   return tab !== 'datapacks' || !isBedrock(kind);
@@ -135,6 +140,7 @@ const looks: Record<ServerTab, { label: TextKey; icon: Component }> = {
   metrics: { label: 'tabs.metrics', icon: ChartLineIcon },
   players: { label: 'tabs.players', icon: UsersIcon },
   content: { label: 'tabs.mods', icon: PackageClosedIcon },
+  addons: { label: 'tabs.addons', icon: BoxImportIcon },
   datapacks: { label: 'tabs.datapacks', icon: SparklesIcon },
   worlds: { label: 'tabs.worlds', icon: WorldIcon },
   files: { label: 'tabs.files', icon: FolderIcon },
@@ -150,6 +156,7 @@ const looks: Record<ServerTab, { label: TextKey; icon: Component }> = {
 };
 
 export function tabLook(tab: ServerTab, kind: string): { label: TextKey; icon: Component } {
+  if (tab === 'content' && ownPlugins(kind).length) return { ...looks.content, label: 'tabs.plugins' };
   if (tab === 'content' && isBedrock(kind)) return { ...looks.content, label: 'tabs.addons' };
   if (tab === 'content' && kind === 'Arclight') return { ...looks.content, label: 'content.label' };
   return tab === 'content' && jarsOf(kind)[0] === 'plugin' ? { ...looks.content, label: 'tabs.plugins' } : looks[tab];

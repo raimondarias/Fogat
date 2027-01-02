@@ -2045,5 +2045,7 @@
   "kind.altay": "軽量で、PocketMine のプラグインが使えます。Mojang のサーバーは使いません。",
   "kind.chorus": "Rust で書かれた新しいサーバー。ゲームの一部はまだありません。",
   "chorus.notice": "Chorus は別のチームによる実験的なプロジェクトです。プレイヤーのキックや BAN はまだできず、一部の生き物もいません。ワールドのバックアップを保管してください。",
-  "chorus.ops": "変更はサーバーの再起動後に反映されます。"
+  "chorus.ops": "変更はサーバーの再起動後に反映されます。",
+  "plugins.altaySource": "hub.getaltay.org のプラグイン。すべてのバージョンをモデレーターが確認しています。",
+  "plugins.endstoneSource": "作者が GitHub と PyPI で公開しているプラグイン。審査はなく、この PC で何でもできてしまいます。信頼できるものだけを入れてください。"
 }

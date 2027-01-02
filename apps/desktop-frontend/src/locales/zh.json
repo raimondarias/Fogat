@@ -2045,5 +2045,7 @@
   "kind.altay": "轻量，支持 PocketMine 插件。不使用 Mojang 的服务器。",
   "kind.chorus": "用 Rust 编写的新服务器。游戏的部分内容尚未实现。",
   "chorus.notice": "Chorus 是另一个团队的实验性项目。它还不能踢出或封禁玩家，也缺少一些生物。请保留世界的备份。",
-  "chorus.ops": "更改在服务器重启后生效。"
+  "chorus.ops": "更改在服务器重启后生效。",
+  "plugins.altaySource": "来自 hub.getaltay.org 的插件。每个版本都经过管理员审核。",
+  "plugins.endstoneSource": "作者在 GitHub 和 PyPI 上发布的插件。无人审核，并且它们可以在此电脑上执行任何操作：只安装你信任的插件。"
 }

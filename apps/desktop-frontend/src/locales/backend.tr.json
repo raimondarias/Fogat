@@ -547,5 +547,9 @@
   "Could not find {}: {}": "{} bulunamadı: {}",
   "Looking for {}…": "{} aranıyor…",
   "{} does not have that list.": "{} bu listeye sahip değil.",
-  "{} cannot do that yet.": "{} bunu henüz yapamıyor."
+  "{} cannot do that yet.": "{} bunu henüz yapamıyor.",
+  "Could not open the list of {} plugins: {}": "{} eklentilerinin listesi açılamadı: {}",
+  "This server does not use that kind of plugins.": "Bu sunucu o tür eklentileri kullanmaz.",
+  "That plugin is no longer in the list.": "Bu eklenti artık listede yok.",
+  "{} is not a plugin for {}. Its plugins end in {}.": "{}, {} için bir eklenti değil. Eklentilerinin uzantısı: {}."
 }

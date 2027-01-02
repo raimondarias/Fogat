@@ -2045,5 +2045,7 @@
   "kind.altay": "Könnyű, PocketMine-bővítményekkel. Nem a Mojang szerverét használja.",
   "kind.chorus": "Új, Rust nyelven írt szerver. A játék egyes részei még hiányoznak.",
   "chorus.notice": "A Chorus egy másik csapat kísérleti projektje. Még nem tud játékosokat kirúgni vagy kitiltani, és néhány lény hiányzik. Őrizd meg a világaid mentéseit.",
-  "chorus.ops": "A módosítások a szerver újraindításakor lépnek életbe."
+  "chorus.ops": "A módosítások a szerver újraindításakor lépnek életbe.",
+  "plugins.altaySource": "Bővítmények a hub.getaltay.org oldalról. Minden verziót moderátor ellenőriz.",
+  "plugins.endstoneSource": "Bővítmények, amelyeket szerzőik a GitHubon és a PyPI-n tesznek közzé. Senki sem ellenőrzi őket, és bármit megtehetnek ezen a gépen: csak megbízhatót telepíts."
 }

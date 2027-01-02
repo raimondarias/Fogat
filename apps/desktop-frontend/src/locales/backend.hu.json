@@ -547,5 +547,9 @@
   "Could not find {}: {}": "Nem található: {}: {}",
   "Looking for {}…": "{} keresése…",
   "{} does not have that list.": "Ennek nincs ilyen listája: {}.",
-  "{} cannot do that yet.": "Erre még nem képes: {}."
+  "{} cannot do that yet.": "Erre még nem képes: {}.",
+  "Could not open the list of {} plugins: {}": "Nem sikerült megnyitni a bővítmények listáját ({}): {}",
+  "This server does not use that kind of plugins.": "Ez a szerver nem használ ilyen bővítményeket.",
+  "That plugin is no longer in the list.": "Ez a bővítmény már nincs a listában.",
+  "{} is not a plugin for {}. Its plugins end in {}.": "Ez nem megfelelő bővítmény: {} ({}). A bővítményei végződése: {}."
 }
