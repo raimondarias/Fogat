@@ -156,3 +156,41 @@ fn endstone_runs() {
     println!("{backup:?}");
     end(&manager, &dir);
 }
+
+/// The oldest version that works on this device, and then the newest over it.
+#[test]
+#[ignore]
+fn an_older_bedrock_runs() {
+    if std::env::var("BEDROCK_TERMS").as_deref() != Ok("accepted") {
+        return println!("skipped: the terms are not accepted");
+    }
+    let dir = place("older");
+    let versions = bds::versions().unwrap();
+    properties::write_eula(&dir, true).unwrap();
+    for (round, version) in [versions.last(), versions.first()].into_iter().enumerate() {
+        let version = version.unwrap();
+        bds::install(&dir, version, &mut |_| {}).unwrap();
+        if round == 0 {
+            bds::first_settings(&dir, "My server", 19240).unwrap();
+        }
+        let program = dir.join(bds::program(&dir).unwrap());
+        #[cfg(not(target_os = "macos"))]
+        let (runs, arguments) = (program.clone(), Vec::new());
+        #[cfg(target_os = "macos")]
+        let (runs, arguments) = {
+            let path_in = |name: &str| PathBuf::from(std::env::var_os(name).expect(name));
+            let shared = path_in("FOGAT_LINUX");
+            fogat_core::small_linux::ensure(&shared, &mut |_| {}).unwrap();
+            (
+                path_in("FOGAT_MACHINE"),
+                fogat_core::small_linux::arguments(&shared, &dir, 19240),
+            )
+        };
+        let manager = begin(&dir, &program, &runs, &arguments);
+        said(&manager, &format!("Version: {version}"));
+        assert!(manager.stop(1, LIMIT).unwrap());
+        println!("{version} works");
+    }
+    assert_eq!(properties::server_port(&dir), 19240);
+    std::fs::remove_dir_all(dir).unwrap();
+}
