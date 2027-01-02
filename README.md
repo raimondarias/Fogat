@@ -7,6 +7,9 @@ https://github.com/user-attachments/assets/9358c621-5c93-483f-a70a-c87d8884577a
 
 <p align="center"><a href="https://youtu.be/fJLvh1xHWJw">Watch it on YouTube</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=KR3UAmg7hW8"><img src="site/assets/trailer-still.jpg" width="640" alt="Trailer of Fogat 0.7.0: your phone is now a server"></a></p>
+<p align="center"><a href="https://www.youtube.com/watch?v=KR3UAmg7hW8">Watch the 0.7.0 trailer on YouTube</a></p>
+
 > **Beta.** Keep copies of the worlds you care about, and tell us what goes wrong in
 > [Issues](https://github.com/raimondarias/Fogat/issues).
 
