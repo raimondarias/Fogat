@@ -26,6 +26,11 @@ export default {
     close: 'Tutup video',
     videoLabel: 'Video demo Fogat: membuat server Minecraft dalam beberapa klik',
   },
+  trailer: {
+    title: 'Ponsel Anda juga bisa menjadi server',
+    text: 'Trailer versi 0.7.0, kurang dari satu menit.',
+    label: 'Trailer Fogat 0.7.0',
+  },
   app: {
     label: 'Layar aplikasi',
     alt: 'Jendela Fogat:',

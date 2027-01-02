@@ -26,6 +26,11 @@ export default {
     close: '关闭视频',
     videoLabel: 'Fogat 演示视频：几次点击创建 Minecraft 服务器',
   },
+  trailer: {
+    title: '你的手机也能当服务器',
+    text: '0.7.0 预告片，不到一分钟。',
+    label: 'Fogat 0.7.0 预告片',
+  },
   app: {
     label: '应用界面',
     alt: 'Fogat 窗口：',

@@ -303,6 +303,16 @@ function page(t, lang) {
       </div>
     </section>
 
+    <section class="section" aria-labelledby="trailer-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="trailer-title">${t.trailer.title}</h2>
+          <p>${t.trailer.text}</p>
+        </div>
+        <video class="trailer" controls playsinline preload="none" width="1280" height="720" poster="${a}trailer-still.jpg" src="${a}fogat-trailer.mp4" aria-label="${t.trailer.label}"></video>
+      </div>
+    </section>
+
     <section id="${id.engines}" class="section" aria-labelledby="engines-title">
       <div class="wrap">
         <div class="section-head">

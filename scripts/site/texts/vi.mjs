@@ -26,6 +26,11 @@ export default {
     close: 'Đóng video',
     videoLabel: 'Video giới thiệu Fogat: tạo máy chủ Minecraft chỉ với vài cú nhấp',
   },
+  trailer: {
+    title: 'Điện thoại của bạn cũng có thể là máy chủ',
+    text: 'Trailer của bản 0.7.0, chưa đến một phút.',
+    label: 'Trailer của Fogat 0.7.0',
+  },
   app: {
     label: 'Các màn hình của ứng dụng',
     alt: 'Cửa sổ Fogat:',

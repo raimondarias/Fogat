@@ -26,6 +26,11 @@ export default {
     close: '關閉影片',
     videoLabel: 'Fogat 展示影片：幾次點擊即可建立 Minecraft 伺服器',
   },
+  trailer: {
+    title: '你的手機也能當伺服器',
+    text: '0.7.0 預告片，不到一分鐘。',
+    label: 'Fogat 0.7.0 預告片',
+  },
   app: {
     label: '應用程式畫面',
     alt: 'Fogat 視窗：',

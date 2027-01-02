@@ -26,6 +26,11 @@ export default {
     close: 'Videó bezárása',
     videoLabel: 'Fogat bemutató videó: Minecraft-szerver létrehozása néhány kattintással',
   },
+  trailer: {
+    title: 'A telefonod is lehet a szerver',
+    text: 'A 0.7.0 előzetese, kevesebb mint egy percben.',
+    label: 'A Fogat 0.7.0 előzetese',
+  },
   app: {
     label: 'Az alkalmazás képernyői',
     alt: 'Fogat ablak:',

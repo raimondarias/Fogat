@@ -26,6 +26,11 @@ export default {
     close: 'Videoyu kapat',
     videoLabel: 'Fogat tanıtım videosu: birkaç tıklamayla Minecraft sunucusu oluşturma',
   },
+  trailer: {
+    title: 'Telefonunuz da sunucu olabilir',
+    text: '0.7.0 fragmanı, bir dakikadan kısa.',
+    label: 'Fogat 0.7.0 fragmanı',
+  },
   app: {
     label: 'Uygulamanın ekranları',
     alt: 'Fogat penceresi:',

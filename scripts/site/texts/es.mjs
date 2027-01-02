@@ -26,6 +26,11 @@ export default {
     close: 'Cerrar el video',
     videoLabel: 'Video de demostración de Fogat: crear un servidor de Minecraft en unos clics',
   },
+  trailer: {
+    title: 'Tu móvil también puede ser el servidor',
+    text: 'El tráiler de la 0.7.0, en menos de un minuto.',
+    label: 'Tráiler de Fogat 0.7.0',
+  },
   app: {
     label: 'Pantallas de la app',
     alt: 'Ventana de Fogat:',

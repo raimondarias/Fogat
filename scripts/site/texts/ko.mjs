@@ -26,6 +26,11 @@ export default {
     close: '동영상 닫기',
     videoLabel: 'Fogat 데모 동영상: 몇 번의 클릭으로 Minecraft 서버 만들기',
   },
+  trailer: {
+    title: '휴대폰도 서버가 될 수 있습니다',
+    text: '1분이 채 안 되는 0.7.0 트레일러입니다.',
+    label: 'Fogat 0.7.0 트레일러',
+  },
   app: {
     label: '앱 화면',
     alt: 'Fogat 창:',

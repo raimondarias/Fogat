@@ -26,6 +26,11 @@ export default {
     close: 'Închide videoclipul',
     videoLabel: 'Videoclip demonstrativ Fogat: crearea unui server Minecraft în câteva clicuri',
   },
+  trailer: {
+    title: 'Și telefonul tău poate fi serverul',
+    text: 'Trailerul versiunii 0.7.0, în mai puțin de un minut.',
+    label: 'Trailerul Fogat 0.7.0',
+  },
   app: {
     label: 'Ecranele aplicației',
     alt: 'Fereastra Fogat:',

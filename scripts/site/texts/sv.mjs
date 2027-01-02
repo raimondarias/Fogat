@@ -26,6 +26,11 @@ export default {
     close: 'Stäng videon',
     videoLabel: 'Fogat-demovideo: skapa en Minecraft-server på några klick',
   },
+  trailer: {
+    title: 'Din telefon kan också vara servern',
+    text: 'Trailern för 0.7.0, på under en minut.',
+    label: 'Trailer för Fogat 0.7.0',
+  },
   app: {
     label: 'Skärmbilder av appen',
     alt: 'Fogat-fönster:',

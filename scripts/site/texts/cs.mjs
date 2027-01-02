@@ -26,6 +26,11 @@ export default {
     close: 'Zavřít video',
     videoLabel: 'Ukázkové video Fogatu: vytvoření serveru Minecraftu v několika kliknutích',
   },
+  trailer: {
+    title: 'Serverem může být i váš telefon',
+    text: 'Trailer verze 0.7.0 za necelou minutu.',
+    label: 'Trailer Fogat 0.7.0',
+  },
   app: {
     label: 'Obrazovky aplikace',
     alt: 'Okno Fogatu:',

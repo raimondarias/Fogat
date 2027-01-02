@@ -949,6 +949,14 @@ details[open] > summary .icon {
   border-radius: 13px;
 }
 
+.trailer {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--surface-5);
+  border-radius: 14px;
+  background: #0d0f13;
+}
+
 .video-close {
   position: absolute;
   top: -52px;

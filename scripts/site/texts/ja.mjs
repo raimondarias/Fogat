@@ -26,6 +26,11 @@ export default {
     close: '動画を閉じる',
     videoLabel: 'Fogatのデモ動画: 数クリックでMinecraftサーバーを作成',
   },
+  trailer: {
+    title: 'スマホもサーバーになります',
+    text: '0.7.0 のトレーラーを1分以内で。',
+    label: 'Fogat 0.7.0 のトレーラー',
+  },
   app: {
     label: 'アプリの画面',
     alt: 'Fogatのウィンドウ:',

@@ -26,6 +26,11 @@ export default {
     close: 'Video schließen',
     videoLabel: 'Fogat-Demovideo: Einen Minecraft-Server in wenigen Klicks erstellen',
   },
+  trailer: {
+    title: 'Auch dein Handy kann der Server sein',
+    text: 'Der Trailer zu 0.7.0, in unter einer Minute.',
+    label: 'Trailer von Fogat 0.7.0',
+  },
   app: {
     label: 'Ansichten der App',
     alt: 'Fogat-Fenster:',
